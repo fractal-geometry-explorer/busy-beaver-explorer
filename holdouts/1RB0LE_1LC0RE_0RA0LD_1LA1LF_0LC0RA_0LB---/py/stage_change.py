@@ -52,24 +52,42 @@ crosses into the event cell from the right after the C-wave:
   empty (10 at such an empty word are set apart).
 - D (a >= 2) with the event cell 2 cells left, and A (a = 1) with it 2 cells right: item 0 is rewritten as an item
   of the C-wave (its `11` moved 2 cells, Q = 2 or 0, P = 2 if b >= 2 and 0 if b = 1).  37 of 37 and 21 of 21.
-- Open: D with the event cell 6 cells left (29: item 0 takes in the two nearest left digits) or farther (25), A with
-  the event cell elsewhere (37, from 61 cells left to 20 right), and the left words in the D and A cases.
+- D with the event cell 6 cells left (d0 <= 1), and A with it 9 cells left (d0 >= 1 and d1 <= 1; d0, d1, d2 are the
+  left digits nearest the event cell): item 0 takes in the two or three nearest left digits.  The left units past
+  them get `linc` once (twice in one carry case), and item 0's Q and P are set by those digits, and at D -6 by a and
+  b (`rule_d6`, `rule_a9`).  Whether D moves -2 or -6 and A moves +2 or -9 is decided by d0 and d1 alone: D -2 iff
+  d0 = 2; A -9 iff d0 >= 1 and d1 <= 1, else A +2 (when the Q of item 0 has at least 4 digits).
+- At D -6 with a = 2 and d0, d1 = 0, 1, and at A -9 with d0, d1, d2 = 1, 0, 1, both words of the new item 0 are empty.
+- Open: the left words after D -2 and A +2 (the left is read again 2 cells off its old alignment and stops parsing
+  after a unit or two); an item 0 whose Q has 2 or 3 digits (A or no crossing, with the event cell moved 9, 20, 27
+  or -20 cells); a separator among the nearest left units (with the former, 25 D, 28 A and 1 other change of the
+  186); and empty words.
 
 Result (`transient 150`): 186 changes of stage with Z empty (with or without empty words); farthest left -77; Z
-empty and `11` right of the new event cell in 186 of 186; F on a 1: 0 of 1,381; rules: E 26 of 26, D 37 of 37,
-A 21 of 21 (84 changes), the other 102 not covered yet.
+empty and `11` right of the new event cell in 186 of 186; F on a 1: 0 of 1,381; rules: E 26, D -2 37, A +2 21,
+D -6 25 (and 4 with item 0 empty), A -9 9: 118 changes match, none differs.
+
+**The sweep (`sweep`).**  `build` writes a reading on a fresh tape (blank right of the last item); run from there,
+the change of stage reproduces 180 of the 186 changes exactly (new event cell and the whole new reading; the other 6
+go elsewhere because the real tape is not blank right of the last item).  `sweep 150` runs each of the 87 distinct
+changes whose three nearest left units are digits with all 27 choices of those digits: 2,349 changes, F never on a 1,
+no change differs from its rule (E 297, D -2 369, D -6 684, A +2 285, A -9 242, 76 with item 0 empty, 135 E at an
+empty word set apart, and 261 A or None at a Q of item 0 of 2 or 3 digits not covered).
 
 usage (from the repository root):
   python3 .../py/stage_change.py check STAGES     follows STAGES stages from about 10^128 events and checks every
                                                   change of stage with Z empty against the rule, cell by cell
   python3 .../py/stage_change.py transient STAGES what the head does after the C-wave, at every change of stage
                                                   with Z empty
+  python3 .../py/stage_change.py sweep STAGES     transient, then those changes again on a fresh tape with all
+                                                  27 choices of the three nearest left digits
 """
 import sys
 
 from latestage import copy_sim, longest, reach_stage
-from stage_law import A, M, QW, PW, evNext, find_event_cell, incB, jump, law, linc, next_event, read, read_j, write
-from wordchain import ptab
+from stage_law import (A, LW, M, QW, PW, ZW, evNext, find_event_cell, incB, jump, law, linc, next_event, read,
+                       read_j, write)
+from wordchain import Sim, ptab
 
 
 def val(w):
@@ -246,11 +264,76 @@ def rules(r, rv, shift, first):
                                ('P', p1 is not None and v(p1) == (3 - b) % (1 << len(p1)))) if not ok]
         return 'E ' + ('match' if not why else 'differ (%s)' % '+'.join(why))
     want = -2 if first == 'D' else 2      # the C-wave moves the `11` of item 0 two cells left (a >= 2) or right (a = 1)
+    if first == 'D' and shift == -6:
+        return rule_d6(r, rv, a, b, v)
+    if first == 'A' and shift == -9:
+        return rule_a9(r, rv, v)
     if shift != want:
-        return '%s, cell moved %s' % (first, '-6' if shift == -6 else 'otherwise')
+        return '%s, cell moved otherwise' % first
     ok = (v(q1) == (0 if a == 1 else 2) % (1 << len(q1)) and p1 is not None
           and v(p1) == (2 if b >= 2 else 0) % (1 << len(p1)))
     return '%s, cell moved %d, ' % (first, shift) + ('match' if ok else 'differ')
+
+
+def rule_d6(r, rv, a, b, v):
+    """D with the event cell moved 6 cells left: item 0 absorbs the two left digits d0, d1 nearest the event cell.
+    The new left units are linc^k of the rest (k = 2 when a = 2 and d0, d1 = 0, 2, else 1); item 0 has
+    Q = 4 + 2 d0 - d1 (5 when k = 2) and P = 2 if b >= 2 else 0, modulo their widths.  With a = 2 and d0, d1 = 0, 1
+    both words of the new item 0 are empty (open: empty words)."""
+    us = r[0]
+    if len(us) < 3 or us[0] not in (0, 1, 2) or us[1] not in (0, 1, 2):
+        return 'D, cell moved -6, other'
+    d0, d1 = us[0], us[1]
+    n0 = (rv[2] + [rv[3]])[0]
+    q1, p1 = n0[0], n0[1]
+    if a == 2 and (d0, d1) == (0, 1):
+        return 'D, cell moved -6, item 0 empty' if not q1 and not p1 else 'D, cell moved -6, differ'
+    k = 2 if a == 2 and (d0, d1) == (0, 2) else 1
+    li = us[2:]
+    for _ in range(k):
+        li = None if li is None else linc(li)
+    lu = [u for u in rv[0] if u not in ('top', 'rest')]
+    why = [w for w, ok in (('left', li is not None and li[:len(lu)] == lu),
+                           ('Q', v(q1) == (5 if k == 2 else 4 + 2 * d0 - d1) % (1 << len(q1))),
+                           ('P', p1 is not None and v(p1) == (2 if b >= 2 else 0) % (1 << len(p1)))) if not ok]
+    return 'D, cell moved -6, ' + ('match' if not why else 'differ (%s)' % '+'.join(why))
+
+
+A9 = {(1, 0): (2, 3, 1), (1, 1): (1, 3, 1), (1, 2): (0, 3, 1), (0, 0): (0, 3, 1)}
+
+
+def rule_a9(r, rv, v):
+    """A with the event cell moved 9 cells left: item 0 absorbs the three left digits d0, d1, d2 nearest the event
+    cell (seen with d0 >= 1 and d1 <= 1).  The new left units are linc^k of the rest; item 0 has Q (2 digits) and P
+    as in the table A9 by d1, d2: Q = 2 d1 - d2 and P = 3 with k = 1, and for d1 = 0 < d2: d0 = 1, d2 = 2 gives
+    Q = 1, P = 3, k = 2; d0 = 2 gives Q = 4 - d2, P = 0, k = 1; d0 = 1, d2 = 1 leaves both words of item 0 empty."""
+    us = r[0]
+    if len(us) < 4 or any(u not in (0, 1, 2) for u in us[:3]):
+        return 'A, cell moved -9, other'
+    d0, d1, d2 = us[:3]
+    n0 = (rv[2] + [rv[3]])[0]
+    q1, p1 = n0[0], n0[1]
+    if (d1, d2) in A9:
+        q, p, k = A9[(d1, d2)]
+    elif (d0, d1, d2) == (1, 0, 1):
+        return 'A, cell moved -9, item 0 empty' if not q1 and not p1 else 'A, cell moved -9, differ'
+    elif (d0, d1, d2) == (1, 0, 2):
+        q, p, k = 1, 3, 2
+    elif d0 == 2 and d1 == 0:
+        q, p, k = 4 - d2, 0, 1
+    else:
+        return 'A, cell moved -9, other'
+    li = us[3:]
+    for _ in range(k):
+        li = None if li is None else linc(li)
+    lu = [u for u in rv[0] if u not in ('top', 'rest')]
+    why = [w for w, ok in (('left', li is not None and li[:len(lu)] == lu),
+                           ('Q', len(q1) == 2 and v(q1) == q),
+                           ('P', p1 is not None and v(p1) == p % (1 << len(p1)))) if not ok]
+    return 'A, cell moved -9, ' + ('match' if not why else 'differ (%s)' % '+'.join(why))
+
+
+BASES = []
 
 
 def transient(stages):
@@ -315,6 +398,7 @@ def transient(stages):
                     k = ''.join(sig)
                     sigs[k] = sigs.get(k, 0) + 1
                     cls = rules(r, rv, v - e, sig[0] if sig else None)
+                    BASES.append(r)
                     tally[cls] = tally.get(cls, 0) + 1
                     if 'differ' in cls and '-v' in sys.argv:
                         its0 = r[2] + [r[3]]
@@ -335,6 +419,121 @@ def transient(stages):
           ', '.join('%s %d' % kv for kv in sorted(tally.items())))
 
 
+def build(ev, size=1 << 18):
+    """A fresh tape that reads ev at its event cell (left units down to 'top', blank right of the last item), with
+    the head there in state A; None if the units end in 'rest'."""
+    us, z, its, l = ev
+    s = Sim(ptab(M), size)
+    t, e = s.t, size // 2
+    q, lo = e - 1, None
+    for u in us:
+        if u == 'rest':
+            return None
+        if u == 'top':
+            t[q - 1] = 1
+            lo = q - 1
+            break
+        if u == 'sep':
+            t[q - 3:q + 1] = bytes([1, 0, 1, 0])
+            q -= 4
+        else:
+            t[q], t[q - 1], t[q - 2] = 0, LW[u][0], LW[u][1]
+            q -= 3
+    j = e + 1
+    for d in z:
+        t[j:j + 4] = bytes(ZW[d])
+        j += 4
+    for k, (qw, pw) in enumerate(its + [l]):
+        t[j:j + 2] = bytes([1, 1])
+        j += 2
+        for d in qw:
+            t[j:j + 4] = bytes(QW[d])
+            j += 4
+        if pw is None:
+            break
+        t[j:j + 2] = bytes([0, 1])
+        j += 2
+        for d in pw:
+            t[j:j + 4] = bytes(PW[d])
+            j += 4
+        if k < len(its):
+            t[j:j + 2] = bytes([1, 0])
+            j += 2
+    s.p, s.st, s.lo, s.hi, s.v = e, A, lo, j, None
+    return None if lo is None or read(s, e) != ev else (s, e)
+
+
+def change(ev):
+    """Runs the change of stage from the reading ev on a fresh tape (`build`) up to the first event at the new event
+    cell: (shift of the event cell, new reading, state of the first crossing into the event cell from the right
+    after the C-wave, visits in state F on a 1), or a word for what went wrong."""
+    b = build(ev)
+    if b is None:
+        return 'unbuilt'
+    c, e = b
+    v = find_event_cell(copy_sim(c), e)
+    if v is None:
+        return 'no event cell'
+    s1 = separators(e, ev)[1][0]
+    t, prev, after, sig, fone = c.t, c.p, False, [], 0
+    for _ in range(200000):
+        fone += c.st == 5 and t[c.p]
+        y = c.tr.get((c.st, t[c.p]))
+        if y is None:
+            return 'HALT'
+        t[c.p] = y[0]
+        c.p += y[1]
+        c.st = y[2]
+        if c.p >= s1:
+            sig, after = [], False
+        elif prev >= s1:
+            after = True
+        if after and prev > e >= c.p:
+            sig.append('ABCDEF'[c.st])
+        prev = c.p
+        if c.st == A and t[c.p] == 0 and c.p == v and read(c, v) is not None:
+            return v - e, read(c, v), sig[0] if sig else None, fone
+    return 'long'
+
+
+def _job(ev):
+    x = change(ev)
+    return (x, None) if not isinstance(x, tuple) else (x, rules(ev, x[1], x[0], x[2]))
+
+
+def sweep(stages):
+    """`transient STAGES`, then every one of those changes again on a fresh tape (`build`) with each of the 27
+    choices of the three left digits nearest the event cell, against `rules`; with the shift of the event cell by
+    the state of the first crossing and the nearest left digits."""
+    from multiprocessing import Pool
+    transient(stages)
+    seen, jobs = set(), []
+    for r in BASES:
+        if repr(r) in seen or len(r[0]) < 4 or any(u not in (0, 1, 2) for u in r[0][:3]):
+            continue
+        seen.add(repr(r))
+        for d in range(27):
+            jobs.append(([d % 3, d // 3 % 3, d // 9] + r[0][3:], r[1], r[2], r[3]))
+    with Pool(4) as p:
+        out = p.map(_job, jobs, chunksize=4)
+    tally, shifts, fone = {}, {}, 0
+    for ev, (x, cls) in zip(jobs, out):
+        k = cls or x
+        tally[k] = tally.get(k, 0) + 1
+        if cls:
+            fone += x[3]
+            its = ev[2] + [ev[3]]
+            narrow = len(its[0][0]) <= 3
+            key = (x[2], 'Q of item 0 at most 3 digits' if narrow else 'wider', ev[0][0], ev[0][1])
+            shifts.setdefault(key, set()).add(x[0])
+    print('sweep: %d bases, %d changes on a fresh tape; F on a 1: %d' % (len(seen), len(jobs), fone))
+    for k in sorted(tally, key=str):
+        print('  %5d %s' % (tally[k], k))
+    print('shift of the event cell by first crossing, width of the Q of item 0, d0, d1:')
+    for k in sorted(shifts, key=str):
+        print('  %s: %s' % (k, sorted(shifts[k])))
+
+
 if __name__ == '__main__':
     sys.setrecursionlimit(100000)
-    {'check': check, 'transient': transient}[sys.argv[1]](int(sys.argv[2]))
+    {'check': check, 'transient': transient, 'sweep': sweep}[sys.argv[1]](int(sys.argv[2]))
