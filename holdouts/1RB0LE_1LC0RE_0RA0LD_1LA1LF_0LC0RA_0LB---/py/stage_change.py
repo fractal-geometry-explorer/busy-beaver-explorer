@@ -74,6 +74,16 @@ changes whose three nearest left units are digits with all 27 choices of those d
 no change differs from its rule (E 297, D -2 369, D -6 684, A +2 285, A -9 242, 76 with item 0 empty, 135 E at an
 empty word set apart, and 261 A or None at a Q of item 0 of 2 or 3 digits not covered).
 
+**The left words afterwards (`settle`).**  `settle 150` reruns each of `sweep`'s 2,349 changes and follows it for
+200 events at the new event cell.  No run halts, and every event that is off the stage law is either the next change of
+stage (a carry out of R, 80) or a carry into the one place where the left words do not read as units.  That place is
+always a single cell, the *junction* (a 0 or a 1), with units at the new alignment on its right and the old units on
+its left (a digit 2 followed by a junction 1 is read as a separator).  A junction 0 always comes before a digit 0.  A
+junction followed by a digit d takes d + 1 increments and becomes a separator with that digit, and the rest of the
+carry goes on through the separator (doubled): 183 of 183 at a junction 0 and 4 of 4 at a junction 1 with d <= 1.  A
+junction 1 before a separator or a digit 2 heals (16) or moves left onto a suffix of the old units (18); 4 carries
+into a junction 1 before a digit 2 take another path (open).
+
 usage (from the repository root):
   python3 .../py/stage_change.py check STAGES     follows STAGES stages from about 10^128 events and checks every
                                                   change of stage with Z empty against the rule, cell by cell
@@ -81,6 +91,8 @@ usage (from the repository root):
                                                   with Z empty
   python3 .../py/stage_change.py sweep STAGES     transient, then those changes again on a fresh tape with all
                                                   27 choices of the three nearest left digits
+  python3 .../py/stage_change.py settle STAGES    the same changes, each followed by 200 events at the new event
+                                                  cell: the events off the stage law and the junction law
 """
 import sys
 
@@ -534,6 +546,137 @@ def sweep(stages):
         print('  %s: %s' % (k, sorted(shifts[k])))
 
 
+def units_from(t, q, lo):
+    """The left units read leftwards from the 0 cell q, as `read` reads them: (units, cell where the reading stops,
+    whether it reached the top)."""
+    us = []
+    while True:
+        if t[q] != 0:
+            return us, q, False
+        if q - 1 == lo and t[q - 1] == 1:
+            return us + ['top'], q, True
+        if q - 3 < lo:
+            return us, q, False
+        x = (t[q - 1], t[q - 2])
+        if x == (1, 0) and t[q - 3] == 1:
+            us.append('sep')
+            q -= 4
+        elif x in LD:
+            us.append(LD[x])
+            q -= 3
+        else:
+            return us, q, False
+
+
+LD = {(0, 1): 0, (1, 1): 1, (1, 0): 2}
+
+
+def left_junction(s, v):
+    """The left of the event cell v as (units, junction, old units): units that read down to the top (junction
+    None), or units, then one cell x (the junction, 0 or 1), then units that read down to the top; junction '?' if
+    neither.  A digit 2 followed by a junction 1 is read as a separator."""
+    t = s.t
+    lo = t.find(1)
+    us, q, ok = units_from(t, v - 1, lo)
+    if ok:
+        return us, None, None
+    tail, _, ok = units_from(t, q - 1, lo)
+    return canon(us, t[q], tail) if ok else (us, '?', None)
+
+
+def canon(us, x, tail):
+    """A digit 2 and a junction 1 after it are the cells of a separator."""
+    if x == 1 and us and us[-1] == 2:
+        return us[:-1] + ['sep'] + tail, None, None
+    return us, x, tail
+
+
+def carry_in(us, c):
+    """c increments into the units us (a separator doubles them): (the units it changes, the increments left)."""
+    out = []
+    for u in us:
+        if u == 'sep':
+            out.append(u)
+            c *= 2
+        else:
+            out.append((u + c) % 3)
+            c = (u + c) // 3
+        if c == 0:
+            break
+    return out, c
+
+
+def _settle_job(ev):
+    """N_SETTLE events at the new event cell after the change from ev (on a fresh tape)."""
+    s, e = build(ev)
+    v = find_event_cell(copy_sim(s), e)
+    if v is None:
+        return ['no event cell']
+    seen, prev, pj = [], None, None
+    for _ in range(N_SETTLE):
+        k, r = next_event(s, v, 10 ** 7)
+        if k != 'event':
+            seen.append(k)
+            break
+        j = left_junction(s, v)
+        if j[1] is not None:
+            seen.append('junction %s' % j[1])
+        if prev is not None and law(prev) != r:
+            if evNext(prev[1], prev[2], prev[3]) is None:
+                seen.append('off the law: carry out of R')
+            elif pj[1] is None or linc(prev[0]) is not None:
+                seen.append('off the law: other')
+            else:
+                nu, c = carry_in(pj[0], 1)
+                if c == 0:      # `read` drops the unit next to the junction, but the carry stops in it
+                    good = j == canon(nu + pj[0][len(nu):], pj[1], pj[2])
+                    seen.append('carry up to a junction: ' + ('stops before it' if good else 'differs'))
+                else:           # a junction followed by a digit d takes d + 1 increments to become a separator
+                    d = pj[2][0]
+                    if d in (0, 1, 2) and c >= d + 1:
+                        tl = pj[2][1:]
+                        for _ in range(2 * (c - d - 1)):
+                            tl = None if tl is None else linc(tl)
+                        good = j[1] is None and tl is not None and j[0] == nu + ['sep'] + tl
+                        seen.append('carry into junction %s: becomes a separator%s' % (
+                            pj[1], '' if good else ', differs'))
+                    else:
+                        moved = j[1] in (0, 1) and len(j[2]) < len(pj[2]) and j[2] == pj[2][len(pj[2]) - len(j[2]):]
+                        seen.append('carry into junction %s before %s: %s' % (
+                            pj[1], 'a separator' if d == 'sep' else 'a digit %s' % d,
+                            'healed' if j[1] is None else 'moves left' if moved else 'other'))
+        prev, pj = r, j
+    return seen
+
+
+N_SETTLE = 200
+
+
+def settle(stages):
+    """`sweep`'s changes again, each followed by N_SETTLE events at the new event cell: which events are off the
+    stage law and why, the junction in the left words, and the law of a carry into a junction 0."""
+    from multiprocessing import Pool
+    transient(stages)
+    seen, jobs = set(), []
+    for r in BASES:
+        if repr(r) in seen or len(r[0]) < 4 or any(u not in (0, 1, 2) for u in r[0][:3]):
+            continue
+        seen.add(repr(r))
+        for d in range(27):
+            jobs.append(([d % 3, d // 3 % 3, d // 9] + r[0][3:], r[1], r[2], r[3]))
+    with Pool(4) as p:
+        out = p.map(_settle_job, jobs, chunksize=8)
+    events, changes = {}, {}
+    for o in out:
+        for k in o:
+            events[k] = events.get(k, 0) + 1
+        for k in set(o):
+            changes[k] = changes.get(k, 0) + 1
+    print('settle: %d changes on a fresh tape, %d events at the new event cell after each' % (len(jobs), N_SETTLE))
+    for k in sorted(events):
+        print('  %s: %d events in %d changes' % (k, events[k], changes[k]))
+
+
 if __name__ == '__main__':
     sys.setrecursionlimit(100000)
-    {'check': check, 'transient': transient, 'sweep': sweep}[sys.argv[1]](int(sys.argv[2]))
+    {'check': check, 'transient': transient, 'sweep': sweep, 'settle': settle}[sys.argv[1]](int(sys.argv[2]))
