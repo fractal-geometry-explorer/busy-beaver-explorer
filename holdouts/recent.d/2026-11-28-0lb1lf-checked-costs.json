@@ -1,0 +1,11 @@
+{
+ "date": "2026-11-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "0LB1LF: no halt in 3.2·10^20 steps",
+ "text": "The chain-phase engine for 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF now confirms each new separator-cost combination by an exact increment and recovers from a failed check; the old version's counts were off by at most 1.3&middot;10<sup>7</sup> steps near 3.25&middot;10<sup>20</sup>. No halt in 3.2&middot;10<sup>20</sup> steps.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF"
+ ]
+}
