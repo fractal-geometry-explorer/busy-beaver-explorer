@@ -116,6 +116,18 @@ whether the sweep acts on it as a finite transducer.
   80,750,788,992,831,569,943 steps (8.07·10^19).** There it slows again: a halving chain of `(01)^n` blocks has
   formed on the left side (`(01)^53511490`, `(01)^26755744`, `(01)^13377871`, `(01)^6688936`, …), which the
   engine, written for chains on the right side, does not read yet.
+- **A general chain reader and counter skips (28 November 2026).** Seen at the turns, the tape past 8·10^19 is again
+  a halving chain on the right, `1^107022950 (001)^3 00 1^53511489 (001)^3 00 1^26755742 10011100 …`, but the
+  runs of 1s now have any parity, and each sweep turns them into `(01)` blocks and back. With `GEN=1` the engine reads a
+  level as any run of at least 25 ones, with any separator between levels. It also takes a macro step over a cycle
+  of up to 60 visits, trying every cycle length it has seen. The separators hold a binary counter (two
+  separator words as digits, at positions 2 to 21), and each count costs two more visits per carried digit. With `COMP=1` the
+  engine records composite steps: a run of macro steps that changes only separators 0..J+1 has a fixed effect on
+  the low levels and blocks and an affine step count in the start state, and is replayed in one go whenever the
+  same low pattern comes back (the counter skip). Check: from the 8.07·10^19 checkpoint, the run with composite
+  steps visits 2,212 states inside the window that plain rsim (no macro steps) covered, and all 2,212 have the same
+  step count and tape hash as plain rsim's. That is about 30 times faster here. **No halt in
+  124,105,459,396,546,847,885 steps (1.2·10^20)** (the `longrun` job, running with `QMOD=0 COMP=1 GEN=1 PMAX=60`).
 
 The same table from other starts: 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF (start B),
 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF (start C) and 1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF (start D). The same
