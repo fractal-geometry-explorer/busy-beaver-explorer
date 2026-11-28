@@ -1,0 +1,11 @@
+{
+ "date": "2026-11-28",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: the first item takes in the nearest left digits",
+ "text": "At a change of stage of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---, the two left digits next to the event cell decide where the new event cell lies. When it moves 6 cells left (state D) or 9 cells left (state A), the first item takes in two or three of those digits, and its new words are set by them. Rules now cover 118 of 186 changes in 150 stages, all matching. On a fresh tape with all 27 choices of the three nearest digits, 2,349 changes follow the rules and F never reads a 1 (<code>py/stage_change.py sweep</code>).",
+ "rests": "trusted",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---"
+ ]
+}
