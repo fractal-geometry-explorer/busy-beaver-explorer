@@ -1,0 +1,11 @@
+{
+ "date": "2026-11-28",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: the left words after a change of stage",
+ "text": "After a change of stage of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---, the left words read as units with at most one extra cell, a junction between the new and the old alignment. A carry into a junction before a digit d takes d + 1 increments and makes it a separator; this held in 187 of 187 such carries. Followed for 200 events after each of 2,349 swept changes, the runs never halt, and nothing else leaves the stage law but the next change of stage (<code>py/stage_change.py settle</code>).",
+ "rests": "trusted",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---"
+ ]
+}
