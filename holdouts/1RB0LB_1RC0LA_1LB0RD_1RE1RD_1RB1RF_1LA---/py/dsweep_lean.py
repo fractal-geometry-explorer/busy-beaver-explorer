@@ -139,6 +139,8 @@ def parse_term(s):
                 continue
             if t == 'L':
                 return res + [('L',)], i + 1
+            if t == 'blank':
+                return res + [('blank',)], i + 1
             raise ValueError(ts[i:i + 6])
     out, _ = rec(0)
     return out
@@ -146,17 +148,17 @@ def parse_term(s):
 
 def theorems(which):
     src = open(os.path.join(ROOT, 'holdouts', M[which], 'lean', 'Stops.lean')).read()
-    pat = re.compile(r'theorem (\w+) \(([^)]*) : Nat\)( \(rs : List Nat\))? \(L : Tape\) :\n(.*?) := by', re.S)
+    pat = re.compile(r'theorem (\w+) \(([^)]*) : Nat\)( \(rs : List Nat\))?( \(L : Tape\))? :\n(.*?) := by', re.S)
     res = []
     for m in pat.finditer(src):
         name = m.group(1)
         if not NAMES.match(name):
             continue
-        body = m.group(4)
+        body = m.group(5)
         cnt = re.match(r'\s*steps \((.*?)\)\s*⟨', body, re.S).group(1)
         lhs, rhs = body.split('= some')
         tape = lambda s: re.search(r'⟨blank, (.*), \.\w⟩', s, re.S).group(1)
-        res.append(dict(name=name, args=m.group(2).split(), rs=bool(m.group(3)), count=cnt,
+        res.append(dict(name=name, args=m.group(2).split(), rs=bool(m.group(3)), hasL=bool(m.group(4)), count=cnt,
                         inp=parse_term(tape(lhs)), out=parse_term(tape(rhs))))
     return res
 
@@ -200,7 +202,9 @@ def cut(items, tail):
     'nil', or ('blk', 'a', 'b') / ('O',) for L = that digit :: L'.  Returns a list of digit tokens:
     ('d', wall, run) with wall ('blk', a, b) | ('O',) and run a lin, or ('Tc'|'Zc', list), then the tail token."""
     items = normalize(items)
-    assert items[-1] == ('L',)
+    assert items[-1] in (('L',), ('blank',))
+    if items[-1] == ('blank',):
+        tail = 'nil'
     items = items[:-1]
     blocks = []         # ('k', a, b) a block 0^b 1^a; ('R', n) n blocks 0001; ('Tc'|'Zc', lst)
     cb, ca = 0, 0       # current block
@@ -290,6 +294,39 @@ def cut(items, tail):
     return [tuple(d) for d in out], tl
 
 
+# ---------------------------------------------------------------- the first sample from blank tape
+
+
+def first_sample(which):
+    """(n, l, r, digits): the first sample of the run from blank tape (state A), as the list simulator of
+    tools/lean/TM/Fin.lean holds it after n steps, and its digit list"""
+    t = M[which].split('_')
+    T = {}
+    for i, x in enumerate(t):
+        for b in (0, 1):
+            y = x[3 * b:3 * b + 3]
+            T[('ABCDEF'[i], b)] = None if y[2] == '-' else (y[0] == '1', y[1], y[2])
+    l, r, q = [], [], 'A'
+    for n in range(1, 10000):
+        w, d, q = T[(q, r[0] if r else False)]
+        if d == 'R':
+            l, r = [w] + l, r[1:]
+        else:
+            l, r = l[1:], [l[0] if l else False, w] + r[1:]
+        bits = ''.join('1' if x else '0' for x in r).rstrip('0')
+        if q == QA[which] and not any(l) and (bits.startswith('001') or bits.startswith('00001')):
+            blocks = re.findall(r'0+1+', bits)
+            digs = []
+            for bl in blocks:
+                a, b = len(bl) - bl.index('1'), bl.index('1')
+                if (a, b) == (1, 3):
+                    digs[-1][1] += 1
+                else:
+                    digs.append([(a, b), 0])
+            return n, l, r, digs
+    raise RuntimeError('no sample')
+
+
 # ---------------------------------------------------------------- Lean text
 
 FF = {0: 'false', 1: 'true'}
@@ -336,7 +373,7 @@ def items_lean(items, Lterm):
     """a tape term from items (for the instantiated theorem tape)"""
     acc = Lterm
     for x in reversed(items):
-        if x == ('L',):
+        if x in (('L',), ('blank',)):
             continue
         if x[0] == 'b':
             acc = 'cons %s (%s)' % (FF[x[1]], acc)
@@ -362,7 +399,7 @@ def subst_text(s, sub):
 def cases(th):
     """all cases of a theorem: list of (suffix, sub, tail, inp digits, out digits); sub maps each argument to a
     linear count in the case's variables"""
-    todo = [('', {}, 'L')]
+    todo = [('', {}, 'L' if th['hasL'] else 'nil')]
     done = []
     while todo:
         suf, sub, tail = todo.pop(0)
@@ -452,6 +489,9 @@ theorem blank_zeros (k : Nat) : app (List.replicate k false) blank = blank := by
 TAIL = r'''
 /-! ## No halt, reduced to digit lists -/
 
+/-- The first sample of the run from blank tape (by the list simulator, checked by the kernel). -/
+@FIRST@
+
 /-- Every sweep of the relation takes at least one step. -/
 theorem Sw.pos {d d' : List (Wall × Nat)} {n : Nat} (h : Sw d n d') : 0 < n := by
   cases h <;> omega
@@ -476,6 +516,11 @@ theorem no_halt_of_closed (I : List (Wall × Nat) → Prop) (n0 : Nat) (d0 : Lis
     exact ⟨m, hkm, d, hm⟩
   · rintro m ⟨d, hm⟩
     exact ⟨_, hm⟩
+
+/-- **No halt from blank tape follows from a closed set of digit lists that holds the first sample `D0`.** -/
+theorem no_halt_of_closed_D0 (I : List (Wall × Nat) → Prop) (hd0 : I D0)
+    (hI : ∀ d, I d → ∃ n d', Sw d n d' ∧ I d') : ¬ HaltsFromBlank :=
+  no_halt_of_closed I _ D0 first_sample hd0 hI
 '''
 
 
@@ -529,7 +574,7 @@ def main():
                 '/-- `%s`%s on digit lists. -/' % (th['name'], (' (case `%s`)' % suf[1:]) if suf else ''),
                 'theorem %s %s :' % (nm, bnd),
                 '    steps (%s) (cfgOf (%s)) = some (cfgOf (%s)) := by' % (cnt, inl, outl),
-                '  have h := %s %s%s (%s)' % (th['name'], inst, ' rs' if th['rs'] else '', Lt),
+                '  have h := %s %s%s%s' % (th['name'], inst, ' rs' if th['rs'] else '', (' (%s)' % Lt) if th['hasL'] else ''),
                 '  have e1 : tapeOf (%s) blank = %s := by' % (inl, intape),
                 '    simp only [%s]' % NF,
                 '  have e2 : tapeOf (%s) blank = %s := by' % (outl, outtape),
@@ -553,8 +598,19 @@ def main():
             '`py/dsweep_lean.py %s` in the folder of 1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---; do not edit by '
             'hand. -/' % (M[which], which))
     hand = HAND.replace('.@A', '.%s' % qa)
+    n0, l0, r0, d0 = first_sample(which)
+    B = lambda xs: '[%s]' % ', '.join('true' if x else 'false' for x in xs)
+    first = '\n'.join([
+        'def D0 : List (Wall × Nat) := [%s]' % ', '.join('(Wall.blk %d %d, %d)' % (a, b, r) for (a, b), r in d0),
+        '',
+        'theorem first_sample : steps %d init = some (cfgOf D0) := by' % n0,
+        '  refine (blank_reaches trans (q := St.A) (n := %d) (c := ⟨%s, %s, .%s⟩) (by decide +kernel)).trans ?_' % (
+            n0, B(l0), B(r0), qa),
+        '  simp only [FCfg.toCfg, cfgOf, D0, tapeOf, Wall.bits, List.replicate, List.cons_append, List.nil_append, '
+        "app_append', app_cons, app_nil, rep_zero, rep_succ', cons_false_blank]"])
+    tail_txt = TAIL.replace('@FIRST@', first)
     out = '\n'.join(['import Stops', '', 'set_option linter.unusedSimpArgs false', '', head, '', 'namespace %s' % NS[which], '', 'open TM', hand] + dthms + rel
-                    + sound + [TAIL, 'end %s' % NS[which], ''])
+                    + sound + [tail_txt, 'end %s' % NS[which], ''])
     path = os.path.join(ROOT, 'holdouts', M[which], 'lean', 'Dsweep.lean')
     if '--check' in sys.argv:
         same = os.path.exists(path) and open(path).read() == out
