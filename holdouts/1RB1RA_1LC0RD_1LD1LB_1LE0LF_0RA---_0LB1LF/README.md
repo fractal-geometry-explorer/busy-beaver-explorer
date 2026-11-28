@@ -128,6 +128,15 @@ whether the sweep acts on it as a finite transducer.
   steps visits 2,212 states inside the window that plain rsim (no macro steps) covered, and all 2,212 have the same
   step count and tape hash as plain rsim's. That is about 30 times faster here. **No halt in
   124,105,459,396,546,847,885 steps (1.2·10^20)** (the `longrun` job, running with `QMOD=0 COMP=1 GEN=1 PMAX=60`).
+- **Checked separator costs (28 November 2026).** At 3.2519·10^20 the run stopped on its own check: a
+  predicted cost was 20 steps off. The cost of the separators that a step leaves unchanged was taken from one
+  linear system for all steps, and that is not exact. Now each new combination of a cost rule and separator
+  changes is confirmed by an exact increment before it is used, a failed check drops the rule and the system
+  instead of stopping, and a composite step is replayed only when all separators past it equal the ones it was
+  recorded with. Old against new from the same checkpoint (3.246·10^20): all exits up to 3.2519·10^20 have the
+  same step count and tape hash, after that the old counts are off by up to 1.3·10^7 steps (4·10^-14 of the
+  total); both agree with the exact run (every increment simulated) on all 18 exits it reached. **No halt in
+  329,016,578,448,307,158,206 steps (3.2·10^20).**
 
 The same table from other starts: 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF (start B),
 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF (start C) and 1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF (start D). The same
