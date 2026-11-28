@@ -9,6 +9,9 @@ A state that no rule matches is reported (that is where a closed set would have 
 
     python3 py/dsweep_check.py b1|b2 STATES.txt [--sweeps N] [--every K]
         STATES.txt: lines `sweeps steps [r]W ... [z] END` (the STATELOG of py/lean.py, or a FULLLOG of py/tacc.py)
+    python3 py/dsweep_check.py b1|b2 --blank STEPS
+        the direct run from blank tape: every pair of consecutive samples (from the first, D0 of Dsweep.lean) must
+        be one digit rule, with the same step count
 """
 import collections
 import os
@@ -207,8 +210,69 @@ def show(ds, k=8):
         ' ...' if len(ds) > k else '')
 
 
+def cut_bits(bits):
+    blocks = re.findall(r'0+1+', bits.rstrip('0'))
+    ds = []
+    for b in blocks:
+        a, z = len(b) - b.index('1'), b.index('1')
+        if (a, z) == (1, 3):
+            ds[-1][1] += 1
+        else:
+            ds.append([('blk', a, z), 0])
+    return canon([(w, r) for w, r in ds])
+
+
+def blank_run(which, N):
+    """direct run from blank tape; compare consecutive samples with the rules"""
+    R = rules(which)
+    t = D.M[which].split('_')
+    T = {}
+    for i, x in enumerate(t):
+        for b in (0, 1):
+            y = x[3 * b:3 * b + 3]
+            T[('ABCDEF'[i], b)] = None if y[2] == '-' else (int(y[0]), 1 if y[1] == 'R' else -1, y[2])
+    qa = D.QA[which]
+    size = 1 << 22
+    tape = bytearray(size)
+    h = lo = hi = size // 2
+    q, n, prev, ok, bad = 'A', 0, None, 0, 0
+    used = collections.Counter()
+    while n < N:
+        w, d, q = T[(q, tape[h])]
+        tape[h] = w
+        h += d
+        n += 1
+        if h < lo:
+            lo = h
+        elif h > hi:
+            hi = h
+        if q == qa and h <= lo and tape[h] == 0:
+            bits = tape[h:hi + 1].translate(bytes.maketrans(b'\x00\x01', b'01')).decode()
+            if not (bits.startswith('001') or bits.startswith('00001')):
+                continue
+            ds = cut_bits(bits)
+            if prev is not None:
+                m = step(R, prev[1])
+                if m and canon(m[0][1]) == ds and m[0][2] == n - prev[0]:
+                    ok += 1
+                    used[m[0][0].name] += 1
+                else:
+                    bad += 1
+                    print('step %d -> %d: %s => %s  %s' % (prev[0], n, show(prev[1], 10), show(ds, 10),
+                                                           'MISMATCH' if m else 'NO RULE'))
+            else:
+                print('first sample at step %d: %s' % (n, show(ds)))
+            prev = (n, ds)
+    print('%d sweeps from blank tape to step %d: %d matched, %d not; %d of %d rules used' % (
+        ok + bad, N, ok, bad, len(used), len(R)))
+    return bad == 0
+
+
 def main():
-    which, path = sys.argv[1], sys.argv[2]
+    which = sys.argv[1]
+    if '--blank' in sys.argv:
+        sys.exit(0 if blank_run(which, int(float(sys.argv[sys.argv.index('--blank') + 1]))) else 1)
+    path = sys.argv[2]
     nsw = int(sys.argv[sys.argv.index('--sweeps') + 1]) if '--sweeps' in sys.argv else 1
     every = int(sys.argv[sys.argv.index('--every') + 1]) if '--every' in sys.argv else 1
     import caccel as C

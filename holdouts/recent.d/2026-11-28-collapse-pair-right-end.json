@@ -1,0 +1,12 @@
+{
+ "date": "2026-11-28",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA--- and its twin: the right-end sweeps in Lean, and no halt reduced to a closed set that holds the first sample",
+ "text": "<code>lean/Stops.lean</code> now also proves the sweeps whose carry stops on a wall with no run at the end of the tape, or reaches the blank tape (26 more pieces), giving 106 rules on digit lists in all. Lean proves that blank tape reaches the first sample <code>D0</code> (8 steps; 3 for the twin), and <code>no_halt_of_closed_D0</code> turns any set of digit lists that holds <code>D0</code> and is kept by the rules into a proof of no halt. Every one of the 151,146 sweeps of the direct run to 10<sup>9</sup> steps (150,923 for the twin) is one of the rules. Still open: the closed set.",
+ "rests": "lean",
+ "machines": [
+  "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---",
+  "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---"
+ ]
+}

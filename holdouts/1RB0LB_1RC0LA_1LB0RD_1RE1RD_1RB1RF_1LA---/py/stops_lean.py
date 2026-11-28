@@ -23,6 +23,11 @@ block and the sweep ends at the other kind of sample, E0 (`0^inf A> 0 0 0 0 1 (0
 `endE0` and `sweepGenE0`.  From E0, `e0toE`: 8 steps to an E sample, whatever the tape, the end run becoming an O
 digit.  With Chain.lean, this covers every stop part of the rule table.
 
+The right end (added 28 November 2026): early in the run the carry can stop on a wall with no run at the very end
+of the tape, or pass every digit and reach the blank tape.  For the end shapes `end` (nothing left: the blank),
+`end_b1_1`, `end_b1_2`, `end_b2_5`, `end_b1_1_b2_1` and, after E0, `end_b2_3`, `end_b4_3`, the same theorems are
+proved with the blank tape `0^inf` in place of the rest L.
+
     python3 py/stops_lean.py b1|b2            write the Lean file
     python3 py/stops_lean.py b1|b2 --check    compare with the file
 """
@@ -50,6 +55,10 @@ SHAPES = [
 ]
 # stop parts after which the sweep ends at E0
 SHAPES_E0 = [('b2_3_b1_2', ('b1_2', 'b2_3'), ('v', 0)), ('b2_3_b1_1', ('b1_1', 'b2_3'), ('v+1', 0))]
+# the right end (29 November 2026): the stop part is the last digit of the tape (or nothing), blank after it
+SHAPES_END = [('end', (), ()), ('end_b1_1', ('b1_1',), (0,)), ('end_b1_2', ('b1_2',), (0,)),
+              ('end_b2_5', ('b2_5',), (0,)), ('end_b1_1_b2_1', ('b2_1', 'b1_1'), (0, 0))]
+SHAPES_END_E0 = [('end_b2_3', ('b2_3',), (0,)), ('end_b4_3', ('b4_3',), (0,))]
 
 
 def wall(n):
@@ -106,14 +115,15 @@ def main():
                         and c.right[:3] == [0, 0, 1])
     pieces, sweeps, e0pieces, e0sweeps = [], [], [], []
     qa = rel.get('A', 'A')
-    for name, walls, runs in SHAPES:
+    for name, walls, runs in SHAPES + SHAPES_END:
+        tail, Lb, La = ('0^inf', '', '') if name.startswith('end') else ('L', ' (L : Tape)', ' L')
         cl = cells(walls, runs)
         vs = sorted({r for r in runs if r != 0 for r in [r.split('+')[0]]})
         what = describe(walls, runs)
         for kind, start, doc in [
-                ('bottom', '0^inf %s> 0 0 1 (0001)^z %s L' % (qa, cl),
+                ('bottom', '0^inf %s> 0 0 1 (0001)^z %s %s' % (qa, cl, tail),
                  'No T digit: the carry stops on %s at the bottom.' % what),
-                ('bottomT0', '0^inf %s> 0 0 1 (0001)^z 0 0 0 1 1 1 %s L' % (qa, cl),
+                ('bottomT0', '0^inf %s> 0 0 1 (0001)^z 0 0 0 1 1 1 %s %s' % (qa, cl, tail),
                  'A borrow at the bottom: one T digit with no block, then %s.' % what)]:
             fin = run_to(m, start, sample)
             text, _ = symtm.prove(m, '%s_%s' % (kind, name), Config.parse(start), fin, doc=doc, rotate=True,
@@ -124,7 +134,7 @@ def main():
                  'The carry stops on %s after a top T digit of `s + 1` blocks.' % what),
                 ('borrowW', '(1110)^r 1 1 1 0 1 1', '[r, 0]', ['r'],
                  'A borrow: the carry stops on %s after a T digit of `r` blocks and one with no block.' % what)]:
-            start = 'X 1 1 1 0 1 1 %s D> %s L' % (top, cl)
+            start = 'X 1 1 1 0 1 1 %s D> %s %s' % (top, cl, tail)
             fin = run_to(m, start, back)
             text, _ = symtm.prove(m, '%s_%s' % (kind, name), Config.parse(start), fin, doc=doc, rotate=True,
                                   count_first=True, max_seg=400)
@@ -143,12 +153,12 @@ def main():
                                            'a T digit of `r` blocks, then one with no block'))
             sweeps.append('\n'.join([
                 '/-- %s -/' % sdoc,
-                'theorem %s (z %s : Nat) (rs : List Nat) (L : Tape) :' % (sname, ' '.join(allv)),
+                'theorem %s (z %s : Nat) (rs : List Nat)%s :' % (sname, ' '.join(allv), Lb),
                 '    steps (12 * z + cost rs + (%s))' % tot.lean(),
                 '      ⟨blank, app [false, false, true] (rep z [false, false, false, true] (Tc (rs ++ %s) (%s))), .%s⟩' % (tops, S, qa),
                 '      = some ⟨blank, app [false, false, true] (rep (z + 2) [false, false, false, true] (Zc rs (app [false, false, false, false, false, true] (%s)))), .%s⟩ := by' % (Mt, qa),
-                '  have h := sweepGen z (%s) rs %s (by simp) (%s) _ (%s) (fun X => %s_%s %s X L) (%s)' % (
-                    K, tops, S, Mt, kind, name, ' '.join(allv), hN),
+                '  have h := sweepGen z (%s) rs %s (by simp) (%s) _ (%s) (fun X => %s_%s %s X%s) (%s)' % (
+                    K, tops, S, Mt, kind, name, ' '.join(allv), La, hN),
                 '  rw [show fcost %s + (%s) + 21 = %s by simp [fcost] <;> omega] at h' % (tops, K, tot.lean()),
                 '  exact h', '']))
 
@@ -171,17 +181,18 @@ def main():
         fin = run_to(m, start, stop)
         text, _ = symtm.prove(m, nm, Config.parse(start), fin, doc=doc, rotate=True, count_first=True, max_seg=400)
         e0pieces.append(text)
-    for name, walls, runs in SHAPES_E0:
+    for name, walls, runs in SHAPES_E0 + SHAPES_END_E0:
+        tail, Lb, La = ('0^inf', '', '') if name.startswith('end') else ('L', ' (L : Tape)', ' L')
         cl = cells(walls, runs)
         vs = sorted({r.split('+')[0] for r in runs if r != 0})
         what = describe(walls, runs)
-        start = '0^inf %s> 0 0 1 (0001)^z %s L' % (qa, cl)
+        start = '0^inf %s> 0 0 1 (0001)^z %s %s' % (qa, cl, tail)
         fin = run_to(m, start, samp0)
         text, _ = symtm.prove(m, 'bottomE_%s' % name, Config.parse(start), fin, rotate=True, count_first=True,
                               max_seg=400, doc='No T digit: the carry stops on %s and the sweep ends at E0.' % what)
         e0pieces.append(text)
         for kind, top, tops, tvars in [('stopE', '(1110)^s+1', '[s + 1]', ['s']), ('stopE0', '', '[0]', [])]:
-            start = 'X 1 1 1 0 1 1 %s D> %s L' % (top, cl)
+            start = 'X 1 1 1 0 1 1 %s D> %s %s' % (top, cl, tail)
             fin = run_to(m, start, bndE)
             assert fin.right[:8] == P8
             doc = 'The carry stops on %s after a top T digit of %s, and goes back towards E0.' % (
@@ -201,12 +212,12 @@ def main():
                     'more block, and `M` is what the stop leaves.' % (what, '`s + 1` blocks' if tvars else 'no block'))
             e0sweeps.append('\n'.join([
                 '/-- %s -/' % sdoc,
-                'theorem %s (z %s : Nat) (rs : List Nat) (L : Tape) :' % (sname, ' '.join(allv)),
+                'theorem %s (z %s : Nat) (rs : List Nat)%s :' % (sname, ' '.join(allv), Lb),
                 '    steps (10 * z + costE rs + (%s))' % tot.lean(),
                 '      ⟨blank, app [false, false, true] (rep z [false, false, false, true] (Tc (rs ++ %s) (%s))), .%s⟩' % (tops, S, qa),
                 '      = some ⟨blank, app [false, false, false, false, true] (rep (z + 1) [false, false, false, true] (Zc rs (app [false, false, false, false, false, true] (%s)))), .%s⟩ := by' % (Mt, qa),
-                '  have h := sweepGenE0 z (%s) rs %s (by simp) (%s) (%s) (fun X => %s_%s %s X L)' % (
-                    K, tops, S, Mt, kind, name, ' '.join(allv)),
+                '  have h := sweepGenE0 z (%s) rs %s (by simp) (%s) (%s) (fun X => %s_%s %s X%s)' % (
+                    K, tops, S, Mt, kind, name, ' '.join(allv), La),
                 '  rw [show fcost %s + (%s) + 14 = %s by simp [fcost] <;> omega] at h' % (tops, K, tot.lean()),
                 '  exact h', '']))
     hand = open(os.path.join(HERE, 'stops_lean.lean.in')).read()

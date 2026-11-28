@@ -550,35 +550,34 @@ digit `(w, r)` is a wall `w` and then `r` blocks `0001`, where the wall `blk a b
 A sample is the head in state A at the left end, in front of a list of digits, the nearest first; the first digit
 is the end, `blk 1 2` (E) or `blk 1 4` (E0). Z is `blk 1 5` and T is `blk 3 3`.
 
-* **76 digit rules.** Each sweep theorem gives one rule on digit lists, or a few when the cut of its result into
+* **106 digit rules.** Each sweep theorem gives one rule on digit lists, or a few when the cut of its result into
   digits depends on a run: a run of blocks next to a 1 or to leftover 0s is cut differently when it is 0, 1 or
   more, and leftover 0s join the first wall of the rest of the tape. For example `sweep_b1_1` splits into the case
   where the top T digit had 1 block (the stop becomes the wall `b2_5`) and the case where it had more (`Z`, `b2_3`,
   `b1_2`). The cuts are made by the script and each one is checked by Lean: the two lists' tapes equal the
-  theorem's tapes (`d_*`, 76 theorems).
+  theorem's tapes (`d_*`, 106 theorems).
+* **The right end.** Early in the run the carry sometimes stops on a wall with no run at the very end of the list
+  (`b1_1`, `b1_2`, `b2_5`, `b1_1 b2_1`, and after E0 `b2_3`, `b4_3`), or passes every digit and reaches the blank
+  tape. `lean/Stops.lean` proves these sweeps too, with the blank tape in place of the rest of the tape (26 more
+  pieces), and they give 30 of the 106 rules.
 * **The relation `Sw d n d'`** has one constructor per rule, and `Sw.sound` proves that `steps n` takes the sample
   of `d` to the sample of `d'`.
-* **`no_halt_of_closed`.** If a set of digit lists holds a sample reached from blank tape, and from each of its
-  members some rule leads back into the set, the machine does not halt from blank tape. The only axioms used are
-  `propext` and `Quot.sound`.
+* **The first sample.** `first_sample`: from blank tape, 8 steps reach the sample of `D0 = [(E, 0), (b1_1, 0)]`
+  (the twin: 3 steps, `D0 = [(E, 0)]`), by a kernel computation.
+* **`no_halt_of_closed_D0`.** If a set of digit lists holds `D0`, and from each of its members some rule leads back
+  into the set, the machine does not halt from blank tape. The only axioms used are `propext` and `Quot.sound`.
 
 **The rules match the exact run.** `py/dsweep_check.py` matches the same rules in Python and compares them with the
 exact sweeps of `py/cdigits.py`: 2,000 sweeps from each of the 712 states logged by the lean accelerator of b1
 between 2.7x10^125 and 9.6x10^235 steps, 1,424,000 sweeps in all. Every one is matched by a rule, with the same next
-list and the same step count. Only 19 of the 76 rules occur there.
+list and the same step count. `python3 py/dsweep_check.py b1 --blank N` runs the machine directly from blank tape
+and checks every pair of consecutive samples, from `D0` on, against the rules: to 10^9 steps all 151,146 sweeps of b1 and all 150,923 of the twin are matched, with the same next list and step count (33 and 28 of the 106 rules occur).
 
-**What is still missing.** Two things:
-
-1. *The right end.* Early in the run the carry sometimes passes every digit and reaches the blank tape, or stops on
-   a wall with no run at the very end of the list (`b1_1`, `b2_3`, `b2_5`, `b1_1 b2_1`, `b4_3`, `b1_2`); these are
-   the right-end events of the law. They are not in the rule table. The first is at step 8, and there are 54 of
-   them, of 14 kinds, among the 45,036 sweeps of the first 10^8 steps (every other sweep there is matched by a
-   rule). A sample reached from blank by a
-   kernel computation is that early, so these end rules are needed before `no_halt_of_closed` can be used.
-2. *The closed set.* Some rules produce walls that no rule handles: `b2_5` and `b5_5` when the top T digit under a
-   stop on `b1_1`, `(b1_1 b1_2)` or `(b1_1 b3_1)` has exactly one block, `b4_2` after a borrow under `(b1_1 b3_1)`,
-   and `b2_4` or `b3_7` when the run between `b5_3` and `O` is 0 or 1. A closed set has to show that these cases
-   never come up, which needs facts about the runs of neighbouring digits, not only about the walls.
+**What is still missing: the closed set.** Some rules produce walls that no rule handles: `b2_5` and `b5_5` when the
+top T digit under a stop on `b1_1`, `(b1_1 b1_2)` or `(b1_1 b3_1)` has exactly one block, `b4_2` after a borrow
+under `(b1_1 b3_1)`, `b2_4` or `b3_7` when the run between `b5_3` and `O` is 0 or 1, and the end walls `b4_5`,
+`b3_2`, `b2_1` once they are no longer at the end. A closed set has to show that these cases never come up, which
+needs facts about the runs of neighbouring digits, not only about the walls.
 
 ## What is proved, and how firmly
 
@@ -602,8 +601,8 @@ list and the same step count. Only 19 of the 76 rules occur there.
 | kernel | **The generic counter sweep, for every number of carry digits.** A sweep whose carry passes any list of T digits and stops on a Z or an O digit, for all run lengths: T digits become Z with the same runs, the top one loses 1 or 2 blocks, the stop digit goes up by one, the end run gains 2, in 12 steps per block and 16 per carry digit plus 12 z + 20 (Z) or 12 z + 18 (O). | `sweepZ`, `sweepO`, `lean/Chain.lean`, generated by `py/chain_lean.py b1` |
 | kernel | **The other stop rules, for every number of carry digits.** The odd walls b1_1, b2_2, b1_6, b1_7, b3_5, the wall pairs (b1_1 b1_2), (b1_2 b1_2), (b1_1 b3_1), (b5_3 O), and Z and O, each after no T digit, a borrow at the bottom, any T digits and a top one with `s + 1` blocks, or any T digits ending in a borrow: every chain of T digits, all run lengths. The rules that change the far end are in the next row. | `sweepGen`, `sweep_*`, `borrow_*`, `bottom_*`, `bottomT0_*`, `lean/Stops.lean`, generated by `py/stops_lean.py b1` |
 | kernel | **The far-end rules, for every number of carry digits.** After the pairs (b2_3 b1_2) and (b2_3 b1_1) the sweep ends at an E0 sample, for every chain of T digits (`sweepGenE0`); from any E0 sample the next sample is E, 8 steps later, the end run becoming an O digit (`e0toE`). With the other stop rules this covers every stop part of the rule table. | `sweepGenE0`, `sweepE_*`, `sweepE0top_*`, `bottomE_*`, `e0toE`, `lean/Stops.lean`, generated by `py/stops_lean.py b1` |
-| kernel | **Sweeps on digit lists, and no halt from a closed set of digit lists.** The 26 sweep theorems, cut into digits, give 76 rules on lists of digits (`Sw`), each a run of the machine from sample to sample (`Sw.sound`). If a set of digit lists holds a sample reached from blank tape and every member has a rule leading back into it, the machine does not halt from blank tape (`no_halt_of_closed`). Finding that set, and the rules for carries that reach the right end, is open. | `Sw.sound`, `no_halt_of_closed`, `lean/Dsweep.lean`, generated by `py/dsweep_lean.py b1` |
-| trusted | **The digit rules match the exact run.** 1,424,000 exact sweeps of b1 from 712 states between 2.7x10^125 and 9.6x10^235 steps: each is matched by one of the 76 rules, with the same next list and step count. | `python3 py/dsweep_check.py b1 STATES --sweeps 2000` |
+| kernel | **Sweeps on digit lists, and no halt from a closed set of digit lists.** The sweep theorems, the right end included, cut into digits, give 106 rules on lists of digits (`Sw`), each a run of the machine from sample to sample (`Sw.sound`). Blank tape reaches the sample of `D0` in 8 steps (`first_sample`). If a set of digit lists holds `D0` and every member has a rule leading back into it, the machine does not halt from blank tape (`no_halt_of_closed_D0`). Finding that set is open. | `Sw.sound`, `first_sample`, `no_halt_of_closed_D0`, `lean/Dsweep.lean`, generated by `py/dsweep_lean.py b1` |
+| trusted | **The digit rules match the exact run.** 1,424,000 exact sweeps of b1 from 712 states between 2.7x10^125 and 9.6x10^235 steps: each is matched by one of the 106 rules, with the same next list and step count. From blank tape to 10^9 steps: all 151,146 sweeps, from `D0` on, are matched (33 rules occur), the right end included. | `python3 py/dsweep_check.py b1 STATES --sweeps 2000`, `python3 py/dsweep_check.py b1 --blank 1e9` |
 | trusted | **No halt in the first 3.09x10^54 steps, through the middle collapse at 2.58x10^54 and the oldest-segment collapse at 2.8x10^54 to 3.0x10^54.** The lean accelerator (closed-form jumps over periods of the low system, every other sweep exact) reproduces all 206 logged states of the counter-macro run to 8.2x10^51 steps, step counts included, and its jumps equal plain sweeps wherever compared. | `py/lean.py run`, `py/lean.py verify`, `py/lean.py test`; `data/b1_lean.log` |
 | trusted | **No halt in the first 6.1x10^135 steps, through the end counter merging at 4.8x10^54 and about 87 more middle collapses.** The lean accelerator with cycle reuse reproduces every logged state of the counter-macro run and of the slower lean runs, step counts included; each middle collapse takes 2 blocks from the oldest segment (241 left) and multiplies the step count by about 9. | `py/lean.py run`, `py/lean.py verify`, `data/b1_lean2.log` |
 | trusted | **No halt in the first 6.5x10^197 (b1) and 7.2x10^196 (b2) steps, through the twin's oldest-segment collapse near 3.6x10^192.** The lean accelerator runs on from 3.0x10^121; in the twin the oldest segment runs out as forecast, the empty digit is absorbed and the usual cycle returns by 1.2x10^194. | `py/lean.py run`, `data/b1_lean4.log`, `data/b2_lean4.log` |
