@@ -1,0 +1,11 @@
+{
+ "date": "2026-11-28",
+ "prs": [],
+ "kind": "evidence",
+ "title": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: the junction law on the real run",
+ "text": "The junction cell in the left words of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- is also there in the real run: rebuilt tapes match it cell by cell. In 300 stages, carries into a junction before a digit 0 or 1 make it a separator in 52 of 55 cases. The 3 others, a junction just after a separator, are still to decode (<code>py/stage_change.py junctions</code>).",
+ "rests": "trusted",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---"
+ ]
+}

@@ -81,8 +81,14 @@ always a single cell, the *junction* (a 0 or a 1), with units at the new alignme
 its left (a digit 2 followed by a junction 1 is read as a separator).  A junction 0 always comes before a digit 0.  A
 junction followed by a digit d takes d + 1 increments and becomes a separator with that digit, and the rest of the
 carry goes on through the separator (doubled): 183 of 183 at a junction 0 and 4 of 4 at a junction 1 with d <= 1.  A
-junction 1 before a separator or a digit 2 heals (16) or moves left onto a suffix of the old units (18); 4 carries
-into a junction 1 before a digit 2 take another path (open).
+junction 1 before a separator heals (16) or moves left onto a suffix of the old units (11); before a digit 2 it heals
+(2) or moves left (9).
+
+**On the real run (`junctions`).**  The rebuilt tapes are the real ones cell by cell left of the new event cell,
+junctions included.  `junctions 300` follows 300 stages with the jumps of the law (looking for each new event cell on
+a copy, since the search runs the tape on) and checks every carry into a junction: 41 of 41 at a junction 0 and 11 of
+14 at a junction 1 before a digit 0 or 1 follow the separator law; 3 at a junction 1 just after a separator differ
+(open); before a separator a junction 1 healed 8 times and moved left 13 times, before a digit 2 it moved left 7 times.
 
 usage (from the repository root):
   python3 .../py/stage_change.py check STAGES     follows STAGES stages from about 10^128 events and checks every
@@ -93,6 +99,8 @@ usage (from the repository root):
                                                   27 choices of the three nearest left digits
   python3 .../py/stage_change.py settle STAGES    the same changes, each followed by 200 events at the new event
                                                   cell: the events off the stage law and the junction law
+  python3 .../py/stage_change.py junctions STAGES every carry into a junction of the left words in STAGES stages
+                                                  of the real run
 """
 import sys
 
@@ -606,6 +614,67 @@ def carry_in(us, c):
     return out, c
 
 
+def junction_carry(pj, j):
+    """What a carry that runs through the units before the junction does, from the left reading pj (`left_junction`)
+    at an event to the reading j at the next."""
+    nu, c = carry_in(pj[0], 1)
+    if c == 0:      # `read` drops the unit next to the junction, but the carry stops in it
+        good = j == canon(nu + pj[0][len(nu):], pj[1], pj[2])
+        return 'carry up to a junction: ' + ('stops before it' if good else 'differs')
+    d = pj[2][0]    # a junction followed by a digit d <= 1 takes d + 1 increments to become a separator
+    if d in (0, 1) and c >= d + 1:
+        tl = pj[2][1:]
+        for _ in range(2 * (c - d - 1)):
+            tl = None if tl is None else linc(tl)
+        good = j[1] is None and tl is not None and j[0] == nu + ['sep'] + tl
+        return 'carry into junction %s: becomes a separator%s' % (pj[1], '' if good else ', differs')
+    moved = j[1] in (0, 1) and len(j[2]) < len(pj[2]) and j[2] == pj[2][len(pj[2]) - len(j[2]):]
+    return 'carry into junction %s before %s: %s' % (pj[1], 'a separator' if d == 'sep' else 'a digit %s' % d,
+                                                      'healed' if j[1] is None else 'moves left' if moved else 'other')
+
+
+def junctions(stages):
+    """Follows STAGES stages from about 10^128 events (with the jumps of the law, as `check`, but looking for the
+    new event cell on a copy) and checks every carry into a junction of the left words (`junction_carry`)."""
+    tr = ptab(M)
+    s, cell, events, e0 = reach_stage(tr)
+    print('%s: about 10^%d events from blank tape (defects.py)' % (M, len(str(events)) - 1))
+    s.v = getattr(s, 'v', None)
+    e, stage, tally, seen = None, 0, {}, 0
+    while stage < stages:
+        ep = e
+        e = find_event_cell(copy_sim(s), e)     # on a copy, so that no event at the new cell is skipped
+        if e is None:
+            print('no event cell found')
+            break
+        if e != ep:
+            stage += 1
+        while True:
+            ev, r = next_event(s, e)
+            if ev != 'event':
+                print(ev)
+                return
+            while law(r) is None and linc(r[0]) is None and evNext(r[1], r[2], r[3]) is not None:
+                pj = left_junction(s, e)
+                ev, r = next_event(s, e)
+                if ev != 'event':
+                    print(ev)
+                    return
+                k = junction_carry(pj, left_junction(s, e)) if pj[1] in (0, 1) else 'no junction %s' % pj[1]
+                tally[k] = tally.get(k, 0) + 1
+            if left_junction(s, e)[1] is not None:
+                seen += 1
+            if law(r) is None:
+                break
+            j = longest(lambda x: jump(r, x))
+            if j > 1:
+                write(s, e, jump(r, j - 1))
+        sys.stdout.flush()
+    print('%d stages; %d events read with a junction in the left words; carries into a junction:' % (stage, seen))
+    for k in sorted(tally):
+        print('  %5d %s' % (tally[k], k))
+
+
 def _settle_job(ev):
     """N_SETTLE events at the new event cell after the change from ev (on a fresh tape)."""
     s, e = build(ev)
@@ -627,24 +696,7 @@ def _settle_job(ev):
             elif pj[1] is None or linc(prev[0]) is not None:
                 seen.append('off the law: other')
             else:
-                nu, c = carry_in(pj[0], 1)
-                if c == 0:      # `read` drops the unit next to the junction, but the carry stops in it
-                    good = j == canon(nu + pj[0][len(nu):], pj[1], pj[2])
-                    seen.append('carry up to a junction: ' + ('stops before it' if good else 'differs'))
-                else:           # a junction followed by a digit d takes d + 1 increments to become a separator
-                    d = pj[2][0]
-                    if d in (0, 1, 2) and c >= d + 1:
-                        tl = pj[2][1:]
-                        for _ in range(2 * (c - d - 1)):
-                            tl = None if tl is None else linc(tl)
-                        good = j[1] is None and tl is not None and j[0] == nu + ['sep'] + tl
-                        seen.append('carry into junction %s: becomes a separator%s' % (
-                            pj[1], '' if good else ', differs'))
-                    else:
-                        moved = j[1] in (0, 1) and len(j[2]) < len(pj[2]) and j[2] == pj[2][len(pj[2]) - len(j[2]):]
-                        seen.append('carry into junction %s before %s: %s' % (
-                            pj[1], 'a separator' if d == 'sep' else 'a digit %s' % d,
-                            'healed' if j[1] is None else 'moves left' if moved else 'other'))
+                seen.append(junction_carry(pj, j))
         prev, pj = r, j
     return seen
 
@@ -679,4 +731,4 @@ def settle(stages):
 
 if __name__ == '__main__':
     sys.setrecursionlimit(100000)
-    {'check': check, 'transient': transient, 'sweep': sweep, 'settle': settle}[sys.argv[1]](int(sys.argv[2]))
+    {'check': check, 'transient': transient, 'sweep': sweep, 'settle': settle, 'junctions': junctions}[sys.argv[1]](int(sys.argv[2]))
