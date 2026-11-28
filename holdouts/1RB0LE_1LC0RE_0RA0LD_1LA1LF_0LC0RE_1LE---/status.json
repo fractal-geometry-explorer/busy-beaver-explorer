@@ -192,8 +192,8 @@
   {
    "level": "trusted",
    "title": "The left words after a change",
-   "where": "py/stage_change.py settle (in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---)",
-   "text": "After a change of stage, the left words read as units at the new alignment, then at most one extra cell (the junction, a 0 or a 1), then the old units down to the top. In 2,349 changes rebuilt on a fresh tape and followed for 200 events each, no run halts, and every event off the stage law is either the next change of stage or a carry into the junction. A junction followed by a digit d takes d + 1 increments and becomes a separator, and the rest of the carry goes on through it. This holds in 183 of 183 carries into a junction 0 and 4 of 4 into a junction 1 before a digit 0 or 1. A junction 1 before a separator or a digit 2 heals or moves left; 4 such carries are not decoded yet."
+   "where": "py/stage_change.py settle, junctions (in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---)",
+   "text": "After a change of stage, the left words read as units at the new alignment, then at most one extra cell (the junction, a 0 or a 1), then the old units down to the top. In 2,349 changes rebuilt on a fresh tape and followed for 200 events each, no run halts, and every event off the stage law is either the next change of stage or a carry into the junction. A junction followed by a digit d takes d + 1 increments and becomes a separator, and the rest of the carry goes on through it. This holds in 183 of 183 carries into a junction 0 and 4 of 4 into a junction 1 before a digit 0 or 1; a junction 1 before a separator or a digit 2 heals or moves left. The rebuilt tapes match the real run cell by cell, and in 300 stages of the real run the law holds for 41 of 41 carries into a junction 0 and 11 of 14 into a junction 1 before a digit 0 or 1; 3 carries into a junction 1 just after a separator take another path, still to decode."
   },
   {
    "level": "open",
