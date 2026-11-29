@@ -738,7 +738,7 @@ static long pcount[64]; static long exr[4];
 // An Eff is the effect of a run of macro steps that changes only separators 0..J+1 (and levels 0..J+2):
 // level and block deltas, the new low separators, and the step count as an affine function of the start state.
 struct Eff { int J=0; long nsteps=0; vector<i128> da, dex, minex; vector<int> newsep; i128 cost0=0; vector<i128> Wa, WP, We; map<int,long> np; MState ref; int mx=-1; };
-static unordered_map<string,Eff> comps; static long ncomp_used=0, ncomp_made=0, ncompbad=0, cbt[3]; static bool COMP = getenv("COMP")!=nullptr;
+static unordered_map<string,Eff> comps; static long ncomp_used=0, ncomp_made=0, ncompbad=0, cbt[3], nlin=0; static bool LIN = getenv("LIN")!=nullptr; static bool COMP = getenv("COMP")!=nullptr;
 static string compkey(const MState& P, int J){
     string k=to_string(J)+"|"+to_string(P.restid)+"|"+to_string(P.a.size())+"|"+to_string(P.state)+"|";
     for(int j=0;j<=J+3 && j<(int)P.sep.size();j++) k+=to_string(P.sep[j])+",";
@@ -805,7 +805,7 @@ static void chain_phase(RSim& m, long verify, double deadline, chrono::steady_cl
     static double lastcp=0;
     while(true){
         double el=chrono::duration<double>(chrono::steady_clock::now()-t0).count(); if(el>=deadline) break;
-        if(el-lastcp>=60 && (cst.macro+cst.oracle)%64==0){ lastcp=el; printf("  chain %8.1fs cbt %ld/%ld/%ld mism %ld/%ld/%ld comps %zu used %ld ofail %ld/%ld/%ld L %zu steps %s (10^%.3f) levels %zu a0 %s macro %ld oracle %ld costs %zu\n", el, cbt[0],cbt[1],cbt[2], nmismatch, ginconsist, ncompbad, comps.size(), ncomp_used, ofail[0],ofail[1],ofail[2], m.L.size(), i2s(m.steps).c_str(), log10((double)m.steps), P.a.size(), i2s(P.a[0]).c_str(), cst.macro, cst.oracle, costs.size()); fflush(stdout); }
+        if(el-lastcp>=60 && (cst.macro+cst.oracle)%64==0){ lastcp=el; printf("  chain %8.1fs lin %ld cbt %ld/%ld/%ld mism %ld/%ld/%ld comps %zu used %ld ofail %ld/%ld/%ld L %zu steps %s (10^%.3f) levels %zu a0 %s macro %ld oracle %ld costs %zu\n", el, nlin, cbt[0],cbt[1],cbt[2], nmismatch, ginconsist, ncompbad, comps.size(), ncomp_used, ofail[0],ofail[1],ofail[2], m.L.size(), i2s(m.steps).c_str(), log10((double)m.steps), P.a.size(), i2s(P.a[0]).c_str(), cst.macro, cst.oracle, costs.size()); fflush(stdout); }
         if(getenv("LOGVIS") && m.steps<=(i128)atof(getenv("LOGVIS"))){ if(dirty){ materialize(m,P); dirty=false; } printf("VIS %s %s\n", i2s(m.steps).c_str(), tapehash(m).c_str()); }
         if(COMP){ bool used=false; for(int J=(int)P.sep.size()-7; J>=0 && !used; J--){ auto it=comps.find(compkey(P,J)); if(it==comps.end()) continue; MState Qc; i128 cc;
                 if(eff_apply(it->second,P,Qc,cc)){ Eff X=it->second; X.ref=P; X.cost0=cc; X.mx=J+1;
@@ -828,6 +828,16 @@ static void chain_phase(RSim& m, long verify, double deadline, chrono::steady_cl
         string gs; if(can && gk) gs=key+"/"+gsig(gdiff(*cm,P,keypos(key)));
         if(can && gk && !(verify>0 && (cm->uses<verify || !gver.count(gs)))){
             if(getenv("DUMPSEQ")){ static long nq=0; if(nq++<atol(getenv("DUMPSEQ"))){ printf("SEQ p%d c %s a0 %s |",gper,i2s(pc).c_str(),i2s(P.a[0]).c_str()); for(auto x:P.sep) printf(" %d",x); printf(" | da"); for(size_t k=0;k<P.a.size();k++) printf(" %s",i2s(Q.a[k]-P.a[k]).c_str()); printf(" | ex"); for(size_t i=0;i<P.ex.size();i++) printf(" %s",i2s(Q.ex[i].c-P.ex[i].c).c_str()); printf("\n"); } }
+            if(LIN && P.a==Q.a && P.sep==Q.sep && P.tail==Q.tail){   // only block counts change: repeat the same step k times at once
+                i128 k=(i128)1<<100; bool any=false; i128 W=0;
+                for(size_t i=0;i<P.ex.size();i++){ i128 d=Q.ex[i].c-P.ex[i].c; W+=cm->we[i]*d; if(d!=0) any=true; if(d<0){ i128 kk=(P.ex[i].c-60)/(-d)-1; if(kk<k) k=kk; } }
+                { static i128 LM = getenv("LINMAX")? (i128)atoll(getenv("LINMAX")) : ((i128)1<<100); if(k>LM) k=LM; }
+                if(any && k>=2 && k<((i128)1<<100)){
+                    m.steps += k*pc + W*(k*(k-1)/2);
+                    for(size_t i=0;i<P.ex.size();i++) P.ex[i].c += k*(Q.ex[i].c-P.ex[i].c);
+                    if(COMP) recs_abort(); cm->uses++; cst.macro+=(long)min(k,(i128)1000000000); nlin++; dirty=true; continue;
+                }
+            }
             if(COMP) recs_feed(single_eff(P,Q,*cm,pc,gper),Q);
             m.steps+=pc; cm->uses++; P=Q; dirty=true; cst.macro++; continue;
         }

@@ -1,0 +1,11 @@
+{
+ "date": "2026-11-29",
+ "prs": [],
+ "kind": "bound",
+ "title": "0LB1LF: no halt in 10^23 steps",
+ "text": "The chain-phase engine for 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF now repeats a step k times at once when only block counts change (checked against step-by-step runs). No halt in 108,295,793,144,040,167,820,692 steps.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF"
+ ]
+}
