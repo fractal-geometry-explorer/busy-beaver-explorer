@@ -1,0 +1,11 @@
+{
+ "date": "2026-11-29",
+ "prs": [],
+ "kind": "bound",
+ "title": "0LB1LF: no halt in 5.5·10^22 steps",
+ "text": "Two speed-ups to the chain-phase engine for 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF: counter skips over confirmed separator combinations, and no stop for a large block that does not shrink. No halt in 55,906,684,217,604,194,599,189 steps.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF"
+ ]
+}

@@ -140,6 +140,14 @@ whether the sweep acts on it as a finite transducer.
   The fixed engine continues the same job: **no halt in 1,039,059,597,867,949,002,442 steps (1.0·10^21)**
   (29 November 2026).
   Later the same day: **no halt in 22,987,450,974,844,679,376,125 steps (2.2·10^22)**.
+- **Two speed-ups (29 November 2026).** (1) With `COMPG=1` a composite step may also be replayed when the
+  separators past it differ from the recorded ones, once that combination has been confirmed: the next time the
+  recorder rebuilds the same composite from single steps, its cost and effect must equal the stored one's (5
+  mismatches in a 9-minute test, all caught; about 5 times faster). (2) At 2.67·10^22 the left side holds large
+  blocks again, `(010110110111)^11703402998 … (01)^9750650092 … (01)^4875325039 …`, each changing by a fixed
+  amount per visit, next to a block `(001001001111111)^57` that never changes. A macro step required every block
+  to stay at 60 or more copies, so that one block stopped all of them. Now only a shrinking block needs the margin
+  (about 300 times faster here). **No halt in 55,906,684,217,604,194,599,189 steps (5.5·10^22).**
 
 The same table from other starts: 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF (start B),
 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF (start C) and 1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF (start D). The same
