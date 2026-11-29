@@ -2,8 +2,10 @@
 
 bbchallenge id 121010. Group G01. **3/2-Collatz with a counter-like context word**: a number n is multiplied by about
 3/2 per pass, and a short word on the left of the tape, rewritten after each pass according to n mod 4, behaves
-like a binary counter; two words halt (`11111`, `1111011` with ⌈n/2⌉ odd). Open; probviously halting, after
-about 10¹² passes; no halt in the first 4.3·10⁹ passes (2^18 of them proved in Lean).
+like a binary counter; two words halt (`11111`, `1111011` with ⌈n/2⌉ odd). **Halts, by computation (not yet
+proved):** an exact run of the map ([`c/vstream.c`](c/vstream.c)) reaches the halting rule `1111011` with n ≡ 1 mod 4
+at pass 731,899,010,930. That is the halt Thomas Reus reported for this orbit. 2^18 passes are proved in Lean, and the
+2-adic checker that would prove the halt is proved sound but has not been run that far.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -144,6 +146,37 @@ helpers used by the other G01 folders too.
 - Nothing short of ~10¹² passes is expected to settle it; beyond 2^33 passes the low bits of n alone exceed memory.
 - The sibling `1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---` differs in F0 (1LA instead of 1LC).
 
+## The halt, computed (November 2026)
+
+[`c/vstream.c`](c/vstream.c) iterates the map of `c/orbit.c` past what fits in memory. `orbit.c` holds numbers of
+about 0.8·K bits at the top of its recursion, which is hundreds of GB for K near 7·10¹¹. `vstream.c` works in chunks of
+k = 2^32 passes and keeps only
+
+    X_j = n_j mod 2^(KT − j + 1)        (KT = 172·2^32, the last pass of interest)
+
+in a file of 64-bit limbs. That is at most 0.37·KT bits (2.7·10¹¹ bits, 34 GB, at j ≈ 4.7·10¹¹). Each chunk solves
+k passes in memory from X_j mod 2^(k+1), exactly as `orbit.c` does, which gives (c', B). It then updates the file in one
+in-place streaming pass, X_{j+k} = ((3^k X_j + B) >> k) mod 2^(KT−j−k+1), with FLINT's threaded FFT products, and checks
+that the k dropped low bits are zero. The pass saves its carry every second step, so a restart redoes at most two steps.
+
+| | |
+|---|---|
+| halt | pass **731,899,010,930** (0-based; the first E-event (`1`, 19) is pass 0, at step 153), context `1111011`, n ≡ 1 mod 4, so ⌈n/2⌉ is odd: the rule `halt_1111011_1` |
+| outside report | Thomas Reus's `belldco`: Bell 731,899,010,932 for orbit O2. His Bell numbers are our passes + 2, which the family README fixes at Bell 1,000,001 = pass 999,999. Same pass. |
+| n at the halt | about 4.3·10¹¹ bits, so roughly 10^(2.6·10¹¹) steps (a pass takes on the order of n² steps) |
+| contexts | 87 up to the halt, longest 12 cells, all in the 99-context Lean table of [`bb6-vampire-family`](../../bb6-vampire-family/README.md). With visit counts and first passes: [`py/contexts-to-halt.txt`](py/contexts-to-halt.txt) |
+| cost | 171 chunks, about 4 days of computing on 4 cores and 15 GB of memory. A chunk was about 8 min of solving plus a streaming pass of up to 55 min. The machine restarted six times during the run, four times in the middle of a streaming pass, and the run resumed each time. |
+| checks | at 2^24 and 2^26 passes it agrees with `orbit.c check` on n mod 2^64, the final context and every context count, also with stops, resumes and forced crashes in the middle of a streaming pass. Every chunk checks that the dropped bits are zero. At 2^32 passes it gives the same 65 contexts as the earlier `orbit.c 32` run. |
+
+This is a trusted computation (C, GMP, FLINT), not a proof. To prove the halt, run the 2-adic checker
+`H121010.halts_of_seg` (`bb6-vampire-family/lean/Adic/`) to pass 731,899,010,930 with the existing table. No new
+context needs a Lean rewrite rule.
+
+```sh
+gcc -O2 -o vstream holdouts/1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/c/vstream.c -lflint -lgmp   # libflint-dev
+mkdir run && ./vstream run init 738734374912 32 && ./vstream run run      # resumable; about 4 days, 35 GB of disk
+```
+
 ## Remainder classes (family survey)
 
 - **Rounds between end events, by remainder class** (trusted). Sample the run whenever the head is in state D reading 0 with only 0s to its right. Read leftwards from the head, the tape is then `A U^m B`: one long periodic block between two short context words. For each class (A, U, B, m mod 2) the next sample is simulated for six values of m and extended as an affine map of m (with a cubic step count). Along the direct run from blank tape to 3·10^9 steps (21 events) the class map predicts the next event in all 15 rounds it applies to. This is an extrapolation checked by computation, not a proof. Command: `python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- R D 0 check 3e9`
@@ -164,7 +197,8 @@ the machine halts from blank tape iff the explicit map `VLC.oiter` on (context, 
 (`halts_of_check`, `not_halts_of_forall`); the first 2^18 passes of that map do not halt (`native_decide`), so the
 machine runs more than 10^45000 steps. Thomas Reus's
 [vampire-family repository](https://github.com/thomasreus-bb/bb6-vampire-family-1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---)
-reports a halt of its orbit O2 near 10^12 passes, found by computation; that is not reproduced or proved here.
+reports a halt of its orbit O2 at Bell 731,899,010,932, found by computation. That halt is now reproduced here
+(pass 731,899,010,930, see "The halt, computed" above) but not yet proved.
 
 <!-- related machines: written by holdouts/related.py -->
 
