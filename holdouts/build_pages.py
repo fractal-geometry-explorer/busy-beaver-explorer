@@ -106,6 +106,25 @@ def wiki_link(page):
     return f'<a href="{html.escape(url)}">{html.escape(page.replace("_", " "))}</a>'
 
 
+def main_text(e):
+    """Whether the version merged into cryptids' main branch is the one built here."""
+    g = e.get("main")
+    if not g:
+        return ""
+    if g.get("identical"):
+        r = g.get("rechecked")
+        return ("The file merged into their main branch is identical to the one built here"
+                + (f", and it builds again at their main commit <code>{g['commit']}</code> (Lean {r['lean']}, {r['date']})"
+                   if r else "") + ". ")
+    r = g.get("rechecked")
+    t = "DeepMind revised the file before merging it. "
+    if r:
+        t += (f"We rebuilt the merged version at their main commit <code>{g['commit']}</code> with Lean {r['lean']} on "
+              f"{r['date']}: it still rests only on the axioms {', '.join(r['axioms'])}, and its transition table "
+              "still matches this machine. ")
+    return t
+
+
 def deepmind_entry(M, e, decision):
     """The "elsewhere" entry for a machine's Lean file in google-deepmind/cryptids."""
     dm = external()["deepmind"]
@@ -114,7 +133,9 @@ def deepmind_entry(M, e, decision):
         link = (f"<a href=\"{dm['repo']}/blob/{e['commit']}/BusyBeaver/BB6/{e['path']}\">"
                 f"{html.escape(e['path'].rsplit('/', 1)[-1])}</a> in "
                 f"<a href=\"{dm['repo']}/pull/{e['pr']}\">google-deepmind/cryptids pull request {e['pr']}</a> "
-                f"(commit <code>{e['commit']}</code>, {e['date']}; open, not merged into their main branch)")
+                f"(commit <code>{e['commit']}</code>, {e['date']}; " +
+                (f"merged into their main branch on {e['main']['date']}, merge commit <code>{e['main']['merge']}</code>)"
+                 if e.get("main") else "open, not merged into their main branch)"))
     else:
         link = (f"<a href=\"{dm['base']}{e['path']}\">{html.escape(e['path'].rsplit('/', 1)[-1])}</a> in "
                 f"<a href=\"{dm['repo']}\">google-deepmind/cryptids</a> (commit <code>{dm['commit']}</code>, {dm['date']})")
@@ -137,7 +158,7 @@ def deepmind_entry(M, e, decision):
                             f"{c['date']}: the theorem <code>{html.escape(c['theorem'])}</code> states "
                             f"<code>{'IsNotHalt' if k == 'nonhalting' else 'IsHalt'} target</code> from the blank tape, it rests "
                             f"only on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this "
-                            "machine. It is stated on DeepMind's definitions, not this repository's. " +
+                            "machine. It is stated on DeepMind's definitions, not this repository's. " + main_text(e) +
                             ("The verdict on this page rests on this proof." if decision == k else same.strip())}
         return {"kind": "report", "title": f"Reported: proved in DeepMind's Lean that it {CLAIM[k]}",
                 "text": f"{link} proves that this machine {CLAIM[k]}{note}{port}. It was not compiled here, so the "
