@@ -615,7 +615,7 @@ static bool predict(const MState& P, MState& Q){
         if(k+3>=n && (Q.sep[k]!=P.sep[k] || it->second.dv!=0)){ pf[4]++; return false; }
     }
     auto e=exd.find(exshape(P)); if(e==exd.end()){ pf[5]++; return false; }
-    for(size_t i=0;i<P.ex.size();i++){ Q.ex[i].c+=e->second[i]; if(Q.ex[i].c<60){ pf[6]++; return false; } }
+    for(size_t i=0;i<P.ex.size();i++){ Q.ex[i].c+=e->second[i]; if(e->second[i]<0 && Q.ex[i].c<60){ pf[6]++; return false; } }
     return true;
 }
 // cost of the unchanged separators: additive per separator id, g(id), known up to linear combinations
@@ -758,7 +758,7 @@ static void eff_append(Eff& E, const Eff& X){
     E.cost0+=X.cost0; E.nsteps+=X.nsteps; for(auto&[p,c]:X.np) E.np[p]+=c;
 }
 static bool eff_apply(const Eff& E, const MState& S, MState& Q, i128& cost){
-    for(size_t i=0;i<S.ex.size();i++) if(S.ex[i].c+E.minex[i]<60) return false;
+    for(size_t i=0;i<S.ex.size();i++) if(E.minex[i]<0 && S.ex[i].c+E.minex[i]<60) return false;
     if((int)S.sep.size() < E.J+7) return false;
     i128 c=E.cost0;
     for(size_t k=0;k<S.a.size();k++){ c+=E.Wa[k]*(S.a[k]-E.ref.a[k]); c+=E.WP[k]*((S.a[k]&1)-(E.ref.a[k]&1)); }
