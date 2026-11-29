@@ -148,6 +148,13 @@ whether the sweep acts on it as a finite transducer.
   amount per visit, next to a block `(001001001111111)^57` that never changes. A macro step required every block
   to stay at 60 or more copies, so that one block stopped all of them. Now only a shrinking block needs the margin
   (about 300 times faster here). **No halt in 55,906,684,217,604,194,599,189 steps (5.5·10^22).**
+- **Linear skips (29 November 2026).** Near 5.6·10^22 a macro step changes only the counts of large blocks
+  (`(010110110111)^n` on the left shrinks by 8 per step), so the engine took about 10^10 identical steps one at a
+  time. With `LIN=1`, when a step leaves levels and separators unchanged, it is repeated k times at once: block
+  counts move by k times their change, and the cost, affine in the counts, sums to k·c + W·k(k−1)/2; k stops
+  before any shrinking block falls under 60. Check, with k capped at 3,000 (`LINMAX=3000`): from the 5.6·10^22
+  checkpoint, 1,362 visit states are shared with the run without linear skips, and all have the same step count.
+  **No halt in 108,295,793,144,040,167,820,692 steps (1.0·10^23).**
 
 The same table from other starts: 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF (start B),
 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF (start C) and 1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF (start D). The same
