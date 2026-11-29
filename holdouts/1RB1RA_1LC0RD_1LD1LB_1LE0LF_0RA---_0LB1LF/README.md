@@ -139,6 +139,7 @@ whether the sweep acts on it as a finite transducer.
   329,016,578,448,307,158,206 steps (3.2·10^20).**
   The fixed engine continues the same job: **no halt in 1,039,059,597,867,949,002,442 steps (1.0·10^21)**
   (29 November 2026).
+  Later the same day: **no halt in 22,987,450,974,844,679,376,125 steps (2.2·10^22)**.
 
 The same table from other starts: 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF (start B),
 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF (start C) and 1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF (start D). The same
