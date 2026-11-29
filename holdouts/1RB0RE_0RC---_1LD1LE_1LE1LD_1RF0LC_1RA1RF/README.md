@@ -387,17 +387,19 @@ the words the growing phase builds; none has been found. A halting proof would n
 failing crossing, which at the present growth (epoch step counts about 3 times larger each time) may be far beyond
 reach. A bit-parallel list machine would push the halt hunt further.
 
-**The halt hunt on the real orbit (23 to 26 November 2026, `c/bitlist.cpp`).** A bit-parallel list machine (64
+**The halt hunt on the real orbit (23 to 29 November 2026, `c/bitlist.cpp`).** A bit-parallel list machine (64
 letters per machine word, one fused pass per bounce, threads for long zones) matches `c/listmachine.cpp` state for
 state on the first 150,000 steps and reproduces its 10^6-step counts exactly, about 20 to 50 times faster. From blank
-tape it ran 2·10^8 list steps without a failure of `astep` (about 1.6 days on 3 cores, resumed from checkpoints):
-98,148,674 `T`, 101,851,286 `T2` and 40 `EO` turns, the zone reaching 9.8·10^7 letters (about 2·10^8 cells). E reads
-the last 1 at list steps growing by a factor of about 1.75 (4,463,710, 7,833,642, 13,742,098, 24,102,211, 42,285,079,
-74,185,719, 130,131,762), each followed by one long crossing (the last ran from about 1.30·10^8 to 1.74·10^8), but the
-last time E read it during a crossing was at list step 471,169, and after the first 10^6 steps there was no crossing
-turn with blank end at all (192,818 in all, 12 without a witness, all early). So the hazard that makes perturbed orbits
-halt has not come back on the real orbit. On a failure the program saves the state, and `./bitlist tm H state`
-rebuilds the tape and runs the machine. The next E event is expected near list step 2.3·10^8.
+tape it ran 2.35·10^8 list steps without a failure of `astep` (about 4 days on 3 cores, resumed from checkpoints):
+126,454,114 `T`, 108,745,845 `T2` and 41 `EO` turns, the zone reaching 1.71·10^8 letters (about 3.4·10^8 cells). E
+reads the last 1 at list steps growing by a factor of about 1.75 (4,463,710, 7,833,642, 13,742,098, 24,102,211,
+42,285,079, 74,185,719, 130,131,762, 228,305,441), each followed by one long crossing (the one after 1.30·10^8 ran to
+about 1.74·10^8; the one after 2.28·10^8 is still running), but the last time E read it during a crossing was at list
+step 471,169, and after the first 10^6 steps there was no crossing turn with blank end at all (192,818 in all, 12
+without a witness, all early). So the hazard that makes perturbed orbits halt has not come back on the real orbit. At
+the event at 228,305,441 the frozen word had shrunk steadily (about 2.15 letters per list step) and ran out right at
+the event, which is the case the next paragraph calls safe. On a failure the program saves the state, and
+`./bitlist tm H state` rebuilds the tape and runs the machine. The next E event is expected near list step 4·10^8.
 
 **Safe and dangerous epochs (observed, 25 November 2026, `c/bitlist.cpp`).** Each epoch ends when E reads the last 1
 with no far part. The whole zone then becomes the far part of the next crossing. Usually the crossing starts at once,
@@ -410,8 +412,8 @@ blank end on to the next epoch, which explains the other early dangerous crossin
 force the safe prefix. With the real frozen word at the end of the crossing at list step 629,196 replaced by random
 letters, 13 of 30 runs started the next crossing without E's event at all, and 2 more reached it with the zone starting
 `001000`. The real frozen words have stable statistics (44.6% ones and the same run-length distribution at every epoch
-from 1,546 to 1.3·10^6 letters), like a random sequence. On the real orbit the 10 epochs after list step 471,169
-(14 E events, up to list step 130,131,762) were all safe.
+from 1,546 to 1.3·10^6 letters), like a random sequence. On the real orbit the 11 epochs after list step 471,169
+(15 E events, up to list step 228,305,441) were all safe.
 
 **Where witnesses come from: clean near parts (`lean/Race.lean`, 25 November 2026).** Of the 18,062 crossing turns
 with blank end in the 40,000 list steps, 17,878 have a *clean* near part, `dbl (true :: ws) ++ [false]`
