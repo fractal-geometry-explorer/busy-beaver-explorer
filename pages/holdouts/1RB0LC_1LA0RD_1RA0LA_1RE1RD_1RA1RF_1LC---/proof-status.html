@@ -218,6 +218,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/lean.py run</code>, <code>data/b1_lean5.log</code>, <code>data/b2_lean5.log</code> (in the folder of 1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---)</p>
       </div>
       <div class="card">
+        <h3>No halt in the first 3.3&times;10<sup>245</sup> (b1) and 5.7&times;10<sup>240</sup> (b2) steps</h3>
+        <p>The lean accelerator runs on from 9.6&times;10<sup>235</sup> steps as restartable jobs (logs <code>data/b1_lean6.log</code>, <code>data/b2_lean6.log</code>). Periods of the low system now take longer to learn than one chunk of a job; a learn in progress is saved every 15 minutes and resumed, and a learn interrupted half way gives the same period, state and step count as one run straight through.</p>
+        <p class="where"><code>py/lean.py run</code>, <code>data/b1_lean6.log</code>, <code>data/b2_lean6.log</code></p>
+      </div>
+      <div class="card">
         <h3>The sweep rules form a short table</h3>
         <p>Every exact sweep rule the long runs derive (about 295 over a cycle, the same table for both machines) is a stop rule plus a carry chain whose changes and step cost do not depend on its length. Besides the generic Z and O stops there are about 20 stop rules: 3 borrows when the top carry digit has 0 or 1 blocks (they start odd walls), the cascades of odd walls that merge back into the counter, and the end rule that adds a digit at the bottom.</p>
         <p class="where"><code>python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/ruletable.py table</code>, <code>data/rule_table_b1.txt</code>, <code>data/rule_table_b2.txt</code></p>

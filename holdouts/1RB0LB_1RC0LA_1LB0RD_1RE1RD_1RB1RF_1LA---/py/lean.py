@@ -37,6 +37,7 @@ up in the cache, so no cycle is learned twice.
     python3 py/lean.py verify CKPT.pkl|lineK FULLLOG [b2]      every line of a tacc.py FULLLOG, states and steps
     python3 py/lean.py run CKPT.pkl|STATE.txt SECONDS OUT.pkl [b2]   (STATELOG=FILE: one state line per jump)
     LCACHE_FILE=FILE with a fixed PYTHONHASHSEED keeps the learned periods across runs (21 November 2026)
+    With OUT given, a long learn is saved every LEARN_CK seconds (OUT.learn) and resumed from there (29 November 2026)
 """
 import os
 import pickle
@@ -56,6 +57,7 @@ BIGU = int(os.environ.get('LBIGU', 1))   # U: walls Z/O/T with runs >= BIGU
 RMIN = int(os.environ.get('LRMIN', 1))                                       # a jump keeps every run of U >= RMIN
 DEBUG = os.environ.get('LDEBUG')
 LEARN_MAX = int(float(os.environ.get('LEARN_MAX', 3e7)))
+LEARN_CK = float(os.environ.get('LEARN_CK', 600))   # seconds between saves of a learn in progress (`advance` with out)
 VAL = {'Z': 0, 'O': 1, 'T': 2}
 WALL = 'ZOT'
 F = (1, 2, 0)                                    # blocks taken from the topmost T of a chain, by the stop digit
@@ -207,10 +209,15 @@ def cache_find(st, s, hk=None):
     return None
 
 
-def learn(st, T, maxsw=None, log=None):
+def learn(st, T, maxsw=None, log=None, ck=None, resume=None):
     """Exact sweeps (the state advances) until the low system S repeats (Brent's cycle search on S).
-    Returns (st, T, nsweeps, Period or None)."""
+    Returns (st, T, nsweeps, Period or None).
+
+    ck (29 November 2026): called as ck(st, T, n, L) every LEARN_CK seconds with the state of the search L, so a
+    long learn can be saved part way; learn(st, T, resume=L) goes on from it (st, T must be the ones given to ck)."""
     maxsw = maxsw or LEARN_MAX
+    if resume is not None:
+        return _learn_loop(st, T, maxsw, ck, resume)
     s0 = structure(st)
     if s0 is None:              # no counter to jump: exact sweeps until there is one
         n = 0
@@ -221,12 +228,21 @@ def learn(st, T, maxsw=None, log=None):
         return st, T, n, None
     h, N = s0
     saved = skey(st, N)
-    power = lam = 1
-    rec = []                    # (emit, alpha, intr, i) of the sweeps since `saved`, for sweeps where one is nonzero
-    base = 0
-    hs = array('q', [hash(saved)])   # hash of S's key before each sweep of the period
-    cb = [0]                         # base before each sweep of the period (can exceed 64 bits)
-    for n in range(maxsw):
+    L = dict(h=h, N=N, saved=saved, power=1, lam=1, base=0, n=0,
+             rec=[],                    # (emit, alpha, intr, i, ...) of the sweeps since `saved` where one is nonzero
+             hs=array('q', [hash(saved)]),   # hash of S's key before each sweep of the period
+             cb=[0])                         # base before each sweep of the period (can exceed 64 bits)
+    return _learn_loop(st, T, maxsw, ck, L)
+
+
+def _learn_loop(st, T, maxsw, ck, L):
+    h, N, saved, power, lam, rec, base, hs, cb = (L[x] for x in ('h', 'N', 'saved', 'power', 'lam', 'rec', 'base',
+                                                                   'hs', 'cb'))
+    tck = time.time()
+    for n in range(L['n'], maxsw):
+        if ck is not None and time.time() - tck > LEARN_CK:
+            ck(st, T, n, dict(h=h, N=N, saved=saved, power=power, lam=lam, rec=rec, base=base, hs=hs, cb=cb, n=n))
+            tck = time.time()
         dig = st[1]
         nd = len(dig)
         rN = dig[N][1]
@@ -451,7 +467,20 @@ def advance(st, T, nsw, P=None, seconds=None, target=None, out=None, log=sys.std
                 if P is not None:
                     continue
         if P is None:
-            st, T, n, P = learn(st, T, maxsw=None if target is None else max(1, target - nsw))
+            ck = resume = None
+            if out:
+                resume = learn_resume(out, nsw)
+                nsw0 = nsw
+
+                def ck(st1, T1, n1, L):
+                    learn_save(out, nsw0 + n1, L)
+                    save(out, st1, T1, nsw0 + n1)
+                    print('learning: %d sweeps so far (Brent power %d, lambda %d) at step %.6e' % (
+                        n1, L['power'], L['lam'], float(T1)), file=log, flush=True)
+            st, T, n, P = learn(st, T, maxsw=None if target is None else max(1, target - nsw), ck=ck,
+                                resume=resume)
+            if resume is not None:
+                n -= resume['n']    # learn counts from the start of the search; the saved state already had those
             nsw += n
             if P is None:
                 if n >= 100000:
@@ -519,6 +548,25 @@ def run(st, T, nsw, seconds, out=None, log=sys.stdout, every=120):
     cache_load()
     st, T, nsw, P = advance(st, T, nsw, None, seconds=seconds, out=out, log=log, every=every)
     return st, T, nsw
+
+
+def learn_save(path, nsw, L):
+    """the state of a learn in progress, tagged by the sweep count of the state saved with it (29 November 2026)"""
+    pickle.dump((nsw, L), open(path + '.learn.tmp', 'wb'))
+    os.replace(path + '.learn.tmp', path + '.learn')
+
+
+def learn_resume(path, nsw):
+    """the saved learn state if it belongs to the state at nsw sweeps (else None: a stale file is ignored)"""
+    try:
+        tag, L = pickle.load(open(path + '.learn', 'rb'))
+    except (OSError, EOFError, pickle.UnpicklingError):
+        return None
+    if tag != nsw:
+        return None
+    print('resuming a learn after %d sweeps (Brent power %d, lambda %d)' % (L['n'], L['power'], L['lam']),
+          flush=True)
+    return L
 
 
 def save(path, st, T, nsw):
