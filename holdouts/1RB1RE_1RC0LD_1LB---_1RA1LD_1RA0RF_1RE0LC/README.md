@@ -96,8 +96,12 @@ Open.
   398 rounds, 3·10^6 steps); `c/psim.c` with and without the block jumps gives the same step counts; no halt in
   3·10^7 rounds = 8,388,105,420,665,431 steps; the last macro move outside the twelve of the D/E/B system is in
   round 387; the tables above.
+- **Trusted (computed, `region/roundsafe.py`):** no round that starts with a non-empty block can halt, whatever bits the
+  region holds, unless the head reaches the left end: right of the head the tape is always a string of `1`, `aa`, `aab`
+  ending in `aab 1 0`. See [`region/README.md`](region/README.md).
 - **Heuristic:** it never halts (the precursor of the halt does not occur in 3.2·10^9 opportunities).
-- **Open:** the invariant of the D/E system that excludes `0 E> 1 {0, b}` (and so `E> b 0`), and with it the proof.
+- **Open:** the two global conditions left by the round lemma: the block never runs out, and no round reads back to
+  the left end of the region.
 
 ## Next steps
 

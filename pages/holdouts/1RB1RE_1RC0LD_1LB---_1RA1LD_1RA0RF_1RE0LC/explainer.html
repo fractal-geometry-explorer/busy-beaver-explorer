@@ -186,7 +186,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 14 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 30 November 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -207,7 +207,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#pairs">Two cells at a time</a><a href="#round">A zig-zag over a block, and a growing record</a><a href="#why">A stop that never comes close</a><a href="#trust">Proved, computed, guessed</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#pairs">Two cells at a time</a><a href="#round">A zig-zag over a block, and a growing record</a><a href="#region">The region, round by round</a><a href="#why">A stop that never comes close</a><a href="#trust">Proved, computed, guessed</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -314,11 +314,157 @@ E walks right:   E&gt; a  &rarr;  0 E&gt;        E&gt; 0  &rarr;  1 E&gt;
 <p>The tape has two parts: an irregular word of bits (the <em>region</em>) and, right of it, a <em>block</em> of copies of <code>0011</code>. In each round D sweeps left through the block turning every <code>0011</code> into <code>1aab</code> (38 steps a word), the head does some work at the right end of the region, and then it sweeps back to the right restoring the block (26 steps a word) and adds two pairs at the end. Both sweeps are proved in Lean for blocks of every length. Per round the block gains 0.29 words on average and the region 0.83 pairs.</p>
 <p>The work in the region is where the twelve rules really compute, and its result looks random. But it is <em>local</em>: in thirty million rounds the head never went more than 2,731 pairs into the region, and deep visits are exponentially rare. What is further left is a frozen record of the past.</p>
 </section>
+<section id="region">
+  <span class="eyebrow">The irregular part</span>
+  <h2>The region, round by round</h2>
+<style>
+#region .rctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#region input[type=range]{flex:1 1 200px;min-width:0;accent-color:var(--accent)}
+#region .rcps{display:flex;flex-wrap:wrap;gap:4px}
+#region .rcps button{font:.8rem var(--mono);padding:.2em .55em}
+#region .rcps button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+#region canvas{width:100%;border-radius:6px;background:var(--sunk);cursor:crosshair;display:block}
+#region .rread{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font:.86rem var(--mono);color:var(--fg2)}
+#region .rread b{color:var(--fg)}
+#region .rword{font:.8rem var(--mono);color:var(--fg2);margin-top:8px;overflow-wrap:anywhere;line-height:1.5}
+#region .rword .t{color:var(--accent);font-weight:700}
+#region .rword .o{opacity:.55}
+#region .rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:760px){ #region .rgrid{grid-template-columns:minmax(0,1fr)} }
+#region table.rt{border-collapse:collapse;font:.8rem var(--mono);width:100%}
+#region table.rt td,#region table.rt th{padding:2px 6px;border-bottom:1px solid var(--line);text-align:right}
+#region table.rt th{color:var(--fg2);font-weight:600}
+</style>
+<div class="col">
+<p>The block is tidy; the <em>region</em> left of it is where the machine really computes, and it looks like noise. This section watches it round by round at real checkpoints, from round 1,000 to round 10,000,000. Each picture shows 60 consecutive rounds, one row per round with the earliest on top, and the last 240 pairs of the region in each row, lined up on the right where the block starts (strong cells are 1s, pale cells are 0s). The tinted part of a row is what that round rewrote. Everything left of it is untouched.</p>
+<p>What the pictures show, and what the counts over millions of rounds confirm:</p>
+<ul>
+<li><b>Every round turns at a pair of zeros.</b> The head reads back from the block to a stretch of 2 or 4 zeros (in 88 of a million rounds, 6), turns the first of them into a 1, and rewrites everything to its right. That first cell is marked with a dot.</li>
+<li><b>Shallow rounds repeat, deep ones do not.</b> Like the low digits of a counter, a few short rewrites recur all the time. The most common, <code>00101001 &rarr; 101111</code>, is 8% of the first 200,000 rounds, and the top 10 together are 34%. Deeper rounds almost never repeat: 200,000 rounds give 74,000 different rewrites.</li>
+<li><b>Depth has an exponential tail.</b> About half the rounds read fewer than 32 pairs. Beyond a few hundred pairs, each extra 150 pairs makes a round about e times rarer. The deepest of 30 million rounds read 2,731 pairs of a region that by then had 25 million. The rest is a frozen record with almost no repeats. Cut at every <code>00</code>, the 25 million pairs never show one piece more than 9 times in a row. Yet it is not random either: the zeros come only in runs of 1, 2, 3, 4 or 6, never 5 and never 7 or more, and only 62 of the 64 words of 6 bits occur (2,610 of the 4,096 of 12 bits).</li>
+<li><b>The block is a counter fed by the region.</b> Per round it loses one word (27% of rounds), stays the same (16%) or gains one (57%), and never more. In a million rounds it never fell more than 3 words below its previous best.</li>
+</ul>
+<p>Click a row (or use the slider) to see the word the round read and the word it wrote.</p>
+</div>
+<div class="panel" id="rpanel">
+  <div class="rctl">
+    <span class="small">Checkpoint</span>
+    <div class="rcps" id="rCps" role="group" aria-label="Checkpoint"></div>
+  </div>
+  <div class="rctl" style="margin-top:8px">
+    <button id="rPrev" type="button" aria-label="Previous round">&#9664;</button>
+    <button id="rPlay" class="primary" type="button">Play</button>
+    <button id="rNext" type="button" aria-label="Next round">&#9654;</button>
+    <input type="range" id="rSlider" min="0" max="59" value="0" aria-label="Round within the checkpoint">
+  </div>
+  <div style="margin-top:12px"><canvas id="rSt" aria-label="The right end of the region, one row per round"></canvas></div>
+  <div class="rread" id="rRead">loading the checkpoints…</div>
+  <div class="rword" id="rWord"></div>
+  <div class="cap">Columns are the last 240 pairs of the region (pair <code>0</code> = cells 01, <code>1</code> = cells 11), with the block just off the right edge. The tint is the part of the region the round rewrote, and the dot is the 0 it turned into a 1. A round deeper than 240 pairs is tinted across the whole row. Data: <code>region/rounds.c</code>, the exact accelerated simulator, at rounds 10<sup>3</sup>, 3&middot;10<sup>3</sup>, &hellip;, 10<sup>7</sup>.</div>
+</div>
+<div class="rgrid">
+  <div class="panel" style="margin-top:0">
+    <svg id="rHist" viewBox="0 0 420 260" role="img" aria-label="How many pairs of the region a round reads, over 30 million rounds" style="width:100%;height:auto;font:11px var(--mono)"></svg>
+    <div class="cap">How deep a round reads into the region, over 3&middot;10<sup>7</sup> rounds (log scale). The count falls faster and faster up to a few hundred pairs, then roughly by a factor e every 150 pairs.</div>
+  </div>
+  <div class="panel" style="margin-top:0">
+    <table class="rt" aria-label="The block per round">
+      <tr><th style="text-align:left">block change in a round</th><th>&minus;1</th><th>0</th><th>+1</th></tr>
+      <tr><td style="text-align:left">rounds (of 10<sup>6</sup>)</td><td>273,699</td><td>159,992</td><td>565,907</td></tr>
+      <tr><td style="text-align:left">mean pairs read</td><td>51</td><td>68</td><td>57</td></tr>
+    </table>
+    <div class="cap">The block never changes by more than one word per round. It fell at most 3 times in a row, and never more than 3 words below its previous best. On average it grows by 0.29 words a round.</div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var D, cp = 0, row = 0, timer = null, TW = 240;
+  function fmt(n) { return Number(n).toLocaleString("en-US"); }
+  function sci(s) { var n = Number(s); if (n < 1e6) return fmt(n); var e = Math.floor(Math.log10(n)), m = n / Math.pow(10, e); return m.toFixed(2) + "·10<sup>" + e + "</sup>"; }
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888"; }
+  function cell(r, i) { var t = r[6], e = r[4], j = i - (e - t.length); return (j >= 0 && j < t.length) ? t[j] : null; }
+  function rows() { return D.checkpoints[cp].rows; }
+  function draw() {
+    var c = $("rSt"), R = rows(), w = c.parentNode.clientWidth || 600, dpr = window.devicePixelRatio || 1;
+    var cw = w / TW, rh = Math.max(4, Math.min(9, Math.round(cw * 2.2))), h = rh * R.length;
+    c.style.height = h + "px"; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    var ink = css("--ink"), zero = css("--cell0"), acc = css("--accent");
+    R.forEach(function (r, y) {
+      var e = r[4], st = r[5];
+      for (var x = 0; x < TW; x++) {
+        var i = e - TW + x, v = cell(r, i);
+        if (v === null) continue;
+        g.fillStyle = v === "1" ? ink : zero; g.fillRect(x * cw, y * rh, Math.max(cw - 0.25, 0.6), rh - 0.6);
+      }
+      if (st !== null) {
+        var x0 = Math.max(0, st - (e - TW));
+        g.globalAlpha = 0.38; g.fillStyle = acc; g.fillRect(x0 * cw, y * rh, w - x0 * cw, rh - 0.6); g.globalAlpha = 1;
+        if (st >= e - TW) { g.fillStyle = acc; g.beginPath(); g.arc((x0 + 0.5) * cw, y * rh + rh / 2, Math.max(1.8, rh / 2.6), 0, 7); g.fill(); }
+      }
+      if (y === row) { g.strokeStyle = acc; g.lineWidth = 1.5; g.strokeRect(0.75, y * rh + 0.25, w - 1.5, rh - 0.5); }
+    });
+  }
+  function word(r, a, b) { var s = ""; for (var i = a; i < b; i++) { var v = cell(r, i); s += v === null ? "?" : v; } return s; }
+  function show() {
+    var R = rows(), r = R[row], p = row > 0 ? R[row - 1] : null;
+    $("rSlider").max = R.length - 1; $("rSlider").value = row;
+    var dk = p ? r[2] - p[2] : null;
+    $("rRead").innerHTML = "<span>round <b>" + fmt(r[0]) + "</b></span><span>steps <b>" + sci(r[1]) + "</b></span><span>region <b>" + fmt(r[4]) + "</b> pairs</span><span>block <b>" + fmt(r[2]) + "</b> words" + (dk === null ? "" : " (" + (dk > 0 ? "+" : "") + dk + ")") + "</span><span>read <b>" + fmt(r[3] - 1) + "</b> pairs of the region</span>";
+    if (r[5] === null) { $("rWord").innerHTML = "The first row of a checkpoint has no previous row, so its rewrite is not shown."; }
+    else {
+      var st = r[5], cut = 120;
+      var o = word(p, st, p[4]), n = word(r, st, r[4]);
+      function f(s) { var t = s.length > cut ? "…" + s.slice(s.length - cut) : s; return t.replace(/^(0+)/, '<span class="t">$1</span>'); }
+      function g2(s) { var t = s.length > cut ? "…" + s.slice(s.length - cut) : s; return t.replace(/^1/, '<span class="t">1</span>'); }
+      $("rWord").innerHTML = "read&nbsp; " + (o.indexOf("?") >= 0 ? '<span class="o">(starts left of the picture)</span> ' : "") + f(o.replace(/\?/g, "")) + " | block<br>wrote " + g2(n.replace(/\?/g, "")) + " | block";
+    }
+    draw();
+  }
+  function setCp(i) { cp = i; row = Math.min(row, rows().length - 1); [].forEach.call($("rCps").children, function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); }); show(); }
+  function hist() {
+    var bins = [["1-7", 1984851], ["8-15", 6224610], ["16-31", 8286816], ["32-63", 6165124], ["64-127", 4064858], ["128-255", 2218468], ["256-511", 886379], ["512-1023", 163503], ["1024-2047", 5382], ["2048-4095", 7]];
+    var s = '<text x="10" y="14" fill="currentColor">rounds (log scale) by pairs of the region read</text>', x0 = 70, y0 = 30, bh = 20, W = 260;
+    bins.forEach(function (b, i) {
+      var v = Math.log10(b[1]) / 7, y = y0 + i * (bh + 2);
+      s += '<text x="' + (x0 - 6) + '" y="' + (y + 14) + '" text-anchor="end" fill="currentColor">' + b[0] + '</text>';
+      s += '<rect x="' + x0 + '" y="' + y + '" width="' + (W * v).toFixed(1) + '" height="' + bh + '" fill="var(--accent)" opacity=".75"/>';
+      s += '<text x="' + (x0 + W * v + 4).toFixed(1) + '" y="' + (y + 14) + '" fill="currentColor">' + fmt(b[1]) + '</text>';
+    });
+    $("rHist").innerHTML = s;
+  }
+  function init(d) {
+    D = d; var box = $("rCps");
+    D.checkpoints.forEach(function (c, i) {
+      var b = document.createElement("button"); b.type = "button"; var e = Math.floor(Math.log10(c.round)), m = Math.round(c.round / Math.pow(10, e));
+      b.innerHTML = (m === 1 ? "" : m + "·") + "10<sup>" + e + "</sup>"; b.setAttribute("aria-label", "Round " + fmt(c.round));
+      b.onclick = function () { setCp(i); }; box.appendChild(b);
+    });
+    $("rSlider").oninput = function () { row = +this.value; show(); };
+    $("rPrev").onclick = function () { row = Math.max(0, row - 1); show(); };
+    $("rNext").onclick = function () { row = Math.min(rows().length - 1, row + 1); show(); };
+    $("rPlay").onclick = function () {
+      if (timer) { clearInterval(timer); timer = null; this.textContent = "Play"; return; }
+      var bt = this; bt.textContent = "Pause";
+      timer = setInterval(function () { if (row >= rows().length - 1) { if (cp < D.checkpoints.length - 1) { cp++; row = 0; setCp(cp); } else { clearInterval(timer); timer = null; bt.textContent = "Play"; } } else { row++; show(); } }, 260);
+    };
+    $("rSt").onclick = function (ev) { var b = this.getBoundingClientRect(), rh = b.height / rows().length; row = Math.max(0, Math.min(rows().length - 1, Math.floor((ev.clientY - b.top) / rh))); show(); };
+    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(draw, 150); });
+    if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+    hist(); row = 1; setCp(Math.min(4, D.checkpoints.length - 1));
+  }
+  fetch("region.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init)
+    .catch(function (e) { $("rRead").textContent = "Could not load region.json (" + e.message + ")."; });
+})();
+</script>
+</section>
 <section id="why">
   <span class="eyebrow">Will it stop?</span>
   <h2>A stop that never comes close</h2>
-<p>To read <code>b 0</code>, E must first have read a 1 followed by a 0 or a b <em>while the bit just behind it was a 0</em>. In thirty million rounds E read a 1 followed by 0 or b more than three billion times, and the bit behind it was a 1 every single time (after the first seven rounds). If the dangerous case came up by chance it would have appeared long ago.</p>
-<p>So the configurations this machine reaches obey some rule that keeps the halting pattern out. Nobody has found that rule yet: it is not a rule about short windows of the tape (searches with windows of up to 18 cells on each side fail). Finding it would turn this page's answer from &ldquo;very probably never&rdquo; into a proof.</p>
+<p>To read <code>b 0</code>, E must first have read a 1 followed by a 0 or a b <em>while the bit just behind it was a 0</em>. In thirty million rounds E read a 1 followed by 0 or b more than three billion times, and the bit behind it was a 1 every single time (after the first seven rounds).</p>
+<p>There is a reason, and it can be checked by a computer for <em>every</em> possible region, not just the one this machine builds. Right of the head the tape is a stack of symbols, and away from the head it is always a string of three pieces, <code>1</code>, <code>aa</code> and <code>aab</code>, with <code>aab 1 0</code> at the end before the blank. In such a string a <code>b</code> is always followed by a 1 or an a, never by a 0. The check treats the region as completely unknown bits (it remembers only the 3 pairs left of the head) and the right side exactly, and finds a regular language of 292 automaton transitions that contains the start of every round and is closed under every move of the machine. So <b>no round can halt while the block is non-empty</b>, whatever the region holds.</p>
+<p>That leaves two ways to halt, both far from where the action is. One is that the block runs out at the start of a round. Then the protecting <code>aab</code> before the final <code>1 0</code> is gone, and random regions do halt that way. The other is that the head walks all the way back to the left end, where the start-up left a different tape. Neither has come close: in thirty million rounds the block grew from 131 words to 8.7 million and never dropped more than 3 words below its best (in a million rounds checked). The deepest round read 2,731 of 25 million pairs, and deep rounds get exponentially rarer. A proof now needs a reason why these two global events never happen.</p>
 </section>
 <section id="trust">
   <span class="eyebrow">What rests on what</span>
@@ -328,7 +474,7 @@ E walks right:   E&gt; a  &rarr;  0 E&gt;        E&gt; 0  &rarr;  1 E&gt;
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 14 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 30 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -348,7 +494,9 @@ E walks right:   E&gt; a  &rarr;  0 E&gt;        E&gt; 0  &rarr;  1 E&gt;
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC 6 77000000</code></div></div><div><b>No halt in the first 4.21&middot;10<sup>8</sup> steps (accelerated run, blocks of 6)</b><p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 77,000,000 macro steps from blank tape without a halt, in 10 seconds. That is more than 4.21&middot;10<sup>8</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/psim.c</code></div></div><div><b>The work in the region is local</b><p>The number of pairs of the region read in a round has a geometric tail (most rounds 8 to 64 pairs, 5,389 of 3&middot;10<sup>7</sup> rounds more than 1,024, the deepest 2,731), while the region grows by 0.835 pairs a round: its left half is never read again.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>c/psim.c</code>, README</div></div><div><b>It very probably never halts</b><p>A halt needs E to read a 1 followed by 0 or b with a 0 behind it. With a 1 behind it this happened 3.2&middot;10<sup>9</sup> times in 3&middot;10<sup>7</sup> rounds, with a 0 behind it never after round 7; and E&gt; b was followed by 1, a or b 2&middot;10<sup>9</sup> times and by 0 never.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span><div class="w">README, Next steps</div></div><div><b>The invariant</b><p>The constraint on the words right of the head that excludes the halt is not known. N-gram closed sets on the pair machine (up to 9 pairs a side) and finite-automaton closures with last-n-pairs automata (n &le; 5) do not exclude it.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>region/roundsafe.py</code></div></div><div><b>No halt inside a round, whatever the region holds</b><p>Take any word of bits as the region (unbounded to the left) and a block of k &ge; 1 words. Then the round cannot halt and cannot use a move outside the D/E/B system before E reaches the blank, unless the head runs off the left end of the region. Proof by computation: the pair machine (read from <code>c/tab.h</code>) with the right side of the head as an exact stack and the left side as its top 3 pairs over arbitrary bits is a pushdown system; its reachable set from the start of every round is a regular language (292 automaton transitions), checked closed under every move by a separate pass. In words: away from the head the right side is always a string of the pieces <code>1</code>, <code>aa</code>, <code>aab</code> ending in <code>aab 1 0</code>, so a b is never followed by a 0. With 6 pairs it also shows that a round started with k &ge; 2 ends with k &ge; 1.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>region/batch.c</code>, <code>region/pert.py</code>, README</div></div><div><b>Random and perturbed regions</b><p>All 1,048,576 regions of 20 bits with a block of 1 or 2 words finish one round or reach the left end; none halts, and the block loses at most one word (it changes by &minus;1 to +5 words; in the real run only by &minus;1, 0 or +1). From the real tape after 10<sup>5</sup> rounds, 513 single-pair flips (up to 19,500 pairs deep) and 360 random replacements of the last 4 to 4,096 pairs run 2,000 rounds without a halt. Of 600 random regions of 8,000 bits, the only halts (25) come right after the block ran out in the first rounds, when it started with 1 or 2 words; with 3 words none halted, and the block then grew at 0.29 words a round as in the real run.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span><div class="w">README, Next steps</div></div><div><b>The two global conditions</b><p>What is left for a proof: the block never runs out (k stays &ge; 1 at every round start; in the real run k grows by 0.29 words a round, changes by at most one word per round, and never fell more than 3 below its best in 10<sup>6</sup> rounds), and the head never walks back to the left end of the region (the depth of a round has an exponential tail with a scale of about 150 pairs, while the region grows by 0.835 pairs a round). Neither follows from the round lemma: with arbitrary regions both can fail.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>
@@ -356,7 +504,8 @@ E walks right:   E&gt; a  &rarr;  0 E&gt;        E&gt; 0  &rarr;  1 E&gt;
   <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/lean/check.sh
 cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC &amp;&amp; python3 py/pairs.py check
-gcc -O2 -o /tmp/psim c/psim.c &amp;&amp; /tmp/psim 1000000     # 10^6 rounds, 10^13 steps</code></pre>
+gcc -O2 -o /tmp/psim c/psim.c &amp;&amp; /tmp/psim 1000000     # 10^6 rounds, 10^13 steps
+cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region &amp;&amp; python3 roundsafe.py 3 &amp;&amp; python3 roundsafe.py 6     # the round lemma, about 1 s</code></pre>
 </section>
 <footer class="foot">
   <p>Built by <code>tools/pages/build_explainer.py</code> from <code>holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/status.json</code>; edit that file and rebuild rather than editing this page.</p>

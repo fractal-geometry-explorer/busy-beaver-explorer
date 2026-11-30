@@ -1,0 +1,75 @@
+# The irregular region, round by round
+
+Tools and findings for the region R of `R (0011)^k E>` (the word of bits left of the block). Results of 30 Nov 2026.
+The explainer section "The region, round by round" is built from `section.html` (`put_section.py`, then
+`python3 holdouts/build_pages.py 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC`) and `pages/.../region.json`.
+
+## Files
+
+- `rounds.c`: `c/psim.c` plus per-round logging: the word each round read and wrote, the last 240 pairs at checkpoints,
+  and (with `KLOG=1`) block length and depth of every round.
+- `batch.c`: runs the exact pair machine from any `R (0011)^k E>`, one line of stdin per tape; stops at the left end of R.
+- `roundsafe.py`: the round lemma (below), a post* saturation with an independent closure check; `lang` prints the
+  minimal automata of the words right of the head.
+- `pert.py`: single-pair flips and random suffixes of the real region; `mkjson.py`: the explainer data.
+
+```sh
+cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region
+python3 roundsafe.py 3 && python3 roundsafe.py 6 - --k2        # about 2 s
+gcc -O2 -o /tmp/rounds rounds.c && gcc -O2 -o /tmp/batch batch.c
+/tmp/rounds 10000060 1 - 0 0 1000 3000 10000 30000 100000 300000 1000000 3000000 10000000 | grep '^T' > /tmp/tails.txt   # 4 min
+python3 mkjson.py /tmp/tails.txt ../../../pages/holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region.json
+/tmp/rounds 100000 1 /tmp/R1e5.txt > /dev/null && python3 pert.py /tmp/R1e5.txt /tmp/batch
+```
+
+## Round lemma (trusted computation)
+
+After round 387 the machine is a two-stack system: L (left of the head) holds only bits, W (right) holds 0, 1, a, b.
+`roundsafe.py` reads the pair table `c/tab.h`, keeps W exactly (a pushdown stack) and L as its top m pairs over
+arbitrary bits below, and starts from `<D` with W in `(1aab)^k 1 0 blank`, k >= 1 (the tape right after `sweep_left`),
+for every window. The reachable set is regular; with m = 3 it has 292 transitions, no halting move and no move of
+A, C or F is reachable before E reaches the blank, only bits ever enter L, and a second pass checks the automaton closed
+under every move. So: **for every region R (unbounded on the left) and k >= 1, a round cannot halt unless the head
+reaches the left end of R.** With m = 6 and k >= 2 it also shows k' >= 1.
+
+The automaton says what the right side looks like: away from the first few symbols next to the head, W is a string of
+the pieces `1`, `aa`, `aab`, ending in `aab 1 0` before the blank. A b is always followed by 1 or a, never by 0,
+which is why `E> b 0` never comes. (This is the language asked for in the old "Next steps"; it is regular once the
+region is treated as unknown, and the earlier closures failed because they also had to cover the left end.)
+
+So a halt needs one of two global events: the block is empty at the start of a round, or a round reads back to the
+left end of the region (the start-up word). Both are unproved.
+
+## What the region does (computed)
+
+- Every round turns at an even run of zeros: the word read is `00 1...`, `0000 1...` or (88 rounds in 10^6)
+  `000000 1...`, and its first 0 becomes a 1 (all 999,612 rounds from 388 to 10^6).
+- Shallow rounds recur like a counter's low digits: in rounds 1,000 to 200,000, `00101001 -> 101111` is 7.8% of rounds,
+  the top 10 rewrites 34%; but there are 74,255 different rewrites in 199,000 rounds.
+- Depth (pairs of R read) over 3·10^7 rounds: 55% under 32; beyond ~500 the tail is exponential with scale about
+  150 pairs (P(depth >= 512) = 5.6·10^-3, >= 1024: 1.8·10^-4, >= 2048: 2.3·10^-7). Max 2,731; R has 25,061,030 pairs.
+- The frozen region (25 million pairs at 3·10^7 rounds): zero runs only of length 1, 2, 3, 4, 6 (2,404,343 / 3,134,735 /
+  96,942 / 554,704 / 11,267); 62 of the 64 words of 6 bits occur, 2,610 of 4,096 of 12 bits; cut at `00`, no piece repeats
+  more than 9 times in a row. No zones: a tokens-and-zones view (as for 1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE)
+  shows only gray, so the explainer shows the rewrites instead.
+- The block per round (10^6 rounds): -1 word 273,699, 0: 159,992, +1: 565,907, never more; at most 3 decreases in a
+  row; never more than 3 words below its running maximum (k = 131 at round 400).
+
+## Perturbation and random regions (computed)
+
+- All regions of up to 20 bits, k = 1 or 2, one round: none halts (1,048,576 regions of 20 bits: 811,705 finish,
+  236,871 reach the left end). The block changes by -1 to +5 words, never less than -1.
+- With k = 0 rounds do halt (11,591 of 65,536 regions of 16 bits).
+- Real tape after 10^5 rounds, 2,000 more rounds: 513 single flips (depth 1 to 19,500) and 360 random suffixes
+  (4 to 4,096 pairs): no halt, no move outside the D/E/B system.
+- 600 random regions of 8,000 bits, 3,000 rounds: with k = 1 20 halt and with k = 2 5 halt, all after the block ran out
+  in the first rounds; with k = 3 none. Surviving blocks end at 787 to ~950 words, 0.29 a round like the real run.
+- With the left end open (blank beyond R, all moves allowed), short random regions halt often: the left end is where the
+  danger is.
+
+## Next steps
+
+- Lean: the round lemma as a theorem (the automaton is small; the closure check is finite per transition).
+- The block: show k' >= k - 1 for every region (true for all regions of up to 20 bits) and a reason the
+  increments win; the region's last pairs decide dk.
+- The depth: a reason a round cannot read back across most of the region.
