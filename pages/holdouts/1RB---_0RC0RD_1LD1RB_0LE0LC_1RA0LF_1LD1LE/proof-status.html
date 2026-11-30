@@ -95,6 +95,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card report">
+        <h3>Solved by a pending busycoq pull request: it halts</h3>
+        <p><a href="https://github.com/ccz181078/busycoq/pull/60">busycoq pull request 60</a> proves that this machine halts. It is not merged yet, so the machine is still on bbchallenge's list of 515 holdouts.</p>
+      </div>
       <div class="card proof">
         <h3>An outside Rocq proof, compiled here: it halts</h3>
         <p><a href="https://github.com/ccz181078/busycoq/pull/60">busycoq pull request 60</a> (Yeyito, 2026-11-07) contains a Rocq proof that this machine halts (<code>verify/LopsidedCamper/Rules273.v</code>). The pull request is open: not merged and not reviewed by the maintainer. We compiled the file on busycoq's BB6 branch (commit <code>33209bc</code>) with Coq 8.20.1 with native compilation on 22 November 2026, in about 300 core-hours: the theorem <code>c273_halts : halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, it rests only on the 14 PrimInt63 / Uint63 primitive-integer axioms and specifications, and the file's transition table is this machine. Built from 523 native_compute jobs (about 300 core-hours here, split over 8 containers) plus Rules273, Kernel273, Final273, Chain and Halts273; the jobs use native_cast_no_check, so OCaml&#x27;s native compiler is trusted along with the kernel. It is their proof, not one written in this repository. The verdict on this page rests on this proof.</p>

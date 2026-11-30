@@ -52,7 +52,8 @@ Explorations of six-state Busy Beaver machines.
 - [`holdouts/`](holdouts/): every other machine of bbchallenge's list of 608 BB(6) holdouts (30 October 2026), one
   folder each: a first bounded run (10^9 steps) sorted by the growth shape of each side of the tape, the machine in
   Lean with its halting configurations and bounded runs from blank tape, and an explainer page; the map of all 608 is
-  [`pages/holdouts/index.html`](pages/holdouts/index.html) ([`holdouts/README.md`](holdouts/README.md)).
+  [`pages/holdouts/index.html`](pages/holdouts/index.html) ([`holdouts/README.md`](holdouts/README.md)). bbchallenge's newer list of 515
+  (30 November 2026) drops 93 of them; the map marks those, with the verdict upstream.
 - [`tools/`](tools/): machine-agnostic tooling taken from the holdout's code: a Lean library for any machine (with
   proved bounded-run evaluation), a symbolic prover that writes Lean proofs of shift rules, C and Python simulators,
   a parallel parts runner with a checked merge, an invariant finder, a word view of the tape, and builders for a
