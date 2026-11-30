@@ -74,7 +74,8 @@ starts B(m) are P(m − 4, 3, 5). Example: P(6, 2, 16) -> P(2, 2, 32) -> halt ta
 
 ## Status
 
-**Halts: computed outside this repository, with a certificate; not fully proved.**
+**Halts: decided by an outside certified computation, accepted here on 30 November 2026.** The part that is not a
+formal proof is the computation of one bit, which rests on a probabilistic certificate.
 
 - `lean/HydraPoint.lean`, `hydra_point_halts` (kernel, standard axioms only): if `H^m(10)` is odd, with
   `H(n) = floor(3n/2)` and `m = 114,817,814,715,809`, the machine halts from blank tape. Along the phases

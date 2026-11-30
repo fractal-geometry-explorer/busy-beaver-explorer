@@ -456,7 +456,7 @@ def standing_line(M, decision, level="lean"):
                         "standard axioms. It is their proof, on their definitions, not one written in this repository; "
                         "the ledger below says what this repository checked on its own."}
     if kind == "computed" and e.get("external_proof"):
-        return {"kind": kind, "label": f"Computed outside, not fully proved: it {CLAIM[decision]}",
+        return {"kind": kind, "label": f"Decided by an outside certified computation: it {CLAIM[decision]}",
                 "text": "An outside computation found the one bit that decides it, with a probabilistic certificate. "
                         "That the bit decides halting is proved in Rocq (compiled here) and in Lean here; the computation "
                         "itself was not repeated here. The ledger below says what each part rests on."}
