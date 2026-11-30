@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 28 November 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is an irregular list of runs with one long periodic block in it, <code>(001111111001)^3766</code> at the left end at step 882,788,555 (and its translation <code>(011011101011)^2687</code> at the right end), which grows steadily while the rest stays irregular. Measured, not proved. Halting needs E on a 1, entered only from D on a 0; E has always found a 0. DeepMind's PR 93 engine does not carry over: the table is PR 93's T3 with one transition changed, and that change breaks the engine's batched calls (Lean proves the changed rules). No halt in 10<sup>12</sup> steps (direct C simulation), nor in 4.5&middot;10<sup>23</sup> steps (accelerated simulator with chain-phase macro steps and counter skips); an exact engine with no jumps and proved rules reaches 2&middot;10<sup>17</sup> (halving-chain engine, 22 November 2026)."
+  "<b>The question is open.</b> The tape is an irregular list of runs with one long periodic block in it, <code>(001111111001)^3766</code> at the left end at step 882,788,555 (and its translation <code>(011011101011)^2687</code> at the right end), which grows steadily while the rest stays irregular. Measured, not proved. Halting needs E on a 1, entered only from D on a 0; E has always found a 0. DeepMind's PR 93 engine does not carry over: the table is PR 93's T3 with one transition changed, and that change breaks the engine's batched calls (Lean proves the changed rules). No halt in 10<sup>12</sup> steps (direct C simulation), nor in 10<sup>24</sup> steps (accelerated simulator with chain-phase macro steps and counter skips); an exact engine with no jumps and proved rules reaches 2&middot;10<sup>17</sup> (halving-chain engine, 22 November 2026)."
  ],
  "claims": [
   {
@@ -95,8 +95,8 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 4.5&middot;10<sup>23</sup> steps",
-   "text": "The chain-phase engine <code>c/rsim_chain.cpp</code> adds to <code>rsim_fast.cpp</code> a macro step for the phases where its jumps never fire. It reads the right tape as a chain of levels <code>1^(2a+1) 00</code>, predicts one increment with a learned radius-1 automaton on the separators and an affine step cost, and uses a pattern only after two checks against exact increments; one macro step can also cover a repeating cycle of up to 4 increments. Up to 9.84&middot;10<sup>17</sup>, all 2,796 chain-phase exits (step count and tape hash) are the same with and without macro steps. Past 8&middot;10<sup>19</sup> it reads levels of any parity and replays composite steps over the binary counter that the separators hold (checked from the 8.07&middot;10<sup>19</sup> checkpoint: 2,212 visit states equal to plain rsim's). Each new combination of separator costs is now confirmed by an exact increment before it is used, and a composite step is replayed only when the separators beyond it are the ones it was recorded with; in the old version these costs were off by at most 1.3&middot;10<sup>7</sup> steps near 3.25&middot;10<sup>20</sup> (and agreed exactly before that). Where only block counts change from one step to the next, the same step is repeated k times at once (checked with k capped at 3,000: 1,362 shared visit states equal to step-by-step, same step counts). It runs 450,832,609,059,881,888,532,733 steps without a halt. The automaton and costs are checked, not proved.",
+   "title": "No halt in the first 10<sup>24</sup> steps",
+   "text": "The chain-phase engine <code>c/rsim_chain.cpp</code> adds to <code>rsim_fast.cpp</code> a macro step for the phases where its jumps never fire. It reads the right tape as a chain of levels <code>1^(2a+1) 00</code>, predicts one increment with a learned radius-1 automaton on the separators and an affine step cost, and uses a pattern only after two checks against exact increments; one macro step can also cover a repeating cycle of up to 4 increments. Up to 9.84&middot;10<sup>17</sup>, all 2,796 chain-phase exits (step count and tape hash) are the same with and without macro steps. Past 8&middot;10<sup>19</sup> it reads levels of any parity and replays composite steps over the binary counter that the separators hold (checked from the 8.07&middot;10<sup>19</sup> checkpoint: 2,212 visit states equal to plain rsim's). Each new combination of separator costs is now confirmed by an exact increment before it is used, and a composite step is replayed only when the separators beyond it are the ones it was recorded with; in the old version these costs were off by at most 1.3&middot;10<sup>7</sup> steps near 3.25&middot;10<sup>20</sup> (and agreed exactly before that). Where only block counts change from one step to the next, the same step is repeated k times at once (checked with k capped at 3,000: 1,362 shared visit states equal to step-by-step, same step counts). It runs 1,084,251,112,653,468,575,227,491 steps without a halt. The automaton and costs are checked, not proved.",
    "where": "<code>c/rsim_chain.cpp</code>"
   },
   {
@@ -144,7 +144,7 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "4.5&middot;10<sup>23</sup> steps",
+    "value": "10<sup>24</sup> steps",
     "text": "No halt in the accelerated simulator with a chain-phase macro step; an exact engine with proved rules and no jumps reaches 2&middot;10<sup>17</sup>."
    },
    {
