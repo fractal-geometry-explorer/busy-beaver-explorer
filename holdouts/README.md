@@ -5,6 +5,11 @@ equivalence (`BB6_holdouts_608.txt`, 30 October 2026). Six of them have their ow
 repository (`bb6-*`); every other one has a folder here, named by its machine. The map of all of them is
 [`pages/holdouts/index.html`](../pages/holdouts/index.html).
 
+bbchallenge has since published a shorter list, 515 machines (`BB6_holdouts_515.txt`, received 30 November 2026), a
+strict subset of the 608. The 93 machines it dropped keep their folders; `external.json` marks each with `off_515`
+(the verdict upstream and where it was proved: 92 in busycoq's BB6 branch, one dropped as the duplicate of an
+equivalent machine), and `pending_pr` marks the nine machines still on it that open busycoq pull requests solve.
+
 ## What every folder starts with
 
 `gen.py` writes, from one bounded run (`triage.json`):

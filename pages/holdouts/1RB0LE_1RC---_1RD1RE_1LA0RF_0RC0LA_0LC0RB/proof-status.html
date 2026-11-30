@@ -96,6 +96,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card report">
+        <h3>Resolved upstream: it never halts</h3>
+        <p>bbchallenge's newer list of 515 BB(6) holdouts (received 30 November 2026) no longer includes this machine: busycoq pull request 44, merged into the BB6 branch. That agrees with the verdict on this page.</p>
+      </div>
       <div class="card proof">
         <h3>Also proved in Coq</h3>
         <p>A second proof assistant checks the same result: <code>H113677.nonhalt : ~ halts tm c0</code>, stated on busycoq's own definitions of a Turing machine and of halting, in <code>tools/coq/busycoq/H113677</code>. Coq 8.18 compiles it and <code>Print Assumptions</code> reports no axioms; the build log is next to the files.</p>
