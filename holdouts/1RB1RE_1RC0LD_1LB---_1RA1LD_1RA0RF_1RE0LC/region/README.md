@@ -13,6 +13,7 @@ The explainer section "The region, round by round" is built from `section.html` 
   minimal automata of the words right of the head.
 - `gen_round_lean.py`: writes `../lean/RoundCert.lean` from the m = 3 automaton and checks it in Python first.
 - `blockloss.py`: k' >= k - 1 for every region (below).
+- `streak4.py`: follows the known end of the region across rounds (below); does not close.
 - `streak.c`: `batch.c` that also reports the longest run of losing rounds and the numbers of losses and gains.
 - `pert.py`: single-pair flips and random suffixes of the real region; `mkjson.py`: the explainer data.
 
@@ -98,6 +99,24 @@ left end of the region (the start-up word). Both are unproved.
   `blockloss.py` that follows the window across rounds, but alone it does not keep the block from running out.
 - The turn is not simply at the last even run of zeros (9% of rounds); the head often passes several even runs, so
   depth is set by a carry-like computation over the end of the region.
+
+## At most 3 losses in a row? (computed evidence, no proof)
+
+More tests: 200,000 regions of 2,000 bits (uniform, zero-heavy or one-heavy, and shuffled pieces of the real
+region), k = 30, 12 rounds each (2.4·10^6 rounds): at most 3 losses in a row (9,267 runs reach 3). With the earlier
+tests that is about 3.6·10^6 rounds on unrelated regions and 3·10^7 in the real run.
+
+`streak4.py` tries to prove it. One round is saturated as in `blockloss.py`, but from a window whose top bits are
+already known; since nothing below M (the pushed block) is ever read again, the pairs below M are kept in full. A round
+end `X 1 M (0011)^2` gives k' = k - 1 + t with t the trailing `0011` words of `X 1`, and the next round starts from what
+is known of `X 1` without them. The graph on known windows, from the empty window, should have no path of 4 losses.
+It does: windows of 10 to 16 pairs (16: 84 windows, 375 edges, 2.6·10^7 transitions, 2 minutes) all keep a loop of
+losses, for example `0111101001` -> `0111101001`. The loop is spurious (20,000 random regions ending in `0111101001`
+never lose 4 in a row) and comes from losing rounds that read below the known part: in the real run a quarter of the
+losing rounds read more than 40 pairs of the region, and their rewrites are long (`0000111110011110011001101001` ->
+`1110011100100111010011100111101001`). In the 11 runs of 3 losses in rounds 10^5 to 10^5 + 3,000 each loss reads deeper than the one before and the third
+leaves the region ending in `110010010011100111101001`; a window of about 36 pairs would be needed to carry that
+through, far beyond what this method reaches (the cost grows about tenfold per 2 pairs).
 
 ## Perturbation and random regions (computed)
 
