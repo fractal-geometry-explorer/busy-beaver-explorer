@@ -87,7 +87,7 @@ Scripts in [`../tokens/`](../tokens/README.md) (`leftend.c`, `runcfg.c`, `pertur
   | 6,872,067 and 932,034,153 | first 10 tokens shuffled | 22/50 and 22/50, mostly within a few sweeps |
   | same | first 50 tokens shuffled | 31/50, 30/50 |
   | same | first 50 tokens redrawn at random from the first 200 | 32/50, 26/50 |
-  | same | 100 tokens shuffled, starting at token 10, 20, 50, 100, 150 or 300 | 0 of 440 runs in 10^8 steps |
+  | same | 100 tokens shuffled, starting at token 10, 20, 50, 100, 150 or 300 | 0 of 420 runs in 10^8 steps |
   | 6,872,067 | 100 tokens from token 300 shuffled | 0/24 in 10^9 steps |
 
   The danger lies entirely in the first ten or so tokens. Any rearrangement of the same tokens further right was absorbed without a halt in every run. So what the rest of the tape sends to the left end looks benign for any order of the usual tokens. A proof might come from an invariant that describes the first few tokens exactly and the rest only as "tokens from the usual set, separated by 00". The token-star abstraction above failed because the separators grew, so this would need a tighter right-hand language, for example one that excludes `000` within the left part of the tape.
