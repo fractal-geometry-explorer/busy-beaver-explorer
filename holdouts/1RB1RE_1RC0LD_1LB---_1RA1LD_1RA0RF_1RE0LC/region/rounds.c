@@ -63,8 +63,7 @@ int main(int argc,char**argv){
             if(n){Ls[ln]=8;Lc[ln]=n;ln++;} kblock=n; }
           if(round==nextp){printf("round %ld steps ",round);pr128(steps);printf(" k=%ld",kblock);printf(" ln=%ld minh(interval)=%ld maxdepth=%ld pairsteps=%ld\n",ln,minall,maxdepth,unacc);fflush(stdout);nextp*=2;minall=1L<<60;maxdepth=0;}
           if(round>=maxr){printf("end: round %ld steps ",round);pr128(steps);printf(" k=%ld region=%ld pairs\n",kblock,ln-1);break;}
-          if(getenv("KLOG")) printf("K %ld %ld %ld
-",round,kblock,h0-minh);
+          if(getenv("KLOG")) printf("K %ld %ld %ld\n",round,kblock,h0-minh);
           { int hit=0; for(int i=0;i<ncp;i++) if(round>=CP[i]&&round<CP[i]+NR) hit=1;
             if(hit){ long e=ln-1; long b0= e-TW>0? e-TW:0; printf("T %ld %ld %ld %ld ",round,kblock,h0-minh,e); pr128(steps); putchar(' '); for(long i=b0;i<e;i++) putchar("01ab"[Ls[i]]); putchar('\n'); } }
           if(round>R0&&round<=R1){ long lo=minh; printf("R %ld d=%ld ctx=",round,h0-lo); for(long i=(lo-snapbase>12?lo-snapbase-12:0);i<lo-snapbase;i++) putchar("01abK"[snap[i]]); printf(" old="); for(long i=lo-snapbase;i<snapn;i++) putchar("01abK"[snap[i]]); printf(" new="); for(long i=lo;i<ln;i++) putsym(i); printf("\n"); }

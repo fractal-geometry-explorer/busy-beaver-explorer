@@ -11,11 +11,12 @@ The explainer section "The region, round by round" is built from `section.html` 
 - `batch.c`: runs the exact pair machine from any `R (0011)^k E>`, one line of stdin per tape; stops at the left end of R.
 - `roundsafe.py`: the round lemma (below), a post* saturation with an independent closure check; `lang` prints the
   minimal automata of the words right of the head.
+- `blockloss.py`: k' >= k - 1 for every region (below).
 - `pert.py`: single-pair flips and random suffixes of the real region; `mkjson.py`: the explainer data.
 
 ```sh
 cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region
-python3 roundsafe.py 3 && python3 roundsafe.py 6 - --k2        # about 2 s
+python3 roundsafe.py 3 && python3 roundsafe.py 6 - --k2 && python3 blockloss.py    # about 3 s
 gcc -O2 -o /tmp/rounds rounds.c && gcc -O2 -o /tmp/batch batch.c
 /tmp/rounds 10000060 1 - 0 0 1000 3000 10000 30000 100000 300000 1000000 3000000 10000000 | grep '^T' > /tmp/tails.txt   # 4 min
 python3 mkjson.py /tmp/tails.txt ../../../pages/holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region.json
@@ -36,6 +37,24 @@ The automaton says what the right side looks like: away from the first few symbo
 the pieces `1`, `aa`, `aab`, ending in `aab 1 0` before the blank. A b is always followed by 1 or a, never by 0,
 which is why `E> b 0` never comes. (This is the language asked for in the old "Next steps"; it is regular once the
 region is treated as unknown, and the earlier closures failed because they also had to cover the left end.)
+
+## The block loses at most one word a round (trusted computation)
+
+`blockloss.py` runs the same abstraction with the first two block words explicit and the rest of the block as one
+stack symbol K = (1aab)^j. K may only be read by `B>` with `0 0 1` on top of the left side, which is `sweep_right`
+(Lean); that pushes `1 M 001 001` with M = (0011)^(j-1) as one left-side symbol, and M may never be read again.
+With a 10-pair window (12,044 transitions, closure re-checked) none of these flags is reachable and every round end
+has M followed by at least two more `0011` words (or, with K empty, at least one): **for every region and k >= 2 a
+round ends with k' >= k - 1.** So only a long run of losing rounds can empty the block; in the real run there were
+never more than 3 in a row. No potential function on the last 3 to 16 pairs of the region makes the block's change
+non-negative (the graph of region ends has negative cycles), so the reason the gains win is not local either.
+
+## The end of the region decides the block's change
+
+At every round start (rounds 1,000 to 200,000) the region ends in `001` or `111`. After a round that leaves it
+ending in `111`, the block has just gained a word (91,578 of 91,578). After `001` the change is -1, 0 or +1, and the
+last 10 pairs written decide which. In 199,000 rounds only one 9-pair ending (`111101001`) is followed by two
+different changes.
 
 So a halt needs one of two global events: the block is empty at the start of a round, or a round reads back to the
 left end of the region (the start-up word). Both are unproved.

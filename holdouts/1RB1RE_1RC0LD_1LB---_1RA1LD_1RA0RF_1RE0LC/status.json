@@ -85,8 +85,8 @@
   {
    "level": "trusted",
    "title": "No halt inside a round, whatever the region holds",
-   "text": "Take any word of bits as the region (unbounded to the left) and a block of k &ge; 1 words. Then the round cannot halt and cannot use a move outside the D/E/B system before E reaches the blank, unless the head runs off the left end of the region. Proof by computation: the pair machine (read from <code>c/tab.h</code>) with the right side of the head as an exact stack and the left side as its top 3 pairs over arbitrary bits is a pushdown system; its reachable set from the start of every round is a regular language (292 automaton transitions), checked closed under every move by a separate pass. In words: away from the head the right side is always a string of the pieces <code>1</code>, <code>aa</code>, <code>aab</code> ending in <code>aab 1 0</code>, so a b is never followed by a 0. With 6 pairs it also shows that a round started with k &ge; 2 ends with k &ge; 1.",
-   "where": "<code>region/roundsafe.py</code>"
+   "text": "Take any word of bits as the region (unbounded to the left) and a block of k &ge; 1 words. Then the round cannot halt and cannot use a move outside the D/E/B system before E reaches the blank, unless the head runs off the left end of the region. Proof by computation: the pair machine (read from <code>c/tab.h</code>) with the right side of the head as an exact stack and the left side as its top 3 pairs over arbitrary bits is a pushdown system; its reachable set from the start of every round is a regular language (292 automaton transitions), checked closed under every move by a separate pass. In words: away from the head the right side is always a string of the pieces <code>1</code>, <code>aa</code>, <code>aab</code> ending in <code>aab 1 0</code>, so a b is never followed by a 0. A second check (<code>region/blockloss.py</code>, the block kept as one stack symbol that only <code>sweep_right</code> may read) shows that for every region a round started with k &ge; 2 ends with k&prime; &ge; k &minus; 1: the block loses at most one word a round.",
+   "where": "<code>region/roundsafe.py</code>, <code>region/blockloss.py</code>"
   },
   {
    "level": "trusted",
@@ -106,7 +106,7 @@
   "holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/lean/check.sh",
   "cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC && python3 py/pairs.py check",
   "gcc -O2 -o /tmp/psim c/psim.c && /tmp/psim 1000000     # 10^6 rounds, 10^13 steps",
-  "cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region && python3 roundsafe.py 3 && python3 roundsafe.py 6     # the round lemma, about 1 s"
+  "cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region && python3 roundsafe.py 3 && python3 roundsafe.py 6 - --k2 && python3 blockloss.py     # the round lemma and k' >= k-1, about 3 s"
  ],
  "explainer": {
   "lede": "Nobody knows, but probably not. Started on a blank tape, this Turing machine has been followed for 8.4&middot;10<sup>15</sup> steps (by an exact shortcut simulation) without stopping. Read two cells at a time it turns into a small rewriting game on bits, and the one position that would stop it has never come close to appearing.",
