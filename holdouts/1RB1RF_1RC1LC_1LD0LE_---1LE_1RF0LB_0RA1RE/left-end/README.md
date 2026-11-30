@@ -72,3 +72,22 @@ Whole tape at the first left-end visit after 1e8 * 1.25^i steps (i = 0..11), spl
 - The other blocks are not a fixed list. Between the 12 snapshots their words change (ab, aba, baa, aab, aaab, bba, abb, bab, aaaabaa, baaaaaa, aabaaaa, abaa), they appear and vanish, and 100 to 200 irregular tokens sit at the left end each time.
 - The fixed-shape accelerators find almost nothing: tools/py/bbtools/rleaccel_rec.py with blocks of 2 proves 6 rules and reaches only 10^7.5 steps in 60 s.
 - So an exponent-level model would need an open-ended family of zone patterns, and the halting question sits in the irregular left part those zones feed. I have no route to a proof from here.
+
+## Update 5 (30 Nov 2026): the left end is fragile, the rest of the tape is not
+
+Scripts in [`../tokens/`](../tokens/README.md) (`leftend.c`, `runcfg.c`, `perturb.py`); trusted C, not proofs.
+
+- **No halt in 1.09·10^10 steps** (`leftsnap.c`, run to the last checkpoint 10,857,839,467).
+- **The left end takes few shapes.** In 10^10 steps there are 51,169 left extensions. Right after each one, the first 16 cells from the leftmost 1 (L1) take only 67 values, and the first 6 cells take 9. In about half of them cell L1+1 holds a 1.
+- **The halting route is never even started.** A halt needs C or D to step left onto L1+2 reading 1 while L1+1 holds 1 (then E reads 1 at L1+1). Over 10^10 steps, C reaches L1+2 6,053 times, always reading 0. D reaches it 5,426 times, always reading 1, and every time L1+1 is 0, so E arrives there on a 0. Since L1+1 is 1 about half the time at other moments, this is a correlation built into the dynamics, not luck.
+- **Perturbation test** (`perturb.py`: rebuild a real checkpoint tape with some tokens rearranged and run it from the same head and state):
+
+  | checkpoint | what is rearranged | halted |
+  |---|---|---|
+  | 6,872,067 and 932,034,153 | first 10 tokens shuffled | 22/50 and 22/50, mostly within a few sweeps |
+  | same | first 50 tokens shuffled | 31/50, 30/50 |
+  | same | first 50 tokens redrawn at random from the first 200 | 32/50, 26/50 |
+  | same | 100 tokens shuffled, starting at token 10, 20, 50, 100, 150 or 300 | 0 of 440 runs in 10^8 steps |
+  | 6,872,067 | 100 tokens from token 300 shuffled | 0/24 in 10^9 steps |
+
+  The danger lies entirely in the first ten or so tokens. Any rearrangement of the same tokens further right was absorbed without a halt in every run. So what the rest of the tape sends to the left end looks benign for any order of the usual tokens. A proof might come from an invariant that describes the first few tokens exactly and the rest only as "tokens from the usual set, separated by 00". The token-star abstraction above failed because the separators grew, so this would need a tighter right-hand language, for example one that excludes `000` within the left part of the tape.
