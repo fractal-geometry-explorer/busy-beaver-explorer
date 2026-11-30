@@ -13,6 +13,7 @@ The explainer section "The region, round by round" is built from `section.html` 
   minimal automata of the words right of the head.
 - `gen_round_lean.py`: writes `../lean/RoundCert.lean` from the m = 3 automaton and checks it in Python first.
 - `blockloss.py`: k' >= k - 1 for every region (below).
+- `streak.c`: `batch.c` that also reports the longest run of losing rounds and the numbers of losses and gains.
 - `pert.py`: single-pair flips and random suffixes of the real region; `mkjson.py`: the explainer data.
 
 ```sh
@@ -36,14 +37,14 @@ reaches the left end of R.** With m = 6 and k >= 2 it also shows k' >= 1.
 
 The automaton says what the right side looks like: away from the first few symbols next to the head, W is a string of
 the pieces `1`, `aa`, `aab`, ending in `aab 1 0` before the blank. A b is always followed by 1 or a, never by 0,
-which is why `E> b 0` never comes.
+which is why `E> b 0` never comes. (This is the language asked for in the old "Next steps"; it is regular once the
+region is treated as unknown, and the earlier closures failed because they also had to cover the left end.)
 
 Lean: `gen_round_lean.py` writes this automaton (with m = 3) as `../lean/RoundCert.lean`, 32 controls (state, side,
 top 3 pairs of L) and 54 nodes / 253 edges for W, and `check` is evaluated by the kernel (`decide +kernel`, about
 30 s). `../lean/Round.lean` proves that `check = true` makes the language an invariant of the machine on cells (every
 pair move, both directions) until E meets the blank or the head comes within 8 cells of the left end, and
-`../lean/RoundMain.lean` starts it after `sweep_left`: theorem `round_halts`, axioms `propext` and `Quot.sound` only. (This is the language asked for in the old "Next steps"; it is regular once the
-region is treated as unknown, and the earlier closures failed because they also had to cover the left end.)
+`../lean/RoundMain.lean` starts it after `sweep_left`: theorem `round_halts`, axioms `propext` and `Quot.sound` only.
 
 ## The block loses at most one word a round (trusted computation)
 
@@ -81,6 +82,23 @@ left end of the region (the start-up word). Both are unproved.
 - The block per round (10^6 rounds): -1 word 273,699, 0: 159,992, +1: 565,907, never more; at most 3 decreases in a
   row; never more than 3 words below its running maximum (k = 131 at round 400).
 
+## Accounting for the block (computed)
+
+- Length is conserved: at every round start 4k + |R| = 2t + const (t = round, |R| in pairs), checked exactly over 64,350
+  rounds from round 10^5. So the block changes by (2 - d|R|)/4: a lost word is a round that grows the region by 6 pairs,
+  no change 2 pairs, a gained word shrinks it by 2. **The block runs out only if the region grows faster than 2 pairs a
+  round over a long stretch; it grows by 0.835.**
+- There is no other linear invariant in the counts of words of up to 5 bits (plus the region's ending and k): the
+  kernel of the per-round changes is exactly the length relation and the relations every string has.
+  From 6 bits on the extra relations are the words that never occur (zero runs of 5, of 7 and more).
+- The 0.29 words a round is not a property of the real region. 3,000 uniformly random regions of 6,000 bits with
+  k = 40, 400 rounds each: 676,971 gains, 329,999 losses, net 0.289 a round, and never more than 3 losses in a row. All
+  65,536 ways to replace the last 16 bits of the real region (3,000 pairs, k = 20, 60 rounds each): no halt, at most
+  3 losses in a row (`streak.c`). So "at most 3 losses in a row" looks true for every region; it would follow from a version of
+  `blockloss.py` that follows the window across rounds, but alone it does not keep the block from running out.
+- The turn is not simply at the last even run of zeros (9% of rounds); the head often passes several even runs, so
+  depth is set by a carry-like computation over the end of the region.
+
 ## Perturbation and random regions (computed)
 
 - All regions of up to 20 bits, k = 1 or 2, one round: none halts (1,048,576 regions of 20 bits: 811,705 finish,
@@ -95,7 +113,8 @@ left end of the region (the start-up word). Both are unproved.
 
 ## Next steps
 
-- Lean: k' >= k - 1 (`blockloss.py`) in the same style.
+- Lean: k' >= k - 1 (`blockloss.py`) in the same style. Its window of 10 pairs (12,044 transitions; smaller windows
+  leave a flag) is about 50 times the round lemma's certificate, too much for `decide +kernel` as it stands.
 - The block: show k' >= k - 1 for every region (true for all regions of up to 20 bits) and a reason the
   increments win; the region's last pairs decide dk.
 - The depth: a reason a round cannot read back across most of the region.

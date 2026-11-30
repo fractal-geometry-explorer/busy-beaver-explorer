@@ -103,7 +103,7 @@
   {
    "level": "open",
    "title": "The two global conditions",
-   "text": "What is left for a proof: the block never runs out (k stays &ge; 1 at every round start; in the real run k grows by 0.29 words a round, changes by at most one word per round, and never fell more than 3 below its best in 10<sup>6</sup> rounds), and the head never walks back to the left end of the region (the depth of a round has an exponential tail with a scale of about 150 pairs, while the region grows by 0.835 pairs a round). Neither follows from the round lemma: with arbitrary regions both can fail.",
+   "text": "What is left for a proof: the block never runs out (k stays &ge; 1 at every round start; in the real run k grows by 0.29 words a round, changes by at most one word per round, and never fell more than 3 below its best in 10<sup>6</sup> rounds), and the head never walks back to the left end of the region (the depth of a round has an exponential tail with a scale of about 150 pairs, while the region grows by 0.835 pairs a round). Neither follows from the round lemma: with arbitrary regions both can fail. Length is conserved (4k + |R| grows by exactly 2 pairs a round), so the first condition says the region grows by less than 2 pairs a round in the long run; uniformly random regions also gain 0.29 words a round and never lose more than 3 in a row.",
    "where": "README, Next steps"
   }
  ],
