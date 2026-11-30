@@ -11,6 +11,18 @@ bbchallenge id 8805. One of the six-state holdouts whose halting from blank tape
 | E | 1LB | 0RA |
 | F | --- | 1RA |
 
+## Decided upstream (30 November 2026): never halts
+
+[busycoq pull request 125](https://github.com/ccz181078/busycoq/pull/125) (Alex Havrilla, a Rocq translation of a Lean proof) proves `nonhalt : ~ halts tm c0`.
+Compiled here on 30 November 2026 (Coq 8.20.1, BB6 b89dd09, 89 s, closed under the global context; log in the project's
+`busycoq-prs/122-125/`). The machine is a **translated cycler with a very long transient**: a verified macro-stepper
+(run-length stacks stored as balanced trees labelled with 8-state and 4-state automaton summaries) runs 666,924 macro
+steps, about 1.565·10^12 machine steps, to the configuration `B` reading 1 with `110` on its left and a fixed 115-cell
+word on its right. From there 25,928 steps write a fixed 150-cell word right of that 115-cell word and come back to the
+same configuration without reading the rest of the tape, so the left end moves 150 cells left every 25,928 steps forever.
+Our translated-cycler rerun stopped at 2·10^9 steps; the travelling defects described below are the transient.
+
+
 ## What it does
 
 The tape reads as runs of the word `c = 11110` with defects `1 b` (= `1110`) and `1 d` (= `1111110`). The defects travel with the sweeps and change; a long run `c^28` shrinks by two words every few sweeps. The left end grows fast (bursts of 1 to 7 cells), the right end slowly (4,604 bursts in 10^9 steps).

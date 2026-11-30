@@ -15,6 +15,8 @@ opens with a plain-language section, "How the proof works". This folder keeps th
 small carry. See [`recursive-sweeps-nov23-25.md`](recursive-sweeps-nov23-25.md). It covers each proof, a comparison
 with our folders, and a screen of the open holdouts for transfer (script in [`tools/`](tools/)).
 
+**Update, 30 November 2026:** busycoq PRs 122 to 125: a translated cycler after 1.6·10^12 steps, an exact cycle in counter space, and a generated (not stored) pushdown automaton. See [`upstream-prs-122-125-nov30.md`](upstream-prs-122-125-nov30.md).
+
 **Survey, 26 November 2026:** [`technique-survey-nov26.md`](technique-survey-nov26.md) classifies every technique
 that has decided a holdout, lists what failed and on which machines, and ranks eight new techniques to try.
 

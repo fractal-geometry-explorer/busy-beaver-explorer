@@ -11,6 +11,18 @@ bbchallenge id 137602, group G08 (two-sided square-root growth). Whether it halt
 | E | --- | 1LA |
 | F | 1LF | 0LA |
 
+## Decided upstream (30 November 2026): never halts
+
+[busycoq pull request 124](https://github.com/ccz181078/busycoq/pull/124) (Alex Havrilla, a Rocq translation of a Lean proof) proves `nonhalt : ~ halts tm c0`.
+Compiled here on 30 November 2026 (Coq 8.20.1, BB6 b89dd09, 49 s, closed under the global context). The tape is described
+as a left run-length stack, a wall `1^m 0`, and repeated-word layers ("crystals") counted by two numbers k and m, with a
+short defect list on the right. A checked trie of 1,600 prefix-free multi-round rules advances that description. After
+346,952 rounds it is at (k, m) = (57,831, 2,845); 1,827,264 further rounds give back the same defects with
+(k, m) increased by (304,544, 14,504), for every k and m. So the irregular zones below are an exactly periodic pattern
+with an enormous period, and the machine never halts. busycoq's `Eqv.v` (TM53) carries the verdict to the equivalent
+1RB0LD_0RC1LF_1LD1RC_1LE0RF_---1LA_1LF0LA, which is not on our list.
+
+
 ## What it does
 
 A two-sided bouncer. At the moments the head reaches a fresh cell on the right, the tape is
