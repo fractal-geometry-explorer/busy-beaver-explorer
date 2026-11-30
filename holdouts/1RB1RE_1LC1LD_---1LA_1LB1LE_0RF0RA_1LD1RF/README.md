@@ -1,8 +1,8 @@
 # 1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF
 
-bbchallenge id 116538. One of the six-state holdouts whose halting from blank tape is open. The run reduces
-(proved in Lean) to a Hydra-like iteration `X -> floor(3X/2) + 5` whose epochs end by c mod 4; epoch 4's end
-decides on a parity of a number with about 10^13 digits.
+bbchallenge id 116538. **It halts**, by an outside certified computation (29 November 2026, see "Status"). The run
+reduces (proved in Lean) to a Hydra-like iteration `X -> floor(3X/2) + 5` whose epochs end by c mod 4; epoch 4's end
+decides on a parity of a number with about 10^13 digits, and that parity was computed: odd, so a halt.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -74,7 +74,30 @@ starts B(m) are P(m − 4, 3, 5). Example: P(6, 2, 16) -> P(2, 2, 32) -> halt ta
 
 ## Status
 
-Open, and very likely out of reach of computation (a Hydra-like cryptid that is expected to *halt*).
+**Halts: computed outside this repository, with a certificate; not fully proved.**
+
+- `lean/HydraPoint.lean`, `hydra_point_halts` (kernel, standard axioms only): if `H^m(10)` is odd, with
+  `H(n) = floor(3n/2)` and `m = 114,817,814,715,809`, the machine halts from blank tape. Along the phases
+  `S = x + u + 14` follows `H` exactly (`S_ph`); epoch 3 makes `459271258863231 / 4 = 114,817,814,715,807` phases from
+  `(u, x) = (3, 5)`, where `S = 22 = H(H(10))`; odd `S` at its end means `c4 mod 4 = 2`, and `r = 2` always halts.
+- Outside: [Yeyito777/bbchallenge-discoveries, `bb6-hydra-point`](https://github.com/Yeyito777/bbchallenge-discoveries/tree/main/bb6-hydra-point)
+  (Yeyito, 29 November 2026, commit `bc68650`; the work was done by AI agents and has not yet been reviewed by a
+  person) computed `H^m(10) mod 2^64 = 0x09fe79b53711fae7`, **odd**, in 94 hours on one 192-core, 1.5 TB AWS machine.
+  Method: the halving identity `H^k(2^k q + r) = 3^k q + H^k(r)` as a divide-and-conquer recursion with FFT products,
+  carrying only low bits (`H^k(x) mod 2^w` depends only on `x mod 2^(k+w)`); a separate 266-line checker recomputed
+  every 4,096-step leaf and checked each of 16 segment identities `2^N X + sum e_i 2^i 3^(N-1-i) = 3^N x0` modulo four
+  random 61-bit primes (false accept below 2.7e-17). Their Rocq theorems `hydra_point_halts` (the bit decides halting,
+  from the raw table) and `hydra_point_from_run` (the checked identities give the bit) are closed.
+- Checked here on 30 November 2026: their Rocq files compile with Coq 8.20.1 in 32 s, `Print Assumptions` closed for
+  all four theorems, on busycoq files byte-identical to busycoq's BB6 branch; `python3 -I run/check_run.py` prints
+  `ALL CHECKS PASSED`; our own Lean model gives the same implication (above) and the same m. Their coordinates:
+  `B(c) = A(c, 10)` with `A(a, n) = 0^inf 1^a (01)^(n-9) 0 A> 0^inf`, so their `B(459271258863235)` is our
+  `P 459271258863231 3 5` (the wiki's `B(m)` is `P(m - 4, 3, 5)`).
+- Not checked here: the computation itself (not repeated), and the 15 recorded 64-bit high limbs, which the
+  certificate does not cover (their PROOF.md section 5). A second independent run would cost about 4 days and $300.
+- The halt comes at the end of epoch 4, after a number of steps whose digit count has about 2*10^13 digits.
+
+Before the outside result (8 November 2026):
 
 Proved in Lean (`lean/Phase.lean` on top of the generated `lean/Rules.lean`, all for all parameters, kernel-checked):
 

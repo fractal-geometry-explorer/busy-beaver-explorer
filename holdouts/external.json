@@ -8502,6 +8502,30 @@
     "kind": "map",
     "path": "M_1RB1RE_1LC1LD_HHH1LA_1LB1LE_0RF0RA_1LD1RF.lean",
     "here": "iff"
+   },
+   "external_proof": {
+    "claim": "halts",
+    "by": "Yeyito (github.com/Yeyito777), work done by AI agents (Claude), not yet reviewed by a person",
+    "url": "https://github.com/Yeyito777/bbchallenge-discoveries/tree/main/bb6-hydra-point",
+    "commit": "bc68650",
+    "date": "2026-11-29",
+    "bit": "H^m(10) mod 2^64 = 0x09fe79b53711fae7 (odd), H(n) = floor(3n/2), m = 114817814715809",
+    "run": "94 hours on one 192-core AWS machine; an end-to-end certificate over all m steps in 16 segments, checked modulo 4 random 61-bit primes (false accept below 2.7e-17)",
+    "compiled": {
+     "coq": "8.20.1",
+     "date": "2026-11-30",
+     "seconds": 32,
+     "theorems": [
+      "hydra_point_halts",
+      "hydra_point_halts_str",
+      "right_edge",
+      "hydra_point_from_run"
+     ],
+     "axioms": [],
+     "base": "its busycoq files are byte-identical to busycoq's BB6 branch"
+    },
+    "run_check": "run/check_run.py: ALL CHECKS PASSED (2026-11-30)",
+    "lean_here": "hydra_point_halts, lean/HydraPoint.lean"
    }
   },
   "1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA": {

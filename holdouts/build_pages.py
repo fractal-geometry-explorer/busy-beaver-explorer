@@ -255,6 +255,19 @@ def elsewhere(M, decision="open"):
     ext = external()
     e = ext["machines"].get(M, {})
     out = []
+    x = e.get("external_proof")
+    if x:
+        c = x["compiled"]
+        out.append({"kind": "proof", "title": f"Proved outside this repository, partly by computation: it {CLAIM[x['claim']]}",
+                    "text": f"<a href=\"{x['url']}\">{html.escape(x['url'].split('github.com/')[1])}</a> "
+                            f"({html.escape(x['by'])}, {x['date']}, commit <code>{x['commit']}</code>) computed "
+                            f"{html.escape(x['bit'])}. Its run: {html.escape(x['run'])}. Its Rocq theorems "
+                            f"({', '.join('<code>' + t + '</code>' for t in c['theorems'])}) state that this bit being odd "
+                            f"makes the machine halt, on busycoq's definitions; we compiled them with Coq {c['coq']} on "
+                            f"{c['date']} ({c['seconds']} s, no axioms; {html.escape(c['base'])}) and ran "
+                            f"{html.escape(x['run_check'])}. Independently, this repository's Lean proves the same "
+                            f"implication from its own model ({html.escape(x['lean_here'])}). The computation of the bit "
+                            "itself was not repeated here."})
     u = e.get("off_515")
     if u:
         ul = ext["upstream_list"]
@@ -442,6 +455,11 @@ def standing_line(M, decision, level="lean"):
                 "text": where + ", and the proof was compiled here with only the "
                         "standard axioms. It is their proof, on their definitions, not one written in this repository; "
                         "the ledger below says what this repository checked on its own."}
+    if kind == "computed" and e.get("external_proof"):
+        return {"kind": kind, "label": f"Computed outside, not fully proved: it {CLAIM[decision]}",
+                "text": "An outside computation found the one bit that decides it, with a probabilistic certificate. "
+                        "That the bit decides halting is proved in Rocq (compiled here) and in Lean here; the computation "
+                        "itself was not repeated here. The ledger below says what each part rests on."}
     if kind == "computed":
         return {"kind": kind, "label": f"Computed, not proved: it {CLAIM[decision]}",
                 "text": "An exact accelerated computation in this repository finds this. It is not a Lean proof of "
