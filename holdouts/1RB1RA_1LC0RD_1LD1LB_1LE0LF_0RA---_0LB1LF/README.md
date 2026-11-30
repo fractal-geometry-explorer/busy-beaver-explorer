@@ -157,6 +157,8 @@ whether the sweep acts on it as a finite transducer.
   **No halt in 108,295,793,144,040,167,820,692 steps (1.0·10^23).**
   Past 1.08·10^23 a slower phase (one left block `(010110110111)^36306120927` and a new right chain) took
   about 4 hours; the same job then reached **no halt in 450,832,609,059,881,888,532,733 steps (4.5·10^23)**.
+  A second phase of the same kind near 5.7·10^23 (left block `(010110110111)^83317262749`) took about 6 hours; on
+  30 November: **no halt in 1,084,251,112,653,468,575,227,491 steps (1.08·10^24)**.
 
 The same table from other starts: 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF (start B),
 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF (start C) and 1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF (start D). The same
