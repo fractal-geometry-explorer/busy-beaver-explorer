@@ -81,19 +81,27 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA</p>
     <h1>What is known about 1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA</h1>
     <p class="machine">1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA</p>
-    <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-    <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head sweeps across the whole tape. Most of the tape is one word of 51 cells repeated over and over, the number of copies growing by one every few sweeps; the left end is a run <code>(1 0 1)^a</code>, and between them, and at the right end, sit short zones with no visible order. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="stand merged"><b>Decided by an outside Rocq proof: it never halts</b><span>A Rocq proof in busycoq pull request 124 (open, not yet reviewed by the maintainer) was compiled here, on busycoq's own definitions, with no axioms beyond Coq's own. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
+    <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 30 November 2026 an outside Rocq proof settled it: it never halts. The head sweeps across the whole tape. Most of the tape is one word of 51 cells repeated over and over, the number of copies growing by one every few sweeps; the left end is a run <code>(1 0 1)^a</code>, and between them, and at the right end, sit short zones with no visible order. This page lists what has been established about it, sorted by what each result rests on.</p>
+    <p class="asof">Status as of 30 November 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves the exact way a halt would happen (D reading 0 with a 0 on its left) and five shift rules; the C simulator finds no halt in the first 10<sup>11</sup> steps, and in 3&middot;10<sup>9</sup> steps the cell left of D, when D reads 0, has always been 1. The irregular zones are not understood.</p>
+      <p><b>Decided by an outside Rocq proof: it never halts.</b> <a href="https://github.com/ccz181078/busycoq/pull/124">Busycoq pull request 124</a> (Alex Havrilla, 30 November 2026; open, not merged) contains <code>verify/M_1RB0LD_0RC1RA_1LD1RC_1LE0RF_HHH1LA_1LF0LA.v</code>, whose theorem <code>nonhalt : ~ halts tm c0</code> we compiled on 30 November 2026 with Coq 8.20.1 on busycoq's BB6 branch (b89dd09): 49 s, <code>Print Assumptions</code> says closed under the global context, and <code>tm</code> is this machine. The proof writes the tape as a left run-length stack, a wall of ones, and layers of repeated words ('crystals') counted by two numbers k and m, plus a short list of defects on the right. A checked table of 1,600 multi-round rules moves this description forward. After 346,952 rounds it reaches a state at (k, m) = (57,831, 2,845); from there, 1,827,264 further rounds return to the same defects with k increased by 304,544 and m by 14,504, and the rules hold for every k and m. So the irregular zones seen here are a very long but exactly periodic pattern, and the machine never halts. The same pull request notes that busycoq's <code>Eqv.v</code> (TM53) makes its equivalent 1RB0LD_0RC1LF_1LD1RC_1LE0RF_---1LA_1LF0LA (not on our list) never halt too. It is their proof, not one written in this repository; everything else on this page is what this repository found on its own.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card report">
+        <h3>Solved by a pending busycoq pull request: it never halts</h3>
+        <p><a href="https://github.com/ccz181078/busycoq/pull/124">busycoq pull request 124</a> proves that this machine never halts. It is not merged yet, so the machine is still on bbchallenge's list of 515 holdouts.</p>
+      </div>
+      <div class="card proof">
+        <h3>An outside Rocq proof, compiled here: it never halts</h3>
+        <p><a href="https://github.com/ccz181078/busycoq/pull/124">busycoq pull request 124</a> (Dahoas (Alex Havrilla), 2026-11-30) contains a Rocq proof that this machine never halts (<code>verify/M_1RB0LD_0RC1RA_1LD1RC_1LE0RF_HHH1LA_1LF0LA.v</code>). The pull request is open: not merged and not reviewed by the maintainer. We compiled the file on busycoq's BB6 branch (commit <code>b89dd09</code>) with Coq 8.20.1 on 30 November 2026, in 49 s: the theorem <code>nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, <code>Print Assumptions</code> reports no axioms, and the file's transition table is this machine. It is their proof, not one written in this repository. The verdict on this page rests on this proof.</p>
+      </div>
       <div class="card label">
         <h3>Community label</h3>
         <p>In the community's BB(6) tracker the machine's class is <b>Bouncer + Chaotic Edge</b>. These are labels read off the run by others, not results.</p>

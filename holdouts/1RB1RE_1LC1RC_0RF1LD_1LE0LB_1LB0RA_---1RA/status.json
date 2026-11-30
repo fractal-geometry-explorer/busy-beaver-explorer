@@ -8,11 +8,11 @@
  "home": "../index.html",
  "source": "holdouts/1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 30 November 2026 an outside Rocq proof settled it: it never halts. It is a translated cycler that takes about 1.6&middot;10<sup>12</sup> steps to settle into its cycle. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 30 November 2026.",
  "verdict": [
-  "<b>Open.</b> The tape is runs of the word 11110 with travelling defects; the arrangement looks irregular. Lean proves that any halt happens at the right edge of the written tape (state F reading blank tape)."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> <a href=\"https://github.com/ccz181078/busycoq/pull/125\">Busycoq pull request 125</a> (Alex Havrilla, 30 November 2026; open, not merged) contains <code>verify/M_1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_HHH1RA.v</code>, whose theorem <code>nonhalt : ~ halts tm c0</code> we compiled on 30 November 2026 with Coq 8.20.1 on busycoq's BB6 branch (b89dd09): 89 s, <code>Print Assumptions</code> says closed under the global context, and <code>tm</code> is this machine. The proof simulates the machine with a verified macro-stepper (the tape kept as balanced trees labelled with small automaton summaries, so a sweep costs a logarithm of its length) for 666,924 macro steps, about 1.565&middot;10<sup>12</sup> machine steps. It then reaches a configuration, B reading 1 with <code>110</code> on its left, from which 25,928 steps write a fixed 150-cell word next to the left end and return to the same configuration, never touching the rest of the tape. So from then on the left end moves 150 cells further left every 25,928 steps forever: a translated cycler, far past the 2&middot;10<sup>9</sup>-step budget of our own translated-cycler rerun. The irregular-looking travelling defects of 11110 seen here are the long transient. It is their proof, not one written in this repository; everything else on this page is what this repository found on its own."
  ],
  "claims": [
   {
@@ -149,7 +149,8 @@
    }
   ]
  },
- "summary": "Bouncer growing mostly to the left: the tape is runs of the word 11110 with defects (1110, 1111110) that travel and multiply; one long run of 11110 shrinks by two words per few sweeps. Can halt only at the right edge (Lean).",
+ "summary": "Bouncer growing mostly to the left: the tape is runs of the word 11110 with defects (1110, 1111110) that travel and multiply; one long run of 11110 shrinks by two words per few sweeps. Can halt only at the right edge (Lean). Decided outside: busycoq PR 125 (Rocq, compiled here) shows it is a translated cycler after about 1.6e12 steps, so it never halts.",
  "family": "bouncer over 11110 blocks with travelling defects (chaotic)",
- "decision": "open"
+ "decision": "nonhalting",
+ "decision_level": "outside"
 }
