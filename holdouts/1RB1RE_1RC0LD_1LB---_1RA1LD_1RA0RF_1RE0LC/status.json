@@ -83,9 +83,15 @@
    "where": "<code>c/psim.c</code>, README"
   },
   {
-   "level": "trusted",
+   "level": "kernel",
    "title": "No halt inside a round, whatever the region holds",
-   "text": "Take any word of bits as the region (unbounded to the left) and a block of k &ge; 1 words. Then the round cannot halt and cannot use a move outside the D/E/B system before E reaches the blank, unless the head runs off the left end of the region. Proof by computation: the pair machine (read from <code>c/tab.h</code>) with the right side of the head as an exact stack and the left side as its top 3 pairs over arbitrary bits is a pushdown system; its reachable set from the start of every round is a regular language (292 automaton transitions), checked closed under every move by a separate pass. In words: away from the head the right side is always a string of the pieces <code>1</code>, <code>aa</code>, <code>aab</code> ending in <code>aab 1 0</code>, so a b is never followed by a 0. A second check (<code>region/blockloss.py</code>, the block kept as one stack symbol that only <code>sweep_right</code> may read) shows that for every region a round started with k &ge; 2 ends with k&prime; &ge; k &minus; 1: the block loses at most one word a round.",
+   "text": "Take any word of at least 3 bit pairs as the region, anything X to its left, and a block of k &ge; 3 words. If the machine halts from the start of the round, it first reaches the end of the round (E with only blank to the right) or a tape whose left part is at most 8 cells followed by X: inside a round it cannot halt unless the head runs off the left end of the region. The proof is a certificate checked by the kernel: an automaton of 54 nodes and 253 edges for the right side of the head and 32 controls (state, direction, top 3 pairs on the left), closed under every move of the machine on the two sides of a pair. The invariant holds right after the leftward sweep for every k &ge; 1; the packaged statement uses <code>sweep_left</code>, which is stated for k &ge; 3. In words: away from the head the right side is always a string of the pieces <code>1</code>, <code>aa</code>, <code>aab</code> ending in <code>aab 1 0</code>, so a b is never followed by a 0.",
+   "where": "<code>round_halts</code>, <code>after_sweep</code>, <code>lean/RoundMain.lean</code>; <code>lean/Round.lean</code>; <code>lean/RoundCert.lean</code> (from <code>region/gen_round_lean.py</code>)"
+  },
+  {
+   "level": "trusted",
+   "title": "The block loses at most one word a round",
+   "text": "The same round lemma computed with the left side as its top 3 pairs (<code>region/roundsafe.py</code>, 292 transitions, for every k &ge; 1), and a second computation (<code>region/blockloss.py</code>, the block kept as one stack symbol that only <code>sweep_right</code> may read, 12,044 transitions) showing that for every region a round started with k &ge; 2 ends with k&prime; &ge; k &minus; 1.",
    "where": "<code>region/roundsafe.py</code>, <code>region/blockloss.py</code>"
   },
   {
@@ -324,7 +330,7 @@
     "eyebrow": "What rests on what",
     "heading": "Proved, computed, guessed",
     "html": [
-     "<p><b>Proved in Lean</b> (kernel): every pair move, for every tape, and the two sweeps through the block. <b>Computed</b> (trusted programs, cross-checked): that the pair description agrees with the real machine round by round; the thirty million rounds without a halt; the statistics. <b>Guessed</b>: that it never halts.</p>"
+     "<p><b>Proved in Lean</b> (kernel): every pair move, for every tape, the two sweeps through the block, and that no round can halt before it ends unless the head reaches the left end of the region. <b>Computed</b> (trusted programs, cross-checked): that the pair description agrees with the real machine round by round; the thirty million rounds without a halt; the statistics. <b>Guessed</b>: that it never halts.</p>"
     ]
    }
   ]

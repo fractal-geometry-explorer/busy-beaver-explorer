@@ -132,6 +132,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>With 0 = 01, 1 = 11, a = 10, b = 00: each of the 41 macro moves (a state entering a pair from the left or from the right, and how it leaves) holds for every tape around the pair.</p>
         <p class="where"><code>lean/Pairs.lean</code> (from <code>py/pairs.py lean</code>)</p>
       </div>
+      <div class="card">
+        <h3>No halt inside a round, whatever the region holds</h3>
+        <p>Take any word of at least 3 bit pairs as the region, anything X to its left, and a block of k &ge; 3 words. If the machine halts from the start of the round, it first reaches the end of the round (E with only blank to the right) or a tape whose left part is at most 8 cells followed by X: inside a round it cannot halt unless the head runs off the left end of the region. The proof is a certificate checked by the kernel: an automaton of 54 nodes and 253 edges for the right side of the head and 32 controls (state, direction, top 3 pairs on the left), closed under every move of the machine on the two sides of a pair. The invariant holds right after the leftward sweep for every k &ge; 1; the packaged statement uses <code>sweep_left</code>, which is stated for k &ge; 3. In words: away from the head the right side is always a string of the pieces <code>1</code>, <code>aa</code>, <code>aab</code> ending in <code>aab 1 0</code>, so a b is never followed by a 0.</p>
+        <p class="where"><code>round_halts</code>, <code>after_sweep</code>, <code>lean/RoundMain.lean</code>; <code>lean/Round.lean</code>; <code>lean/RoundCert.lean</code> (from <code>region/gen_round_lean.py</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -169,8 +174,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/psim.c</code></p>
       </div>
       <div class="card">
-        <h3>No halt inside a round, whatever the region holds</h3>
-        <p>Take any word of bits as the region (unbounded to the left) and a block of k &ge; 1 words. Then the round cannot halt and cannot use a move outside the D/E/B system before E reaches the blank, unless the head runs off the left end of the region. Proof by computation: the pair machine (read from <code>c/tab.h</code>) with the right side of the head as an exact stack and the left side as its top 3 pairs over arbitrary bits is a pushdown system; its reachable set from the start of every round is a regular language (292 automaton transitions), checked closed under every move by a separate pass. In words: away from the head the right side is always a string of the pieces <code>1</code>, <code>aa</code>, <code>aab</code> ending in <code>aab 1 0</code>, so a b is never followed by a 0. A second check (<code>region/blockloss.py</code>, the block kept as one stack symbol that only <code>sweep_right</code> may read) shows that for every region a round started with k &ge; 2 ends with k&prime; &ge; k &minus; 1: the block loses at most one word a round.</p>
+        <h3>The block loses at most one word a round</h3>
+        <p>The same round lemma computed with the left side as its top 3 pairs (<code>region/roundsafe.py</code>, 292 transitions, for every k &ge; 1), and a second computation (<code>region/blockloss.py</code>, the block kept as one stack symbol that only <code>sweep_right</code> may read, 12,044 transitions) showing that for every region a round started with k &ge; 2 ends with k&prime; &ge; k &minus; 1.</p>
         <p class="where"><code>region/roundsafe.py</code>, <code>region/blockloss.py</code></p>
       </div>
       <div class="card">

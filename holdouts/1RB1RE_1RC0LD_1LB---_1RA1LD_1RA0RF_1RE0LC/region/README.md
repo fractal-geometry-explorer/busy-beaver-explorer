@@ -11,6 +11,7 @@ The explainer section "The region, round by round" is built from `section.html` 
 - `batch.c`: runs the exact pair machine from any `R (0011)^k E>`, one line of stdin per tape; stops at the left end of R.
 - `roundsafe.py`: the round lemma (below), a post* saturation with an independent closure check; `lang` prints the
   minimal automata of the words right of the head.
+- `gen_round_lean.py`: writes `../lean/RoundCert.lean` from the m = 3 automaton and checks it in Python first.
 - `blockloss.py`: k' >= k - 1 for every region (below).
 - `pert.py`: single-pair flips and random suffixes of the real region; `mkjson.py`: the explainer data.
 
@@ -23,7 +24,7 @@ python3 mkjson.py /tmp/tails.txt ../../../pages/holdouts/1RB1RE_1RC0LD_1LB---_1R
 /tmp/rounds 100000 1 /tmp/R1e5.txt > /dev/null && python3 pert.py /tmp/R1e5.txt /tmp/batch
 ```
 
-## Round lemma (trusted computation)
+## Round lemma (Lean theorem; first found by computation)
 
 After round 387 the machine is a two-stack system: L (left of the head) holds only bits, W (right) holds 0, 1, a, b.
 `roundsafe.py` reads the pair table `c/tab.h`, keeps W exactly (a pushdown stack) and L as its top m pairs over
@@ -35,7 +36,13 @@ reaches the left end of R.** With m = 6 and k >= 2 it also shows k' >= 1.
 
 The automaton says what the right side looks like: away from the first few symbols next to the head, W is a string of
 the pieces `1`, `aa`, `aab`, ending in `aab 1 0` before the blank. A b is always followed by 1 or a, never by 0,
-which is why `E> b 0` never comes. (This is the language asked for in the old "Next steps"; it is regular once the
+which is why `E> b 0` never comes.
+
+Lean: `gen_round_lean.py` writes this automaton (with m = 3) as `../lean/RoundCert.lean`, 32 controls (state, side,
+top 3 pairs of L) and 54 nodes / 253 edges for W, and `check` is evaluated by the kernel (`decide +kernel`, about
+30 s). `../lean/Round.lean` proves that `check = true` makes the language an invariant of the machine on cells (every
+pair move, both directions) until E meets the blank or the head comes within 8 cells of the left end, and
+`../lean/RoundMain.lean` starts it after `sweep_left`: theorem `round_halts`, axioms `propext` and `Quot.sound` only. (This is the language asked for in the old "Next steps"; it is regular once the
 region is treated as unknown, and the earlier closures failed because they also had to cover the left end.)
 
 ## The block loses at most one word a round (trusted computation)
@@ -88,7 +95,7 @@ left end of the region (the start-up word). Both are unproved.
 
 ## Next steps
 
-- Lean: the round lemma as a theorem (the automaton is small; the closure check is finite per transition).
+- Lean: k' >= k - 1 (`blockloss.py`) in the same style.
 - The block: show k' >= k - 1 for every region (true for all regions of up to 20 bits) and a reason the
   increments win; the region's last pairs decide dk.
 - The depth: a reason a round cannot read back across most of the region.
