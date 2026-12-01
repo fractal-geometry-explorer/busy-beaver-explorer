@@ -256,7 +256,10 @@ def elsewhere(M, decision="open"):
     e = ext["machines"].get(M, {})
     out = []
     x = e.get("external_proof")
-    if x:
+    if x and x.get("text"):
+        out.append({"kind": "proof", "title": x.get("title") or f"Proved outside this repository, partly by computation: it {CLAIM[x['claim']]}",
+                    "text": x["text"]})
+    elif x:
         c = x["compiled"]
         out.append({"kind": "proof", "title": f"Proved outside this repository, partly by computation: it {CLAIM[x['claim']]}",
                     "text": f"<a href=\"{x['url']}\">{html.escape(x['url'].split('github.com/')[1])}</a> "
@@ -455,6 +458,9 @@ def standing_line(M, decision, level="lean"):
                 "text": where + ", and the proof was compiled here with only the "
                         "standard axioms. It is their proof, on their definitions, not one written in this repository; "
                         "the ledger below says what this repository checked on its own."}
+    if kind == "computed" and e.get("external_proof", {}).get("standing"):
+        return {"kind": kind, "label": e["external_proof"]["standing"]["label"],
+                "text": e["external_proof"]["standing"]["text"]}
     if kind == "computed" and e.get("external_proof"):
         return {"kind": kind, "label": f"Decided by an outside certified computation: it {CLAIM[decision]}",
                 "text": "An outside computation found the one bit that decides it, with a probabilistic certificate. "
