@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its run is a <em>clock</em>: a block of 1s at the left end grows by three cells per tick, and tick k applies one map P to the word beside the block exactly 2<sup>k</sup> times. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 1 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The clock is proved in Lean for every k and every word: if P takes the word through 2<sup>k</sup> trips, the tick happens, in an exactly known number of steps. What P does to the word, and what happens when a trip does not come back (the end of a phase), is not proved. An exact accelerated simulator, checked against the direct one at every visit of the left end in the first 2·10<sup>10</sup> steps, follows the run to 1.46·10<sup>13</sup> steps without a halt.</p>
+      <p><b>The question is open.</b> The clock is proved in Lean for every k and every word: if P takes the word through 2<sup>k</sup> trips, the tick happens, in an exactly known number of steps. What P does to the word, and what happens when a trip does not come back (the end of a phase), is not proved. An exact accelerated simulator, checked against the direct one at every visit of the left end in the first 2·10<sup>10</sup> steps, follows the run to 1.46·10<sup>13</sup> steps. Doing the repeated rounds of ticks by doubling, it follows the run to 2.515·10<sup>57</sup> steps without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -166,6 +166,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The exact accelerated run</h3>
         <p><code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py</code> simulates cell by cell, but does a tick at once when its 2<sup>k</sup> P-steps all come back (the theorem above; P computed by running the machine with the small ticks inside it done at once, P<sup>2<sup>k</sup></sup> memoized on the part of the word it reads). It gives the same time, block and word as <code>tools/c/tmrun.c</code> at all 45 visits of the left end in the first 2·10<sup>10</sup> steps, and follows the run to step 1.46·10<sup>13</sup> without a halt; the phases with 3 or more ticks start at steps 461, 1,396, 3,246,458, 51,738,209 and 213,231,975,889, the longest reaching 1^61.</p>
         <p class="where"><code>python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- tmcheck 2e10</code>; <code>run</code></p>
+      </div>
+      <div class="card">
+        <h3>Cycles done by doubling: no halt in 2.515·10<sup>57</sup> steps</h3>
+        <p>After a phase, the run repeats a round of ticks (k = 0, 1, 2, …, each 3 cells further left) whose leftover 1s form a counter on the left. <code>cycles.py</code> treats the run from one tick with k = 0 to the next as a cycle, and memoizes 2<sup>j</sup> cycles on the cells they read, in the outer run and inside the P-steps. It follows the run to step 2.515·10<sup>57</sup> without a halt. Up to step 3·10<sup>13</sup> it gives the same 61 visits as <code>clock.py</code>, and the same whole tape after each of its 58 jumps (468 jumps inside P-steps). P with jumps agrees with P without them on 464 words met up to step 1.1·10<sup>20</sup>.</p>
+        <p class="where"><code>python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/cycles.py 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- 0 60</code>; <code>0 check 3e13</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 1.2·10<sup>11</sup> steps</h3>
