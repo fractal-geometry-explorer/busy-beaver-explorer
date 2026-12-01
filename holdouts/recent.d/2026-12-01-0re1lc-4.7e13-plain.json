@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-01",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC: no halt in 4.74&middot;10<sup>13</sup> steps (plain simulation in checked pieces)",
+ "text": "The plain simulation, now in 189 checked pieces, covers the first 4.74&middot;10<sup>13</sup> steps with no halt; the fixed accelerator has reached 4.754&middot;10<sup>13</sup>. The left-end-fixed phase after the fifth hand-over ended at about 4.71&middot;10<sup>13</sup> with a block of 921,137 five-cell words, and the left zone is growing back.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC"
+ ]
+}
