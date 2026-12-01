@@ -97,13 +97,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
-      <div class="card report">
-        <h3>Solved by a pending busycoq pull request: it never halts</h3>
-        <p><a href="https://github.com/ccz181078/busycoq/pull/123">busycoq pull request 123</a> proves that this machine never halts. It is not merged yet, so the machine is still on bbchallenge's list of 515 holdouts.</p>
-      </div>
       <div class="card proof">
         <h3>An outside Rocq proof, compiled here: it never halts</h3>
-        <p><a href="https://github.com/ccz181078/busycoq/pull/123">busycoq pull request 123</a> (Dahoas (Alex Havrilla), 2026-11-30) contains a Rocq proof that this machine never halts (<code>verify/M_1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE.v</code>). The pull request is open: not merged and not reviewed by the maintainer. We compiled the file on busycoq's BB6 branch (commit <code>b89dd09</code>) with Coq 8.20.1 on 30 November 2026, in 3 s: the theorem <code>nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, <code>Print Assumptions</code> reports no axioms, and the file's transition table is this machine. It is their proof, not one written in this repository. It agrees with the verdict on this page, which rests on DeepMind's Lean proof.</p>
+        <p><a href="https://github.com/ccz181078/busycoq/pull/123">busycoq pull request 123</a> (Dahoas (Alex Havrilla), 2026-11-30) contains a Rocq proof that this machine never halts (<code>verify/M_1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE.v</code>). busycoq's maintainer merged it into the BB6 branch on 2026-12-01 (merge commit <code>a72b759</code>) after rewriting the proof; it now lives in <code>M_1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE.v</code> on the BB6 branch (head <code>a72b759</code>). We rebuilt the BB6 branch at <code>a72b759</code> with Coq 8.20.1 on 2026-12-01 and the rewritten proof compiles: it rests only on PrimInt63/Uint63 (machine integers), PArray (primitive arrays); Coq's native compiler was off, so its <code>native_cast_no_check</code> steps were checked by the kernel's bytecode machine instead. We compiled the file on busycoq's BB6 branch (commit <code>b89dd09</code>) with Coq 8.20.1 on 30 November 2026, in 3 s: the theorem <code>nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, <code>Print Assumptions</code> reports no axioms, and the file's transition table is this machine. It is their proof, not one written in this repository. It agrees with the verdict on this page, which rests on DeepMind's Lean proof.</p>
       </div>
       <div class="card proof">
         <h3>Proved in DeepMind's Lean, compiled here: it never halts</h3>
