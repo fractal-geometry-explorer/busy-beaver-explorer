@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-01",
+ "prs": [],
+ "kind": "bound",
+ "title": "No late translated cycler among 497 open holdouts up to 10<sup>12</sup> steps",
+ "text": "After busycoq PR 125 showed a chaotic-looking machine turning into a translated cycler at 1.6&middot;10<sup>12</sup> steps, every open machine of the 515 list without its own long run was swept to 10<sup>12</sup> steps with a block run-length simulator that tests for an edge-anchored repeat at each record visit. None halts or becomes a translated cycler; the engine finds the PR 125 machine on its own. The sweep continues to 10<sup>13</sup>.",
+ "rests": "computation",
+ "machines": []
+}
