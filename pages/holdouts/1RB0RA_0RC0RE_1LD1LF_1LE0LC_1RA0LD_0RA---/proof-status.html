@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 1 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -179,6 +179,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The register is a counter</h3>
         <p>The left part of the register is still the fresh pattern <code>1010&hellip;</code> it was born with; only a zone at its right (low) end changes, and at every sweep: in 4,244 consecutive sweeps (to 10<sup>8</sup> steps) the leftmost changed digit was within 20 digits of the end 93% of the time, never more than 60 away. The active zone eats into the fresh part slowly (about 148 fresh digit pairs at 3&middot;10<sup>6</sup> steps, 136 at 3&middot;10<sup>9</sup>): a counter whose length grows like the logarithm of the number of sweeps. Early on (step 760,470) the tail, then 329 blocks long, was absorbed into the register, which grew from 12 to 331 digits.</p>
         <p class="where"><code>py/register.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Probably halts like 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---, near 5.23&times;10<sup>41</sup> steps</h3>
+        <p><a href="../1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/explainer.html">1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---</a> halts after 522,<wbr>975,<wbr>366,<wbr>622,<wbr>261,<wbr>878,<wbr>650,<wbr>607,<wbr>520,<wbr>574,<wbr>962,<wbr>508,<wbr>840,<wbr>246 steps (outside GPU run, December 2026): its bouncer drives a counter of block pairs, and a carry that reaches the tail stops it. This machine is the same table started in another state, and its run is that run with <code>0101</code> inserted in the tail (checked to 10<sup>10</sup> steps). On test tapes of that machine's kind (<code>b<sup>3</sup> aa (ab)<sup>L-1</sup> 0 (01)<sup>m</sup></code>, L = 30 to 32), adding <code>0101</code>s to the tail keeps the halt and moves it by only 512 to 536 steps. So this machine very probably halts in the same bounce. Not proved: it needs the inserted word to be crossed cleanly for the whole run (<code>GoodPair</code>), or a re-run of the outside computation's tail part with this machine's tail.</p>
+        <p class="where"><code>holdouts/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/c/family.c</code>; <code>holdouts/recent-proofs/techniques/pair-counter-skip.md</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

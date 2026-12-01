@@ -44,6 +44,13 @@ the register counter and the left counter are not understood, so the question is
 - Computed: no halt in 10^10 steps (`tools/c/tmrun.c`); `bbtools.ctl` closes for K = 2..7 but allows F to read 1;
   n-gram CPS (widths 3..7, -H, -U) fails.
 
+## Partner halts (1 December 2026)
+
+1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- halts after about 5.23·10^41 steps (outside GPU run; see its README). This machine's run is that run with
+`0101` inserted in the tail (`holdouts/EQUIVALENCES.md`, F08), and on test tapes of that kind extra `0101`s in the
+tail keep the halt in the same bounce. So this machine very probably halts too; it is not proved
+(`holdouts/recent-proofs/techniques/pair-counter-skip.md`).
+
 ## Notes for later
 
 - Decode the register: what the sweep does to its low end (it looks like a counter in an unusual numeration;

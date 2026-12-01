@@ -8,13 +8,20 @@
  "home": "../index.html",
  "source": "holdouts/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 1 December 2026 an outside computation settled it: it halts from blank tape, after about 5.23&times;10<sup>41</sup> steps. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 1 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves fourteen shift rules (C going left turns every c = 100 into d = 101, D leaves it; A and E cross pairs going right). The visited tape grows on the left like the square root of time; the halting question sits at the irregular wall between the bouncer and the frozen tail, whose rule was not derived."
+  "<b>It halts: decided by an outside exact computation, accepted here (1 December 2026).</b> <a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---\">shok-ing/bb6</a> (shok-ing) ran the machine from blank tape to its halt on GPUs: it halts in bounce 283,650,751,296,585,167,871, after 522,975,366,622,261,878,650,607,520,574,962,508,840,246 steps (the halting step included). The run is an exact simulation of a counter that the machine provably implements; a Rocq proof (compiled here, no axioms) shows that its checker's halt is a halt of the machine, on condition that the GPU's per-period records of the counter's low pairs are correct. Those records were not re-run here (about 70 GPU-hours)."
  ],
  "claims": [
+  {
+   "level": "heuristic",
+   "title": "What it does: a bouncer driving a counter of block pairs",
+   "text": "With <code>a = 010</code>, <code>b = 011</code>, from bounce 346 on the tape at the start of every bounce is <code>0<sup>&infin;</sup> &lt;E b<sup>w</sup> P<sub>0</sub> ... P<sub>k-1</sub> (ab)<sup>g</sup> T<sub>v</sub></code>: a wall that grows by one block per bounce, a counter of pairs (<code>bb, ba, ab, aa</code>), unused <code>ab</code> pairs and a tail. Each bounce the wall sends a signal (<code>O0</code> when w is odd, <code>E</code> when even) into the counter; each pair updates and passes a signal on or stops it. The lowest k pairs repeat every 4<sup>k</sup> bounces having passed 3<sup>k</sup> signals up, so the counter eats the unused pairs from below while the tail grows into them from above. They run out near bounce 1.1&times;10<sup>20</sup>; at bounce 1.543&times;10<sup>20</sup> a carry runs up the whole counter into the tail (contact); at bounce 2.837&times;10<sup>20</sup> one of the later carries reaching the junction ends in state F on a 1. (In the orientation of the earlier description on this page, c = 100 and d = 101 are the same blocks read from the other side.)",
+   "where": "<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---\">shok-ing/bb6</a>, README; their Rocq proofs <code>Counter.v</code>, <code>Sweep.v</code>",
+   "added": true
+  },
   {
    "level": "kernel",
    "title": "The halting configurations",
@@ -52,12 +59,6 @@
    "where": "a direct run"
   },
   {
-   "level": "heuristic",
-   "title": "A bouncer whose sweeps trade c for d",
-   "text": "The head sweeps the left part; going left in state C it turns c into d, going right it works in pairs; the boundary between the c-part and the d-part moves back and forth (the bands of the space-time diagram). Observed only.",
-   "where": "README"
-  },
-  {
    "level": "trusted",
    "title": "No closed tape language with small windows",
    "text": "<code>bbtools.ctl</code> K = 3..6 leaves halting configurations; n-gram CPS 3 to 7 fails; no invariant mod 2..12.",
@@ -82,16 +83,45 @@
    "where": "<code>tools/py/bbtools/triage.py</code>"
   },
   {
-   "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. The machine stops only on <code>E&gt; 1 1</code>; the clean c/d sweeps and the tail never make it, so the question is about the irregular wall between them, whose evolution was not derived.",
-   "where": ""
-  },
-  {
    "level": "kernel",
    "title": "Halts together with 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---, given one condition",
    "text": "The two runs differ by one inserted word (<code>0101</code>). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted).",
    "where": "<code>halt_together</code>, <code>holdouts/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---/lean/Insert_1RB0RE1LC0RA1.lean</code>; <code>tools/lean/TM/Insert.lean</code>; <code>holdouts/EQUIVALENCES.md</code>"
+  },
+  {
+   "level": "native",
+   "title": "The starting configuration, checked here",
+   "text": "After 768,762 steps from blank tape the head is in state E on the leftmost visited cell and the tape is <code>0 b<sup>3</sup> a<sup>2</sup> (a b)<sup>164</sup> T<sub>0</sub></code> (1,199 cells): the wall, a counter with one <code>aa</code> pair and 164 unused <code>ab</code> pairs, and the tail. The same fact as their Rocq lemma <code>anchor_view</code>, checked independently on this repository's list simulator.",
+   "where": "<code>anchor</code>, <code>lean/Anchor.lean</code>",
+   "added": true
+  },
+  {
+   "level": "kernel",
+   "title": "The counter's period, checked here for small depths",
+   "text": "The pair rule written out in Lean: every row of k pairs returns after 4<sup>k</sup> bounces, from every state and either wall parity, and a row of <code>ab</code>/<code>aa</code> pairs passes exactly 3<sup>k</sup> signals up meanwhile; 4<sup>k</sup> is the least common period. Kernel for k &le; 3, compiled evaluation (<code>native_decide</code>) for k &le; 6. Their <code>Period.v</code> proves the period for every k; that the machine follows the pair rule is their Rocq proof, not re-proved in Lean here.",
+   "where": "<code>period_kernel</code>, <code>period_native</code>, <code>period_least</code>, <code>lean/Stage.lean</code>",
+   "added": true
+  },
+  {
+   "level": "trusted",
+   "title": "The checker is sound: Rocq, compiled here",
+   "text": "Their Rocq development (27 files, about 6,500 lines) proves that one bounce is one counter update (<code>sweep_turn</code>, <code>sweep_visit</code>), that the step count of a bounce follows from the counter's change, that low pairs can be skipped period by period, and, in <code>machine_halts_oracle</code>: if every GPU record's claim (<code>ok_claim</code>: these low pairs, fed these bounces, end in these states, send up these signals, are visited this often) holds and the extracted checker reaches a halt, the machine halts from blank tape at exactly the step reported. Compiled here with Rocq 9.1.1 in 45 s; <code>Print Assumptions</code> is closed for all five main theorems. The extracted checker, built here, gives 3,671,874,324 steps on their length-30 test tape, and a simulator written here independently gives the same count.",
+   "where": "<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---\">shok-ing/bb6</a>, <code>rocq/OracleHalt.v</code>",
+   "added": true
+  },
+  {
+   "level": "trusted",
+   "title": "It halts after 5.23&times;10<sup>41</sup> steps: an outside GPU computation",
+   "text": "<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---\">shok-ing/bb6</a> (shok-ing, 30 November to 1 December 2026, rented RTX 5090 GPUs): 671,838 records of the complete state, one per period of 4<sup>24</sup> or 4<sup>25</sup> bounces, each re-runnable on its own and hashed into a Merkle root (<code>dc3e83ad&hellip;</code>). The halt is in bounce 283,650,751,296,585,167,871, in state F reading 1, at step 522,975,366,622,261,878,650,607,520,574,962,508,840,246. What it rests on: the Rocq proof above, plus correctness of the GPU records. They re-ran the checker on the GPU's output for 29 periods (including the contact period, the only cut move and the halting period), re-ran about 1,900 records, and re-ran the last 1,836 with a different engine and base word, all matching. Not checked here.",
+   "where": "<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---\">shok-ing/bb6</a>, README and VERIFY.md",
+   "added": true
+  },
+  {
+   "level": "open",
+   "title": "A proof that needs no trust in the GPU run",
+   "text": "Re-running all 671,837 record transitions (about 70 hours of one RTX 5090, splittable) would rule out hardware faults and code mismatch for the low pairs; re-running the GPU part through the proved checker would close the gap between the GPU code and the checker.",
+   "where": "",
+   "added": true
   },
   {
    "level": "trusted",
@@ -103,12 +133,31 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/lean/check.sh",
+  "# outside result: git clone https://github.com/shok-ing/bb6 && cd bb6/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- && bash rocq/build.sh   # Rocq 9",
   "python3 holdouts/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/py/rules.py > holdouts/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/lean/Rules.lean",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "It halts, after about 5.23&times;10<sup>41</sup> steps. The head bounces between a growing wall and a tail; each bounce sends one signal into a counter of block pairs in between. The counter grows from below while the tail grows from above, and after about 2.8&times;10<sup>20</sup> bounces a carry runs into the tail and stops the machine. An outside GPU run found the halt; its checker is proved correct in Rocq.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "5.23&times;10<sup>41</sup> steps",
+    "text": "The halt, in bounce 2.84&times;10<sup>20</sup>: an outside exact GPU run (<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---\">shok-ing/bb6</a>).",
+    "added": true
+   },
+   {
+    "level": "trusted",
+    "value": "Rocq",
+    "text": "If the GPU's records of the low pairs are right, the halt is real: proved in Rocq, compiled here with no axioms.",
+    "added": true
+   },
+   {
+    "level": "native",
+    "value": "bounce 348",
+    "text": "The wall / counter / tail form after 768,762 steps, checked here in Lean.",
+    "added": true
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -118,11 +167,6 @@
     "level": "native",
     "value": "10<sup>7</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
-   },
-   {
-    "level": "heuristic",
-    "value": "exp/sqrt",
-    "text": "The growth shape of the two sides of the tape (see below)."
    }
   ],
   "presets": [
@@ -135,27 +179,34 @@
   },
   "sections": [
    {
-    "id": "tape",
-    "eyebrow": "What the tape looks like",
-    "heading": "Words 100 and 101, a wall, and a frozen tail",
+    "id": "counter",
+    "eyebrow": "How it works",
+    "heading": "A bouncer that drives a counter",
+    "added": true,
     "html": [
-     "<p>Write <code>c = 100</code> and <code>d = 101</code>. At step 2·10<sup>9</sup> the tape is</p><pre>0 c^11883 d [A0] 1 d^5646 00 1 d 00 c^3 1 d 00 c 1 d^2 00 ... (1 d 00)^n</pre><p>On the left a long run of c then d (the part that grows like a square root), in the middle a short irregular wall, on the right a long tail of <code>110100</code> words that hardly changes (the part that grows like a logarithm).</p>"
-    ]
-   },
-   {
-    "id": "rule",
-    "eyebrow": "The rule",
-    "heading": "Sweeps that trade c for d",
-    "html": [
-     "<p>Lean proves fourteen shift rules. Going left in state C the head turns every <code>100</code> into <code>101</code>; in state D it leaves them alone. Going right, A and E cross the words in pairs. So each sweep moves the boundary between the c-run and the d-run, which is what the bands in the space-time diagram show: at step 10<sup>8</sup> there are 3,815 c and 83 d next to each other, at 4·10<sup>8</sup> 4,022 and 3,805, at 10<sup>9</sup> 3,955 and 8,435, at 2·10<sup>9</sup> 11,883 and 5,646.</p>"
+     "<p>Read the tape in 3-cell blocks <code>a = 010</code> and <code>b = 011</code>. From bounce 346 on, at the start of every bounce (the head in state E, just left of everything written) the tape is</p><pre>0^inf &lt;E  b^w  P_0 P_1 ... P_(k-1)  (ab)^g  T_v  0^inf\n          wall      counter         unused  tail</pre>",
+     "<p>The <b>wall</b> grows by one block per bounce. The <b>counter</b> is a row of pairs, each <code>bb</code>, <code>ba</code>, <code>ab</code> or <code>aa</code>. On its way right the head carries a signal across the wall, <code>O0</code> when w is odd and <code>E</code> when it is even, and each pair updates and passes a signal on or stops it; the head turns back where the signal stops:</p><table class=\"tbl\"><thead><tr><th>signal in</th><th>pair xy becomes</th><th>passes on</th></tr></thead><tbody><tr><td><code>O0</code></td><td>unchanged</td><td><code>O1</code> if y = a, <code>O0</code> if y = b</td></tr><tr><td><code>O1</code></td><td>x flipped</td><td>if x was a: <code>O1</code> if y = a, <code>O0</code> if y = b; if x was b: nothing</td></tr><tr><td><code>E</code></td><td>if x = a, y flipped</td><td>if x = b: <code>E</code>; if x = a: <code>E</code> if y was a, nothing if y was b</td></tr></tbody></table>",
+     "<p>The lowest k pairs come back to the same state every 4<sup>k</sup> bounces, having passed 3<sup>k</sup> signals up (checked here in Lean for k up to 6). So the counter needs one more pair each time the bounce count grows by a factor of about 4/3, taken from the unused <code>ab</code> pairs. The tail grows into the unused pairs from the other side, about two pairs every nine times a signal reaches it.</p>"
     ]
    },
    {
     "id": "halt",
-    "eyebrow": "Can it stop?",
-    "heading": "Only on E> 1 1",
+    "eyebrow": "Why it stops",
+    "heading": "The counter runs into the tail",
+    "added": true,
     "html": [
-     "<p>Only F reading 1 stops the machine, and F is reached only from E reading 1 and stepping right, so it stops exactly when E stands on <code>1 1</code>. That never happens inside the c/d runs or the tail; the wall between them is where it could, and its rule was not found.</p>"
+     "<p>The unused pairs are eaten from both sides and run out near bounce 1.1&times;10<sup>20</sup>. At bounce 1.543&times;10<sup>20</sup> a carry runs up the whole counter into the tail for the first time (<b>contact</b>), leaving four pairs at the junction that are neither counter nor tail. Later carries keep running into that junction, and at bounce 283,650,751,296,585,167,871 (1.84 times the contact bounce) one of them ends in state F reading a 1: the machine's only halting transition. That is step 522,975,366,622,261,878,650,607,520,574,962,508,840,246.</p>",
+     "<p>Shorter tapes of the same kind halt the same way, at their first contact: for example <code>0 &lt;E b<sup>3</sup> aa (ab)<sup>29</sup> 0 (01)<sup>106</sup></code> halts after 3,671,874,324 steps (their checker and a simulator written here agree).</p>"
+    ]
+   },
+   {
+    "id": "proof",
+    "eyebrow": "How it was found",
+    "heading": "Skip the low pairs, run the rest, prove the checker",
+    "added": true,
+    "html": [
+     "<p><a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---\">shok-ing/bb6</a> computed the whole run. The lowest B = 24 or 25 pairs repeat every 4<sup>B</sup> bounces and send up the same word of signals each period, so that word is computed once (3<sup>24</sup> &asymp; 2.8&times;10<sup>11</sup> signals). GPUs feed it through pairs B to 71, a CPU program keeps pairs 72 to 139 and runs the tape above them cell by cell, and the step count follows from a proved formula (26 steps per wall pair and per pair the signal reaches, plus 4 per change in the number of <code>a</code> blocks, minus 3). The run made 671,838 records, about 11 hours on 4 RTX 5090s for the later part.</p>",
+     "<p>The trust is split. A Rocq proof, compiled here with no axioms, shows that the checker (extracted to OCaml) is right: if each GPU record's claim about the low pairs holds, a halt it reports is a halt of the machine at exactly that step. The GPU records themselves are trusted: they were spot-checked through the checker on 29 periods and re-run in part, but not all of them, and not here.</p>"
     ]
    },
    {
@@ -181,7 +232,8 @@
    }
   ]
  },
- "summary": "A bouncer over 3-cell words c = 100 and d = 101: the sweeps on the growing left part trade c for d and back, next to a small irregular wall and a frozen tail of 110100 words on the right.",
- "family": "bouncer of 100/101 words + wall debris",
- "decision": "open"
+ "summary": "A bouncer that drives a counter of block pairs (a = 010, b = 011): the lowest k pairs repeat every 4^k bounces, the counter eats unused pairs from below while a tail grows into them from above, and a carry hitting the junction ends in F reading 1. Halts after 522,975,366,622,261,878,650,607,520,574,962,508,840,246 steps (bounce 2.84e20), by an outside exact GPU run (shok-ing/bb6, 1 Dec 2026) whose checker is proved sound in Rocq given the GPU records; compiled here.",
+ "family": "bouncer driving a base-4/3 pair counter that collides with its tail (halts by outside GPU run)",
+ "decision": "halts",
+ "decision_level": "trusted"
 }

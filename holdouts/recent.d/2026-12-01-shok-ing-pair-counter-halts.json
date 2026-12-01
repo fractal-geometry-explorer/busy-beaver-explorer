@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-01",
+ "prs": [],
+ "kind": "halts",
+ "title": "1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- halts: an outside GPU run with a Rocq-checked checker",
+ "text": "<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---\">shok-ing/bb6</a> ran the machine exactly from blank tape to its halt after 522,975,366,622,261,878,650,607,520,574,962,508,840,246 steps (bounce 2.84&times;10<sup>20</sup>): a bouncer drives a counter of block pairs whose low pairs repeat every 4<sup>k</sup> bounces, and a carry that reaches the tail ends in F reading 1. Their Rocq proof that the checker's halt is the machine's (given the GPU records of the low pairs) compiles here with no axioms; the extracted checker agrees with a simulator written here; Lean here checks the starting configuration and the counter's period for small depths. The GPU records were not re-run here. Its partner 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- very probably halts in the same bounce.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---",
+  "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---"
+ ]
+}

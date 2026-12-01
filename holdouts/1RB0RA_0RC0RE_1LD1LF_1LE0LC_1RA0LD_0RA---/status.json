@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 1 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape splits into a small counter at the left end, a register of 331 three-cell digits and a tail of <code>110</code> blocks that grows by one block per sweep. The leftward pass over the tail is proved in Lean for every length; the register's dynamics are observed, not understood, and nothing found says whether F can ever read a 1."
  ],
@@ -86,6 +86,13 @@
    "title": "Halts together with 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---, given one condition",
    "text": "The two runs differ by one inserted word (<code>0101</code>). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted).",
    "where": "<code>halt_together</code>, <code>holdouts/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---/lean/Insert_1RB0RE1LC0RA1.lean</code>; <code>tools/lean/TM/Insert.lean</code>; <code>holdouts/EQUIVALENCES.md</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Probably halts like 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---, near 5.23&times;10<sup>41</sup> steps",
+   "text": "<a href=\"../1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/explainer.html\">1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---</a> halts after 522,975,366,622,261,878,650,607,520,574,962,508,840,246 steps (outside GPU run, December 2026): its bouncer drives a counter of block pairs, and a carry that reaches the tail stops it. This machine is the same table started in another state, and its run is that run with <code>0101</code> inserted in the tail (checked to 10<sup>10</sup> steps). On test tapes of that machine's kind (<code>b<sup>3</sup> aa (ab)<sup>L-1</sup> 0 (01)<sup>m</sup></code>, L = 30 to 32), adding <code>0101</code>s to the tail keeps the halt and moves it by only 512 to 536 steps. So this machine very probably halts in the same bounce. Not proved: it needs the inserted word to be crossed cleanly for the whole run (<code>GoodPair</code>), or a re-run of the outside computation's tail part with this machine's tail.",
+   "where": "<code>holdouts/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/c/family.c</code>; <code>holdouts/recent-proofs/techniques/pair-counter-skip.md</code>",
+   "added": true
   },
   {
    "level": "trusted",

@@ -5239,6 +5239,34 @@
   "1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---": {
    "tracker": {
     "class": "Shift-overflow bouncer counter"
+   },
+   "external_proof": {
+    "claim": "halts",
+    "by": "shok-ing (github.com/shok-ing)",
+    "url": "https://github.com/shok-ing/bb6/tree/main/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---",
+    "commit": "c2b0868",
+    "date": "2026-12-01",
+    "steps": "522975366622261878650607520574962508840246",
+    "run": "an exact simulation from blank tape to the halt on rented RTX 5090 GPUs (Nov 30 to Dec 1 2026): 671,838 hashed records of the complete state, one per period of 4^24 or 4^25 bounces",
+    "compiled": {
+     "rocq": "9.1.1",
+     "date": "2026-12-01",
+     "seconds": 45,
+     "theorems": [
+      "machine_halts_oracle",
+      "machine_halts_at_if_engine",
+      "engine_period",
+      "level_return",
+      "base_walk"
+     ],
+     "axioms": []
+    },
+    "title": "Proved outside this repository, partly by computation: it halts",
+    "text": "<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---\">shok-ing/bb6</a> (shok-ing, 1 December 2026, commit <code>c2b0868</code>) ran the machine exactly from blank tape to its halt, in bounce 283,650,751,296,585,167,871, after 522,975,366,622,261,878,650,607,520,574,962,508,840,246 steps (about 5.23&times;10<sup>41</sup>), on GPUs, by skipping the counter's low pairs (the lowest k pairs repeat every 4<sup>k</sup> bounces). Its Rocq theorem <code>machine_halts_oracle</code> proves: if every GPU record's claim about the low pairs holds, the extracted checker's halt is a halt of the machine at exactly the step it reports. We compiled the 27 Rocq files with Rocq 9.1.1 on 1 December 2026 (45 s; all five main theorems closed, no axioms), built the extracted checker, and checked it against a separate simulator written here on a test tape of the same kind (3,671,874,324 steps, equal). Not checked here: the GPU records themselves (their claims are what the proof trusts; about 70 GPU-hours to re-run), and that the GPU code matches the proved checker (they spot-checked 29 periods with it). This repository's Lean checks the starting configuration at bounce 348 (<code>anchor</code>, <code>lean/Anchor.lean</code>) and the counter's period facts for depths up to 6 (<code>lean/Stage.lean</code>).",
+    "standing": {
+     "label": "Decided by an outside GPU computation with a Rocq-checked checker: it halts",
+     "text": "An outside exact run reached the halt after about 5.23&times;10<sup>41</sup> steps. A Rocq proof (compiled here, no axioms) says the halt is real provided the GPU's records of the counter's low pairs are right; those records were not re-run here. The ledger below says what each part rests on."
+    }
    }
   },
   "1RB0RE_1LC0RA_1RE1LD_0LB0LF_1RA1RA_0LD---": {
