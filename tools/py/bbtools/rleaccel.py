@@ -73,6 +73,69 @@ class Macro:
         return r
 
 
+class BackMacro:
+    """The back-symbol macro machine of Ligocki's Quick_Sim on top of k-blocks: the head carries the block just
+    behind it, so a combined state is q << k | b (b = the block behind the head).  A transition runs the base
+    machine on the 2k cells (back block, block ahead) from the first cell of the block ahead until the head leaves
+    them.  Out the far side: the old back block is left behind (emitted) and the block ahead becomes the new back
+    block.  Out the near side (a turn): the block ahead stays where it was (emitted on that side) and the old back
+    block becomes the new back block.  `trans` has the same signature and results as `Macro.trans`, so the run-length
+    simulators use it unchanged: the emitted block goes to the side behind the head after the move."""
+
+    def __init__(self, m, k):
+        self.T = parse(m)
+        self.k = k
+        self.memo = {}
+        self.nstates = len(m.split("_"))
+
+    def trans(self, qc, sym, d):
+        key = (qc, sym, d)
+        r = self.memo.get(key)
+        if r is not None:
+            return r
+        k = self.k
+        q, b = qc >> k, qc & ((1 << k) - 1)
+        bc = [(b >> (k - 1 - i)) & 1 for i in range(k)]
+        sc = [(sym >> (k - 1 - i)) & 1 for i in range(k)]
+        if d == 1:
+            cells, pos = bc + sc, k
+        else:
+            cells, pos = sc + bc, k - 1
+        steps = 0
+        seen = set()
+        while True:
+            st = (q, pos, tuple(cells))
+            if st in seen:
+                r = ("loop",)
+                break
+            seen.add(st)
+            t = self.T[(q, cells[pos])]
+            if t is None:
+                r = ("halt", steps + 1, tuple(cells), q, pos)
+                break
+            cells[pos] = t[0]
+            pos += t[1]
+            q = t[2]
+            steps += 1
+            if pos < 0 or pos >= 2 * k:
+                lo = 0
+                for c in cells[:k]:
+                    lo = lo * 2 + c
+                hi = 0
+                for c in cells[k:]:
+                    hi = hi * 2 + c
+                nd = 1 if pos >= 2 * k else -1
+                # (emitted block, new back block): the block nearer the side the head left by is the new back
+                if nd == 1:
+                    emit, back = lo, hi
+                else:
+                    emit, back = hi, lo
+                r = ("ok", emit, (q << k) | back, nd, steps)
+                break
+        self.memo[key] = r
+        return r
+
+
 class Lin:
     """c + sum a_i x_i"""
     __slots__ = ("c", "a")
@@ -100,8 +163,9 @@ class ProofFail(Exception):
 
 
 class Sim:
-    def __init__(self, m, k=1, prove=True, maxloop=4000, gen_thresh=4, verbose=False, W=8):
-        self.mm = Macro(m, k)
+    def __init__(self, m, k=1, prove=True, maxloop=4000, gen_thresh=4, verbose=False, W=8, back=False):
+        self.back = back
+        self.mm = BackMacro(m, k) if back else Macro(m, k)
         self.k = k
         self.L = [[0, INF]]
         self.R = [[0, INF]]
@@ -362,20 +426,38 @@ class Sim:
             if stop is not None and self.steps >= stop:
                 break
 
+    def stacks(self):
+        """(L, R) as lists of [block, count] (nearest the head last), with the back block put back on the tape."""
+        L = [r[:] for r in self.L]
+        R = [r[:] for r in self.R]
+        if self.back:
+            b = self.q & ((1 << self.k) - 1)
+            side = L if self.d == 1 else R
+            if side[-1][0] != b:
+                side.append([b, 1])
+            elif side[-1][1] != INF:
+                side[-1][1] += 1
+        return L, R
+
+    def state(self):
+        return self.q >> self.k if self.back else self.q
+
     def tape_str(self, maxlen=300):
         k = self.k
 
         def w(s):
             return format(s, "0%db" % k)
-        l = " ".join("%s^%d" % (w(s), c) for s, c in self.L[1:])
-        r = " ".join("%s^%d" % (w(s), c) for s, c in reversed(self.R[1:]))
-        st = "ABCDEFGH"[self.q]
+        L, R = self.stacks()
+        l = " ".join("%s^%d" % (w(s), c) for s, c in L[1:])
+        r = " ".join("%s^%d" % (w(s), c) for s, c in reversed(R[1:]))
+        st = "ABCDEFGH"[self.state()]
         mid = (" %s> " % st) if self.d == 1 else (" <%s " % st)
         s = l + mid + r
         return s if len(s) <= maxlen else s[:maxlen // 2] + " ... " + s[-maxlen // 2:]
 
     def width(self):
-        return self.k * (sum(c for _, c in self.L[1:]) + sum(c for _, c in self.R[1:]))
+        L, R = self.stacks()
+        return self.k * (sum(c for _, c in L[1:]) + sum(c for _, c in R[1:]))
 
 
 if __name__ == "__main__":

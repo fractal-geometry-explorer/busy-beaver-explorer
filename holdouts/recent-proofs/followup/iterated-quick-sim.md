@@ -69,3 +69,34 @@ plain linear rules), n = 2, IQS reaches 10^4884 steps in 10 s with the back symb
 - **Block-size probe**: choosing K by a short probe would have found K = 6 for `1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---`.
   Our tools take K by hand.
 - **Motif RLE** helps rarely and has the soundness fault above. Don't use it without an independent check.
+
+## Follow-up: the back symbol and a block-size probe in `rleaccel_rec.py`
+
+Both ideas are now in our tools. `rleaccel.BackMacro` is the back-symbol macro machine on k-blocks (combined state
+q·2^k + the block behind the head; a transition runs the 2k cells of the back block and the block ahead). It has the
+same interface as `Macro`, so the run-length simulators use it unchanged: `rleaccel_rec.py MACHINE 2b`. `K = auto`
+runs K = 1..6 with and without it for a quarter of the time and continues the run that got furthest. Tests:
+`tools/tests/test_rleaccel_rec.py` compares tape, state, head position and step count with a direct run (9 machines,
+K = 1, 2, 3, 6, to 3·10^5 steps), and the BB(5) champion halts at 47,176,870 steps at K = 1, 2, 3. The six runs
+below were checked the same way to 5·10^6 steps at their K, and each one reproduces exactly with `--macro`.
+
+**Sweep of the 608 holdouts** (`backsymbol-sweep.tsv`; longrun jobs `holdouts-backsymbol-sweep-0..3`; 30 s each, of
+which 8 s is the probe): no halt and no non-halting verdict. The probe picked the back symbol for 502 of 608 machines.
+In the probe, the best back-symbol run beat the best plain one by more than a factor of 10 in steps on 499 machines,
+and lost by that much on 98. After 30 s, 89 machines are past 10^100 steps and 59 past 10^1000. The largest
+gains are on machines whose plain runs stall near 10^300 to 10^600 and that now reach 10^17,000 to 10^35,000 (e.g.
+`1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---`: 10^35,467).
+
+Of the 128 machines with an accelerated-run claim (`holdouts/accel_runs.json`), the run is now further on these six,
+whose claims were replaced:
+
+| machine | before | now (30 s) |
+|---|---|---|
+| `1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA` | 6.56·10^16 (rleaccel.cpp, K 4, 600 s) | 3.99·10^6276 (K 4, back) |
+| `1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---` | 1.07·10^16 (rleaccel.cpp, K 2, 600 s) | 10^3921 (K 6, back) |
+| `1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC` | 10^154 | 10^456 (K 2, back) |
+| `1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA` | 10^89 | 10^117 (K 3, back) |
+| `1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE` | 10^10.6 | 10^15.1 (K 2, back) |
+| `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD` | 10^11.3 | 10^15.6 (K 2, back) |
+
+The second machine is the one Iterated-Quick-Sim said halts at step 492.

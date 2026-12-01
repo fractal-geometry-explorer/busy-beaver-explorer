@@ -10,8 +10,40 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "py"))
 
-from bbtools.rleaccel_rec import RecSim, Poly, faulhaber, sum_over_cycles  # noqa: E402
+from bbtools.rleaccel import parse  # noqa: E402
+from bbtools.rleaccel_rec import RecSim, Poly, faulhaber, sum_over_cycles, probe  # noqa: E402
 from test_rleaccel import MACHINES, BB5, direct, cells  # noqa: E402
+
+# holdouts where the back-symbol macro machine jumps early (1RB1LA_...: 10^20000 steps in 30 s at K = 2 with the back
+# symbol, 10^11 without)
+BACK = ["1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA", "1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---"]
+
+
+def direct_full(m, n):
+    """state, tape (zeros stripped) and head index in it after n steps"""
+    T = parse(m)
+    tape, pos, q = {}, 0, 0
+    for _ in range(n):
+        tr = T[(q, tape.get(pos, 0))]
+        tape[pos] = tr[0]
+        pos += tr[1]
+        q = tr[2]
+    lo, hi = min(list(tape) + [pos]), max(list(tape) + [pos])
+    return norm(q, "".join(str(tape.get(i, 0)) for i in range(lo, hi + 1)), pos - lo)
+
+
+def norm(q, t, h):
+    a = len(t) - len(t.lstrip("0"))
+    return q, t.strip("0"), h - a
+
+
+def accel_full(s):
+    L, R = s.stacks()
+    k = s.k
+    left = "".join(format(b, "0%db" % k) * c for b, c in L[1:])
+    right = "".join(format(b, "0%db" % k) * c for b, c in reversed(R[1:]))
+    return norm(s.state(), left + right, len(left) - (1 if s.d == -1 else 0))
+
 
 # holdouts where level-2 rules occur in the first 3*10^5 steps
 LEVEL2 = ["1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD", "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---"]
@@ -40,6 +72,30 @@ class T(unittest.TestCase):
         for m in MACHINES:
             for k in (1, 2):
                 self.check(m, k, 100000)
+
+    def test_back_symbol_against_direct(self):
+        jumps = 0
+        for m in BACK + LEVEL2 + MACHINES[:3]:
+            for k in (1, 2, 3, 6):
+                s = RecSim(m, k, back=True)
+                s.run(10 ** 9, stop=300000)
+                self.assertIsNone(s.halted)
+                self.assertIsNone(s.nonhalt)
+                self.assertEqual(accel_full(s), direct_full(m, s.steps), (m, k))
+                jumps += s.njumps
+        self.assertGreater(jumps, 20)
+
+    def test_back_symbol_halt(self):
+        for k in (1, 2, 3):
+            s = RecSim(BB5, k, back=True)
+            s.run(10 ** 9)
+            self.assertIsNotNone(s.halted)
+            self.assertEqual(s.steps, 47176870)
+
+    def test_probe(self):
+        ranked = probe(BACK[0], 2.0, ks=(1, 2))
+        self.assertEqual(sorted((r.k, r.back) for r in ranked), [(1, False), (1, True), (2, False), (2, True)])
+        self.assertEqual([r.steps for r in ranked], sorted((r.steps for r in ranked), reverse=True))
 
     def test_halt(self):
         s = RecSim(BB5, 2)

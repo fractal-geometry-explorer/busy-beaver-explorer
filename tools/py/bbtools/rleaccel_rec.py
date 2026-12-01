@@ -16,6 +16,9 @@ Here:
     exact sum of its step polynomial.
 
 usage: python3 tools/py/bbtools/rleaccel_rec.py MACHINE [K] [SECONDS]      (or --macro N for a fixed macro count)
+       K with a trailing b (e.g. 2b) runs on the back-symbol macro machine (`rleaccel.BackMacro`, after Quick_Sim);
+       K = auto first runs K = 1..6 with and without the back symbol for a quarter of SECONDS (or [PROBE] seconds:
+       MACHINE auto SECONDS PROBE) and continues the one that got furthest
 
 Trust level: trusted computation (Python); tools/tests/test_rleaccel_rec.py compares tape, state and step count with
 direct runs, and the same check was run on 59 holdouts at three block sizes up to 3*10^9 steps (372 comparisons, 93
@@ -464,19 +467,50 @@ class RecSim(Sim):
 
 
 
+def probe(m, budget, ks=(1, 2, 3, 4, 5, 6), chunk=5000):
+    """Choose the block size and back-symbol setting by running every combination for `budget` seconds in all
+    (round robin, equal time each).  Returns the simulators, furthest first; a run that ended (halt or a non-halt
+    verdict) comes first."""
+    import time
+    sims = [RecSim(m, k, back=b) for k in ks for b in (False, True)]
+    used = [0.0] * len(sims)
+    each = budget / len(sims)
+    while True:
+        live = [i for i, s in enumerate(sims) if used[i] < each and s.halted is None and s.nonhalt is None]
+        if not live or len(live) < len(sims) and any(sims[i].halted or sims[i].nonhalt for i in range(len(sims))):
+            break
+        for i in live:
+            t = time.time()
+            sims[i].run(sims[i].nmacro + chunk)
+            used[i] += time.time() - t
+    return sorted(sims, key=lambda s: (s.halted is None and s.nonhalt is None, -s.steps))
+
+
+def label(s):
+    return "%d%s" % (s.k, "b" if s.back else "")
+
+
 if __name__ == "__main__":
     import time
     import math
     sys.set_int_max_str_digits(0)
     m = sys.argv[1]
-    k = int(sys.argv[2]) if len(sys.argv) > 2 else 2
-    s = RecSim(m, k)
+    ka = sys.argv[2] if len(sys.argv) > 2 else "2"
     t0 = time.time()
+    if ka == "auto":
+        budget = float(sys.argv[3]) if len(sys.argv) > 3 else 60
+        ranked = probe(m, float(sys.argv[4]) if len(sys.argv) > 4 else budget / 4)
+        print("probe:", " ".join("%s:%.1f" % (label(r), math.log10(max(r.steps, 1))) for r in ranked), flush=True)
+        s = ranked[0]
+    else:
+        k = int(ka.rstrip("b"))
+        s = RecSim(m, k, back=ka.endswith("b"))
     if len(sys.argv) > 4 and sys.argv[3] == "--macro":
         s.run(int(float(sys.argv[4])))
     else:
         budget = float(sys.argv[3]) if len(sys.argv) > 3 else 60
         while s.halted is None and s.nonhalt is None and time.time() - t0 < budget:
             s.run(s.nmacro + 20000)
-    print("macro", s.nmacro, "log10steps %.2f" % math.log10(max(s.steps, 1)), "rules", s.nrules, "levels", s.levels,
-          "jumps", s.njumps, "%.0fs" % (time.time() - t0), "HALT" if s.halted else (s.nonhalt or "open"))
+    print("K", label(s), "macro", s.nmacro, "log10steps %.2f" % math.log10(max(s.steps, 1)), "rules", s.nrules,
+          "levels", s.levels, "jumps", s.njumps, "%.0fs" % (time.time() - t0),
+          "HALT" if s.halted else (s.nonhalt or "open"))
