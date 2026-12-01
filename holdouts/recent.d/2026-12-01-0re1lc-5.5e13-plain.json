@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-01",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC: no halt in 5.54&middot;10<sup>13</sup> steps (plain simulation in checked pieces)",
+ "text": "The plain simulation, now in 229 checked pieces, covers the first 5.54&middot;10<sup>13</sup> steps with no halt; the fixed accelerator has reached 5.562&middot;10<sup>13</sup>. The left zone keeps growing back (about 657,000 copies) while the irregular stretch shrinks to about 556,000 cells.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC"
+ ]
+}
