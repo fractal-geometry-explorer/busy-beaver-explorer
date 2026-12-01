@@ -71,7 +71,7 @@ At each overflow the left counter has just counted down to 0 and the right count
 | 1.4603·10^15 | 41 | 42 | 2,181,240,383,542 |
 | 4.9618·10^15 | 46 | 47 | 68,151,962,712,175 |
 
-**Accelerated halt hunt.** A 30-minute run of `cjump.py` reached step 4,961,958,653,181,237 (4.96·10^15) with 549 cells visited and no halt, through 11 overflows. After the overflow at step 4.96·10^15 it found no model in the remaining time.
+**Accelerated halt hunt.** A 500-second run of the updated `tools/py/bbtools/cjump.py` (1 December 2026; exact step counts) reaches step 5,344,455,658,003,135,011,541,647,280 (5.34·10^27) with 971 cells visited and no halt. The old version stopped after the overflow at 4.96·10^15: there a fixed 17-cell stretch sits between the right counter's lowest digit and the rest of it, a layout its learner did not try. The update tries such a stretch when ordinary learning keeps failing, requires the counter to keep its digit words, and uses the model only after a jump of up to 65,536 events matches direct simulation exactly. Command: `python3 tools/py/bbtools/cjump.py 1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA--- 1e3000 500`.
 
 ## Status
 
@@ -80,7 +80,7 @@ Open.
 - Lean (`lean/Blank.lean`): `step_none_iff`, no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`.
 - Lean, kernel (`lean/Counter.lean`): the borrow and carry rules of the two counters.
 - C: no halt in 2·10^10 steps.
-- Accelerated (`tools/py/bbtools/cjump.py`, trusted computation): no halt in 4.96·10^15 steps.
+- Accelerated (`tools/py/bbtools/cjump.py`, trusted computation): no halt in 5.34·10^27 steps.
 
 ## Next steps
 

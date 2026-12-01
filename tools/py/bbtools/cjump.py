@@ -11,6 +11,11 @@ simulated directly and checked against the model, and on any mismatch the model 
 Step counts are exact Python integers: an event costs base + alpha*dL + beta*dR steps (dL, dR digits changed),
 fitted exactly on the observed events.
 
+A fixed stretch (a separator never changed by the observed events) may sit between the lowest digit and the next
+one (up to GAPMAX cells).  Such models are tried only after ordinary learning has failed 10 times in a row, must keep
+the digit words of the previous model, and are used only after a jump of up to 2^16 events gives exactly what direct
+simulation of those events gives (`probation`); otherwise that hub turn is learned without stretches from then on.
+
 Trust: trusted computation.  Exact as long as the counters keep their observed rule for the higher digits.
 
 usage: python3 tools/py/bbtools/cjump.py MACHINE MAXSTEPS SECONDS [VERBOSE]     (MAXSTEPS 1e3000: no limit)
@@ -36,6 +41,31 @@ _lib.cj_run.argtypes = [ctypes.c_void_p, ctypes.c_int64, ctypes.c_int64] + [ctyp
 from fractions import Fraction
 from collections import Counter
 DEBUG = False
+GAPMAX = 24     # longest fixed stretch allowed between the lowest digit and the next
+NOGAP = set()   # hub keys where a model with such a stretch failed its probation
+ALLOW_GAP = False   # such models are tried only after ordinary learning has failed 10 times in a row
+HINT = {}       # side -> (w, p, q) of the last model's digits: a stretch model must keep them (counters keep their words)
+
+
+def clone(sim):
+    import copy
+    s2 = copy.copy(sim); s2.c = bytearray(sim.c)
+    return s2
+
+
+def probation(sim, model, kmax=1 << 16):
+    """a model with a fixed stretch after the lowest digit is used only if a jump of up to kmax events gives
+    exactly what direct simulation of those events gives (tape, head, state, steps)"""
+    k, parsed = room(model, sim)
+    k = min(k, kmax)
+    if k < 2: return True
+    a = clone(sim); apply_events(a, model, k, parsed)
+    b = clone(sim)
+    for _ in range(k * model.period):
+        if b.run(b.steps + 10 ** 8, key=model.key, skip_first=True) != 'event': return False
+    if (a.steps, a.head, a.state) != (b.steps, b.head, b.state): return False
+    lo = min(a.lo, b.lo) - 4; hi = max(a.hi, b.hi) + 4
+    return a.seg(lo, hi) == b.seg(lo, hi)
 
 def parse_tm(s):
     T = {}
@@ -373,29 +403,42 @@ def learn(sim, key, nev=64, log=None):
                 if any(b0(tapes[i]) == x and b0(tapes[i + 1]) == y and set(c) <= low0 for i, c in enumerate(ch)):
                     pq0 = (x, y); break
             if pq0 is None: sides[side] = cands; continue
-            for w in range(1, 9):
-                if side == 'L': b1 = lambda t: blk(t, a - w0 - w, a - w0)
-                else: b1 = lambda t: blk(t, a + w0, a + w0 + w)
+            allcs = set(allc)
+            for g, w in itertools.product(range(0, (GAPMAX if ALLOW_GAP and key not in NOGAP else 0) + 1), range(1, 9)):
+                # g: a fixed stretch (a separator, never changed) between the lowest digit and the next one
+                if side == 'L':
+                    gap = (a - w0 - g, a - w0); b1 = lambda t, g=g, w=w: blk(t, a - w0 - g - w, a - w0 - g)
+                else:
+                    gap = (a + w0, a + w0 + g); b1 = lambda t, g=g, w=w: blk(t, a + w0 + g, a + w0 + g + w)
+                if g:
+                    if side in HINT and w != HINT[side][0]: continue
+                    if any(gap[0] <= z < gap[1] for z in allcs): continue
+                    gw = set(blk(t, *gap) for t in tapes)
+                    if len(gw) != 1: continue
+                    gw = gw.pop(); u0 = primitive(gw)
                 words = set(b1(t) for t in tapes)
                 if len(words) != 2: continue
-                low1 = set(range(a - w0 - w, a)) if side == 'L' else set(range(a, a + w0 + w))
+                if g and side in HINT and words != set(HINT[side][1:3]): continue
+                low1 = set(range(a - w0 - g - w, a)) if side == 'L' else set(range(a, a + w0 + g + w))
                 for x, y in itertools.permutations(sorted(words)):
                     if any(b1(tapes[i]) == x and b1(tapes[i + 1]) == y and set(c) <= low1 and
-                           (side == 'L' and min(c) < a - w0 or side == 'R' and max(c) >= a + w0)
+                           (side == 'L' and min(c) < a - w0 - g or side == 'R' and max(c) >= a + w0 + g)
                            for i, c in enumerate(ch)):
-                        trusted = []
-                        x0 = a - w0 if side == 'L' else a + w0
+                        trusted = [u0] if g else []
+                        x0 = a - w0 - g if side == 'L' else a + w0 + g
                         for sw in find_seps(tapes, ch, lo, side, x0, w, x, y):
                             u = primitive(sw)
                             if u not in trusted: trusted.append(u)
-                        cands.append(((a, w0, pq0[0], pq0[1], w, x, y), tuple(sorted(trusted, key=len, reverse=True))))
+                        cands.append(((a, w0, pq0[0], pq0[1], w, x, y), tuple(sorted(trusted, key=len, reverse=True)), g))
                         break
+                if cands and g == 0: break
             sides[side] = cands
         for cL in sides['L']:
             for cR in sides['R']:
                 if cL is None and cR is None: continue
                 m = Model(key, cL[0] if cL else None, cR[0] if cR else None, None, per)
                 m.sepL = cL[1] if cL else (); m.sepR = cR[1] if cR else ()
+                m.gap = bool(cL and cL[2] or cR and cR[2])
                 rows = []; bad = False
                 for i in range(len(tapes) - 1):
                     pr = predict_one(m, tapes[i], lo, es[i][1], es[i][2])
@@ -511,12 +554,18 @@ def accel(tm, maxsteps, maxtime=60.0, log=sys.stdout, warm=100000, verbose=1, sn
             if sim.halted: break
             if not keys: continue
             key = keys[0]
+            global ALLOW_GAP
+            ALLOW_GAP = fails >= 10
             model = learn_best(sim, keys, nev)
             if sim.halted: break
             if model is None:
                 fails += 1
                 if verbose and fails in (1, 10, 100, 1000): print(f"[{sim.steps:.4e}] no model at {key} ({fails} tries)", file=log, flush=True)
                 continue
+            if getattr(model, 'gap', False) and not probation(sim, model):
+                NOGAP.add(model.key)
+                if verbose: print(f"[{sim.steps:.4e}] model with a stretch after the lowest digit failed its probation at {model.key}", file=log, flush=True)
+                model = None; continue
             fails = 0
             if middesc is not None:
                 # relearnt over more events after short jumps: the same model again means the counter is just short
@@ -524,6 +573,9 @@ def accel(tm, maxsteps, maxtime=60.0, log=sys.stdout, warm=100000, verbose=1, sn
                 if midoff: nev = 64
             elif model.desc() != lastdesc: midoff = False
             lastdesc = model.desc()
+            HINT.clear()
+            for sd, mm in (('L', model.L), ('R', model.R)):
+                if mm is not None: HINT[sd] = (mm[4], mm[5], mm[6])
             if verbose: print(f"[{sim.steps:.4e}] learned {model.desc()}\n    counters {model.counters(sim)}", file=log, flush=True)
         k, parsed = room(model, sim)
         small = small + 1 if k < 64 and not midoff else 0
