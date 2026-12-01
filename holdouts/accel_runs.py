@@ -22,7 +22,7 @@ SUMMARY_RE = re.compile(r" ?Accelerated run: no halt in \S+ steps\.$")
 TOOLS = {
     "rleaccel.py": ("<code>tools/py/bbtools/rleaccel.py</code>", "python3 tools/py/bbtools/rleaccel.py {m} {K} {macro}"),
     "rleaccel.cpp": ("<code>tools/c/rleaccel.cpp</code>", "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel {m} {K} {macro}"),
-    "rleaccel_rec.py": ("<code>tools/py/bbtools/rleaccel_rec.py</code>", "python3 tools/py/bbtools/rleaccel_rec.py {m} {K} --macro {macro}"),
+    "rleaccel_rec.py": ("<code>tools/py/bbtools/rleaccel_rec.py</code>", "python3 tools/py/bbtools/rleaccel_rec.py {m} {K}{b} --macro {macro}"),
     "Quick_Sim": ("Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611)",
                   "python3 Code/Quick_Sim.py -r --max-loops={macro} {m}"),
 }
@@ -31,7 +31,7 @@ QS_TEXT = ("{tool} with recursive rules (<code>-r</code>: a macro machine with a
            "{macro:,} loops from blank tape without a halt, in {seconds:,} seconds of a 2-minute screen. That is more than "
            "{depth} machine steps. It is an outside program, run here without changes; it reported no rule that "
            "repeats forever, so it does not decide the machine.")
-REC_TEXT = ("The run-length simulator {tool} (blocks of {K} cells, runs crossed in one step, cycle jumps used only after "
+REC_TEXT = ("The run-length simulator {tool} (blocks of {K} cells{back}, runs crossed in one step, cycle jumps used only after "
             "a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic "
             "lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs {macro:,} macro "
             "steps from blank tape without a halt, in {seconds:,} seconds. That is more than {depth} machine steps. "
@@ -61,16 +61,18 @@ def claim_for(r):
     if r["tool"] == "Quick_Sim":
         text = QS_TEXT.format(tool=tool, macro=macro, seconds=r["seconds"], depth=depth)
     elif r["tool"] == "rleaccel_rec.py":
-        text = REC_TEXT.format(tool=tool, K=K, macro=macro, seconds=r["seconds"], depth=depth)
+        text = REC_TEXT.format(tool=tool, K=K, macro=macro, seconds=r["seconds"], depth=depth,
+                               back=(" with a back symbol: the head carries the block behind it, as in Quick_Sim"
+                                     if r.get("back") else ""))
     else:
         text = (f"The run-length simulator {tool} (blocks of {K} cells, runs of a block crossed in one step, and cycle "
             f"jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the "
             f"minimums it needs; tested cell for cell against direct runs) runs {macro:,} macro steps from blank tape "
             f"without a halt, in {r['seconds']:,} seconds. That is more than {depth} machine steps. "
             f"It found no rule that repeats forever, so it does not decide the machine.")
-    what = "Quick_Sim" if r["tool"] == "Quick_Sim" else f"blocks of {K}"
+    what = "Quick_Sim" if r["tool"] == "Quick_Sim" else f"blocks of {K}" + (" and a back symbol" if r.get("back") else "")
     return {"level": "trusted", "title": f"No halt in the first {depth} steps ({TAG}, {what})", "text": text,
-            "where": "<code>" + cmd.format(m=m, K=K, macro=macro) + "</code>"}
+            "where": "<code>" + cmd.format(m=m, K=K, macro=macro, b="b" if r.get("back") else "") + "</code>"}
 
 
 def apply(spec, r):
@@ -90,7 +92,8 @@ def apply(spec, r):
         facts = [f for f in ex["facts"] if not f.get("text", "").startswith(("No halt in the run-length accelerator", "No halt in an accelerated run"))]
         facts.insert(0, {"level": "trusted", "value": sci_html(r["log10"]) + " steps",
                          "text": ("No halt in an accelerated run (Quick_Sim, an outside program)." if r["tool"] == "Quick_Sim"
-                                  else f"No halt in the run-length accelerator (proved cycle jumps, blocks of {r['K']}).")})
+                                  else f"No halt in the run-length accelerator (proved cycle jumps, blocks of {r['K']}"
+                                  + (", back symbol" if r.get("back") else "") + ").")})
         ex["facts"] = facts
     s = SUMMARY_RE.sub("", spec.get("summary", "")).rstrip()
     spec["summary"] = (s + " " if s else "") + f"Accelerated run: no halt in {sci_text(r['log10'])} steps."
