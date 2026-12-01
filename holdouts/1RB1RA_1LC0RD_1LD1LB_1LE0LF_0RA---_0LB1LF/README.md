@@ -168,6 +168,9 @@ whether the sweep acts on it as a finite transducer.
   job `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF-chain-engine2`. Check: from 2.43795·10^24, the run with linear
   skips capped at 3,000 and the run without them visit 22,788 common states up to 6.975·10^26, all with the same
   step count. **No halt in 697,545,681,914,174,875,899,603,449 steps (6.9·10^26).**
+- **Further run (1 December 2026).** The same job went through a slow phase near 7·10^26 and another near
+  3.35·10^27, each followed by a fast stretch; at 20:35 UTC: **no halt in 13,728,939,566,142,554,738,957,499,028
+  steps (1.37·10^28)**.
 
 The same table from other starts: 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF (start B),
 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF (start C) and 1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF (start D). The same
