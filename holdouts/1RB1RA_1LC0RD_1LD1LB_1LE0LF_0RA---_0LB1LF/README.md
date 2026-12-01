@@ -159,6 +159,15 @@ whether the sweep acts on it as a finite transducer.
   about 4 hours; the same job then reached **no halt in 450,832,609,059,881,888,532,733 steps (4.5·10^23)**.
   A second phase of the same kind near 5.7·10^23 (left block `(010110110111)^83317262749`) took about 6 hours; on
   30 November: **no halt in 1,084,251,112,653,468,575,227,491 steps (1.08·10^24)**.
+- **A bad tape, and guards (1 December 2026).** Between the checkpoints at 2.4346·10^24 and 2.4404·10^24 a macro
+  step gave a run of 1s a negative length (`1^-2341784642` in a saved tape); after it the rule learner read past
+  its scratch tape and the program crashed. The recorded bounds up to 1.08·10^24 come from before that, and the
+  2.4346·10^24 checkpoint has no bad count. Now a single or composite macro step may not shrink a level below
+  25 ones, a checkpoint with a zero or negative count is never written (`ck_save`) or accepted (`ckcheck`), and
+  the learner stops at the end of its scratch tape. The run restarted from the clean checkpoint as the `longrun`
+  job `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF-chain-engine2`. Check: from 2.43795·10^24, the run with linear
+  skips capped at 3,000 and the run without them visit 22,788 common states up to 6.975·10^26, all with the same
+  step count. **No halt in 697,545,681,914,174,875,899,603,449 steps (6.9·10^26).**
 
 The same table from other starts: 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF (start B),
 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF (start C) and 1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF (start D). The same

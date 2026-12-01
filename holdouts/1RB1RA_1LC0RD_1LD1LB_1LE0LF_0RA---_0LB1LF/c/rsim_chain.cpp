@@ -211,7 +211,7 @@ struct RSim {
                 if((int)recs.size()==Kc) break;
                 lo=pos; nextb+=lw;
             }
-            if(pos<0) break;
+            if(pos<0 || pos>=(long)arr.size()) break;
             const Trans& t=T[s][arr[pos]];
             if(t.halt) break;
             arr[pos]=t.w; pos+=t.d*d; s=t.s; st++;
@@ -531,6 +531,8 @@ static bool parse(RSim& m, MState& P){
 // write a chain state back into the simulator (the left rope and R[0..bidx] are reused with updated counts)
 static vector<long> levitem;   // R index of each level's ones item after materialize
 static void materialize(RSim& m, const MState& P){
+    for(auto x:P.a) if(x<1){ fprintf(stderr,"BAD LEVEL %s at steps %s\n",i2s(x).c_str(),i2s(m.steps).c_str()); exit(5); }
+    for(auto& e:P.ex) if(e.c<1){ fprintf(stderr,"BAD BLOCK %s at steps %s\n",i2s(e.c).c_str(),i2s(m.steps).c_str()); exit(5); }
     for(auto& e:P.ex){ if(e.side==0) m.L[e.idx].c=e.c; else m.R[e.idx].c=e.c; }
     m.R.resize(P.bidx+1);
     vector<Item> its;  // tape order
@@ -614,6 +616,7 @@ static bool predict(const MState& P, MState& Q){
         Q.sep[k]=it->second.nw; Q.a[k+1]+=it->second.dv;
         if(k+3>=n && (Q.sep[k]!=P.sep[k] || it->second.dv!=0)){ pf[4]++; return false; }
     }
+    for(auto x:Q.a) if(x<2*AMIN+1){ pf[9]++; return false; }
     auto e=exd.find(exshape(P)); if(e==exd.end()){ pf[5]++; return false; }
     for(size_t i=0;i<P.ex.size();i++){ Q.ex[i].c+=e->second[i]; if(e->second[i]<0 && Q.ex[i].c<60){ pf[6]++; return false; } }
     return true;
@@ -701,6 +704,8 @@ static string ckdir; static double cklast=0; static i128 g_t=0; static size_t g_
 static i128 s2i(const string& x){ i128 r=0; bool neg=false; size_t i=0; if(!x.empty()&&x[0]=='-'){neg=true;i=1;} for(;i<x.size();i++) r=r*10+(x[i]-'0'); return neg?-r:r; }
 static void ck_save(RSim& m){
     if(ckdir.empty()) return;
+    for(auto& it:m.L) if(it.c<=0){ fprintf(stderr,"BAD TAPE: L count %s at steps %s\n",i2s(it.c).c_str(),i2s(m.steps).c_str()); exit(5); }
+    for(auto& it:m.R) if(it.c<=0){ fprintf(stderr,"BAD TAPE: R count %s at steps %s\n",i2s(it.c).c_str(),i2s(m.steps).c_str()); exit(5); }
     string tmp=ckdir+"/state.txt.tmp", fin=ckdir+"/state.txt";
     FILE* f=fopen(tmp.c_str(),"w"); if(!f) return;
     fprintf(f,"v1\nsteps %s\ns %d\nh %ld\nbase %s\nlastdir %d\nlastleft %s\nlastright %s\nt %s\nsi %zu\n", i2s(m.steps).c_str(), m.s, m.h, i2s(m.base).c_str(), m.lastdir, i2s(m.lastleft).c_str(), i2s(m.lastright).c_str(), i2s(g_t).c_str(), g_si);
@@ -766,6 +771,7 @@ static bool eff_apply(const Eff& E, const MState& S, MState& Q, i128& cost){
     map<int,int> v; for(size_t j=E.J+4;j<S.sep.size();j++) if(S.sep[j]!=E.ref.sep[j]) for(auto&[p,cnt]:E.np){ v[S.sep[j]*16+p]+=cnt; v[E.ref.sep[j]*16+p]-=cnt; }
     for(auto it=v.begin();it!=v.end();){ if(it->second==0) it=v.erase(it); else ++it; }
     if(!v.empty()){ if(getenv("COMPG")==nullptr || !compgver.count(compkey(E.ref,E.J)+"/"+gsig(v))) return false; i128 g; if(!gknown(v,g)) return false; c+=g; }
+    for(size_t k=0;k<S.a.size();k++) if(S.a[k]+E.da[k]<2*AMIN+1) return false;
     Q=S; for(size_t k=0;k<S.a.size();k++) Q.a[k]+=E.da[k]; for(size_t i=0;i<S.ex.size();i++) Q.ex[i].c+=E.dex[i];
     for(size_t j=0;j<E.newsep.size();j++) Q.sep[j]=E.newsep[j];
     cost=c; return true;
@@ -939,7 +945,7 @@ int main(int argc, char** argv){
     }
     if(mode=="ckcheck"){   // ckcheck: load $LR_CKPT/state.txt (or none) and check its tape hash
         const char* d=getenv("LR_CKPT"); if(!d) return 0; string sp=string(d)+"/state.txt"; FILE* tf=fopen(sp.c_str(),"r"); if(!tf){ printf("no checkpoint\n"); return 0; } fclose(tf);
-        ck_load(sim,sp); printf("ok steps %s\n", i2s(sim.steps).c_str()); return 0;
+        ck_load(sim,sp); for(auto& it:sim.L) if(it.c<=0){ printf("bad count\n"); return 6; } for(auto& it:sim.R) if(it.c<=0){ printf("bad count\n"); return 6; } printf("ok steps %s\n", i2s(sim.steps).c_str()); return 0;
     }
     if(mode=="chain"){   // chain TMAX SECONDS [VERIFY]: decades run, chain phases in macro form
         i128 tmax=(i128)strtold(argv[3],nullptr); double secs=atof(argv[4]); long verify = argc>5? atol(argv[5]) : 2;

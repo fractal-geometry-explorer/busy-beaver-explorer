@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-01",
+ "prs": [],
+ "kind": "bound",
+ "title": "0LB1LF: no halt in 6.9·10^26 steps",
+ "text": "The chain-phase engine for 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF now refuses macro steps that would shrink a level below a level and never saves or accepts a tape with a nonpositive count (a bad tape had appeared after 2.4346&middot;10<sup>24</sup>, past the recorded bound). Restarted from the clean checkpoint: no halt in 697,545,681,914,174,875,899,603,449 steps.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF"
+ ]
+}
