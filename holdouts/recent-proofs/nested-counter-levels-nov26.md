@@ -93,10 +93,36 @@ window rules of the direct run from 2x10^5 steps show no such wall either.
 
 This is an observation up to these step counts, not an invariant.
 
-## 5. Suggested next steps
+## 5. The halting condition at the far end, in closed form (2 December 2026)
 
-1. Derive the halting condition in closed form (which top state, which digit states, which run values) and state
-   it as a Lean lemma in both directions. This turns "does it halt" into a question about the run arithmetic at
+`py/topcases.py` starts from every far-end configuration with small runs: a top wall (`b1_2`, `b2_1`, `b1_4`,
+`b2_3`, and the unusual `b3_1`, `b2_2`, `b2_5`, `b3_3`), optionally a middle gadget with run a <= 3 directly below
+it, a first digit `[r]W` with r <= 4, then three digits with 1,000, 3,000 and 9,000 blocks. Each is followed with
+exact sweeps (`data/topcases.txt`: 1,560 start tapes, 125 halt). Under the four top walls the real runs use, a
+tape halts only when the top wall is `b1_2` and a gadget is directly below it. With no gadget below, none of
+those four top walls halts, whatever the first digit holds.
+
+The halting tapes fit one formula. With the gadget directly below `b1_2`, run a, and the digit `[r]W` below it:
+
+    halt  exactly when  r + (1 if W is T, else 0) = 2a + 1 + p,
+    p = 0 for [a]b2_3,   p = 2 for [a]O [0]b2_1,   p = 1 for [a]O [0]b1_2.
+
+`py/topformula.py` checks this on 12,960 start tapes (the four top walls, an optional first digit of run 0 above
+the gadget, a <= 5, r <= 14, the three walls): 54 halt, and all 12,960 outcomes agree with the formula. A
+gadget under `b2_1`, `b1_4` or `b2_3`, or separated from `b1_2` by a digit, never halts in this range.
+
+The left side minus the right side does not change while the gadget drains: the digit loses two blocks per
+gadget cycle and the gadget loses one. So the condition can be read off when the gadget is born, long before
+the collapse. Together with section 4 this gives the picture: the real runs halt only if a gadget is born
+directly under the top wall `b1_2` with the digit below it holding exactly 2a + 1 + p blocks (one fewer if it
+is a T). In the logged runs no gadget has stood under `b1_2` in the dangerous forms at all.
+
+Limits: this is tested, not proved; the lower runs were large and all digits below were Z; and a collapse in
+which two digits run out at nearly the same time is outside the table.
+
+## 6. Suggested next steps
+
+1. Prove the halting condition of section 5 in Lean, in both directions, for every a and r. This turns "does it halt" into a question about the run arithmetic at
    collapses.
 2. Prove the closed-form jump for all p by induction on the level.
 3. Look for structure in the bottom of the tape: the small constant runs 63, 65, 67, 71 next to `b2_3` recur
