@@ -73,9 +73,9 @@ The same pattern (a bouncer feeding a digit-wise transducer counter whose low di
 decided where the counter's top meets something else) fits several open holdouts; see
 [`../recent-proofs/techniques/pair-counter-skip.md`](../recent-proofs/techniques/pair-counter-skip.md). The
 closest is this machine's partner **1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---**: the same table started in another
-state, whose run is this run with `0101` inserted in the tail (`holdouts/EQUIVALENCES.md`, F08). On test tapes of the
-kind above, the insertion keeps the halt in the same bounce (only the step count shifts by 512 to 536 steps), so it
-very probably halts too, near 5.23·10^41 steps; that is not proved.
+state, whose run is this run with `1010` inserted in the tail. shok-ing proved it halts too (1 December 2026), after
+1,047,664,076,384,998,016,388,098,204,077,682,431,819,579 steps, by re-using this machine's counter and running only
+what differs; the inserted word parts the tails at visit 101, so it halts in a later bounce (see its README).
 
 ## Earlier notes (8 November 2026)
 
@@ -102,7 +102,8 @@ gcc -O2 -o family holdouts/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/c/family.c 
 ```
 
 Test tapes run here with `c/family.c` (steps before the halting transition; m = 106 is shok-ing's tail, larger m
-inserts `0101`s):
+inserts `0101`s). These short tapes reach contact before an inserted word can reach the tail's active end, so they do
+not show that the partner's tail parts from this one at visit 101:
 
 | L | m = 106 | m = 108 | m = 110 |
 |---:|---:|---:|---:|

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-02",
+ "prs": [],
+ "kind": "run",
+ "title": "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA--- and its twin: no halt to 1.2&times;10<sup>260</sup> and 5.7&times;10<sup>259</sup> steps",
+ "text": "The restartable lean-accelerator runs go on with no halt. One stop of the b1 job at 7.4&times;10<sup>259</sup> was an error, not a halt: a cached period named a wall the new process had not parsed yet; sweeps now register it and try again.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---",
+  "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---"
+ ]
+}

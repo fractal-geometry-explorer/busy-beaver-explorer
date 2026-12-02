@@ -8,13 +8,20 @@
  "home": "../index.html",
  "source": "holdouts/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 1 December 2026 an outside computation settled it: it halts from blank tape, after about 1.05&times;10<sup>42</sup> steps. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 1 December 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape splits into a small counter at the left end, a register of 331 three-cell digits and a tail of <code>110</code> blocks that grows by one block per sweep. The leftward pass over the tail is proved in Lean for every length; the register's dynamics are observed, not understood, and nothing found says whether F can ever read a 1."
+  "<b>It halts: decided by an outside exact computation, accepted here (2 December 2026).</b> <a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---\">shok-ing/bb6</a> (shok-ing) ran it to its halt in bounce 401,471,155,470,246,803,280, after 1,047,664,076,384,998,016,388,098,204,077,682,431,819,579 steps (the halting step included). It is the table of <a href=\"../1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/explainer.html\">1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---</a> (which halts after 5.23&times;10<sup>41</sup> steps) mirrored and started in another state: the same wall and counter, a tail with one extra word. A Rocq proof (compiled here, no axioms) shows that the other machine's checker applies to this machine unchanged; it rests, like that one, on the GPU's records of the counter's low pairs, which were not re-run here."
  ],
  "claims": [
+  {
+   "level": "heuristic",
+   "title": "What it does: the same counter as its partner",
+   "text": "Seen in a mirror (states A B C D E F as C D E A B F), its run is the run of <a href=\"../1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/explainer.html\">1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---</a> started in state C. From bounce 349 on, every bounce starts with a wall <code>b<sup>w</sup></code> (<code>a = 010</code>, <code>b = 011</code>), a counter of block pairs that the wall's signal steps once per bounce, unused <code>ab</code> pairs and a tail; the earlier description on this page (a tail of 110 blocks, a register of 110/010 digits) is the same tape read from the other side. The counter is exactly the partner's, bounce for bounce; only the tail differs, by one inserted <code>1010</code>, until visit 101 of the tail. Then the tails part, and this one stays up to two pairs behind the partner's as both grow into the unused pairs.",
+   "where": "<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---\">shok-ing/bb6</a>, README",
+   "added": true
+  },
   {
    "level": "kernel",
    "title": "The halting configurations",
@@ -76,22 +83,37 @@
    "where": "<code>py/register.py</code>"
   },
   {
-   "level": "open",
-   "title": "Does it halt?",
-   "text": "Not known. The only halt is F on a 1; F is entered from C reading a 1 (about 4% of steps) and has always read a 0, mostly with <code>1011</code> to its left. A halt would have to come from the counter in the register or the left-end counter, whose rules are not known.",
-   "where": ""
-  },
-  {
    "level": "kernel",
    "title": "Halts together with 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---, given one condition",
-   "text": "The two runs differ by one inserted word (<code>0101</code>). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted).",
+   "text": "The two runs differ by one inserted word (<code>0101</code>). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted). <b>Update (December 2026):</b> <code>GoodPair</code> fails: the inserted word drifts about 1.3 cells left per tail visit and reaches the tail's active end at visit 101 (bounce 2.674&times;10<sup>14</sup>, about 4.65&times;10<sup>29</sup> steps), after which the two tails part (shok-ing's <code>sim/goodpair.py</code>, not re-run here). Both machines halt, at different bounces.",
    "where": "<code>halt_together</code>, <code>holdouts/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---/lean/Insert_1RB0RE1LC0RA1.lean</code>; <code>tools/lean/TM/Insert.lean</code>; <code>holdouts/EQUIVALENCES.md</code>"
   },
   {
-   "level": "heuristic",
-   "title": "Probably halts like 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---, near 5.23&times;10<sup>41</sup> steps",
-   "text": "<a href=\"../1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/explainer.html\">1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---</a> halts after 522,975,366,622,261,878,650,607,520,574,962,508,840,246 steps (outside GPU run, December 2026): its bouncer drives a counter of block pairs, and a carry that reaches the tail stops it. This machine is the same table started in another state, and its run is that run with <code>0101</code> inserted in the tail (checked to 10<sup>10</sup> steps). On test tapes of that machine's kind (<code>b<sup>3</sup> aa (ab)<sup>L-1</sup> 0 (01)<sup>m</sup></code>, L = 30 to 32), adding <code>0101</code>s to the tail keeps the halt and moves it by only 512 to 536 steps. So this machine very probably halts in the same bounce. Not proved: it needs the inserted word to be crossed cleanly for the whole run (<code>GoodPair</code>), or a re-run of the outside computation's tail part with this machine's tail.",
-   "where": "<code>holdouts/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/c/family.c</code>; <code>holdouts/recent-proofs/techniques/pair-counter-skip.md</code>",
+   "level": "native",
+   "title": "Its start is the partner's tape with one word inserted, checked here",
+   "text": "After 775,178 steps from blank tape the head is in state C at the right end, and the tape read in a mirror is the partner's tape at the start of its bounce 349 (step 773,919, also checked here) with <code>1010</code> inserted near the end of the tail. The same fact as their Rocq lemma <code>partner_startN</code>.",
+   "where": "<code>start</code>, <code>start_is_insert</code>, <code>lean/Start.lean</code>; <code>bounce349</code>, <code>holdouts/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/lean/Anchor.lean</code>",
+   "added": true
+  },
+  {
+   "level": "trusted",
+   "title": "The checker is sound for this machine: Rocq, compiled here",
+   "text": "<code>Partner.v</code> proves the mirror correspondence (<code>step_mirror</code>, <code>halts_at_mirror</code>), the start by computation (<code>partner_startN</code>), and <code>partner_halts_oracle</code>: if every GPU record's claim about the low pairs holds and the checker, started from this machine's configuration, reaches a halt, this machine halts from blank tape at exactly the step reported. Compiled here with Rocq 9.1.1 together with the partner's 27 files (byte-identical to those compiled on 1 December); <code>Print Assumptions</code> is closed. The table in <code>Partner.v</code> was compared with this machine's by hand.",
+   "where": "<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---\">shok-ing/bb6</a>, <code>rocq/Partner.v</code>",
+   "added": true
+  },
+  {
+   "level": "trusted",
+   "title": "It halts after 1.05&times;10<sup>42</sup> steps: an outside GPU computation",
+   "text": "<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---\">shok-ing/bb6</a> (shok-ing, 1 December 2026). The counter of the partner's run was re-used: only 1,785 of that run's 671,837 periods send a signal to the cut, and in each the proved checker ran this machine's own cells above the cut on the shared GPU output (only 88 periods touched the cells that differ); this machine's counter came out equal to the partner's every time. From the period where the partner halts, this machine ran on its own (4.7 hours on 4 RTX 5090s, 104,647 records, Merkle root <code>98057733&hellip;</code>) to the halt in bounce 401,471,155,470,246,803,280, in state F reading 1, step 1,047,664,076,384,998,016,388,098,204,077,682,431,819,579. The proved checker redid the halting period with a different engine and base word: same step. The record-to-record transitions of its own run have been run once. Not checked here.",
+   "where": "<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---\">shok-ing/bb6</a>, README and VERIFICATION.md",
+   "added": true
+  },
+  {
+   "level": "open",
+   "title": "A proof that needs no trust in the GPU runs",
+   "text": "As for the partner: re-running the GPU records (of both runs) would remove the trust in one run on one set of hardware.",
+   "where": "",
    "added": true
   },
   {
@@ -104,11 +126,30 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---/lean/check.sh",
+  "# outside result: git clone https://github.com/shok-ing/bb6 && bash bb6/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---/rocq/build.sh   # Rocq 9",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "It halts, after about 1.05&times;10<sup>42</sup> steps. It is the same table as <a href=\"../1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/explainer.html\">1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---</a> seen in a mirror and started in another state: the same bouncing head, the same counter of block pairs, and a tail with one word more. That one word changes when the counter's carries finally break into the tail, so it halts later than its partner, in bounce 4.01&times;10<sup>20</sup> instead of 2.84&times;10<sup>20</sup>.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.05&times;10<sup>42</sup> steps",
+    "text": "The halt, in bounce 4.01&times;10<sup>20</sup>: an outside exact GPU run (<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---\">shok-ing/bb6</a>).",
+    "added": true
+   },
+   {
+    "level": "trusted",
+    "value": "Rocq",
+    "text": "Its partner's proved checker applies unchanged: <code>partner_halts_oracle</code>, compiled here with no axioms.",
+    "added": true
+   },
+   {
+    "level": "native",
+    "value": "one word",
+    "text": "Its start (step 775,178) is its partner's bounce-349 tape with 1010 inserted, checked here in Lean.",
+    "added": true
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -118,11 +159,6 @@
     "level": "native",
     "value": "10<sup>7</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
-   },
-   {
-    "level": "heuristic",
-    "value": "exp/sqrt",
-    "text": "The growth shape of the two sides of the tape (see below)."
    }
   ],
   "presets": [
@@ -135,41 +171,33 @@
   },
   "sections": [
    {
-    "id": "zones",
-    "eyebrow": "What the tape is made of",
-    "heading": "A counter, a register and a tail",
+    "id": "partner",
+    "eyebrow": "How it works",
+    "heading": "Its partner's counter, with one more word in the tail",
+    "added": true,
     "html": [
-     "<p>Each time the head reaches the right end in state A the tape looks like this (step 2,997,000; <code>c = 10</code>, <code>a = 110</code>, <code>d = 110010</code>):</p>",
-     "<div class=\"config\">c^40 0 c^61 a c^17 0 c^3 | d^148 0 c 0 c d 0 c 0 c d a^4 d 0 c 0 c 0 c a d 0 c 0 c d^2 0 c d^3 0 c | a^571 1 A&gt;</div>",
-     "<p>On the left a few runs of <code>10</code>: a small counter that changes only at rare moments. In the middle a <em>register</em>: cut into three-cell digits from the right it uses only <code>110</code> (read as 1) and <code>010</code> (read as 0). In this sample it reads</p>",
-     "<div class=\"config\">0101&hellip;0101 (296 digits) 000100010111110000110001010010101 00</div>",
-     "<p>and on the right the tail <code>(110)^571</code>.</p>"
+     "<p>Read in a mirror and with its states renamed, this machine's table is the table of <a href=\"../1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/explainer.html\">1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---</a>, which halts after about 5.23&times;10<sup>41</sup> steps; it just starts in state C instead of A. From blank tape both build the same thing: a wall that grows by one block per bounce, a counter of pairs of 3-cell blocks that the wall steps once per bounce, unused pairs, and a tail. That page explains the counter.</p>",
+     "<p>At step 775,178 this machine's tape is its partner's tape at bounce 349 with <code>1010</code> inserted in the long <code>1010&hellip;</code> stretch at the end of the tail (checked here in Lean). Everything below the tail is the same, bounce for bounce. The extra word only matters when signals reach the tail.</p>"
     ]
    },
    {
-    "id": "sweeps",
-    "eyebrow": "One sweep",
-    "heading": "The tail grows by one block per sweep",
+    "id": "halt",
+    "eyebrow": "Why it stops later",
+    "heading": "The extra word reaches the active end of the tail",
+    "added": true,
     "html": [
-     "<p>The head bounces between the right end and the register. Going left over the tail it rewrites every <code>110</code> as <code>001</code>, two blocks per 20 steps (proved in Lean for every length: <code>0 (110110)^n C&gt; 001 &rarr; 0 C&gt; 001 (001001)^n</code>); it then does some work at the right end of the register, comes back writing the <code>110</code>s again, and adds one block at the end. So the tail length counts the sweeps, and the right side grows like the square root of the step count.</p>"
+     "<p>Each time a signal reaches the tail the inserted word moves about 1.3 cells left. At the 101st visit, at bounce 2.674&times;10<sup>14</sup>, it reaches the tail's active end and the two tails part: from then on the partner's tail eats into the unused pairs while this one lags up to two pairs behind. So the counter meets this tail at a different time, and the carry that stops the machine comes in bounce 401,471,155,470,246,803,280 rather than its partner's 283,650,751,296,585,167,871.</p>",
+     "<p>An earlier guess here, from short test tapes on which extra words in the tail did not change the halting bounce, was that both would halt in the same bounce. The test tapes reach contact long before visit 101, so they could not show the parting.</p>"
     ]
    },
    {
-    "id": "register",
-    "eyebrow": "The emergent behaviour",
-    "heading": "The register is a slowly growing counter",
+    "id": "proof",
+    "eyebrow": "How it was found",
+    "heading": "Re-use the counter, run only what differs",
+    "added": true,
     "html": [
-     "<p>The register has had exactly 331 digits since step 764,833, when the tail of the time (329 blocks) was swallowed into it. Its left part is still the fresh <code>1010&hellip;</code> pattern; each sweep changes only digits near its right end, like the low digits of a counter being stepped. Five consecutive sweeps near step 10<sup>8</sup> end the register with</p>",
-     "<div class=\"config\">&hellip;010001000001011110<br>&hellip;010001000000011110<br>&hellip;010001000000011100<br>&hellip;010001000000011000<br>&hellip;010001000000010010</div>",
-     "<p>The changed zone eats into the fresh part very slowly (a few digits per factor 10 of time), which is the shape of a counter: the left end of the tape is reached ever more rarely, and the left side grows like a logarithm.</p>"
-    ]
-   },
-   {
-    "id": "halting",
-    "eyebrow": "Can it halt?",
-    "heading": "Open, and not yet reduced",
-    "html": [
-     "<p>The machine halts only if F reads a 1. F is entered after C reads a 1 and has always found a 0. The tail and the passes are regular and cannot produce the halt; whether the register counter or the left counter can ever bring F onto a 1 is the question, and their rules are not known yet, so no reduction to a number-theoretic question is given here.</p>"
+     "<p><a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---\">shok-ing/bb6</a> did not redo the counter. In the partner's run only 1,785 of 671,837 periods sent a signal high enough to touch the cells kept outside the counter, and only 88 touched the cells that differ. For those periods the proved checker ran this machine's cells on the same GPU output; this machine's counter came out equal to the partner's every time. From the period where the partner halts, this machine ran on its own: 4.7 hours on 4 RTX 5090s.</p>",
+     "<p>The trust is the same as for the partner: a Rocq proof (compiled here) that the checker is faithful to the machine, and the GPU's records of the counter's low pairs, which were not re-run here.</p>"
     ]
    },
    {
@@ -195,7 +223,8 @@
    }
   ]
  },
- "summary": "A bouncer whose tail of 110 blocks grows by one block per sweep, crossing a fixed register of 331 three-cell digits (110 = 1, 010 = 0) whose low end it rewrites at every pass like a slowly growing counter; a small counter at the far left ticks rarely.",
- "family": "register counter + bouncer",
- "decision": "open"
+ "summary": "The table of 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- mirrored and started in state C: the same bouncer-driven counter of block pairs with one extra word in the tail, which parts from the partner's tail at visit 101. Halts after 1,047,664,076,384,998,016,388,098,204,077,682,431,819,579 steps (bounce 4.01e20), by an outside exact GPU run (shok-ing/bb6, 1 Dec 2026) re-using the partner's counter; the partner's Rocq-proved checker applies unchanged (Partner.v, compiled here).",
+ "family": "bouncer driving a base-4/3 pair counter that collides with its tail (halts by outside GPU run; partner of 1RB0RE_1LC0RA)",
+ "decision": "halts",
+ "decision_level": "trusted"
 }
