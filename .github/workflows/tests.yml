@@ -28,6 +28,8 @@ jobs:
         run: . /etc/profile.d/lean.sh && tools/lean/check.sh
       - name: Tool tests (C, Python, generated Lean)
         run: . /etc/profile.d/lean.sh && python3 tools/tests/test_tools.py
+      - name: Lean proofs of rleaccel_rec rules (levels 1 and 2)
+        run: . /etc/profile.d/lean.sh && python3 tools/tests/test_rleaccel_lean.py
       - name: 1RB1RA_1RC1LB Lean
         run: . /etc/profile.d/lean.sh && bb6-1RB1RA_1RC1LB/lean/check.sh
       - name: 1RB1RA_1RC1LB cycles in pieces (16 levels; the full check is check_cycles.sh 35 6)

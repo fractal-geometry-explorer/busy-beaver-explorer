@@ -24,6 +24,9 @@ Trust level: trusted computation (Python); tools/tests/test_rleaccel_rec.py comp
 direct runs, and the same check was run on 59 holdouts at three block sizes up to 3*10^9 steps (372 comparisons, 93
 of them after level-2 rules had been used, no mismatch).
 
+Lean: `RecSim(..., record=True)` keeps each rule's replay, and `bbtools.rleaccel_lean` writes it as a Lean proof (one
+cycle and k cycles, for all run lengths; level-2+ rules use the earlier rules' theorems).
+
 Nothing is guessed: every rule is a symbolic execution of the macro machine in which each step is either a macro
 step or an application of an earlier proved rule within its proved range.
 """
@@ -175,9 +178,14 @@ class RecSim(Sim):
     """Sim with recursive rules (see the module docstring).  A rule is
     (spec, consts, mins, deltas, steps_poly, home, sigkey)."""
 
-    def __init__(self, m, k=1, max_level=3, **kw):
+    def __init__(self, m, k=1, max_level=3, record=False, **kw):
         super().__init__(m, k, **kw)
         self.max_level = max_level
+        # record=True keeps the replay of every proved rule, in the order proved, for `rleaccel_lean` (Lean proofs):
+        # (rule, start, events, end); start/end are (q, d, L, R) windows, events are
+        # ('basic', before, ns, nq, nd, st) | ('chain', before, ns, st) | ('rule', before, rule, xs, k)
+        self.record = record
+        self.proofs = []
         self.nrec = 0           # rules whose proof used another rule
         self.levels = {}
 
@@ -293,6 +301,11 @@ class RecSim(Sim):
                 else:
                     dst.append([s, c])
         q, d = oq, od
+        rec = [] if self.record else None
+
+        def snap():
+            return (q, d, [p[:] for p in L], [p[:] for p in R])
+        start = snap() if rec is not None else None
         steps = Poly()
         mm = self.mm
         W = self.W
@@ -391,7 +404,7 @@ class RecSim(Sim):
                     if isinstance(tgt[1], Lin) and not tgt[1].a:
                         tgt[1] = tgt[1].c
             stp = sum_over_cycles(P, {v: Poly.of(xs[v]) for v in range(len(xs))}, rdeltas, k)
-            return stp, rlevel
+            return stp, rlevel, xs, k
 
         n = 0
         while True:
@@ -405,9 +418,12 @@ class RecSim(Sim):
             sg = (q, d, tuple(r[0] for r in L[-W:]), tuple(r[0] for r in R[-W:]))
             applied = False
             for r in self.rules.get(sg, ()):
+                before = snap() if rec is not None else None
                 res = try_rule(r)
                 if res is not None:
-                    stp, rl = res
+                    stp, rl, rxs, rk = res
+                    if rec is not None:
+                        rec.append(("rule", before, r, rxs, rk))
                     steps = steps + stp
                     level = max(level, rl + 1)
                     applied = True
@@ -423,6 +439,8 @@ class RecSim(Sim):
             if tr[0] != "ok":
                 raise ProofFail("halt in proof")
             _, ns, nq, nd, st = tr
+            if rec is not None:
+                rec.append(("chain", snap(), ns, st) if nq == q and nd == d else ("basic", snap(), ns, nq, nd, st))
             if nq == q and nd == d:
                 if cnt == INF:
                     raise ProofFail("inf")
@@ -463,7 +481,10 @@ class RecSim(Sim):
         if level > 1:
             self.nrec += 1
         self.levels[level] = self.levels.get(level, 0) + 1
-        return (spec, consts, mins, deltas, steps, home, level)
+        rule = (spec, consts, mins, deltas, steps, home, level)
+        if rec is not None:
+            self.proofs.append((rule, start, rec, snap()))
+        return rule
 
 
 
