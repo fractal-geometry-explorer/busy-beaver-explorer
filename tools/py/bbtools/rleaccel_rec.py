@@ -20,9 +20,23 @@ Here:
     the remainder left is a constant.  The resulting rule carries the condition x = r (mod m) (rule[7], one
     (mod, r) per variable), its minimums and step polynomial are stated in x itself (rational coefficients,
     integral on the residue class), and it is applied only to lengths in that class.  A rule whose cycle moves a
-    split length by a non-multiple of its modulus is applied one cycle at a time.
+    split length by a non-multiple of its modulus is applied one cycle at a time;
+  * affine (multiplying) rules, as in Quick_Sim: when the replayed cycle ends with each counted length a linear
+    combination x_v' = sum_u M[v][u] x_u + b_v with nonnegative integer coefficients (e.g. x -> 4x + 15, or a length
+    reset to a constant), the rule is kept if every length provably stays at or above its minimum: the counters
+    (x -> x - c) fix the number of cycles k, every other row is least at the minimums.  k cycles are taken at once by
+    a power of the matrix that maps the monomials of degree <= deg P (P the step polynomial) one cycle forward, with an
+    accumulator for the steps, so the step count stays exact.  With no counter the rule repeats forever (a non-halt
+    verdict).  A jump is cut short so that no length passes `bitcap` bits; when even one cycle would, the run stops
+    with `overflow` set.  Inside a proof, an affine rule is used only when its counters are concrete numbers.
+    By default (`affine="exp"`) only rules whose linear part grows exponentially (an eigenvalue other than 0 and 1)
+    are kept: the polynomial ones (a length reset each cycle, or one length added to another) took the place of
+    better additive rules and made several holdouts slower (`affine="all"` keeps them, `"off"` none).
+    Affine rules are not combined with residue splits (a split proof must still end with each length its own
+    variable plus a constant), and a recorded run (record=True, for rleaccel_lean) proves none.
 
-usage: python3 tools/py/bbtools/rleaccel_rec.py MACHINE [K] [SECONDS]      (or --macro N for a fixed macro count)
+usage: python3 tools/py/bbtools/rleaccel_rec.py MACHINE [K] [SECONDS] [--affine=exp|all|off]
+       (or --macro N for a fixed macro count)
        K with a trailing b (e.g. 2b) runs on the back-symbol macro machine (`rleaccel.BackMacro`, after Quick_Sim);
        K = auto first runs K = 1..6 with and without the back symbol for a quarter of SECONDS (or [PROBE] seconds:
        MACHINE auto SECONDS PROBE) and continues the one that got furthest
@@ -207,14 +221,145 @@ def sum_over_cycles(P, start, deltas, k):
     return total
 
 
+AFF_MAX_BASIS = 40
+
+
+def make_aff(rows, b, mins, P):
+    """Affine (multiplying) rule data: one cycle maps x_v -> sum_u rows[v][u] * x_u + b[v] (nonnegative integer
+    coefficients) and takes P(x) steps.  Iterating it is linear on the vector of monomials of degree <= deg P in the
+    variables that do not just move by a constant (and the variables they depend on), plus an accumulator for the
+    steps; that matrix A is built here, once.  Returns (rows, b, V, idx, A, D, counters, growth):
+    V the variables in the basis, idx monomial -> position, D the common denominator of P (A is integral),
+    counters the variables with rows[v] == {v: 1} and b[v] < 0 (they fix the number of cycles),
+    growth an upper bound on the bits a value can gain per cycle."""
+    import itertools
+    from math import lcm
+    nv = len(rows)
+    V = set(v for v in range(nv) if rows[v] != {v: 1})
+    for key in P.t:
+        if any(v < 0 for v in key):
+            raise ProofFail("J in steps")
+        V.update(key)
+    todo = list(V)
+    while todo:
+        v = todo.pop()
+        for u in rows[v]:
+            if u not in V:
+                V.add(u)
+                todo.append(u)
+    V = sorted(V)
+    d = max(P.deg(), 1)
+    basis = [m for e in range(d + 1) for m in itertools.combinations_with_replacement(V, e)]
+    if len(basis) + 1 > AFF_MAX_BASIS:
+        raise ProofFail("affine basis too large")
+    idx = {m: i for i, m in enumerate(basis)}
+    N = len(basis) + 1
+    D = 1
+    for c in P.t.values():
+        D = lcm(D, Fraction(c).denominator)
+    rowp = {v: Poly({(u,): Fraction(a) for u, a in rows[v].items()}) + Poly.of(b[v]) for v in V}
+    A = [[0] * N for _ in range(N)]
+    for m, i in idx.items():
+        img = Poly({(): Fraction(1)})
+        for v in m:
+            img = img * rowp[v]
+        for key, c in img.t.items():
+            assert c.denominator == 1
+            A[i][idx[key]] = int(c)
+    for key, c in P.t.items():
+        A[N - 1][idx[key]] = int(c * D)
+    A[N - 1][N - 1] = 1
+    counters = [v for v in range(nv) if rows[v] == {v: 1} and b[v] < 0]
+    s = max([sum(rows[v].values()) + abs(b[v]) for v in V] + [1])
+    growth = 0 if all(sum(rows[v].values()) <= 1 for v in V) else s.bit_length()
+    # exponential: the linear part M has an eigenvalue other than 0 and 1 (M^n (M - I)^n != 0)
+    n = len(V)
+    M = [[rows[v].get(u, 0) for u in V] for v in V]
+    MI = [[M[i][j] - (i == j) for j in range(n)] for i in range(n)]
+    Z = mat_mul(mat_pow(M, n), mat_pow(MI, n)) if n else []
+    expo = any(any(r) for r in Z)
+    return (rows, b, V, idx, A, D, counters, growth, expo)
+
+
+def mat_mul(X, Y):
+    Yt = list(zip(*Y))
+    out = []
+    for r in X:
+        nz = [(j, x) for j, x in enumerate(r) if x]
+        out.append([sum(x * c[j] for j, x in nz) for c in Yt])
+    return out
+
+
+def mat_pow(A, k):
+    N = len(A)
+    R = [[int(i == j) for j in range(N)] for i in range(N)]
+    mul = mat_mul
+    while k:
+        if k & 1:
+            R = mul(R, A)
+        k >>= 1
+        if k:
+            A = mul(A, A)
+    return R
+
+
+def aff_eval(aff, mins, xs, k):
+    """k cycles of an affine rule from the values xs (ints, or Polys for a symbolic proof): returns (new values,
+    total steps).  The caller has checked that xs satisfies the minimums and that k does not exceed the counters."""
+    rows, b, V, idx, A, D, counters, growth = aff[:8]
+    Ak = mat_pow(A, k)
+    sym = any(isinstance(x, Poly) for x in xs)
+    z0 = []
+    for m in idx:
+        if sym:
+            t = Poly({(): Fraction(1)})
+            for v in m:
+                t = t * Poly.of(xs[v])
+        else:
+            t = 1
+            for v in m:
+                t *= xs[v]
+        z0.append(t)
+    z0.append(0)
+
+    def dot(row):
+        out = Poly() if sym else 0
+        for a, z in zip(row, z0):
+            if a:
+                out = out + a * z
+        return out
+    new = list(xs)
+    for v in range(len(xs)):
+        if (v,) in idx:
+            new[v] = dot(Ak[idx[(v,)]])
+        else:                      # x_v + b_v each cycle
+            new[v] = xs[v] + k * b[v]
+    S = dot(Ak[-1])
+    if sym:
+        S = S * Poly.of(Fraction(1, D))
+    else:
+        assert S % D == 0, (S, D)
+        S //= D
+    return new, S
+
+
 class RecSim(Sim):
     """Sim with recursive rules (see the module docstring).  A rule is
-    (spec, consts, mins, deltas, steps_poly, home, sigkey)."""
+    (spec, consts, mins, deltas, steps_poly, home, level, cond, aff): cond is None or one (mod, r) per variable (a
+    residue condition), aff is None for an additive rule (each counted length changes by deltas[v] per cycle) and
+    make_aff(...) for an affine one."""
 
     fold_tapes = None   # optional hook fold_tapes(L, R), run after each macro step in proofs (rleaccel_motif.py)
 
-    def __init__(self, m, k=1, max_level=3, record=False, **kw):
+    def __init__(self, m, k=1, max_level=3, record=False, bitcap=1 << 20, affine="exp", **kw):
         super().__init__(m, k, **kw)
+        # which affine rules to prove: "all", "exp" (only those with exponential growth), "off".  rleaccel_lean does
+        # not write affine rules yet, so record=True turns them off.
+        self.affine = "off" if record else affine
+        self.bitcap = bitcap    # an affine jump is cut short so that no length passes this many bits
+        self.overflow = None
+        self.naff = 0           # affine rules proved
+        self.affjumps = 0
         self.max_level = max_level
         # record=True keeps the replay of every proved rule, in the order proved, for `rleaccel_lean` (Lean proofs):
         # (rule, start, events, end); start/end are (q, d, L, R) windows, events are
@@ -225,6 +370,30 @@ class RecSim(Sim):
         self.nsplits = 0        # proofs redone with a residue split
         self.ncondjumps = 0     # applications of rules with a residue condition
         self.levels = {}
+
+    def apply_aff(self, rule, xs):
+        mins, home, aff = rule[2], rule[5], rule[8]
+        b, counters, growth = aff[1], aff[6], aff[7]
+        if not counters:
+            self.nonhalt = "affine cycle rule repeats forever"
+            return True
+        k = min((xs[v] - mins[v]) // (-b[v]) + 1 for v in counters)
+        if growth:
+            cur = max(x.bit_length() for x in xs)
+            kmax = (self.bitcap - cur) // growth
+            if kmax < 1:
+                self.overflow = "length over %d bits" % self.bitcap
+                return False
+            k = min(k, kmax)
+        new, st = aff_eval(aff, mins, xs, k)
+        L, R = self.L[-self.W:], self.R[-self.W:]
+        for v, x in enumerate(new):
+            side, i = home[v]
+            (L if side == 0 else R)[i][1] = x
+        self.steps += st
+        self.njumps += 1
+        self.affjumps += 1
+        return True
 
     # ---- concrete application ----
     def apply_rule(self, rule):
@@ -247,6 +416,8 @@ class RecSim(Sim):
                     if c == INF or c < mins[v]:
                         return False
                     xs.append(c)
+        if len(rule) > 8 and rule[8] is not None:
+            return self.apply_aff(rule, xs)
         if not cond_ok(cond, xs):
             return False
         k = None
@@ -284,7 +455,7 @@ class RecSim(Sim):
         past = self.past
         rules = self.rules
         fails = self.fails
-        while self.nmacro < max_macro and self.halted is None and self.nonhalt is None:
+        while self.nmacro < max_macro and self.halted is None and self.nonhalt is None and self.overflow is None:
             self.nmacro += 1
             if self.prove:
                 sig = self.sig()
@@ -437,6 +608,32 @@ class RecSim(Sim):
             if fold is not None:
                 fold(L, R)
 
+        def try_aff(r, xs, wL, wR):
+            """an affine rule inside a proof: only with concrete counters (so k is a number); the other lengths may be
+            symbolic, and come out as linear expressions with coefficients a^k"""
+            rmins, rhome, rlevel, aff = r[2], r[5], r[6], r[8]
+            b, counters, growth = aff[1], aff[6], aff[7]
+            if not counters or any(not isinstance(xs[v], int) for v in counters):
+                return None
+            k = min((xs[v] - rmins[v]) // (-b[v]) + 1 for v in counters)
+            if k * max(growth, 1) > 4096:
+                return None
+            new, stp = aff_eval(aff, rmins, [Poly.of(x) for x in xs], k)
+            for v, e in enumerate(new):
+                if e.deg() > 1:
+                    raise ProofFail("affine value not linear")
+                c0 = e.t.get((), Fraction(0))
+                a = {}
+                for key, c in e.t.items():
+                    if key:
+                        a[key[0]] = c
+                if any(Fraction(c).denominator != 1 for c in list(a.values()) + [c0]):
+                    raise ProofFail("affine value not integral")
+                val = Lin(int(c0), {u: int(c) for u, c in a.items()}) if a else int(c0)
+                side, i = rhome[v]
+                (wL if side == 0 else wR)[i][1] = val
+            return stp, rlevel, xs, k
+
         def try_rule(r):
             """apply rule r to the symbolic window if it surely applies; None if it surely does not; ProofFail if
             undecided"""
@@ -470,6 +667,8 @@ class RecSim(Sim):
                         elif lower(c) < rmins[v]:
                             return None     # not sure it applies: take plain macro steps instead
                         xs.append(c)
+            if len(r) > 8 and r[8] is not None:
+                return try_aff(r, xs, wL, wR)
             if rcond:
                 for v, (md, rr) in enumerate(rcond):
                     if md > 1:
@@ -574,6 +773,7 @@ class RecSim(Sim):
             q, d = nq, nd
             steps = steps + st
         deltas = [None] * nv
+        rows = []
         spec = ([], [])
         vi = 0
         for side, fin, src in ((0, L, oL), (1, R, oR)):
@@ -582,9 +782,21 @@ class RecSim(Sim):
                     raise ProofFail("sym")
                 if vi < nv and home[vi] == (side, i):
                     md, r = split.get(vi, (1, 0))
-                    if isinstance(c, int) or len(c.a) != 1 or c.a.get(vi) != md:
-                        raise ProofFail("not own var")
-                    deltas[vi] = c.c - r
+                    if split:
+                        if isinstance(c, int) or len(c.a) != 1 or c.a.get(vi) != md:
+                            raise ProofFail("not own var")
+                        deltas[vi] = c.c - r
+                        rows.append({vi: 1})
+                    elif c == INF:
+                        raise ProofFail("inf")
+                    elif isinstance(c, int):
+                        rows.append({})
+                        deltas[vi] = c
+                    else:
+                        if any(a < 0 for a in c.a.values()):
+                            raise ProofFail("negative coefficient")
+                        rows.append(dict(c.a))
+                        deltas[vi] = c.c
                     spec[side].append(vi)
                     vi += 1
                 else:
@@ -592,11 +804,27 @@ class RecSim(Sim):
                         raise ProofFail("const changed")
                     spec[side].append(None)
         consts = ([c for _, c in oL], [c for _, c in oR])
+        aff = None
+        if any(rows[v] != {v: 1} for v in range(nv)):
+            # an affine (multiplying) rule: every length must stay at or above its minimum in every cycle.  A counter
+            # (x -> x - c) fixes the number of cycles; any other row has nonnegative coefficients, so it is least at
+            # the minimums, and that least value must be at least the minimum.
+            for v in range(nv):
+                if rows[v] == {v: 1} and deltas[v] < 0:
+                    continue
+                if sum(a * mins[u] for u, a in rows[v].items()) + deltas[v] < mins[v]:
+                    raise ProofFail("affine row may fall below its minimum")
+            if self.affine == "off":
+                raise ProofFail("affine rules off")
+            aff = make_aff(rows, deltas, mins, steps)
+            if self.affine == "exp" and not aff[8]:
+                raise ProofFail("affine rule without exponential growth")
+            self.naff += 1
         if level > 1:
             self.nrec += 1
         self.levels[level] = self.levels.get(level, 0) + 1
         if not split:
-            rule = (spec, consts, mins, deltas, steps, home, level)
+            rule = (spec, consts, mins, deltas, steps, home, level, None, aff)
             if rec is not None:
                 self.proofs.append((rule, start, rec, snap()))
             return rule
@@ -613,16 +841,17 @@ class RecSim(Sim):
 
 
 
-def probe(m, budget, ks=(1, 2, 3, 4, 5, 6), chunk=5000):
+def probe(m, budget, ks=(1, 2, 3, 4, 5, 6), chunk=5000, affine="exp"):
     """Choose the block size and back-symbol setting by running every combination for `budget` seconds in all
     (round robin, equal time each).  Returns the simulators, furthest first; a run that ended (halt or a non-halt
     verdict) comes first."""
     import time
-    sims = [RecSim(m, k, back=b) for k in ks for b in (False, True)]
+    sims = [RecSim(m, k, back=b, affine=affine) for k in ks for b in (False, True)]
     used = [0.0] * len(sims)
     each = budget / len(sims)
     while True:
-        live = [i for i, s in enumerate(sims) if used[i] < each and s.halted is None and s.nonhalt is None]
+        live = [i for i, s in enumerate(sims) if used[i] < each and s.halted is None and s.nonhalt is None
+                and s.overflow is None]
         if not live or len(live) < len(sims) and any(sims[i].halted or sims[i].nonhalt for i in range(len(sims))):
             break
         for i in live:
@@ -640,23 +869,28 @@ if __name__ == "__main__":
     import time
     import math
     sys.set_int_max_str_digits(0)
+    aff_mode = "exp"
+    for a in list(sys.argv):
+        if a.startswith("--affine="):
+            aff_mode = a.split("=", 1)[1]
+            sys.argv.remove(a)
     m = sys.argv[1]
     ka = sys.argv[2] if len(sys.argv) > 2 else "2"
     t0 = time.time()
     if ka == "auto":
         budget = float(sys.argv[3]) if len(sys.argv) > 3 else 60
-        ranked = probe(m, float(sys.argv[4]) if len(sys.argv) > 4 else budget / 4)
+        ranked = probe(m, float(sys.argv[4]) if len(sys.argv) > 4 else budget / 4, affine=aff_mode)
         print("probe:", " ".join("%s:%.1f" % (label(r), math.log10(max(r.steps, 1))) for r in ranked), flush=True)
         s = ranked[0]
     else:
         k = int(ka.rstrip("b"))
-        s = RecSim(m, k, back=ka.endswith("b"))
+        s = RecSim(m, k, back=ka.endswith("b"), affine=aff_mode)
     if len(sys.argv) > 4 and sys.argv[3] == "--macro":
         s.run(int(float(sys.argv[4])))
     else:
         budget = float(sys.argv[3]) if len(sys.argv) > 3 else 60
-        while s.halted is None and s.nonhalt is None and time.time() - t0 < budget:
+        while s.halted is None and s.nonhalt is None and s.overflow is None and time.time() - t0 < budget:
             s.run(s.nmacro + 20000)
     print("K", label(s), "macro", s.nmacro, "log10steps %.2f" % math.log10(max(s.steps, 1)), "rules", s.nrules,
-          "levels", s.levels, "jumps", s.njumps, "%.0fs" % (time.time() - t0),
-          "HALT" if s.halted else (s.nonhalt or "open"))
+          "levels", s.levels, "jumps", s.njumps, "affine", "%d/%d" % (s.naff, s.affjumps), "%.0fs" % (time.time() - t0),
+          "HALT" if s.halted else (s.nonhalt or s.overflow or "open"))

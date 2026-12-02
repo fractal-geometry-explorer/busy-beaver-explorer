@@ -211,7 +211,7 @@ class Writer:
 
     def rule(self, i, proof):
         rule, start, events, end = proof
-        spec, consts, mins, deltas, P, home, level = rule
+        spec, consts, mins, deltas, P, home, level = rule[:7]
         nv = len(mins)
         for v in range(nv):
             if mins[v] + deltas[v] < 0:
