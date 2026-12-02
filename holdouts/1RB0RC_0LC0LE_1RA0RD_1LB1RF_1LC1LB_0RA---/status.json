@@ -42,9 +42,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 1.11&middot;10<sup>11</sup> steps (accelerated run, Quick_Sim)",
-   "text": "Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611) with recursive rules (<code>-r</code>: a macro machine with a block size it picks itself and a back symbol, rules proved symbolically from repeated tape shapes, and rules whose proofs use earlier rules) runs 4,231,287 loops from blank tape without a halt, in 121 seconds of a 2-minute screen. That is more than 1.11&middot;10<sup>11</sup> machine steps. It is an outside program, run here without changes; it reported no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 Code/Quick_Sim.py -r --max-loops=4231287 1RB0RC_0LC0LE_1RA0RD_1LB1RF_1LC1LB_0RA---</code>"
+   "title": "No halt in the first 1.33&middot;10<sup>11</sup> steps (accelerated run, block size re-probed)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, exact polynomial step counts), driven by <code>tools/py/bbtools/rleaccel_reprobe.py</code>: when the run stalls, the tape is converted to other block sizes, with and without a back symbol, the conversions race briefly, and the furthest goes on. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 4 with a back symbol from the start, blocks of 12 with a back symbol from macro step 4,410,000. It runs 4,415,000 macro steps from blank tape without a halt, in 117 seconds. That is more than 1.33&middot;10<sup>11</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_reprobe.py 1RB0RC_0LC0LE_1RA0RD_1LB1RF_1LC1LB_0RA--- --replay '4b@0,12b@4410000' --macro 4415000</code>"
   },
   {
    "level": "heuristic",
@@ -100,8 +100,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "1.11&middot;10<sup>11</sup> steps",
-    "text": "No halt in an accelerated run (Quick_Sim, an outside program)."
+    "value": "1.33&middot;10<sup>11</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, block size re-probed when the run stalls)."
    },
    {
     "level": "heuristic",
@@ -178,7 +178,7 @@
   ]
  },
  "family": "counters of 1^2 0^2 words and zero gaps",
- "summary": "The tape holds runs of the word 1^2 0^2, runs of 10 pairs and gaps of 0s; at the right end one run of 1^2 0^2 is converted into 10 pairs while gaps further left shrink slowly, like the higher digits of a counter. Accelerated run: no halt in 1.11e11 steps. Decided outside: busycoq PR 62 proves in Rocq that it never halts (compiled here).",
+ "summary": "The tape holds runs of the word 1^2 0^2, runs of 10 pairs and gaps of 0s; at the right end one run of 1^2 0^2 is converted into 10 pairs while gaps further left shrink slowly, like the higher digits of a counter. Decided outside: busycoq PR 62 proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 1.33e11 steps.",
  "decision": "nonhalting",
  "decision_level": "outside"
 }

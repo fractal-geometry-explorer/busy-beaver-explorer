@@ -148,9 +148,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/walker.c</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 1.68&middot;10<sup>117</sup> steps (accelerated run, blocks of 3 and a back symbol)</h3>
-        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 3 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 1,690,000 macro steps from blank tape without a halt, in 29 seconds. That is more than 1.68&middot;10<sup>117</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA 3b --macro 1690000</code></p>
+        <h3>No halt in the first 1.58&middot;10<sup>393</sup> steps (accelerated run, blocks of 3 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 3 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 20,420,000 macro steps from blank tape without a halt, in 201 seconds. That is more than 1.58&middot;10<sup>393</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA 3b --macro 20420000</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

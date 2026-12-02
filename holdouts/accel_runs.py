@@ -17,12 +17,14 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TAG = "accelerated run"          # every title this script writes ends with "(accelerated run, ...)"
-SUMMARY_RE = re.compile(r" ?Accelerated run: no halt in \S+ steps\.$")
+SUMMARY_RE = re.compile(r" ?Accelerated run: no halt in \S+ steps\.")
 
 TOOLS = {
     "rleaccel.py": ("<code>tools/py/bbtools/rleaccel.py</code>", "python3 tools/py/bbtools/rleaccel.py {m} {K} {macro}"),
     "rleaccel.cpp": ("<code>tools/c/rleaccel.cpp</code>", "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel {m} {K} {macro}"),
     "rleaccel_rec.py": ("<code>tools/py/bbtools/rleaccel_rec.py</code>", "python3 tools/py/bbtools/rleaccel_rec.py {m} {K}{b} --macro {macro}"),
+    "rleaccel_reprobe.py": ("<code>tools/py/bbtools/rleaccel_reprobe.py</code>",
+                            "python3 tools/py/bbtools/rleaccel_reprobe.py {m} --replay '{schedule}' --macro {macro}"),
     "Quick_Sim": ("Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611)",
                   "python3 Code/Quick_Sim.py -r --max-loops={macro} {m}"),
 }
@@ -36,6 +38,24 @@ REC_TEXT = ("The run-length simulator {tool} (blocks of {K} cells{back}, runs cr
             "lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs {macro:,} macro "
             "steps from blank tape without a halt, in {seconds:,} seconds. That is more than {depth} machine steps. "
             "It found no rule that repeats forever, so it does not decide the machine.")
+
+REC_TOOL = "<code>tools/py/bbtools/rleaccel_rec.py</code>"
+REPROBE_TEXT = ("The run-length simulator {tool} (runs crossed in one step, cycle jumps used only after a symbolic proof "
+                "of the one-cycle rule, proofs that may apply earlier rules, exact polynomial step counts), driven by "
+                "{tool2}: when the run stalls, the tape is converted to other block sizes, with and without a back "
+                "symbol, the conversions race briefly, and the furthest goes on. Each conversion is checked cell for cell "
+                "against the tape it replaces, and leaves the step count unchanged. Schedule: {sched}. It runs {macro:,} "
+                "macro steps from blank tape without a halt, in {seconds:,} seconds. That is more than {depth} machine "
+                "steps. It found no rule that repeats forever, so it does not decide the machine.")
+
+
+def sched_words(schedule):
+    out = []
+    for part in schedule.split(","):
+        lab, at = part.split("@")
+        what = "blocks of %s%s" % (lab.rstrip("b"), " with a back symbol" if lab.endswith("b") else "")
+        out.append(what + (" from the start" if at == "0" else " from macro step {:,}".format(int(at))))
+    return out
 
 
 def sci_html(log10):
@@ -64,15 +84,18 @@ def claim_for(r):
         text = REC_TEXT.format(tool=tool, K=K, macro=macro, seconds=r["seconds"], depth=depth,
                                back=(" with a back symbol: the head carries the block behind it, as in Quick_Sim"
                                      if r.get("back") else ""))
+    elif r["tool"] == "rleaccel_reprobe.py":
+        text = REPROBE_TEXT.format(tool=REC_TOOL, tool2=tool, macro=macro, seconds=r["seconds"], depth=depth,
+                                   sched=", ".join(sched_words(r["schedule"])))
     else:
         text = (f"The run-length simulator {tool} (blocks of {K} cells, runs of a block crossed in one step, and cycle "
             f"jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the "
             f"minimums it needs; tested cell for cell against direct runs) runs {macro:,} macro steps from blank tape "
             f"without a halt, in {r['seconds']:,} seconds. That is more than {depth} machine steps. "
             f"It found no rule that repeats forever, so it does not decide the machine.")
-    what = "Quick_Sim" if r["tool"] == "Quick_Sim" else f"blocks of {K}" + (" and a back symbol" if r.get("back") else "")
+    what = ("Quick_Sim" if r["tool"] == "Quick_Sim" else "block size re-probed" if r["tool"] == "rleaccel_reprobe.py" else f"blocks of {K}" + (" and a back symbol" if r.get("back") else ""))
     return {"level": "trusted", "title": f"No halt in the first {depth} steps ({TAG}, {what})", "text": text,
-            "where": "<code>" + cmd.format(m=m, K=K, macro=macro, b="b" if r.get("back") else "") + "</code>"}
+            "where": "<code>" + cmd.format(m=m, K=K, macro=macro, b="b" if r.get("back") else "", schedule=r.get("schedule", "")) + "</code>"}
 
 
 def apply(spec, r):
@@ -92,6 +115,8 @@ def apply(spec, r):
         facts = [f for f in ex["facts"] if not f.get("text", "").startswith(("No halt in the run-length accelerator", "No halt in an accelerated run"))]
         facts.insert(0, {"level": "trusted", "value": sci_html(r["log10"]) + " steps",
                          "text": ("No halt in an accelerated run (Quick_Sim, an outside program)." if r["tool"] == "Quick_Sim"
+                                  else "No halt in the run-length accelerator (proved cycle jumps, block size re-probed when the run stalls)."
+                                  if r["tool"] == "rleaccel_reprobe.py"
                                   else f"No halt in the run-length accelerator (proved cycle jumps, blocks of {r['K']}"
                                   + (", back symbol" if r.get("back") else "") + ").")})
         ex["facts"] = facts

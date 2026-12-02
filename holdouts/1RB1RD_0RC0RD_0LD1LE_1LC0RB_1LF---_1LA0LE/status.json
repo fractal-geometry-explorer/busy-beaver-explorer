@@ -41,9 +41,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 7.16&middot;10<sup>16</sup> steps (accelerated run, blocks of 2)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 67,260,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 7.16&middot;10<sup>16</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE 2 --macro 67260000</code>"
+   "title": "No halt in the first 3.53&middot;10<sup>17</sup> steps (accelerated run, blocks of 4 and a back symbol)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 4 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 29,515,000 macro steps from blank tape without a halt, in 179 seconds. That is more than 3.53&middot;10<sup>17</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE 4b --macro 29515000</code>"
   },
   {
    "level": "heuristic",
@@ -98,8 +98,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "7.16&middot;10<sup>16</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
+    "value": "3.53&middot;10<sup>17</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, back symbol)."
    },
    {
     "level": "trusted",
@@ -179,7 +179,7 @@
    }
   ]
  },
- "summary": "Decoded: a front halves blocks of 10 pairs with a binary cascade of resets (exact pass map, matches all simulated passes). Rare restarts replay the run from blank inside a buffer; a buffer 2 mod 3 halts. Model: one restart (merges) in 4.29e10 passes, ~1e32 steps.",
+ "summary": "Decoded: a front halves blocks of 10 pairs with a binary cascade of resets (exact pass map, matches all simulated passes). Rare restarts replay the run from blank inside a buffer; a buffer 2 mod 3 halts. Model: one restart (merges) in 4.29e10 passes, ~1e32 steps. Accelerated run: no halt in 3.53e17 steps.",
  "family": "two-block bouncer with a binary halving cascade and self-similar restarts",
  "decision": "open"
 }

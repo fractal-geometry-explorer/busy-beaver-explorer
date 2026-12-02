@@ -78,9 +78,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 2.23&middot;10<sup>147</sup> steps (accelerated run, Quick_Sim)",
-   "text": "Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611) with recursive rules (<code>-r</code>: a macro machine with a block size it picks itself and a back symbol, rules proved symbolically from repeated tape shapes, and rules whose proofs use earlier rules) runs 4,883,000 loops from blank tape without a halt, in 121 seconds of a 2-minute screen. That is more than 2.23&middot;10<sup>147</sup> machine steps. It is an outside program, run here without changes; it reported no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 Code/Quick_Sim.py -r --max-loops=4883000 1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA</code>"
+   "title": "No halt in the first 1.65&middot;10<sup>251</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 6 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 9,830,000 macro steps from blank tape without a halt, in 205 seconds. That is more than 1.65&middot;10<sup>251</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA 6b --macro 9830000</code>"
   },
   {
    "level": "trusted",
@@ -111,8 +111,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "2.23&middot;10<sup>147</sup> steps",
-    "text": "No halt in an accelerated run (Quick_Sim, an outside program)."
+    "value": "1.65&middot;10<sup>251</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, back symbol)."
    },
    {
     "level": "trusted",
@@ -180,5 +180,5 @@
   ]
  },
  "family": "two counters (10)<sup>a</sup> 1<sup>b</sup>: b follows an irregular map while a pays (not yet mapped)",
- "summary": "Two counters (10)^a 1^b: b follows a fixed irregular map f (about 3.4b, digit-driven in base 3) while a pays; X and Y events share one table (b < 400). Open. Accelerated run: no halt in 2.23e147 steps."
+ "summary": "Two counters (10)^a 1^b: b follows a fixed irregular map f (about 3.4b, digit-driven in base 3) while a pays; X and Y events share one table (b < 400). Open. Accelerated run: no halt in 1.65e251 steps."
 }

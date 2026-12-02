@@ -98,9 +98,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 4.76&middot;10<sup>15</sup> steps (accelerated run, blocks of 2 and a back symbol)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 5,040,000 macro steps from blank tape without a halt, in 29 seconds. That is more than 4.76&middot;10<sup>15</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD 2b --macro 5040000</code>"
+   "title": "No halt in the first 4.05&middot;10<sup>18</sup> steps (accelerated run, block size re-probed)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, exact polynomial step counts), driven by <code>tools/py/bbtools/rleaccel_reprobe.py</code>: when the run stalls, the tape is converted to other block sizes, with and without a back symbol, the conversions race briefly, and the furthest goes on. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 2 with a back symbol from the start, blocks of 2 from macro step 15,080,000. It runs 46,190,000 macro steps from blank tape without a halt, in 169 seconds. That is more than 4.05&middot;10<sup>18</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_reprobe.py 1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD --replay '2b@0,2@15080000' --macro 46190000</code>"
   },
   {
    "level": "open",
@@ -122,8 +122,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "4.76&middot;10<sup>15</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, back symbol)."
+    "value": "4.05&middot;10<sup>18</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, block size re-probed when the run stalls)."
    },
    {
     "level": "kernel",
@@ -221,5 +221,5 @@
   ]
  },
  "family": "Collatz-like pass map on two counters",
- "summary": "Two counters a and b, tape 0 0 (10)^a 1^b 10; each pass doubles a against b with Euclid-like rebounds, and it halts only if a pass ends with b = 0, which the map has avoided for 10^8 passes. Accelerated run: no halt in 4.76e15 steps."
+ "summary": "Two counters a and b, tape 0 0 (10)^a 1^b 10; each pass doubles a against b with Euclid-like rebounds, and it halts only if a pass ends with b = 0, which the map has avoided for 10^8 passes. Accelerated run: no halt in 4.05e18 steps."
 }
