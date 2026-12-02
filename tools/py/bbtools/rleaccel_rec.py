@@ -38,8 +38,9 @@ Here:
 usage: python3 tools/py/bbtools/rleaccel_rec.py MACHINE [K] [SECONDS] [--affine=exp|all|off]
        (or --macro N for a fixed macro count)
        K with a trailing b (e.g. 2b) runs on the back-symbol macro machine (`rleaccel.BackMacro`, after Quick_Sim);
+       bW (e.g. 2b2) carries W blocks behind the head instead of one, so a turn reaching W blocks back is one step;
        K = auto first runs K = 1..6 with and without the back symbol for a quarter of SECONDS (or [PROBE] seconds:
-       MACHINE auto SECONDS PROBE) and continues the one that got furthest
+       MACHINE auto SECONDS PROBE) and continues the one that got furthest; auto2 also probes the two-block window
 
 Trust level: trusted computation (Python); tools/tests/test_rleaccel_rec.py compares tape, state and step count with
 direct runs, and the same check was run on 59 holdouts at three block sizes up to 3*10^9 steps (372 comparisons, 93
@@ -841,12 +842,12 @@ class RecSim(Sim):
 
 
 
-def probe(m, budget, ks=(1, 2, 3, 4, 5, 6), chunk=5000, affine="exp"):
-    """Choose the block size and back-symbol setting by running every combination for `budget` seconds in all
-    (round robin, equal time each).  Returns the simulators, furthest first; a run that ended (halt or a non-halt
-    verdict) comes first."""
+def probe(m, budget, ks=(1, 2, 3, 4, 5, 6), chunk=5000, affine="exp", backs=(0, 1)):
+    """Choose the block size and back-window setting (0 = none, w = w blocks behind) by running every combination
+    for `budget` seconds in all (round robin, equal time each).  Returns the simulators, furthest first; a run that
+    ended (halt or a non-halt verdict) comes first."""
     import time
-    sims = [RecSim(m, k, back=b, affine=affine) for k in ks for b in (False, True)]
+    sims = [RecSim(m, k, back=b, affine=affine) for k in ks for b in backs]
     used = [0.0] * len(sims)
     each = budget / len(sims)
     while True:
@@ -862,7 +863,13 @@ def probe(m, budget, ks=(1, 2, 3, 4, 5, 6), chunk=5000, affine="exp"):
 
 
 def label(s):
-    return "%d%s" % (s.k, "b" if s.back else "")
+    return "%d%s" % (s.k, "" if not s.back else "b" if s.back == 1 else "b%d" % s.back)
+
+
+def parse_k(ka):
+    """'2' -> (2, 0), '2b' -> (2, 1), '2b2' -> (2, 2)"""
+    k, b, w = ka.partition("b")
+    return int(k), (int(w) if w else 1) if b else 0
 
 
 if __name__ == "__main__":
@@ -877,14 +884,15 @@ if __name__ == "__main__":
     m = sys.argv[1]
     ka = sys.argv[2] if len(sys.argv) > 2 else "2"
     t0 = time.time()
-    if ka == "auto":
+    if ka in ("auto", "auto2"):
         budget = float(sys.argv[3]) if len(sys.argv) > 3 else 60
-        ranked = probe(m, float(sys.argv[4]) if len(sys.argv) > 4 else budget / 4, affine=aff_mode)
+        ranked = probe(m, float(sys.argv[4]) if len(sys.argv) > 4 else budget / 4, affine=aff_mode,
+                       backs=(0, 1, 2) if ka == "auto2" else (0, 1))
         print("probe:", " ".join("%s:%.1f" % (label(r), math.log10(max(r.steps, 1))) for r in ranked), flush=True)
         s = ranked[0]
     else:
-        k = int(ka.rstrip("b"))
-        s = RecSim(m, k, back=ka.endswith("b"), affine=aff_mode)
+        k, w = parse_k(ka)
+        s = RecSim(m, k, back=w, affine=aff_mode)
     if len(sys.argv) > 4 and sys.argv[3] == "--macro":
         s.run(int(float(sys.argv[4])))
     else:

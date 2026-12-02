@@ -83,6 +83,8 @@ class Writer:
     def __init__(self, sim):
         if not sim.record:
             raise ValueError("run RecSim with record=True")
+        if sim.back > 1:
+            raise ValueError("Lean output supports one carried block (back symbol), not a wider back window")
         self.sim = sim
         self.k = sim.k
         self.back = sim.back

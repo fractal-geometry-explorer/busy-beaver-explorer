@@ -119,10 +119,34 @@ class T(unittest.TestCase):
             self.assertIsNotNone(s.halted)
             self.assertEqual(s.steps, 47176870)
 
+    def test_wide_back_against_direct(self):
+        """two and three blocks carried behind the head"""
+        jumps = 0
+        for m in BACK + LEVEL2 + MACHINES[:3]:
+            for k in (1, 2, 3):
+                for w in (2, 3):
+                    s = RecSim(m, k, back=w)
+                    s.run(10 ** 9, stop=300000)
+                    self.assertIsNone(s.halted)
+                    self.assertIsNone(s.nonhalt)
+                    self.assertEqual(accel_full(s), direct_full(m, s.steps), (m, k, w))
+                    jumps += s.njumps
+        self.assertGreater(jumps, 20)
+
+    def test_wide_back_halt(self):
+        for k in (1, 2, 3):
+            for w in (2, 3):
+                s = RecSim(BB5, k, back=w)
+                s.run(10 ** 9)
+                self.assertIsNotNone(s.halted)
+                self.assertEqual(s.steps, 47176870)
+
     def test_probe(self):
         ranked = probe(BACK[0], 2.0, ks=(1, 2))
         self.assertEqual(sorted((r.k, r.back) for r in ranked), [(1, False), (1, True), (2, False), (2, True)])
         self.assertEqual([r.steps for r in ranked], sorted((r.steps for r in ranked), reverse=True))
+        ranked = probe(BACK[0], 1.5, ks=(1,), backs=(0, 1, 2))
+        self.assertEqual(sorted(r.back for r in ranked), [0, 1, 2])
 
     def test_halt(self):
         s = RecSim(BB5, 2)
