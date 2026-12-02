@@ -21,7 +21,7 @@ SUMMARY_RE = re.compile(r" ?Accelerated run: no halt in \S+ steps\.")
 
 TOOLS = {
     "rleaccel.py": ("<code>tools/py/bbtools/rleaccel.py</code>", "python3 tools/py/bbtools/rleaccel.py {m} {K} {macro}"),
-    "rleaccel.cpp": ("<code>tools/c/rleaccel.cpp</code>", "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel {m} {K} {macro}"),
+    "rleaccel.cpp": ("<code>tools/c/rleaccel.cpp</code>", "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel {m} {K}{b} {macro}"),
     "rleaccel_rec.py": ("<code>tools/py/bbtools/rleaccel_rec.py</code>", "python3 tools/py/bbtools/rleaccel_rec.py {m} {K}{b} --macro {macro}"),
     "rleaccel_reprobe.py": ("<code>tools/py/bbtools/rleaccel_reprobe.py</code>",
                             "python3 tools/py/bbtools/rleaccel_reprobe.py {m} --replay '{schedule}' --macro {macro}"),
@@ -88,7 +88,8 @@ def claim_for(r):
         text = REPROBE_TEXT.format(tool=REC_TOOL, tool2=tool, macro=macro, seconds=r["seconds"], depth=depth,
                                    sched=", ".join(sched_words(r["schedule"])))
     else:
-        text = (f"The run-length simulator {tool} (blocks of {K} cells, runs of a block crossed in one step, and cycle "
+        back = (", with a back symbol: the head carries the block behind it, as in Quick_Sim," if r.get("back") else ",")
+        text = (f"The run-length simulator {tool} (blocks of {K} cells{back} runs of a block crossed in one step, and cycle "
             f"jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the "
             f"minimums it needs; tested cell for cell against direct runs) runs {macro:,} macro steps from blank tape "
             f"without a halt, in {r['seconds']:,} seconds. That is more than {depth} machine steps. "

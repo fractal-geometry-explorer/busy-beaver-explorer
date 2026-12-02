@@ -42,9 +42,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 1.17&middot;10<sup>15</sup> steps (accelerated run, blocks of 6)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 989,800,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 1.17&middot;10<sup>15</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LC_1LA1RF_0RD1RD_0RA0LE_1LA0LE_0RC--- 6 989800000</code>"
+   "title": "No halt in the first 3.47&middot;10<sup>37</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 621,426 macro steps from blank tape without a halt, in 6 seconds. That is more than 3.47&middot;10<sup>37</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LC_1LA1RF_0RD1RD_0RA0LE_1LA0LE_0RC--- 6b 621426</code>"
   },
   {
    "level": "heuristic",
@@ -83,8 +83,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "1.17&middot;10<sup>15</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6)."
+    "value": "3.47&middot;10<sup>37</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, back symbol)."
    },
    {
     "level": "kernel",
@@ -161,7 +161,7 @@
    }
   ]
  },
- "summary": "Long runs of the word d = 110 with a few marks between them (0 0 1 1, 1 0 1 1, 1^6, ...). The head shuttles between the marks and the right end, and each shuttle moves a mark a few words to the right; when a mark reaches the next one they merge and the runs are redistributed, a nested counter whose phases grow irregularly. Accelerated run: no halt in 1.17e15 steps. Decided outside: busycoq PR 104 proves in Rocq that it never halts (compiled here).",
+ "summary": "Long runs of the word d = 110 with a few marks between them (0 0 1 1, 1 0 1 1, 1^6, ...). The head shuttles between the marks and the right end, and each shuttle moves a mark a few words to the right; when a mark reaches the next one they merge and the runs are redistributed, a nested counter whose phases grow irregularly. Decided outside: busycoq PR 104 proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 3.47e37 steps.",
  "decision": "nonhalting",
  "decision_level": "outside"
 }

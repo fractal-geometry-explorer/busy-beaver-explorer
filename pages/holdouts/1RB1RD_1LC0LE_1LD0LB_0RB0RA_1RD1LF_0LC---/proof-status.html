@@ -160,9 +160,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 5.62&middot;10<sup>11</sup> steps (accelerated run, Quick_Sim)</h3>
-        <p>Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611) with recursive rules (<code>-r</code>: a macro machine with a block size it picks itself and a back symbol, rules proved symbolically from repeated tape shapes, and rules whose proofs use earlier rules) runs 4,888,134 loops from blank tape without a halt, in 121 seconds of a 2-minute screen. That is more than 5.62&middot;10<sup>11</sup> machine steps. It is an outside program, run here without changes; it reported no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>python3 Code/Quick_Sim.py -r --max-loops=4888134 1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---</code></p>
+        <h3>No halt in the first 1.48&middot;10<sup>17</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,501,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.48&middot;10<sup>17</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC--- 4b 1501400000</code></p>
       </div>
       <div class="card">
         <h3>Phase ends</h3>

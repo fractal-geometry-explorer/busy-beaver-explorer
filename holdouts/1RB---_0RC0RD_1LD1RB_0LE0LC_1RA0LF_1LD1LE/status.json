@@ -42,9 +42,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 3.16&middot;10<sup>23</sup> steps (accelerated run, blocks of 2)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,047,200,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 3.16&middot;10<sup>23</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE 2 2047200000</code>"
+   "title": "No halt in the first 7.22&middot;10<sup>23</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,221,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 7.22&middot;10<sup>23</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE 2b 2221800000</code>"
   },
   {
    "level": "trusted",
@@ -100,8 +100,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "3.16&middot;10<sup>23</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
+    "value": "7.22&middot;10<sup>23</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, back symbol)."
    },
    {
     "level": "trusted",
@@ -162,7 +162,7 @@
   ]
  },
  "family": "solid block and alternating stretch trading places",
- "summary": "The tape is one solid block of 1s and one stretch of alternating 1 0; every trip to the left end carries the solid block across the alternating stretch (about 2·m·r steps), and the trip back resizes the two in a seemingly random way. Accelerated run: no halt in 3.16e23 steps. Decided outside: busycoq PR 60 proves in Rocq that it halts (compiled here, 836 native jobs).",
+ "summary": "The tape is one solid block of 1s and one stretch of alternating 1 0; every trip to the left end carries the solid block across the alternating stretch (about 2·m·r steps), and the trip back resizes the two in a seemingly random way. Decided outside: busycoq PR 60 proves in Rocq that it halts (compiled here, 836 native jobs). Accelerated run: no halt in 7.22e23 steps.",
  "decision": "halts",
  "decision_level": "outside"
 }

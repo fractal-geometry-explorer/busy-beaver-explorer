@@ -65,15 +65,15 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 3.28&middot;10<sup>12</sup> steps (accelerated run, blocks of 6)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 24,200,000 macro steps from blank tape without a halt, in 10 seconds. That is more than 3.28&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB 6 24200000</code>"
-  },
-  {
-   "level": "trusted",
    "title": "No halt in the first 3.82&times;10<sup>27451</sup> steps (region-memo accelerator)",
    "text": "The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran with blocks of 6 cells, from blank tape for 3600 seconds and reached step 3.82&times;10<sup>27451</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 13 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB 6 3600</code>; <code>holdouts/regaccel.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 2.67&middot;10<sup>16</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,040,200,000 macro steps from blank tape without a halt, in 241 seconds. That is more than 2.67&middot;10<sup>16</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB 6b 1040200000</code>"
   },
   {
    "level": "heuristic",
@@ -105,8 +105,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "3.28&middot;10<sup>12</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6)."
+    "value": "2.67&middot;10<sup>16</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, back symbol)."
    },
    {
     "level": "kernel",
@@ -174,5 +174,5 @@
    }
   ]
  },
- "summary": "The tape is two periodic regions (111010 and 111110) with one to three defects; rightward sweeps in every state convert one into the other a word at a time (proved in Lean), the region sizes swing, the tape grows like sqrt(steps). Halts only if D reads 0 0. No halt in 10^11 steps. Accelerated run: no halt in 3.28e12 steps."
+ "summary": "The tape is two periodic regions (111010 and 111110) with one to three defects; rightward sweeps in every state convert one into the other a word at a time (proved in Lean), the region sizes swing, the tape grows like sqrt(steps). Halts only if D reads 0 0. No halt in 10^11 steps. Accelerated run: no halt in 2.67e16 steps."
 }

@@ -132,3 +132,80 @@ than 10 times further (up to 10^4 times, e.g. `1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0L
 reach 10^1000 and beyond) it loses ground. No run gave a halt or non-halt verdict. Use it as one more setting next to
 the K and back-symbol probe:
 `python3 tools/py/bbtools/rleaccel_motif.py MACHINE [K] [SECONDS] [MAXW]`.
+
+## Follow-up: the back symbol and the probe in `rleaccel.cpp`
+
+`tools/c/rleaccel.cpp` now has the back-symbol macro machine (`K` with a trailing `b`), `K = auto` (K = 1..6 with
+and without it, `--probe` seconds each, round robin, then the furthest run continues) and `--seconds`. It is the
+same algorithm as `rleaccel.py` (no recursive rules) with 64-bit counts, so it stops with OVERFLOW near 10^37 steps,
+but where that is enough it is much faster: 2·10^6 macro steps at K = 4 with the back symbol took 0.23 s and 0.28 s
+on two holdouts, against 6.4 s and 5.7 s for `rleaccel.py` and 7.6 s and 39 s for `rleaccel_rec.py`. A jump that
+would pass the 64-bit limits is no longer made, so an OVERFLOW run reports the exact state before it.
+Tests (`tools/tests/test_rleaccel_cpp.py`): macro count, step count and width equal `rleaccel.Sim` with and without
+the back symbol (8 machines); the tape, state and head position equal a direct `tmrun` run cell for cell (275
+comparisons: 8 machines, K = 1..6, with and without the back symbol, up to 3·10^7 steps); BB(5) halts at exactly
+47,176,870 steps at K = 1..6 with and without the back symbol, and with `auto`.
+
+**Sweep of the 608 holdouts** (`rleaccel-cpp-sweep.tsv`): `auto`, 0.5 s probe per setting, 15 s per machine. No
+halt and no non-halting verdict; 99 machines reach the 64-bit ceiling (about 10^37) within 15 s. Then the 62
+machines whose accelerated-run claim (`holdouts/accel_runs.json`) is below 10^37.5 ran 240 s each (3 s probe per
+setting): again no halt and no verdict.
+
+**Records.** On 47 of those 62 machines the run is now at least twice as deep, and their claims were replaced
+(5 of them now end at the 64-bit ceiling). Each new record was checked three ways: (1) rerun with the fixed K
+and macro count, it gives exactly the same step count; (2) at macro counts 1,000, 3,000, 9,000, ... while the run
+is below 3·10^8 steps, the tape, state and head position equal a direct `tmrun` run cell for cell (222 comparisons,
+no mismatch); (3) `rleaccel_rec.py` (separate Python code with recursive rules) at the same K, for 150 s: no halt
+as far as it got (it passed the new record on one machine; on the others Python is too slow to reach it).
+
+| machine | before | now |
+|---|---|---|
+| `1RB1LC_1LA1RF_0RD1RD_0RA0LE_1LA0LE_0RC---` | 10^15.07 (rleaccel.cpp, K 6) | 10^37.54 (K 6, back) |
+| `1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD` | 10^25.34 (rleaccel_reprobe.py) | 10^37.34 (K 2, back) |
+| `1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE` | 10^28.41 (rleaccel_rec.py, K 2) | 10^37.43 (K 2, back) |
+| `1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB` | 10^28.38 (rleaccel_rec.py, K 2) | 10^37.25 (K 2, back) |
+| `1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC` | 10^15.22 (rleaccel.cpp, K 4) | 10^22.93 (K 4, back) |
+| `1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB` | 10^30.48 (rleaccel.cpp, K 2) | 10^36.21 (K 2) |
+| `1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---` | 10^11.75 (Quick_Sim) | 10^17.17 (K 4, back) |
+| `1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---` | 10^18.05 (rleaccel_rec.py, K 2, back) | 10^23.41 (K 2, back) |
+| `1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE` | 10^17.55 (rleaccel_rec.py, K 4, back) | 10^22.80 (K 4, back) |
+| `1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE` | 10^17.93 (rleaccel_rec.py, K 2, back) | 10^23.13 (K 2, back) |
+| `1RB0RC_0LC0LE_1RA0RD_1LB1RF_1LC1LB_0RA---` | 10^11.12 (rleaccel_reprobe.py) | 10^16.30 (K 4, back) |
+| `1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA` | 10^18.44 (rleaccel_rec.py, K 3, back) | 10^23.45 (K 3, back) |
+| `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD` | 10^18.61 (rleaccel_reprobe.py) | 10^23.21 (K 2, back) |
+| `1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF` | 10^12.54 (rleaccel.cpp, K 4) | 10^16.81 (K 4, back) |
+| `1RB0LE_1RC0LB_1RD0RC_1LA1RC_---1LF_1LB1LD` | 10^12.58 (rleaccel.cpp, K 4) | 10^16.78 (K 4, back) |
+| `1RB0LA_0RC0LE_0RD1RC_1LD1RE_1LA1RF_---0RB` | 10^11.28 (rleaccel.cpp, K 6) | 10^15.43 (K 3, back) |
+| `1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---` | 10^12.85 (rleaccel.cpp, K 4) | 10^16.93 (K 4, back) |
+| `1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB` | 10^12.52 (rleaccel.cpp, K 6) | 10^16.43 (K 6, back) |
+| `1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---` | 10^11.35 (Quick_Sim) | 10^15.23 (K 4, back) |
+| `1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD` | 10^12.52 (rleaccel.cpp, K 6) | 10^16.40 (K 6, back) |
+| `1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---` | 10^25.03 (rleaccel_reprobe.py) | 10^28.44 (K 6, back) |
+| `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE` | 10^10.62 (rleaccel.cpp, K 4) | 10^13.71 (K 6, back) |
+| `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` | 10^10.82 (rleaccel.cpp, K 4) | 10^13.74 (K 4, back) |
+| `1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC` | 10^15.07 (rleaccel.cpp, K 6) | 10^17.51 (K 6, back) |
+| `1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD` | 10^15.07 (rleaccel.cpp, K 6) | 10^17.51 (K 6, back) |
+| `1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC` | 10^8.62 (rleaccel.cpp, K 6) | 10^10.81 (K 6, back) |
+| `1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA` | 10^10.30 (rleaccel.cpp, K 4) | 10^12.41 (K 4, back) |
+| `1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC` | 10^10.11 (rleaccel.cpp, K 6) | 10^12.21 (K 6) |
+| `1RB0LF_1LC0RD_1LA1LC_---0RE_0RB1RA_1LC1LF` | 10^10.33 (rleaccel.cpp, K 4) | 10^12.31 (K 4, back) |
+| `1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---` | 10^8.12 (rleaccel.cpp, K 6) | 10^10.09 (K 6, back) |
+| `1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD` | 10^8.10 (rleaccel.cpp, K 6) | 10^9.96 (K 6, back) |
+| `1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC` | 10^14.93 (rleaccel.cpp, K 4) | 10^16.67 (K 4, back) |
+| `1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD` | 10^16.11 (rleaccel.cpp, K 4) | 10^17.84 (K 4, back) |
+| `1RB0LA_1LC0RD_0LD1LA_1LF0RE_1LB1RE_1RD---` | 10^14.69 (rleaccel.cpp, K 6) | 10^16.34 (K 6, back) |
+| `1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF` | 10^11.15 (rleaccel.cpp, K 6) | 10^12.63 (K 6, back) |
+| `1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB` | 10^15.38 (rleaccel.cpp, K 4) | 10^16.80 (K 4, back) |
+| `1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF` | 10^20.97 (rleaccel.cpp, K 2) | 10^22.29 (K 1, back) |
+| `1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RF---_0RA0RF` | 10^15.63 (rleaccel.cpp, K 2) | 10^16.61 (K 4, back) |
+| `1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE` | 10^22.99 (rleaccel.cpp, K 2) | 10^23.86 (K 2, back) |
+| `1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE` | 10^22.82 (rleaccel.cpp, K 2) | 10^23.63 (K 2, back) |
+| `1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD` | 10^22.55 (rleaccel.cpp, K 2) | 10^23.33 (K 2, back) |
+| `1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC` | 10^13.63 (rleaccel.cpp, K 6) | 10^14.25 (K 6, back) |
+| `1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD` | 10^22.52 (rleaccel.cpp, K 2) | 10^23.13 (K 1) |
+| `1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---` | 10^10.76 (rleaccel.cpp, K 6) | 10^11.13 (K 6, back) |
+| `1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE` | 10^23.50 (rleaccel.cpp, K 2) | 10^23.86 (K 2, back) |
+| `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---` | 10^16.08 (rleaccel.cpp, K 4) | 10^16.42 (K 4, back) |
+| `1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC` | 10^22.42 (rleaccel.cpp, K 4) | 10^22.76 (K 4, back) |
+
+On 11 of these machines another method (region-memo accelerator, checked accelerated simulator, a map of the machine's cycles) already gives a deeper bound, so there only the accelerated-run line moved; on the other 36 the new run is the deepest known bound.
