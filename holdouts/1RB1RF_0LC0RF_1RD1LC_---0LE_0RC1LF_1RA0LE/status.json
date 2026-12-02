@@ -96,12 +96,6 @@
    "where": "<code>lean/Phases.lean</code>"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 6.66&middot;10<sup>22</sup> steps (accelerated run, blocks of 2)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,536,000,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 6.66&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE 2 1536000000</code>"
-  },
-  {
    "level": "kernel",
    "title": "Whole sweeps in one statement",
    "text": "<code>sweep</code>: for all k, L, J, R, <code>iter (2k) (e L (J+1+k) (R+1+2k)) = some (e (L+2k) (J+1) (R+1))</code>. Nearly every frame of the run is one of the two cases that make up this pair (cases <code>e l (j+2) (r+2)</code> and <code>h l (m+1) (r+2)</code>).",
@@ -112,6 +106,12 @@
    "title": "No halt in the first 2.9&middot;10<sup>21</sup> frames (1.5&middot;10<sup>32</sup> steps)",
    "text": "<code>c/framemap.c</code> iterates <code>next</code> exactly: its 66 cases are generated from <code>lean/Phases.lean</code> and the step counts from <code>lean/Pieces.lean</code> by <code>py/gen_c.py</code>, and whole sweeps are jumped by <code>sweep</code>. It agrees frame by frame with the Python reading of the Lean map for 300,000 frames, and without the jumps it reaches the same frame and step count at 10<sup>10</sup> frames. From <code>Ph.g 0 1</code> it ran 2,916,662,715,542,862,488,166 frames, 10<sup>11</sup> of them frames f (one per round of the rule form), to machine step 151,234,372,263,249,191,290,395,350,829,563 (counted exactly in 128 bits), without reaching a case where <code>next</code> is <code>none</code>. Variables reached 2.3&middot;10<sup>11</sup>.",
    "where": "<code>c/framemap.c</code>, log in <code>c/framemap_run.txt</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 4.27&middot;10<sup>23</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,227,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 4.27&middot;10<sup>23</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE 2b 2227400000</code>"
   },
   {
    "level": "heuristic",
@@ -184,6 +184,11 @@
   "facts": [
    {
     "level": "trusted",
+    "value": "4.27&middot;10<sup>23</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, back symbol)."
+   },
+   {
+    "level": "trusted",
     "value": "1.5&middot;10<sup>32</sup> steps",
     "text": "No halt in 2.9&middot;10<sup>21</sup> frames of the Lean frame map, iterated exactly in C (10<sup>11</sup> rounds)."
    },
@@ -191,11 +196,6 @@
     "level": "heuristic",
     "value": "tent map",
     "text": "The rounds are the tent map on u = 2x/(2x + y); a halt is landing exactly on the middle. Closest tape with y odd so far: 2 away."
-   },
-   {
-    "level": "trusted",
-    "value": "6.66&middot;10<sup>22</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
    },
    {
     "level": "native",
@@ -310,5 +310,5 @@
   ]
  },
  "family": "doubling between an alternating and a solid block",
- "summary": "Its tape switches between two solid blocks and an alternating-then-solid pair; at the left end the alternating block about doubles at the expense of the solid one. Accelerated run: no halt in 6.66e22 steps."
+ "summary": "Its tape switches between two solid blocks and an alternating-then-solid pair; at the left end the alternating block about doubles at the expense of the solid one. Accelerated run: no halt in 4.27e23 steps."
 }

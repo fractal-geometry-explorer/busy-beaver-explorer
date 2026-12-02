@@ -41,9 +41,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 9.33&middot;10<sup>20</sup> steps (accelerated run, blocks of 2)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,390,200,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 9.33&middot;10<sup>20</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF 2 1390200000</code>"
+   "title": "No halt in the first 1.94&middot;10<sup>22</sup> steps (accelerated run, blocks of 1 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 1 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,948,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.94&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF 1b 1948800000</code>"
   },
   {
    "level": "heuristic",
@@ -83,8 +83,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "9.33&middot;10<sup>20</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
+    "value": "1.94&middot;10<sup>22</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 1, back symbol)."
    },
    {
     "level": "trusted",
@@ -147,7 +147,7 @@
    }
   ]
  },
- "summary": "The tape is blocks of 1s separated by single 0s, with block lengths roughly doubling from left to right (97, 198, 397, 795, ...); sweeps merge neighbouring blocks and split them again in an irregular way. Accelerated run: no halt in 9.33e20 steps.",
+ "summary": "The tape is blocks of 1s separated by single 0s, with block lengths roughly doubling from left to right (97, 198, 397, 795, ...); sweeps merge neighbouring blocks and split them again in an irregular way. Accelerated run: no halt in 1.94e22 steps.",
  "family": "merging and splitting blocks of 1s (chaotic, potential Cryptid)",
  "decision": "open"
 }

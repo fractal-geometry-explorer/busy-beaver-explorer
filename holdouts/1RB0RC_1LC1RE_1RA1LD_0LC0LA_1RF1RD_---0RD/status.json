@@ -95,12 +95,6 @@
    "where": "<code>lean/Phases.lean</code>"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 3.58&middot;10<sup>22</sup> steps (accelerated run, blocks of 2)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,404,600,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 3.58&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD 2 1404600000</code>"
-  },
-  {
    "level": "kernel",
    "title": "Whole sweeps and zigzags in closed form",
    "text": "<code>w_sweep</code>, <code>u_sweep</code>, <code>y_zigzag</code> and their bracket twins: k repetitions of one case of <code>next</code> (two for a zigzag round) for all sizes, e.g. <code>y(a + 3k, j, r + 1 + k)</code> reaches <code>y(a, j + 2k, r + 1)</code> in 2k frames. <code>jump</code> takes each whole sweep or zigzag at once and <code>jump_sound</code> proves every jump is that many frames of <code>next</code>.",
@@ -167,6 +161,12 @@
    "where": "<code>c/crun.c</code>, <code>c/run_crun.txt</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 2.12&middot;10<sup>23</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,115,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.12&middot;10<sup>23</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD 2b 2115200000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "A halt is expected, around 10<sup>14</sup> passes",
    "text": "A pass is the map x &rarr; 4x/3 or 4x &minus; 3 on x = a/(a + j + r), and a halt needs x to land on 3/4 to the cell. Near the boundary the run matches a uniform spread at the scale of one cell (285 starts within 16 of it in 10<sup>11</sup> passes, 290 expected), which gives a hazard of about 0.22 hits per unit of &Sigma;1/N, N growing by about 2 a pass (random orbits of the map: 0.08 to 0.47). So the expected number of hits grows like ln of the pass count, 0.24 per factor 10; about 2 were expected from pass 1,000 to 10<sup>11</sup> and none came (chance about 14%). Median halt if this holds: about 10<sup>14</sup> passes, 10<sup>41</sup> steps, weeks of one core. (The earlier ln ln J estimate, median 10<sup>53</sup> steps, took epochs to lengthen; they do not.)",
@@ -201,6 +201,11 @@
  "explainer": {
   "lede": "Nobody knows. Its tape is an alternating block and a solid block whose lengths trade back and forth; each pass rewrites one block into the other.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.12&middot;10<sup>23</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, back symbol)."
+   },
    {
     "level": "trusted",
     "value": "2.0&middot;10<sup>34</sup> steps",
@@ -379,5 +384,5 @@
   ]
  },
  "family": "doubling between an alternating and a solid block",
- "summary": "Its tape is an alternating block and a solid block whose lengths trade back and forth; each pass rewrites one block into the other. Pass map: no halt in 6.45e32 steps. Closed pass map: no halt in 2.39e37 steps."
+ "summary": "Its tape is an alternating block and a solid block whose lengths trade back and forth; each pass rewrites one block into the other. Pass map: no halt in 6.45e32 steps. Closed pass map: no halt in 2.39e37 steps. Accelerated run: no halt in 2.12e23 steps."
 }

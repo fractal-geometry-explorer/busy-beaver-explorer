@@ -188,9 +188,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/deep.py</code>, <code>c/msim.c</code> of the folder 1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---</p>
       </div>
       <div class="card">
-        <h3>No halt in the first 2.98&middot;10<sup>30</sup> steps (accelerated run, blocks of 2)</h3>
-        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 45,600,000 macro steps from blank tape without a halt, in 10 seconds. That is more than 2.98&middot;10<sup>30</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB 2 45600000</code></p>
+        <h3>No halt in the first 1.62&middot;10<sup>36</sup> steps (accelerated run, blocks of 2)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 455,265,680 macro steps from blank tape without a halt, in 99 seconds. That is more than 1.62&middot;10<sup>36</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB 2 455265680</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

@@ -41,9 +41,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 2.20&middot;10<sup>25</sup> steps (accelerated run, block size re-probed)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, exact polynomial step counts), driven by <code>tools/py/bbtools/rleaccel_reprobe.py</code>: when the run stalls, the tape is converted to other block sizes, with and without a back symbol, the conversions race briefly, and the furthest goes on. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 2 with a back symbol from the start, blocks of 12 with a back symbol from macro step 20,190,000, blocks of 2 with a back symbol from macro step 21,060,000. It runs 21,130,000 macro steps from blank tape without a halt, in 147 seconds. That is more than 2.20&middot;10<sup>25</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_reprobe.py 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD --replay '2b@0,12b@20190000,2b@21060000' --macro 21130000</code>"
+   "title": "No halt in the first 2.21&middot;10<sup>37</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,378,332,758 macro steps from blank tape without a halt, in 185 seconds. That is more than 2.21&middot;10<sup>37</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD 2b 1378332758</code>"
   },
   {
    "level": "kernel",
@@ -113,8 +113,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "2.20&middot;10<sup>25</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, block size re-probed when the run stalls)."
+    "value": "2.21&middot;10<sup>37</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, back symbol)."
    },
    {
     "level": "trusted",
@@ -200,6 +200,6 @@
    }
   ]
  },
- "summary": "Cycles from n ones to n' ones (14 cycles, n up to 7.1e7, no halt to 2.8e16 steps); the inner counter is proved in Lean, a recursive E-phase through zeros is not decoded. Accelerated run: no halt in 2.20e25 steps.",
+ "summary": "Cycles from n ones to n' ones (14 cycles, n up to 7.1e7, no halt to 2.8e16 steps); the inner counter is proved in Lean, a recursive E-phase through zeros is not decoded. Accelerated run: no halt in 2.21e37 steps.",
  "family": "nested counter: block of ones <-> copies of 01, an inner tripling counter, recursive E-phase"
 }

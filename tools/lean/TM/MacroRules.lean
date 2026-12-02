@@ -47,7 +47,7 @@ theorem app_zeros_blank (w : List Bool) (hw : w.all (· == false) = true) : app 
     simp only [List.all_cons, Bool.and_eq_true, beq_iff_eq] at hw
     rw [app_cons, ih hw.2, hw.1, cons_false_blank]
 
-theorem rep_zeros_blank (n : Nat) (w : List Bool) (hw : w.all (· == false) = true) : rep n w blank = blank := by
+theorem rep_allzero_blank (n : Nat) (w : List Bool) (hw : w.all (· == false) = true) : rep n w blank = blank := by
   induction n with
   | zero => rfl
   | succ n ih => rw [rep_succ, ih, app_zeros_blank w hw]

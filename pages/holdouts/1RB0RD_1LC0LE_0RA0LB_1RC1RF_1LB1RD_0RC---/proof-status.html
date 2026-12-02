@@ -161,9 +161,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 1.07&middot;10<sup>25</sup> steps (accelerated run, block size re-probed)</h3>
-        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, exact polynomial step counts), driven by <code>tools/py/bbtools/rleaccel_reprobe.py</code>: when the run stalls, the tape is converted to other block sizes, with and without a back symbol, the conversions race briefly, and the furthest goes on. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 3 with a back symbol from the start, blocks of 6 with a back symbol from macro step 12,245,000, blocks of 3 with a back symbol from macro step 18,335,000, blocks of 6 with a back symbol from macro step 20,390,000, blocks of 6 from macro step 20,975,000. It runs 24,460,000 macro steps from blank tape without a halt, in 257 seconds. That is more than 1.07&middot;10<sup>25</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>python3 tools/py/bbtools/rleaccel_reprobe.py 1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC--- --replay '3b@0,6b@12245000,3b@18335000,6b@20390000,6@20975000' --macro 24460000</code></p>
+        <h3>No halt in the first 2.77&middot;10<sup>28</sup> steps (accelerated run, blocks of 6 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,432,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.77&middot;10<sup>28</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC--- 6b 1432800000</code></p>
       </div>
       <div class="card">
         <h3>Size of the tape description (family screen)</h3>

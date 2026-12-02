@@ -47,9 +47,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 1.39&middot;10<sup>11</sup> steps (accelerated run, blocks of 6)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 57,800,000 macro steps from blank tape without a halt, in 10 seconds. That is more than 1.39&middot;10<sup>11</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF 6 57800000</code>"
+   "title": "No halt in the first 4.27&middot;10<sup>12</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 3,345,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 4.27&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF 6b 3345600000</code>"
   },
   {
    "level": "heuristic",
@@ -95,8 +95,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "1.39&middot;10<sup>11</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6)."
+    "value": "4.27&middot;10<sup>12</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, back symbol)."
    },
    {
     "level": "kernel",
@@ -166,7 +166,7 @@
    }
   ]
  },
- "summary": "Bouncer whose left part grows by one 6-cell block 101110 every two round trips, in front of a fixed block (1011)^77 and a slowly changing middle counter; the right end is an irregular region that the head rewrites on every visit. No regime proved yet. Accelerated run: no halt in 1.39e11 steps.",
+ "summary": "Bouncer whose left part grows by one 6-cell block 101110 every two round trips, in front of a fixed block (1011)^77 and a slowly changing middle counter; the right end is an irregular region that the head rewrites on every visit. No regime proved yet. Accelerated run: no halt in 4.27e12 steps.",
  "family": "bouncer with an irregular right end",
  "decision": "open"
 }
