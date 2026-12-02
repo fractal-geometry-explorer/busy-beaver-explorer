@@ -143,6 +143,12 @@
   },
   {
    "level": "trusted",
+   "title": "Phase run parked at phase 93,861 (2 December 2026)",
+   "text": "The run of phases from wall visit 10<sup>3200</sup> toward the eighth right-end event reached phase 93,861 with no halt and no right-end event. Around phase 91,677 the last ladder level was used up and phases slowed to minutes each; at phase 93,862 no eater gives a super-cycle and the hits are fed in batches, which did not finish in two hours. The run is parked with its checkpoint saved; the README lists what is known about the stall and what would let it go on.",
+   "where": "<code>1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA/py/lsa_run.py 2 3200</code>, README (Parked)"
+  },
+  {
+   "level": "trusted",
    "title": "No halt in the first 2.16&times;10<sup>18</sup> steps (exact macro run)",
    "text": "A macro simulator (blocks of 6 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 2,166,473,947,245,007,495 without a halt. At this block size it gives the same state, head position and tape as the direct simulator after 2,000,010,334 steps. This is a bounded run and says nothing about later steps.",
    "where": "<code>python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/deep.py run 240</code>, <code>verify</code>; <code>holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/data/deep.json</code>"
