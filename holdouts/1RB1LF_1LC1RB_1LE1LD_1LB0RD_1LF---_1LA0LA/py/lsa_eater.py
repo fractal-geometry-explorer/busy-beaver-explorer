@@ -16,6 +16,10 @@ def fuel_index(toks, start=0, thr=10 ** 6):
 OPQ = [False]      # the last supercycle failed because the hits it passed down needed more of the rest
 
 
+SCLIMIT = [int(__import__('os').environ.get('LSA_SCLIMIT', str(10 ** 7)))]   # work budget of one super-cycle search
+SCLOG = [__import__('os').environ.get('LSA_SCLOG') is not None]
+
+
 def supercycle(E, fi, Pmax=400, extra=0):
     """E: token list of the eater region (fuel at index fi), followed by an opaque rest.
     returns dict(P, dm, c, blk (tokens), cost (a, b) in m, nmin) or None"""
@@ -24,7 +28,8 @@ def supercycle(E, fi, Pmax=400, extra=0):
     m = Lin.var(0, m0)
     toks = list(E[:fi]) + [('P', m, E[fi][2])] + list(E[fi + 1:])
     T = build_raw(toks, (('O', 0), None))
-    Rec.cons = []; Rec.work = 0; Rec.limit = 10 ** 7
+    Rec.cons = []; Rec.work = 0; Rec.limit = SCLIMIT[0]
+    _t0 = __import__('time').time()
     cs = geng.C[0]; geng.C[0] = 0
     res = None
     try:
@@ -74,6 +79,8 @@ def supercycle(E, fi, Pmax=400, extra=0):
         res = None
         OPQ[0] = isinstance(e, Opaque)
     finally:
+        if SCLOG[0]:
+            __import__('sys').stderr.write('SC work=%d ok=%s %.1fs\n' % (Rec.work, res is not None, __import__('time').time() - _t0))
         Rec.cons = None; geng.C[0] = cs
     return res
 
