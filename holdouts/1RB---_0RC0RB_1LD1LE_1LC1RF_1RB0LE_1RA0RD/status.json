@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open, and it is a Collatz-type question.</b> The run is a sequence of phases: a counter n becomes about 3n/2 each phase, and the parity of n edits a short word P on the tape. One word, reached after a particular run of 42 parities, halts. Lean proves the phase rounds for all lengths, and for P empty whole phases for every n: (&epsilon;, 2m + 2) &rarr; (&epsilon;, 3m + 9) and (&epsilon;, 2m + 1) &rarr; (<code>1</code>, 3m + 6); the word dynamics is measured by simulation and checked against the real run."
  ],
@@ -118,6 +118,12 @@
    "where": "<code>H82614.halts_of_seg</code>, <code>bb6-vampire-family/lean/Adic/Machines.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>2,253</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>2,253</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "It halts if and only if the parities of the 3/2 counter ever spell out one of the halting runs of the word dynamics: a Collatz-type question.",
@@ -136,7 +142,8 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD 1000000000",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD R A 0 check 1e9",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD R A 0 orbit 5000",
-  "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD R A 0 bfs 300"
+  "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD R A 0 bfs 300",
+  "holdouts/1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows, and it is a Collatz-type problem: a counter grows by a factor 3/2 per phase, and its parities edit a short word that halts the machine only after a precise run of 42 of them.",
@@ -160,6 +167,11 @@
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
     "text": "No halt in the C simulator; 63,026 cells visited."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>2,253</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "native",

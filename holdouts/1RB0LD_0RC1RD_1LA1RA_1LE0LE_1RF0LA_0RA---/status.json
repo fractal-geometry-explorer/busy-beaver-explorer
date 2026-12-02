@@ -10,7 +10,7 @@
  "intro": [
   "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. It never halts from blank tape: DeepMind's Lean proof in an open pull request to their cryptids repository says so, and we compiled it here. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>Decided by an outside Lean proof: it never halts.</b> <a href=\"https://github.com/google-deepmind/cryptids/pull/37\">google-deepmind/cryptids pull request 37</a> (Tom Zahavy, 21 November 2026; open, not merged into their main branch) contains <code>NonHalt/M_1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RAHHH.lean</code>, whose theorem <code>is_not_halt</code> states <code>IsNotHalt target</code> from the blank tape. We built it with Lean v4.35.0-rc4 on 24 November 2026 (33 s for the module): it uses only the axioms propext, Classical.choice and Quot.sound (no <code>sorry</code>, no <code>native_decide</code>), and its transition table was printed and matches this machine. The proof does not track the tail word at all. It shows that from <code>E k</code> = <code>0 0 1^k 0</code> on the left with k &ge; 42 and <em>any</em> right tape, one round returns to <code>E k'</code> with k' = 2&lfloor;2(k &minus; 10 + c)/3&rfloor; &ge; 42 (c &ge; 0 comes from the tail). The excursion through the right end is covered for every tail by a 578-node certificate of summary lemmas over an abstract description of the first few run-length digits, checked by Lean's kernel. Blank tape reaches k = 78 after 44 steps and 8 explicit eras."
  ],
@@ -62,6 +62,12 @@
    "title": "Blank tape to the first excursion",
    "text": "The machine reaches P(1) after 14 steps and then, through P(3), 6, 10, 15, 22, 31, 43, 59, the excursion start Q(80) after exactly 27,264 steps.",
    "where": "<code>blank_Q80</code>, <code>lean/Macro.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>1,563</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>1,563</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
    "level": "trusted",
@@ -125,7 +131,8 @@
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/roundmap.py iterate 100000",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA--- L D 1 check 1e9",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA--- L D 1 orbit 5000",
-  "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA--- L D 1 bfs 300"
+  "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA--- L D 1 bfs 300",
+  "holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "It never halts, by DeepMind's Lean proof (compiled here). A block of <code>101</code>s grows by 4/3 each round while a short word at the right end, the tail, gets rewritten. The proof never tracks the tail: it shows every possible rewrite hands back a big enough block.",
@@ -134,6 +141,11 @@
     "level": "trusted",
     "value": "3.45&middot;10<sup>30,862</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>1,563</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",

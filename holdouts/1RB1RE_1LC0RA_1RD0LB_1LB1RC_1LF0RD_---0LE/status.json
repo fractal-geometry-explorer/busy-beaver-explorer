@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 16 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced to a map on one number.</b> Lean proves (kernel, no <code>native_decide</code>) that the machine halts from blank tape if and only if the orbit of 1 under the map <code>next</code> reaches <code>none</code>. In closed form the map is n → 3n − 2c<sub>i</sub> + i + 3 for c<sub>i</sub> &lt; n &lt; c<sub>i+1</sub>, with c<sub>i</sub> = 10·2<sup>i</sup> − i − 7, and it halts exactly when n = c<sub>i+1</sub>. Iterated 1,250,000 times, the orbit never lands on a threshold; n then has about 833,000 binary digits. A probability argument says a hit is ever less likely (about 1/2<sup>i</sup> per step), so the machine is expected never to halt, but no proof is known."
  ],
@@ -68,6 +68,12 @@
    "title": "Halts if and only if the orbit hits none",
    "text": "From blank tape the machine reaches S 1 in 4 steps; so it halts if and only if the orbit of 1 under <code>next n = ph (n−1) 0 0</code> reaches <code>none</code>.",
    "where": "<code>blank_4</code>, <code>halts_iff_orbit</code>, <code>lean/Phase1.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>72</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>72</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
    "level": "trusted",
@@ -130,7 +136,8 @@
   "PYTHONPATH=tools/py python3 holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/py/gen_rules.py | diff - holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/lean/Rules.lean",
   "python3 holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/py/orbit.py cmp 10000",
   "python3 holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/py/orbit.py 1250000 250000",
-  "gcc -O2 -o samples holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/c/samples.c && ./samples 1000000000 > s.txt && python3 holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/py/orbit.py check s.txt"
+  "gcc -O2 -o samples holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/c/samples.c && ./samples 1000000000 > s.txt && python3 holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/py/orbit.py check s.txt",
+  "holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows, but the question is now about one number. Read at the moments the head is at the left end, the tape holds a single number n; Lean proves that the machine halts exactly when a simple map on n, started at 1, lands on one of the thresholds 3, 12, 31, 70, 149, ... The map has been iterated 1.25 million times without that happening.",
@@ -139,6 +146,11 @@
     "level": "trusted",
     "value": "3.26&middot;10<sup>1,492</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>72</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is made of the words <code>100</code> and <code>101</code>, grouped into regions. The head works for a long time at the boundary between two regions before it moves on. Full sweeps across the tape come at steps 25,912, 827,042 and 1,021,956,316, ever further apart, as in a nested counter. Lean proves three shift rules. The macro structure has not been decoded."
  ],
@@ -52,6 +52,12 @@
    "where": "<code>lean/Rules.lean</code> (from <code>lean/rules.py</code>)"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>126</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>126</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "trusted",
    "title": "Rare full sweeps",
    "text": "The head reaches the left end after having been at the right end at steps 38, 110, 416, 660, 1,070, 1,904, 3,712, 8,212, 25,912, 827,042 and 1,021,956,316. At those times the tape is 12, 19, 37, 44, 55, 71, 102, 149, 238, 1,499 and 37,210 cells wide. No halt in 3&middot;10<sup>9</sup> steps.",
@@ -85,7 +91,8 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---/lean/check.sh",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA--- 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA--- 1000000000",
+  "holdouts/1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows. The machine spends almost all its time inside the tape, working at the boundaries between regions made of the words 100 and 101. Sweeps across the whole tape get rarer and rarer: one at step 827,042, the next at step 1,021,956,316.",
@@ -99,6 +106,11 @@
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
     "text": "No halt in the C simulator; 36,984 cells visited."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>126</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "native",

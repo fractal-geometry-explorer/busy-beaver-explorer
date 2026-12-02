@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves the odd branch of the phase map for every odd e: <code>C(2i+1) &rarr; C(3i+5)</code>, and the first, halving stage of the even branch for every even e ≥ 4: <code>C(2i+4)</code> reaches <code>E&gt; 110 (10)<sup>i</sup> 1100 (10)<sup>i+4</sup></code>. The rest of the even branch was tabulated by simulation for e &le; 300: e &equiv; 0 (mod 4) goes to (3e+6)/2, e &equiv; 6 (mod 8) to (3e+12)/2, e &equiv; 2 (mod 8) recursively, and e = 2<sup>k</sup> &minus; 6 halts. Whether the blank orbit ever hits a halting value is the open question."
  ],
@@ -44,6 +44,12 @@
    "title": "The even branch: the halving stage",
    "text": "For every i, C(2i+4) reaches <code>0<sup>∞</sup> E&gt; 1 1 0 (10)<sup>i</sup> 1 1 0 0 (10)<sup>i+4</sup></code>: the 01-run is packed into 0111 words (<code>even_pack</code>), and then each 0111 becomes one <code>10</code> on each side of a marker <code>1100</code> (<code>half0</code>, <code>half1</code>, <code>half</code>, by induction <code>halving</code>). The next pass packs these 10s in pairs, so the continuation depends on the parity of i, which is the split e ≡ 0 / 2 (mod 4). Two later building blocks are proved as rules: E going left turns a 0111 word into three more 10s of the right-hand run (<code>absorb_1011</code>) and takes in a single 10 (<code>absorb_10</code>); chaining them into the whole even map is not done.",
    "where": "<code>even_start</code>, <code>halving</code>, <code>lean/Even.lean</code>; rules in <code>lean/Rules.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>450</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>450</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
    "level": "trusted",
@@ -104,7 +110,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh",
   "python3 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/rules.py > holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/Rules.lean",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA 1000000000",
+  "holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
@@ -118,6 +125,11 @@
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
     "text": "No halt in the C simulator; 41,952 cells visited."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>450</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "native",

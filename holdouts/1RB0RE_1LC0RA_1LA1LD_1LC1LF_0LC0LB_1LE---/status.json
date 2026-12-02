@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 21 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open, and Collatz-like.</b> The run is a sequence of phases M &rarr; 8M/3 + c (proved in Lean for the empty tail and the tail [6]); the residue M mod 3 edits a small stack of blocks, and the machine halts exactly when that stack reaches one of a few shapes with two adjacent blocks <code>0 1 1</code>. 30,000 phases from blank tape (far past 10<sup>25000</sup> steps) do not halt. <b>Update, 13 November 2026:</b> a search of all tails of at most 26 cells with the generic class map finds halting classes; the nearest needs 108 prescribed residues mod 3 in a row from the start of the run (observed, not proved). The machine is a cryptid. <b>Update, 21 November 2026:</b> the phase map is proved in Lean for every tail but one shape (two ones left over and a block <code>0 1 1</code> that is not the last block, where all halts lie): if the orbit never meets that shape, the machine does not halt (<code>not_halts_of_covered</code>, kernel). The orbit stays covered for the 30,000 phases computed."
  ],
@@ -62,6 +62,12 @@
    "title": "The phase map on (M, tail), and non-halting if its orbit stays covered",
    "text": "The rules assemble into a phase map <code>phi</code> on M and the list of blocks of the tail, defined everywhere except on one shape (two ones left over and a block <code>0 1 1</code> that is not the last block, where every halt lies). <code>phi_sound</code>: each step of <code>phi</code> is a run of the machine; <code>not_halts_of_covered</code>: if the orbit of <code>phi</code> from PS(9, []) (step 36) never meets the uncovered shape, the machine does not halt from blank tape. The condition is not proved. The same holds for the three holdouts with this table, from their first phase starts (<code>not_halts17454</code>, <code>not_halts58362</code>, <code>not_halts104936</code>, <code>lean/Twins.lean</code>).",
    "where": "<code>phi_sound</code>, <code>not_halts_of_covered</code>, <code>lean/Map.lean</code>, <code>lean/Twins.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>21,396</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>21,396</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
    "level": "trusted",
@@ -143,7 +149,8 @@
   "(cd holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/py && python3 phimap.py 30000)",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE--- L D 1 check 1e9",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE--- L D 1 orbit 5000",
-  "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE--- L D 1 bfs 300"
+  "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE--- L D 1 bfs 300",
+  "holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows, and the question is a cousin of the Collatz problem. Each phase, the machine turns a block of M ones into a wall and back into about 8M/3 ones. What M is mod 3 decides what happens to a short stack of blocks at the right end of the tape, and the machine stops only if that stack ever takes one rare shape.",
@@ -152,6 +159,11 @@
     "level": "trusted",
     "value": "9.88&middot;10<sup>89,217</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>21,396</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",

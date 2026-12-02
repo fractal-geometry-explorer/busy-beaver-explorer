@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 1 December 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced to an orbit.</b> The run is a sequence of <em>rounds</em>; a round takes <code>D&gt; 0 0 111 0 1^n T</code> to <code>D&gt; 0 0 111 0 1^n' T'</code> with <i>n</i>' = 4⌊(<i>n</i>−1)/3⌋ + <i>d</i>, where (<i>d</i>, <i>T</i>') is computed from the tail <i>T</i> and (<i>n</i>−1) mod 3 alone. Lean proves this round map for every tail on which its simulator answers, and that, as long as it answers along the orbit, the machine halts from blank tape exactly when the orbit reaches a halting round. The map has been iterated for 2<sup>32</sup> &asymp; 4.3·10<sup>9</sup> rounds without a halt (and it always answered). A random-model estimate puts the chance of a halt near 10<sup>-15</sup> per round: halting is expected eventually but only after an astronomically long run."
  ],
@@ -94,6 +94,12 @@
    "where": "<code>first_rounds</code>, <code>orbit_10</code>, <code>lean/Reduction.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>2,803</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>2,803</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "trusted",
    "title": "The Lean round map agrees with plain simulation",
    "text": "<code>py/zonemap.py</code> is the same simulator in Python. On the first 3,000 tails reachable from the empty tail with any <i>c</i> (about 7,900 cases) it gives the same answer as a plain simulation of the round with two values of <i>t</i> (<code>py/roundmap.py</code>), halting cases included, and it never answers <code>stuck</code>. The plain simulation agrees with the machine for the first 22 rounds (1.4·10<sup>8</sup> steps).",
@@ -144,7 +150,8 @@
   "python3 holdouts/1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD/py/zonemap.py orbit 100000",
   "python3 holdouts/1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD/py/roundmap.py check 22",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD R A 0 check 1e9",
-  "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD R A 0 orbit 200"
+  "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD R A 0 orbit 200",
+  "holdouts/1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine runs in rounds: a block of ones is eaten three at a time and comes back 4/3 as long, while a short tail at the right end acts as a tiny stack driven by the block's length mod 3. Some tail shapes halt; the run has not produced one in 10<sup>6</sup> rounds.",
@@ -153,6 +160,11 @@
     "level": "trusted",
     "value": "1.13&middot;10<sup>46,615</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>2,803</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",
