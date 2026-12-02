@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open, but it is now a question about numbers.</b> Lean proves (kernel only) that the machine halts from blank tape <i>if and only if</i> the orbit of 22 under an explicit map reaches a halt: <code>halts_iff</code> in <code>lean/Orbit.lean</code>. The map is N &rarr; 3N + 24 + 6j &minus; 20&middot;2<sup>j</sup>, and it halts exactly when the remainder m<sub>j</sub> = N + 10 &minus; 10&middot;2<sup>j</sup> + 2j is 0. 10<sup>6</sup> rounds of the map do not halt; no residue class rules a halt out, and the chance of a halt later is heuristically below 10<sup>&minus;200000</sup>."
  ],
@@ -82,6 +82,12 @@
    "where": "<code>halts_iff</code>, <code>lean/Orbit.lean</code> (axioms: propext, Classical.choice, Quot.sound)"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>51</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>51</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "trusted",
    "title": "The closed form of the map, checked against the machine",
    "text": "With j the number of doublings (the least j &ge; 1 with 20&middot;2<sup>j</sup> &gt; N + 12 + 2j), the remainder is m = N + 10 &minus; 10&middot;2<sup>j</sup> + 2j and N' = 3N + 24 + 6j &minus; 20&middot;2<sup>j</sup>. The C program runs the machine from every even N from 8 to 3000 and agrees with this formula every time, including the halts at N = 8, 26, 64, 142, 300, 618, 1256, 2534 (the values N = 10&middot;2<sup>j</sup> &minus; 2j &minus; 10).",
@@ -124,7 +130,8 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE 1000000000",
   "PYTHONPATH=tools/py python3 holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/py/gen_rules.py   # rewrites lean/Rules.lean",
   "python3 holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/py/orbit.py 1000000",
-  "gcc -O2 -o check_map holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/c/check_map.c && ./check_map 8 3000 2"
+  "gcc -O2 -o check_map holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/c/check_map.c && ./check_map 8 3000 2",
+  "holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows, but the question is now about numbers. Started on a blank tape, this machine runs in rounds; each round reads a number N off the tape and writes a bigger one, and Lean proves that the machine halts exactly when one round finds a remainder of 0. This page shows how a round works, the map it computes, and why a halt looks hopeless.",
@@ -133,6 +140,11 @@
     "level": "trusted",
     "value": "4.65&middot;10<sup>1,516</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>51</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",

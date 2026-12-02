@@ -148,11 +148,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 1.18&middot;10<sup>15</sup> steps (accelerated run, blocks of 6)</h3>
-        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 411,400,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 1.18&middot;10<sup>15</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD 6 411400000</code></p>
-      </div>
-      <div class="card">
         <h3>An exact map reproduces the run</h3>
         <p>Read the tape right of the head in cell pairs 1b &rarr; b. The run is then a map on (n, word): the ticks above as rewrites of the bits, the other phase of a tick (<code>01 W</code> moves as W), the wall, and <em>events</em> (a borrow at the far end, a timer running out), which are computed by running the machine on a copy with every block cut to 40 copies and lifted back. Each event is computed with two cuts, which must agree. In the first 6&middot;10<sup>9</sup> steps the map reproduces all 22,198 tick boundaries of the machine exactly: n, the word and the step count. 53 of these moves are events.</p>
         <p class="where"><code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/macro.py</code>, <code>py/check_macro.py</code>, <code>c/rword.c</code></p>
@@ -181,6 +176,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 2.24&times;10<sup>73459</sup> steps, in step with its twin (product run)</h3>
         <p>The lockstep product of this machine and its twin, <code>1RB1LE_1RC1RF_1LA---_---0RA_1RD0LB_0LA1RG_---1RE</code> (states AA BB CC CE DD EF FC; its only halting transitions are the three breaks), was run from blank tape by the region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> with blocks of 6 cells to step 2.2470778089&times;10<sup>73459</sup> without a halt (exact, step counts included; the decoded snapshots up to 2&times;10<sup>9</sup> steps agree with a direct run). So neither machine halts in these steps and the two stay twins. On the way the run passed the top-level reset: near 1.55&times;10<sup>26352</sup> steps the last block of the list (the far-end countdown, 1,002 at 10<sup>19</sup>; 146,770 just before) ran out, after a middle block had run out near 10<sup>26330</sup>; the far end changed shape and nothing halted. A bounded run; it says nothing about later steps.</p>
         <p class="where"><code>py/ratrack.py</code> (<code>run</code>, <code>test</code>, <code>twin</code>); <code>/mnt/project-files/countdown-hunt/A.md</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 3.25&middot;10<sup>17</sup> steps (accelerated run, blocks of 6 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 951,800,000 macro steps from blank tape without a halt, in 241 seconds. That is more than 3.25&middot;10<sup>17</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD 6b 951800000</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

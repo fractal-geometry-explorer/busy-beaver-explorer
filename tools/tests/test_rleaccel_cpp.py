@@ -1,5 +1,7 @@
 """tools/c/rleaccel.cpp is a port of bbtools.rleaccel with the same policy: after the same number of macro steps
-both must report the same machine step count and tape width, and the same halt.
+both must report the same machine step count and tape width, and the same halt, with and without the back symbol
+(K with a trailing b).  The C++ tape is also compared cell for cell (state and head position too) with a direct run
+of tools/c/tmrun.c for the same number of steps, and BB(5) must halt after exactly 47,176,870 steps at every K.
 
 usage: python3 tools/tests/test_rleaccel_cpp.py     (needs g++)
 """
@@ -20,7 +22,58 @@ CASES = [
     ("1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA", 1, 200000),
     ("1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE", 3, 200000),
     ("1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA", 2, 200000),
+    ("1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA", 2, 3000),
+    ("1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA", 4, 5000),
+    ("1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---", 6, 15000),
 ]
+# machines that gained the most from the back symbol in the 608-holdout sweep, plus the cases above
+DIRECT = [m for m, _, _ in CASES] + [
+    "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA",
+    "1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC",
+    "1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE",
+]
+DIRECT_MAX_STEPS = 3 * 10 ** 7
+
+
+def expand_cpp(line, k):
+    """'tape Q D | L runs | R runs' -> (state, cells, head index)"""
+    _, q, d, rest = line.split(" ", 3)
+    left, right = rest.split("|")[1:3]
+    def cells(runs):
+        out = []
+        for r in runs.split():
+            sym, c = r.split(":")
+            out.append(format(int(sym), "0%db" % k) * int(c))
+        return "".join(out)
+    lc = cells(left)
+    rc = "".join(reversed([cells(r) for r in right.split()]))
+    head = len(lc) if d == "1" else len(lc) - 1
+    return int(q), lc + rc, head
+
+
+def expand_direct(line):
+    """tmrun's 'STEPS 1^5 0 C>1 1^2' -> (state, cells, head index)"""
+    out, head, q = "", None, None
+    for w in line.split()[1:]:
+        if ">" in w:
+            q = ord(w[0]) - 65
+            head = len(out)
+            w = w[2:]
+        b, _, c = w.partition("^")
+        out += b * (int(c) if c else 1)
+    return q, out, head
+
+
+def strip(q, cells, head):
+    if head < 0:
+        cells, head = "0" * -head + cells, 0
+    cells = cells.ljust(head + 1, "0")
+    lo = len(cells) - len(cells.lstrip("0"))
+    lo = min(lo, head)
+    t = cells[lo:]
+    hi = len(t.rstrip("0"))
+    return q, t[:max(hi, head - lo + 1)], head - lo
+
 BB5 = "1RB1LC_1RC1RB_1RD0LE_1LA1LD_---0LA"
 
 
@@ -29,24 +82,63 @@ class T(unittest.TestCase):
     def setUpClass(cls):
         cls.dir = tempfile.mkdtemp()
         cls.exe = os.path.join(cls.dir, "rleaccel")
-        subprocess.check_call(["g++", "-O2", "-w", "-o", cls.exe,
-                               os.path.join(os.path.dirname(HERE), "c", "rleaccel.cpp")])
+        cdir = os.path.join(os.path.dirname(HERE), "c")
+        subprocess.check_call(["g++", "-O2", "-w", "-o", cls.exe, os.path.join(cdir, "rleaccel.cpp")])
+        cls.tmrun = os.path.join(cls.dir, "tmrun")
+        subprocess.check_call(["gcc", "-O2", "-w", "-o", cls.tmrun, os.path.join(cdir, "tmrun.c")])
 
-    def run_cpp(self, m, k, n):
-        return subprocess.check_output([self.exe, m, str(k), str(n)], text=True).strip().split("\n")
+    def run_cpp(self, m, k, n, *extra):
+        return subprocess.check_output([self.exe, m, str(k), str(n), *extra], text=True).strip().split("\n")
 
     def test_same_as_python(self):
         for m, k, n in CASES:
-            s = Sim(m, k)
-            s.run(n)
-            out = self.run_cpp(m, k, n)
-            w = out[-2].split()
-            self.assertEqual((int(w[1]), int(w[3]), int(w[5])), (s.nmacro, s.steps, s.width()), m)
-            self.assertEqual(out[-1], "no halt in the first %d steps" % s.steps, m)
+            for back in (False, True):
+                s = Sim(m, k, back=back)
+                out = self.run_cpp(m, "%d%s" % (k, "b" if back else ""), n)
+                w = out[-2].split()
+                # the C++ program stops at OVERFLOW (64-bit counts); compare at the macro step where it stopped
+                s.run(int(w[1]))
+                self.assertEqual((int(w[1]), int(w[3]), int(w[5])), (s.nmacro, s.steps, s.width()), (m, k, back))
+                if out[-1].startswith("OVERFLOW"):
+                    # the C++ run stops on the exact state of its last macro step: either that step or the next one
+                    # (a jump the C++ program did not make) passes the 64-bit limits
+                    s.run(s.nmacro + 1)
+                    self.assertTrue(s.steps > 2 ** 125 or max(c for _, c in s.L + s.R) > 2 ** 61, (m, k, back))
+                else:
+                    self.assertEqual(out[-1], "no halt in the first %d steps" % s.steps, (m, k, back))
+
+    def test_against_direct(self):
+        n = jumps = 0
+        for m in DIRECT:
+            for k in range(1, 7):
+                for b in ("", "b"):
+                    for macro in (3000, 30000, 300000):
+                        out = self.run_cpp(m, "%d%s" % (k, b), macro, "--tape")
+                        w = out[-3].split()
+                        steps = int(w[3])
+                        if steps > DIRECT_MAX_STEPS:
+                            break
+                        self.assertTrue(out[-1].startswith("no halt"), (m, k, b, out[-1]))
+                        d = subprocess.check_output([self.tmrun, m, str(steps), "every", str(steps)],
+                                                    text=True).strip().split("\n")
+                        self.assertEqual(d[-1].split()[:2], ["running", str(steps)], (m, k, b))
+                        self.assertEqual(strip(*expand_cpp(out[-2], k)), strip(*expand_direct(d[-2])),
+                                         (m, k, b, macro))
+                        n += 1
+                        jumps += int(w[-1])
+        self.assertGreater(n, 150)
+        self.assertGreater(jumps, 1000)
 
     def test_bb5_halts(self):
-        for k in (1, 2, 3):
-            self.assertEqual(self.run_cpp(BB5, k, 10 ** 8)[-1], "HALTED after 47176870 steps")
+        for k in range(1, 7):
+            for b in ("", "b"):
+                self.assertEqual(self.run_cpp(BB5, "%d%s" % (k, b), 10 ** 8)[-1], "HALTED after 47176870 steps",
+                                 (k, b))
+
+    def test_auto(self):
+        out = self.run_cpp(BB5, "auto", 10 ** 8, "--probe", "0.5")
+        self.assertTrue(out[0].startswith("probe:"))
+        self.assertEqual(out[-1], "HALTED after 47176870 steps")
 
 
 if __name__ == "__main__":

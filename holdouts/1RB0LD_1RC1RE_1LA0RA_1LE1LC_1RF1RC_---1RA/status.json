@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The run is a walker and carry machine whose carries apply a 5/4 map to the length of the tail, a Collatz-like rule. The walker sweeps, the shallow carries and their step counts are exact (Lean proves the walker sweeps for all lengths); the deeper carries are run cell by cell. No halt in the first 3.2·10<sup>12</sup> steps (the run stopped inside a deep event with a tail of 853,485 groups)."
  ],
@@ -52,10 +52,16 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>20</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>20</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "trusted",
-   "title": "No halt in the first 1.68&middot;10<sup>117</sup> steps (accelerated run, blocks of 3 and a back symbol)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 3 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 1,690,000 macro steps from blank tape without a halt, in 29 seconds. That is more than 1.68&middot;10<sup>117</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA 3b --macro 1690000</code>"
+   "title": "No halt in the first 1.58&middot;10<sup>393</sup> steps (accelerated run, blocks of 3 and a back symbol)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 3 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 20,420,000 macro steps from blank tape without a halt, in 201 seconds. That is more than 1.58&middot;10<sup>393</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA 3b --macro 20420000</code>"
   },
   {
    "level": "heuristic",
@@ -75,20 +81,26 @@
   "holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/lean/check.sh",
   "python3 holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/py/walker.py check",
   "gcc -O2 -o walker holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/c/walker.c && ./walker 1e12 1",
-  "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA 6 1000000000000000 run.ck 300    # 30 minutes"
+  "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA 6 1000000000000000 run.ck 300    # 30 minutes",
+  "holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows. A marker walks left across the tape one group at a time, and every group it passes reappears three times at the right end; when the marker is used up it borrows from the group before it with a <em>carry</em> that multiplies the tail by about 5/4. Rules like these, a mix of multiplications and remainders, are how Collatz-like problems look, and this one is no easier.",
   "facts": [
    {
     "level": "trusted",
-    "value": "1.68&middot;10<sup>117</sup> steps",
+    "value": "1.58&middot;10<sup>393</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 3, back symbol)."
    },
    {
     "level": "trusted",
     "value": "3.2·10<sup>12</sup> steps",
     "text": "No halt in an exact hybrid simulation."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>20</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",
@@ -168,6 +180,6 @@
   ]
  },
  "family": "walker with ×3 steps and 5/4 carries (Collatz-like)",
- "summary": "A marker walks left through groups 110, turning each group it passes into three at the right end; when it is used up, a carry turns the tail of q groups into about 5q/4 (q = 4k + r: 5k or 5k + 3), a Collatz-like map; exact hybrid simulation to 3.2e12 steps without a halt. Accelerated run: no halt in 1.68e117 steps.",
+ "summary": "A marker walks left through groups 110, turning each group it passes into three at the right end; when it is used up, a carry turns the tail of q groups into about 5q/4 (q = 4k + r: 5k or 5k + 3), a Collatz-like map; exact hybrid simulation to 3.2e12 steps without a halt. Accelerated run: no halt in 1.58e393 steps.",
  "decision": "open"
 }

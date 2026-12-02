@@ -24,6 +24,10 @@ better additive rules and made runs much slower: on 5 of the 14 holdouts where t
 in the same time (e.g. `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` at K 2 with the back symbol: 10^7234 without them, 10^31 with them,
 5 s each). `affine="off"` keeps none. Command line: `--affine=exp|all|off`.
 
+Affine rules are not combined with residue splits (#713): a split proof must still end with each length its own
+variable plus a constant. A recorded run (`record=True`, for `rleaccel_lean`) proves no affine rule, since the Lean
+writer does not handle them yet.
+
 ## Checks
 
 - `tools/tests/test_rleaccel_rec.py`: `test_affine_eval` compares matrix-power jumps with cycle-by-cycle iteration for 200
@@ -41,7 +45,7 @@ in the same time (e.g. `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` at K 2 with t
 ## Where exponential rules occur
 
 - **The 608 holdouts** (`affine-sweep.tsv`: each machine at the block size and back-symbol setting the #708 sweep chose,
-  5 s with `exp` and 5 s with `all`): **no exponential rule on any machine**, so the default run is the same as before
+  5 s with `exp` and 5 s with `all`, run on 2 Dec before residue splits (#713) were merged): **no exponential rule on any machine**, so the default run is the same as before
   and no holdout record changes. No halt, no non-halting verdict, no error. Polynomial affine rules appear on 14
   machines (`all` column); none of them gained depth beyond timing noise.
 - An earlier 2 s pass at K = 1, 2 (with and without back symbol) and 3b also found none.

@@ -290,7 +290,7 @@ class Writer:
                 vw = word(v[::-1] if d == 1 else v)
                 o = other[-1] if other else None
                 if o is not None and o[0] == ns and o[1] == INF:
-                    fix = f"(by rw [rep_zeros_blank ({cs}) {vw} (by decide)] <;> rfl)"
+                    fix = f"(by rw [rep_allzero_blank ({cs}) {vw} (by decide)] <;> rfl)"
                 elif o is not None and o[0] == ns:
                     side_o = other[:-1]
                     rest = self.side(side_o, d != 1, "R" if d != 1 else "L", mins)

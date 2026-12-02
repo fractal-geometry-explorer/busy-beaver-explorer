@@ -186,13 +186,14 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD--- / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 2 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows. The machine runs a Collatz-like map on the number of 1s (about ×10/3 per phase), and when the count is 2 mod 3 it leaves a small remnant on the tape that later phases absorb. Lean proves the map, remnants included, through 61,963 phases from blank tape: if it ever halts, it takes more than 2^6953 steps.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>5.29&middot;10<sup>102,641</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 2).</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>16,186</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>&gt; 2<sup>6953</sup> steps</b><span class="small">A halt, if any, comes later (2,000 proved phases).</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>61,963 phases</b><span class="small">Covered by the proved map; a halt would take over 2<sup>215260</sup> steps.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>exp/sqrt</b><span class="small">The growth shape of the two sides of the tape (see below).</span></div>
@@ -343,7 +344,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 2 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -362,6 +363,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>phase</code>, <code>phase_correct</code>, <code>phase2_clean</code>, <code>lean/Remnant.lean</code>; rules <code>zero_r</code>, <code>one_00</code>, <code>two_b</code>, <code>two_c</code>, <code>two_0</code>, <code>two_1</code> in <code>lean/Rules.lean</code></div></div><div><b>The case m ≡ 2 (mod 3), and phases in front of remnants</b><p>With the remnant G(k, c) = <code>0 (10)<sup>k</sup> 1<sup>c</sup></code> and P(m, W) = <code>A&gt; 1110 10 1<sup>m</sup></code> followed by the remnants W: after the rounds (x' = x + 5⌊m/3⌋), m ≡ 0 sends G(k+1, c) to P(2x'+11, G(k, c)…) and G(0, c) to P(2x'+10+c, …); m ≡ 1 joins the first remnant to the phase (the tape <em>is</em> T(x'+k+1, c)); m ≡ 2 with x' ≥ 8 gives P(2x'−4, [G(6, 4)]) on blank tape, P(2x', G(k+7, c)…) before G(k, c+3), and P(2x'−4, [G(6, 2k+4)]) / P(2x'−4, [G(6, 2k+6)]) before a last G(k, 0) / G(k, 1). Each case is a run of the machine with its exact step count. For a clean phase: S(3j+2) → P(10j−2, [G(6, 4)]) for j ≥ 2.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halt_time_kernel</code>, <code>lean/Remnant.lean</code></div></div><div><b>If it halts, it takes more than 2<sup>6953</sup> steps</b><p>Iterating the proved map from S(12) (step 75), every phase start it reaches is a configuration of the run at the computed step (<code>orbit_reaches</code>), and a halt comes after all of them (<code>lt_of_halts</code>). The kernel evaluates 2,000 phases: step &gt; 2<sup>6953</sup>.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>halt_time_native</code>, <code>lean/Remnant.lean</code>; <code>py/remnant.py orbit</code></div></div><div><b>61,963 phases: a halt takes more than 2<sup>215260</sup> steps</b><p>The same, evaluated by compiled code through 61,963 phases (m then has 107,632 bits). The next phase is the first case the map does not cover: m ≡ 2 (mod 3) in front of the remnant <code>0 (10)<sup>75</sup> 11</code>.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</div></div><div><b>No halt in the first 10<sup>16,186</sup> steps (checked accelerated simulator)</b><p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>16,186</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/remnant.py</code>, <code>py/phase_m2.py</code></div></div><div><b>The uncovered case: m ≡ 2 before a remnant with c = 2</b><p>There the leftover pair of 1s meets the remnant's pair, and small runs show a nested process whose outcome depends on k (from T(10, 2) before G(k, 2): k = 0 → P(26, [G(1, 7)]), k = 1 → P(18, [G(9, 1)]), k = 2 → a phase T(17, 4) with no remnant, k = 3 → P(26, [G(0, 2), G(4, 4)]), k = 4 → P(16, [G(13, 1)])). Its rule was not worked out. Before the remnant rules: direct runs S(2) → S(28), S(5) → S(112), S(8) → S(276), S(11) → S(128), S(20) → S(228), S(29) → S(328).</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tools/py/bbtools/ctl.py</code></div></div><div><b>No closed tape language with small windows</b><p><code>bbtools.ctl</code> K = 3..6 leaves halting configurations; n-gram CPS widths 3 to 7 fails; no invariant a·ones + b·pos + W mod 2..12.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/triage.json</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 82,012 cells have been visited and 78,899 of them hold a 1.</p></div></div>
@@ -377,7 +379,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---/lean/check.sh
 python3 holdouts/1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---/py/orbit.py
-gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD--- 1000000000</code></pre>
+gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD--- 1000000000
+holdouts/1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---/lean/check_big.sh</code></pre>
 </section>
 <footer class="foot">
   <p>Built by <code>tools/pages/build_explainer.py</code> from <code>holdouts/1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

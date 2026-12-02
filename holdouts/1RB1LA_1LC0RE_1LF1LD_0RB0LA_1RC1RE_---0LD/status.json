@@ -73,9 +73,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 3.30&middot;10<sup>22</sup> steps (accelerated run, blocks of 2)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,092,400,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 3.30&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD 2 2092400000</code>"
+   "title": "No halt in the first 1.35&middot;10<sup>23</sup> steps (accelerated run, blocks of 1)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 1 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,450,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.35&middot;10<sup>23</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD 1 2450600000</code>"
   },
   {
    "level": "trusted",
@@ -127,8 +127,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "3.30&middot;10<sup>22</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
+    "value": "1.35&middot;10<sup>23</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 1)."
    },
    {
     "level": "kernel",
@@ -251,6 +251,6 @@
   ]
  },
  "family": "Collatz-like map on block lengths (2-adic valuation map)",
- "summary": "Space Needle: halts iff Doucette's sequence 6, 10, 17, 41, 101, ... (D -> D + v + 3a for D = 2^v(2a+1)) hits a power of two; proved equivalent in Lean, probviously non-halting. Accelerated run: no halt in 3.30e22 steps.",
+ "summary": "Space Needle: halts iff Doucette's sequence 6, 10, 17, 41, 101, ... (D -> D + v + 3a for D = 2^v(2a+1)) hits a power of two; proved equivalent in Lean, probviously non-halting. Accelerated run: no halt in 1.35e23 steps.",
  "decision": "open"
 }

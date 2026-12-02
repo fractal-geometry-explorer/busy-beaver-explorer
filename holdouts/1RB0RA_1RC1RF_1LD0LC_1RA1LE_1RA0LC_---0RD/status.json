@@ -47,9 +47,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 6.60&middot;10<sup>10</sup> steps (accelerated run, blocks of 4)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 33,400,000 macro steps from blank tape without a halt, in 10 seconds. That is more than 6.60&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD 4 33400000</code>"
+   "title": "No halt in the first 5.54&middot;10<sup>13</sup> steps (accelerated run, blocks of 4 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 806,400,000 macro steps from blank tape without a halt, in 241 seconds. That is more than 5.54&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD 4b 806400000</code>"
   },
   {
    "level": "heuristic",
@@ -117,8 +117,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "6.60&middot;10<sup>10</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+    "value": "5.54&middot;10<sup>13</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, back symbol)."
    },
    {
     "level": "kernel",
@@ -196,7 +196,7 @@
    }
   ]
  },
- "summary": "A bouncer whose right part is the word 1101 repeated, one more copy every sweep; it turns around at the left end on a short control word of blocks 110 and 100110 that keeps changing irregularly and grows very slowly; a block of 150 copies of 1101 stays frozen in between. Accelerated run: no halt in 6.60e10 steps.",
+ "summary": "A bouncer whose right part is the word 1101 repeated, one more copy every sweep; it turns around at the left end on a short control word of blocks 110 and 100110 that keeps changing irregularly and grows very slowly; a block of 150 copies of 1101 stays frozen in between. Accelerated run: no halt in 5.54e13 steps.",
  "family": "bouncer with a chaotic control word",
  "decision": "open"
 }

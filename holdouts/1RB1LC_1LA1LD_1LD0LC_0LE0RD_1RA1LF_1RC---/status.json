@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open.</b> One round of an epoch is proved in Lean for all sizes (<code>round</code> in <code>lean/Rules.lean</code>). The end of an epoch, which builds the next stack, is only described from simulation."
  ],
@@ -58,6 +58,12 @@
    "where": "<code>round</code>, <code>lean/Rules.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>27</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>27</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "heuristic",
    "title": "Epochs on a stack of q-blocks",
    "text": "An epoch starts at <code>D&gt; 0 q 0 S p^3 S q^(c0) r q^(c1) r q^(c2) ...</code> (or with S in place of r). The first block c0 at successive epochs went 3, 9, 25, 50, 102, 306, 414, 829, 1658, 4975, 6641 (step 2,944,031,436). The older entries of the stack move down unchanged or +3 (829, 832; 414, 417; 306, 309). The new top is close to 2 or 3 times the old one, or to the sum of the stack, depending on the epoch type: the Collatz-like part.",
@@ -81,7 +87,8 @@
   "holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- 1000000000",
   "PYTHONPATH=tools/py python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/gen_rules.py   # rewrites lean/Rules.lean",
-  "gcc -O2 -o tok holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/c/tok.c && ./tok 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- 300000000 at D L p=10110,q=10000,S=1011,r=1000 10000000 | grep -E 'D> 0 q 0 (S p\\^3|p) S q'"
+  "gcc -O2 -o tok holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/c/tok.c && ./tok 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- 300000000 at D L p=10110,q=10000,S=1011,r=1000 10000000 | grep -E 'D> 0 q 0 (S p\\^3|p) S q'",
+  "holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine keeps a stack of blocks on its tape. Round after round it eats the top block one word at a time, which is a Lean theorem for all sizes. When the top block is gone, an epoch ends and a new, larger top is built from the stack. That step follows a Collatz-like rule that is not worked out yet.",
@@ -90,6 +97,11 @@
     "level": "trusted",
     "value": "3.54&middot;10<sup>36</sup> steps",
     "text": "No halt in an accelerated run (Quick_Sim, an outside program)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>27</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",

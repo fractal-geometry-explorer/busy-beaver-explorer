@@ -167,11 +167,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/c/tmrun.c</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 3.31&middot;10<sup>12</sup> steps (accelerated run, blocks of 6)</h3>
-        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 24,400,000 macro steps from blank tape without a halt, in 10 seconds. That is more than 3.31&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD 6 24400000</code></p>
-      </div>
-      <div class="card">
         <h3>Every block is a countdown timer</h3>
         <p>By the digit rules, when digit j goes 1&rarr;2 a pair moves from the block after it to the block before it, and when it wraps 3&rarr;0 the block before it gains a pair. So the block after digit j loses 2 pairs per cycle of digit j+1 (every 4<sup>j+1</sup> increments) and the first block gains 2 per cycle of the first digit; checked on the run from blank tape (e.g. the second block 13, 11, 9, 7, 5, 3 at consecutive cycles of the second digit, steps 131,121 to 176,267).</p>
         <p class="where">README, <code>lean/Rules.lean</code> (the rules for the lowest digits)</p>
@@ -185,6 +180,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 3.33&times;10<sup>27640</sup> steps (region-memo accelerator)</h3>
         <p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran with blocks of 6 cells, from blank tape for 3600 seconds and reached step 3.33&times;10<sup>27640</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 13 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD 6 3600</code>; <code>holdouts/regaccel.json</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2.50&middot;10<sup>16</sup> steps (accelerated run, blocks of 6 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 970,600,000 macro steps from blank tape without a halt, in 241 seconds. That is more than 2.50&middot;10<sup>16</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD 6b 970600000</code></p>
       </div>
       <div class="card">
         <h3>The exact run passes three top-level resets without a halt</h3>

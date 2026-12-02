@@ -14,6 +14,13 @@ Here:
     rules work the same way;
   * a rule is used concretely only when its minimums hold, exactly as before, and the step count of k cycles is the
     exact sum of its step polynomial;
+  * residue splits: an inner rule that shrinks a run by m > 1 per cycle (a halving or thirding step) applies
+    to a symbolic length x only k = (x - min) // m + 1 times, which is not linear in x.  The proof is then redone
+    with the variable written as x = m*w + r, r the residue of the current concrete length, so k is linear in w and
+    the remainder left is a constant.  The resulting rule carries the condition x = r (mod m) (rule[7], one
+    (mod, r) per variable), its minimums and step polynomial are stated in x itself (rational coefficients,
+    integral on the residue class), and it is applied only to lengths in that class.  A rule whose cycle moves a
+    split length by a non-multiple of its modulus is applied one cycle at a time;
   * affine (multiplying) rules, as in Quick_Sim: when the replayed cycle ends with each counted length a linear
     combination x_v' = sum_u M[v][u] x_u + b_v with nonnegative integer coefficients (e.g. x -> 4x + 15, or a length
     reset to a constant), the rule is kept if every length provably stays at or above its minimum: the counters
@@ -25,6 +32,8 @@ Here:
     By default (`affine="exp"`) only rules whose linear part grows exponentially (an eigenvalue other than 0 and 1)
     are kept: the polynomial ones (a length reset each cycle, or one length added to another) took the place of
     better additive rules and made several holdouts slower (`affine="all"` keeps them, `"off"` none).
+    Affine rules are not combined with residue splits (a split proof must still end with each length its own
+    variable plus a constant), and a recorded run (record=True, for rleaccel_lean) proves none.
 
 usage: python3 tools/py/bbtools/rleaccel_rec.py MACHINE [K] [SECONDS] [--affine=exp|all|off]
        (or --macro N for a fixed macro count)
@@ -45,6 +54,7 @@ step or an application of an earlier proved rule within its proved range.
 import sys
 import os
 from fractions import Fraction
+from math import gcd
 
 try:
     from .rleaccel import Sim, Lin, ProofFail, INF
@@ -53,6 +63,31 @@ except ImportError:
     from rleaccel import Sim, Lin, ProofFail, INF  # noqa: E402
 
 J = -1   # the summation index in polynomials
+MAXMOD = 12   # largest modulus of a residue split
+
+
+class NeedSplit(Exception):
+    """raised inside a proof when an earlier rule would apply to a symbolic length only for some residues of a proof
+    variable: the proof is redone with that variable split as v = mod * w + r"""
+
+    def __init__(self, v, mod):
+        super().__init__(v, mod)
+        self.v = v
+        self.mod = mod
+
+
+def cond_ok(cond, xs):
+    """does every concrete length satisfy its residue condition"""
+    if cond:
+        for v, (md, r) in enumerate(cond):
+            if md > 1 and xs[v] % md != r:
+                return False
+    return True
+
+
+def once_only(cond, deltas):
+    """a rule whose cycle changes a split length by a non-multiple of its modulus holds for one cycle at a time"""
+    return bool(cond) and any(md > 1 and deltas[v] % md for v, (md, r) in enumerate(cond))
 
 
 class Poly:
@@ -310,14 +345,21 @@ def aff_eval(aff, mins, xs, k):
 
 class RecSim(Sim):
     """Sim with recursive rules (see the module docstring).  A rule is
-    (spec, consts, mins, deltas, steps_poly, home, level, cond, aff): cond is reserved (None here), aff is None for an
-    additive rule (each counted length changes by deltas[v] per cycle) and make_aff(...) for an affine one."""
+    (spec, consts, mins, deltas, steps_poly, home, level, cond, aff): cond is None or one (mod, r) per variable (a
+    residue condition), aff is None for an additive rule (each counted length changes by deltas[v] per cycle) and
+    make_aff(...) for an affine one."""
+
+    fold_tapes = None   # optional hook fold_tapes(L, R), run after each macro step in proofs (rleaccel_motif.py)
 
     def __init__(self, m, k=1, max_level=3, record=False, bitcap=1 << 20, affine="exp", **kw):
         super().__init__(m, k, **kw)
         # which affine rules to prove: "all", "exp" (only those with exponential growth), "off".  rleaccel_lean does
         # not write affine rules yet, so record=True turns them off.
         self.affine = "off" if record else affine
+        self.bitcap = bitcap    # an affine jump is cut short so that no length passes this many bits
+        self.overflow = None
+        self.naff = 0           # affine rules proved
+        self.affjumps = 0
         self.max_level = max_level
         # record=True keeps the replay of every proved rule, in the order proved, for `rleaccel_lean` (Lean proofs):
         # (rule, start, events, end); start/end are (q, d, L, R) windows, events are
@@ -325,11 +367,9 @@ class RecSim(Sim):
         self.record = record
         self.proofs = []
         self.nrec = 0           # rules whose proof used another rule
+        self.nsplits = 0        # proofs redone with a residue split
+        self.ncondjumps = 0     # applications of rules with a residue condition
         self.levels = {}
-        self.bitcap = bitcap    # an affine jump is cut short so that no length passes this many bits
-        self.overflow = None
-        self.naff = 0           # affine rules proved
-        self.affjumps = 0
 
     def apply_aff(self, rule, xs):
         mins, home, aff = rule[2], rule[5], rule[8]
@@ -358,6 +398,7 @@ class RecSim(Sim):
     # ---- concrete application ----
     def apply_rule(self, rule):
         spec, consts, mins, deltas, P, home, level = rule[:7]
+        cond = rule[7] if len(rule) > 7 else None
         L, R = self.L[-self.W:], self.R[-self.W:]
         xs = []
         for side, cur in ((0, L), (1, R)):
@@ -377,12 +418,16 @@ class RecSim(Sim):
                     xs.append(c)
         if len(rule) > 8 and rule[8] is not None:
             return self.apply_aff(rule, xs)
+        if not cond_ok(cond, xs):
+            return False
         k = None
         for v, dl in enumerate(deltas):
             if dl < 0:
                 kk = (xs[v] - mins[v]) // (-dl) + 1
                 if k is None or kk < k:
                     k = kk
+        if once_only(cond, deltas):
+            k = 1
         if k is None:
             self.nonhalt = "cycle rule repeats forever"
             return True
@@ -402,6 +447,8 @@ class RecSim(Sim):
             (L if side == 0 else R)[i][1] = xs[v] + k * dl
         self.steps += int(st)
         self.njumps += 1
+        if cond:
+            self.ncondjumps += 1
         return True
 
     def run(self, max_macro, stop=None):
@@ -428,7 +475,7 @@ class RecSim(Sim):
                             and self.proofcost <= 2 * self.nmacro + 100000):
                         self.proofcost += nl
                         try:
-                            r = self.try_prove(sig, old, nl)
+                            r = self.prove_split(sig, old, nl)
                             rules.setdefault(sig, []).append(r)
                             self.nrules += 1
                             if self.apply_rule(r):
@@ -447,9 +494,40 @@ class RecSim(Sim):
             if stop is not None and self.steps >= stop:
                 break
 
+    def prove_split(self, sig, old, nloops):
+        """try_prove, redone with a residue split each time the proof asks for one; the residue is that of the
+        current concrete length, so the rule fits the run where it was found"""
+        split = {}
+        while True:
+            try:
+                return self.try_prove(sig, old, nloops, split)
+            except NeedSplit as e:
+                # rleaccel_lean has no residue conditions yet: a recorded run proves only unsplit rules
+                if self.record or e.mod > MAXMOD or len(split) >= 3 or split.get(e.v, (1, 0))[0] >= e.mod:
+                    raise ProofFail("split")
+                side, i = self._home_of(old, e.v)
+                cur = (self.L if side == 0 else self.R)[-self.W:][i][1]
+                split[e.v] = (e.mod, cur % e.mod)
+                self.nsplits += 1
+                self.proofcost += nloops
+
+    def _home_of(self, old, v):
+        oL, oR = old[2], old[3]
+        curL, curR = self.L[-self.W:], self.R[-self.W:]
+        n = 0
+        for side, src, cur in ((0, oL, curL), (1, oR, curR)):
+            for i, (s, c) in enumerate(src):
+                if c != INF and (c != cur[i][1] or c >= self.gen_thresh):
+                    if n == v:
+                        return side, i
+                    n += 1
+        raise ProofFail("no such variable")
+
     # ---- symbolic proof of one cycle (macro steps and earlier rules) ----
-    def try_prove(self, sig, old, nloops):
+    def try_prove(self, sig, old, nloops, split=None):
+        """split: var -> (mod, r): that length is mod * w + r, and the proof variable stands for w"""
         oq, od, oL, oR = old[:4]
+        split = split or {}
         self.nproofs += 1
         nv = 0
         mins = []
@@ -462,8 +540,9 @@ class RecSim(Sim):
                 raise ProofFail("window size")
             for i, (s, c) in enumerate(src):
                 if c != INF and (c != cur[i][1] or c >= self.gen_thresh):
-                    dst.append([s, Lin(0, {nv: 1})])
-                    mins.append(1)
+                    md, r = split.get(nv, (1, 0))
+                    dst.append([s, Lin(r, {nv: md})])
+                    mins.append(0 if r >= 1 else 1)        # the length is at least 1
                     home.append((side, i))
                     nv += 1
                 else:
@@ -478,6 +557,7 @@ class RecSim(Sim):
         mm = self.mm
         W = self.W
         level = 1
+        fold = self.fold_tapes
 
         def lower(e):
             """the least value of e under the current minimums (e int or Lin with nonnegative coefficients)"""
@@ -497,10 +577,19 @@ class RecSim(Sim):
                 return True
             if len(e.a) == 1:
                 (v, a), = e.a.items()
-                if a == 1:
-                    mins[v] = 1 + extra - e.c
+                if a >= 1:
+                    mins[v] = -((e.c - 1 - extra) // a)      # least w with a*w + c >= 1 + extra
                     return True
             raise ProofFail("cannot bound")
+
+        def residue(e, md):
+            """e mod md if it does not depend on the variables, else NeedSplit on a variable that decides it"""
+            if isinstance(e, int):
+                return e % md
+            for v, a in sorted(e.a.items()):
+                if a % md:
+                    return NeedSplit(v, split.get(v, (1, 0))[0] * (md // gcd(a, md)))
+            return e.c % md
 
         def addc(a, b):
             if isinstance(a, int) and isinstance(b, int):
@@ -516,6 +605,8 @@ class RecSim(Sim):
                     o[1] = addc(o[1], cnt)
             else:
                 stack.append([ns, cnt])
+            if fold is not None:
+                fold(L, R)
 
         def try_aff(r, xs, wL, wR):
             """an affine rule inside a proof: only with concrete counters (so k is a number); the other lengths may be
@@ -547,6 +638,7 @@ class RecSim(Sim):
             """apply rule r to the symbolic window if it surely applies; None if it surely does not; ProofFail if
             undecided"""
             spec, consts, rmins, rdeltas, P, rhome, rlevel = r[:7]
+            rcond = r[7] if len(r) > 7 else None
             if rlevel >= self.max_level:
                 return None
             wL, wR = L[-W:], R[-W:]
@@ -577,16 +669,40 @@ class RecSim(Sim):
                         xs.append(c)
             if len(r) > 8 and r[8] is not None:
                 return try_aff(r, xs, wL, wR)
+            if rcond:
+                for v, (md, rr) in enumerate(rcond):
+                    if md > 1:
+                        res = residue(xs[v], md)
+                        if isinstance(res, NeedSplit):
+                            raise res
+                        if res != rr:
+                            return None
             dec = [v for v, dl in enumerate(rdeltas) if dl < 0]
-            if not dec:
+            if once_only(rcond, rdeltas):
+                k = 1
+            elif not dec:
                 return None
-            if all(isinstance(x, int) for x in xs):
+            elif all(isinstance(x, int) for x in xs):
                 k = min((xs[v] - rmins[v]) // (-rdeltas[v]) + 1 for v in dec)
             else:
-                if len(dec) != 1 or rdeltas[dec[0]] != -1:
+                if len(dec) != 1:
                     return None
+                md = -rdeltas[dec[0]]
                 xb = xs[dec[0]]
-                k = (xb.add(1 - rmins[dec[0]]) if isinstance(xb, Lin) else xb - rmins[dec[0]] + 1)
+                if md > 1 and self.record:
+                    return None         # rleaccel_lean takes symbolic jumps of one cell per cycle only
+                if md > 1:
+                    # k = (xb - min) // md + 1 is linear only when the variables of xb have coefficients divisible
+                    # by md; otherwise split a variable by its residue and redo the proof
+                    res = residue(xb, md)
+                    if isinstance(res, NeedSplit):
+                        raise res
+                    if isinstance(xb, int):
+                        k = (xb - rmins[dec[0]]) // md + 1
+                    else:
+                        k = Lin((xb.c - rmins[dec[0]]) // md + 1, {v: a // md for v, a in xb.a.items()})
+                else:
+                    k = (xb.add(1 - rmins[dec[0]]) if isinstance(xb, Lin) else xb - rmins[dec[0]] + 1)
             # new lengths
             for v, dl in enumerate(rdeltas):
                 side, i = rhome[v]
@@ -665,9 +781,15 @@ class RecSim(Sim):
                 if s != src[i][0]:
                     raise ProofFail("sym")
                 if vi < nv and home[vi] == (side, i):
-                    if c == INF:
+                    md, r = split.get(vi, (1, 0))
+                    if split:
+                        if isinstance(c, int) or len(c.a) != 1 or c.a.get(vi) != md:
+                            raise ProofFail("not own var")
+                        deltas[vi] = c.c - r
+                        rows.append({vi: 1})
+                    elif c == INF:
                         raise ProofFail("inf")
-                    if isinstance(c, int):
+                    elif isinstance(c, int):
                         rows.append({})
                         deltas[vi] = c
                     else:
@@ -701,10 +823,21 @@ class RecSim(Sim):
         if level > 1:
             self.nrec += 1
         self.levels[level] = self.levels.get(level, 0) + 1
-        rule = (spec, consts, mins, deltas, steps, home, level, None, aff)
-        if rec is not None:
-            self.proofs.append((rule, start, rec, snap()))
-        return rule
+        if not split:
+            rule = (spec, consts, mins, deltas, steps, home, level, None, aff)
+            if rec is not None:
+                self.proofs.append((rule, start, rec, snap()))
+            return rule
+        # back from w to the length x = mod * w + r: minimums, and the step polynomial in x
+        cond = []
+        sub = {}
+        for v in range(nv):
+            md, r = split.get(v, (1, 0))
+            cond.append((md, r))
+            if md > 1:
+                mins[v] = md * mins[v] + r
+                sub[v] = Poly({(v,): Fraction(1, md), (): Fraction(-r, md)})
+        return (spec, consts, mins, deltas, steps.subst(sub), home, level, tuple(cond))
 
 
 

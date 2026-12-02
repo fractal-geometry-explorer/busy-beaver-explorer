@@ -218,11 +218,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/framemap.py</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 3.58&middot;10<sup>22</sup> steps (accelerated run, blocks of 2)</h3>
-        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,404,600,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 3.58&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD 2 1404600000</code></p>
-      </div>
-      <div class="card">
         <h3>No halt in the first 8.1&middot;10<sup>29</sup> steps (the jump map)</h3>
         <p><code>c/frun.c</code> iterates the jump map with 64-bit sizes and 128-bit step counts (the 78 cases generated from the Lean files by <code>py/gen_c.py</code>; every jump checked case by case by <code>frun check</code> and against the Lean cases by <code>py/check_frun.py</code>): 1.0&middot;10<sup>11</sup> jumps, 1.5&middot;10<sup>20</sup> frames, 8.1&middot;10<sup>29</sup> machine steps, no halt.</p>
         <p class="where"><code>c/frun.c</code>, <code>c/run_close.txt</code></p>
@@ -236,6 +231,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 2.0&middot;10<sup>34</sup> steps (the closed map, growth runs as one step)</h3>
         <p><code>c/crun.c</code> takes whole growth runs by residue tables mod 3<sup>k</sup>, checked step by step against the pass-by-pass map on 2&middot;10<sup>10</sup> passes: 6,000,000,000,000 passes, 1.4&middot;10<sup>25</sup> frames, 2.4&middot;10<sup>37</sup> machine steps, no halt.</p>
         <p class="where"><code>c/crun.c</code>, <code>c/run_crun.txt</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2.12&middot;10<sup>23</sup> steps (accelerated run, blocks of 2 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,115,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.12&middot;10<sup>23</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD 2b 2115200000</code></p>
       </div>
       <div class="card">
         <h3>All starts of a level end on a few orbits, and they halt at the estimated rate</h3>

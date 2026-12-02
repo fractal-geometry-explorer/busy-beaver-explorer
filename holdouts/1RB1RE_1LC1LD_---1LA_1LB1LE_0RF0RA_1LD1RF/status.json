@@ -10,7 +10,7 @@
  "intro": [
   "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 29 November 2026 an outside computation settled it: it halts from blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 30 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>It halts: decided by an outside certified computation, accepted here (30 November 2026).</b> Lean proves here that the machine halts exactly when an explicit arithmetic iteration reaches its halting case (<code>halts_iff</code>), and that it halts if H<sup>m</sup>(10) is odd, where H(n) = &lfloor;3n/2&rfloor; and m = 114,817,814,715,809 (<code>hydra_point_halts</code>). An outside run (<a href=\"https://github.com/Yeyito777/bbchallenge-discoveries/tree/main/bb6-hydra-point\">Yeyito777/bbchallenge-discoveries, bb6-hydra-point</a>, by Yeyito, done by AI agents and not yet reviewed by a person) computed H<sup>m</sup>(10) mod 2<sup>64</sup> = <code>0x09fe79b53711fae7</code>: odd. Its Rocq proof of the same implication compiles here with no axioms. The 94-hour computation itself was not repeated here; its certificate is checked modulo four random primes, so a wrong run would be accepted with probability below 2.7&middot;10<sup>&minus;17</sup>. The halt comes at the end of epoch 4, after a number of steps whose count of digits itself has about 2&middot;10<sup>13</sup> digits."
  ],
@@ -100,6 +100,12 @@
    "added": true
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>3,742</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>3,742</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "trusted",
    "title": "H<sup>m</sup>(10) is odd: an outside certified computation",
    "text": "<a href=\"https://github.com/Yeyito777/bbchallenge-discoveries/tree/main/bb6-hydra-point\">Yeyito777/bbchallenge-discoveries, bb6-hydra-point</a> (Yeyito, 29 November 2026; the work was done by AI agents and has not yet been reviewed by a person) computed H<sup>m</sup>(10) mod 2<sup>64</sup> = <code>0x09fe79b53711fae7</code>, which is odd, in 94 hours on one 192-core, 1.5 TB machine. The method is the halving identity H<sup>k</sup>(2<sup>k</sup>q + r) = 3<sup>k</sup>q + H<sup>k</sup>(r) as a divide-and-conquer recursion with FFT products, keeping only low bits (H<sup>k</sup>(x) mod 2<sup>w</sup> depends only on x mod 2<sup>k+w</sup>). A separate 266-line checker recomputed every 4,096-step leaf and checked the integer identity 2<sup>N</sup>X + &sum; e<sub>i</sub>2<sup>i</sup>3<sup>N&minus;1&minus;i</sup> = 3<sup>N</sup>x<sub>0</sub> for each of 16 segments modulo four random 61-bit primes: a false run passes with probability below 2.7&middot;10<sup>&minus;17</sup>. Checked here on 30 November 2026: their Rocq files (<code>hydra_point_halts</code>, <code>hydra_point_from_run</code>, <code>right_edge</code>) compile with Coq 8.20.1 and no axioms, on busycoq files byte-identical to busycoq's BB6 branch, and their <code>run/check_run.py</code> passes. Not checked here: the computation itself, and 15 recorded 64-bit high limbs that the certificate does not cover.",
@@ -121,7 +127,8 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF 1000000000",
   "python3 holdouts/1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF/py/epochs.py",
   "python3 holdouts/1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF/py/epochs.py check 400",
-  "python3 holdouts/1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF/py/epochs.py ends"
+  "python3 holdouts/1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF/py/epochs.py ends",
+  "holdouts/1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "It halts. The answer hid in one parity of a number with about 20 trillion digits, and in November 2026 an outside computation found it. The machine eats a row of 1s four at a time while a block next to it grows by half each time, like the Hydra and Antihydra cryptids; when the row runs out, the remainder mod 4 decides whether it stops or starts again with a row whose length has trillions of digits.",
@@ -131,6 +138,11 @@
     "value": "odd",
     "text": "H<sup>m</sup>(10), m = 114,817,814,715,809: computed outside (<a href=\"https://github.com/Yeyito777/bbchallenge-discoveries/tree/main/bb6-hydra-point\">Yeyito777/bbchallenge-discoveries, bb6-hydra-point</a>), certified modulo 4 random primes. So it halts.",
     "added": true
+   },
+   {
+    "level": "native",
+    "value": "10<sup>3,742</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this machine halts from blank tape, and it may be hard to ever know: its run is a Collatz-like iteration. Each time the head, in state C, stands at the right end of the tape, the tape is <code>1^4 0 (10)^x 1^m</code> with the head on a cell s; a six-case map sends (x, m, s) to the next such moment, and one case of the map is the halt. Lean proves that this map describes the machine exactly: the machine halts from blank tape if and only if the orbit of (7, 1, 0) under the map reaches the halting case. This page explains the map and why the halting question becomes a question about powers of two."
  ],
- "asof": "Status as of 24 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open, and Collatz-like.</b> The run follows a map on (x, m, s), and Lean proves it: the machine halts from blank tape if and only if the map's orbit from (7, 1, 0) reaches the halting case. That happens exactly when, during a chain of doubling steps, x lands on one particular value; iterating the map shows no such landing in the first 10,000 rounds, which is far beyond 10<sup>100</sup> machine steps, but nothing rules it out in general."
  ],
@@ -38,12 +38,6 @@
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 23,223 cells have been visited and 20,762 of them hold a 1.",
    "where": "<code>holdouts/triage.json</code>"
-  },
-  {
-   "level": "trusted",
-   "title": "No halt in the first 4.84&middot;10<sup>772</sup> steps (accelerated run, blocks of 2)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 60,620,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 4.84&middot;10<sup>772</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD 2 --macro 60620000</code>"
   },
   {
    "level": "heuristic",
@@ -108,6 +102,18 @@
    "hand": true
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>39</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>39</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 4.85&middot;10<sup>1,214</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 38,255,000 macro steps from blank tape without a halt, in 156 seconds. That is more than 4.85&middot;10<sup>1,214</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD 2b --macro 38255000</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt of the map in 10,000 rounds",
    "text": "Iterating the map from K(7, 1, 0) (the sample at step 216), with whole B phases applied at once, gives 10,000 R steps, 29,225,208 C steps and 25,330 A steps without reaching the halting case; x then has thousands of bits, so this is far beyond any number of machine steps one could simulate. Since the map is a theorem, this shows that the machine does not halt in its first 10,000 rounds (the iteration itself is a Python computation).",
@@ -143,15 +149,21 @@
   "python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/samplemap.py check 10000000000",
   "python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/samplemap.py orbit 10000",
   "python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/samplemap.py small",
-  "python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/heuristic.py 1000"
+  "python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/heuristic.py 1000",
+  "holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows, and the answer may be as hard as a Collatz question. The run is a simple map on two numbers, and it stops exactly when one of them lands on a value just below a power of two.",
   "facts": [
    {
     "level": "trusted",
-    "value": "4.84&middot;10<sup>772</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
+    "value": "4.85&middot;10<sup>1,214</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, back symbol)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>39</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",
@@ -254,5 +266,5 @@
   ]
  },
  "family": "Collatz-like map on two counters (halts iff an orbit hits a near-power of 2)",
- "summary": "A six-case map on two counters, (10)^x and 1^m, proved in Lean to describe the run exactly; the machine halts iff a doubling chain of the map lands on x = (m+7)(2^(k+1)-1)/2 - k - 1, a Collatz-like condition (proved in Lean); the first 200 rounds are checked exactly in Lean's kernel, with no hit. Accelerated run: no halt in 4.84e772 steps."
+ "summary": "A six-case map on two counters, (10)^x and 1^m, proved in Lean to describe the run exactly; the machine halts iff a doubling chain of the map lands on x = (m+7)(2^(k+1)-1)/2 - k - 1, a Collatz-like condition (proved in Lean); the first 200 rounds are checked exactly in Lean's kernel, with no hit. Accelerated run: no halt in 4.85e1214 steps."
 }

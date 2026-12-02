@@ -41,9 +41,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 2.42&middot;10<sup>15</sup> steps (accelerated run, blocks of 4)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,787,400,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 2.42&middot;10<sup>15</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB 4 1787400000</code>"
+   "title": "No halt in the first 6.28&middot;10<sup>16</sup> steps (accelerated run, blocks of 4 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,798,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.28&middot;10<sup>16</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB 4b 2798600000</code>"
   },
   {
    "level": "kernel",
@@ -93,8 +93,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "2.42&middot;10<sup>15</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+    "value": "6.28&middot;10<sup>16</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, back symbol)."
    },
    {
     "level": "kernel",
@@ -155,6 +155,6 @@
   ]
  },
  "family": "particles in a 1010 sea, counter-like (fixed/sqrt); twin of 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF",
- "summary": "The mirror image of 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF, started one step later: its run is that machine's run with one extra 1 at the far wall; a halt needs an E-run, which has only happened at the wall. Accelerated run: no halt in 2.42e15 steps.",
+ "summary": "The mirror image of 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF, started one step later: its run is that machine's run with one extra 1 at the far wall; a halt needs an E-run, which has only happened at the wall. Accelerated run: no halt in 6.28e16 steps.",
  "decision": "open"
 }

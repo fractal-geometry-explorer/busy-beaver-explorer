@@ -544,6 +544,56 @@ frozen word and the opaque rest are exact. Checks: on the stalled word with 2,00
 and the old engine give the same tape (a polynomial hash over all digits) and the same step count, in about 1.4 s
 instead of 48 s and 30 s. All 1.045·10^12 hits now take 2 s.
 
+## Parked: the run toward the eighth right-end event (2 December 2026)
+
+The phase run from wall visit 10^3200 (`lsa_run.py 2 3200`, twin's `py` folder) is **parked at phase 93,861**.
+The eighth right-end event has not been reached. No halt and no right-end event were met on the way.
+
+*Where the state is.* The run is the long-run job `1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA-8th-right-end`
+in the project's shared folder (`jobs/<job>/`, tool `tools/longrun/longrun.py`). It is marked stopped. Its newest
+checkpoint is generation 522 (phase 93,861, about 149 MB: `ck.pkl` the gzipped state, `log.pkl` one record per phase
+for `lsa_laws.py`, `start2.pkl` the start word). The job's `run.sh` now saves after every phase (`LSA_EVERY=1`).
+To resume: `longrun.py retry <job>`, then `longrun.py run <job> --who "<thread>"` as a background command.
+Resuming as it stands only repeats the stall below.
+
+*Why it stopped.* Around phase 91,677 the last of the 5,316 ladder levels was used up (the checkpoint at 91,685 has
+0 levels and a bottom word of 233,496 tokens). From there each phase took minutes instead of seconds, about 170
+phases per two-hour chunk. Two stalls followed:
+
+1. Phase 91,688 did not finish in a chunk when resumed from the checkpoint at 91,679: the hits went into a very
+   deep recursion of `geng.h` through `rcons`/`pcons`, and one test crashed on the stack. Resumed from 91,685 the
+   same phases passed in minutes. Why the resume point matters (the saved caches and Q differ) was not found.
+2. **Phase 93,862 does not finish.** In `find_phase` no eater region gives a super-cycle, so the hits are fed to the
+   bottom word in batches (`lsa_region.feed`, ladder `apply`). It ran for more than 2 hours in the job and 50
+   minutes in a test without finishing the phase. A chunk lasts at most 2 hours and saves only between phases,
+   so the job cannot pass this phase.
+
+*Measured on the way.* Over 248 phases from 91,685, the 61 super-cycle searches (`lsa_eater.supercycle`) that
+succeeded used at most 980 units of work; the ones that failed used up to 5.7 million (about 11 s each), against
+a budget of 10^7. The budget is now settable (`LSA_SCLIMIT`, default unchanged; `LSA_SCLOG=1` prints the work of
+each search). With a budget of 10^5 the searches at phase 93,862 fail in 0.2 s, but the phase still does not finish:
+the cost is in the plain feeding, not in the searches.
+
+*To pick it up again.*
+
+* Study the word at phase 93,861 (`load_state` on `ck.pkl`): which part of the bottom word takes the hits, and
+  why no eater shape is regular there. The likely next rule is a skip for this regime, of the kind `lsa_law.py`
+  and `lsa_emit.py` added for the stalls at 28,829 and 37,593.
+* A checkpoint inside a phase (or a phase cut into resumable pieces) would let chunks make progress on a
+  slow phase.
+* Turn the observed laws into checked ones: run one period of a law phase or an emitter jump with a symbolic
+  count (as `lsa_factory.py` does for the factory) and check that the word comes back with the count shifted.
+  The laws between phases need an argument for why the descent repeats itself; `lean/Descent.lean` already
+  proves what follows from them.
+* Lean for the parts checked only in code: the run so far uses 652 distinct eater rules (cycles up to 103,522
+  hits) and a few hundred other cached rules, too many and too long for one proof each. The way to do it is a
+  symbolic evaluator for the digit recursion written in Lean, proved once against `lean/Machine.lean`, that
+  re-checks each rule by computation; a rough estimate is 5,000 to 15,000 lines of Lean. The window certificate
+  (`bbtools.ctl`, windows of 6) needs only a Lean checker for that kind of certificate.
+
+Trust, unchanged: the local rules are in Lean; the engine rules are exact by construction, checked in code; the
+laws between phases, the law phases and the emitter jumps are observations, checked each time they are used.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/explainer.html`](../../pages/holdouts/1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/explainer.html)

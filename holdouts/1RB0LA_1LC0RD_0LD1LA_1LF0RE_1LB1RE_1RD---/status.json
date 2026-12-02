@@ -42,9 +42,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 4.88&middot;10<sup>14</sup> steps (accelerated run, blocks of 6)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,224,600,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 4.88&middot;10<sup>14</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LA_1LC0RD_0LD1LA_1LF0RE_1LB1RE_1RD--- 6 1224600000</code>"
+   "title": "No halt in the first 2.18&middot;10<sup>16</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,790,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.18&middot;10<sup>16</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LA_1LC0RD_0LD1LA_1LF0RE_1LB1RE_1RD--- 6b 2790800000</code>"
   },
   {
    "level": "heuristic",
@@ -75,8 +75,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "4.88&middot;10<sup>14</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6)."
+    "value": "2.18&middot;10<sup>16</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, back symbol)."
    },
    {
     "level": "trusted",
@@ -126,7 +126,7 @@
    }
   ]
  },
- "summary": "Two counters in six-cell words, X = 011111 and Y = 111110, next to the left end: each pass moves one word from the X block to the Y block; when X is empty the Y block is rewritten as X and leftover blocks of 1^5 and 1^10 pile up behind it. Accelerated run: no halt in 4.88e14 steps. Decided outside: busycoq PR 63 proves in Rocq that it never halts (compiled here).",
+ "summary": "Two counters in six-cell words, X = 011111 and Y = 111110, next to the left end: each pass moves one word from the X block to the Y block; when X is empty the Y block is rewritten as X and leftover blocks of 1^5 and 1^10 pile up behind it. Decided outside: busycoq PR 63 proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 2.18e16 steps.",
  "decision": "nonhalting",
  "decision_level": "outside"
 }

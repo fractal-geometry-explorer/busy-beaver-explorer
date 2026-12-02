@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---</p>
     <p class="stand merged"><b>Decided by an outside Rocq proof: it never halts</b><span>A Rocq proof in busycoq pull request 62 (merged into busycoq's BB6 branch on 2026-11-27) was compiled here, on busycoq's own definitions, with no axioms beyond Coq's own. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 21 November 2026.</p>
+    <p class="asof">Status as of 2 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -143,6 +143,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>20</sup> steps (checked accelerated simulator)</h3>
+        <p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>20</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -167,9 +172,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 2.23&middot;10<sup>11</sup> steps (accelerated run, Quick_Sim)</h3>
-        <p>Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611) with recursive rules (<code>-r</code>: a macro machine with a block size it picks itself and a back symbol, rules proved symbolically from repeated tape shapes, and rules whose proofs use earlier rules) runs 5,232,000 loops from blank tape without a halt, in 121 seconds of a 2-minute screen. That is more than 2.23&middot;10<sup>11</sup> machine steps. It is an outside program, run here without changes; it reported no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>python3 Code/Quick_Sim.py -r --max-loops=5232000 1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---</code></p>
+        <h3>No halt in the first 1.71&middot;10<sup>15</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,852,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.71&middot;10<sup>15</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB--- 4b 2852800000</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
@@ -204,7 +209,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---/lean/check.sh
 python3 holdouts/1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---/py/rules.py &gt; holdouts/1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---/lean/Rules.lean
 gcc -O2 -o epochs holdouts/1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---/c/epochs.c &amp;&amp; ./epochs 1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB--- 10000000000 0.8
-gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB--- 1000000000</code></pre>
+gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB--- 1000000000
+holdouts/1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---/lean/check_big.sh</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>
