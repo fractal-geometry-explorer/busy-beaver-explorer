@@ -154,10 +154,24 @@ statement is reachability, without a step count.
 This puts the first ingredient of the accelerator `py/oacc.py` in the kernel for all p. Not done: `ok` as an
 explicit bound on the runs, the step count, and a jump that starts from any counter value, not only all Z.
 
-## 8. Suggested next steps
+## 8. A configuration on the route halts, for every number of lower digits (2 December 2026)
 
-1. Join the sweeps of section 6 with the counter sweeps into the halting condition of section 5, in both
-   directions, for every a and r. This turns "does it halt" into a question about the run arithmetic at
+`lean/RouteHalt.lean` (written by hand, same folder) joins sections 6 and 7. `route_halts`: the top wall `100`, a
+drained gadget `11000` directly below it, a first digit T with run 0 and p + 1 further T digits whose runs have
+enough blocks (`okRoute`): the machine halts, for every p and every last run. This is the case a = 0, r = 0,
+W = T of the condition of section 5 with any number of lower digits, checked by the kernel. The proof is one
+fusion sweep, the jump of p + 2 digits under the top wall `1110`, the carry to `1100`, two jumps of the lower
+digits around the carry that turns the first digit into an O, the fusion into `110000`, a last jump, and the halt.
+
+Two instances are in the file, with one and with three lower digits; the direct simulator halts on both (after
+5,261 and 302,893 steps with a last run of 5).
+
+Not done: the other cases of section 5 (a > 0, the three gadget forms, a first digit Z or O), the converse (no
+halt when the equation fails), and `okRoute` as an explicit bound.
+
+## 9. Suggested next steps
+
+1. Extend section 8 to the whole condition of section 5: every a, the three gadget forms, and the converse. This turns "does it halt" into a question about the run arithmetic at
    collapses.
 2. Look for structure in the bottom of the tape: the small constant runs 63, 65, 67, 71 next to `b2_3` recur
    across many decades of `data/c2_oacc_decades.txt`, which suggests the generator of new digits is regular even
