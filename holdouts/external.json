@@ -3976,6 +3976,29 @@
   "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---": {
    "tracker": {
     "class": "Shift-overflow bouncer counter"
+   },
+   "external_proof": {
+    "claim": "halts",
+    "by": "shok-ing (github.com/shok-ing)",
+    "url": "https://github.com/shok-ing/bb6/tree/main/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---",
+    "commit": "0b6e1a7",
+    "date": "2026-12-01",
+    "steps": "1047664076384998016388098204077682431819579",
+    "run": "the run of 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- re-used for the counter, the proved checker on this machine's cells in the 1,785 periods where a signal reached the cut, then this machine's own GPU run (4.7 hours on 4 RTX 5090s, 104,647 records)",
+    "compiled": {
+     "rocq": "9.1.1",
+     "date": "2026-12-02",
+     "theorems": [
+      "partner_halts_oracle"
+     ],
+     "axioms": []
+    },
+    "title": "Proved outside this repository, partly by computation: it halts",
+    "text": "<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---\">shok-ing/bb6</a> (shok-ing, 1 December 2026, commit <code>0b6e1a7</code>): it halts in bounce 401,471,155,470,246,803,280 after 1,047,664,076,384,998,016,388,098,204,077,682,431,819,579 steps (about 1.05&times;10<sup>42</sup>). Its table is the table of <a href=\"../1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/explainer.html\">1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---</a> mirrored and started in state C, and its run builds the same wall and counter. Their Rocq file <code>Partner.v</code> proves the mirror correspondence and, by computation, that this machine reaches the checker's start after 775,178 steps (the other machine's bounce-349 tape with <code>1010</code> inserted in its tail), so the other machine's proved checker applies unchanged (<code>partner_halts_oracle</code>). We compiled it with Rocq 9.1.1 on 2 December 2026 together with the other machine's 27 files, which are byte-identical to the ones compiled here on 1 December: closed, no axioms. The start is also checked here in Lean (<code>start</code>, <code>start_is_insert</code>, <code>lean/Start.lean</code>). Not checked here: the GPU records of both runs.",
+    "standing": {
+     "label": "Decided by an outside GPU computation with a Rocq-checked checker: it halts",
+     "text": "An outside exact run reached the halt after about 1.05&times;10<sup>42</sup> steps, re-using the counter of its partner's run. A Rocq proof (compiled here, no axioms) says the halt is real provided the GPU's records of the counter's low pairs are right; those were not re-run here. The ledger below says what each part rests on."
+    }
    }
   },
   "1RB0RA_0RC1LD_0LD0RE_1LB1LE_1RA0LF_0LC---": {

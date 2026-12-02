@@ -28,6 +28,26 @@ The halt came 2.84·10^20 bounces in, far past anything a cell-level or region-m
 steps). The deciding event was not a property of the counter but of what happens when its top meets the tail:
 nothing short of running to contact would have found it.
 
+## The partner, solved the next day (2 December 2026 update)
+
+**1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---** (the same table mirrored and started in state C) also halts, after
+1,047,664,076,384,998,016,388,098,204,077,682,431,819,579 steps, in bounce 4.01·10^20
+([shok-ing/bb6](https://github.com/shok-ing/bb6/tree/main/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---); `Partner.v`
+compiles here). Two lessons:
+
+- **Re-use the shared part of a run.** Its start is the first machine's tape with `1010` inserted in the tail, so the
+  counter (the expensive GPU part) is the same. Only the 1,785 periods (of 671,837) in which a signal reached the
+  cut had to be redone, by the proved checker on the shared GPU output, then 4.7 GPU-hours on its own after the
+  first machine's halting period. Any pair of holdouts whose runs differ by an inserted word in a part that only
+  rare events touch can be done this way once one of them is solved, *even when the coupling eventually breaks*.
+  The other inserted-word pairs in `holdouts/EQUIVALENCES.md` (F01, F11, F06) are candidates once a run of one
+  member exists.
+- **Short test tapes can mislead.** We guessed here that the two halt in the same bounce, because on
+  shok-ing's short test tapes extra `0101`s in the tail did not move the halting bounce. In the real run the word
+  drifts about 1.3 cells left per tail visit and reaches the tail's active end at visit 101 (bounce
+  2.674·10^14); the tails part there and the partner halts 1.4 times later. A coupling test has to run as long as the
+  drift takes, not only to the first contact.
+
 ## Where else it could apply
 
 The method needs (a) a bouncer whose every sweep is one input to a chain of digit transducers, (b) low digits that
@@ -36,7 +56,6 @@ contact. Open holdouts with that shape (from their own READMEs and status pages)
 
 | machine | why it fits | what is missing |
 |---|---|---|
-| **1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---** | The same table started in state C (mirrored); its run is this run with `0101` inserted in the tail (EQUIVALENCES.md, F08; checked to 10^10 steps). On shok-ing's test tapes `b^3 aa (ab)^(L-1) 0 (01)^m`, L = 30, 31, 32, raising m from 106 to 108 or 110 keeps the halt and moves it by only 512 to 536 steps (`c/family.c` in the halting machine's folder). | It very probably halts near 5.23·10^41 steps. A proof needs either `GoodPair` for the whole run (that the head only ever crosses the inserted word cleanly, which their records could show if the CPU part logged tail crossings), or a re-run of their CPU part (pairs 72 and up, cut and tail) on the partner's tail: the GPU part is the same signal stream, since the low pairs are identical. |
 | 1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE | A bouncer against a 46-digit counter wall with a decoded carry table of 73 entries; the carries reach the wall's end near 10^38 steps and what happens then is unknown. The same "run the counter to contact" question. | Check whether its low digits are periodic under the bounce input; if so, the skip-and-oracle scheme applies with its own digit table. |
 | 1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA | A bouncer over 011 blocks whose separators count like odometer digits; the first three digits are exactly periodic (8, 16, 64 sweeps), higher ones irregular. | A digit transducer for the higher digits; then low-digit skipping as here. |
 | 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---, 1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA | Base-4 counters of walls, incremented once per sweep, carry rules proved in Lean for any carry chain. | Their digits also drift and merge (run lengths shrink per cycle), so a digit is not a fixed finite transducer; the period trick needs the merges folded into the digit state. |
