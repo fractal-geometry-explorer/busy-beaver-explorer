@@ -287,6 +287,18 @@ def elsewhere(M, decision="open"):
             out.append({"kind": "report", "title": "Off the upstream list: a duplicate of another holdout",
                         "text": f"bbchallenge's newer list of {ul['count']} BB(6) holdouts (received {ul['received']}) "
                                 f"no longer includes this machine. It was {basis}. Its halting is still open."})
+    for r in e.get("reductions", []):
+        meta = ext["prs"][str(r["n"])]
+        c = r["compiled"]
+        out.append({"kind": "report", "title": "An outside Rocq reduction, compiled here (halting stays open)",
+                    "text": f"<a href=\"{ext['busycoq']}/pull/{r['n']}\">busycoq pull request {r['n']}</a> "
+                            f"({html.escape(meta['author'])}, {meta['date']}; open) proves <code>{html.escape(r['theorem'])}</code> "
+                            f"in <code>{html.escape(r['file'])}</code>: the machine halts from blank tape exactly when "
+                            f"{html.escape(r['what'])}. It is not a proof either way. We compiled it on busycoq's BB6 "
+                            f"branch (commit <code>{c['base']}</code>) with Coq {c['coq']} on {c['date']}, in {c['seconds']} s; "
+                            + ("<code>Print Assumptions</code> reports no axioms." if not c.get("axioms") else
+                               "it rests only on " + ", ".join(html.escape(a) for a in c["axioms"]) + ".")
+                            + (" " + html.escape(r["note"]) if r.get("note") else "")})
     pp = e.get("pending_pr")
     if pp:
         out.append({"kind": "report",

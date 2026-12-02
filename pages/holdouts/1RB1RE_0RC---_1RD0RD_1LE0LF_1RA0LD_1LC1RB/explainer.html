@@ -199,6 +199,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev n">native_decide</span><b>3&middot;10<sup>7</sup> moves</b><span class="small">of the map, Lean-checked with no halt (at least 5&middot;10<sup>14</sup> machine steps).</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
+    <div class="report"><strong>An outside Rocq reduction, compiled here (halting stays open)</strong><a href="https://github.com/ccz181078/busycoq/pull/127">busycoq pull request 127</a> (Vis Virial, 2026-12-01; open) proves <code>reduction : halts tm c0 &lt;-&gt; iter_halts astep INIT</code> in <code>verify/M_1RB1RE_0RCHHH_1RD0RD_1LE0LF_1RA0LD_1LC1RB.v</code>: the machine halts from blank tape exactly when an abstract machine on run-length configurations (28 macro rules, otherwise one ordinary step), started from its INIT, reaches its halting case. It is not a proof either way. We compiled it on busycoq's BB6 branch (commit <code>011f8d6</code>) with Coq 8.20.1 on 2 December 2026, in 21 s; <code>Print Assumptions</code> reports no axioms. The same file proves the same reduction for 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE, the same machine with renamed states.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Quadratic Mess</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

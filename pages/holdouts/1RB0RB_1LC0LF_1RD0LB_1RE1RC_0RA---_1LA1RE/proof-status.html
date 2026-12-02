@@ -94,6 +94,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card report">
+        <h3>An outside Rocq reduction, compiled here (halting stays open)</h3>
+        <p><a href="https://github.com/ccz181078/busycoq/pull/127">busycoq pull request 127</a> (Vis Virial, 2026-12-01; open) proves <code>reduction95029 : halts tm95029 c0 &lt;-&gt; iter_halts astep INIT95029</code> in <code>verify/M_1RB1RE_0RCHHH_1RD0RD_1LE0LF_1RA0LD_1LC1RB.v</code>: the machine halts from blank tape exactly when an abstract machine on run-length configurations (28 macro rules, otherwise one ordinary step), started from its INIT, reaches its halting case. It is not a proof either way. We compiled it on busycoq's BB6 branch (commit <code>011f8d6</code>) with Coq 8.20.1 on 2 December 2026, in 21 s; <code>Print Assumptions</code> reports no axioms. The file is about 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB, the same machine with renamed states.</p>
+      </div>
       <div class="card label">
         <h3>Community label</h3>
         <p>In the community's BB(6) tracker the machine's class is <b>Quadratic Mess</b>. These are labels read off the run by others, not results.</p>
