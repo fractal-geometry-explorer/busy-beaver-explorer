@@ -11,7 +11,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "py"))
 
 from bbtools.rleaccel import parse  # noqa: E402
-from bbtools.rleaccel_rec import RecSim, Poly, faulhaber, sum_over_cycles, probe  # noqa: E402
+from bbtools.rleaccel_rec import RecSim, Poly, faulhaber, sum_over_cycles, probe, make_aff, aff_eval  # noqa: E402
+from fractions import Fraction  # noqa: E402
+import random  # noqa: E402
 from test_rleaccel import MACHINES, BB5, direct, cells  # noqa: E402
 
 # holdouts where the back-symbol macro machine jumps early (1RB1LA_...: 10^20000 steps in 30 s at K = 2 with the back
@@ -113,6 +115,69 @@ class T(unittest.TestCase):
         got = sum_over_cycles(P, {0: Poly.of(5), 1: Poly.of(40)}, [2, -1], 7).const()
         self.assertEqual(got, sum((5 + 2 * j) * (40 - j) for j in range(7)))
 
+    def test_affine_eval(self):
+        """k cycles of x -> M x + b with steps P(x), by matrix powers, against cycle-by-cycle iteration (also with
+        symbolic starting values)"""
+        rnd = random.Random(1)
+        n = 0
+        while n < 200:
+            nv = rnd.randint(1, 4)
+            rows, b = [], []
+            for v in range(nv):
+                r = rnd.random()
+                if r < 0.3:
+                    rows.append({v: 1})
+                    b.append(rnd.randint(-3, 3))
+                elif r < 0.5:
+                    rows.append({})
+                    b.append(rnd.randint(1, 5))
+                else:
+                    rows.append({u: rnd.randint(1, 3) for u in rnd.sample(range(nv), rnd.randint(1, nv))})
+                    b.append(rnd.randint(-1, 4))
+            P = Poly()
+            for _ in range(rnd.randint(0, 4)):
+                key = tuple(sorted(rnd.choices(range(nv), k=rnd.randint(0, 2))))
+                P = P + Poly({key: Fraction(rnd.randint(-5, 9), rnd.choice([1, 2]))})
+            aff = make_aff(rows, b, [1] * nv, P)
+            xs = [rnd.randint(5, 40) for _ in range(nv)]
+            k = rnd.randint(0, 12)
+            x, S = list(xs), Fraction(0)
+            for _ in range(k):
+                S += P.subst({v: Poly.of(x[v]) for v in range(nv)}).const()
+                x = [sum(a * x[u] for u, a in rows[v].items()) + b[v] for v in range(nv)]
+            if S.denominator != 1:
+                continue
+            n += 1
+            self.assertEqual(aff_eval(aff, [1] * nv, xs, k), (x, S))
+            new, st = aff_eval(aff, [1] * nv, [Poly({(v,): Fraction(1)}) for v in range(nv)], k)
+            m = {v: Poly.of(xs[v]) for v in range(nv)}
+            self.assertEqual([p.subst(m).const() for p in new], x)
+            self.assertEqual(st.subst(m).const(), S)
+
+    def test_affine_rule(self):
+        """1RB1LA_0RE1RF_---1RF_1LF0RE_1LE0LA_1LD0RE at K = 2 with the back symbol proves the multiplying rule
+        11^1 <A 11^1 01^1 11^x 10^1  ->  ... 11^(4x+15) ...  (40x^2 + 406x + 1032 steps).  It has no counter, so the
+        machine does not halt; applied twice by hand from x = 379 it must agree with the plain macro machine (no rules)
+        at the same step count (also checked against a direct C run up to 1.6*10^9 steps)."""
+        m = "1RB1LA_0RE1RF_---1RF_1LF0RE_1LE0LA_1LD0RE"
+        s = RecSim(m, 2, back=True)
+        s.run(10 ** 6)
+        self.assertEqual(s.nonhalt, "affine cycle rule repeats forever")
+        self.assertEqual(s.naff, 1)
+        rule = [r for rl in s.rules.values() for r in rl if r[8] is not None][0]
+        self.assertEqual(rule[8][0], [{0: 4}])
+        self.assertEqual(rule[8][1], [15])
+        sig = [g for g, rl in s.rules.items() if any(r[8] is not None for r in rl)][0]
+        p = RecSim(m, 2, back=True, prove=False)
+        side, i = rule[5][0]
+        while not (p.sig() == sig and (p.L, p.R)[side][-p.W:][i][1] == 379):
+            p.run(p.nmacro + 1)
+        before = p.tape_str()
+        new, st = aff_eval(rule[8], rule[2], [379], 2)
+        self.assertEqual(new, [4 * (4 * 379 + 15) + 15])
+        p.run(10 ** 9, stop=p.steps + st)
+        self.assertEqual(p.steps, 100675555)
+        self.assertEqual(p.tape_str(), before.replace("11^379", "11^%d" % new[0]))
 
 if __name__ == "__main__":
     unittest.main()
