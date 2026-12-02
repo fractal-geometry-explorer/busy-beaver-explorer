@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "py"))
 
 from bbtools.rleaccel import parse  # noqa: E402
-from bbtools.rleaccel_rec import RecSim, Poly, faulhaber, sum_over_cycles, probe  # noqa: E402
+from bbtools.rleaccel_rec import RecSim, Poly, faulhaber, sum_over_cycles, probe, cond_ok, once_only  # noqa: E402
 from test_rleaccel import MACHINES, BB5, direct, cells  # noqa: E402
 
 # holdouts where the back-symbol macro machine jumps early (1RB1LA_...: 10^20000 steps in 30 s at K = 2 with the back
@@ -49,6 +49,10 @@ def accel_full(s):
 LEVEL2 = ["1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD", "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---"]
 
 
+# a holdout whose level-2 rules need a residue split: an inner rule eats a run 2 cells at a time, so the outer cycle is
+# proved separately for even lengths (rules with a residue condition appear before 3*10^5 steps at K = 2)
+SPLIT = "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC"
+
 class T(unittest.TestCase):
     def check(self, m, k, target):
         s = RecSim(m, k)
@@ -67,6 +71,26 @@ class T(unittest.TestCase):
             s = self.check(m, 2, 300000)
             n2 += s.levels.get(2, 0)
         self.assertGreater(n2, 10)
+
+    def test_residue_split_against_direct(self):
+        for back in (False, True):
+            s = RecSim(SPLIT, 2, back=back)
+            s.run(10 ** 9, stop=300000)
+            self.assertIsNone(s.halted)
+            self.assertIsNone(s.nonhalt)
+            self.assertGreater(s.nsplits, 0)
+            self.assertGreater(s.ncondjumps, 5)
+            self.assertEqual(accel_full(s), direct_full(SPLIT, s.steps), back)
+
+    def test_residue_conditions(self):
+        cond = ((1, 0), (2, 1), (3, 0))
+        self.assertTrue(cond_ok(cond, [7, 5, 9]))
+        self.assertFalse(cond_ok(cond, [7, 4, 9]))
+        self.assertFalse(cond_ok(cond, [7, 5, 10]))
+        self.assertTrue(cond_ok(None, [1, 2, 3]))
+        self.assertFalse(once_only(cond, [-1, 2, 3]))
+        self.assertTrue(once_only(cond, [-1, 1, 0]))
+        self.assertFalse(once_only(None, [5, 1, 0]))
 
     def test_plain_machines(self):
         for m in MACHINES:
