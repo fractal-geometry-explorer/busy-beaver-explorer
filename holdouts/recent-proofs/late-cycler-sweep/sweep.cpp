@@ -22,10 +22,11 @@
 #include <algorithm>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <zlib.h>
 using namespace std;
 typedef int64_t i64; typedef uint64_t u64; typedef uint32_t u32;
 
-struct Run { u64 n; u32 b; };
+struct Run { u64 n : 52; u64 b : 12; };  // 8 bytes: big tapes reach 10^8 runs
 static int NST, K; static int T[8][2][3]; static bool H[8][2];
 struct Tr { i64 steps; int nb, nq, ndir, kind; }; // kind 0 ok, 1 halt, 2 loop
 static vector<Tr> memo; static vector<char> have;
@@ -240,7 +241,20 @@ static string pack(const Sim &s) {
     pv(o, s.R.size()); for (auto &r : s.R) { pv(o, r.b); pv(o, r.n); }
     return o;
 }
-static bool unpack(Sim &s, const string &d) {
+// states over 1 MB are stored zlib-compressed: "SWZ" + varint raw length + deflate stream
+static string zpack(const string &raw) {
+    if (raw.size() < (1u << 20)) return raw;
+    uLongf n = compressBound(raw.size()); string o = "SWZ"; pv(o, raw.size()); size_t h = o.size(); o.resize(h + n);
+    if (compress2((Bytef *)&o[h], &n, (const Bytef *)raw.data(), raw.size(), 1) != Z_OK) return raw;
+    o.resize(h + n); return o;
+}
+static bool unzpack(const string &z, string &raw) {
+    if (z.size() < 3 || z.compare(0, 3, "SWZ")) { raw = z; return true; }
+    size_t i = 3; u64 n = gv(z, i); raw.resize(n); uLongf m = n;
+    return uncompress((Bytef *)&raw[0], &m, (const Bytef *)z.data() + i, z.size() - i) == Z_OK && m == n;
+}
+static bool unpack(Sim &s, const string &dz) {
+    string d; if (!unzpack(dz, d)) return false;
     if (d.size() < 3 || d.compare(0, 3, "SW1")) return false; size_t i = 3;
     s.K = gv(d, i); s.q = gv(d, i); s.dir = gv(d, i); s.hpos = gz(d, i); s.lo = gz(d, i); s.hi = gz(d, i); s.steps = gv(d, i); s.macro = gv(d, i);
     s.lastrec[0] = gv(d, i); s.lastrec[1] = gv(d, i); s.skcands = gv(d, i);
@@ -285,7 +299,7 @@ int main(int argc, char **argv) {
     // optional 4th argument: file of machines (first column) that stop after the 1e12 tier (counters whose tape
     // grows logarithmically and so cannot turn into a translated cycler at these scales)
     vector<string> lowtier; if (argc > 4) { FILE *f = fopen(argv[4], "r"); char b[512]; while (f && fgets(b, sizeof b, f)) { char m[256]; if (sscanf(b, "%255s", m) == 1) lowtier.push_back(m); } if (f) fclose(f); }
-    time_t lastck = time(0);
+    time_t lastck = time(0); long ckint = 180;
     for (size_t ti = 0; ti < tiers.size(); ti++) {
         u64 tgt = tiers[ti];
         for (size_t i = 0; i < ms.size(); i++) {
@@ -300,10 +314,10 @@ int main(int argc, char **argv) {
             while (s.result == 0 && s.steps < tgt) {
                 time_t nd = time(0) + 180; if (deadline && deadline < nd) nd = deadline;
                 simulate(s, tgt, nd);
-                if (s.result || s.steps >= tgt || stopflag || (deadline && time(0) >= deadline) || time(0) - lastck >= 180) {
+                if (s.result || s.steps >= tgt || stopflag || (deadline && time(0) >= deadline) || time(0) - lastck >= ckint) {
                     res[i] = line(s, (double)(time(0) - t0));
                     if (s.result) fin[i] = 1;
-                    writef(sp, pack(s));
+                    { string z = zpack(pack(s)); ckint = z.size() > (20u << 20) ? 1200 : 180; writef(sp, z); }
                     char pr[256]; snprintf(pr, sizeof pr, "tier %zu (%.0e) machine %zu/%zu at %.3e steps", ti, (double)tgt, i, ms.size(), (double)s.steps);
                     saveres(pr); lastck = time(0);
                     fprintf(stderr, "%s\n", res[i].c_str());
