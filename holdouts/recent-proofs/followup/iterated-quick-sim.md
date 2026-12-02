@@ -100,3 +100,35 @@ whose claims were replaced:
 | `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD` | 10^11.3 | 10^15.6 (K 2, back) |
 
 The second machine is the one Iterated-Quick-Sim said halts at step 492.
+
+## Follow-up: sound motif compression (`rleaccel_motif.py`)
+
+`tools/py/bbtools/rleaccel_motif.py` adds IQS-style motif compression to `rleaccel_rec`, built so that it cannot
+make the fault above. A tape symbol may now be a *word*, any cell string up to 12 cells wide, next to the K-blocks.
+A word is a block like any other. Its transition is computed by running the base machine on its cells until the
+head leaves (`MotifMacro.trans`), and a run w^n that the head crosses without changing state is one chain step.
+Words are made by *folding*, which only re-chunks cells that are concretely on the tape: entries next to a run
+[w, c] that spell w become [w, c + 1], and symbols nearest the head that read u^r (r ≥ 3, u not one repeated
+symbol) become [u, r]. Folding runs after every macro step in the concrete run and in the symbolic replay that
+proves a cycle rule (a 5-line `fold_tapes` hook in `RecSim.try_prove`). It reads only the top W − 1 entries, so it
+sees the same entries in the proof window as in the run. Nothing about a word is inferred, so the soundness argument
+for K-blocks carries over unchanged: the tape is always a concatenation of blocks, the head is always at a block
+boundary, and every macro step is an exact run of the base machine. Only the plain macro machine is supported (no
+back symbol).
+
+**Checks.** `tools/tests/test_rleaccel_motif.py` compares state, tape, head position and step count with a direct
+run (to 3·10^5 steps; both IQS false-halt machines, three holdouts where words form early, K = 1, 2, 3, three folding
+settings; BB(5) halts at 47,176,870). A C direct run checked 54 further runs exactly, up to 3·10^9 steps, with up to
+4·10^5 folds each. Among them, `1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---` and
+`1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---` (the two IQS false halts) run without a halt past 2.3·10^9 steps at
+K = 1 and 3·10^9 at K = 2.
+
+**Reach** (`motif-sample.tsv`: every tenth of the 608 holdouts, 61 machines, 5 s per run, log10 of steps reached;
+`plain` = `RecSim`, `m` = motif, `mP` = words cut to their primitive root, `mPS` = also splitting a lone word on top
+back into K-blocks, the default). Motifs help most at K = 1, where no block grid is imposed: 17 of 61 machines get more
+than 10 times further (up to 10^4 times, e.g. `1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA` 10^6.3 → 10^10.3,
+`1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD` 10^8.3 → 10^11.7). At K = 2 and 3 they rarely help. Folding costs about
+1.3 to 1.6 times the time per macro step, so on machines whose run grows exponentially with time (the runs that
+reach 10^1000 and beyond) it loses ground. No run gave a halt or non-halt verdict. Use it as one more setting next to
+the K and back-symbol probe:
+`python3 tools/py/bbtools/rleaccel_motif.py MACHINE [K] [SECONDS] [MAXW]`.

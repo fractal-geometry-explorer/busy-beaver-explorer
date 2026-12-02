@@ -211,6 +211,8 @@ class RecSim(Sim):
     """Sim with recursive rules (see the module docstring).  A rule is
     (spec, consts, mins, deltas, steps_poly, home, sigkey)."""
 
+    fold_tapes = None   # optional hook fold_tapes(L, R), run after each macro step in proofs (rleaccel_motif.py)
+
     def __init__(self, m, k=1, max_level=3, record=False, **kw):
         super().__init__(m, k, **kw)
         self.max_level = max_level
@@ -384,6 +386,7 @@ class RecSim(Sim):
         mm = self.mm
         W = self.W
         level = 1
+        fold = self.fold_tapes
 
         def lower(e):
             """the least value of e under the current minimums (e int or Lin with nonnegative coefficients)"""
@@ -431,6 +434,8 @@ class RecSim(Sim):
                     o[1] = addc(o[1], cnt)
             else:
                 stack.append([ns, cnt])
+            if fold is not None:
+                fold(L, R)
 
         def try_rule(r):
             """apply rule r to the symbolic window if it surely applies; None if it surely does not; ProofFail if
