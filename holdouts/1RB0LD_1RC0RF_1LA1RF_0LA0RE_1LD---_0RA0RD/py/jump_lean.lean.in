@@ -1,0 +1,139 @@
+
+/-! ## The closed-form jump, for every number of digits (induction on the level)
+
+`p` digits next to the head, all Z, become all T after `3^p - 1` sweeps.  A counter of `p + 1` digits is three
+runs of the counter of `p` digits with two sweeps in between (the carry into the top digit as a Z, then as an O),
+so the statement is proved by induction on `p`.  Runs are listed top digit first. -/
+
+/-- T digits, listed top digit first (the last one is nearest the head). -/
+def Tacc : List Nat → Tape → Tape
+  | [], t => t
+  | r :: rs, t => Tacc rs (Tdig r t)
+
+theorem Tc_append (a b : List Nat) (t : Tape) : Tc (a ++ b) t = Tc a (Tc b t) := by
+  induction a with
+  | nil => rfl
+  | cons r a ih => simp [Tc, ih]
+
+theorem Tacc_eq (a : List Nat) (t : Tape) : Tacc a t = Tc a.reverse t := by
+  induction a generalizing t with
+  | nil => rfl
+  | cons r a ih => simp [Tacc, ih, List.reverse_cons, Tc_append, Tc]
+
+/-- The sample: the head in state B on a new cell, `100` and the last run `z` to its left. -/
+def sample (z : Nat) (t : Tape) : Cfg St := ⟨app [false, false, true] (rep z blk t), blank, .B⟩
+
+/-- Reachability in some number of steps. -/
+def Reach (c c' : Cfg St) : Prop := ∃ n, steps n c = some c'
+
+theorem Reach.seq {a b c : Cfg St} (h₁ : Reach a b) (h₂ : Reach b c) : Reach a c := by
+  obtain ⟨n, hn⟩ := h₁
+  obtain ⟨m, hm⟩ := h₂
+  exact ⟨n + m, steps_seq NAMESPACE.trans hn hm⟩
+
+/-- The carry stops on a Z digit, with the chain (top first) possibly empty: the digit below the stop gains a
+block (the last run, if the chain is empty). -/
+def bump : List Nat → List Nat
+  | [] => []
+  | a :: l => (a + 1) :: l
+
+theorem carryZ (z s : Nat) (l : List Nat) (X : Tape) :
+    Reach (sample z (Tacc l (Zdig s X)))
+      (sample (if l = [] then z + 2 else z + 1) (Zacc (bump l) (Odig s X))) := by
+  cases l with
+  | nil =>
+    have h := sweepZ0 z (rep s blk X)
+    simp only [sample, Tacc, Zacc, bump, ite_true]
+    rw [show rep (z + 2) blk (Odig s X) = app blk (rep z blk (app blk (Odig s X))) from by
+      rw [rep_app_comm]; rfl]
+    exact ⟨_, h⟩
+  | cons a l =>
+    have h := sweepZ z a s l.reverse X
+    rw [← Zacc_eq, Tc_append] at h
+    simp only [sample, Tacc, bump, Tacc_eq, List.cons_ne_nil, ite_false]
+    exact ⟨_, h⟩
+
+/-- The carry stops on an O digit of `s + 1` blocks, the chain possibly empty: it becomes a T digit of `s`. -/
+theorem carryO (z s : Nat) (l : List Nat) (X : Tape) :
+    Reach (sample z (Tacc l (Odig (s + 1) X))) (sample (z + 1) (Zacc l (Tdig s X))) := by
+  cases l with
+  | nil =>
+    have h := sweepO0 s z X
+    simp only [sample, Tacc, Zacc]
+    exact ⟨_, h⟩
+  | cons a l =>
+    have h := sweepO z a s l.reverse X
+    rw [← Zacc_eq, Tc_append] at h
+    simp only [sample, Tacc, Tacc_eq]
+    exact ⟨_, h⟩
+
+/-- The runs after the jump (top first): all Z with runs `l` become all T with runs `sh l`. -/
+def sh : Nat → List Nat → List Nat
+  | 0, _ => []
+  | _ + 1, [] => []
+  | p + 1, r :: rs => (r - 1) :: sh p (sh p (bump (sh p rs)))
+
+/-- The last run after the jump of `p` digits. -/
+def zs : Nat → Nat → Nat
+  | 0, z => z
+  | p + 1, z => zs p (zs p (zs p z + (if p = 0 then 2 else 1)) + 1)
+
+/-- Enough blocks for the jump: every O digit has a block to give when the carry stops on it. -/
+def ok : Nat → List Nat → Prop
+  | 0, _ => True
+  | _ + 1, [] => True
+  | p + 1, r :: rs => 1 ≤ r ∧ ok p rs ∧ ok p (bump (sh p rs)) ∧ ok p (sh p (bump (sh p rs)))
+
+theorem bump_length (l : List Nat) : (bump l).length = l.length := by
+  cases l <;> rfl
+
+theorem sh_length : ∀ (p : Nat) (l : List Nat), l.length = p → (sh p l).length = p
+  | 0, _, _ => rfl
+  | p + 1, [], h => by simp at h
+  | p + 1, r :: rs, h => by
+    have h0 : rs.length = p := by simpa using h
+    have h1 := sh_length p rs h0
+    have h2 := sh_length p (bump (sh p rs)) (by rw [bump_length]; exact h1)
+    have h3 := sh_length p (sh p (bump (sh p rs))) h2
+    simp [sh, h3]
+
+/-- **The closed-form jump, for every number of digits.**  `p` Z digits with runs `l` (top first) next to the
+head, with enough blocks, become `p` T digits with runs `sh p l`, and the last run goes from `z` to `zs p z`,
+whatever stands above them. -/
+theorem jump : ∀ (p : Nat) (l : List Nat) (z : Nat) (X : Tape), l.length = p → ok p l →
+    Reach (sample z (Zacc l X)) (sample (zs p z) (Tacc (sh p l) X))
+  | 0, l, z, X, h, _ => by
+    have : l = [] := List.length_eq_zero_iff.mp h
+    subst this
+    exact ⟨0, rfl⟩
+  | p + 1, [], _, _, h, _ => by simp at h
+  | p + 1, r :: rs, z, X, h, hok => by
+    have h0 : rs.length = p := by simpa using h
+    obtain ⟨hr, o1, o2, o3⟩ := hok
+    have l1 := sh_length p rs h0
+    have l2 := sh_length p (bump (sh p rs)) (by rw [bump_length]; exact l1)
+    obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := ⟨r - 1, by omega⟩
+    have e1 : (if sh p rs = [] then zs p z + 2 else zs p z + 1) = zs p z + (if p = 0 then 2 else 1) := by
+      cases p with
+      | zero => simp [sh]
+      | succ q =>
+        have : sh (q + 1) rs ≠ [] := by
+          intro hh; rw [hh] at l1; simp at l1
+        simp [this]
+    have a1 := jump p rs z (Zdig (s + 1) X) h0 o1
+    have a2 := carryZ (zs p z) (s + 1) (sh p rs) X
+    rw [e1] at a2
+    have a3 := jump p (bump (sh p rs)) (zs p z + (if p = 0 then 2 else 1)) (Odig (s + 1) X)
+      (by rw [bump_length]; exact l1) o2
+    have a4 := carryO (zs p (zs p z + (if p = 0 then 2 else 1))) s (sh p (bump (sh p rs))) X
+    have a5 := jump p (sh p (bump (sh p rs))) (zs p (zs p z + (if p = 0 then 2 else 1)) + 1) (Tdig s X) l2 o3
+    exact a1.seq (a2.seq (a3.seq (a4.seq a5)))
+
+/-- Three digits of 100 blocks each (top first): the top one loses 1, the others 2 and 6, as in the draining law
+(2 * 3^j per cycle), and the last run gains 4 * 3^2 - 1 = 35. -/
+example : sh 3 [100, 100, 100] = [99, 98, 94] ∧ zs 3 0 = 35 ∧ zs 1 0 = 3 ∧ zs 2 0 = 11 := by decide
+
+/-- Runs of 1, 2 and 6 blocks are enough for three digits. -/
+example : ok 3 [1, 2, 6] := by simp [ok, sh, bump]
+
+end NAMESPACE
