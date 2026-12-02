@@ -10,7 +10,7 @@
  "intro": [
   "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 1 December 2026 an outside computation settled it: it halts from blank tape, after about 5.23&times;10<sup>41</sup> steps. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 1 December 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>It halts: decided by an outside exact computation, accepted here (1 December 2026).</b> <a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---\">shok-ing/bb6</a> (shok-ing) ran the machine from blank tape to its halt on GPUs: it halts in bounce 283,650,751,296,585,167,871, after 522,975,366,622,261,878,650,607,520,574,962,508,840,246 steps (the halting step included). The run is an exact simulation of a counter that the machine provably implements; a Rocq proof (compiled here, no axioms) shows that its checker's halt is a halt of the machine, on condition that the GPU's per-period records of the counter's low pairs are correct. Those records were not re-run here (about 70 GPU-hours)."
  ],
@@ -84,8 +84,8 @@
   },
   {
    "level": "kernel",
-   "title": "Halts together with 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---, given one condition",
-   "text": "The two runs differ by one inserted word (<code>0101</code>). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted).",
+   "title": "Tied to 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- only up to visit 101 of the tail",
+   "text": "The two runs differ by one inserted word (<code>0101</code>). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted). <b>Update (December 2026):</b> <code>GoodPair</code> fails at the 101st visit of the tail (bounce 2.674&times;10<sup>14</sup>), where the inserted word reaches the tail's active end. Both machines halt, at different bounces: 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- after 1.05&times;10<sup>42</sup> steps (shok-ing/bb6).",
    "where": "<code>halt_together</code>, <code>holdouts/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---/lean/Insert_1RB0RE1LC0RA1.lean</code>; <code>tools/lean/TM/Insert.lean</code>; <code>holdouts/EQUIVALENCES.md</code>"
   },
   {

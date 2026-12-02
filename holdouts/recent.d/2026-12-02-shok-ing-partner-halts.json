@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-02",
+ "prs": [],
+ "kind": "halts",
+ "title": "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- halts: its partner's counter re-used",
+ "text": "<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---\">shok-ing/bb6</a>: it halts after 1,047,664,076,384,998,016,388,098,204,077,682,431,819,579 steps (bounce 4.01&times;10<sup>20</sup>). It is the table of 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- mirrored and started in state C, with the same counter and one extra word in the tail; the tails part at visit 101, so it halts later than its partner. The partner's counter run was re-used (only 1,785 of its 671,837 periods touch the tail), then 4.7 GPU-hours on its own. <code>Partner.v</code> compiles here with no axioms and Lean here checks its start; the GPU records were not re-run here.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---",
+  "1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---"
+ ]
+}

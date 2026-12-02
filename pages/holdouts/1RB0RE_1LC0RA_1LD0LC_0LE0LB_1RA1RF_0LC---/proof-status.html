@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---</p>
     <p class="stand computed"><b>Decided by an outside GPU computation with a Rocq-checked checker: it halts</b><span>An outside exact run reached the halt after about 5.23&times;10<sup>41</sup> steps. A Rocq proof (compiled here, no axioms) says the halt is real provided the GPU's records of the counter's low pairs are right; those records were not re-run here. The ledger below says what each part rests on.</span></p>
     <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 1 December 2026 an outside computation settled it: it halts from blank tape, after about 5.23&times;10<sup>41</sup> steps. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 1 December 2026.</p>
+    <p class="asof">Status as of 2 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -131,8 +131,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c_cd</code>, <code>d_cc</code>, ... <code>b_tail_l</code>, <code>lean/Rules.lean</code></p>
       </div>
       <div class="card">
-        <h3>Halts together with 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---, given one condition</h3>
-        <p>The two runs differ by one inserted word (<code>0101</code>). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted).</p>
+        <h3>Tied to 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- only up to visit 101 of the tail</h3>
+        <p>The two runs differ by one inserted word (<code>0101</code>). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted). <b>Update (December 2026):</b> <code>GoodPair</code> fails at the 101st visit of the tail (bounce 2.674&times;10<sup>14</sup>), where the inserted word reaches the tail's active end. Both machines halt, at different bounces: 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- after 1.05&times;10<sup>42</sup> steps (shok-ing/bb6).</p>
         <p class="where"><code>halt_together</code>, <code>holdouts/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---/lean/Insert_1RB0RE1LC0RA1.lean</code>; <code>tools/lean/TM/Insert.lean</code>; <code>holdouts/EQUIVALENCES.md</code></p>
       </div>
       <div class="card">
