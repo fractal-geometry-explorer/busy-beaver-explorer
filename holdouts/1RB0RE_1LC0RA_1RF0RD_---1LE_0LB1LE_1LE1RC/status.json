@@ -42,9 +42,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 3.44&middot;10<sup>456</sup> steps (accelerated run, blocks of 2 and a back symbol)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 4,465,000 macro steps from blank tape without a halt, in 26 seconds. That is more than 3.44&middot;10<sup>456</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC 2b --macro 4465000</code>"
+   "title": "No halt in the first 7.85&middot;10<sup>1,437</sup> steps (accelerated run, blocks of 2)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 34,580,000 macro steps from blank tape without a halt, in 159 seconds. That is more than 7.85&middot;10<sup>1,437</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC 2 --macro 34580000</code>"
   },
   {
    "level": "heuristic",
@@ -144,8 +144,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "3.44&middot;10<sup>456</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, back symbol)."
+    "value": "7.85&middot;10<sup>1,437</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
    },
    {
     "level": "trusted",
@@ -240,7 +240,7 @@
    }
   ]
  },
- "summary": "Bouncer 1^x (10)^y 11 trading 1s for 10s, nested inside a second level: each reset of the inner bouncer doubles it and takes about log2(size) from an outer counter (10)^C; can halt only at the right edge (Lean). Accelerated run: no halt in 3.50e154 steps. Decided outside: busycoq PR 67 (merged 26 Nov 2026) proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 3.44e456 steps.",
+ "summary": "Bouncer 1^x (10)^y 11 trading 1s for 10s, nested inside a second level: each reset of the inner bouncer doubles it and takes about log2(size) from an outer counter (10)^C; can halt only at the right edge (Lean). Decided outside: busycoq PR 67 (merged 26 Nov 2026) proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 7.85e1437 steps.",
  "family": "nested two-region bouncer (reset counter)",
  "decision": "nonhalting",
  "decision_level": "outside"

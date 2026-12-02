@@ -59,9 +59,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 2.23&middot;10<sup>519</sup> steps (accelerated run, Quick_Sim)",
-   "text": "Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611) with recursive rules (<code>-r</code>: a macro machine with a block size it picks itself and a back symbol, rules proved symbolically from repeated tape shapes, and rules whose proofs use earlier rules) runs 1,676,000 loops from blank tape without a halt, in 121 seconds of a 2-minute screen. That is more than 2.23&middot;10<sup>519</sup> machine steps. It is an outside program, run here without changes; it reported no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 Code/Quick_Sim.py -r --max-loops=1676000 1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE</code>"
+   "title": "No halt in the first 1.31&middot;10<sup>1,047</sup> steps (accelerated run, block size re-probed)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, exact polynomial step counts), driven by <code>tools/py/bbtools/rleaccel_reprobe.py</code>: when the run stalls, the tape is converted to other block sizes, with and without a back symbol, the conversions race briefly, and the furthest goes on. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with a back symbol from the start, blocks of 12 with a back symbol from macro step 8,385,000. It runs 13,835,000 macro steps from blank tape without a halt, in 97 seconds. That is more than 1.31&middot;10<sup>1,047</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_reprobe.py 1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE --replay '6b@0,12b@8385000' --macro 13835000</code>"
   },
   {
    "level": "heuristic",
@@ -88,8 +88,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "2.23&middot;10<sup>519</sup> steps",
-    "text": "No halt in an accelerated run (Quick_Sim, an outside program)."
+    "value": "1.31&middot;10<sup>1,047</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, block size re-probed when the run stalls)."
    },
    {
     "level": "kernel",
@@ -148,5 +148,5 @@
    }
   ]
  },
- "summary": "In 6-cell blocks the tape is the periodic word 110100 with a few phase defects; sweeps move them, and over each phase the largest block grows by about 4/3. 50 cycle rules proved in Lean; no halt in 9*10^11 steps. Large-scale map not found. Accelerated run: no halt in 2.23e519 steps."
+ "summary": "In 6-cell blocks the tape is the periodic word 110100 with a few phase defects; sweeps move them, and over each phase the largest block grows by about 4/3. 50 cycle rules proved in Lean; no halt in 9*10^11 steps. Large-scale map not found. Accelerated run: no halt in 1.31e1047 steps."
 }

@@ -90,9 +90,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 1.45&middot;10<sup>15</sup> steps (accelerated run, blocks of 2 and a back symbol)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 4,755,000 macro steps from blank tape without a halt, in 28 seconds. That is more than 1.45&middot;10<sup>15</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE 2b --macro 4755000</code>"
+   "title": "No halt in the first 8.53&middot;10<sup>17</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 40,890,000 macro steps from blank tape without a halt, in 180 seconds. That is more than 8.53&middot;10<sup>17</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE 2b --macro 40890000</code>"
   },
   {
    "level": "heuristic",
@@ -131,7 +131,7 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "1.45&middot;10<sup>15</sup> steps",
+    "value": "8.53&middot;10<sup>17</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, back symbol)."
    },
    {
@@ -196,5 +196,5 @@
  },
  "family": "doubling map with a growing modulus (odd-pool events)",
  "decision": "open",
- "summary": "Proved in Lean (kernel), above the tape-level map: it halts iff a doubling map u ↦ 2u mod v (v grows by one at each doubling that does not wrap), with its odd pools and brackets, reaches an odd pool 2^(k+2) − 2k − 3 without a bracket, e.g. from 2u = v at v = 2^(k+1) − k. No halt in 10^11 operations (5·10^10 visits); open. Accelerated run: no halt in 1.45e15 steps."
+ "summary": "Proved in Lean (kernel), above the tape-level map: it halts iff a doubling map u ↦ 2u mod v (v grows by one at each doubling that does not wrap), with its odd pools and brackets, reaches an odd pool 2^(k+2) − 2k − 3 without a bracket, e.g. from 2u = v at v = 2^(k+1) − k. No halt in 10^11 operations (5·10^10 visits); open. Accelerated run: no halt in 8.53e17 steps."
 }
