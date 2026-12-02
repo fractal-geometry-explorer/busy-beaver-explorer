@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Its run is a sequence of <em>epochs</em>, each a Collatz-like countdown; an epoch ends either in a halt or in a new, vastly longer epoch. The bbchallenge community lists it as <em>probviously halting</em>: with fair-coin parities every epoch halts with probability 1/3."
  ],
- "asof": "Status as of 21 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open.</b> In configurations <code>X(n, m) = C&gt;0 0^n 1^m 0 1</code> the machine sends n to about 3n/2 and m down by 1 or 2 according to n mod 4. When m runs out it halts or starts a new epoch with m ≈ 3n/2.",
   "<b>Where the run is (computed exactly).</b> Epochs start with m = 5, 57, 210,273,201. The third epoch lasts 140,180,848 macro steps (the number reaches 82 million bits) and ends in a new epoch, whose countdown has about 24,684,623 decimal digits. Its end is out of reach of any computation. Heuristically each epoch halts with probability 1/3, so the machine halts with probability 1, after a number of steps with tens of millions of digits in its exponent."
@@ -77,6 +77,12 @@
    "where": "<code>deepmind_halts_iff</code>, <code>lean/DMMap.lean</code>, <code>lean/DMRules.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>5,211</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>5,211</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "open",
    "title": "How does the fourth epoch end?",
    "text": "It needs the parities of about 1.6 · 10<sup>24,684,622</sup> iterates of ⌈3y/2⌉ from y = 6: no method computes them.",
@@ -88,7 +94,8 @@
   "holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC 1000000000",
   "python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/macro.py check && python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/macro.py epochs",
-  "pip install gmpy2 && python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/epoch.py 210273201 22"
+  "pip install gmpy2 && python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/epoch.py 210273201 22",
+  "holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows whether it halts, but almost everyone expects it to — eventually. This machine plays rounds of a game: a number grows by a factor 3/2 while a countdown ticks down by 1 or 2, depending on the number's last binary digits. When the countdown runs out, the machine either halts or starts a new round with a countdown about 3/2 times the number. We computed the third round exactly — 140 million steps of the game. It does not halt: it starts a fourth round whose countdown has almost 25 million digits.",
@@ -112,6 +119,11 @@
     "level": "heuristic",
     "value": "1/3 per epoch",
     "text": "Chance an epoch ends in a halt with fair-coin parities."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>5,211</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    }
   ],
   "presets": [

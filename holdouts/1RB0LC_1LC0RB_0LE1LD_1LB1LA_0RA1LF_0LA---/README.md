@@ -46,12 +46,22 @@ Phases do not always restart from a short block (1^22 twice). Between the last t
 visits at steps 26,873,638,645 and 53,065,176,208 still have the block 1^55, while the next block of the word grows
 by 3 (`1^55 0 1^11` → `1^55 0 1^14` → `1^55 0 1^17`, `tools/c/tmrun.c`) and the time doubles: a clock on the second
 block, whose ticks have `1^55 0` on their left instead of three 0s and so are not covered by the theorem. The same
-happens after step 1.412·10^13: the accelerated run then advances by small ticks only (about 2.5·10^10 steps a
-second) and was stopped at step 1.46·10^13.
+happens after step 1.412·10^13.
+
+**Cycles (1 December 2026).** Traced tick by tick, the second clock is made of ordinary ticks: the head turns the
+block 1^55 into 0s as in a sweep, and the clock then restarts with these 0s on its left. The ticks k = 0, 1, 2, …
+follow each other, each one 3 cells further left. The run ends when the 0s run out. The 1s it leaves behind on the
+left form a counter: the next round of ticks starts again with k = 0 at the same cell, with that counter one step
+further on. The old run did these rounds one by one, a few thousand a second, and so it stopped at 1.46·10^13
+steps. `py/cycles.py` of the clock family does them by doubling: a *cycle* is the accelerated run from one tick
+with k = 0 to the next. 2^j cycles are memoized on the window of cells they read, as `Clock.Q` does for P^(2^k).
+The same memo runs inside the P-steps, where the word holds counters of the same kind. The run gets to
+1.2·10^29 steps in 25 seconds, and to 2.515·10^57 steps in 20 minutes, with no halt. It gives the same visits as
+the old run, and the same whole tape after each of its 58 jumps, up to step 3·10^13.
 
 **Halting.** The only halting transition is F on 1. F is entered only from E on 1 (1LF), and E only from C on 0 (0LE): the machine halts exactly when C reads a 0 with two 1s to its left, <code>1 1 C&gt;0</code>. A normal tick cannot halt (it is proved to reach its end), so a halt can only come where a P-step does not come back.
 
-**Open:** a closed form for P on the words that occur, the second-level clock seen after a phase, and whether
+**Open:** a closed form for P on the words that occur, for the counter of the cycles, and whether
 `1 1 C>0` can ever occur.
 
 ## Status
@@ -71,6 +81,10 @@ Open.
   follows the run to step 1.46·10^13 without a halt.
 - Trusted computation: `py/clocktest.py` — tick k = 2^k applications of P, k = 0..9 in the phase from step 51,738,209
   (by running the machine, before the proof).
+- Trusted computation: `holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/cycles.py` (doubling over the cycles between two ticks with k = 0, on top of `clock.py`)
+  follows the run to step 2.515·10^57 without a halt. `check 3e13` gives the same 61 visits as `clock.py`, and the
+  same whole configuration after each of the 58 jumps, including 468 jumps inside P-steps. P with jumps gives the
+  same result as P without them on 464 words of the run up to 1.1·10^20 steps.
 - C (`tools/c/tmrun.c`): no halt in 1.2·10^11 steps.
 - ngramcps (widths 2–6), `bbtools.ctl` and `bbtools.invariants` (earlier batch runs): nothing.
 
@@ -78,6 +92,8 @@ Open.
 
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- tmcheck 2e10` — compare with `tmrun` at every visit (about 15 minutes).
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- run 14` — the phases up to 10^14 steps (slow after 1.4·10^13).
+- `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/cycles.py 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- 0 60` — the run with cycles done by doubling (10^57 steps in about 20 minutes);
+  `... 0 check 3e13` compares it with `clock.py` (about 4 minutes).
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/gen_clock.py 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` — writes `lean/Rules.lean` and `lean/Clock.lean`.
 - `python3 py/clocktest.py 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- B 1000000000 51738209 3` — the clock test;
   `py/clocktest2.py` is the general form (any end of the tape, a prefix before the block, blocks of a repeated word),
@@ -85,8 +101,8 @@ Open.
 
 ## Next steps
 
-Prove the second-level tick (`1^a 0 D>0 1^(3+3j) 0 W`, the left context `1^a 0` instead of `0 0 0`) the same way and
-add it to the accelerated run, to follow the run past 1.4·10^13 steps; then describe P in closed form.
+Describe the counter that the cycles count in closed form, so that a phase end can be done at once. Then describe P
+in closed form.
 
 ## Pages
 

@@ -325,7 +325,79 @@ Shorter and longer windows behave the same way when they close (30 cells: 5 wind
 section; 154 cells: 36). Some lengths do not close, because their cut sometimes starts `1 0` and then `c[P-1]` decides
 between a lone 1 and an ordinary run. So the right end is settled: **a halt needs a lone 1 in the bulk**, a token-mode sweep
 starting left of the last 100 cells. That is the question of the previous sections (no new bulk `10` after 8.5·10^6 steps),
-and the left end, where short-lived lone 1s and `110` chains come and go, is the other piece still open.
+and the left end, where short-lived lone 1s and `110` chains come and go, is the other piece (next section).
+
+## The left end is closed too, whatever the first segment holds (28 November 2026, `py/lend_closure.py`)
+
+The same locality works at the left end, in the frame of the new blank cell `lo`. A trip rewrites the first `L` cells
+from cells `lo .. lo+L+2` only. Beyond the first few cells the tape is the first segment, the oldest and longest one:
+at every dump up to 10^6 trips, all 0s from `lo + 20` on lie in one residue class, and that segment is
+tens of thousands of 0s long. So the abstraction takes the window, the cell just after it (known: it left the window on the
+trip before) and two **free** cells after that, where only the one in the segment's class may be 0. It runs the machine
+on these cells and a tail `111111 00`, which ends any `110` chain and gives the turn; by locality the tail cannot
+change the window. Then it puts a new blank cell in front.
+
+For `L = 20, 24, 30` the set closes with 448, 1,152 and 4,608 states, and for `L = 36` with 18,432. None halts, and
+the window never pushes a 0 of another class into the segment. All 10 real left windows dumped up to 10^6 trips lie in the
+set. So **the left end never halts, whatever the first segment contains**, provided (a) the first segment stays wider than
+the window and (b) no `110` chain from a left-end lone 1 runs through the whole first segment to its wall. Chains do run
+into the segment (2 of the 4,608 states). In the real run the longest left-end chain up to 1.5·10^6 trips is 62 cells, against a segment of about 10^5 cells.
+
+Together with the right end: a halt needs a lone 1 that the right sweep meets in token mode in the bulk, with `110`
+words up to a 0. That is either a bulk `10` defect (born only after a PRE trip, none after trip 3,403), or a whole
+segment, the first one included, turned into `110` words. Both are statements about segment contents, which follow
+rule 102 between walls (`(1 + u)` per pass, one 0 trimmed per turn). That is now the whole open problem.
+
+## The right end to depth 12,000: one traveling profile (28 November 2026, `c/rend_orbit.c`)
+
+The closed window of the right end works for much longer windows if the cut is placed well. When the suffix starts with
+`1 1`, the cell before the cut cannot matter: there is no lone 1 at the cut and no `00` across it, and no turn just left
+of it can touch the suffix. Dropping cells from the left of a window is always sound, because every suffix obeys the
+same rule. So `c/rend_orbit.c` keeps the last `L` cells, drops cells from the left until the window starts `1 1`, and runs
+the machine on `0` + window for each entry. Then every entry has **exactly one outcome**, given no token-mode arrival from
+further left. The window has finitely many values, so the sequence is eventually periodic. The program runs it until a window
+repeats, then confirms the repeat cell by cell.
+
+| L | transient (entries) | period (entries) | growth per period | lone 1s or halts |
+|---|---|---|---|---|
+| 100 | 0 | 12 | 4 cells | none |
+| 800 | 23,998 | 117 | 4 cells | none |
+| 1,500 | 100,187 | 234 | 4 cells | none |
+| 3,000 | 444,501 | 479 | 4 cells | none |
+| 6,000 | 1,873,945 | 966 | 4 cells | none |
+| 12,000 | 7,686,155 | 1,921 | 4 cells | none |
+The start is the real tape at round trip 599,938, and the windows it produces are the real ones: from the tape at trip 299,862,
+the window after 742 entries is exactly the real tape at trip 599,938 on its last 1,400 cells. So **the last 12,000 cells never
+hold a lone 1 and never halt from then on** (the direct run shows none before either, after trip 3,902), unless a right sweep arrives from deeper in token mode.
+
+Every period grows the right end by the same 4 cells, which is one turn of the 12-entry cycle at the end. So near the right end the
+tape converges to one **traveling profile**: the same cell pattern, shifted 4 cells right per right-end cycle, entered about
+`L / 6.3` times per cycle at depth `L`. In the profile the segments get longer with depth. Here is one profile window of 3,000 cells:
+
+| depth of the segment's left wall | 0s | span (cells) | wall gap |
+|---|---|---|---|
+| 2,517 | 84 | 480 | 10 |
+| 2,060 | 79 | 447 | 16 |
+| 1,651 | 67 | 393 | 22 |
+| 1,317 | 45 | 312 | 10 |
+| 1,064 | 48 | 243 | 16 |
+| 862 | 34 | 186 | 13 |
+| 696 | 24 | 153 | 31 |
+| 563 | 22 | 102 | 16 |
+| 436 | 24 | 111 | 19 |
+| 348 | 10 | 69 | 7 |
+| 296 and less | 2 to 12 | 3 to 51 | 1 to 19 |
+
+The span is about a fifth of the depth. So every short segment, where a `10` defect was ever born (all 5 births were within
+94 cells of the end), now lies inside a proved window. Deeper than that, every segment of the profile is hundreds of cells long, and they grow with depth. The open question narrows to this: **no long segment deep in the bulk ever turns entirely into `110` words.** The tape
+deeper than the profile is older (cells born at the left end and filled from the right). It shows the same picture: segments
+with tens to tens of thousands of 0s.
+
+
+**Deeper than the proved window** (`SEG=1000 ./trips 4000000 0`, every bulk segment sampled every 1,000 trips, between `lo + 40`
+and 12,000 cells from the end): no segment there has fewer than 100 0s. The closest any came to all `y` is 195 `x` words out of
+450 (100 to 999 0s) and 466 out of 1,006 (1,000 or more). So deep segments look like even mixtures of `x` and `y`, with no sign of
+the Pascal structure an all-`y` segment would need. This is a measurement, not a proof.
 
 ## Lean
 

@@ -141,9 +141,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 9.77&middot;10<sup>22</sup> steps (accelerated run, blocks of 2)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,677,000,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 9.77&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE 2 1677000000</code>"
+   "title": "No halt in the first 7.31&middot;10<sup>23</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,328,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 7.31&middot;10<sup>23</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE 2b 2328600000</code>"
   },
   {
    "level": "kernel",
@@ -182,8 +182,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "9.77&middot;10<sup>22</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
+    "value": "7.31&middot;10<sup>23</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, back symbol)."
    },
    {
     "level": "native",
@@ -312,5 +312,5 @@
   ]
  },
  "family": "doubling between an alternating and a solid block",
- "summary": "Two blocks, (10)^x and 1^y, take turns doubling at each other's expense; Lean proves it halts if and only if an all-ones tape 1^n ever has n = 20·2^k − 2k − 12, and that has not happened. Accelerated run: no halt in 9.77e22 steps."
+ "summary": "Two blocks, (10)^x and 1^y, take turns doubling at each other's expense; Lean proves it halts if and only if an all-ones tape 1^n ever has n = 20·2^k − 2k − 12, and that has not happened. Accelerated run: no halt in 7.31e23 steps."
 }

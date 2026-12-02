@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE</p>
     <p class="stand merged"><b>Decided by an outside Lean proof: it never halts</b><span>An open pull request (37) to DeepMind's cryptids repository proves it in Lean, and the proof was compiled here with only the standard axioms. It is their proof, on their definitions, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 November 2026.</p>
+    <p class="asof">Status as of 2 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -95,13 +95,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card report">
+        <h3>Resolved upstream: it never halts</h3>
+        <p>bbchallenge's newer list of 515 BB(6) holdouts (received 30 November 2026) no longer includes this machine: busycoq pull request 67, merged into the BB6 branch. That agrees with the verdict on this page.</p>
+      </div>
       <div class="card proof">
         <h3>An outside Rocq proof, compiled here: it never halts</h3>
         <p><a href="https://github.com/ccz181078/busycoq/pull/67">busycoq pull request 67</a> (Alex Havrilla, 2026-11-07) contains a Rocq proof that this machine never halts (<code>verify/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.v</code>). busycoq's maintainer merged it into the BB6 branch on 2026-11-26 (commit <code>9c078ca</code>), and the merged file is identical to the one compiled here. We compiled the file on busycoq's BB6 branch (commit <code>33209bc</code>) with Coq 8.20.1 on 21 November 2026, in 72 s: the theorem <code>nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, <code>Print Assumptions</code> reports no axioms, and the file's transition table is this machine. It is their proof, not one written in this repository. It agrees with the verdict on this page, which rests on DeepMind's Lean proof.</p>
       </div>
       <div class="card proof">
         <h3>Proved in DeepMind's Lean, compiled here: it never halts</h3>
-        <p><a href="https://github.com/google-deepmind/cryptids/blob/ee4318b/BusyBeaver/BB6/NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean">M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/37">google-deepmind/cryptids pull request 37</a> (commit <code>ee4318b</code>, 21 November 2026; open, not merged into their main branch) proves that this machine never halts. We built it with Lean v4.35.0-rc4 on 2026-11-24: the theorem <code>BusyBeaver.M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.is_not_halt</code> states <code>IsNotHalt target</code> from the blank tape, it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. It is stated on DeepMind's definitions, not this repository's. The verdict on this page rests on this proof.</p>
+        <p><a href="https://github.com/google-deepmind/cryptids/blob/ee4318b/BusyBeaver/BB6/NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean">M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/37">google-deepmind/cryptids pull request 37</a> (commit <code>ee4318b</code>, 21 November 2026; merged into their main branch on 26 November 2026, merge commit <code>d1d231a</code>) proves that this machine never halts. We built it with Lean v4.35.0-rc4 on 2026-11-24: the theorem <code>BusyBeaver.M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.is_not_halt</code> states <code>IsNotHalt target</code> from the blank tape, it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. It is stated on DeepMind's definitions, not this repository's. DeepMind revised the file before merging it. We rebuilt the merged version at their main commit <code>745c4e2</code> with Lean v4.35.0-rc4 on 29 November 2026: it still rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table still matches this machine. The verdict on this page rests on this proof.</p>
       </div>
       <div class="card label">
         <h3>Community label</h3>
@@ -163,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The list simulator from blank tape (the first 10,000 by the kernel alone).</p>
         <p class="where"><code>blank_runs_native</code>, <code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>66</sup> steps (checked accelerated simulator)</h3>
+        <p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>66</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -214,7 +223,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE/lean/check.sh
 python3 holdouts/1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE/py/macro.py check 1e8
 python3 holdouts/1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE/py/macro.py run 20000000
-python3 holdouts/1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE/py/outer.py 9</code></pre>
+python3 holdouts/1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE/py/outer.py 9
+holdouts/1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE/lean/check_big.sh</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -94,9 +94,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card report">
+        <h3>Resolved upstream: it never halts</h3>
+        <p>bbchallenge's newer list of 515 BB(6) holdouts (received 30 November 2026) no longer includes this machine: busycoq pull request 74, merged into the BB6 branch. That agrees with the verdict on this page.</p>
+      </div>
       <div class="card proof">
         <h3>Also proved in Coq</h3>
         <p>A second proof assistant checks the same result: <code>H32641.nonhalt : ~ halts tm c0</code>, stated on busycoq's own definitions of a Turing machine and of halting, in <code>holdouts/1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC---/coq</code>. Coq 8.18 compiles it and <code>Print Assumptions</code> reports no axioms; the build log is next to the files.</p>
+      </div>
+      <div class="card report">
+        <h3>Merged upstream: it never halts</h3>
+        <p>The Coq proof from this repository was submitted as <a href="https://github.com/ccz181078/busycoq/pull/74">busycoq pull request 74</a>. busycoq's maintainer merged it into the BB6 branch on 2026-11-27 (merge commit <code>d539fbc</code>) after rewriting the proof; it now lives in <code>M_1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RCHHH.v</code> on the BB6 branch (head <code>70a1ffc</code>). We rebuilt the BB6 branch at <code>70a1ffc</code> with Coq 8.20.1 on 2026-11-28 and the rewritten proof compiles: it rests only on PrimInt63/Uint63 (machine integers), PArray (primitive arrays); Coq's native compiler was off, so its <code>native_cast_no_check</code> steps were checked by the kernel's bytecode machine instead. </p>
       </div>
       <div class="card label">
         <h3>Community label</h3>

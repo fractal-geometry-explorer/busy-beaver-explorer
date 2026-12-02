@@ -53,12 +53,6 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 1.21&middot;10<sup>16</sup> steps (accelerated run, blocks of 4)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 989,800,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 1.21&middot;10<sup>16</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE--- 4 989800000</code>"
-  },
-  {
-   "level": "trusted",
    "title": "Where F comes in",
    "text": "State F is reached only through E reading a 1, which an ordinary sweep never does: in 10<sup>10</sup> steps it happened 5 times, never in an ordinary sweep or carry (their Lean proofs never pass through F) but in the rare events, and each time F read a 0 (<code>F0 → 0RE</code>).",
    "where": "<code>py/walls.py</code>"
@@ -80,6 +74,12 @@
    "title": "No halt in the first 1.66&times;10<sup>248</sup> steps (region-memo accelerator)",
    "text": "The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran with blocks of 4 cells, from blank tape for 3600 seconds and reached step 1.66&times;10<sup>248</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 19 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE--- 4 3600</code>; <code>holdouts/regaccel.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 2.62&middot;10<sup>16</sup> steps (accelerated run, blocks of 4 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 847,400,000 macro steps from blank tape without a halt, in 241 seconds. That is more than 2.62&middot;10<sup>16</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE--- 4b 847400000</code>"
   },
   {
    "level": "open",
@@ -105,8 +105,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "1.21&middot;10<sup>16</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+    "value": "2.62&middot;10<sup>16</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, back symbol)."
    },
    {
     "level": "trusted",
@@ -187,6 +187,6 @@
   ]
  },
  "family": "wall counter (base 5, drifting walls)",
- "summary": "A base-5 counter: the tape is runs of the block 1000 split by walls that each cycle through five shapes; a bouncer sweeps from the left end to the first wall, walls drift right and merge, and the right end grows only when every digit overflows. Accelerated run: no halt in 1.21e16 steps.",
+ "summary": "A base-5 counter: the tape is runs of the block 1000 split by walls that each cycle through five shapes; a bouncer sweeps from the left end to the first wall, walls drift right and merge, and the right end grows only when every digit overflows. Accelerated run: no halt in 2.62e16 steps.",
  "decision": "open"
 }

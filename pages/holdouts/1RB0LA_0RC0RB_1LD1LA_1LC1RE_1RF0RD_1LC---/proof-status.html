@@ -81,14 +81,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</p>
     <h1>What is known about 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</h1>
     <p class="machine">1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</p>
-    <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+    <p class="stand computed"><b>Computed, not proved: it halts</b><span>An exact accelerated computation in this repository finds this. It is not a Lean proof of the whole run; the ledger below says what each part rests on.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="asof">Status as of 29 November 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open; probviously halting, astronomically late.</b> At each E-pass the run is a pair (context word c, block length n): n &rarr; (3n+&delta;)/2 and c &rarr; c', decided by c and n mod 4. The arithmetic is now derived from the machine and proved in Lean for every context and every n; the context is rewritten like a binary counter read from the right. Two rules halt (<code>11111</code> and <code>1111011</code> with &lceil;n/2&rceil; odd; proved). The bits &lceil;n/2&rceil; mod 2 are provably uniform over residues of n, so halting has a fixed rate of 8.9&middot;10<sup>&minus;13</sup> per pass: a halt is expected after about 1.1&middot;10<sup>12</sup> passes. No halt in the first 4.3&middot;10<sup>9</sup> passes (2<sup>18</sup> of them proved in Lean, more than 10<sup>45000</sup> steps).</p>
+      <p><b>Halts, by computation; not yet proved.</b> Iterating the map exactly, the halting rule <code>1111011</code> with &lceil;n/2&rceil; odd applies at pass 731,899,010,930 (0-based, from the first E-event at step 153). That is the pass Thomas Reus reported (his Bell 731,899,010,932), so two independent programs agree. The orbit visits 87 contexts up to the halt, all already in the Lean table; a Lean proof now needs only one long run of the proved-sound 2-adic checker. Background: At each E-pass the run is a pair (context word c, block length n): n &rarr; (3n+&delta;)/2 and c &rarr; c', decided by c and n mod 4. The arithmetic is now derived from the machine and proved in Lean for every context and every n; the context is rewritten like a binary counter read from the right. Two rules halt (<code>11111</code> and <code>1111011</code> with &lceil;n/2&rceil; odd; proved). The bits &lceil;n/2&rceil; mod 2 are provably uniform over residues of n, so halting has a fixed rate of 8.9&middot;10<sup>&minus;13</sup> per pass: a halt is expected after about 1.1&middot;10<sup>12</sup> passes. No halt in the first 4.3&middot;10<sup>9</sup> passes (2<sup>18</sup> of them proved in Lean, more than 10<sup>45000</sup> steps).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -156,7 +156,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>A 2-adic halting check, proved sound</h3>
-        <p>This machine is one of the seven of the vampire family. If the 2-adic checker <code>Adic.seg</code> finds a halting table entry on the orbit of its first E-event, the machine halts from blank tape. The checker works on n mod 2<sup>k+1</sup> by divide and conquer, as <code>c/orbit.c</code> does, and keeps n as a list of digits, so it can reach the reported halt near 10<sup>12</sup> passes. It has not been run that far: that needs the contexts of the orbit up to the halt and a machine with a few hundred GB of memory.</p>
+        <p>This machine is one of the seven of the vampire family. If the 2-adic checker <code>Adic.seg</code> finds a halting table entry on the orbit of its first E-event, the machine halts from blank tape. The checker works on n mod 2<sup>k+1</sup> by divide and conquer, as <code>c/orbit.c</code> does, and keeps n as a list of digits, so it can reach the reported halt near 10<sup>12</sup> passes. It has not been run that far yet. The contexts are now known (87, all in the table, from <code>c/vstream.c</code>), so what is left is the run itself, on a machine with a few hundred GB of memory.</p>
         <p class="where"><code>H121010.halts_of_seg</code>, <code>bb6-vampire-family/lean/Adic/Machines.lean</code></p>
       </div>
     </div>
@@ -179,6 +179,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 4.3&middot;10<sup>9</sup> passes</h3>
         <p><code>c/orbit.c</code> iterates the map 2<sup>32</sup> times by divide and conquer on the low bits of n (n_k = (3<sup>k</sup>n + B_k)/2<sup>k</sup>, GMP), 18 minutes; 65 contexts, none longer than 11 cells; n ends with 2.5&middot;10<sup>9</sup> bits. Checked against plain big-integer iteration for 2<sup>20</sup> passes.</p>
         <p class="where"><code>c/orbit.c 32</code>, <code>py/orbit_check.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Halts at pass 731,899,010,930</h3>
+        <p><code>c/vstream.c</code> iterates the same map as <code>c/orbit.c</code>, from (<code>1</code>, 19), in 171 chunks of 2<sup>32</sup> passes. Between chunks it keeps n<sub>j</sub> mod 2<sup>K&minus;j+1</sup>, at most 2.7&middot;10<sup>11</sup> bits, in a file on disk and updates it in one streaming pass; the dropped low bits are checked to be zero. At pass 731,899,010,930 the context is <code>1111011</code> and n &equiv; 1 mod 4, a halting rule. That is the halt Thomas Reus reported for this orbit. The run took about 4 days of computing on 4 cores with 15 GB of memory. It agrees with <code>c/orbit.c</code> at 2<sup>24</sup> and 2<sup>26</sup> passes (n mod 2<sup>64</sup>, the final context, every context count), also when stopped and resumed. 87 contexts occur; the list, with first passes and visit counts, is in <code>py/contexts-to-halt.txt</code>.</p>
+        <p class="where"><code>c/vstream.c</code>, <code>py/contexts-to-halt.txt</code></p>
       </div>
       <div class="card">
         <h3>Rounds between end events, by remainder class</h3>
@@ -212,8 +217,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
-        <h3>Does it halt from blank tape?</h3>
-        <p>Not known. A halt is expected after about 10<sup>12</sup> passes, i.e. some 10<sup>7&middot;10<sup>10</sup></sup> steps; deciding it needs control of the parity sequence of a 3/2-Collatz orbit.</p>
+        <h3>Is the halt proved?</h3>
+        <p>Not yet. The halt at pass 731,899,010,930 comes from two independent computations, ours and Thomas Reus's, not from a proof. To make it a kernel- or native-checked theorem, run <code>Adic.seg</code> to that pass with the existing table. At the halt n has about 4.3&middot;10<sup>11</sup> bits, so the machine runs for roughly 10<sup>2.6&middot;10<sup>11</sup></sup> steps (a pass takes on the order of n<sup>2</sup> steps).</p>
       </div>
     </div>
   </section>

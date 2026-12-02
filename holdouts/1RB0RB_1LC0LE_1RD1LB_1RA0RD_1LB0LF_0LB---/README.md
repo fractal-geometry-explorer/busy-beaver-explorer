@@ -46,6 +46,14 @@ Phases of the exact accelerated run with blocks of 9 or more:
 
 The run was followed to 3.634·10^18 steps (14 phases; block 1^5 at the last visit followed): no halt.
 
+**Cycles (1 December 2026).** `py/cycles.py` of the clock family runs on top of `clock.py`. It finds the rounds
+of ticks that repeat with a counter beside them, and does them by doubling: a cycle is the run from one tick with
+k = 0 to the next, and 2^j cycles are memoized on the cells they read, in the outer run and inside the P-steps.
+With it the run reaches the 26th phase, which starts at step 2.260·10^98, in 23 minutes, with no halt. Phase
+starts: 1.555·10^19, 8.501·10^19, 5.960·10^23, 1.217·10^28, 2.180·10^32, 6.760·10^37, 1.328·10^44, 4.231·10^55,
+4.105·10^65, 4.408·10^74, 4.155·10^81, 2.260·10^98. Up to step 10^17 it gives the same 221 visits as `clock.py`,
+and the same whole tape after each of its 151 jumps.
+
 **Halting.** The only halting transition is F on 1. F is entered only from E on 1 (0LF), and E only from B on 1 (0LE): the machine halts exactly when B reads a 1 with two 1s to its left, `1 1 B>1`. A normal tick cannot halt (it is proved to reach its end), so a halt can only come
 at a phase end. Open: a closed form for P^(2^k) on the words that occur, what a phase end builds, and whether one
 ever halts.
@@ -65,12 +73,17 @@ Open.
 - Trusted computation: `holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py` (the tick done at once, P computed by running the machine
   and memoized) gives the same time, block and word as `tools/c/tmrun.c` at every visit of the left end in the
   first 2·10^10 steps (`tmcheck`), and follows the run through 14 phases to 3.634·10^18 steps without a halt.
+- Trusted computation: `holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/cycles.py` (cycles between two ticks with k = 0 done by doubling) follows the run into the
+  26th phase, past step 2.260·10^98, without a halt. `check 1e17` gives the same 221 visits as `clock.py`, and the
+  same whole configuration after each of the 151 jumps.
 - ngramcps (widths 2–6), `bbtools.ctl` and `bbtools.invariants` (earlier batch runs): nothing.
 
 ## Scripts
 
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB--- tmcheck 2e10` — compare with `tmrun` at every visit (a few minutes).
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB--- run 1000` — the phases up to 10^1000 steps.
+- `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/cycles.py 1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB--- 0 100` — the run with cycles done by doubling (10^98 steps in about 25 minutes);
+  `... 0 check 1e17` compares it with `clock.py`.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/gen_clock.py 1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---` — writes `lean/Rules.lean` and `lean/Clock.lean`.
 
 ## Next steps

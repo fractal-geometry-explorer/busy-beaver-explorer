@@ -1,0 +1,11 @@
+{
+ "date": "2026-11-30",
+ "prs": [],
+ "kind": "halts",
+ "title": "1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF halts: an outside certified computation",
+ "text": "Yeyito's <a href=\"https://github.com/Yeyito777/bbchallenge-discoveries/tree/main/bb6-hydra-point\">bb6-hydra-point</a> (AI agents, not yet reviewed by a person) computed the one bit that decides epoch 4: H<sup>m</sup>(10) is odd, with H(n) = &lfloor;3n/2&rfloor; and m = 114,817,814,715,809, in 94 hours on one 192-core machine, with a certificate checked modulo four random primes. Their Rocq proofs compile here with no axioms and their run check passes; a new Lean theorem here, <code>hydra_point_halts</code>, proves from this repository's own model that the bit being odd makes the machine halt. The computation was not repeated here.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF"
+ ]
+}

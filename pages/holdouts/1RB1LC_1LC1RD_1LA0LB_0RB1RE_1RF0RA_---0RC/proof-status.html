@@ -81,7 +81,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC</p>
     <h1>What is known about 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC</h1>
     <p class="machine">1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC</p>
-    <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
+    <p class="stand pr"><b>Open here; an outside proof awaits review</b><span>A Rocq proof that it halts is in an open busycoq pull request, not merged and not compiled here. This page's own ledger treats halting as open.</span></p>
     <p>This six-state, two-symbol Turing machine, one of the holdouts left open by the bbchallenge project, <b>halts</b> when started on a blank tape, after 346,<wbr>613,<wbr>804,<wbr>468,<wbr>191,<wbr>894,<wbr>895,<wbr>080,<wbr>818,<wbr>748,<wbr>230,<wbr>768,<wbr>977,<wbr>389 &asymp; 3.47&middot;10<sup>41</sup> steps. Its tape is mostly two blocks: an alternating block <code>(10)^x</code> followed by a solid block <code>1^y</code>. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p class="asof">Status as of 22 November 2026.</p>
   </header>
@@ -96,6 +96,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card report">
+        <h3>Solved by a pending busycoq pull request: it halts</h3>
+        <p><a href="https://github.com/ccz181078/busycoq/pull/120">busycoq pull request 120</a> proves that this machine halts. It is not merged yet, so the machine is still on bbchallenge's list of 515 holdouts.</p>
+      </div>
+      <div class="card report">
+        <h3>An outside proof is waiting for review: it halts</h3>
+        <p><a href="https://github.com/ccz181078/busycoq/pull/120">busycoq pull request 120</a> (fractal-geometry-explorer (this repository), 2026-11-25) contains a Rocq proof that this machine halts (<code>verify/M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC/</code>). As of 2 December 2026 it was open: not merged, not reviewed by the maintainer, and not compiled here unless the ledger below says so. The verdict on this page does not rely on it.</p>
+      </div>
       <div class="card report">
         <h3>Independently formalized here and in DeepMind cryptids</h3>
         <p>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC.lean">M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.</p>
@@ -208,11 +216,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/framemap.py</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 2.65&middot;10<sup>22</sup> steps (accelerated run, blocks of 4)</h3>
-        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,542,400,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 2.65&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC 4 1542400000</code></p>
-      </div>
-      <div class="card">
         <h3>No halt in the first 3&middot;10<sup>12</sup> visits (about 1.8&middot;10<sup>37</sup> steps)</h3>
         <p><code>c/abrun.c</code> iterates the rules from A(2, 9) in 128-bit integers with their exact step counts: 3&middot;10<sup>12</sup> visits without b = 3, ending at A(6583418669566, 3916580488195); that is 18,<wbr>374,<wbr>996,<wbr>873,<wbr>246,<wbr>197,<wbr>841,<wbr>670,<wbr>520,<wbr>444,<wbr>117,<wbr>981,<wbr>496 &asymp; 1.8&middot;10<sup>37</sup> machine steps. Of its 41 logged visits with 1 &le; b &minus; a &le; 8, none has a even and b &minus; a = 4. <code>tools/collatz/c/amap.c</code> agrees over the first 10<sup>12</sup> visits. The steps grow like 0.68&nbsp;N<sup>3</sup> in the number N of visits.</p>
         <p class="where"><code>gcc -O2 -o abrun c/abrun.c && ./abrun 3000000000000 10000000000</code> (about 7 hours; resumable from any logged <code>prog</code> line)</p>
@@ -221,6 +224,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 7.985&middot;10<sup>13</sup> visits (about 3.5&middot;10<sup>41</sup> steps)</h3>
         <p><code>c/abfast.c</code> follows the rules from A(2, 9) up to 48 visits at a time: it reads the next grow/swap digits off the binary expansion of b / (a + b), applies them formally and keeps the block only if both coordinates end at least 16&middot;2<sup>K</sup>, which <code>block_ok</code> in <code>lean/Block.lean</code> proves sound for any guessed digits (refused blocks are redone one visit at a time). 7.985&middot;10<sup>13</sup> visits without b = 3, ending at A(271312121921225, 8162873912833); 43 near visits (1 &le; b &minus; a &le; 8), none with a even and b &minus; a = 4. It reproduces <code>c/abrun.c</code>'s states and near visits at 10<sup>11</sup> and 3&middot;10<sup>12</sup> visits. Steps by T &asymp; 0.68&nbsp;N<sup>3</sup>.</p>
         <p class="where"><code>gcc -O3 -march=native -o abfast c/abfast.c && ./abfast 79850000000000 100000000000</code> (about 1.7&middot;10<sup>9</sup> visits a second; resumable from any <code>prog</code> line of <code>c/abfast_log.txt</code>)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 5.72&middot;10<sup>22</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,903,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 5.72&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC 4b 1903400000</code></p>
       </div>
       <div class="card">
         <h3>It halts from blank tape after 3.47&middot;10<sup>41</sup> steps</h3>

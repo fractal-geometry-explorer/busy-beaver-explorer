@@ -86,6 +86,48 @@ So, as long as the trips into Z return, a trip into a word that starts with `0 1
 leaves its region to the left, and only the case j = 4 + 3k goes on as a clock there. Two of the five exits seen in
 testing are explained this way: B011011 (j ≡ 0 mod 3) and E111111 (j ≡ 1 or 2 mod 3, the nested clock of j = 4 + 3k once its tick k+1 is done).
 
+**The run reduces to one lemma about trips** (22 Nov). Call a *trip* the run from `0 0 0 1 1 A> W` (W any finite
+word) up to the moment the head steps left of those five cells. Take as a hypothesis the
+
+    trip lemma: no trip halts, and no trip leaves its region in state A, D or F.
+
+(A trip leaves in D when C reads a 1 on its first cell, in F when D does.) Then the machine never halts from blank
+tape. The check (`../R02-clock-word/py/bbrun.py`, `MODE=blank`) explores the run from blank tape abstractly. The
+left side is kept as runs: exact up to 9 cells, then counted mod 3. The right side is a window of 8 cells. Every
+configuration `0 0 0 1 1 A>` is replaced by everything the lemma allows: any exit in B, C or E, with any six cells
+and the rest of the tape to the right unknown. The search closes in 395 abstract configurations, none of which halts. With the six exits actually
+seen (B `111001`, `011011`, `111011`; E `111110`, `111101`, `111111`), it closes in 35. (If exits in A or in D are
+allowed as well, the search reaches a halt.) So the halting question is now the trip lemma alone, with no stack, block or phase
+bookkeeping.
+
+The trip lemma holds for every word of up to 30 cells, all 2^30 of them (`../R02-clock-word/c/pexh.c`): no halt, and
+only the six exits above. Proving it for every word is the open part. The same abstract search, run on one trip
+with its left wall, treats inner trips as black boxes. Its justification: in a shortest bad trip, the inner trips are
+shorter, so they are good. With the six exits it finds no halt, but it does find three exits not seen in any real
+trip (B `011110`, E `110101`, E `111010`). Adding them makes it find more. Two refinements do not remove them:
+a table of exits by the first 6 to 8 cells of the word, and a least-fixpoint table that records every cell a trip
+visits (`bbtrip.py`, `bbfix.py`). The traces show why. An inner clock's counter `0^(3c)` on the left decides how
+much the trip writes on the right. Once c is past the cap, the search loses that link. A proof has to carry c
+symbolically, as the nested-clock rule `nest` does.
+
+Two more refinements (28 Nov) do not close it either. (1) The right side kept as runs counted mod 3, like the left
+(`bbrr.py`), with exits that fix the first 8, 10 or 12 cells of the tape (all exits of real trips on words up to 26
+cells): no halt, but the same three false exits remain. A trace explains them. Three inner trips in a row each
+exit in a way real trips allow for the cells they can see. But the second and third read cells that the first
+wrote beyond its exit window, and the search treats those cells as independent. (2) Running the first level of
+inner trips step by step and boxing only deeper ones (`bbnest.py`) is worse: the inline trips' regions are
+summarised with the rest of the left side, and the search then reaches halts. What is missing is a link
+between lengths on the two sides: a counter `0^(3c)` on the left and the blocks of length about 3c it writes on the
+right, with the same c. A search over configurations with shared symbolic lengths, or a case proof by the residue
+of the first block (as in `lean/Residue.lean`) carried through the nested phase ends, is the way on.
+
+Summaries of whole trips (28 Nov, `bbsum.py`, `bbtick.py`): each inner trip replaced by every exit together with the
+whole right side it leaves, as a least fixpoint, and the word after a return kept as one token for "some word reachable
+by repeated trips". No halt was found with right sides of 6 or 8 runs (with 4 runs the cut itself makes false halts).
+But neither search finishes: inside a nested clock a single trip passes 10^6 to 1.5·10^7 abstract configurations,
+the product of thousands of left sides (the clock's recursion stack) and thousands of right sides. A finite search of
+this kind does not look like the way to the lemma. The case proof is.
+
 **Halting.** The only halting transition is F on 0 (`step_none_iff`); F is entered only from D on 1 (1LF, from the
 table), so the machine halts exactly when D reads a 1 whose left neighbour is a 0. A tick whose trips all return is
 proved to finish, so a halt can only come at a phase end. Open: a closed form for P^(2^k) on the words that occur,
@@ -118,6 +160,8 @@ Open.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB tmcheck 1e10` — compare with `tmrun` at every visit (about a minute).
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB run 187` — the phases (about 25 minutes to 10^187).
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/gen_clock.py 1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB` — writes `lean/ClockRules.lean` and `lean/Clock.lean`.
+- `MODE=blank python3 holdouts/R02-clock-word/py/bbrun.py 9 4 2 8` (with `EXTRA` the extra exits allowed): the run from blank tape with every trip replaced by its allowed exits; `python3 holdouts/R02-clock-word/py/bbrun.py 9 4 2 8`: the same for one trip.
+- `holdouts/R02-clock-word/c/pexh.c` (`pexh N LIMIT`): every trip from words of N cells; `c/pexp.c`: exits by prefix.
 - `python3 holdouts/R02-clock-word/py/trip_tree.py 16`: trips decided by a prefix of the word, and how many prefixes stay undecided.
 - `python3 holdouts/1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB/py/instance.py 1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB 470 4` — writes `lean/Instance.lean`.
 - `py/phases.py LOG` prints the events of a `tmrun MACHINE T at E L 400 > LOG` log.
@@ -128,6 +172,7 @@ Open.
 
 ## Next steps
 
+Prove the trip lemma (no halt, no exit in A, D or F, for every word); the run from blank tape then never halts.
 A proof that doesn't depend on the word has to follow nested clocks: a trip is either short or a clock whose phases
 end in the same five exits. The trips that start with a block are now classified by its residue (above), given that
 their own trips return. What remains is a trip whose nested trips exit, and the trips that start with `1` or with a

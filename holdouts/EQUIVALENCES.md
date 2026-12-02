@@ -170,7 +170,7 @@ other four pairs are new, and each was checked from the exact starting relation 
 |---|---|---|---|
 | 1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE / 1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA (F01) | one copy of the period-10 block `1011011011`, 5 cells from the left end | 94,671, all in state A going left or D going right | the regular left part has one copy more; the irregular region that decides halting is the same in both |
 | 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE / 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE (F11) | `01010101` in the background, about 440 cells from the right end | 210,678 | one block of the second machine's sweep counter is 4 longer (same parity) |
-| 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- / 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- (F08) | `0101`, about 250 cells from the left end | 377 | |
+| 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- / 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- (F08) | `0101`, about 250 cells from the left end | 377 | the word sits in the tail of the second machine's pair counter. Both halt (shok-ing/bb6, 1 Dec 2026), at different bounces: `GoodPair` fails at tail visit 101 (bounce 2.674·10^14), where the word reaches the tail's active end |
 | 1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- / 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- (F06) | `0101` near the right end | 64 | the second item list is the first with one item 2 longer (all 2·10^7 sweeps checked on the item model of the first machine); that item drifts into the far-end items where a halt would be decided, so this coupling probably breaks before it matters |
 
 **Lean.** `tools/lean/TM/Insert.lean` proves the general statement `halts_iff_of_good`: if `c'` is `c` with a word

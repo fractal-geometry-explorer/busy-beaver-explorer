@@ -106,6 +106,25 @@ def wiki_link(page):
     return f'<a href="{html.escape(url)}">{html.escape(page.replace("_", " "))}</a>'
 
 
+def main_text(e):
+    """Whether the version merged into cryptids' main branch is the one built here."""
+    g = e.get("main")
+    if not g:
+        return ""
+    if g.get("identical"):
+        r = g.get("rechecked")
+        return ("The file merged into their main branch is identical to the one built here"
+                + (f", and it builds again at their main commit <code>{g['commit']}</code> (Lean {r['lean']}, {r['date']})"
+                   if r else "") + ". ")
+    r = g.get("rechecked")
+    t = "DeepMind revised the file before merging it. "
+    if r:
+        t += (f"We rebuilt the merged version at their main commit <code>{g['commit']}</code> with Lean {r['lean']} on "
+              f"{r['date']}: it still rests only on the axioms {', '.join(r['axioms'])}, and its transition table "
+              "still matches this machine. ")
+    return t
+
+
 def deepmind_entry(M, e, decision):
     """The "elsewhere" entry for a machine's Lean file in google-deepmind/cryptids."""
     dm = external()["deepmind"]
@@ -114,7 +133,9 @@ def deepmind_entry(M, e, decision):
         link = (f"<a href=\"{dm['repo']}/blob/{e['commit']}/BusyBeaver/BB6/{e['path']}\">"
                 f"{html.escape(e['path'].rsplit('/', 1)[-1])}</a> in "
                 f"<a href=\"{dm['repo']}/pull/{e['pr']}\">google-deepmind/cryptids pull request {e['pr']}</a> "
-                f"(commit <code>{e['commit']}</code>, {e['date']}; open, not merged into their main branch)")
+                f"(commit <code>{e['commit']}</code>, {e['date']}; " +
+                (f"merged into their main branch on {e['main']['date']}, merge commit <code>{e['main']['merge']}</code>)"
+                 if e.get("main") else "open, not merged into their main branch)"))
     else:
         link = (f"<a href=\"{dm['base']}{e['path']}\">{html.escape(e['path'].rsplit('/', 1)[-1])}</a> in "
                 f"<a href=\"{dm['repo']}\">google-deepmind/cryptids</a> (commit <code>{dm['commit']}</code>, {dm['date']})")
@@ -137,7 +158,7 @@ def deepmind_entry(M, e, decision):
                             f"{c['date']}: the theorem <code>{html.escape(c['theorem'])}</code> states "
                             f"<code>{'IsNotHalt' if k == 'nonhalting' else 'IsHalt'} target</code> from the blank tape, it rests "
                             f"only on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this "
-                            "machine. It is stated on DeepMind's definitions, not this repository's. " +
+                            "machine. It is stated on DeepMind's definitions, not this repository's. " + main_text(e) +
                             ("The verdict on this page rests on this proof." if decision == k else same.strip())}
         return {"kind": "report", "title": f"Reported: proved in DeepMind's Lean that it {CLAIM[k]}",
                 "text": f"{link} proves that this machine {CLAIM[k]}{note}{port}. It was not compiled here, so the "
@@ -201,12 +222,91 @@ def wiki_entry(M):
     return {"kind": "label", "title": "On the bbchallenge wiki", "text": text}
 
 
+def merged_text(g):
+    """How a merged pull request reached busycoq's BB6 branch, for the "elsewhere" box."""
+    t = f"busycoq's maintainer merged it into the BB6 branch on {g['date']} "
+    if not g.get("revised"):
+        return t + f"(commit <code>{g['commit']}</code>), and the merged file is identical to the one compiled here. "
+    t += f"(merge commit <code>{g['commit']}</code>)"
+    files = ", ".join(f"<code>{html.escape(f)}</code>" for f in g.get("files", []))
+    return (t + " after rewriting the proof; it now lives in " + files + " on the BB6 branch (head "
+            f"<code>{g.get('head', g['commit'])}</code>). " + recheck_text(g))
+
+
+def recheck_text(g):
+    """Whether the rewritten, merged version was rebuilt here."""
+    r = g.get("rechecked")
+    if not r:
+        return ("The rewritten version was not recompiled here"
+                + (", and it is checked with <code>native_cast_no_check</code>, which also trusts Coq's native compiler"
+                   if g.get("native") else "") + ". ")
+    ax = r.get("axioms") or []
+    axt = ("<code>Print Assumptions</code> reports no axioms" if not ax else
+           "it rests only on " + ", ".join(html.escape(a) for a in ax))
+    return (f"We rebuilt the BB6 branch at <code>{r['head']}</code> with Coq {r['coq']} on {r['date']} and the "
+            f"rewritten proof compiles: {axt}"
+            + ("; Coq's native compiler was off, so its <code>native_cast_no_check</code> steps were checked by the "
+               "kernel's bytecode machine instead" if g.get("native") else "") + ". ")
+
+
 def elsewhere(M, decision="open"):
     """The "elsewhere" entries of a machine: [{kind, title, text}], kind "proof" (checked here), "report" (a proof
     outside this repository that was not compiled here) or "label" (a heuristic name)."""
     ext = external()
     e = ext["machines"].get(M, {})
     out = []
+    x = e.get("external_proof")
+    if x and x.get("text"):
+        out.append({"kind": "proof", "title": x.get("title") or f"Proved outside this repository, partly by computation: it {CLAIM[x['claim']]}",
+                    "text": x["text"]})
+    elif x:
+        c = x["compiled"]
+        out.append({"kind": "proof", "title": f"Proved outside this repository, partly by computation: it {CLAIM[x['claim']]}",
+                    "text": f"<a href=\"{x['url']}\">{html.escape(x['url'].split('github.com/')[1])}</a> "
+                            f"({html.escape(x['by'])}, {x['date']}, commit <code>{x['commit']}</code>) computed "
+                            f"{html.escape(x['bit'])}. Its run: {html.escape(x['run'])}. Its Rocq theorems "
+                            f"({', '.join('<code>' + t + '</code>' for t in c['theorems'])}) state that this bit being odd "
+                            f"makes the machine halt, on busycoq's definitions; we compiled them with Coq {c['coq']} on "
+                            f"{c['date']} ({c['seconds']} s, no axioms; {html.escape(c['base'])}) and ran "
+                            f"{html.escape(x['run_check'])}. Independently, this repository's Lean proves the same "
+                            f"implication from its own model ({html.escape(x['lean_here'])}). The computation of the bit "
+                            "itself was not repeated here."})
+    u = e.get("off_515")
+    if u:
+        ul = ext["upstream_list"]
+        if u.get("claim"):
+            out.append({"kind": "report", "title": f"Resolved upstream: it {CLAIM[u['claim']]}",
+                        "text": f"bbchallenge's newer list of {ul['count']} BB(6) holdouts (received {ul['received']}) "
+                                f"no longer includes this machine: {html.escape(u['basis'])}."
+                                + (" That agrees with the verdict on this page." if decision == u["claim"] else
+                                   " This page's own ledger may still list halting as open." if decision == "open" else
+                                   " <b>That disagrees with the result here.</b>")})
+        else:
+            pa = u["partner"]
+            basis = html.escape(u["basis"]).replace(pa, f'<a href="../{pa}/explainer.html">{pa}</a>', 1)
+            out.append({"kind": "report", "title": "Off the upstream list: a duplicate of another holdout",
+                        "text": f"bbchallenge's newer list of {ul['count']} BB(6) holdouts (received {ul['received']}) "
+                                f"no longer includes this machine. It was {basis}. Its halting is still open."})
+    for r in e.get("reductions", []):
+        meta = ext["prs"][str(r["n"])]
+        c = r["compiled"]
+        out.append({"kind": "report", "title": "An outside Rocq reduction, compiled here (halting stays open)",
+                    "text": f"<a href=\"{ext['busycoq']}/pull/{r['n']}\">busycoq pull request {r['n']}</a> "
+                            f"({html.escape(meta['author'])}, {meta['date']}; open) proves <code>{html.escape(r['theorem'])}</code> "
+                            f"in <code>{html.escape(r['file'])}</code>: the machine halts from blank tape exactly when "
+                            f"{html.escape(r['what'])}. It is not a proof either way. We compiled it on busycoq's BB6 "
+                            f"branch (commit <code>{c['base']}</code>) with Coq {c['coq']} on {c['date']}, in {c['seconds']} s; "
+                            + ("<code>Print Assumptions</code> reports no axioms." if not c.get("axioms") else
+                               "it rests only on " + ", ".join(html.escape(a) for a in c["axioms"]) + ".")
+                            + (" " + html.escape(r["note"]) if r.get("note") else "")})
+    pp = e.get("pending_pr")
+    if pp:
+        out.append({"kind": "report",
+                    "title": f"Solved by a pending busycoq pull request: it {CLAIM[pp['claim']]}",
+                    "text": f"<a href=\"{ext['busycoq']}/pull/{pp['pr']}\">busycoq pull request {pp['pr']}</a>"
+                            + (" (a draft)" if pp.get("draft") else "") +
+                            f" proves that this machine {CLAIM[pp['claim']]}. It is not merged yet, so the machine is "
+                            f"still on bbchallenge's list of {ext['upstream_list']['count']} holdouts."})
     c = ext["coq_here"].get(M)
     if c:
         stmt = c.get("statement", "~ halts tm c0")
@@ -217,13 +317,30 @@ def elsewhere(M, decision="open"):
         if c.get("note"):
             text += " " + c["note"]
         if c.get("shorter"):
-            text += (f" A shorter proof of the same theorem ({c['shorter']}) is on a branch of our fork of busycoq, "
-                     f"ready to be proposed upstream: "
+            text += (f" A shorter proof of the same theorem ({c['shorter']}) is on a branch of our fork of busycoq"
+                     + (": " if e.get("merged", {}).get("pr") else ", ready to be proposed upstream: ") +
+                     f"<a href=\"{c['branch']}\">{html.escape(c['branch'].rsplit('/', 1)[1])}</a>.")
+        elif c.get("branch") and e.get("merged", {}).get("pr"):
+            text += (f" The same files are on a branch of our fork of busycoq: "
                      f"<a href=\"{c['branch']}\">{html.escape(c['branch'].rsplit('/', 1)[1])}</a>.")
         elif c.get("branch"):
             text += (f" The same files are on a branch of our fork of busycoq, ready to be proposed upstream: "
                      f"<a href=\"{c['branch']}\">{html.escape(c['branch'].rsplit('/', 1)[1])}</a>.")
         out.append({"kind": "proof", "title": "Proved in Coq" if c.get("only") else "Also proved in Coq", "text": text})
+    g = e.get("merged")
+    if g and g.get("pr") and not any(p["n"] == g["pr"] for p in e.get("prs", [])):
+        out.append({"kind": "report", "title": f"Merged upstream: it {CLAIM[g['claim']]}",
+                    "text": f"The Coq proof from this repository was submitted as "
+                            f"<a href=\"{ext['busycoq']}/pull/{g['pr']}\">busycoq pull request {g['pr']}</a>. "
+                            + merged_text(g)})
+    q = e.get("merged_equivalence")
+    if q:
+        out.append({"kind": "report", "title": "Merged upstream: halts exactly when another holdout does",
+                    "text": f"<a href=\"{ext['busycoq']}/pull/{q['pr']}\">busycoq pull request {q['pr']}</a>, merged "
+                            f"into the BB6 branch on {q['date']} (commit <code>{q['commit']}</code>, file "
+                            f"<code>{html.escape(', '.join(q['files']))}</code>), proves that this machine halts from "
+                            f"blank tape exactly when <a href=\"../{q['partner']}/explainer.html\">{q['partner']}</a> "
+                            "does. It decides neither machine, so halting stays open."})
     if e.get("merged") and not e["merged"].get("pr"):
         g = e["merged"]
         out.append({"kind": "report", "title": f"Proved outside this repository: it {CLAIM[g['claim']]}",
@@ -247,9 +364,7 @@ def elsewhere(M, decision="open"):
                         "text": f"<a href=\"{ext['busycoq']}/pull/{pr['n']}\">busycoq pull request {pr['n']}</a> "
                                 f"({html.escape(meta['author'])}, {meta['date']}) contains a Rocq proof that this machine "
                                 f"{CLAIM[pr['claim']]} (<code>{html.escape(pr['file'])}</code>). " +
-                                (f"busycoq's maintainer merged it into the BB6 branch on {e['merged']['date']} (commit "
-                                 f"<code>{e['merged']['commit']}</code>), and the merged file is identical to the one "
-                                 "compiled here. " if e.get("merged", {}).get("pr") == pr["n"] else
+                                (merged_text(e["merged"]) if e.get("merged", {}).get("pr") == pr["n"] else
                                  "The pull request is open: not merged and not reviewed by the maintainer. ") +
                                 "We compiled the file on busycoq's BB6 branch "
                                 f"(commit <code>{c['base']}</code>) with Coq {c['coq']} on {c['date']}, in " + (f"about {c['core_hours']} core-hours" if c.get('core_hours') else f"{c['seconds']} s") + ": "
@@ -355,6 +470,14 @@ def standing_line(M, decision, level="lean"):
                 "text": where + ", and the proof was compiled here with only the "
                         "standard axioms. It is their proof, on their definitions, not one written in this repository; "
                         "the ledger below says what this repository checked on its own."}
+    if kind == "computed" and e.get("external_proof", {}).get("standing"):
+        return {"kind": kind, "label": e["external_proof"]["standing"]["label"],
+                "text": e["external_proof"]["standing"]["text"]}
+    if kind == "computed" and e.get("external_proof"):
+        return {"kind": kind, "label": f"Decided by an outside certified computation: it {CLAIM[decision]}",
+                "text": "An outside computation found the one bit that decides it, with a probabilistic certificate. "
+                        "That the bit decides halting is proved in Rocq (compiled here) and in Lean here; the computation "
+                        "itself was not repeated here. The ledger below says what each part rests on."}
     if kind == "computed":
         return {"kind": kind, "label": f"Computed, not proved: it {CLAIM[decision]}",
                 "text": "An exact accelerated computation in this repository finds this. It is not a Lean proof of "
@@ -552,6 +675,9 @@ def index_rows(triage, known, spec_by):
             "ob": outside_by(M, rows[-1]["dec"]),
             "ws": e["wiki_solved"]["claim"] if e.get("wiki_solved") else "",
             "fm": families()["machine"].get(M, ""),
+            "up": ([e["off_515"].get("claim") or "dup"] if e.get("off_515") else []),
+            "pp": ([e["pending_pr"]["pr"], e["pending_pr"]["claim"]] + ([1] if e["pending_pr"].get("draft") else [])
+                   if e.get("pending_pr") else []),
         })
         rows[-1].update(lean_results(M, folder, s))
     return rows
@@ -641,6 +767,10 @@ td.fm{white-space:nowrap;font-family:var(--mono);font-size:.75rem}
  <p>The list is a moving target. Since it was drawn up, proofs for some of these machines have appeared here and
  elsewhere; the bar below sorts the machines by where each one stands, and keeps what this repository checked apart
  from what others report (__ASOF__).</p>
+ <p>bbchallenge has since published a shorter list of <b>515</b> holdouts (received 30 November 2026). The 93 machines
+ it dropped stay on this map, marked <i>off the 515 list</i> with the verdict upstream (92 were proved in busycoq's BB6
+ branch; one was dropped as the duplicate of an equivalent machine). Nine machines still on it are solved by busycoq
+ pull requests that are not merged yet. The <i>Lean results</i> chips filter both.</p>
  <p><b>New:</b> the <a href="recent.html">latest results</a>, newest first, and the
  <a href="families.html">families of the undecided machines</a>, each family with its mechanism, what is known and the
  technique that could settle it, and the <a href="ranking.html">machines closest to being solved</a>.</p>
@@ -757,7 +887,13 @@ function visible(r){
   const s = (r.id + " " + r.m + " " + r.n + " " + r.k + " " + r.sum + " " + r.g + " " + r.tc + " " + (r.mp ? r.mp.v + " " + r.mp.h : "") + " " + r.ht.map(h => h.m).join(" ") + " " + r.pr.map(p => "PR" + p[0] + " PR " + p[0]).join(" ") + (r.dm ? " deepmind " + r.dm.k : "") + (r.ws ? " wiki solved" : "") + " " + r.fm + " " + (FN[r.fm] || "")).toLowerCase();
   return s.includes(q);
 }
-function standingText(r){
+function standingText(r){ return standingBase(r) + upText(r); }
+function upText(r){
+  if (r.up.length) return r.up[0] === "dup" ? "; <i>off the 515 list (a duplicate)</i>" : `; <i>off the 515 list: ${WORD[r.up[0]]} upstream</i>`;
+  if (r.pp.length) return `; <i>pending PR ${r.pp[0]}${r.pp[2] ? " (draft)" : ""}` + (r.pr.some(p => p[0] === r.pp[0]) ? "" : `: ${WORD[r.pp[1]]}`) + ", still on the 515 list</i>";
+  return "";
+}
+function standingBase(r){
   const prs = r.pr.map(p => `PR ${p[0]}: ${WORD[p[1]]}`).join(", ");
   if (r.st === "here") return `<b>${WORD[r.dec]}</b>, proved here` + (r.lv === "coq" ? " (Coq)" : r.coq ? " (Lean and Coq)" : " (Lean)") + (prs ? `; also ${prs}` : "");
   if (r.st === "computed") return `<b>${WORD[r.dec]}</b>, computed here, not proved` + (prs ? `; also ${prs}` : "");
@@ -776,7 +912,7 @@ function stats(){
   for (const b of $("bar").querySelectorAll("button")) b.onclick = () => { const k = b.dataset.s; activeS.has(k) ? activeS.delete(k) : activeS.add(k); render(); };
   const named = rows.filter(r => r.n).length, coq = rows.filter(r => r.coq).length;
   const halts = rows.filter(r => r.st === "pr" && r.pr.some(p => p[1] === "halts")).length;
-  $("stats").innerHTML = [[rows.length, "holdouts on the list of 30 October 2026"], [coq, "proved here in both Lean and Coq"],
+  $("stats").innerHTML = [[rows.length, "holdouts on the list of 30 October 2026"], [rows.filter(r => !r.up.length).length, "still on bbchallenge's newer list of 515"], [coq, "proved here in both Lean and Coq"],
     [halts, "of the outside proofs awaiting review say the machine halts"], [named, "with a community name"]]
     .map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join("");
 }
@@ -820,7 +956,10 @@ const RF = [
   ["both", "map formalized here and in DeepMind's Lean", r => r.dm && r.dm.k === "map" && r.dm.h === "iff", "both repositories prove a halts-iff map, written independently"],
   ["dmm", "map only in DeepMind's Lean", r => r.dm && r.dm.k === "map" && r.dm.h !== "iff", "google-deepmind/cryptids proves a halts-iff map that this repository has only with a condition, or not at all; all 15 compiled here"],
   ["ws", "solved on the wiki (reported)", r => !!r.ws, "the bbchallenge wiki lists the machine as solved; not compiled here"],
-  ["big", "Lean no-halt bound past 10<sup>100</sup>", r => (r.bl ?? 0) >= 100, "Lean proves no halt for at least 10^100 steps from blank tape"]];
+  ["big", "Lean no-halt bound past 10<sup>100</sup>", r => (r.bl ?? 0) >= 100, "Lean proves no halt for at least 10^100 steps from blank tape"],
+  ["off", "off the 515 list", r => r.up.length > 0, "not on bbchallenge's newer list of 515 holdouts: resolved upstream, or dropped as a duplicate"],
+  ["on", "on the 515 list", r => r.up.length === 0, "still on bbchallenge's newer list of 515 holdouts"],
+  ["pp", "solved by a pending busycoq PR", r => r.pp.length > 0, "still on the 515 list, but an open busycoq pull request solves it"]];
 let activeR = new Set();
 function rvisible(r){ for (const [k, , f] of RF) if (activeR.has(k) && !f(r)) return false; return true; }
 function pow10(x){ if (x == null) return ""; if (x < 6) return Math.round(10 ** x).toLocaleString("en-US");

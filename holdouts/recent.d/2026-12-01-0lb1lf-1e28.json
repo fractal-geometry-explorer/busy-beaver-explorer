@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-01",
+ "prs": [],
+ "kind": "bound",
+ "title": "0LB1LF: no halt in 1.37·10^28 steps",
+ "text": "The guarded chain-phase engine for 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF ran on past slow phases near 7&middot;10<sup>26</sup> and 3.35&middot;10<sup>27</sup>: no halt in 13,728,939,566,142,554,738,957,499,028 steps.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF"
+ ]
+}

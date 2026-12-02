@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 29 November 2026.",
  "verdict": [
-  "<b>Open; probviously halting, astronomically late.</b> At each E-pass the run is a pair (context word c, block length n): n &rarr; (3n+&delta;)/2 and c &rarr; c', decided by c and n mod 4. The arithmetic is now derived from the machine and proved in Lean for every context and every n; the context is rewritten like a binary counter read from the right. Two rules halt (<code>11111</code> and <code>1111011</code> with &lceil;n/2&rceil; odd; proved). The bits &lceil;n/2&rceil; mod 2 are provably uniform over residues of n, so halting has a fixed rate of 8.9&middot;10<sup>&minus;13</sup> per pass: a halt is expected after about 1.1&middot;10<sup>12</sup> passes. No halt in the first 4.3&middot;10<sup>9</sup> passes (2<sup>18</sup> of them proved in Lean, more than 10<sup>45000</sup> steps)."
+  "<b>Halts, by computation; not yet proved.</b> Iterating the map exactly, the halting rule <code>1111011</code> with &lceil;n/2&rceil; odd applies at pass 731,899,010,930 (0-based, from the first E-event at step 153). That is the pass Thomas Reus reported (his Bell 731,899,010,932), so two independent programs agree. The orbit visits 87 contexts up to the halt, all already in the Lean table; a Lean proof now needs only one long run of the proved-sound 2-adic checker. Background: At each E-pass the run is a pair (context word c, block length n): n &rarr; (3n+&delta;)/2 and c &rarr; c', decided by c and n mod 4. The arithmetic is now derived from the machine and proved in Lean for every context and every n; the context is rewritten like a binary counter read from the right. Two rules halt (<code>11111</code> and <code>1111011</code> with &lceil;n/2&rceil; odd; proved). The bits &lceil;n/2&rceil; mod 2 are provably uniform over residues of n, so halting has a fixed rate of 8.9&middot;10<sup>&minus;13</sup> per pass: a halt is expected after about 1.1&middot;10<sup>12</sup> passes. No halt in the first 4.3&middot;10<sup>9</sup> passes (2<sup>18</sup> of them proved in Lean, more than 10<sup>45000</sup> steps)."
  ],
  "claims": [
   {
@@ -76,6 +76,12 @@
    "where": "<code>c/orbit.c 32</code>, <code>py/orbit_check.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "Halts at pass 731,899,010,930",
+   "text": "<code>c/vstream.c</code> iterates the same map as <code>c/orbit.c</code>, from (<code>1</code>, 19), in 171 chunks of 2<sup>32</sup> passes. Between chunks it keeps n<sub>j</sub> mod 2<sup>K&minus;j+1</sup>, at most 2.7&middot;10<sup>11</sup> bits, in a file on disk and updates it in one streaming pass; the dropped low bits are checked to be zero. At pass 731,899,010,930 the context is <code>1111011</code> and n &equiv; 1 mod 4, a halting rule. That is the halt Thomas Reus reported for this orbit. The run took about 4 days of computing on 4 cores with 15 GB of memory. It agrees with <code>c/orbit.c</code> at 2<sup>24</sup> and 2<sup>26</sup> passes (n mod 2<sup>64</sup>, the final context, every context count), also when stopped and resumed. 87 contexts occur; the list, with first passes and visit counts, is in <code>py/contexts-to-halt.txt</code>.",
+   "where": "<code>c/vstream.c</code>, <code>py/contexts-to-halt.txt</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Probviously halting, after about 10<sup>12</sup> passes",
    "text": "The bits &lceil;n/2&rceil; mod 2 of the next k passes are a bijective image of n mod 2<sup>k+1</sup> for every context, so they are fresh fair bits whatever the size of n. The context is then a Markov chain with absorption rate 8.87&middot;10<sup>&minus;13</sup> per pass (mean 1.1&middot;10<sup>12</sup> passes); its stationary distribution matches the orbit's context frequencies to four digits. A halt in the 4.3&middot;10<sup>9</sup> passes checked had probability 0.4 %.",
@@ -102,13 +108,13 @@
   {
    "level": "kernel",
    "title": "A 2-adic halting check, proved sound",
-   "text": "This machine is one of the seven of the vampire family. If the 2-adic checker <code>Adic.seg</code> finds a halting table entry on the orbit of its first E-event, the machine halts from blank tape. The checker works on n mod 2<sup>k+1</sup> by divide and conquer, as <code>c/orbit.c</code> does, and keeps n as a list of digits, so it can reach the reported halt near 10<sup>12</sup> passes. It has not been run that far: that needs the contexts of the orbit up to the halt and a machine with a few hundred GB of memory.",
+   "text": "This machine is one of the seven of the vampire family. If the 2-adic checker <code>Adic.seg</code> finds a halting table entry on the orbit of its first E-event, the machine halts from blank tape. The checker works on n mod 2<sup>k+1</sup> by divide and conquer, as <code>c/orbit.c</code> does, and keeps n as a list of digits, so it can reach the reported halt near 10<sup>12</sup> passes. It has not been run that far yet. The contexts are now known (87, all in the table, from <code>c/vstream.c</code>), so what is left is the run itself, on a machine with a few hundred GB of memory.",
    "where": "<code>H121010.halts_of_seg</code>, <code>bb6-vampire-family/lean/Adic/Machines.lean</code>"
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. A halt is expected after about 10<sup>12</sup> passes, i.e. some 10<sup>7&middot;10<sup>10</sup></sup> steps; deciding it needs control of the parity sequence of a 3/2-Collatz orbit.",
+   "title": "Is the halt proved?",
+   "text": "Not yet. The halt at pass 731,899,010,930 comes from two independent computations, ours and Thomas Reus's, not from a proof. To make it a kernel- or native-checked theorem, run <code>Adic.seg</code> to that pass with the existing table. At the halt n has about 4.3&middot;10<sup>11</sup> bits, so the machine runs for roughly 10<sup>2.6&middot;10<sup>11</sup></sup> steps (a pass takes on the order of n<sup>2</sup> steps).",
    "where": ""
   },
   {
@@ -128,8 +134,13 @@
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- R D 0 bfs 300"
  ],
  "explainer": {
-  "lede": "Probably yes, but so late that no computer could ever watch it. The machine multiplies a number n by about 3/2 again and again; a short word on the far left of the tape is updated after every pass like a binary counter, steered by one bit of n per pass. Two values of that word make the machine stop. Those bits behave like coin flips, and the coins would land right about once in a trillion passes.",
+  "lede": "It halts, astronomically late: a computation found the halt 731,899,010,930 passes in, where Thomas Reus had reported it. The machine multiplies a number n by about 3/2 again and again; a short word on the far left of the tape is updated after every pass like a binary counter, steered by one bit of n per pass. Two values of that word make the machine stop. The bits behave like coin flips, and the right ones came up after 7.3&middot;10<sup>11</sup> passes, about when the odds said they would.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "pass 731,899,010,930",
+    "text": "The halting rule <code>1111011</code> (with &lceil;n/2&rceil; odd) is reached there, by an exact 4-day run (<code>c/vstream.c</code>) that agrees with Thomas Reus's report."
+   },
    {
     "level": "trusted",
     "value": "4.3&middot;10<sup>9</sup> passes",
@@ -213,6 +224,8 @@
    }
   ]
  },
- "summary": "3/2-Collatz n -> (3n+d)/2 (proved in Lean for every n) driven by a binary-counter-like context word; two rules halt (proved); the bits are provably fair, so a halt is expected after ~10^12 passes (probviously halting); no halt in 4.3e9 passes.",
- "family": "3/2 Collatz with a binary-counter context word (probviously halting, very late)"
+ "summary": "3/2-Collatz n -> (3n+d)/2 (proved in Lean for every n) driven by a binary-counter-like context word; two rules halt (proved). An exact run (c/vstream.c) reaches the halting rule 1111011 at pass 731,899,010,930, matching Thomas Reus's report: halts by computation, Lean proof pending (2-adic checker run).",
+ "family": "3/2 Collatz with a binary-counter context word (halts by computation, very late)",
+ "decision": "halts",
+ "decision_level": "trusted"
 }

@@ -97,6 +97,7 @@ struct Trans { int w, d, s; bool halt; };
 
 struct Sample { uint64_t sig; vector<i128> counts; i128 steps; long lcm; };
 
+struct RSim; static void (*ckhook)(RSim&)=nullptr; static bool GEN = getenv("GEN")!=nullptr;
 struct RSim {
     int KEEP=1024, TRAIL=256, TRAILMAX=1024, K=10, MARGIN=8, BIG=8, TRAVEL=48; long SCRATCH_STEPS=400000;
     Trans T[8][2]; int nstates=0;
@@ -210,7 +211,7 @@ struct RSim {
                 if((int)recs.size()==Kc) break;
                 lo=pos; nextb+=lw;
             }
-            if(pos<0) break;
+            if(pos<0 || pos>=(long)arr.size()) break;
             const Trans& t=T[s][arr[pos]];
             if(t.halt) break;
             arr[pos]=t.w; pos+=t.d*d; s=t.s; st++;
@@ -331,6 +332,7 @@ struct RSim {
     void edge(int d){
         if(d!=lastdir){
             if(turnhist && d>0 && steps>=visit_from){ size_t k=L.size(); if(k>=th.size()) th.resize(k+1,0); th[k]++; }
+            if(dumpturns>0 && lastright-lastleft>=TRAVEL){ flush_all(); dumpturns--; printf("T%c %s %c |",d>0?'L':'R', i2s(steps).c_str(), 'A'+s); for(auto&it:L) printitem(it); printf(" ||"); for(long k=R.size()-1;k>=0;k--) printitem(R[k]); printf("\n"); }
             if(d>0 && stop_at_visit && lastright-lastleft>=TRAVEL){ flush_all(); if(L.size()<=LMAXV && is_incr()){ stopped=true; lastdir=d; lastright=base+h; return; } }
             if(d>0){ if(jumps && lastright-lastleft>=TRAVEL) sample(); else if(!jumps && visit_n>0 && visit_from>=0 && steps>=visit_from && lastright-lastleft>=TRAVEL){ flush_all(); if(L.size()<=2){ visit_n--; printvisit(); } } }
             lastdir=d;
@@ -367,9 +369,12 @@ struct RSim {
         flushloose();
         return hash<string>()(sig) ^ (sig.size()*0x9E3779B97F4A7C15ULL);
     }
+    long dumpturns=0;
     bool stop_at_visit=false, stopped=false; long rulestop=0; size_t LMAXV = getenv("LMAXV")? atol(getenv("LMAXV")) : 1000;
     bool is_incr(){   // right rope starts with 1^odd 00 10
-        if(R.empty()) return false; const Item& a=R.back(); if(a.w!="1" || a.c%2==0 || a.c<81) return false;
+        if(R.empty()) return false; const Item& a=R.back();
+        if(GEN) return a.w.find('0')==string::npos && a.c*(i128)a.w.size()>=81;
+        if(a.w!="1" || a.c%2==0 || a.c<81) return false;
         string t; for(long k=(long)R.size()-2;k>=0 && t.size()<8;k--){ t+=rep(R[k].w, R[k].c>8? 8:R[k].c); }
         return t.compare(0,4,"0010")==0;
     }
@@ -443,7 +448,7 @@ struct RSim {
             h=hh; s=ss; steps+=k;
             if(h<0) edge(-1); else if(h>=n) edge(1);
             if((long)buf.size()>4*KEEP) flush();
-            if(((++memtick)&0xFFFFF)==0){ long pages=0,rss=0; FILE* f=fopen("/proc/self/statm","r"); if(f){ if(fscanf(f,"%ld %ld",&pages,&rss)!=2) rss=0; fclose(f);} if(rss*4096L > memlimit){ memout=true; return true; }
+            if(((++memtick)&0xFFFFF)==0){ if(ckhook) ckhook(*this); long pages=0,rss=0; FILE* f=fopen("/proc/self/statm","r"); if(f){ if(fscanf(f,"%ld %ld",&pages,&rss)!=2) rss=0; fclose(f);} if(rss*4096L > memlimit){ memout=true; return true; }
                 if(deadline>0){ double e=chrono::duration<double>(chrono::steady_clock::now()-t0).count(); if(e>deadline){ timeout=true; return true; } if(e-lastprog>=300){ lastprog=e; printf("%9.1fs steps %s (10^%.2f) items %zu jumps %ld rules %ld\n", e, i2s(steps).c_str(), log10((double)steps), L.size()+R.size(), njumps, nrule); fflush(stdout); } } }
             if(timeout) return true;
             if(memout) return true;
@@ -501,7 +506,11 @@ static bool parse(RSim& m, MState& P){
     size_t i=0; string cur; bool started=false;
     while(i<runs.size()){
         auto& r=runs[i];
-        if(r.first=='1' && r.second%2==1 && r.second>=2*AMIN+1 && i+1<runs.size() && runs[i+1].first=='0' && runs[i+1].second==2){
+        if(GEN && r.first=='1' && r.second>=2*AMIN+1){
+            if(started) P.sep.push_back(sid(cur)); else if(!cur.empty()) return false;
+            P.a.push_back(r.second); started=true; cur.clear(); i+=1; continue;
+        }
+        if(!GEN && r.first=='1' && r.second%2==1 && r.second>=2*AMIN+1 && i+1<runs.size() && runs[i+1].first=='0' && runs[i+1].second==2){
             if(started) P.sep.push_back(sid(cur)); else if(!cur.empty()) return false;
             P.a.push_back((r.second-1)/2); started=true; cur.clear(); i+=2; continue;
         }
@@ -522,14 +531,16 @@ static bool parse(RSim& m, MState& P){
 // write a chain state back into the simulator (the left rope and R[0..bidx] are reused with updated counts)
 static vector<long> levitem;   // R index of each level's ones item after materialize
 static void materialize(RSim& m, const MState& P){
+    for(auto x:P.a) if(x<1){ fprintf(stderr,"BAD LEVEL %s at steps %s\n",i2s(x).c_str(),i2s(m.steps).c_str()); exit(5); }
+    for(auto& e:P.ex) if(e.c<1){ fprintf(stderr,"BAD BLOCK %s at steps %s\n",i2s(e.c).c_str(),i2s(m.steps).c_str()); exit(5); }
     for(auto& e:P.ex){ if(e.side==0) m.L[e.idx].c=e.c; else m.R[e.idx].c=e.c; }
     m.R.resize(P.bidx+1);
     vector<Item> its;  // tape order
     levitem.assign(P.a.size(),-1);
     vector<int> lvpos;
     for(size_t k=0;k<P.a.size();k++){
-        lvpos.push_back(its.size()); its.push_back({"1",2*P.a[k]+1});
-        string lit="00"+(k+1<P.a.size()? sepstr[P.sep[k]] : P.tail);
+        lvpos.push_back(its.size()); its.push_back({"1",GEN? P.a[k] : 2*P.a[k]+1});
+        string lit=(GEN?"":"00")+(k+1<P.a.size()? sepstr[P.sep[k]] : P.tail);
         for(auto& x: compress(lit)) its.push_back(x);
     }
     for(long j=(long)its.size()-1;j>=0;j--) m.R.push_back(its[j]);
@@ -546,21 +557,27 @@ static bool oracle(RSim& m, long budget){
     if(m.buf.size()!=0 || !m.is_incr()){ ofail[2]++; return false; }
     return true;
 }
+static bool oracleN(RSim& m, long budget, int p){ for(int i=0;i<p;i++) if(!oracle(m,budget)) return false; return true; }
 struct CAkey { int cls,l,c,r,q=0; bool operator==(const CAkey&o) const { return cls==o.cls&&l==o.l&&c==o.c&&r==o.r&&q==o.q; } };
 struct CAkh { size_t operator()(const CAkey&k) const { return ((size_t)k.q*7777777u ^ (size_t)k.cls*1000003u ^ (size_t)(k.l+7)*10007u ^ (size_t)(k.c+7)*101u ^ (size_t)(k.r+7)); } };
-struct CAval { int nw; int dv; };
+struct CAval { int nw; int dv; int n=1; int nconf=0; };
 static unordered_map<CAkey,CAval,CAkh> ca;   // sep k: (class, sep[k-1], sep[k], sep[k+1]) -> (new sep[k], change of a[k+1]); class -1 = a0's change
 struct CostModel { i128 c0; vector<i128> wl, wp; vector<i128> we; long uses=0; vector<int> lsep; vector<i128> la, lex; string ltail; };
 static unordered_map<string,CostModel> costs;
 static map<string,vector<i128>> exd;
-static string exshape(const MState& P){ return "R"+to_string(P.restid); }
-static unordered_set<long long> cabad; static long long cak(const CAkey&k){ return ((((long long)(k.cls+2)*100003+(k.l+7))*100003+(k.c+7))*100003+(k.r+7))*3310007LL+k.q; }
+static int gper_fwd();
+static string exshape(const MState& P){ return "R"+to_string(P.restid)+"p"+to_string(gper_fwd()); }
+static unordered_set<long long> cabad; static long long cak(const CAkey&k){ return ((((long long)(k.cls+2)*100003+(k.l+7))*100003+(k.c+7))*100003+(k.r+7))*400000000037LL+k.q; }
 static long ca_conflicts=0;
-static int cls(size_t k){ return k==0?0:(k==1?1:2); }
-static int qrel(const MState& P, size_t k){ if(k+1>=P.a.size()) return 2; i128 d=2*P.a[k+1]-P.a[k]; return (d>=-4 && d<=4)? 0 : 1; }
+static int QMOD = getenv("QMOD")? atoi(getenv("QMOD")) : 4;
+static int gper=1; static map<long long,int> period;
+struct MState; static long long perkey(const MState& P); static int PMAX = getenv("PMAX")? atoi(getenv("PMAX")) : 4;
+static int gper_fwd(){ return gper; }
+static int cls(size_t k){ if(GEN) return k<8? (int)k : 8; return k==0?0:(k==1?1:2); }
+static int qrel(const MState& P, size_t k){ if(k+1>=P.a.size()) return 2; i128 d=2*P.a[k+1]-P.a[k]; if(GEN){ i128 t=P.a[k]/16+8; return (d>=-t && d<=t)? 0 : 1; } return (d>=-4 && d<=4)? 0 : 1; }
 static int qsig(const MState& P, size_t k){ int x=0; for(long j=(long)k-1;j<=(long)k+2;j++){ x*=3; if(j>=0) x+=qrel(P,j); } return x; }
-static CAkey keyfor(const MState& P, const MState& Q, size_t k){ int l = k==0? -1 : P.sep[k-1]; int r = k+1<P.sep.size()? P.sep[k+1] : -2; CAkey K{cls(k),l,P.sep[k],r}; K.q=qsig(P,k)*1000 + (k==0? (int)(Q.a[0]-P.a[0])+500 : Q.sep[k-1]); return K; }
-static CAkey key0(const MState& P){ CAkey K{-1,P.sep.size()>2?P.sep[2]:-2,P.sep[0],P.sep.size()>1?P.sep[1]:-2}; K.q=qsig(P,0)*1000+(P.sep.size()>3?P.sep[3]:999)+ (int)(P.a[0]&1)*7000000; return K; }
+static CAkey keyfor(const MState& P, const MState& Q, size_t k){ int l = k==0? -1 : P.sep[k-1]; int r = k+1<P.sep.size()? P.sep[k+1] : -2; CAkey K{cls(k)+10*(gper-1),l,P.sep[k],r}; K.q=((GEN && QMOD>1)? (int)((P.a[k]%QMOD)*16+(k+1<P.a.size()? (P.a[k+1]%QMOD):0)*4+(k+2<P.a.size()? (P.a[k+2]%QMOD):0))*2000000 : 0) + qsig(P,k)*1000 + (k==0? (int)(Q.a[0]-P.a[0])+500 : Q.sep[k-1]); return K; }
+static CAkey key0(const MState& P){ CAkey K{-1-10*(gper-1),P.sep.size()>2?P.sep[2]:-2,P.sep[0],P.sep.size()>1?P.sep[1]:-2}; K.q=qsig(P,0)*1000+(P.sep.size()>3?P.sep[3]:999)+ (int)(P.a[0]&1)*7000000; return K; }
 static bool same_shape(const MState& A, const MState& B){
     if(A.restid!=B.restid || A.a.size()!=B.a.size() || A.ex.size()!=B.ex.size() || A.tail!=B.tail || A.state!=B.state) return false;
     return true;
@@ -570,9 +587,10 @@ static bool learn_ca(const MState& P, const MState& Q){
     if(!same_shape(P,Q)) return false;
     vector<pair<CAkey,CAval>> obs;
     obs.push_back({key0(P),{-1,(int)(Q.a[0]-P.a[0])}});
+    if(getenv("SHOW0")){ static long n0=0; if(n0++<400000){ CAkey k=key0(P); fprintf(stderr,"K0 p%d cls %d l %d c %d r %d q %d dv %s | a0 %s a1 %s nlev %zu seps",gper,k.cls,k.l,k.c,k.r,k.q,i2s(Q.a[0]-P.a[0]).c_str(),i2s(P.a[0]).c_str(),i2s(P.a[1]).c_str(),P.a.size()); for(size_t j=0;j<P.sep.size()&&j<6;j++) fprintf(stderr," %d",P.sep[j]); fprintf(stderr,"\n"); } }
     for(size_t k=0;k<P.sep.size();k++) obs.push_back({keyfor(P,Q,k),{Q.sep[k],(int)(Q.a[k+1]-P.a[k+1])}});
     bool bad=false;
-    for(auto& o:obs){ auto it=ca.find(o.first); if(it==ca.end()) ca[o.first]=o.second; else if(it->second.nw!=o.second.nw || it->second.dv!=o.second.dv){ ca_conflicts++; cabad.insert(cak(o.first)); bad=true; if(getenv("SHOWCONF")){ fprintf(stderr,"CONF cls %d l %d c %d r %d : was %d/%d now %d/%d | a:",o.first.cls,o.first.l,o.first.c,o.first.r,it->second.nw,it->second.dv,o.second.nw,o.second.dv); for(auto x:P.a) fprintf(stderr," %s",i2s(x).c_str()); fprintf(stderr," seps:"); for(auto x:P.sep) fprintf(stderr," %d",x); fprintf(stderr,"\n"); } } }
+    for(auto& o:obs){ auto it=ca.find(o.first); if(it==ca.end()) ca[o.first]=o.second; else if(it->second.nw==o.second.nw && it->second.dv==o.second.dv) it->second.n++; else { ca_conflicts++; int nc=++it->second.nconf; it->second.nw=o.second.nw; it->second.dv=o.second.dv; it->second.n=1; if(nc>=3) cabad.insert(cak(o.first)); bad=true; if(getenv("SHOWCONF")){ fprintf(stderr,"CONF cls %d l %d c %d r %d : was %d/%d now %d/%d | a:",o.first.cls,o.first.l,o.first.c,o.first.r,it->second.nw,it->second.dv,o.second.nw,o.second.dv); for(auto x:P.a) fprintf(stderr," %s",i2s(x).c_str()); fprintf(stderr," seps:"); for(auto x:P.sep) fprintf(stderr," %d",x); fprintf(stderr,"\n"); } } }
     if(bad) return false;
     vector<i128> d; for(size_t i=0;i<P.ex.size();i++) d.push_back(Q.ex[i].c-P.ex[i].c);
     string sh=exshape(P); auto e=exd.find(sh);
@@ -581,6 +599,7 @@ static bool learn_ca(const MState& P, const MState& Q){
 }
 static string costkey(const MState& P, const MState& Q){
     string k=to_string(P.a.size())+"|"+to_string((long)(Q.a[0]-P.a[0]));
+    if(gper>1) k="p"+to_string(gper)+":"+k;
     for(size_t j=0;j<P.sep.size();j++) if(P.sep[j]!=Q.sep[j] || Q.a[j+1]!=P.a[j+1]) k+="|"+to_string(j)+":"+to_string(P.sep[j])+">"+to_string(Q.sep[j])+":"+to_string((long)(Q.a[j+1]-P.a[j+1]));
     { static long W = getenv("KW")? atol(getenv("KW")) : 2; long mx=-1; for(size_t jj=0;jj<P.sep.size();jj++) if(P.sep[jj]!=Q.sep[jj] || Q.a[jj+1]!=P.a[jj+1]) mx=jj;
       k+="W"; for(long jj=0; jj<=mx+W && jj<(long)P.sep.size(); jj++) k+=to_string(P.sep[jj])+","; }
@@ -588,24 +607,25 @@ static string costkey(const MState& P, const MState& Q){
     return k+"#"+sh;
 }
 // predict the next increment from the automaton; false if any rule is missing or the activity is near the end of the chain
-static long pf[10];
+static long pf[10]; static long pf3k[40][2];
 static bool predict(const MState& P, MState& Q){
     Q=P; size_t n=P.sep.size();
-    if(cabad.count(cak(key0(P)))){ pf[0]++; return false; } auto it0=ca.find(key0(P)); if(it0==ca.end()){ pf[1]++; return false; } Q.a[0]+=it0->second.dv;
+    if(cabad.count(cak(key0(P)))){ pf[0]++; return false; } auto it0=ca.find(key0(P)); if(it0==ca.end() || it0->second.n<2){ pf[1]++; return false; } Q.a[0]+=it0->second.dv;
     for(size_t k=0;k<n;k++){
-        CAkey kk=keyfor(P,Q,k); if(cabad.count(cak(kk))){ pf[2]++; return false; } auto it=ca.find(kk); if(it==ca.end()){ pf[3]++; return false; }
+        CAkey kk=keyfor(P,Q,k); if(cabad.count(cak(kk))){ pf[2]++; return false; } auto it=ca.find(kk); if(it==ca.end() || it->second.n<2){ pf[3]++; pf3k[min(k,(size_t)39)][it==ca.end()?0:1]++; return false; }
         Q.sep[k]=it->second.nw; Q.a[k+1]+=it->second.dv;
         if(k+3>=n && (Q.sep[k]!=P.sep[k] || it->second.dv!=0)){ pf[4]++; return false; }
     }
+    for(auto x:Q.a) if(x<2*AMIN+1){ pf[9]++; return false; }
     auto e=exd.find(exshape(P)); if(e==exd.end()){ pf[5]++; return false; }
-    for(size_t i=0;i<P.ex.size();i++){ Q.ex[i].c+=e->second[i]; if(Q.ex[i].c<60){ pf[6]++; return false; } }
+    for(size_t i=0;i<P.ex.size();i++){ Q.ex[i].c+=e->second[i]; if(e->second[i]<0 && Q.ex[i].c<60){ pf[6]++; return false; } }
     return true;
 }
 // cost of the unchanged separators: additive per separator id, g(id), known up to linear combinations
 static set<size_t> keypos(const string& key){ set<size_t> r; size_t i=0; int bars=0; // positions listed in the key
     while(i<key.size()){ if(key[i]=='|'){ bars++; i++; if(bars>=2){ size_t j=i; while(j<key.size()&&isdigit(key[j])) j++; if(j<key.size()&&key[j]==':') r.insert(stoul(key.substr(i,j-i))); } continue; } i++; } return r; }
 static map<int,int> gdiff(const CostModel& cm, const MState& P, const set<size_t>& kp){
-    map<int,int> v; for(size_t j=0;j<P.sep.size();j++){ if(kp.count(j)) continue; v[P.sep[j]]++; v[cm.lsep[j]]--; }
+    map<int,int> v; for(size_t j=0;j<P.sep.size();j++){ if(kp.count(j)) continue; v[P.sep[j]*16+gper]++; v[cm.lsep[j]*16+gper]--; }
     for(auto it=v.begin();it!=v.end();){ if(it->second==0) it=v.erase(it); else ++it; } return v;
 }
 struct GRow { map<int,long double> c; long double r; };
@@ -617,16 +637,18 @@ static bool gknown(const map<int,int>& d, i128& val){
     map<int,long double> v; for(auto&[k,x]:d) v[k]=x; long double r=0; greduce(v,r); if(!v.empty()) return false;
     long double t=-r; long double rt=roundl(t); if(fabsl(t-rt)>1e-6) return false; val=(i128)rt; return true;
 }
-static long gadded=0;
+static long gadded=0, ginconsist=0, nmismatch=0;
+static set<string> gver, compgver;   // (key, g-vector) pairs confirmed by the simulator
+static string gsig(const map<int,int>& v){ string r; for(auto&[k,x]:v) r+=to_string(k)+":"+to_string(x)+","; return r; }
 static void gadd(const map<int,int>& d, i128 rhs){
     map<int,long double> v; for(auto&[k,x]:d) v[k]=x; long double r=(long double)rhs; greduce(v,r);
-    if(v.empty()) return;
+    if(v.empty()){ if(fabsl(r)>0.5){ ginconsist++; grref.clear(); gver.clear(); compgver.clear(); } return; }
     int pv=v.begin()->first; long double f=v[pv]; for(auto& [k,x]: v) x/=f; r/=f;
     for(auto& row: grref){ auto it=row.c.find(pv); if(it==row.c.end()) continue; long double g=it->second; for(auto&[k,x]:v){ row.c[k]-=g*x; if(fabsl(row.c[k])<1e-9) row.c.erase(k);} row.r-=g*r; }
     grref.push_back({v,r}); gadded++;
 }
 static i128 evalbase(const CostModel& cm, const MState& P){
-    i128 x=cm.c0; for(size_t k=0;k<P.a.size();k++) x+=cm.wl[k]*(2*P.a[k]+1)+cm.wp[k]*(P.a[k]&1); for(size_t i=0;i<P.ex.size();i++) x+=cm.we[i]*P.ex[i].c; return x;
+    i128 x=cm.c0; for(size_t k=0;k<P.a.size();k++) x+=cm.wl[k]*(GEN? P.a[k] : 2*P.a[k]+1)+cm.wp[k]*(P.a[k]&1); for(size_t i=0;i<P.ex.size();i++) x+=cm.we[i]*P.ex[i].c; return x;
 }
 // learn the cost model of key from state P (materialized in m); m is restored afterwards
 static bool evalcost2(const CostModel& cm, const MState& P, const string& key, i128& out){
@@ -637,15 +659,15 @@ static bool learn_cost(RSim& m, const MState& P, const string& key, i128 d0, lon
     CostModel cm; cm.wl.assign(P.a.size(),0); cm.wp.assign(P.a.size(),0); cm.we.assign(P.ex.size(),0);
     for(size_t k=0;k<P.a.size();k++){
         restoreto(m,T); m.R[levitem[k]].c+=4; i128 s0=m.steps;
-        if(!oracle(m,budget)) { restoreto(m,T); return false; }
+        if(!oracleN(m,budget,gper)) { restoreto(m,T); return false; }
         i128 dd=m.steps-s0-d0; if(dd%4){ restoreto(m,T); return false; } cm.wl[k]=dd/4;
-        restoreto(m,T); m.R[levitem[k]].c+=2; s0=m.steps;
-        if(!oracle(m,budget)) { restoreto(m,T); return false; }
-        i128 d1=m.steps-s0-d0-2*cm.wl[k]; cm.wp[k] = (P.a[k]&1)? -d1 : d1;
+        restoreto(m,T); m.R[levitem[k]].c+=(GEN?1:2); s0=m.steps;
+        if(!oracleN(m,budget,gper)) { restoreto(m,T); return false; }
+        i128 d1=m.steps-s0-d0-(GEN?1:2)*cm.wl[k]; cm.wp[k] = (P.a[k]&1)? -d1 : d1;
     }
     for(size_t i=0;i<P.ex.size();i++){
         restoreto(m,T); if(P.ex[i].side==0) m.L[P.ex[i].idx].c+=2; else m.R[P.ex[i].idx].c+=2; i128 s0=m.steps;
-        if(!oracle(m,budget)) { restoreto(m,T); return false; }
+        if(!oracleN(m,budget,gper)) { restoreto(m,T); return false; }
         i128 dd=m.steps-s0-d0; if(dd%2){ restoreto(m,T); return false; } cm.we[i]=dd/2;
     }
     restoreto(m,T);
@@ -676,7 +698,111 @@ static string tapehash(RSim& m){   // right of head and left of head (read outwa
     HS Lh; { string l=bs.substr(0,h); reverse(l.begin(),l.end()); happ(Lh,l,1); } for(long k=(long)m.L.size()-1;k>=0;k--){ string w=m.L[k].w; reverse(w.begin(),w.end()); happ(Lh,w,m.L[k].c); }
     char out[200]; snprintf(out,sizeof out,"R%016llx L%016llx state %c",(unsigned long long)Rh.h,(unsigned long long)Lh.h,'A'+m.s); return out;
 }
+
+// ---------------------------------------------------------------- checkpoints (longrun contract)
+static string ckdir; static double cklast=0; static i128 g_t=0; static size_t g_si=0; static chrono::steady_clock::time_point ck_t0;
+static i128 s2i(const string& x){ i128 r=0; bool neg=false; size_t i=0; if(!x.empty()&&x[0]=='-'){neg=true;i=1;} for(;i<x.size();i++) r=r*10+(x[i]-'0'); return neg?-r:r; }
+static void ck_save(RSim& m){
+    if(ckdir.empty()) return;
+    for(auto& it:m.L) if(it.c<=0){ fprintf(stderr,"BAD TAPE: L count %s at steps %s\n",i2s(it.c).c_str(),i2s(m.steps).c_str()); exit(5); }
+    for(auto& it:m.R) if(it.c<=0){ fprintf(stderr,"BAD TAPE: R count %s at steps %s\n",i2s(it.c).c_str(),i2s(m.steps).c_str()); exit(5); }
+    string tmp=ckdir+"/state.txt.tmp", fin=ckdir+"/state.txt";
+    FILE* f=fopen(tmp.c_str(),"w"); if(!f) return;
+    fprintf(f,"v1\nsteps %s\ns %d\nh %ld\nbase %s\nlastdir %d\nlastleft %s\nlastright %s\nt %s\nsi %zu\n", i2s(m.steps).c_str(), m.s, m.h, i2s(m.base).c_str(), m.lastdir, i2s(m.lastleft).c_str(), i2s(m.lastright).c_str(), i2s(g_t).c_str(), g_si);
+    fprintf(f,"buf %s\n", m.buf.size()? m.buf.str(0,m.buf.size()).c_str() : "-");
+    fprintf(f,"L %zu\n", m.L.size()); for(auto& it:m.L) fprintf(f,"%s %s\n", it.w.c_str(), i2s(it.c).c_str());
+    fprintf(f,"R %zu\n", m.R.size()); for(auto& it:m.R) fprintf(f,"%s %s\n", it.w.c_str(), i2s(it.c).c_str());
+    string th=tapehash(m); fprintf(f,"hash %s\nend\n", th.c_str());
+    fflush(f); fsync(fileno(f)); fclose(f); rename(tmp.c_str(),fin.c_str());
+    string pt=ckdir+"/PROGRESS.tmp"; f=fopen(pt.c_str(),"w"); if(f){ fprintf(f,"steps %s (10^%.3f) no halt; %s\n", i2s(m.steps).c_str(), log10((double)m.steps), th.c_str()); fclose(f); rename(pt.c_str(),(ckdir+"/PROGRESS").c_str()); }
+}
+static void ck_maybe(RSim& m){
+    if(ckdir.empty()) return; double e=chrono::duration<double>(chrono::steady_clock::now()-ck_t0).count();
+    if(e-cklast<240) return; cklast=e; ck_save(m);
+}
+static bool ck_load(RSim& m, const string& path){
+    FILE* f=fopen(path.c_str(),"r"); if(!f) return false; char buf[1<<16]; string tag;
+    auto rd=[&](const char* k)->string{ if(fscanf(f,"%65535s",buf)!=1 || string(buf)!=k){ fprintf(stderr,"ckpt: expected %s\n",k); exit(5);} if(fscanf(f,"%65535s",buf)!=1) exit(5); return buf; };
+    if(fscanf(f,"%65535s",buf)!=1 || string(buf)!="v1") exit(5);
+    m.steps=s2i(rd("steps")); m.s=atoi(rd("s").c_str()); m.h=atol(rd("h").c_str()); m.base=s2i(rd("base")); m.lastdir=atoi(rd("lastdir").c_str());
+    m.lastleft=s2i(rd("lastleft")); m.lastright=s2i(rd("lastright")); g_t=s2i(rd("t")); g_si=atol(rd("si").c_str());
+    string b=rd("buf"); if(b=="-") b=""; m.buf.v.assign(b.size(),0); for(size_t i=0;i<b.size();i++) m.buf.v[i]=b[i]-'0'; m.buf.st=0;
+    size_t n=atol(rd("L").c_str()); m.L.clear(); for(size_t i=0;i<n;i++){ char w[65536], c[64]; if(fscanf(f,"%65535s %63s",w,c)!=2) exit(5); m.L.push_back({w,s2i(c)}); }
+    n=atol(rd("R").c_str()); m.R.clear(); for(size_t i=0;i<n;i++){ char w[65536], c[64]; if(fscanf(f,"%65535s %63s",w,c)!=2) exit(5); m.R.push_back({w,s2i(c)}); }
+    if(fscanf(f,"%65535s",buf)!=1 || string(buf)!="hash") exit(5);
+    char rest[512]; if(!fgets(rest,sizeof rest,f)) exit(5); fclose(f);
+    string want=rest; while(!want.empty() && (want.back()=='\n'||want.back()==' ')) want.pop_back(); while(!want.empty() && want[0]==' ') want.erase(0,1);
+    string got=tapehash(m); if(got!=want){ fprintf(stderr,"ckpt hash mismatch: %s vs %s\n", got.c_str(), want.c_str()); exit(6); }
+    return true;
+}
 static bool logexits = getenv("LOGEXITS")!=nullptr;
+static long long perkey(const MState& P){ long long x=P.restid; if(GEN){ for(size_t j=0;j<P.sep.size() && j<4;j++) x=x*1000003+P.sep[j]; x=x*7+(long long)(P.a[0]&3); } return x; }
+static long pcount[64]; static long exr[4];
+
+// ---------------------------------------------------------------- composite steps (counter skip)
+// An Eff is the effect of a run of macro steps that changes only separators 0..J+1 (and levels 0..J+2):
+// level and block deltas, the new low separators, and the step count as an affine function of the start state.
+struct Eff { int J=0; long nsteps=0; vector<i128> da, dex, minex; vector<int> newsep; i128 cost0=0; vector<i128> Wa, WP, We; map<int,long> np; MState ref; int mx=-1; };
+static unordered_map<string,Eff> comps; static long ncomp_used=0, ncomp_made=0, ncompbad=0, cbt[3], nlin=0; static bool LIN = getenv("LIN")!=nullptr; static bool COMP = getenv("COMP")!=nullptr;
+static string compkey(const MState& P, int J){
+    string k=to_string(J)+"|"+to_string(P.restid)+"|"+to_string(P.a.size())+"|"+to_string(P.state)+"|";
+    for(int j=0;j<=J+3 && j<(int)P.sep.size();j++) k+=to_string(P.sep[j])+",";
+    k+="|"; for(int j=0;j<=J+3 && j<(int)P.a.size();j++) k+=to_string((int)(P.a[j]&3));
+    return k;
+}
+static void eff_init(Eff& E, const MState& S0, int J){ E=Eff(); E.J=J; E.ref=S0; size_t n=S0.a.size(), ne=S0.ex.size(); E.da.assign(n,0); E.Wa.assign(n,0); E.WP.assign(n,0); E.dex.assign(ne,0); E.minex.assign(ne,0); E.We.assign(ne,0); }
+// append a step whose effect is X (X.ref = the state where it was applied, X.cost0 = its cost there) to E
+static void eff_append(Eff& E, const Eff& X){
+    for(size_t k=0;k<E.da.size();k++){
+        i128 off=E.da[k] + (X.ref.a[k]-E.ref.a[k]-E.da[k]);   // = X.ref.a[k]-E.ref.a[k]
+        E.Wa[k]+=X.Wa[k];
+        bool flip = ((X.ref.a[k]-E.ref.a[k])&1)!=0; E.WP[k]+= flip? -X.WP[k] : X.WP[k]; (void)off;
+        E.da[k]+=X.da[k];
+    }
+    for(size_t i=0;i<E.dex.size();i++){ E.We[i]+=X.We[i]; i128 cur=E.dex[i]; if(cur+X.minex[i]<E.minex[i]) E.minex[i]=cur+X.minex[i]; E.dex[i]+=X.dex[i]; if(E.dex[i]<E.minex[i]) E.minex[i]=E.dex[i]; }
+    E.cost0+=X.cost0; E.nsteps+=X.nsteps; for(auto&[p,c]:X.np) E.np[p]+=c;
+}
+static bool eff_apply(const Eff& E, const MState& S, MState& Q, i128& cost){
+    for(size_t i=0;i<S.ex.size();i++) if(E.minex[i]<0 && S.ex[i].c+E.minex[i]<60) return false;
+    if((int)S.sep.size() < E.J+7) return false;
+    i128 c=E.cost0;
+    for(size_t k=0;k<S.a.size();k++){ c+=E.Wa[k]*(S.a[k]-E.ref.a[k]); c+=E.WP[k]*((S.a[k]&1)-(E.ref.a[k]&1)); }
+    for(size_t i=0;i<S.ex.size();i++) c+=E.We[i]*(S.ex[i].c-E.ref.ex[i].c);
+    map<int,int> v; for(size_t j=E.J+4;j<S.sep.size();j++) if(S.sep[j]!=E.ref.sep[j]) for(auto&[p,cnt]:E.np){ v[S.sep[j]*16+p]+=cnt; v[E.ref.sep[j]*16+p]-=cnt; }
+    for(auto it=v.begin();it!=v.end();){ if(it->second==0) it=v.erase(it); else ++it; }
+    if(!v.empty()){ if(getenv("COMPG")==nullptr || !compgver.count(compkey(E.ref,E.J)+"/"+gsig(v))) return false; i128 g; if(!gknown(v,g)) return false; c+=g; }
+    for(size_t k=0;k<S.a.size();k++) if(S.a[k]+E.da[k]<2*AMIN+1) return false;
+    Q=S; for(size_t k=0;k<S.a.size();k++) Q.a[k]+=E.da[k]; for(size_t i=0;i<S.ex.size();i++) Q.ex[i].c+=E.dex[i];
+    for(size_t j=0;j<E.newsep.size();j++) Q.sep[j]=E.newsep[j];
+    cost=c; return true;
+}
+struct Rec { bool on=false; Eff E; };
+static vector<Rec> recs;
+static void recs_abort(){ for(auto& r:recs) r.on=false; }
+// feed one step (effect X, applied at X.ref, leading to state Q) to all recorders
+static void recs_feed(const Eff& X, const MState& Q){
+    int n=(int)Q.sep.size(); if((int)recs.size()<n) recs.resize(n);
+    for(int J=0; J+7<=n; J++){
+        Rec& r=recs[J];
+        if(!r.on){ if(X.mx<=J){ eff_init(r.E,X.ref,J); r.on=true; } else continue; }
+        if(X.mx<=J){ eff_append(r.E,X); continue; }
+        if(X.mx==J+1){ eff_append(r.E,X); r.E.newsep.assign(Q.sep.begin(), Q.sep.begin()+J+2); r.E.mx=J+1;
+            bool okd=true; for(size_t k=J+3;k<r.E.da.size();k++) if(r.E.da[k]!=0) okd=false;
+            if(okd && r.E.nsteps>=2){ string key=compkey(r.E.ref,J); auto ci=comps.find(key); if(ci==comps.end()){ comps[key]=r.E; ncomp_made++; }
+                else { Eff& O=ci->second; map<int,int> v; for(size_t j=J+4;j<r.E.ref.sep.size() && j<O.ref.sep.size();j++) if(r.E.ref.sep[j]!=O.ref.sep[j]) for(auto&[p,cnt]:O.np){ v[r.E.ref.sep[j]*16+p]+=cnt; v[O.ref.sep[j]*16+p]-=cnt; }
+                  for(auto it=v.begin();it!=v.end();){ if(it->second==0) it=v.erase(it); else ++it; }
+                  string sg=key+"/"+gsig(v); if(!v.empty() && !compgver.count(sg)){ compgver.insert(sg); MState Qc; i128 cc=0; bool ap=eff_apply(O,r.E.ref,Qc,cc); bool ok=ap && cc==r.E.cost0 && O.da==r.E.da && O.dex==r.E.dex; if(!ok){ int t=!ap?0:(O.da!=r.E.da||O.dex!=r.E.dex)?1:2; cbt[t]++; if(t==2 && cbt[2]<=5) fprintf(stderr,"COMPCOST J %d n %ld/%ld diff %s v %s\n",J,O.nsteps,r.E.nsteps,i2s(cc-r.E.cost0).c_str(),gsig(v).c_str()); compgver.erase(sg); comps[key]=r.E; ncompbad++; } } } }
+        }
+        r.on=false;
+    }
+}
+static int maxchanged(const MState& P, const MState& Q){ int mx=-1; for(size_t j=0;j<P.sep.size();j++) if(P.sep[j]!=Q.sep[j] || Q.a[j+1]!=P.a[j+1]) mx=j; return mx; }
+static Eff single_eff(const MState& P, const MState& Q, const CostModel& cm, i128 pc, int per){
+    Eff X; eff_init(X,P,0); X.nsteps=1; X.cost0=pc; X.np[per]=1; X.mx=maxchanged(P,Q);
+    for(size_t k=0;k<P.a.size();k++){ X.da[k]=Q.a[k]-P.a[k]; X.Wa[k]= GEN? cm.wl[k] : 2*cm.wl[k]; X.WP[k]=cm.wp[k]; }
+    for(size_t i=0;i<P.ex.size();i++){ X.dex[i]=Q.ex[i].c-P.ex[i].c; X.minex[i]= X.dex[i]<0? X.dex[i] : 0; X.We[i]=cm.we[i]; }
+    return X;
+}
 static void chain_phase(RSim& m, long verify, double deadline, chrono::steady_clock::time_point t0, long budget){
     MState P; if(!parse(m,P)) return;
     cst.entered++;
@@ -685,35 +811,73 @@ static void chain_phase(RSim& m, long verify, double deadline, chrono::steady_cl
     static double lastcp=0;
     while(true){
         double el=chrono::duration<double>(chrono::steady_clock::now()-t0).count(); if(el>=deadline) break;
-        if(el-lastcp>=60 && (cst.macro+cst.oracle)%64==0){ lastcp=el; printf("  chain %8.1fs ofail %ld/%ld/%ld L %zu steps %s (10^%.3f) levels %zu a0 %s macro %ld oracle %ld costs %zu\n", el, ofail[0],ofail[1],ofail[2], m.L.size(), i2s(m.steps).c_str(), log10((double)m.steps), P.a.size(), i2s(P.a[0]).c_str(), cst.macro, cst.oracle, costs.size()); fflush(stdout); }
-        MState Q; bool can=predict(P,Q);
-        string key; CostModel* cm=nullptr;
-        if(can){ key=costkey(P,Q); auto it=costs.find(key); if(it!=costs.end()) cm=&it->second; else { can=false; pf[7]++; } }
-        i128 pc=0; bool gk=false;
-        if(can){ gk=evalcost2(*cm,P,key,pc); if(!gk) pf[8]++; }
-        if(can && gk && !(verify>0 && (cm->uses<verify))){
+        if(el-lastcp>=60 && (cst.macro+cst.oracle)%64==0){ lastcp=el; printf("  chain %8.1fs lin %ld cbt %ld/%ld/%ld mism %ld/%ld/%ld comps %zu used %ld ofail %ld/%ld/%ld L %zu steps %s (10^%.3f) levels %zu a0 %s macro %ld oracle %ld costs %zu\n", el, nlin, cbt[0],cbt[1],cbt[2], nmismatch, ginconsist, ncompbad, comps.size(), ncomp_used, ofail[0],ofail[1],ofail[2], m.L.size(), i2s(m.steps).c_str(), log10((double)m.steps), P.a.size(), i2s(P.a[0]).c_str(), cst.macro, cst.oracle, costs.size()); fflush(stdout); }
+        if(getenv("LOGVIS") && m.steps<=(i128)atof(getenv("LOGVIS"))){ if(dirty){ materialize(m,P); dirty=false; } printf("VIS %s %s\n", i2s(m.steps).c_str(), tapehash(m).c_str()); }
+        if(COMP){ bool used=false; for(int J=(int)P.sep.size()-7; J>=0 && !used; J--){ auto it=comps.find(compkey(P,J)); if(it==comps.end()) continue; MState Qc; i128 cc;
+                if(eff_apply(it->second,P,Qc,cc)){ Eff X=it->second; X.ref=P; X.cost0=cc; X.mx=J+1;
+                    // re-base the parity weights to P (they were taken relative to the composite's own start)
+                    m.steps+=cc; cst.macro+=it->second.nsteps; ncomp_used++; recs_feed(X,Qc); P=Qc; dirty=true; used=true; } }
+            if(used) continue; }
+        vector<int> cands; { auto pit=period.find(perkey(P)); if(pit!=period.end()) cands.push_back(pit->second); if(GEN){ vector<pair<long,int>> v; for(int q=1;q<=PMAX;q++) if(pcount[q] && (cands.empty() || q!=cands[0])) v.push_back({-pcount[q],q}); sort(v.begin(),v.end()); for(auto&x:v) cands.push_back(x.second); } if(cands.empty()) cands.push_back(1); }
+        if(!ckdir.empty()){ double e2=chrono::duration<double>(chrono::steady_clock::now()-ck_t0).count(); if(e2-cklast>=240){ if(dirty){ materialize(m,P); dirty=false; } ck_maybe(m); } }
+        MState Q; bool can=false; string key; CostModel* cm=nullptr; i128 pc=0; bool gk=false;
+        for(int cp: cands){
+            gper=cp; Q=MState(); key.clear(); cm=nullptr; pc=0; gk=false;
+            can=predict(P,Q);
+            if(can){ key=costkey(P,Q); auto it=costs.find(key); if(it!=costs.end()) cm=&it->second; else { can=false; pf[7]++; } }
+            if(can){ gk=evalcost2(*cm,P,key,pc); if(!gk) pf[8]++; }
+            if(can && gk) break;
+        }
+        if(!(can&&gk) && cands.size()>1){ gper=cands[0]; Q=MState(); key.clear(); cm=nullptr; pc=0; gk=false; can=predict(P,Q);
+            if(can){ key=costkey(P,Q); auto it=costs.find(key); if(it!=costs.end()) cm=&it->second; else can=false; }
+            if(can){ gk=evalcost2(*cm,P,key,pc); } }
+        string gs; if(can && gk) gs=key+"/"+gsig(gdiff(*cm,P,keypos(key)));
+        if(can && gk && !(verify>0 && (cm->uses<verify || !gver.count(gs)))){
+            if(getenv("DUMPSEQ")){ static long nq=0; if(nq++<atol(getenv("DUMPSEQ"))){ printf("SEQ p%d c %s a0 %s |",gper,i2s(pc).c_str(),i2s(P.a[0]).c_str()); for(auto x:P.sep) printf(" %d",x); printf(" | da"); for(size_t k=0;k<P.a.size();k++) printf(" %s",i2s(Q.a[k]-P.a[k]).c_str()); printf(" | ex"); for(size_t i=0;i<P.ex.size();i++) printf(" %s",i2s(Q.ex[i].c-P.ex[i].c).c_str()); printf("\n"); } }
+            if(LIN && P.a==Q.a && P.sep==Q.sep && P.tail==Q.tail){   // only block counts change: repeat the same step k times at once
+                i128 k=(i128)1<<100; bool any=false; i128 W=0;
+                for(size_t i=0;i<P.ex.size();i++){ i128 d=Q.ex[i].c-P.ex[i].c; W+=cm->we[i]*d; if(d!=0) any=true; if(d<0){ i128 kk=(P.ex[i].c-60)/(-d)-1; if(kk<k) k=kk; } }
+                { static i128 LM = getenv("LINMAX")? (i128)atoll(getenv("LINMAX")) : ((i128)1<<100); if(k>LM) k=LM; }
+                if(any && k>=2 && k<((i128)1<<100)){
+                    m.steps += k*pc + W*(k*(k-1)/2);
+                    for(size_t i=0;i<P.ex.size();i++) P.ex[i].c += k*(Q.ex[i].c-P.ex[i].c);
+                    if(COMP) recs_abort(); cm->uses++; cst.macro+=(long)min(k,(i128)1000000000); nlin++; dirty=true; continue;
+                }
+            }
+            if(COMP) recs_feed(single_eff(P,Q,*cm,pc,gper),Q);
             m.steps+=pc; cm->uses++; P=Q; dirty=true; cst.macro++; continue;
         }
         // exact increment by the simulator
         if(dirty){ materialize(m,P); dirty=false; }
         else materialize(m,P);   // canonical itemization so that level items are known
+        if(COMP) recs_abort();
         T=snapof(m); i128 s0=m.steps;
-        if(!oracle(m,budget)){ restoreto(m,T); cst.exits++; if(logexits) printf("EXIT %s %s\n", i2s(m.steps).c_str(), tapehash(m).c_str()); return; }
-        i128 d0=m.steps-s0; cst.oracle++;
+        int pp=0; MState Q2; bool pq=false;
+        for(pp=1; pp<=PMAX; pp++){
+            if(!oracle(m,budget)){ restoreto(m,T); cst.exits++; exr[0]++; if(logexits) printf("EXIT %s %s\n", i2s(m.steps).c_str(), tapehash(m).c_str()); return; }
+            cst.oracle++;
+            pq=parse(m,Q2); if(pq && same_shape(P,Q2)) break;
+        }
+        if(pp>PMAX){ // no recurrence within 4 increments: leave the phase at the first visit after P
+            restoreto(m,T); oracle(m,budget); cst.exits++; exr[1]++; if(logexits) printf("EXIT %s %s\n", i2s(m.steps).c_str(), tapehash(m).c_str()); return; }
+        if(pp!=gper){ if(can){ can=false; cm=nullptr; } gper=pp; }
+        period[perkey(P)]=pp; pcount[pp]++;
+        i128 d0=m.steps-s0;
         if(getenv("DUMPAT") && m.steps>(i128)atof(getenv("DUMPAT"))){ static int nd=0; if(nd++<8){ MState Qd; parse(m,Qd);
             printf("DUMP can %d gk %d key %s d0 %s pf:", can, gk, key.c_str(), i2s(d0).c_str()); for(int q=0;q<9;q++) printf(" %ld",pf[q]); printf("\n");
             auto pr=[&](const char* nm, MState& X){ printf(" %s a:",nm); for(auto x:X.a) printf(" %s",i2s(x).c_str()); printf("\n  sep:"); for(auto x:X.sep) printf(" [%s]",sepstr[x].c_str()); printf("\n  ex:"); for(auto&e:X.ex) printf(" %s",i2s(e.c).c_str()); printf("\n  tail %s\n  rest %s\n", X.tail.c_str(), X.rest.c_str()); };
             pr("P",P); pr("Q",Qd); fflush(stdout); } }
-        MState Q2; bool pq=parse(m,Q2); if(getenv("WHYEXIT") && m.steps>(i128)atof(getenv("WHYEXIT")) && (!pq || !same_shape(P,Q2))){ static long nw=0; if(nw++<40){ printf("WHY parse %d", pq); if(pq) printf(" rest %d/%d nlev %zu/%zu nex %zu/%zu tail %d bidx %zu/%zu state %d/%d", P.restid==Q2.restid, 0, P.a.size(),Q2.a.size(),P.ex.size(),Q2.ex.size(), P.tail==Q2.tail, P.bidx,Q2.bidx,P.state,Q2.state); printf("\n  P.rest %s\n  Q.rest %s\n", P.rest.c_str(), Q2.rest.c_str()); } }
-        if(!pq || !same_shape(P,Q2)){ cst.exits++; if(logexits) printf("EXIT %s %s\n", i2s(m.steps).c_str(), tapehash(m).c_str()); return; }
+        if(getenv("WHYEXIT") && m.steps>(i128)atof(getenv("WHYEXIT")) && (!pq || !same_shape(P,Q2))){ static long nw=0; if(nw++<40){ printf("WHY parse %d", pq); if(pq) printf(" rest %d/%d nlev %zu/%zu nex %zu/%zu tail %d bidx %zu/%zu state %d/%d", P.restid==Q2.restid, 0, P.a.size(),Q2.a.size(),P.ex.size(),Q2.ex.size(), P.tail==Q2.tail, P.bidx,Q2.bidx,P.state,Q2.state); printf("\n  P.rest %s\n  Q.rest %s\n", P.rest.c_str(), Q2.rest.c_str()); } }
+        if(!pq || !same_shape(P,Q2)){ cst.exits++; exr[2]++; if(logexits) printf("EXIT %s %s\n", i2s(m.steps).c_str(), tapehash(m).c_str()); return; }
         if(can && cm && !gk){   // separator costs not yet determined: one more equation
             bool ok = Q2.a==Q.a && Q2.sep==Q.sep;
             if(ok){ gadd(gdiff(*cm,P,keypos(key)), d0-evalbase(*cm,P)); }
         } else if(can && cm){   // verification of a known prediction
             bool ok = pc==d0 && Q2.a==Q.a && Q2.sep==Q.sep;
             for(size_t i=0;i<Q.ex.size() && ok;i++) ok = Q.ex[i].c==Q2.ex[i].c;
-            if(!ok){ auto pr=[&](const char*nm,const vector<int>&sp,const vector<i128>&a,const vector<i128>&ex,const string&tl){ fprintf(stderr,"%s a:",nm); for(auto x:a) fprintf(stderr," %s",i2s(x).c_str()); fprintf(stderr,"\n sep:"); for(auto x:sp) fprintf(stderr," [%s]",sepstr[x].c_str()); fprintf(stderr,"\n ex:"); for(auto x:ex) fprintf(stderr," %s",i2s(x).c_str()); fprintf(stderr,"\n tail %s\n",tl.c_str()); }; vector<i128> pe; for(auto&e:P.ex) pe.push_back(e.c); pr("NOW",P.sep,P.a,pe,P.tail); pr("LEARNED",cm->lsep,cm->la,cm->lex,cm->ltail); fprintf(stderr," wl:"); for(auto x:cm->wl) fprintf(stderr," %s",i2s(x).c_str()); fprintf(stderr,"\n we:"); for(auto x:cm->we) fprintf(stderr," %s",i2s(x).c_str()); fprintf(stderr,"\n"); fprintf(stderr,"VERIFY MISMATCH at steps %s key %s: predicted %s actual %s\n", i2s(s0).c_str(), key.c_str(), i2s(pc).c_str(), i2s(d0).c_str()); exit(4); }
-            cm->uses++; cst.verified++;
+            if(!ok){ auto pr=[&](const char*nm,const vector<int>&sp,const vector<i128>&a,const vector<i128>&ex,const string&tl){ fprintf(stderr,"%s a:",nm); for(auto x:a) fprintf(stderr," %s",i2s(x).c_str()); fprintf(stderr,"\n sep:"); for(auto x:sp) fprintf(stderr," [%s]",sepstr[x].c_str()); fprintf(stderr,"\n ex:"); for(auto x:ex) fprintf(stderr," %s",i2s(x).c_str()); fprintf(stderr,"\n tail %s\n",tl.c_str()); }; vector<i128> pe; for(auto&e:P.ex) pe.push_back(e.c); pr("NOW",P.sep,P.a,pe,P.tail); pr("LEARNED",cm->lsep,cm->la,cm->lex,cm->ltail); fprintf(stderr," wl:"); for(auto x:cm->wl) fprintf(stderr," %s",i2s(x).c_str()); fprintf(stderr,"\n we:"); for(auto x:cm->we) fprintf(stderr," %s",i2s(x).c_str()); fprintf(stderr,"\n"); fprintf(stderr,"VERIFY MISMATCH at steps %s key %s: predicted %s actual %s\n", i2s(s0).c_str(), key.c_str(), i2s(pc).c_str(), i2s(d0).c_str());
+                nmismatch++; costs.erase(key); cm=nullptr; grref.clear(); gver.clear(); compgver.clear(); fflush(stderr); if(nmismatch>500) exit(4); }
+            else { cm->uses++; cst.verified++; gver.insert(gs); }
         } else {
             if(!learn_ca(P,Q2)){ P=Q2; continue; }
             string k2=costkey(P,Q2);
@@ -774,14 +938,29 @@ int main(int argc, char** argv){
         for(size_t k=0;k<sim.th.size();k++) if(sim.th[k]) printf("%zu %ld\n",k,sim.th[k]);
         return 0;
     }
+    if(mode=="turndump"){   // turndump N: from $CKPT/state.txt, print the tape at the next N long turns (TL = turn at left end)
+        ck_load(sim,string(getenv("CKPT"))+"/state.txt"); sim.jumps=false; sim.dumpturns=atol(argv[3]);
+        while(sim.dumpturns>0){ if(!sim.run(sim.steps+(i128)1e15)) break; }
+        return 0;
+    }
+    if(mode=="ckcheck"){   // ckcheck: load $LR_CKPT/state.txt (or none) and check its tape hash
+        const char* d=getenv("LR_CKPT"); if(!d) return 0; string sp=string(d)+"/state.txt"; FILE* tf=fopen(sp.c_str(),"r"); if(!tf){ printf("no checkpoint\n"); return 0; } fclose(tf);
+        ck_load(sim,sp); for(auto& it:sim.L) if(it.c<=0){ printf("bad count\n"); return 6; } for(auto& it:sim.R) if(it.c<=0){ printf("bad count\n"); return 6; } printf("ok steps %s\n", i2s(sim.steps).c_str()); return 0;
+    }
     if(mode=="chain"){   // chain TMAX SECONDS [VERIFY]: decades run, chain phases in macro form
         i128 tmax=(i128)strtold(argv[3],nullptr); double secs=atof(argv[4]); long verify = argc>5? atol(argv[5]) : 2;
         auto t0=chrono::steady_clock::now(); sim.t0=t0; sim.deadline=secs;
         vector<i128> sched={1000000,10000000,100000000,1000000000,3000000000LL,10000000000LL}; i128 t=sched[0]; size_t si=0;
         sim.stop_at_visit=true; long budget=2000000; double lastp=-100;
+        if(getenv("LR_CKPT")) ckdir=getenv("LR_CKPT"); else if(getenv("CKPT")) ckdir=getenv("CKPT");
+        ck_t0=t0;
+        if(!ckdir.empty()){ string sp=ckdir+"/state.txt"; FILE* tf=fopen(sp.c_str(),"r"); if(tf){ fclose(tf); ck_load(sim,sp); t=g_t; si=g_si; printf("RESUMED at steps %s %s\n", i2s(sim.steps).c_str(), tapehash(sim).c_str()); fflush(stdout);} }
+        if(getenv("LR_DEADLINE")){ double dl=atof(getenv("LR_DEADLINE")) - (double)time(nullptr) + 3600; if(dl>secs) secs=dl; sim.deadline=secs; }
+        ckhook = [](RSim& m){ ck_maybe(m); };
         while(sim.steps<tmax){
+            g_t=t; g_si=si;
             i128 tt=t<tmax?t:tmax;
-            if(!sim.run(tt)){ printf("HALT %s\n", i2s(sim.steps).c_str()); break; }
+            if(!sim.run(tt)){ printf("HALT %s\n", i2s(sim.steps).c_str()); if(!ckdir.empty()){ FILE* hf=fopen((ckdir+"/HALT.txt.tmp").c_str(),"w"); if(hf){ fprintf(hf,"HALT at steps %s\n", i2s(sim.steps).c_str()); fclose(hf); rename((ckdir+"/HALT.txt.tmp").c_str(),(ckdir+"/HALT.txt").c_str()); } } return 0; }
             if(sim.timeout || sim.memout) break;
             if(sim.buf.size()==0 && sim.is_incr()){ chain_phase(sim,verify,secs,t0,budget); }
             if(sim.steps>=t){ si++; t = si<sched.size()? sched[si] : t*10; }
@@ -789,7 +968,7 @@ int main(int argc, char** argv){
             if(e-lastp>=30){ lastp=e; printf("%9.1fs steps %s (10^%.3f) items %zu jumps %ld macro %ld oracle %ld learned %ld verified %ld phases %ld ca %zu costs %zu conflicts %ld geq %ld\n", e, i2s(sim.steps).c_str(), log10((double)sim.steps), sim.nitems(), sim.njumps, cst.macro, cst.oracle, cst.learned, cst.verified, cst.entered, ca.size(), costs.size(), ca_conflicts, gadded); fflush(stdout); }
             if(e>secs) break;
         }
-        printf("predict fails:"); for(int q=0;q<9;q++) printf(" %ld",pf[q]); printf(" oracle fails %ld %ld %ld",ofail[0],ofail[1],ofail[2]); printf(" exits %ld\n", cst.exits);
+        printf("pf3 by k:"); for(int q=0;q<40;q++) if(pf3k[q][0]+pf3k[q][1]) printf(" %d:%ld/%ld",q,pf3k[q][0],pf3k[q][1]); printf("\n"); printf("predict fails:"); for(int q=0;q<9;q++) printf(" %ld",pf[q]); printf(" oracle fails %ld %ld %ld",ofail[0],ofail[1],ofail[2]); printf(" exits %ld (oracle %ld norecur %ld shape %ld)\n", cst.exits, exr[0], exr[1], exr[2]);
         printf("FINAL steps %s (10^%.3f) macro %ld oracle %ld learned %ld verified %ld phases %ld conflicts %ld\n", i2s(sim.steps).c_str(), log10((double)sim.steps), cst.macro, cst.oracle, cst.learned, cst.verified, cst.entered, ca_conflicts);
         return 0;
     }

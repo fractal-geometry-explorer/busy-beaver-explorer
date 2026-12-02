@@ -41,9 +41,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 4.27&middot;10<sup>13</sup> steps (accelerated run, blocks of 6)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,495,200,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 4.27&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC 6 2495200000</code>"
+   "title": "No halt in the first 1.76&middot;10<sup>14</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,992,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.76&middot;10<sup>14</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC 6b 2992400000</code>"
   },
   {
    "level": "heuristic",
@@ -104,8 +104,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "4.27&middot;10<sup>13</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6)."
+    "value": "1.76&middot;10<sup>14</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, back symbol)."
    },
    {
     "level": "kernel",
@@ -187,7 +187,7 @@
    }
   ]
  },
- "summary": "The left side is the six-cell word 010111 repeated, cut into runs whose lengths are almost always 2^k − 1 and that merge in pairs (127 + 1 + 127 = 255), a binary-carry-like structure, swept by a bouncer. Accelerated run: no halt in 4.27e13 steps.",
+ "summary": "The left side is the six-cell word 010111 repeated, cut into runs whose lengths are almost always 2^k − 1 and that merge in pairs (127 + 1 + 127 = 255), a binary-carry-like structure, swept by a bouncer. Accelerated run: no halt in 1.76e14 steps.",
  "family": "bouncer with binary-carry runs of a periodic word",
  "decision": "open"
 }

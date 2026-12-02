@@ -91,12 +91,21 @@ each orbit: O1 (`1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE`) at Bell 747,242,483
 (`1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD`, `1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA`) at Bell
 1,941,376,761,248. Those are about 10^(2.6·10^11) to 10^(6.9·10^11) steps.
 
+**Reproduced here (trusted computation, November 2026):** the O2 halt. [`holdouts/1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/c/vstream.c`](../holdouts/1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/c/vstream.c),
+a disk-streaming version of `c/orbit.c`, runs the orbit of `1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---` from (`1`, 19)
+and reaches the halting rule `1111011` (n ≡ 1 mod 4) at pass 731,899,010,930, which is Bell 731,899,010,932. The orbit
+visits 87 contexts up to the halt, and all of them are in this folder's table. That orbit is the one
+`1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA` and `1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF` follow too (above), but
+their own runs to the halt have not been made, so only the first machine's halt is reproduced. The details are in that
+machine's README.
+
 ## What remains
 
 With the reduction proved, a halting proof of any one machine is `halts_of_check K` with `V.check K x0 = true`
 evaluated, where K is the halting pass. Two things are missing:
 
-1. **The contexts.** The table must contain every context the orbit visits up to its halt. It has those of the
+1. **The contexts.** For orbit O2 this is done: its 87 contexts up to the halt are all in the table (see above). For the other orbits:
+   the table must contain every context the orbit visits up to its halt. It has those of the
    first 2^30 passes; the halting pass is near 7·10^11 to 2·10^12. The outside repository's halting words suggest
    the halting entry is among the table's, but the contexts between 2^30 and the halt have not been listed. Running
    `c/orbit.c` to the halt with context counting would list them (one more run per orbit, of the size of the

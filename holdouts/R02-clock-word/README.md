@@ -16,7 +16,7 @@ All 15 are open. This folder holds the tools and results of the attack of 21 Nov
 | table | machine | clock | accelerated run, no halt to |
 |---|---|---|---|
 | T20 | `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` | left end, +2 (before) | 5.79·10^176 (before) |
-| T20 | `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---` | left end, +2 (before) | 3.63·10^18 (3-hour rerun stopped inside the next phase) |
+| T20 | `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---` | left end, +2 (before) | 2.26·10^98 (cycles done by doubling, `cycles.py`) |
 | T20 | `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---` | right end, +2 (**new**) | **2.72·10^177** (31 phases) |
 | T20 | `1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---` | right end, +2 (**new**) | **3.91·10^162** (28 phases) |
 | T45 | `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE` | left end, +2 (before) | 2.36·10^194 (before) |
@@ -25,7 +25,7 @@ All 15 are open. This folder holds the tools and results of the attack of 21 Nov
 | T14 | `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF` | right end, +4 (before) | 2.39·10^248 (before) |
 | T14 | `1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD` | right end, +4 (before; simulator **new**) | 6.30·10^79 |
 | T14 | `1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---` | right end, +4 (**new**) | 1.30·10^142 |
-| T65 | `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` | left end, +3 (before) | 1.41·10^13 (3-hour run stopped inside the next phase) |
+| T65 | `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` | left end, +3 (before) | 2.5·10^57 (cycles done by doubling, `cycles.py`) |
 | T88 | `1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB` | left end, +3 (before) | 6.04·10^187 (before) |
 
 ("before": proved or run in the machine's own folder earlier.) The six machines marked new share a table with a
@@ -125,6 +125,15 @@ allows a tape such as `0 1 1 0 1 1 1 B>0` (B on a 0 with `0 1 1` to its left), w
 contain that tape. A working invariant has to summarise the rewritten word, which is made of blocks of three and
 nested clocks, and not just a window of it.
 
+## T88: the run reduces to a trip lemma (22 November)
+
+For `1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB` the halting question reduces to a lemma about one trip:
+from `0 0 0 1 1 A> W`, the head never halts and never leaves the five region cells in state A, D or F. With
+that lemma as a black box, an abstract search of the run from blank tape closes in 395 configurations with no
+halt (`py/bbrun.py`, `MODE=blank`). The lemma holds for all 2^30 words of up to 30 cells (`c/pexh.c`). The open
+part is proving it for every word. Details, and why the refinements tried so far stop short, are in the
+machine's README.
+
 ## Files
 
 - `py/clockx.py`, `py/runx.py`, `py/runall.sh`, `py/gen_clockx.py`: the six new clock registrations, checks, runs, Lean.
@@ -133,4 +142,13 @@ nested clocks, and not just a window of it.
 - `py/pstep_probe.py`, `py/stack_probe.py`, `py/cleanup_probe.py`: T88 trips, stacks and phase ends from random input.
 - `py/forget_sweep.py`, `../../tools/py/satctl_forget.py`: the forgetting invariant search.
 - `py/trip_tree.py`: T88 trips decided by a prefix of the word.
+- `py/bbrun.py`: T88 abstract search with inner trips as black boxes (one trip, or `MODE=blank` the run from blank
+  tape); `py/bbtrip.py`, `py/bbfix.py`: the same with exits tabled by the word's first cells or computed as a
+  least fixpoint; `py/blackbox.py`: the windowed first version; `c/pexh.c`, `c/pexp.c`: every trip from words of
+  up to N cells, by exit and by prefix; `py/bbrr.py`: the trip search with both sides as runs; `py/bbnest.py`: the same with the
+  first level of inner trips run inline; `py/bbsum.py`: trip summaries (each inner trip replaced by everything it leaves on the
+  right side), a least fixpoint; no halt found with 6 or 8 runs, but it does not finish inside nested clocks; `py/bbtick.py`: the same, with the
+  word after a returning trip kept as one token "some word of P*(R)" so that a clock phase keeps one right side; it
+  still passes 10^6 states on single trips (about 9,000 left sides times 12,000 right sides, many with tokens); `py/backward.py`, `py/near_miss.py`: halting patterns and how close the
+  run comes to them.
 - `far/farsearch.c`, `far/farcheck.cpp`, `far/dfa_window.py`: finite-automata reduction with the word unknown.

@@ -77,9 +77,18 @@ reduction (`halts_iff`): **if the map never answers `stuck` along the orbit of `
 from blank tape iff the orbit reaches a halting round.** Unconditionally, a halting round in the orbit gives a halt
 (`halts_of_orbit`) and an orbit that never ends gives a run that never halts (`not_halts_of_orbit`).
 
-**Orbit.** 2·10^6 rounds of the map from blank tape (n then has 249,880 digits) never reach a halting tail, and the
-map always answers. Only 26 tails occur: empty and `011` in 78% of the rounds, each further level about three times
-rarer; the deepest has five blocks of ones (2, 1, 2, 1, 3).
+**Orbit.** 2^32 = 4,294,967,296 rounds of the map from blank tape (n then has about 5.4·10^8 digits) never reach a
+halting tail, and the map always answers. 92 tails occur: empty and `011` in 78% of the rounds, each further level
+about three times rarer; the deepest has six blocks of ones (2, 3, 3, 3, 3, 1), seen once. (The first 2·10^6 rounds,
+with `py/zonemap.py`, meet 26 tails.)
+
+*How (1 December 2026).* With m = n − 1 and c = m mod 3, a round is 3 m' = 4 m + e with e = 3(d − 1) − 4c fixed by
+(T, c). So k rounds depend only on m mod 3^k, and 3^k m_k = 4^k m + B_k. [`c/r3orbit.c`](c/r3orbit.c) computes
+(T_k, B_k) by divide and conquer on m mod 3^k (the base-3 version of the vampire family's `orbit.c`), from the table
+of (T, c) → (d, T') that [`py/gentab.py`](py/gentab.py) writes with `zonemap.tail_map` (60,000 tails, 54 halting
+entries). 2^30 rounds take 13 minutes on one core; the 2^32 run took 65 minutes as the checkpointed job
+`1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD-r3orbit`, keeping only m mod 3^(2^32 − j). Agrees with `py/zonemap.py`
+after 2^20 rounds (n − 1 mod 2^64 and bit length). Trusted computation, not a Lean proof.
 
 **Heuristic.** With `c` uniform and independent between rounds (it is, empirically, for each tail), the tail is a
 recurrent Markov chain, and an excursion from the empty tail hits a halting tail with probability between about

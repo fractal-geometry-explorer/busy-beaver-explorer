@@ -40,12 +40,6 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 1.17&middot;10<sup>15</sup> steps (accelerated run, blocks of 6)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 409,000,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 1.17&middot;10<sup>15</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC 6 409000000</code>"
-  },
-  {
    "level": "heuristic",
    "title": "Growth shape: fixed/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.514). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).",
@@ -88,6 +82,12 @@
    "where": "<code>py/ratrack.py</code> (<code>twin</code>, <code>test</code>, <code>run</code>); the twin's README; <code>/mnt/project-files/countdown-hunt/A.md</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 3.25&middot;10<sup>17</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,041,600,000 macro steps from blank tape without a halt, in 241 seconds. That is more than 3.25&middot;10<sup>17</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC 6b 1041600000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Why it is hard",
    "text": "The same as for its twin: the far end is reached exponentially rarely, and halting is only possible at an event once the far end has changed shape. See 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD.",
@@ -118,8 +118,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "1.17&middot;10<sup>15</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6)."
+    "value": "3.25&middot;10<sup>17</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, back symbol)."
    },
    {
     "level": "kernel",
@@ -225,6 +225,6 @@
    }
   ]
  },
- "summary": "A base-4 countdown on a list of blocks of 101110, the same tape as 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD for 10^9 steps (observed); the twin's exact map reproduces every tick boundary of the first 6e9 steps. Accelerated run: no halt in 1.17e15 steps.",
+ "summary": "A base-4 countdown on a list of blocks of 101110, the same tape as 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD for 10^9 steps (observed); the twin's exact map reproduces every tick boundary of the first 6e9 steps. Accelerated run: no halt in 3.25e17 steps.",
  "family": "block-list countdown with base-4 separators"
 }

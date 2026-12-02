@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. It belongs to a family of six holdouts with almost the same table (F0 = 1LE, E1 = 0RE). Their tapes are made of the words 10 and 110, grouped in sections split by 000, and they grow slowly to the left. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 November 2026.",
+ "asof": "Status as of 28 November 2026.",
  "verdict": [
   "<b>The question is open.</b> The engine is decoded and proved in Lean for every size and every layout. At an event the tape is a base-3 counter N, then a binary counter Z, then a chain of binary words; N and Z get 1 per event, and every word is a counter that, when it wraps, sends 3 to the next word (so a carry is multiplied by 3 at every separator, and an empty word passes 3 times what it got). This chain law covers every layout the run has shown (the plain cascade, the X layer and all later eras are special cases) and is proved in <code>lean/Layers.lean</code> for any number of words of any widths. Inside a layout the whole right side is one number that grows by 1 per event, so an era change happens only when a carry runs off the last word. Using this, a simulator that jumps from one era change to the next and runs each change cell by cell has followed the run through 74 changes of era, 5.1·10<sup>41</sup> events (so at least that many steps), with no halt. What an era change hands on (the new widths and values, and how many base-3 digits it takes from N) is the open part; C never runs out of digits: instead the chain keeps gaining words."
  ],
@@ -166,10 +166,40 @@
    "text": "With the proved laws ported in place of fitted gifts, the run from blank tape goes through 500 stages to about 10<sup>480</sup> events (so at least that many steps), with no halt. The half-digit item is read as an open last item, and each wrap of it is run cell by cell and checked against <code>chain_event_junction</code>: 34 such events, none off it. 4,558 consecutive pairs of events run cell by cell follow the law, and 23,450 spot-check events match it. This goes past the 10<sup>409</sup> of the fitted gifts. What is trusted is that each tape is read in the layout, the port of the Lean functions, and the jump arithmetic."
   },
   {
+   "level": "trusted",
+   "title": "What a change of stage hands on",
+   "where": "py/stage_change.py (in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---)",
+   "text": "A stage ends at the event where a carry leaves R, the last word. That event runs to the blank after R and comes back in state C, through every item to the event cell. At that moment each item is in the middle of one unit of the chain law: the a-th increment of Q wrapped it, and the b-th increment of P sent the unit on (a and b are 1, 2 or 3, and follow from the chain law). The return in C moves the <code>11</code> that opens each item 2 cells right if a = 1 and 2 cells left otherwise, and the <code>01</code> before P the same way by b. It rewrites Q as 2 if a ≥ 2 and 0 if a = 1, and P likewise by b, with the carries of the chain law; R keeps its width and only its top digit is 1. In 150 stages from about 10<sup>128</sup> events, 186 changes of stage have Z empty; the rule covers 116, and all 116 match it cell by cell. Set apart: 65 at an empty word, 4 where the head goes past R, 1 where the new event cell lies in the first item."
+  },
+  {
+   "level": "kernel",
+   "title": "The C-wave law, for every width",
+   "where": "<code>cwave</code>, <code>lean/CWaveLaw.lean</code> (with <code>lean/CWave.lean</code>)",
+   "text": "The return in C of a change of stage, proved for items 1 to R: any number of items, every phase (a, b) and every width with Q at least 2 and P at least 3 digits. Each item enters with Q and P all ones but for their lowest digits, as the phases say. The visit comes back with Q rewritten as 0 or 2, P as 0 or 2, every <code>11</code> and <code>01</code> moved 2 cells as the rule above says, and the top digit of R set to 1. Where R's own phase b is 2 or 3, R also gains a digit past its old end. The proof goes item by item from the right, in 18 cases, by induction on the list of items. Not covered: item 0 and the new event cell, and narrower words."
+  },
+  {
+   "level": "trusted",
+   "title": "After the C-wave",
+   "where": "py/stage_change.py transient (in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---)",
+   "text": "Once the C-wave has left the first item after item 0 for the last time, the rest of a change of stage is local. The head works on item 0 and the left words next to the event cell, never more than 77 cells to its left, until the first event at the new event cell. There Z is empty and the first item starts on the next cell, made of the old item 0 and some of the nearest left digits. The halting state F is entered 1,381 times during these changes and always reads a 0. In 150 stages all 186 changes of stage with Z empty behave so. The rule for the new first item and the new left words is still open."
+  },
+  {
+   "level": "trusted",
+   "title": "The new first item",
+   "where": "py/stage_change.py transient, sweep, rules (in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---)",
+   "text": "Which rule gives the new first item depends on the state in which the head first crosses into the event cell from the right after the C-wave, and on the two left digits d0, d1 nearest it. In state E the event ends as an ordinary one: one left increment, and item 0 gets Q = 3 − a, P = 3 − b. In state D the event cell moves 2 cells left if d0 = 2 and item 0 becomes an item of the C-wave; otherwise it moves 6 cells left and item 0 takes in d0 and d1, with Q = 4 + 2·d0 − d1. In state A it moves 9 cells left if d0 ≥ 1 and d1 ≤ 1, where item 0 takes in three left digits, and otherwise 2 cells right as a C-wave item. In 150 stages these rules cover 118 of the 186 changes of stage with Z empty, and all match. Rebuilt on a fresh tape with all 27 choices of the three nearest left digits, 2,349 changes follow them with no exception, and F never reads a 1. Open: an item 0 whose Q has 2 or 3 digits, a separator next to the event cell, empty words, and the left words after the 2-cell moves."
+  },
+  {
+   "level": "trusted",
+   "title": "The left words after a change",
+   "where": "py/stage_change.py settle, junctions (in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---)",
+   "text": "After a change of stage, the left words read as units at the new alignment, then at most one extra cell (the junction, a 0 or a 1), then the old units down to the top. In 2,349 changes rebuilt on a fresh tape and followed for 200 events each, no run halts, and every event off the stage law is either the next change of stage or a carry into the junction. A junction followed by a digit d takes d + 1 increments and becomes a separator, and the rest of the carry goes on through it. This holds in 183 of 183 carries into a junction 0 and 4 of 4 into a junction 1 before a digit 0 or 1; a junction 1 before a separator or a digit 2 heals or moves left. The rebuilt tapes match the real run cell by cell, and in 300 stages of the real run the law holds for 41 of 41 carries into a junction 0 and 11 of 14 into a junction 1 before a digit 0 or 1; 3 carries into a junction 1 just after a separator take another path, still to decode."
+  },
+  {
    "level": "open",
    "title": "Half-digit shifts",
    "where": "",
-   "text": "The other kind of defect, a separator missing altogether or a separator after Z read as <code>a</code>, <code>ad</code>, <code>zd</code> or <code>ac</code>, makes the words after it be read again with W and U swapped when a carry meets it. The item <code>11 [Q] 00 11 [Q'] 01 [P]</code> is now proved through its wraps and its healing (<code>chain_event_junction</code>); the other shifts are not. Also open: what a carry out of R does at a change of stage, and whether the stages go on forever."
+   "text": "The other kind of defect, a separator missing altogether or a separator after Z read as <code>a</code>, <code>ad</code>, <code>zd</code> or <code>ac</code>, makes the words after it be read again with W and U swapped when a carry meets it. The item <code>11 [Q] 00 11 [Q'] 01 [P]</code> is now proved through its wraps and its healing (<code>chain_event_junction</code>); the other shifts are not. Also open: a proof of what a change of stage hands on (the next entry is checked, not proved), the changes of stage it does not cover, and whether the stages go on forever."
   },
   {
    "level": "trusted",

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-02",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC: no halt in 6.50&middot;10<sup>13</sup> steps (plain simulation in checked pieces); sixth hand-over under way",
+ "text": "The plain simulation, now in 271 checked pieces, covers the first 6.50&middot;10<sup>13</sup> steps with no halt; the fixed accelerator has reached 6.514&middot;10<sup>13</sup>. After the irregular stretch was used up at about 6.07&middot;10<sup>13</sup>, the left zone kept growing by eating the 5-word block, up to 1,262,187 copies; from about 6.42&middot;10<sup>13</sup> the left end is fixed again and the block is being turned into a new irregular stretch (about 1.8 million cells so far).",
+ "rests": "computation",
+ "machines": [
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC"
+ ]
+}

@@ -96,6 +96,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card report">
+        <h3>Solved by a pending busycoq pull request: it halts</h3>
+        <p><a href="https://github.com/ccz181078/busycoq/pull/102">busycoq pull request 102</a> (a draft) proves that this machine halts. It is not merged yet, so the machine is still on bbchallenge's list of 515 holdouts.</p>
+      </div>
       <div class="card proof">
         <h3>Proved in Coq</h3>
         <p>The proof: <code>halt : halts tm c0</code>, stated on busycoq's own definitions of a Turing machine and of halting, in <code>holdouts/1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC0LF_0RB---/coq</code>. Coq 8.18.0 compiles it and <code>Print Assumptions</code> reports no axioms; the build log is next to the files. The proof of 1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD--- (DeepMind's busycoq pull request 93 engine changed for T4) with the table, the state map, the start (D) and the final run (run_pow 20) changed; the proved engine's run from blank tape, 688,228 engine steps, is one evaluation of about 12 hours. The generator is tools/coq/t4engine/proof/mkD.py.</p>

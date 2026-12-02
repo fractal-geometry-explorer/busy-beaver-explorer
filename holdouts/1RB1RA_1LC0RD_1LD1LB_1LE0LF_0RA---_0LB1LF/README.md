@@ -105,9 +105,72 @@ whether the sweep acts on it as a finite transducer.
   Checks: in a run to 9.84·10^17 with every prediction re-simulated, there were no mismatches. All 2,796
   chain-phase exits (step count and a hash of the whole tape) are the same with and without macro steps, which
   stood in for 700,000 increments. It found **no halt in 3,588,977,699,892,617,375 steps (3.5·10^18)** in
-  20 minutes. Past that it slows to rsim speed (a phase where an extra block shrinks three cells per increment,
-  which the engine does not yet treat). The macro steps rest on the learned automaton and cost model, which are
-  checked, not proved, like rsim's jumps.
+  20 minutes. The macro steps rest on the learned automaton and cost model, which are checked, not proved, like
+  rsim's jumps.
+- **Cycles and checkpoints (28 November 2026).** Past 3.5·10^18 the chain stands still while a block near the right
+  end alternates between two shapes, so the engine now takes one macro step per repeating cycle of up to 4
+  increments (the learned rules are kept separately for each cycle length). Rechecked to 9.84·10^17 against the
+  run without macro steps: all 528 shared exit points have the same step count and tape hash, and the final step
+  count is the same. The engine also saves the tape to a checkpoint every 4 minutes and resumes from it (the
+  project's `longrun` job `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF-chain-engine`). **No halt in
+  80,750,788,992,831,569,943 steps (8.07·10^19).** There it slows again: a halving chain of `(01)^n` blocks has
+  formed on the left side (`(01)^53511490`, `(01)^26755744`, `(01)^13377871`, `(01)^6688936`, …), which the
+  engine, written for chains on the right side, does not read yet.
+- **A general chain reader and counter skips (28 November 2026).** Seen at the turns, the tape past 8·10^19 is again
+  a halving chain on the right, `1^107022950 (001)^3 00 1^53511489 (001)^3 00 1^26755742 10011100 …`, but the
+  runs of 1s now have any parity, and each sweep turns them into `(01)` blocks and back. With `GEN=1` the engine reads a
+  level as any run of at least 25 ones, with any separator between levels. It also takes a macro step over a cycle
+  of up to 60 visits, trying every cycle length it has seen. The separators hold a binary counter (two
+  separator words as digits, at positions 2 to 21), and each count costs two more visits per carried digit. With `COMP=1` the
+  engine records composite steps: a run of macro steps that changes only separators 0..J+1 has a fixed effect on
+  the low levels and blocks and an affine step count in the start state, and is replayed in one go whenever the
+  same low pattern comes back (the counter skip). Check: from the 8.07·10^19 checkpoint, the run with composite
+  steps visits 2,212 states inside the window that plain rsim (no macro steps) covered, and all 2,212 have the same
+  step count and tape hash as plain rsim's. That is about 30 times faster here. **No halt in
+  124,105,459,396,546,847,885 steps (1.2·10^20)** (the `longrun` job, running with `QMOD=0 COMP=1 GEN=1 PMAX=60`).
+- **Checked separator costs (28 November 2026).** At 3.2519·10^20 the run stopped on its own check: a
+  predicted cost was 20 steps off. The cost of the separators that a step leaves unchanged was taken from one
+  linear system for all steps, and that is not exact. Now each new combination of a cost rule and separator
+  changes is confirmed by an exact increment before it is used, a failed check drops the rule and the system
+  instead of stopping, and a composite step is replayed only when all separators past it equal the ones it was
+  recorded with. Old against new from the same checkpoint (3.246·10^20): all exits up to 3.2519·10^20 have the
+  same step count and tape hash, after that the old counts are off by up to 1.3·10^7 steps (4·10^-14 of the
+  total); both agree with the exact run (every increment simulated) on all 18 exits it reached. **No halt in
+  329,016,578,448,307,158,206 steps (3.2·10^20).**
+  The fixed engine continues the same job: **no halt in 1,039,059,597,867,949,002,442 steps (1.0·10^21)**
+  (29 November 2026).
+  Later the same day: **no halt in 22,987,450,974,844,679,376,125 steps (2.2·10^22)**.
+- **Two speed-ups (29 November 2026).** (1) With `COMPG=1` a composite step may also be replayed when the
+  separators past it differ from the recorded ones, once that combination has been confirmed: the next time the
+  recorder rebuilds the same composite from single steps, its cost and effect must equal the stored one's (5
+  mismatches in a 9-minute test, all caught; about 5 times faster). (2) At 2.67·10^22 the left side holds large
+  blocks again, `(010110110111)^11703402998 … (01)^9750650092 … (01)^4875325039 …`, each changing by a fixed
+  amount per visit, next to a block `(001001001111111)^57` that never changes. A macro step required every block
+  to stay at 60 or more copies, so that one block stopped all of them. Now only a shrinking block needs the margin
+  (about 300 times faster here). **No halt in 55,906,684,217,604,194,599,189 steps (5.5·10^22).**
+- **Linear skips (29 November 2026).** Near 5.6·10^22 a macro step changes only the counts of large blocks
+  (`(010110110111)^n` on the left shrinks by 8 per step), so the engine took about 10^10 identical steps one at a
+  time. With `LIN=1`, when a step leaves levels and separators unchanged, it is repeated k times at once: block
+  counts move by k times their change, and the cost, affine in the counts, sums to k·c + W·k(k−1)/2; k stops
+  before any shrinking block falls under 60. Check, with k capped at 3,000 (`LINMAX=3000`): from the 5.6·10^22
+  checkpoint, 1,362 visit states are shared with the run without linear skips, and all have the same step count.
+  **No halt in 108,295,793,144,040,167,820,692 steps (1.0·10^23).**
+  Past 1.08·10^23 a slower phase (one left block `(010110110111)^36306120927` and a new right chain) took
+  about 4 hours; the same job then reached **no halt in 450,832,609,059,881,888,532,733 steps (4.5·10^23)**.
+  A second phase of the same kind near 5.7·10^23 (left block `(010110110111)^83317262749`) took about 6 hours; on
+  30 November: **no halt in 1,084,251,112,653,468,575,227,491 steps (1.08·10^24)**.
+- **A bad tape, and guards (1 December 2026).** Between the checkpoints at 2.4346·10^24 and 2.4404·10^24 a macro
+  step gave a run of 1s a negative length (`1^-2341784642` in a saved tape); after it the rule learner read past
+  its scratch tape and the program crashed. The recorded bounds up to 1.08·10^24 come from before that, and the
+  2.4346·10^24 checkpoint has no bad count. Now a single or composite macro step may not shrink a level below
+  25 ones, a checkpoint with a zero or negative count is never written (`ck_save`) or accepted (`ckcheck`), and
+  the learner stops at the end of its scratch tape. The run restarted from the clean checkpoint as the `longrun`
+  job `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF-chain-engine2`. Check: from 2.43795·10^24, the run with linear
+  skips capped at 3,000 and the run without them visit 22,788 common states up to 6.975·10^26, all with the same
+  step count. **No halt in 697,545,681,914,174,875,899,603,449 steps (6.9·10^26).**
+- **Further run (1 December 2026).** The same job went through a slow phase near 7·10^26 and another near
+  3.35·10^27, each followed by a fast stretch; at 20:35 UTC: **no halt in 13,728,939,566,142,554,738,957,499,028
+  steps (1.37·10^28)**.
 
 The same table from other starts: 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF (start B),
 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF (start C) and 1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF (start D). The same
@@ -164,6 +227,7 @@ g++ -O2 -std=c++17 -o rsim_fast holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1
 DECADES=1 ./rsim_fast 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF run 3900 out.json   # passes 10^18
 g++ -O2 -std=c++17 -o rsim_chain holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/c/rsim_chain.cpp
 LOGEXITS=1 ./rsim_chain 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF chain 1e25 1200 2   # 3.5*10^18 in 20 min
+CKPT=ck ./rsim_chain 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF chain 1e25 10800 2   # checkpoints in ck/, resumes from them; 7.6*10^19 in 80 min
 LOGEXITS=1 ./rsim_chain 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF chain 1e17 3000 100000000   # no macro steps: same EXIT lines
 g++ -O2 -std=c++17 -o hce holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/c/hce.cpp
 NOBLK=1 ./hce check 1e5 1e7 1e8 3e8                    # tape equals direct simulation of G

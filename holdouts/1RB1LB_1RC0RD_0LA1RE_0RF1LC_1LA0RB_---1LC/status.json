@@ -42,9 +42,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 8.41&middot;10<sup>14</sup> steps (accelerated run, blocks of 4)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 438,800,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 8.41&middot;10<sup>14</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC 4 438800000</code>"
+   "title": "No halt in the first 4.65&middot;10<sup>16</sup> steps (accelerated run, blocks of 4 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 790,600,000 macro steps from blank tape without a halt, in 241 seconds. That is more than 4.65&middot;10<sup>16</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC 4b 790600000</code>"
   },
   {
    "level": "kernel",
@@ -132,8 +132,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "8.41&middot;10<sup>14</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+    "value": "4.65&middot;10<sup>16</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, back symbol)."
    },
    {
     "level": "kernel",
@@ -211,7 +211,7 @@
   ]
  },
  "family": "binary counter beside a growing block",
- "summary": "A block of 1011 words grows at the left end while a binary counter next to it is incremented every two rounds and eats into junk at its far end; when the junk is gone the block becomes the next epoch's junk. Epochs 1 to 3 end in restarts; open. Accelerated run: no halt in 8.41e14 steps. Decided outside: busycoq PR 66 proves in Rocq that it halts (compiled here).",
+ "summary": "A block of 1011 words grows at the left end while a binary counter next to it is incremented every two rounds and eats into junk at its far end; when the junk is gone the block becomes the next epoch's junk. Epochs 1 to 3 end in restarts; open. Decided outside: busycoq PR 66 proves in Rocq that it halts (compiled here). Accelerated run: no halt in 4.65e16 steps.",
  "decision": "halts",
  "decision_level": "outside"
 }

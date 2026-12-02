@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 15 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open; the machine is conjectured not to halt.</b> The machine is exactly a rewriting system of twelve local rules on two stacks (proved in Lean) that halts only through <code>A&gt; 111</code>. Its run is a sequence of excursions from &ldquo;A at the right end of the tape&rdquo;; for every tape whatsoever, every excursion that reads at most 60 cells ends without halting (200,500,042 cases, by exhaustive simulation), and the accelerated simulation runs 8,000 epochs (about 10<sup>8021</sup> steps) without a halt. A closed invariant was not found: the excursions go arbitrarily deep, and finite-automaton certificates of the kinds tried fail."
  ],
@@ -86,6 +86,12 @@
    "added": true
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>2,981</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>2,981</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "trusted",
    "title": "No halting excursion within 60 cells, for any tape",
    "text": "An excursion runs from &ldquo;A on blank tape at the right end of the written tape&rdquo; to the next such moment; the run from blank tape is a sequence of excursions. A complete case tree by plain simulation, with the cells to the left unknown until the head reads them: every excursion that reads at most 60 cells ends in such a moment again: 200,500,042 cases, <b>0 halts</b>, none runs long (at most 1,553 steps); 134,459,620 branches want to read further and are not decided. (48 cells: 3,531,878 cases, 0 halts, 3 s.) This excludes a halting case decided by 60 cells of context. It is not a statement about the excursions of the real run, which cross blocks of units far longer than 60 cells.",
@@ -133,7 +139,8 @@
   "python3 holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/py/epochs.py 12 check",
   "python3 holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/py/macro.py check 14      # the twelve rules against the plain machine",
   "gcc -O2 -o /tmp/excursion_tree holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/c/excursion_tree.c && /tmp/excursion_tree 1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA--- 48    # 60: 3 minutes",
-  "python3 holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/py/far.py 6               # no last-k-cells FAR certificate"
+  "python3 holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/py/far.py 6               # no last-k-cells FAR certificate",
+  "holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Probably never, but nobody has proved it. This machine keeps a list of runs of 1s on its tape. It eats the last long run three cells at a time, leaving a trail of single 1s, and when the run is used up, the remainder mod 3 decides how the trail is turned into a new run, about 10/3 times longer than the old one.",
@@ -142,6 +149,11 @@
     "level": "trusted",
     "value": "1.84&middot;10<sup>103,694</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>2,981</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",

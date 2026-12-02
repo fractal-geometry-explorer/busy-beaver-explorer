@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 18 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open, and now provably equivalent to a question about one number sequence.</b> The tape is always <code>A&gt;0 1^p 0 1^q</code> at the sample point. Lean proves the whole map, with exact step counts: odd p: (p, q) → ((p−3)/2, q + (p+5)/2); even p: (p, q) → (3p/2 + q, 1); p = 0: (0, q) → (2, q−1); p = 1 halts. Lean proves that the machine halts from blank tape iff the orbit of (0, 2) under this map reaches p = 1, iff some sample K(p, 1) has p + 3 a power of two, and that a halt, if any, comes after more than 2<sup>2073</sup> steps (kernel; 2<sup>80181</sup> by compiled evaluation). Heuristically it never halts."
  ],
@@ -112,6 +112,12 @@
    "where": "<code>last_step</code>, <code>no_pow2_one_mod_four</code>, <code>lean/Preimage.lean</code>, <code>lean/PowMod.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>1,559</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>1,559</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "trusted",
    "title": "No power of two in the first 10<sup>9</sup> terms",
    "text": "The sequence followed for 1,000,000,000 terms by the fast 2-adic algorithm (the low digits run alone, by the shift identity of <code>tools/doucette/lean/Shift.lean</code>; every possible halt checked by the exact map). The last term has 401,523,017 bits; the largest valuation is 31, first at term 821,959,313. The counts of each valuation fit the geometric law of random digits.",
@@ -134,7 +140,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE 1000000000",
-  "pip install gmpy2 && python3 tools/doucette/djump.py M31 100000000 | head -5"
+  "pip install gmpy2 && python3 tools/doucette/djump.py M31 100000000 | head -5",
+  "holdouts/1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Probably never, but nobody can prove it. The tape is just two blocks of ones; the machine halves the first block when it is odd and multiplies it by 3/2 (plus the second block) when it is even. Lean proves that it stops exactly if the first block ever has length 3 less than a power of two, and not before 2^2073 steps.",
@@ -143,6 +150,11 @@
     "level": "trusted",
     "value": "4.07&middot;10<sup>25,927</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>1,559</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",

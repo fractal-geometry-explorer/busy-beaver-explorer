@@ -1,6 +1,6 @@
 {
- "_source": "Proofs and labels from outside this repository, as read on 19 November 2026; pull requests #43 to #68 compiled here on 21 November 2026 (pull requests up to #109; #98, #99 and #101 were closed unmerged: #98 and #99 were valu42 resubmitting of our own Coq proofs of 1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD--- and 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE, which we submitted ourselves as #108 and #109, and #101 is an earlier copy of #100). 'prs': pull requests open (not merged, not reviewed by the maintainer) on github.com/ccz181078/busycoq that contain a Rocq proof about the machine; none was compiled here unless the entry has 'compiled' (Coq version, busycoq BB6 commit it was built on, date, seconds, theorem, and the axioms Print Assumptions reports; [] means closed under the global context; 'note' says when the audit file bridges a second instance of busycoq's TM functor). 'merged': proved in busycoq's BB6 branch ('pr' names the merged pull request; on 26 November 2026 the maintainer merged 25 pull requests, #43 to #114, into BB6 at 9c078ca, covering 37 machines, every merged file byte-identical to the copy compiled here). 'tracker': the class the community's BB(6) tracker spreadsheet gives the machine and whether its 3 November 2026 edition lists it as a cryptid; heuristic labels, not results. 'deepmind': the machine's Lean file in google-deepmind/cryptids (BusyBeaver/BB6, commit 3647718, 12 November 2026), not compiled here; kind 'halts' or 'nonhalting' (a proof of the verdict), 'map' (a halts-iff theorem for an explicit map; 'here' says whether this repository proves one too: 'iff', 'conditional' or 'none'), 'reduction' (a structural stack, odometer or transducer reduction), 'acceleration' (a proved acceleration, halting left open) or 'cryptid' (classed as a hard cryptid); 'compiled': the file was built here (Lean version, module, theorem, axioms, seconds, date). 'rocq_pr' is the open busycoq pull request with a Rocq proof of the same verdict; 'rocq_relation' is 'same' when DeepMind's Alex Havrilla submitted it as a Rocq version of DeepMind's own Lean proof (pull requests 47-53, opened 3 November, before the Lean appeared in cryptids on 6 November) and 'different' when it is someone else's independent proof by another method (pull request 44, Alk). Merge status rechecked with git on 17 November 2026: busycoq's BB6 branch has not moved since 3 November, so none of these pull requests is merged. 'wiki_solved': the bbchallenge wiki export of 17 November 2026 lists the machine as solved. 'coq_here': Coq proofs in this repository, on busycoq's definitions. Edit by hand, then run python3 holdouts/build_pages.py. Pull requests #110 to #112 compiled here on 24 November 2026. DeepMind's open cryptids pull request 37 (Tom Zahavy, 21 November 2026, head ee4318b, 21 single-file BB(6) proofs) compiled here on 24 November 2026; entries from it carry 'pr' and 'commit', and 'earlier' keeps the main-branch entry it replaces. Pull requests #113 to #119 compiled here on 25 November 2026.",
- "asof": "26 November 2026",
+ "_source": "Proofs and labels from outside this repository, as read on 19 November 2026; pull requests #43 to #68 compiled here on 21 November 2026 (pull requests up to #109; #98, #99 and #101 were closed unmerged: #98 and #99 were valu42 resubmitting of our own Coq proofs of 1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD--- and 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE, which we submitted ourselves as #108 and #109, and #101 is an earlier copy of #100). 'prs': pull requests open (not merged, not reviewed by the maintainer) on github.com/ccz181078/busycoq that contain a Rocq proof about the machine; none was compiled here unless the entry has 'compiled' (Coq version, busycoq BB6 commit it was built on, date, seconds, theorem, and the axioms Print Assumptions reports; [] means closed under the global context; 'note' says when the audit file bridges a second instance of busycoq's TM functor). 'merged': proved in busycoq's BB6 branch ('pr' names the merged pull request; on 26 November 2026 the maintainer merged 25 pull requests, #43 to #114, into BB6 at 9c078ca, covering 37 machines, every merged file byte-identical to the copy compiled here). 'tracker': the class the community's BB(6) tracker spreadsheet gives the machine and whether its 3 November 2026 edition lists it as a cryptid; heuristic labels, not results. 'deepmind': the machine's Lean file in google-deepmind/cryptids (BusyBeaver/BB6, commit 3647718, 12 November 2026), not compiled here; kind 'halts' or 'nonhalting' (a proof of the verdict), 'map' (a halts-iff theorem for an explicit map; 'here' says whether this repository proves one too: 'iff', 'conditional' or 'none'), 'reduction' (a structural stack, odometer or transducer reduction), 'acceleration' (a proved acceleration, halting left open) or 'cryptid' (classed as a hard cryptid); 'compiled': the file was built here (Lean version, module, theorem, axioms, seconds, date). 'rocq_pr' is the open busycoq pull request with a Rocq proof of the same verdict; 'rocq_relation' is 'same' when DeepMind's Alex Havrilla submitted it as a Rocq version of DeepMind's own Lean proof (pull requests 47-53, opened 3 November, before the Lean appeared in cryptids on 6 November) and 'different' when it is someone else's independent proof by another method (pull request 44, Alk). Merge status rechecked with git on 17 November 2026: busycoq's BB6 branch has not moved since 3 November, so none of these pull requests is merged. 'wiki_solved': the bbchallenge wiki export of 17 November 2026 lists the machine as solved. 'coq_here': Coq proofs in this repository, on busycoq's definitions. Edit by hand, then run python3 holdouts/build_pages.py. Pull requests #110 to #112 compiled here on 24 November 2026. DeepMind's open cryptids pull request 37 (Tom Zahavy, 21 November 2026, head ee4318b, 21 single-file BB(6) proofs) compiled here on 24 November 2026; entries from it carry 'pr' and 'commit', and 'earlier' keeps the main-branch entry it replaces. Pull requests #113 to #119 compiled here on 25 November 2026. DeepMind's open cryptids pull request 42 (Tom Zahavy, 26 November 2026, head 84c3ef8, 13 single-file BB(6) proofs) compiled here on 27 November 2026. On 27 November 2026 the maintainer merged 40 more pull requests into BB6 (head 70a1ffc): #47, #54, #56, #58, #61 to #63, #65, #69 to #80, #83 to #85, #87 to #89, #91, #93 to #96, #104, #105, #107, #111 and #115 to #119, covering 46 holdouts that were already decided here plus the #77 equivalence (#65 is about the champion, not a holdout). Except for #61 to #63, the maintainer rewrote each proof before merging (shared libraries, certificates computed instead of stored), so those 'merged' entries carry 'revised': true and 'files' (the files in BB6 that now hold the proof); the 'compiled' entries are the pull requests' own versions; 'rechecked' (28 November 2026) says the merged, revised version was rebuilt here at 70a1ffc with Coq 8.20.1 (all 51 files the merges added compile), with the theorem and the axioms Print Assumptions reports. 'native': true means the merged version uses native_cast_no_check, so it also trusts Coq's native compiler. 'merged_equivalence': a merged halts-iff theorem between two open holdouts; it decides neither. Pull request #121 (Alk) compiled here on 28 November 2026 at BB6 70a1ffc. On 28 November 2026 the maintainer merged #108 and #109 (ours; rewritten to reuse the checked #100 accelerator through PR100RunShared.v) and #121 (unchanged) into BB6 (head 44c84f5). DeepMind merged cryptids pull requests 37 (26 November 2026, d1d231a) and 42 (27 November 2026, a63a9e0) into their main branch; 'main' on those entries gives the main commit rebuilt here (745c4e2, 29 November 2026, all 34 files), the merge commit, and 'identical' (whether the merged file is byte-identical to the pull-request version compiled earlier). On 30 November 2026 bbchallenge's new list of 515 holdouts replaced the 608 list here as the upstream reference: 'upstream_list' describes it and 'off_515' marks the 93 machines no longer on it; 'pending_pr' marks the nine machines still on it that open busycoq pull requests solve. Pull requests #122 to #125 compiled here on 30 November 2026 at BB6 b89dd09 with Coq 8.20.1 (all closed or primitive-integer axioms only). On 30 November 2026 the maintainer merged #122 (visvirial: Alk's pushdown-saturation proof of 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---, with the stored 11,253-state automaton replaced by one generated in Gallina) unchanged (head b89dd09). #123 to #125 (Alex Havrilla, Rocq translations of Lean proofs) are open. On 1 December 2026 (01:25 UTC) the maintainer merged #123 into BB6 (a72b759) after rewriting it as a generated FAR certificate on the mirrored machine (1LB0RD_1RC0LE_---1RD_1RE1RA_1LA0RF_1RC1LE); the merged file compiles here with Coq 8.20.1 (23 s, native compiler off) and rests only on the PrimInt63/Uint63 and PArray primitives. On 1 December 2026 the maintainer replaced the merged #112 proof in BB6 with a raw FAR certificate (011f8d6); it compiles here and rests only on the PrimInt63/Uint63 and PArray primitives, so that entry now carries 'revised' and 'rechecked'. 'reductions': open busycoq pull requests that prove a halts-iff reduction to an abstract machine (no verdict), compiled here: #127 (Vis Virial, 1 December 2026) for 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB and its state-renamed twin 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE.",
+ "asof": "2 December 2026",
  "busycoq": "https://github.com/ccz181078/busycoq",
  "prs": {
   "43": {
@@ -261,7 +261,8 @@
   "102": {
    "title": "Halting of 1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC0LF_0RB---",
    "author": "valu42",
-   "date": "2026-11-18"
+   "date": "2026-11-18",
+   "draft": true
   },
   "110": {
    "title": "Nonhalt of 1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC and 1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF",
@@ -312,6 +313,42 @@
    "title": "Nonhalt of 1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC",
    "author": "Alex Havrilla",
    "date": "2026-11-25"
+  },
+  "121": {
+   "title": "Prove 1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF nonhalting: n-gram search after a warm-up run",
+   "author": "Alk",
+   "date": "2026-11-27"
+  },
+  "120": {
+   "title": "Prove 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC halts",
+   "author": "fractal-geometry-explorer (this repository)",
+   "date": "2026-11-25"
+  },
+  "122": {
+   "title": "Prove 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA--- nonhalting with a generated pushdown automaton",
+   "author": "visvirial",
+   "date": "2026-11-29",
+   "merged": "b89dd09"
+  },
+  "123": {
+   "title": "Nonhalt of 1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE",
+   "author": "Dahoas (Alex Havrilla)",
+   "date": "2026-11-30"
+  },
+  "124": {
+   "title": "Nonhalt of 1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA",
+   "author": "Dahoas (Alex Havrilla)",
+   "date": "2026-11-30"
+  },
+  "125": {
+   "title": "Nonhalt of 1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA",
+   "author": "Dahoas (Alex Havrilla)",
+   "date": "2026-11-30"
+  },
+  "127": {
+   "title": "Simplify the 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB reduction proof",
+   "author": "Vis Virial",
+   "date": "2026-12-01"
   }
  },
  "machines": {
@@ -406,6 +443,10 @@
     "claim": "halts",
     "by": "Yeyito, in Rocq",
     "date": "7 November 2026"
+   },
+   "pending_pr": {
+    "pr": 60,
+    "claim": "halts"
    }
   },
   "1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA": {
@@ -487,6 +528,25 @@
   "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE": {
    "tracker": {
     "class": "Unknown"
+   },
+   "merged_equivalence": {
+    "where": "busycoq, BB6 branch",
+    "pr": 77,
+    "commit": "ea40624",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "partner": "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC",
+    "files": [
+     "Eqv_TailWord.v"
+    ],
+    "theorem": "eqv: tm halts from blank tape iff tm' does",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "Eqv_TailWord.TailWord.eqv",
+     "axioms": []
+    }
    }
   },
   "1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA": {
@@ -526,6 +586,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 44
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 44, merged into the BB6 branch",
     "pr": 44
    }
   },
@@ -570,6 +635,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "halts",
+    "pr": 81
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 81, merged into the BB6 branch",
     "pr": 81
    }
   },
@@ -662,7 +732,32 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "e47ecd7",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 107,
+    "files": [
+     "M_1RB0LA_0RC0LE_0RD1RC_1LD1RE_1LA1RF_HHH0RB.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB0LA_0RC0LE_0RD1RC_1LD1RE_1LA1RF_HHH0RB.TM1.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 107, merged into the BB6 branch",
+    "pr": 107
+   }
   },
   "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---": {
    "tracker": {
@@ -723,6 +818,31 @@
    ],
    "tracker": {
     "class": "Chaotic Ack-like Bell"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "8188fbe",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 63,
+    "files": [
+     "PR_LongTranslatedCycler_2.v"
+    ],
+    "revised": false,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR_LongTranslatedCycler_2.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 63, merged into the BB6 branch",
+    "pr": 63
    }
   },
   "1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF": {
@@ -764,6 +884,21 @@
      "seconds": 56,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    },
    "merged": {
@@ -771,6 +906,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 110
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 110, merged into the BB6 branch",
     "pr": 110
    }
   },
@@ -834,6 +974,11 @@
     "date": "2026-11-26",
     "claim": "nonhalting",
     "pr": 55
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 55, merged into the BB6 branch",
+    "pr": 55
    }
   },
   "1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD0LC_0RC---": {
@@ -854,6 +999,11 @@
    ],
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "off_515": {
+    "claim": "halts",
+    "pr": 59,
+    "basis": "busycoq pull request 59; the BB6 branch proves it in M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RCHHH.v and Eqv_v3.v"
    }
   },
   "1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---": {
@@ -874,6 +1024,11 @@
    ],
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "off_515": {
+    "claim": "halts",
+    "pr": 59,
+    "basis": "busycoq pull request 59; the BB6 branch proves it in M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RCHHH.v and Eqv_v3.v"
    }
   },
   "1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---": {
@@ -906,6 +1061,11 @@
     "date": "2026-11-26",
     "claim": "halts",
     "pr": 59
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 59, merged into the BB6 branch",
+    "pr": 59
    }
   },
   "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---": {
@@ -916,11 +1076,65 @@
   "1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA0RE_1RE---": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "4d25403",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 72,
+    "files": [
+     "PR72_73Check.v",
+     "PR72_73Visit.v",
+     "VisitLaw2.v"
+    ],
+    "revised": true,
+    "native": true,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR72_73Check.TM1.halt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 72, merged into the BB6 branch",
+    "pr": 72
    }
   },
   "1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA1RB_1RE---": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "6b059b8",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 73,
+    "files": [
+     "PR72_73Check.v",
+     "PR72_73Visit.v",
+     "VisitLaw2.v"
+    ],
+    "revised": true,
+    "native": true,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR72_73Check.TM2.halt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 73, merged into the BB6 branch",
+    "pr": 73
    }
   },
   "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---": {
@@ -1019,6 +1233,64 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 112,
+    "revised": true,
+    "native": true,
+    "head": "011f8d6",
+    "files": [
+     "M_1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LFHHH_1LB1RF.v"
+    ],
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "011f8d6",
+     "date": "2026-12-02",
+     "theorem": "nonhalt",
+     "axioms": [
+      "PrimInt63/Uint63 (machine integers)",
+      "PArray (primitive arrays)"
+     ]
+    }
+   },
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LFHHH_1LB1RF.lean",
+    "pr": 42,
+    "commit": "84c3ef8",
+    "date": "26 November 2026",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "84c3ef8",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LFHHH_1LB1RF",
+     "theorem": "BusyBeaver.M_1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LFHHH_1LB1RF.is_not_halt",
+     "statement": "IsNotHalt target, where target = (load_rle_machine% \"1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LFHHH_1LB1RF\").toBB, from the blank tape",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 15,
+     "date": "2026-11-27",
+     "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "a63a9e0",
+     "date": "27 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 112, merged into the BB6 branch",
     "pr": 112
    }
   },
@@ -1296,6 +1568,11 @@
     "date": "2026-11-26",
     "claim": "nonhalting",
     "pr": 52
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 52, merged into the BB6 branch",
+    "pr": 52
    }
   },
   "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---": {
@@ -1352,7 +1629,69 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_HHH0LA.lean",
+    "pr": 42,
+    "commit": "84c3ef8",
+    "date": "26 November 2026",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "84c3ef8",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_HHH0LA",
+     "theorem": "BusyBeaver.M_1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_HHH0LA.is_not_halt",
+     "statement": "IsNotHalt target, where target = (load_rle_machine% \"1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_HHH0LA\").toBB, from the blank tape",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 4,
+     "date": "2026-11-27",
+     "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "a63a9e0",
+     "date": "27 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "3dc5316",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 117,
+    "files": [
+     "PR115_119Dispatch.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR115_119Dispatch.TM117.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 117, merged into the BB6 branch",
+    "pr": 117
+   }
   },
   "1RB0LC_1LC0RE_1RF1LD_1LA0LB_1RD1RA_1LB---": {
    "prs": [
@@ -1393,6 +1732,31 @@
      "date": "2026-11-17",
      "table_checked": true
     }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "71ff247",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 47,
+    "files": [
+     "PR47Shared.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR47Shared.TM1.halt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 47, merged into the BB6 branch",
+    "pr": 47
    }
   },
   "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD": {
@@ -1443,6 +1807,25 @@
   "1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD---": {
    "tracker": {
     "class": "Chaotic Bell Class 1"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "head": "44c84f5",
+    "date": "2026-11-28",
+    "claim": "halts",
+    "commit": "df84b8b",
+    "pr": 108,
+    "files": [
+     "M_1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LDHHH.v",
+     "PR100RunShared.v"
+    ],
+    "revised": true,
+    "native": true
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 108, merged into the BB6 branch",
+    "pr": 108
    }
   },
   "1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---": {
@@ -1469,6 +1852,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "halts",
+    "pr": 82
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 82, merged into the BB6 branch",
     "pr": 82
    }
   },
@@ -1520,7 +1908,32 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "b710512",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 79,
+    "files": [
+     "M_1RB0LC_1RC1RF_1LD0RA_1LE0LD_1RC0LA_0LAHHH.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB0LC_1RC1RF_1LD0RA_1LE0LD_1RC0LA_0LAHHH.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 79, merged into the BB6 branch",
+    "pr": 79
+   }
   },
   "1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF": {
    "tracker": {
@@ -1570,6 +1983,31 @@
     "kind": "reduction",
     "path": "Accelerations/M_1RB0LD_0RCHHH_0LD0RF_1LE1LD_0LA0RD_0RB1RA.lean",
     "how": "Transducer"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "7e0d441",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 54,
+    "files": [
+     "PR54Anchor.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR54Anchor.TM1.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 54, merged into the BB6 branch",
+    "pr": 54
    }
   },
   "1RB0LD_0RC---_0RD0RF_1LE0LA_1LF1LE_1RA0RD": {
@@ -1596,6 +2034,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 55
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 55, merged into the BB6 branch",
     "pr": 55
    }
   },
@@ -1627,7 +2070,11 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "pending_pr": {
+    "pr": 106,
+    "claim": "halts"
+   }
   },
   "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA": {
    "tracker": {
@@ -1637,6 +2084,25 @@
   "1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA": {
    "tracker": {
     "class": "Bouncer + Chaotic Edge"
+   },
+   "prs": [
+    {
+     "n": 124,
+     "claim": "nonhalting",
+     "file": "verify/M_1RB0LD_0RC1RA_1LD1RC_1LE0RF_HHH1LA_1LF0LA.v",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "b89dd09",
+      "date": "30 November 2026",
+      "seconds": 49,
+      "theorem": "nonhalt : ~ halts tm c0",
+      "axioms": []
+     }
+    }
+   ],
+   "pending_pr": {
+    "pr": 124,
+    "claim": "nonhalting"
    }
   },
   "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA": {
@@ -1710,7 +2176,51 @@
      "kind": "cryptid",
      "path": "Accelerations/M_1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RAHHH.lean",
      "how": "IsSegmentedCryptid"
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
+   },
+   "prs": [
+    {
+     "n": 122,
+     "claim": "nonhalting",
+     "file": "verify/M_1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RAHHH.v",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "b89dd09",
+      "date": "30 November 2026",
+      "seconds": 32,
+      "theorem": "nonhalt : ~ halts tm c0",
+      "axioms": [
+       "PrimInt63/Uint63 (machine integers)",
+       "PArray (primitive arrays)"
+      ]
+     }
+    }
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "head": "b89dd09",
+    "date": "2026-11-30",
+    "claim": "nonhalting",
+    "commit": "87200a4",
+    "pr": 122,
+    "files": [
+     "M_1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RAHHH.v"
+    ]
    }
   },
   "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE": {
@@ -1779,12 +2289,127 @@
      "seconds": 104,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "99d6e28",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 78,
+    "files": [
+     "M_1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LDHHH.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LDHHH.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 78, merged into the BB6 branch",
+    "pr": 78
    }
   },
   "1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE": {
    "tracker": {
     "class": "Spaghetti"
+   },
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE.lean",
+    "pr": 42,
+    "commit": "84c3ef8",
+    "date": "26 November 2026",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "84c3ef8",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE",
+     "theorem": "BusyBeaver.M_1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE.is_not_halt",
+     "statement": "IsNotHalt target, where target = (load_rle_machine% \"1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE\").toBB, from the blank tape",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 26,
+     "date": "2026-11-27",
+     "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "a63a9e0",
+     "date": "27 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   },
+   "prs": [
+    {
+     "n": 123,
+     "claim": "nonhalting",
+     "file": "verify/M_1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE.v",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "b89dd09",
+      "date": "30 November 2026",
+      "seconds": 3,
+      "theorem": "nonhalt : ~ halts tm c0",
+      "axioms": []
+     }
+    }
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "head": "a72b759",
+    "date": "2026-12-01",
+    "claim": "nonhalting",
+    "commit": "a72b759",
+    "pr": 123,
+    "files": [
+     "M_1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE.v"
+    ],
+    "revised": true,
+    "native": true,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "a72b759",
+     "date": "2026-12-01",
+     "theorem": "PR123.nonhalt (stated for the mirror table 1LB0RD_1RC0LE_---1RD_1RE1RA_1LA0RF_1RC1LE)",
+     "axioms": [
+      "PrimInt63/Uint63 (machine integers)",
+      "PArray (primitive arrays)"
+     ]
+    }
    }
   },
   "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF": {
@@ -1944,6 +2569,21 @@
      "seconds": 104,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    },
    "merged": {
@@ -1951,6 +2591,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "halts",
+    "pr": 45
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 45, merged into the BB6 branch",
     "pr": 45
    }
   },
@@ -2161,7 +2806,69 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_HHH0RC.lean",
+    "pr": 42,
+    "commit": "84c3ef8",
+    "date": "26 November 2026",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "84c3ef8",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_HHH0RC",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_HHH0RC.is_not_halt",
+     "statement": "IsNotHalt target, where target = (load_rle_machine% \"1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_HHH0RC\").toBB, from the blank tape",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 3,
+     "date": "2026-11-27",
+     "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "a63a9e0",
+     "date": "27 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "5e6e705",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 119,
+    "files": [
+     "PR115_119Dispatch.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR115_119Dispatch.TM119.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 119, merged into the BB6 branch",
+    "pr": 119
+   }
   },
   "1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD": {
    "tracker": {
@@ -2207,6 +2914,21 @@
      "seconds": 123,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    },
    "merged": {
@@ -2214,6 +2936,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 44
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 44, merged into the BB6 branch",
     "pr": 44
    }
   },
@@ -2256,6 +2983,21 @@
      "seconds": 23,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    },
    "merged": {
@@ -2263,6 +3005,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 97
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 97, merged into the BB6 branch",
     "pr": 97
    }
   },
@@ -2311,6 +3058,11 @@
     "date": "2026-11-26",
     "claim": "halts",
     "pr": 82
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 82, merged into the BB6 branch",
+    "pr": 82
    }
   },
   "1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---": {
@@ -2336,7 +3088,12 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "pending_pr": {
+    "pr": 102,
+    "claim": "halts",
+    "draft": true
+   }
   },
   "1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC1LF_0RA---": {
    "tracker": {
@@ -2356,7 +3113,32 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "cb0c719",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 84,
+    "files": [
+     "PR84.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR84.TM1.halt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 84, merged into the BB6 branch",
+    "pr": 84
+   }
   },
   "1RB0LE_1RC1RB_1LD0RE_1LA1LC_1RB0LF_0LC---": {
    "tracker": {
@@ -2376,7 +3158,32 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "cb0c719",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 84,
+    "files": [
+     "PR84.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR84.TM2.halt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 84, merged into the BB6 branch",
+    "pr": 84
+   }
   },
   "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF": {
    "tracker": {
@@ -2392,6 +3199,10 @@
    },
    "tracker": {
     "class": "Fractal in Bouncer"
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "a proof merged in busycoq's BB6 branch (commit 33209bc, 2026-11-03)"
    }
   },
   "1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---": {
@@ -2442,7 +3253,69 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RB0LF_1LC0LA_HHH1RD_1RF1RE_1LF1RD_1LB0RE.lean",
+    "pr": 42,
+    "commit": "84c3ef8",
+    "date": "26 November 2026",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "84c3ef8",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB0LF_1LC0LA_HHH1RD_1RF1RE_1LF1RD_1LB0RE",
+     "theorem": "BusyBeaver.M_1RB0LF_1LC0LA_HHH1RD_1RF1RE_1LF1RD_1LB0RE.is_not_halt",
+     "statement": "IsNotHalt target, where target = (load_rle_machine% \"1RB0LF_1LC0LA_HHH1RD_1RF1RE_1LF1RD_1LB0RE\").toBB, from the blank tape",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 8,
+     "date": "2026-11-27",
+     "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "a63a9e0",
+     "date": "27 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "e106198",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 115,
+    "files": [
+     "PR115_119Dispatch.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR115_119Dispatch.TM115.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 115, merged into the BB6 branch",
+    "pr": 115
+   }
   },
   "1RB0LF_1LC0LA_1RA0RD_---1RE_1LA1RC_0LB0RC": {
    "tracker": {
@@ -2468,7 +3341,47 @@
      "seconds": 581,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "8434af5",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 69,
+    "files": [
+     "PR69Shared.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR69Shared.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 69, merged into the BB6 branch",
+    "pr": 69
    }
   },
   "1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE": {
@@ -2516,6 +3429,21 @@
      "kind": "map",
      "path": "M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean",
      "here": "iff"
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    },
    "merged": {
@@ -2523,6 +3451,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 67
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 67, merged into the BB6 branch",
     "pr": 67
    }
   },
@@ -2554,6 +3487,31 @@
    ],
    "tracker": {
     "class": "Bell eats counter"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "7e0d441",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 54,
+    "files": [
+     "PR54Anchor.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR54Anchor.TM2.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 54, merged into the BB6 branch",
+    "pr": 54
    }
   },
   "1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_0LE1LF": {
@@ -2574,6 +3532,31 @@
    ],
    "tracker": {
     "class": "Bell eats counter"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "7e0d441",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 54,
+    "files": [
+     "PR54Anchor.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR54Anchor.TM3.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 54, merged into the BB6 branch",
+    "pr": 54
    }
   },
   "1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_1LC1LF": {
@@ -2594,6 +3577,31 @@
    ],
    "tracker": {
     "class": "Bell eats counter"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "7e0d441",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 54,
+    "files": [
+     "PR54Anchor.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR54Anchor.TM4.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 54, merged into the BB6 branch",
+    "pr": 54
    }
   },
   "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD": {
@@ -2672,6 +3680,11 @@
     "date": "2026-11-26",
     "claim": "nonhalting",
     "pr": 51
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 51, merged into the BB6 branch",
+    "pr": 51
    }
   },
   "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF": {
@@ -2702,7 +3715,32 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "e759b6d",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 87,
+    "files": [
+     "M_1RB0LF_1RC0RB_0RD1LE_0LE0RA_1LC1LA_0LDHHH.v"
+    ],
+    "revised": true,
+    "native": true,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB0LF_1RC0RB_0RD1LE_0LE0RA_1LC1LA_0LDHHH.TM1.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 87, merged into the BB6 branch",
+    "pr": 87
+   }
   },
   "1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---": {
    "tracker": {
@@ -2741,6 +3779,10 @@
     "claim": "halts",
     "by": "Yeyito, in Rocq",
     "date": "7 November 2026"
+   },
+   "pending_pr": {
+    "pr": 60,
+    "claim": "halts"
    }
   },
   "1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA": {
@@ -2771,6 +3813,30 @@
   "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC": {
    "tracker": {
     "class": "Unknown"
+   },
+   "merged_equivalence": {
+    "where": "busycoq, BB6 branch",
+    "pr": 77,
+    "commit": "ea40624",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "partner": "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE",
+    "files": [
+     "Eqv_TailWord.v"
+    ],
+    "theorem": "eqv: tm halts from blank tape iff tm' does",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "Eqv_TailWord.TailWord.eqv",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": null,
+    "partner": "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE",
+    "basis": "dropped as a duplicate: busycoq pull request 77 (merged) proves it halts exactly when 1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE does, and that machine stays on the list"
    }
   },
   "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---": {
@@ -2824,6 +3890,11 @@
     "date": "2026-11-26",
     "claim": "nonhalting",
     "pr": 50
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 50, merged into the BB6 branch",
+    "pr": 50
    }
   },
   "1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---": {
@@ -2849,7 +3920,34 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "d8ae44a",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 94,
+    "files": [
+     "M_1RB0RA_0RC0LE_1LC0LD_1RA1LF_HHH1LD_1LD1LB.v"
+    ],
+    "revised": true,
+    "native": true,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB0RA_0RC0LE_1LC0LD_1RA1LF_HHH1LD_1LD1LB.halt",
+     "axioms": [
+      "PrimInt63/Uint63 (machine integers)"
+     ]
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 94, merged into the BB6 branch",
+    "pr": 94
+   }
   },
   "1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_---1RA": {
    "prs": [
@@ -2890,11 +3988,38 @@
      "date": "2026-11-17",
      "table_checked": true
     }
+   },
+   "pending_pr": {
+    "pr": 53,
+    "claim": "nonhalting"
    }
   },
   "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---": {
    "tracker": {
     "class": "Shift-overflow bouncer counter"
+   },
+   "external_proof": {
+    "claim": "halts",
+    "by": "shok-ing (github.com/shok-ing)",
+    "url": "https://github.com/shok-ing/bb6/tree/main/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---",
+    "commit": "0b6e1a7",
+    "date": "2026-12-01",
+    "steps": "1047664076384998016388098204077682431819579",
+    "run": "the run of 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- re-used for the counter, the proved checker on this machine's cells in the 1,785 periods where a signal reached the cut, then this machine's own GPU run (4.7 hours on 4 RTX 5090s, 104,647 records)",
+    "compiled": {
+     "rocq": "9.1.1",
+     "date": "2026-12-02",
+     "theorems": [
+      "partner_halts_oracle"
+     ],
+     "axioms": []
+    },
+    "title": "Proved outside this repository, partly by computation: it halts",
+    "text": "<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---\">shok-ing/bb6</a> (shok-ing, 1 December 2026, commit <code>0b6e1a7</code>): it halts in bounce 401,471,155,470,246,803,280 after 1,047,664,076,384,998,016,388,098,204,077,682,431,819,579 steps (about 1.05&times;10<sup>42</sup>). Its table is the table of <a href=\"../1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/explainer.html\">1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---</a> mirrored and started in state C, and its run builds the same wall and counter. Their Rocq file <code>Partner.v</code> proves the mirror correspondence and, by computation, that this machine reaches the checker's start after 775,178 steps (the other machine's bounce-349 tape with <code>1010</code> inserted in its tail), so the other machine's proved checker applies unchanged (<code>partner_halts_oracle</code>). We compiled it with Rocq 9.1.1 on 2 December 2026 together with the other machine's 27 files, which are byte-identical to the ones compiled here on 1 December: closed, no axioms. The start is also checked here in Lean (<code>start</code>, <code>start_is_insert</code>, <code>lean/Start.lean</code>). Not checked here: the GPU records of both runs.",
+    "standing": {
+     "label": "Decided by an outside GPU computation with a Rocq-checked checker: it halts",
+     "text": "An outside exact run reached the halt after about 1.05&times;10<sup>42</sup> steps, re-using the counter of its partner's run. A Rocq proof (compiled here, no axioms) says the halt is real provided the GPU's records of the counter's low pairs are right; those were not re-run here. The ledger below says what each part rests on."
+    }
    }
   },
   "1RB0RA_0RC1LD_0LD0RE_1LB1LE_1RA0LF_0LC---": {
@@ -2915,7 +4040,32 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "9a61de6",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 85,
+    "files": [
+     "M_1RB0RA_0RC1LD_0LD0RE_1LB1LE_1RA0LF_0LCHHH.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB0RA_0RC1LD_0LD0RE_1LB1LE_1RA0LF_0LCHHH.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 85, merged into the BB6 branch",
+    "pr": 85
+   }
   },
   "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---": {
    "tracker": {
@@ -3008,6 +4158,11 @@
     "date": "2026-11-26",
     "claim": "nonhalting",
     "pr": 48
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 48, merged into the BB6 branch",
+    "pr": 48
    }
   },
   "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---": {
@@ -3054,6 +4209,21 @@
      "seconds": 123,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    },
    "merged": {
@@ -3061,6 +4231,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 110
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 110, merged into the BB6 branch",
     "pr": 110
    }
   },
@@ -3107,6 +4282,47 @@
    ],
    "tracker": {
     "class": "Shift-overflow bouncer counter"
+   },
+   "deepmind": {
+    "kind": "halts",
+    "path": "Halt/M_1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_HHH0LA.lean",
+    "pr": 42,
+    "commit": "84c3ef8",
+    "date": "26 November 2026",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "84c3ef8",
+     "module": "BusyBeaver.BB6.Halt.M_1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_HHH0LA",
+     "theorem": "BusyBeaver.M_1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_HHH0LA.is_halt",
+     "statement": "IsHalt target, where target = (load_rle_machine% \"1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_HHH0LA\").toBB, from the blank tape",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 154,
+     "date": "2026-11-27",
+     "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "a63a9e0",
+     "date": "27 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   },
+   "pending_pr": {
+    "pr": 64,
+    "claim": "halts"
    }
   },
   "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB": {
@@ -3133,7 +4349,23 @@
   "1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE": {
    "tracker": {
     "class": "Quadratic Mess"
-   }
+   },
+   "reductions": [
+    {
+     "n": 127,
+     "file": "verify/M_1RB1RE_0RCHHH_1RD0RD_1LE0LF_1RA0LD_1LC1RB.v",
+     "theorem": "reduction95029 : halts tm95029 c0 <-> iter_halts astep INIT95029",
+     "what": "an abstract machine on run-length configurations (28 macro rules, otherwise one ordinary step), started from its INIT, reaches its halting case",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "011f8d6",
+      "date": "2 December 2026",
+      "seconds": 21,
+      "axioms": []
+     },
+     "note": "The file is about 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB, the same machine with renamed states."
+    }
+   ]
   },
   "1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC": {
    "tracker": {
@@ -3205,16 +4437,94 @@
    ],
    "tracker": {
     "class": "Unknown"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "ed758d0",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 62,
+    "files": [
+     "PR_LongTranslatedCycler_Siblings.v"
+    ],
+    "revised": false,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR_LongTranslatedCycler_Siblings.StartC.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 62, merged into the BB6 branch",
+    "pr": 62
    }
   },
   "1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA": {
    "tracker": {
     "class": "Unknown"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "8b158fd",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 71,
+    "files": [
+     "M_1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_HHH1LA.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_HHH1LA.TM1.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 71, merged into the BB6 branch",
+    "pr": 71
    }
   },
   "1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC---": {
    "tracker": {
     "class": "Unknown"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "d539fbc",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 74,
+    "files": [
+     "M_1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RCHHH.v"
+    ],
+    "revised": true,
+    "native": true,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RCHHH.PR74Prefix.nonhalt",
+     "axioms": [
+      "PrimInt63/Uint63 (machine integers)",
+      "PArray (primitive arrays)"
+     ]
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 74, merged into the BB6 branch",
+    "pr": 74
    }
   },
   "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---": {
@@ -3235,6 +4545,77 @@
   "1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF": {
    "tracker": {
     "class": "Bouncer + Chaotic Edge"
+   },
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RB0RC_1LC0RB_1LD0LD_1RA1LE_HHH0LF_1LB1LF.lean",
+    "pr": 42,
+    "commit": "84c3ef8",
+    "date": "26 November 2026",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "84c3ef8",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB0RC_1LC0RB_1LD0LD_1RA1LE_HHH0LF_1LB1LF",
+     "theorem": "BusyBeaver.M_1RB0RC_1LC0RB_1LD0LD_1RA1LE_HHH0LF_1LB1LF.is_not_halt",
+     "statement": "IsNotHalt target, where target = (load_rle_machine% \"1RB0RC_1LC0RB_1LD0LD_1RA1LE_HHH0LF_1LB1LF\").toBB, from the blank tape",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 18,
+     "date": "2026-11-27",
+     "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "a63a9e0",
+     "date": "27 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   },
+   "prs": [
+    {
+     "n": 121,
+     "claim": "nonhalting",
+     "file": "verify/M_1RB0RC_1LC0RB_1LD0LD_1RA1LE_HHH0LF_1LB1LF.v",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "70a1ffc",
+      "date": "28 November 2026",
+      "seconds": 2,
+      "theorem": "nonhalt : ~ halts tm c0",
+      "axioms": [
+       "PrimInt63/Uint63 (machine integers)",
+       "PArray (primitive arrays)"
+      ]
+     }
+    }
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "head": "44c84f5",
+    "date": "2026-11-28",
+    "claim": "nonhalting",
+    "commit": "44c84f5",
+    "pr": 121,
+    "files": [
+     "M_1RB0RC_1LC0RB_1LD0LD_1RA1LE_HHH0LF_1LB1LF.v"
+    ]
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 121, merged into the BB6 branch",
+    "pr": 121
    }
   },
   "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD": {
@@ -3377,6 +4758,21 @@
      "seconds": 18,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    },
    "merged": {
@@ -3384,6 +4780,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 55
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 55, merged into the BB6 branch",
     "pr": 55
    }
   },
@@ -3405,7 +4806,32 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "f717dc9",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 111,
+    "files": [
+     "M_1RB0RC_1RC1LB_1LD1RA_1LE0LB_HHH1LF_0LF0LC.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB0RC_1RC1LB_1LD1RA_1LE0LB_HHH1LF_0LF0LC.halt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 111, merged into the BB6 branch",
+    "pr": 111
+   }
   },
   "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF": {
    "tracker": {
@@ -3457,6 +4883,48 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 113
+   },
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RCHHH.lean",
+    "pr": 42,
+    "commit": "84c3ef8",
+    "date": "26 November 2026",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "84c3ef8",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RCHHH",
+     "theorem": "BusyBeaver.M_1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RCHHH.is_not_halt",
+     "statement": "IsNotHalt target, where target = (load_rle_machine% \"1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RCHHH\").toBB, from the blank tape",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 11,
+     "date": "2026-11-27",
+     "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "a63a9e0",
+     "date": "27 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 113, merged into the BB6 branch",
     "pr": 113
    }
   },
@@ -3513,7 +4981,72 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "deepmind": {
+    "kind": "halts",
+    "path": "Halt/M_1RB0RD_1RC0LF_0LA0RB_1REHHH_1LB1RA_0LE0LF.lean",
+    "pr": 42,
+    "commit": "84c3ef8",
+    "date": "26 November 2026",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "84c3ef8",
+     "module": "BusyBeaver.BB6.Halt.M_1RB0RD_1RC0LF_0LA0RB_1REHHH_1LB1RA_0LE0LF",
+     "theorem": "BusyBeaver.M_1RB0RD_1RC0LF_0LA0RB_1REHHH_1LB1RA_0LE0LF.is_halt",
+     "statement": "IsHalt target, where target = (load_rle_machine% \"1RB0RD_1RC0LF_0LA0RB_1REHHH_1LB1RA_0LE0LF\").toBB, from the blank tape",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 266,
+     "date": "2026-11-27",
+     "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "a63a9e0",
+     "date": "27 November 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "7bd7037",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 88,
+    "files": [
+     "M_1RB0RD_1RC0LF_0LA0RB_1REHHH_1LB1RA_0LE0LF.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB0RD_1RC0LF_0LA0RB_1REHHH_1LB1RA_0LE0LF.TM1.halt",
+     "axioms": [
+      "PrimInt63/Uint63 (machine integers)",
+      "PArray (primitive arrays)"
+     ]
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 88, merged into the BB6 branch",
+    "pr": 88
+   }
   },
   "1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA": {
    "tracker": {
@@ -3539,7 +5072,47 @@
      "seconds": 636,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "d970f9d",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 70,
+    "files": [
+     "PR70Mapped.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR70Mapped.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 70, merged into the BB6 branch",
+    "pr": 70
    }
   },
   "1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---": {
@@ -3561,6 +5134,31 @@
    ],
    "tracker": {
     "class": "Unknown"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "ed758d0",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 62,
+    "files": [
+     "PR_LongTranslatedCycler_Siblings.v"
+    ],
+    "revised": false,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR_LongTranslatedCycler_Siblings.StartB.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 62, merged into the BB6 branch",
+    "pr": 62
    }
   },
   "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---": {
@@ -3591,6 +5189,11 @@
    ],
    "tracker": {
     "class": "Unknown"
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "pr": 55,
+    "basis": "busycoq pull request 55; the BB6 branch proves it in M_1RB0LD_0RCHHH_0RD0RF_1LE0LA_1LF1LE_1RA0RD.v"
    }
   },
   "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB": {
@@ -3651,7 +5254,11 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "pending_pr": {
+    "pr": 92,
+    "claim": "nonhalting"
+   }
   },
   "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA": {
    "tracker": {
@@ -3692,6 +5299,34 @@
   "1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---": {
    "tracker": {
     "class": "Shift-overflow bouncer counter"
+   },
+   "external_proof": {
+    "claim": "halts",
+    "by": "shok-ing (github.com/shok-ing)",
+    "url": "https://github.com/shok-ing/bb6/tree/main/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---",
+    "commit": "c2b0868",
+    "date": "2026-12-01",
+    "steps": "522975366622261878650607520574962508840246",
+    "run": "an exact simulation from blank tape to the halt on rented RTX 5090 GPUs (Nov 30 to Dec 1 2026): 671,838 hashed records of the complete state, one per period of 4^24 or 4^25 bounces",
+    "compiled": {
+     "rocq": "9.1.1",
+     "date": "2026-12-01",
+     "seconds": 45,
+     "theorems": [
+      "machine_halts_oracle",
+      "machine_halts_at_if_engine",
+      "engine_period",
+      "level_return",
+      "base_walk"
+     ],
+     "axioms": []
+    },
+    "title": "Proved outside this repository, partly by computation: it halts",
+    "text": "<a href=\"https://github.com/shok-ing/bb6/tree/main/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---\">shok-ing/bb6</a> (shok-ing, 1 December 2026, commit <code>c2b0868</code>) ran the machine exactly from blank tape to its halt, in bounce 283,650,751,296,585,167,871, after 522,975,366,622,261,878,650,607,520,574,962,508,840,246 steps (about 5.23&times;10<sup>41</sup>), on GPUs, by skipping the counter's low pairs (the lowest k pairs repeat every 4<sup>k</sup> bounces). Its Rocq theorem <code>machine_halts_oracle</code> proves: if every GPU record's claim about the low pairs holds, the extracted checker's halt is a halt of the machine at exactly the step it reports. We compiled the 27 Rocq files with Rocq 9.1.1 on 1 December 2026 (45 s; all five main theorems closed, no axioms), built the extracted checker, and checked it against a separate simulator written here on a test tape of the same kind (3,671,874,324 steps, equal). Not checked here: the GPU records themselves (their claims are what the proof trusts; about 70 GPU-hours to re-run), and that the GPU code matches the proved checker (they spot-checked 29 periods with it). This repository's Lean checks the starting configuration at bounce 348 (<code>anchor</code>, <code>lean/Anchor.lean</code>) and the counter's period facts for depths up to 6 (<code>lean/Stage.lean</code>).",
+    "standing": {
+     "label": "Decided by an outside GPU computation with a Rocq-checked checker: it halts",
+     "text": "An outside exact run reached the halt after about 5.23&times;10<sup>41</sup> steps. A Rocq proof (compiled here, no axioms) says the halt is real provided the GPU's records of the counter's low pairs are right; those records were not re-run here. The ledger below says what each part rests on."
+    }
    }
   },
   "1RB0RE_1LC0RA_1RE1LD_0LB0LF_1RA1RA_0LD---": {
@@ -3718,6 +5353,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 86
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 86, merged into the BB6 branch",
     "pr": 86
    }
   },
@@ -3782,6 +5422,21 @@
       "date": "2026-11-17",
       "table_checked": true
      }
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    },
    "merged": {
@@ -3789,6 +5444,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 67
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 67, merged into the BB6 branch",
     "pr": 67
    }
   },
@@ -3831,7 +5491,34 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "f2194e4",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 95,
+    "files": [
+     "M_1RB0RE_1LC1LF_1RA0LD_1LB1LA_1RB1RC_HHH0LA.v"
+    ],
+    "revised": true,
+    "native": true,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB0RE_1LC1LF_1RA0LD_1LB1LA_1RB1RC_HHH0LA.TM1.nonhalt",
+     "axioms": [
+      "PrimInt63/Uint63 (machine integers)"
+     ]
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 95, merged into the BB6 branch",
+    "pr": 95
+   }
   },
   "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA": {
    "tracker": {
@@ -3891,6 +5578,11 @@
    ],
    "tracker": {
     "class": "Unknown"
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "pr": 55,
+    "basis": "busycoq pull request 55; the BB6 branch proves it in M_1RB0LD_0RCHHH_0RD0RF_1LE0LA_1LF1LE_1RA0RD.v"
    }
   },
   "1RB0RE_1RC0RA_0LD0LB_0LA1LE_1LC1LF_0LA---": {
@@ -3938,6 +5630,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "halts",
+    "pr": 49
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 49, merged into the BB6 branch",
     "pr": 49
    }
   },
@@ -4056,6 +5753,11 @@
     "date": "2026-11-26",
     "claim": "nonhalting",
     "pr": 55
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 55, merged into the BB6 branch",
+    "pr": 55
    }
   },
   "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC": {
@@ -4127,7 +5829,47 @@
      "seconds": 837,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "27b6552",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 80,
+    "files": [
+     "PR80Search.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR80Search.TM2.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 80, merged into the BB6 branch",
+    "pr": 80
    }
   },
   "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---": {
@@ -4216,6 +5958,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 43
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 43, merged into the BB6 branch",
     "pr": 43
    }
   },
@@ -4359,6 +6106,10 @@
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_HHH1LC.lean",
     "how": "Transducer"
+   },
+   "pending_pr": {
+    "pr": 66,
+    "claim": "halts"
    }
   },
   "1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---": {
@@ -4422,7 +6173,50 @@
      "seconds": 138,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "3e34668",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 58,
+    "files": [
+     "PR58Part1.v",
+     "ShiftOverflowCounter_F1C.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "ShiftOverflowCounter_F1C.TM1.nonhalt",
+     "axioms": [
+      "FunctionalExtensionality.functional_extensionality_dep"
+     ]
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 58, merged into the BB6 branch",
+    "pr": 58
    }
   },
   "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD": {
@@ -4459,6 +6253,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 90
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 90, merged into the BB6 branch",
     "pr": 90
    }
   },
@@ -4507,6 +6306,11 @@
     "date": "2026-11-26",
     "claim": "nonhalting",
     "pr": 43
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 43, merged into the BB6 branch",
+    "pr": 43
    }
   },
   "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC": {
@@ -4537,7 +6341,32 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "a9b9bd6",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 104,
+    "files": [
+     "PR96_104Shared.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR96_104Shared.TM104.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 104, merged into the BB6 branch",
+    "pr": 104
+   }
   },
   "1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB": {
    "tracker": {
@@ -4563,7 +6392,19 @@
     "kind": "map",
     "path": "M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC.lean",
     "here": "iff"
-   }
+   },
+   "pending_pr": {
+    "pr": 120,
+    "claim": "halts"
+   },
+   "prs": [
+    {
+     "n": 120,
+     "claim": "halts",
+     "file": "verify/M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC/",
+     "ours": true
+    }
+   ]
   },
   "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD": {
    "tracker": {
@@ -4691,7 +6532,72 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "deepmind": {
+    "kind": "halts",
+    "path": "Halt/M_1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LAHHH_0RA0RF.lean",
+    "pr": 42,
+    "commit": "84c3ef8",
+    "date": "26 November 2026",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "84c3ef8",
+     "module": "BusyBeaver.BB6.Halt.M_1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LAHHH_0RA0RF",
+     "theorem": "BusyBeaver.M_1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LAHHH_0RA0RF.is_halt",
+     "statement": "IsHalt target, where target = (load_rle_machine% \"1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LAHHH_0RA0RF\").toBB, from the blank tape",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 113,
+     "date": "2026-11-27",
+     "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "a63a9e0",
+     "date": "27 November 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "49249d4",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 91,
+    "files": [
+     "M_1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LAHHH_0RA0RF.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LAHHH_0RA0RF.TM1.halt",
+     "axioms": [
+      "PrimInt63/Uint63 (machine integers)",
+      "PArray (primitive arrays)"
+     ]
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 91, merged into the BB6 branch",
+    "pr": 91
+   }
   },
   "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA": {
    "tracker": {
@@ -4716,7 +6622,69 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_HHH0LB.lean",
+    "pr": 42,
+    "commit": "84c3ef8",
+    "date": "26 November 2026",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "84c3ef8",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_HHH0LB",
+     "theorem": "BusyBeaver.M_1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_HHH0LB.is_not_halt",
+     "statement": "IsNotHalt target, where target = (load_rle_machine% \"1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_HHH0LB\").toBB, from the blank tape",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 4,
+     "date": "2026-11-27",
+     "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "a63a9e0",
+     "date": "27 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "b3f1981",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 116,
+    "files": [
+     "PR115_119Dispatch.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR115_119Dispatch.TM116.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 116, merged into the BB6 branch",
+    "pr": 116
+   }
   },
   "1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB": {
    "tracker": {
@@ -4842,7 +6810,47 @@
      "seconds": 44,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "276386c",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 75,
+    "files": [
+     "M_1RB1LE_0LC1RE_HHH1LD_0RD1LA_0RF1RF_1RA0LB.v"
+    ],
+    "revised": true,
+    "native": true,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB1LE_0LC1RE_HHH1LD_0RD1LA_0RF1RF_1RA0LB.halt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 75, merged into the BB6 branch",
+    "pr": 75
    }
   },
   "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF": {
@@ -4884,6 +6892,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 43
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 43, merged into the BB6 branch",
     "pr": 43
    }
   },
@@ -4995,7 +7008,47 @@
      "seconds": 91,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "c985d6d",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 105,
+    "files": [
+     "M_1RB1LE_1LC1RE_1LE1LD_1LC0LA_1RF0LA_HHH0RA.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB1LE_1LC1RE_1LE1LD_1LC0LA_1RF0LA_HHH0RA.halt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 105, merged into the BB6 branch",
+    "pr": 105
    }
   },
   "1RB1LE_1RC0RB_1LD1RC_1LA1LE_1LF0LA_1LC---": {
@@ -5037,6 +7090,21 @@
      "seconds": 250,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    },
    "merged": {
@@ -5044,6 +7112,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 57
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 57, merged into the BB6 branch",
     "pr": 57
    }
   },
@@ -5103,6 +7176,48 @@
     "date": "2026-11-26",
     "claim": "nonhalting",
     "pr": 114
+   },
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RCHHH.lean",
+    "pr": 42,
+    "commit": "84c3ef8",
+    "date": "26 November 2026",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "84c3ef8",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RCHHH",
+     "theorem": "BusyBeaver.M_1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RCHHH.is_not_halt",
+     "statement": "IsNotHalt target, where target = (load_rle_machine% \"1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RCHHH\").toBB, from the blank tape",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 7,
+     "date": "2026-11-27",
+     "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "a63a9e0",
+     "date": "27 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 114, merged into the BB6 branch",
+    "pr": 114
    }
   },
   "1RB1LF_0LC0RE_1LA1RD_0LB1LB_1RC1RD_0LD---": {
@@ -5123,7 +7238,32 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "8f66268",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 96,
+    "files": [
+     "PR96_104Shared.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR96_104Shared.TM96.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 96, merged into the BB6 branch",
+    "pr": 96
+   }
   },
   "1RB1LF_0RC0RB_0LD1RB_1LE0LB_0LA1LC_0LB---": {
    "tracker": {
@@ -5154,6 +7294,21 @@
      "kind": "acceleration",
      "path": "Accelerations/M_1RB1LF_0RC0RB_0LD1RB_1LE0LB_0LA1LC_0LBHHH.lean",
      "how": "Transducer"
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    },
    "prs": [
@@ -5176,6 +7331,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 103
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 103, merged into the BB6 branch",
     "pr": 103
    }
   },
@@ -5290,6 +7450,21 @@
      "seconds": 292,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    },
    "merged": {
@@ -5297,6 +7472,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 68
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 68, merged into the BB6 branch",
     "pr": 68
    }
   },
@@ -5361,6 +7541,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 44
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 44, merged into the BB6 branch",
     "pr": 44
    }
   },
@@ -5471,6 +7656,25 @@
   "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE": {
    "tracker": {
     "class": "Chaotic Bell Class 1"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "head": "44c84f5",
+    "date": "2026-11-28",
+    "claim": "halts",
+    "commit": "85b2362",
+    "pr": 109,
+    "files": [
+     "M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LE.v",
+     "PR100RunShared.v"
+    ],
+    "revised": true,
+    "native": true
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 109, merged into the BB6 branch",
+    "pr": 109
    }
   },
   "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF": {
@@ -5584,6 +7788,11 @@
     "date": "2026-11-26",
     "claim": "nonhalting",
     "pr": 50
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 50, merged into the BB6 branch",
+    "pr": 50
    }
   },
   "1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB": {
@@ -5619,6 +7828,31 @@
    ],
    "tracker": {
     "class": "Unknown"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "875f994",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 56,
+    "files": [
+     "M_1RB1RB_0LC0LD_0LE1LD_1LB0RE_1RA0RF_1RDHHH.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB1RB_0LC0LD_0LE1LD_1LB0RE_1RA0RF_1RDHHH.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 56, merged into the BB6 branch",
+    "pr": 56
    }
   },
   "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE": {
@@ -5671,6 +7905,21 @@
      "seconds": 25,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    },
    "merged": {
@@ -5678,6 +7927,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "nonhalting",
+    "pr": 46
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 46, merged into the BB6 branch",
     "pr": 46
    }
   },
@@ -5730,6 +7984,31 @@
      "date": "2026-11-17",
      "table_checked": true
     }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "71ff247",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 47,
+    "files": [
+     "PR47Shared.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR47Shared.TM2.halt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 47, merged into the BB6 branch",
+    "pr": 47
    }
   },
   "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE": {
@@ -5802,7 +8081,32 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "54c11d3",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 89,
+    "files": [
+     "M_1RB1RD_0LC0LB_0RE0LD_1LB0RB_1RFHHH_0RA0RC.v"
+    ],
+    "revised": true,
+    "native": true,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB1RD_0LC0LB_0RE0LD_1LB0RB_1RFHHH_0RA0RC.TM1.halt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 89, merged into the BB6 branch",
+    "pr": 89
+   }
   },
   "1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE": {
    "tracker": {
@@ -5904,6 +8208,36 @@
    ],
    "tracker": {
     "class": "Unknown"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "3d1d225",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 61,
+    "files": [
+     "PR_LongTranslatedCycler.v",
+     "PR_LongTranslatedCycler_Siblings.v"
+    ],
+    "revised": false,
+    "native": false,
+    "also_prs": [
+     62,
+     63
+    ],
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR_LongTranslatedCycler.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 61, merged into the BB6 branch",
+    "pr": 61
    }
   },
   "1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---": {
@@ -5983,6 +8317,11 @@
     "date": "2026-11-26",
     "claim": "halts",
     "pr": 100
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 100, merged into the BB6 branch",
+    "pr": 100
    }
   },
   "1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0RD---": {
@@ -6003,7 +8342,33 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "cff3d2d",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 93,
+    "files": [
+     "M_1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0RDHHH.v",
+     "PR93PairEngine.v"
+    ],
+    "revised": true,
+    "native": true,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0RDHHH.TM1.halt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 93, merged into the BB6 branch",
+    "pr": 93
+   }
   },
   "1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---": {
    "tracker": {
@@ -6023,7 +8388,32 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "cff3d2d",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 93,
+    "files": [
+     "M_1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RDHHH.v"
+    ],
+    "revised": true,
+    "native": true,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RDHHH.TM1.halt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 93, merged into the BB6 branch",
+    "pr": 93
+   }
   },
   "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD": {
    "tracker": {
@@ -6048,6 +8438,31 @@
   "1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_---1LE": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "d79eec5",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 76,
+    "files": [
+     "M_1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_HHH1LE.v"
+    ],
+    "revised": true,
+    "native": true,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_HHH1LE.M172044.halts_172044",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 76, merged into the BB6 branch",
+    "pr": 76
    }
   },
   "1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE": {
@@ -6063,7 +8478,23 @@
   "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB": {
    "tracker": {
     "class": "Quadratic Mess"
-   }
+   },
+   "reductions": [
+    {
+     "n": 127,
+     "file": "verify/M_1RB1RE_0RCHHH_1RD0RD_1LE0LF_1RA0LD_1LC1RB.v",
+     "theorem": "reduction : halts tm c0 <-> iter_halts astep INIT",
+     "what": "an abstract machine on run-length configurations (28 macro rules, otherwise one ordinary step), started from its INIT, reaches its halting case",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "011f8d6",
+      "date": "2 December 2026",
+      "seconds": 21,
+      "axioms": []
+     },
+     "note": "The same file proves the same reduction for 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE, the same machine with renamed states."
+    }
+   ]
   },
   "1RB1RE_0RC0RF_1LC1RD_1RA0LE_0RA0LD_0RA---": {
    "tracker": {
@@ -6083,7 +8514,32 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "fae1636",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "halts",
+    "pr": 83,
+    "files": [
+     "M_1RB1RE_0RC0RF_1LC1RD_1RA0LE_0RA0LD_0RAHHH.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "M_1RB1RE_0RC0RF_1LC1RD_1RA0LE_0RA0LD_0RAHHH.TM1.halt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 83, merged into the BB6 branch",
+    "pr": 83
+   }
   },
   "1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---": {
    "tracker": {
@@ -6155,7 +8611,51 @@
      "seconds": 903,
      "date": "2026-11-24",
      "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "d1d231a",
+     "date": "26 November 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "27b6552",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 80,
+    "files": [
+     "PR80Closure.v",
+     "PR80Core.v",
+     "PR80EntryBlocks.v",
+     "PR80MiddleBlocks.v",
+     "PR80Search.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR80Search.TM1.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 80, merged into the BB6 branch",
+    "pr": 80
    }
   },
   "1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---": {
@@ -6213,11 +8713,54 @@
     "kind": "map",
     "path": "M_1RB1RE_1LC1LD_HHH1LA_1LB1LE_0RF0RA_1LD1RF.lean",
     "here": "iff"
+   },
+   "external_proof": {
+    "claim": "halts",
+    "by": "Yeyito (github.com/Yeyito777), work done by AI agents (Claude), not yet reviewed by a person",
+    "url": "https://github.com/Yeyito777/bbchallenge-discoveries/tree/main/bb6-hydra-point",
+    "commit": "bc68650",
+    "date": "2026-11-29",
+    "bit": "H^m(10) mod 2^64 = 0x09fe79b53711fae7 (odd), H(n) = floor(3n/2), m = 114817814715809",
+    "run": "94 hours on one 192-core AWS machine; an end-to-end certificate over all m steps in 16 segments, checked modulo 4 random 61-bit primes (false accept below 2.7e-17)",
+    "compiled": {
+     "coq": "8.20.1",
+     "date": "2026-11-30",
+     "seconds": 32,
+     "theorems": [
+      "hydra_point_halts",
+      "hydra_point_halts_str",
+      "right_edge",
+      "hydra_point_from_run"
+     ],
+     "axioms": [],
+     "base": "its busycoq files are byte-identical to busycoq's BB6 branch"
+    },
+    "run_check": "run/check_run.py: ALL CHECKS PASSED (2026-11-30)",
+    "lean_here": "hydra_point_halts, lean/HydraPoint.lean"
    }
   },
   "1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA": {
    "tracker": {
     "class": "Unknown"
+   },
+   "prs": [
+    {
+     "n": 125,
+     "claim": "nonhalting",
+     "file": "verify/M_1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_HHH1RA.v",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "b89dd09",
+      "date": "30 November 2026",
+      "seconds": 89,
+      "theorem": "nonhalt : ~ halts tm c0",
+      "axioms": []
+     }
+    }
+   ],
+   "pending_pr": {
+    "pr": 125,
+    "claim": "nonhalting"
    }
   },
   "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---": {
@@ -6284,6 +8827,11 @@
    ],
    "tracker": {
     "class": "Bell eats counter"
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "pr": 55,
+    "basis": "busycoq pull request 55; the BB6 branch proves it in M_1RB0RF_1LC1RA_0RD0LC_1LB1RE_HHH0RA_1RC1RA.v and Eqv_v2.v"
    }
   },
   "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC": {
@@ -6336,6 +8884,11 @@
     "commit": "9c078ca",
     "date": "2026-11-26",
     "claim": "halts",
+    "pr": 49
+   },
+   "off_515": {
+    "claim": "halts",
+    "basis": "busycoq pull request 49, merged into the BB6 branch",
     "pr": 49
    }
   },
@@ -6418,7 +8971,69 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RB1RF_1LC0RF_1LE0LD_1RC0LB_HHH1RA_1LB1RA.lean",
+    "pr": 42,
+    "commit": "84c3ef8",
+    "date": "26 November 2026",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "84c3ef8",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB1RF_1LC0RF_1LE0LD_1RC0LB_HHH1RA_1LB1RA",
+     "theorem": "BusyBeaver.M_1RB1RF_1LC0RF_1LE0LD_1RC0LB_HHH1RA_1LB1RA.is_not_halt",
+     "statement": "IsNotHalt target, where target = (load_rle_machine% \"1RB1RF_1LC0RF_1LE0LD_1RC0LB_HHH1RA_1LB1RA\").toBB, from the blank tape",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 8,
+     "date": "2026-11-27",
+     "table_checked": true
+    },
+    "main": {
+     "commit": "745c4e2",
+     "merge": "a63a9e0",
+     "date": "27 November 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "29 November 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "5075f03",
+    "head": "70a1ffc",
+    "date": "2026-11-27",
+    "claim": "nonhalting",
+    "pr": 118,
+    "files": [
+     "PR115_119Dispatch.v"
+    ],
+    "revised": true,
+    "native": false,
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "70a1ffc",
+     "date": "2026-11-28",
+     "theorem": "PR115_119Dispatch.TM118.nonhalt",
+     "axioms": []
+    }
+   },
+   "off_515": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 118, merged into the BB6 branch",
+    "pr": 118
+   }
   },
   "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC": {
    "tracker": {
@@ -6628,5 +9243,14 @@
   "commit": "3647718",
   "date": "12 November 2026",
   "base": "https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/"
+ },
+ "upstream_list": {
+  "file": "holdouts/BB6_holdouts_515.txt",
+  "count": 515,
+  "previous": 608,
+  "removed": 93,
+  "received": "30 November 2026",
+  "bb6_head": "df2715b",
+  "note": "bbchallenge's newer list of BB(6) holdouts, 515 machines, a strict subset of the 608 of 30 October 2026. 'off_515' on a machine: it is on the 608 list but not on the 515 one; 'claim' is the verdict upstream (null when it was dropped as the duplicate of an equivalent machine), 'basis' says where. All 93 were checked against busycoq's BB6 branch at df2715b. 'pending_pr': the user's list (30 November 2026) of machines still on the 515 list that an open busycoq pull request solves; 'draft' marks a draft pull request."
  }
 }

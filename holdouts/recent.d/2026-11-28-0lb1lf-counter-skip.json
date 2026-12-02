@@ -1,0 +1,11 @@
+{
+ "date": "2026-11-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "0LB1LF: no halt in 1.2·10^20 steps",
+ "text": "The chain-phase engine for 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF now reads chain levels of any parity and replays composite steps over the binary counter that its separators hold (checked against plain rsim from the 8.07&middot;10<sup>19</sup> checkpoint). No halt in 1.2&middot;10<sup>20</sup> steps.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-11-29",
+ "prs": [],
+ "kind": "bound",
+ "title": "0LB1LF: no halt in 10^21 steps",
+ "text": "The chain-phase engine for 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF, with every new separator-cost combination confirmed by an exact increment, runs 1,039,059,597,867,949,002,442 steps without a halt.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF"
+ ]
+}

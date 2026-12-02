@@ -85,6 +85,9 @@ Open.
 
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE tmcheck 2e10` — compare with `tmrun` at every visit (a few minutes).
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE run 1000` — the phases up to 10^1000 steps.
+- `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/cycles.py MACHINE KA LOG10` — `clock.py` with doubling over
+  the cycles between two ticks with k = KA (used for 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- and
+  1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---); `MACHINE KA check STEPS` compares it with `clock.py`.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/gen_clock.py 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE` — writes `lean/Rules.lean` and `lean/Clock.lean`.
 
 ## Next steps

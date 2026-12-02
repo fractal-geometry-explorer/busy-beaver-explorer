@@ -1,0 +1,14 @@
+{
+ "date": "2026-11-30",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "Two more holdouts never halt: busycoq pull requests 124 and 125",
+ "text": "Alex Havrilla's busycoq pull requests <a href=\"https://github.com/ccz181078/busycoq/pull/125\">125</a> and <a href=\"https://github.com/ccz181078/busycoq/pull/124\">124</a> (Rocq translations of Lean proofs, open) compile here with no axioms. 1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA turns out to be a translated cycler that only settles after about 1.6&middot;10<sup>12</sup> steps, found by a macro-stepper that keeps the tape as balanced trees. 1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA becomes exactly periodic in two counters after 346,952 rounds, with period (304,544, 14,504). Pull request 123 gives a Rocq version of DeepMind's proof for 1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE, and the maintainer merged pull request 122, a pushdown-automaton proof for 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---; both machines were already decided here through DeepMind's Lean proofs.",
+ "rests": "coq",
+ "machines": [
+  "1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA",
+  "1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA",
+  "1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE",
+  "1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---"
+ ]
+}

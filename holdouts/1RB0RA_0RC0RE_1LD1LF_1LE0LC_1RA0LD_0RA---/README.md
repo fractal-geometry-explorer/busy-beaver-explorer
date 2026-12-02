@@ -44,6 +44,27 @@ the register counter and the left counter are not understood, so the question is
 - Computed: no halt in 10^10 steps (`tools/c/tmrun.c`); `bbtools.ctl` closes for K = 2..7 but allows F to read 1;
   n-gram CPS (widths 3..7, -H, -U) fails.
 
+## Result: it halts (outside computation, 1 December 2026)
+
+**It halts from blank tape after 1,047,664,076,384,998,016,388,098,204,077,682,431,819,579 steps** (about 1.05·10^42, the halting step included), in bounce
+401,471,155,470,246,803,280, in state F reading 1. Found by [shok-ing/bb6](https://github.com/shok-ing/bb6/tree/main/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---) (commit `0b6e1a7`).
+
+- **What it is.** Mirrored, with states A B C D E F renamed C D E A B F, its table is the table of
+  1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- (which halts after 5.23·10^41 steps; see its README), started in state C. Both build the same wall
+  and counter of block pairs; at step 775,178 this tape is the partner's bounce-349 tape with `1010` inserted near
+  the end of the tail (`lean/Start.lean`, `start` and `start_is_insert`, native).
+- **Why it halts later.** The inserted word moves about 1.3 cells left per tail visit and reaches the tail's active
+  end at visit 101 (bounce 2.674·10^14, about 4.65·10^29 steps); the tails part there (their `sim/goodpair.py`), so
+  `GoodPair` below fails and the two machines halt at different bounces (4.01·10^20 against 2.84·10^20).
+- **How.** The partner's counter was re-used: in only 1,785 of the partner's 671,837 periods did a signal reach the
+  cut, and the proved checker ran this machine's own cells there on the shared GPU output (its counter stayed equal
+  to the partner's). From the partner's halting period it ran on its own, 4.7 hours on 4 RTX 5090s.
+- **Rocq, compiled here** (Rocq 9.1.1, 2 December 2026): `Partner.v` with the partner's 27 files (byte-identical to
+  those compiled on 1 December); `partner_halts_oracle` is closed. It rests on the GPU records being right, which
+  were not re-run here.
+- An earlier note here guessed it would halt in the same bounce as the partner, from short test tapes; those reach
+  contact long before visit 101 and could not show the parting.
+
 ## Notes for later
 
 - Decode the register: what the sweep does to its low end (it looks like a counter in an unusual numeration;

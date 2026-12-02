@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 16 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The run is a regular round structure (the total length of the blocks doubles each round, a round takes about four times as long as the one before); one round step is proved in Lean for all counts, the rounds are observed, not proved, and nothing found so far says whether the halting transition (F reading 1) can ever fire."
  ],
@@ -38,6 +38,12 @@
    "title": "The block cycle, for all counts",
    "text": "With the head in C at the right end of <code>b^(n+1) 1 a^(m+1) 1 c 1 a^(k+1) 0000 c</code> (a = 11010, b = 10000, c = 10), the machine turns the last b into an a and lengthens the last run of a by one in 50k + 50m + 287 steps, without reading the tape left of the block: the bouncer's elementary move.",
    "where": "<code>sweep</code>, <code>lean/Rules.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>23</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>23</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
    "level": "trusted",
@@ -116,7 +122,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- 1000000000",
-  "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxmulti.py 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- L B 0 check 3e9"
+  "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxmulti.py 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- L B 0 check 3e9",
+  "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
@@ -130,6 +137,11 @@
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
     "text": "No halt in the C simulator; 44,483 cells visited."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>23</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "native",
