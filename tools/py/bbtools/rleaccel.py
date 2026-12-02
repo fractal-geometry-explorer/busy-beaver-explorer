@@ -80,27 +80,42 @@ class BackMacro:
     them.  Out the far side: the old back block is left behind (emitted) and the block ahead becomes the new back
     block.  Out the near side (a turn): the block ahead stays where it was (emitted on that side) and the old back
     block becomes the new back block.  `trans` has the same signature and results as `Macro.trans`, so the run-length
-    simulators use it unchanged: the emitted block goes to the side behind the head after the move."""
+    simulators use it unchanged: the emitted block goes to the side behind the head after the move.
 
-    def __init__(self, m, k):
+    With w > 1 the head carries the w blocks behind it (b_1 nearest, in bits (i-1)k..ik-1 of the low wk bits, so
+    the combined state is q << wk | backs), and a transition runs the (w+1)k cells b_w .. b_1, block ahead.  A turn
+    that reaches up to w blocks back is then one transition.  Leaving by either side, the block farthest from the
+    exit is emitted and the other w are carried, nearest the exit first.  w = 1 is the machine above."""
+
+    def __init__(self, m, k, w=1):
         self.T = parse(m)
         self.k = k
+        self.w = w
         self.memo = {}
         self.nstates = len(m.split("_"))
+
+    def state(self, qc):
+        return qc >> (self.w * self.k)
+
+    def backs(self, qc):
+        """the carried blocks, nearest the head first"""
+        k, mask = self.k, (1 << self.k) - 1
+        return [(qc >> (i * k)) & mask for i in range(self.w)]
 
     def trans(self, qc, sym, d):
         key = (qc, sym, d)
         r = self.memo.get(key)
         if r is not None:
             return r
-        k = self.k
-        q, b = qc >> k, qc & ((1 << k) - 1)
-        bc = [(b >> (k - 1 - i)) & 1 for i in range(k)]
-        sc = [(sym >> (k - 1 - i)) & 1 for i in range(k)]
+        k, w = self.k, self.w
+        q = qc >> (w * k)
+        bl = self.backs(qc)                     # nearest first
         if d == 1:
-            cells, pos = bc + sc, k
+            blocks, pos = bl[::-1] + [sym], w * k
         else:
-            cells, pos = sc + bc, k - 1
+            blocks, pos = [sym] + bl, k - 1
+        cells = [(b >> (k - 1 - i)) & 1 for b in blocks for i in range(k)]
+        n = (w + 1) * k
         steps = 0
         seen = set()
         while True:
@@ -117,20 +132,23 @@ class BackMacro:
             pos += t[1]
             q = t[2]
             steps += 1
-            if pos < 0 or pos >= 2 * k:
-                lo = 0
-                for c in cells[:k]:
-                    lo = lo * 2 + c
-                hi = 0
-                for c in cells[k:]:
-                    hi = hi * 2 + c
-                nd = 1 if pos >= 2 * k else -1
-                # (emitted block, new back block): the block nearer the side the head left by is the new back
+            if pos < 0 or pos >= n:
+                out = []
+                for j in range(w + 1):
+                    v = 0
+                    for c in cells[j * k:(j + 1) * k]:
+                        v = v * 2 + c
+                    out.append(v)
+                nd = 1 if pos >= n else -1
+                # the block farthest from the exit is emitted; the rest are carried, nearest the exit first
                 if nd == 1:
-                    emit, back = lo, hi
+                    emit, near = out[0], out[:0:-1]
                 else:
-                    emit, back = hi, lo
-                r = ("ok", emit, (q << k) | back, nd, steps)
+                    emit, near = out[w], out[:w]
+                back = 0
+                for i, b in enumerate(near):
+                    back |= b << (i * k)
+                r = ("ok", emit, (q << (w * k)) | back, nd, steps)
                 break
         self.memo[key] = r
         return r
@@ -164,8 +182,9 @@ class ProofFail(Exception):
 
 class Sim:
     def __init__(self, m, k=1, prove=True, maxloop=4000, gen_thresh=4, verbose=False, W=8, back=False):
-        self.back = back
-        self.mm = BackMacro(m, k) if back else Macro(m, k)
+        """back: False/0 for plain k-blocks, True/1 for the back-symbol machine, w >= 2 to carry w blocks behind"""
+        self.back = int(back)
+        self.mm = BackMacro(m, k, self.back) if back else Macro(m, k)
         self.k = k
         self.L = [[0, INF]]
         self.R = [[0, INF]]
@@ -431,16 +450,16 @@ class Sim:
         L = [r[:] for r in self.L]
         R = [r[:] for r in self.R]
         if self.back:
-            b = self.q & ((1 << self.k) - 1)
             side = L if self.d == 1 else R
-            if side[-1][0] != b:
-                side.append([b, 1])
-            elif side[-1][1] != INF:
-                side[-1][1] += 1
+            for b in reversed(self.mm.backs(self.q)):
+                if side[-1][0] != b:
+                    side.append([b, 1])
+                elif side[-1][1] != INF:
+                    side[-1][1] += 1
         return L, R
 
     def state(self):
-        return self.q >> self.k if self.back else self.q
+        return self.mm.state(self.q) if self.back else self.q
 
     def tape_str(self, maxlen=300):
         k = self.k

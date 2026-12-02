@@ -147,14 +147,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 9.71·10<sup>13</sup> steps (accelerated run)</h3>
-        <p>The run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (blocks of 6 cells, runs crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths; tested cell for cell against direct runs) runs 169,000,000 macro steps from blank tape without a halt. That is more than 9.71·10<sup>13</sup> machine steps; the tape then spans 12,705,084 cells.</p>
-        <p class="where"><code>python3 tools/py/bbtools/rleaccel.py 1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD 6 169000000</code></p>
-      </div>
-      <div class="card">
         <h3>No halt in the first 10<sup>300</sup> steps</h3>
         <p>An exact macro simulation (blocks of 3 cells on a fixed grid, runs of equal blocks crossed at once, linear cycle jumps at the head's turning points under a stated condition that makes them exact) runs to 10<sup>300</sup> steps without a halt (<code>py/msim.py run 300</code>, 26 minutes). The C version agrees with the plain machine (state, head, tape hash) at four step counts up to 2&middot;10<sup>9</sup>, with and without jumps at 10<sup>13</sup> and 3&middot;10<sup>15</sup> steps, and with the Python version (unbounded integers) at 10<sup>18</sup> and 10<sup>36</sup> steps.</p>
         <p class="where"><code>py/msim.py run</code>, <code>py/msim.py check</code>, <code>c/msim.c</code>, <code>c/chk.c</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 7.39&middot;10<sup>909</sup> steps (accelerated run, blocks of 3 and 3 blocks carried behind)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 3 cells with a three-block back window: the head carries the three blocks behind it, so a turn that reaches that far back is one macro step, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 97,400,000 macro steps from blank tape without a halt, in 603 seconds. That is more than 7.39&middot;10<sup>909</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_rec.py 1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD 3b3 --macro 97400000</code></p>
       </div>
       <div class="card">
         <h3>Signal events</h3>

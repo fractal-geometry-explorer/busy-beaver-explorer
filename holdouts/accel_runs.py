@@ -74,6 +74,31 @@ def sci_text(log10):
     return f"{a:.2f}e{n}"
 
 
+def back_width(r):
+    """"back": false/true (one block carried behind the head) or a number of blocks"""
+    return int(r.get("back") or 0)
+
+
+def back_arg(r):
+    w = back_width(r)
+    return "" if w == 0 else "b" if w == 1 else "b%d" % w
+
+
+def back_text(r):
+    w = back_width(r)
+    if w == 0:
+        return ""
+    if w == 1:
+        return " with a back symbol: the head carries the block behind it, as in Quick_Sim"
+    n = {2: "two", 3: "three"}.get(w, str(w))
+    return " with a %s-block back window: the head carries the %s blocks behind it, so a turn that reaches that far back is one macro step" % (n, n)
+
+
+def back_what(r, sep):
+    w = back_width(r)
+    return "" if w == 0 else sep + "a back symbol" if w == 1 else sep + "%d blocks carried behind" % w
+
+
 def claim_for(r):
     m, K, macro = r["machine"], r["K"], r["macro"]
     tool, cmd = TOOLS[r["tool"]]
@@ -82,8 +107,7 @@ def claim_for(r):
         text = QS_TEXT.format(tool=tool, macro=macro, seconds=r["seconds"], depth=depth)
     elif r["tool"] == "rleaccel_rec.py":
         text = REC_TEXT.format(tool=tool, K=K, macro=macro, seconds=r["seconds"], depth=depth,
-                               back=(" with a back symbol: the head carries the block behind it, as in Quick_Sim"
-                                     if r.get("back") else ""))
+                               back=back_text(r))
     elif r["tool"] == "rleaccel_reprobe.py":
         text = REPROBE_TEXT.format(tool=REC_TOOL, tool2=tool, macro=macro, seconds=r["seconds"], depth=depth,
                                    sched=", ".join(sched_words(r["schedule"])))
@@ -94,9 +118,9 @@ def claim_for(r):
             f"minimums it needs; tested cell for cell against direct runs) runs {macro:,} macro steps from blank tape "
             f"without a halt, in {r['seconds']:,} seconds. That is more than {depth} machine steps. "
             f"It found no rule that repeats forever, so it does not decide the machine.")
-    what = ("Quick_Sim" if r["tool"] == "Quick_Sim" else "block size re-probed" if r["tool"] == "rleaccel_reprobe.py" else f"blocks of {K}" + (" and a back symbol" if r.get("back") else ""))
+    what = ("Quick_Sim" if r["tool"] == "Quick_Sim" else "block size re-probed" if r["tool"] == "rleaccel_reprobe.py" else f"blocks of {K}" + back_what(r, " and "))
     return {"level": "trusted", "title": f"No halt in the first {depth} steps ({TAG}, {what})", "text": text,
-            "where": "<code>" + cmd.format(m=m, K=K, macro=macro, b="b" if r.get("back") else "", schedule=r.get("schedule", "")) + "</code>"}
+            "where": "<code>" + cmd.format(m=m, K=K, macro=macro, b=back_arg(r), schedule=r.get("schedule", "")) + "</code>"}
 
 
 def apply(spec, r):
@@ -119,7 +143,7 @@ def apply(spec, r):
                                   else "No halt in the run-length accelerator (proved cycle jumps, block size re-probed when the run stalls)."
                                   if r["tool"] == "rleaccel_reprobe.py"
                                   else f"No halt in the run-length accelerator (proved cycle jumps, blocks of {r['K']}"
-                                  + (", back symbol" if r.get("back") else "") + ").")})
+                                  + back_what(r, ", ") + ").")})
         ex["facts"] = facts
     s = SUMMARY_RE.sub("", spec.get("summary", "")).rstrip()
     spec["summary"] = (s + " " if s else "") + f"Accelerated run: no halt in {sci_text(r['log10'])} steps."
