@@ -64,7 +64,12 @@ F = (1, 2, 0)                                    # blocks taken from the topmost
 
 
 def sweep(st):
-    r = C.SPEC.sweep(st, carry=C.CARRY)
+    try:
+        r = C.SPEC.sweep(st, carry=C.CARRY)
+    except KeyError:
+        # a wall named in another process (a cached period, 1 December 2026) that this one has not parsed yet
+        C.register(st)
+        r = C.SPEC.sweep(st, carry=C.CARRY)
     if r[0] != 'ok':
         raise RuntimeError('sweep failed: %s' % (r[0],))
     return r[1], r[2]
@@ -160,7 +165,11 @@ def sweep_w(st):
     n = len(digits)
     j = C.chain(digits)
     w = min(n, j + 1)
-    r = spec.sweep(st, carry=C.CARRY)
+    try:
+        r = spec.sweep(st, carry=C.CARRY)
+    except KeyError:            # see `sweep`
+        C.register(st)
+        r = spec.sweep(st, carry=C.CARRY)
     if r[0] != 'ok':
         raise RuntimeError('sweep failed: %s' % (r[0],))
     while w < n:                # every rule on the way is in the memo now

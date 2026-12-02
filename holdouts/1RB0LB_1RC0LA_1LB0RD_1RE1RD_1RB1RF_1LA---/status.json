@@ -161,7 +161,7 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 3.3&times;10<sup>245</sup> (b1) and 5.7&times;10<sup>240</sup> (b2) steps",
+   "title": "No halt in the first 1.2&times;10<sup>260</sup> (b1) and 5.7&times;10<sup>259</sup> (b2) steps",
    "text": "The lean accelerator runs on from 9.6&times;10<sup>235</sup> steps as restartable jobs (logs <code>data/b1_lean6.log</code>, <code>data/b2_lean6.log</code>). Periods of the low system now take longer to learn than one chunk of a job; a learn in progress is saved every 15 minutes and resumed, and a learn interrupted half way gives the same period, state and step count as one run straight through.",
    "where": "<code>py/lean.py run</code>, <code>data/b1_lean6.log</code>, <code>data/b2_lean6.log</code>"
   },
@@ -200,7 +200,7 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "3.3&times;10<sup>245</sup> steps",
+    "value": "1.2&times;10<sup>260</sup> steps",
     "text": "No halt (exact whole-tape run with closed-form jumps), through every collapse so far."
    },
    {
