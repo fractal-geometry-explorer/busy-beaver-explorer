@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The machine's two bulk phases are proved in Lean for every length (<code>growth_phase</code>, <code>stall_phase</code> in <code>lean/Phase.lean</code>): they cannot halt. What is left is the short zone at the left end of the tape, which the head rewrites at the end of every phase; it is the only place a halt could happen, and its rule (as a function of the residue of the tape length) has not been worked out. Direct simulation follows 32 phases (1.5&middot;10<sup>10</sup> steps, length 104,205) without a halt.",
   "A closed-set search with all remainders of the length allowed (13 November) found no halting class but did not close: the zone is not a finite engine."
@@ -71,6 +71,12 @@
    "where": "<code>growth_phase</code>, <code>stall_phase</code>, <code>lean/Phase.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>891</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>891</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "trusted",
    "title": "Rounds: growth then stall, length &times; about 3/2",
    "text": "In a direct C simulation to 1.5&middot;10<sup>10</sup> steps the run is a strict alternation of growth phases and stall phases (32 phases); at the start of each round the tape is a zone of under 50 cells followed by (110)<sup>k</sup>, and the length goes 252, 372, 546, 817, 1221, 1824, 2731, 4087, 6114, 9162, 13727, 20592, 30881, 46319, 69474, 104203 at the stall-phase starts: L&prime; = 3L/2 minus a few cells taken by the zone.",
@@ -105,7 +111,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA 1000000000",
-  "PYTHONPATH=tools/py python3 holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/py/gen_rules.py     # regenerates lean/Rules.lean"
+  "PYTHONPATH=tools/py python3 holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/py/gen_rules.py     # regenerates lean/Rules.lean",
+  "holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
@@ -114,6 +121,11 @@
     "level": "trusted",
     "value": "1.12&middot;10<sup>16,374</sup> steps",
     "text": "No halt in an accelerated run (Quick_Sim, an outside program)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>891</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",

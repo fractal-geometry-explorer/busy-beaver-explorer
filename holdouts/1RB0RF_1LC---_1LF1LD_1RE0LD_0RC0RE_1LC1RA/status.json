@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>Open, probviously halting.</b> The run alternates between two kinds of sweep that multiply a count k of copies of <code>10</code> by about 3/2 per half-phase (the zigzag is proved in Lean). A short word w at the left end is a memory: the next w and the exact correction depend only on w and the parity of k, by a table read off simulation. The machine halts exactly when w reaches a pattern with four ones in a row together with the wrong parity of k. The orbit avoids it for 2,000,005 half-phases; with random parities it is reached after about 2<sup>40</sup> half-phases."
  ],
@@ -112,6 +112,12 @@
    "where": "<code>H134470.halts_of_seg</code>, <code>bb6-vampire-family/lean/Adic/Machines.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>2,758</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>2,758</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Given the table (sampled, not proved), exactly when the orbit of (w = '', k = 4) meets a halting entry, i.e. a word with four ones in a row and the wrong parity of k. That is a question about the parities of the &times;3/2 sequence k, coupled to the word: Collatz-like.",
@@ -134,7 +140,8 @@
   "python3 holdouts/1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA/py/wordmap.py markov 18",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA R A 0 check 1e9",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA R A 0 orbit 5000",
-  "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA R A 0 bfs 300"
+  "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA R A 0 bfs 300",
+  "holdouts/1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows. The tape is a short word followed by k copies of <code>10</code> or <code>01</code>; every half-phase multiplies k by about 3/2, and the parity of k edits the short word at the left end. This page shows the two sweeps (one proved in Lean), the half-phases, and what the question comes down to.",
@@ -148,6 +155,11 @@
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
     "text": "No halt in the C simulator; 63,022 cells visited."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>2,758</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "native",

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 17 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced to a map.</b> Lean's kernel proves, with no extra assumption, that the machine halts from blank tape if and only if the orbit of an explicit two-variable map from (74, 30) reaches one of four exact differences. The orbit has been followed for 2&middot;10<sup>7</sup> rounds without halting; the numbers then have about 6&middot;10<sup>6</sup> bits, and the chance of a later hit is astronomically small, but no proof is known."
  ],
@@ -64,6 +64,12 @@
    "where": "<code>halts_iff</code>, <code>orbit_dom</code>, <code>lean/Map.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>2,947</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>2,947</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "trusted",
    "title": "10<sup>6</sup> rounds of the map: no halt",
    "text": "The orbit from (74, 30), iterated with exact integers for 10<sup>6</sup> rounds, never reaches <code>.halt</code>; c then has 306,184 bits (growth about ×1.236 a round). The first rounds agree with the machine's own round starts.",
@@ -104,7 +110,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/lean/check.sh",
   "python3 holdouts/1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/py/orbit.py 1000000 --check",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA 1000000000",
+  "holdouts/1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows, but the question is now a question about a simple map. Started on a blank tape, this machine keeps two blocks of ones on its tape, of lengths a and c; each round replaces (a, c) by a difference and a triple of them. Lean proves it halts exactly when that map hits one of four exact differences. This page runs the real machine and explains the map.",
@@ -113,6 +120,11 @@
     "level": "trusted",
     "value": "1.01&middot;10<sup>5,342</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, back symbol)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>2,947</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",

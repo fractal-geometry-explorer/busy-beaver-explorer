@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced to a parity question about one fixed integer sequence.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> some epoch ends with an even number of <code>1 0</code> pairs (<code>halts_iff</code>), and (<code>native_decide</code>) that the first three epochs end odd, so a halt can come at the end of the fourth epoch at the earliest, after more than 10<sup>79,981</sup> steps; its outcome depends on the parity of a term of the sequence with an index of 39,991 digits, which nobody can compute."
  ],
@@ -64,6 +64,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>1,836</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>1,836</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 2.55&middot;10<sup>49,665</sup> steps (accelerated run, blocks of 4)",
    "text": "The run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 4,180,000 macro steps from blank tape without a halt, in 610 seconds. That is more than 2.55&middot;10<sup>49,665</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
@@ -92,7 +98,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/lean/check.sh",
   "python3 holdouts/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/py/macro.py check 18     # macro step against the simulator",
-  "python3 holdouts/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/py/macro.py epochs       # walls and step counts of the first three epochs"
+  "python3 holdouts/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/py/macro.py epochs       # walls and step counts of the first three epochs",
+  "holdouts/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows, but we know exactly what the question is. The machine spends a <em>wall</em> of 1s one cell at a time while a counter K grows by half each time; when the wall is gone it halts if K is even, and otherwise turns the whole tape into a new, vastly longer wall. Lean proves that this is all it does. The first three walls (3, 25 and 227,097 cells) end with K odd; the fourth has 39,991 digits.",
@@ -101,6 +108,11 @@
     "level": "trusted",
     "value": "2.55&middot;10<sup>49,665</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>1,836</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",

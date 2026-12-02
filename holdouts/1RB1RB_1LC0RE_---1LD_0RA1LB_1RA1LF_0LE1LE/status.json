@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 16 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open, and is now a question about a simple map.</b> Lean proves (kernel only) that the machine halts from blank tape if and only if the orbit of (3, 1, R1) under the round map <code>next</code> reaches a pair with <i>i</i> = <i>j</i> or <i>i</i> + 1 = <i>j</i>. The map has been iterated for 10<sup>6</sup> rounds without that happening; heuristically the chance that it ever happens is negligible (a probviously non-halting cryptid)."
  ],
@@ -56,6 +56,12 @@
    "title": "Halting is reduced to the orbit of a map",
    "text": "The machine halts from blank tape if and only if the orbit of (3, 1, R1) under <code>next</code> reaches a halting pair.",
    "where": "<code>halts_iff</code>, <code>lean/Round.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>2,205</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>2,205</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
    "level": "trusted",
@@ -104,7 +110,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/lean/check.sh",
   "python3 holdouts/1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/py/orbit.py check 22",
-  "python3 holdouts/1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/py/orbit.py iterate 100000"
+  "python3 holdouts/1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/py/orbit.py iterate 100000",
+  "holdouts/1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows, but the question has been boiled down. This machine keeps two blocks of 1s on its tape and, round after round, takes the shorter one off the longer one and triples it, like Euclid's algorithm gone wrong. Lean proves that it halts exactly when the two blocks come out equal (or off by one) at the end of a round. This page runs the real machine, shows the rule, and lists what is known.",
@@ -113,6 +120,11 @@
     "level": "trusted",
     "value": "1.12&middot;10<sup>2,004</sup> steps",
     "text": "No halt in an accelerated run (Quick_Sim, an outside program)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>2,205</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",

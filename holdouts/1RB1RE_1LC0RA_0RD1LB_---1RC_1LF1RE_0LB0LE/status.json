@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 16 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced to a map on pairs of numbers.</b> Lean proves (kernel, no <code>native_decide</code>) that the machine halts from blank tape if and only if the orbit of (2, 1) under the map <i>f</i> below reaches a pair with r = p + 1. Iterating the map 3,000,000 times, the orbit never does; by then p and r have about 650,000 binary digits, so the machine has run for more than 2<sup>650000</sup> steps. A probability argument says a hit becomes ever less likely (the chance at each decision is about 1/p), so the machine is expected never to halt, but no proof is known."
  ],
@@ -64,6 +64,12 @@
    "where": "<code>blank_27</code>, <code>halts_iff_orbit</code>, <code>lean/Map.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>1,420</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>1,420</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "trusted",
    "title": "The map matches the machine",
    "text": "The 48 samples W p 0 r of the first 10<sup>9</sup> steps of the machine are exactly the first 48 points of the orbit of (2, 1).",
@@ -111,7 +117,8 @@
   "holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/lean/check.sh",
   "PYTHONPATH=tools/py python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/gen_rules.py | diff - holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/lean/Rules.lean",
   "python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/orbit.py 3000000 500000",
-  "gcc -O2 -o samples holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/c/samples.c && ./samples 1000000000 | python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/check_map.py"
+  "gcc -O2 -o samples holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/c/samples.c && ./samples 1000000000 | python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/check_map.py",
+  "holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows, but the question is now about two numbers. This machine keeps three blocks on its tape; reading them at the right moments gives a pair (p, r), and Lean proves that the machine halts exactly when a simple map on such pairs, started at (2, 1), hits r = p + 1. The map has been iterated three million times without that happening.",
@@ -120,6 +127,11 @@
     "level": "trusted",
     "value": "1.41&middot;10<sup>14,109</sup> steps",
     "text": "No halt in an accelerated run (Quick_Sim, an outside program)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>1,420</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",

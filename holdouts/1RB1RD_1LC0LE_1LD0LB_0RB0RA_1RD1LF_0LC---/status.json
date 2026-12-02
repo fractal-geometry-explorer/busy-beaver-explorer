@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 21 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>Decided by an outside Rocq proof: it never halts.</b> Busycoq pull request 61 (Thomas Reus, 2026-11-09; the same file is in pull requests 62 and 63) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. The proof states halting with a second copy of busycoq's machine definitions; a short audit file proves the two notions of halting agree, so the result holds for busycoq's own <code>halts</code>. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer has not yet reviewed it. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
   "<b>The question is open.</b> The run is a sequence of phases. In each, a block of pairs <code>(01)<sup>a</sup></code> at the left grows by about 10 cells for every 3 words eaten from a block of 4-cell words next to it; when that block is used up, the pairs are converted into a new block of about a/2 words and a starts again near 0. The phase lengths grow by a factor of about 1.4 to 1.7, and a region at the right end, read at each conversion, decides the details: a Collatz-like system, not yet written exactly."
@@ -33,6 +33,12 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>25</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>25</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
    "level": "trusted",
@@ -87,7 +93,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---/lean/check.sh",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC--- 300000000 at B L 100000     # the tape at each visit of the left end",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC--- 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC--- 1000000000",
+  "holdouts/1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine alternates between two moods: it grows one block while eating another, and when the second runs out it converts the first into food for the next round. This page runs the real machine in your browser and explains the rhythm.",
@@ -111,6 +118,11 @@
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
     "text": "No halt in the C simulator."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>25</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "native",

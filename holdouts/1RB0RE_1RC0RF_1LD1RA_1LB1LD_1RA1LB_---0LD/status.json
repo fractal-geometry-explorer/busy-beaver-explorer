@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>Open.</b> The run is a sequence of phases. In each, a block of ones eats a gap of X zeros in about X/4 rounds (proved in Lean for every X); at the end of the gap the head meets a short tail of blocks, rewrites its first blocks according to X mod 4, and the next phase starts with a gap of about 3X/2. The question is whether this Collatz-like interaction between the gap parity and the tail ever reaches the halting transition."
  ],
@@ -50,6 +50,12 @@
    "title": "The rounds of a phase",
    "text": "From <code>0^inf B&gt; 0 1 0^X T</code> with X = 4k+r+7 &#8805; 24 (a single 1 at the left end of the tape, a gap of X zeros, any tape T after it) the machine reaches <code>0^inf 1 C&gt; (11)^(3k+3) 000 1111 0^r T</code>: k+1 rounds, each growing the block of ones by six and moving the marker <code>000 1111</code> four cells into the gap.",
    "where": "<code>phase</code> (by induction, <code>rounds</code>), <code>lean/Phase.lean</code>; the pieces <code>start</code>, <code>round</code> in <code>lean/Rules.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>962</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>962</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
    "level": "trusted",
@@ -145,7 +151,8 @@
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD L B 1 check 1e9",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD L B 1 orbit 964",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD L B 1 bfs 300",
-  "python3 holdouts/1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD/py/freehalt.py check"
+  "python3 holdouts/1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD/py/freehalt.py check",
+  "holdouts/1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows. The run is a sequence of phases: a gap of zeros is eaten by a growing block of ones, and the next gap is half as long again. At each phase end the head visits a short tail of blocks and rewrites it. This page shows the rounds (proved in Lean), the phases, and what the question comes down to.",
@@ -159,6 +166,11 @@
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
     "text": "No halt in the C simulator; 47,536 cells visited."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>962</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "native",

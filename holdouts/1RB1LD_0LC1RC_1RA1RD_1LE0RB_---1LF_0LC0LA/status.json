@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 2 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Seven shift rules of the sweeps over the left zone are proved in Lean for all sizes (<code>lean/Rules.lean</code>). The phase structure is read off simulation. No map on numbers has been extracted yet, and the small tail at the right end changes from phase to phase."
  ],
@@ -58,6 +58,12 @@
    "where": "<code>bR_f</code>, <code>dL</code>, <code>cR</code>, <code>aL</code>, <code>dR</code>, <code>fL</code>, <code>bR</code>, <code>lean/Rules.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>123</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>123</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "trusted",
    "title": "One period of a phase: 6 blocks of 1^11 into 16 of 1^5",
    "text": "In the middle of a phase the tape at the moment the head is in state C at the left end repeats its shape every 12 such moments: the run of <code>1^5</code> blocks has grown by 16 and the run of <code>1^11</code> blocks has shrunk by 6. <code>bbtools.cycles</code> proves these cycles symbolically, but the Lean files it writes are about a megabyte per rule, so they are not kept or checked.",
@@ -87,7 +93,8 @@
   "holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA 1000000000",
   "PYTHONPATH=tools/py python3 holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/py/gen_rules.py   # rewrites lean/Rules.lean",
-  "gcc -O2 -o tok holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/tok.c && ./tok 1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA 300000000 at C L '' 100000000 | python3 holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/py/blocks.py"
+  "gcc -O2 -o tok holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/tok.c && ./tok 1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA 300000000 at C L '' 100000000 | python3 holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/py/blocks.py",
+  "holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine runs in phases: a run of long blocks 1^11 is eaten and turned into short blocks 1^5 at a fixed rate, 3 for 8; then the short blocks are folded back into long ones and a new phase starts, about 4/3 larger. Seven sweeps are proved in Lean; the phase map is not worked out yet.",
@@ -96,6 +103,11 @@
     "level": "trusted",
     "value": "1.77&middot;10<sup>1,713</sup> steps",
     "text": "No halt in an accelerated run (Quick_Sim, an outside program)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>123</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",
