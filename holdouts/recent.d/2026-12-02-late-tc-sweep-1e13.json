@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-02",
+ "prs": [],
+ "kind": "bound",
+ "title": "No new late translated cycler among 418 open holdouts up to 10<sup>13</sup> steps",
+ "text": "The late translated-cycler sweep was taken on to 10<sup>13</sup> steps for 418 open machines; 79 slowly-growing counters stopped at 10<sup>12</sup>. The only machine that becomes a translated cycler is 1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA, at 1.5655&middot;10<sup>12</sup> steps (period 25,928), which busycoq PR 125 already proves; the sweep found it without being pointed at it. None of the others halts or becomes a translated cycler in that range.",
+ "rests": "computation",
+ "machines": ["1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA"]
+}
