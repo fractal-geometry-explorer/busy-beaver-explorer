@@ -259,6 +259,16 @@ ancestors; the ancestor trees are critical (one reachable ancestor per generatio
 parities), so most die at once and a few
 grow without bound, and nothing visible separates the two kinds.
 
+Is the middle avoided? `c/bias.c` runs the rules from random tapes and counts the landings with y odd at each even d
+in [-16, 16] (`c/bias_run.txt`, 10^7 orbits in all). The counts are not flat: each d has its own rate, up to 1.8 times
+the neighbours' mean, and the pattern changes with the size of x. A landing at d is the double rule from a tape with
+y = 6x + 8 + d, so these rates come from how the integer offsets of earlier rules line up, not from anything special
+about the middle. Relative to its 16 even neighbours, d = 0 got 0.76 at x near 5*10^3, 1.10 at 5*10^4, 0.91 at
+5*10^5 (two seeds) and 0.98 at 5*10^6 (+-0.08). So the middle is sometimes slightly under-hit and sometimes
+over-hit, with no consistent bias, and nothing seen keeps the orbit away from it. At the 0.9 rate, the blank-tape run's
+miss at 2*10^13 rules would have probability about 3.4% instead of 2.4%. Machines whose orbit reached the middle
+early have halted and are not holdouts, so a few percent of bad luck in one holdout is not surprising.
+
 ## The recursion in rule form
 
 The bbchallenge wiki page of this machine gives its recursion as Antihydra's is given (its top level, B(x, y) =
@@ -332,6 +342,7 @@ python3 holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/py/gen_tab.py 6 24 ta
 gcc -O2 -o fates holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/c/fates.c && ./fates 32768 ex.bin hl.bin && python3 holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/py/fates.py ex.bin hl.bin 32768   # 2 GB of files; then py/contrast.py ex.bin 32768 (needs scikit-learn)
 gcc -O2 -o back holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/c/back.c && ./back 16384     # F(L) backward; each octave up to 2097152 takes minutes
 python3 holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/py/rules.py                # the wiki's rules and their step counts against the machine and the Lean map
+gcc -O2 -o bias holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/c/bias.c && ./bias 1000000 20000 777 200 1000000   # hit rate of each d near the middle
 ```
 
 ## Later
