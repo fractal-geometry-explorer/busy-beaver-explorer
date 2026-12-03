@@ -332,6 +332,9 @@ struct RSim {
     void edge(int d){
         if(d!=lastdir){
             if(turnhist && d>0 && steps>=visit_from){ size_t k=L.size(); if(k>=th.size()) th.resize(k+1,0); th[k]++; }
+            if(hashturns>0 && d>0 && lastright-lastleft>=TRAVEL){ flush_all(); hashturns--; nturn++; string k; k.reserve(1024); for(auto&it:L){ if(it.c>=100000){ k+='['; k+=it.w; k+=']'; } else for(i128 j=0;j<it.c;j++) k+=it.w; } k+='|'; k+=(char)('A'+s); for(long q=R.size()-1;q>=0;q--){ auto&it=R[q]; if(it.c>=100000){ k+='['; k+=it.w; k+=']'; } else for(i128 j=0;j<it.c;j++) k+=it.w; } size_t hv=std::hash<string>()(k); auto f=seenturn.find(hv); if(f!=seenturn.end()){ printf("REPEAT turn %ld matches turn %ld steps %s prev %s len %zu\n", nturn, f->second.first, i2s(steps).c_str(), i2s(f->second.second).c_str(), k.size()); fflush(stdout); repA=f->second.first; repB=nturn; if(++nrep>=1){ hashturns=0; stopped=true; lastdir=d; lastright=base+h; return; } } else seenturn[hv]={nturn,steps}; if(nturn%1000000==0){ printf("turn %ld steps %s len %zu uniq %zu\n", nturn, i2s(steps).c_str(), k.size(), seenturn.size()); fflush(stdout);} }
+            if(lmon && d>0 && lastright-lastleft>=TRAVEL){ flush_all(); i128 mx=-1; for(auto&it:R) if(it.w==lmW && it.c>mx) mx=it.c; if(mx>=0 && mx<=lmT){ lmon=false; stopped=true; lastdir=d; lastright=base+h; return; } }
+            if(capmode && d>0 && lastright-lastleft>=TRAVEL){ capturn++; if(capturn==capnext){ flush_all(); auto mg=[](vector<Item>& v){ vector<Item> o; for(auto&it:v){ if(!o.empty() && o.back().w==it.w) o.back().c+=it.c; else o.push_back(it);} v.swap(o); }; mg(L); mg(R); Snap sn{L,R,s,base,lastleft,base,steps}; snaps.push_back(sn); capnext+=capP; if((long)snaps.size()>=capN){ stopped=true; lastdir=d; lastright=base+h; return; } } }
             if(dumpturns>0 && lastright-lastleft>=TRAVEL){ flush_all(); dumpturns--; printf("T%c %s %c |",d>0?'L':'R', i2s(steps).c_str(), 'A'+s); for(auto&it:L) printitem(it); printf(" ||"); for(long k=R.size()-1;k>=0;k--) printitem(R[k]); printf("\n"); }
             if(d>0 && stop_at_visit && lastright-lastleft>=TRAVEL){ flush_all(); if(L.size()<=LMAXV && is_incr()){ stopped=true; lastdir=d; lastright=base+h; return; } }
             if(d>0){ if(jumps && lastright-lastleft>=TRAVEL) sample(); else if(!jumps && visit_n>0 && visit_from>=0 && steps>=visit_from && lastright-lastleft>=TRAVEL){ flush_all(); if(L.size()<=2){ visit_n--; printvisit(); } } }
@@ -369,7 +372,8 @@ struct RSim {
         flushloose();
         return hash<string>()(sig) ^ (sig.size()*0x9E3779B97F4A7C15ULL);
     }
-    long dumpturns=0;
+    struct Snap{ vector<Item> L,R; int s; i128 base,lastleft,lastright,steps; }; vector<Snap> snaps; bool capmode=false; bool lmon=false; string lmW; i128 lmT=0; long capturn=0, capnext=0, capP=0, capN=0;
+    long dumpturns=0; long hashturns=0, nturn=0, nrep=0, repA=0, repB=0; unordered_map<size_t,pair<long,i128>> seenturn;
     bool stop_at_visit=false, stopped=false; long rulestop=0; size_t LMAXV = getenv("LMAXV")? atol(getenv("LMAXV")) : 1000;
     bool is_incr(){   // right rope starts with 1^odd 00 10
         if(R.empty()) return false; const Item& a=R.back();
@@ -938,6 +942,42 @@ int main(int argc, char** argv){
         for(size_t k=0;k<sim.th.size();k++) if(sim.th[k]) printf("%zu %ld\n",k,sim.th[k]);
         return 0;
     }
+    if(mode=="landmark"){   // landmark WORD T: run without jumps to the first left turn where a right item WORD has count <= T
+        ck_load(sim,string(getenv("CKPT"))+"/state.txt"); sim.jumps=false; string W=argv[3]; i128 T=(i128)atoll(argv[4]); sim.lmW=W; sim.lmT=T; sim.lmon=true;
+        while(sim.lmon){ if(!sim.run(sim.steps+(i128)1e27)) break; }
+        printf("landmark steps %s %s\n", i2s(sim.steps).c_str(), tapehash(sim).c_str()); return 0;
+    }
+    if(mode=="periodskip"){   // periodskip OUTDIR MAXTURNS VERIFYK: find a period of left turns (big counts abstracted), check it 3 times, verify a VERIFYK-period skip against direct simulation, then skip as far as the shrinking blocks allow and save to OUTDIR
+        string ckin=string(getenv("CKPT"))+"/state.txt"; long maxt=atol(argv[4]); long VK=atol(argv[5]);
+        { RSim a(m, false); a.KEEP=sim.KEEP; ck_load(a,ckin); a.jumps=false; a.hashturns=maxt; while(a.hashturns>0){ if(!a.run(a.steps+(i128)1e27)) break; } if(!a.repB){ printf("no period within %ld turns\n",maxt); return 7; } sim.repA=a.repA; sim.repB=a.repB; }
+        long P=sim.repB-sim.repA; printf("period %ld left turns (turn %ld = turn %ld)\n", P, sim.repB, sim.repA);
+        ck_load(sim,ckin); sim.jumps=false; sim.capmode=true; sim.capturn=0; sim.capnext=sim.repB; sim.capP=P; sim.capN=4;
+        while((long)sim.snaps.size()<4){ if(!sim.run(sim.steps+(i128)1e27)) break; }
+        if(sim.snaps.size()<4){ printf("capture failed\n"); return 7; }
+        auto& S=sim.snaps; size_t nL=S[0].L.size(), nR=S[0].R.size();
+        for(int j=1;j<4;j++){ if(S[j].L.size()!=nL||S[j].R.size()!=nR||S[j].s!=S[0].s){ printf("shape differs at snapshot %d\n",j); return 7; } for(size_t i=0;i<nL;i++) if(S[j].L[i].w!=S[0].L[i].w){ printf("L word differs\n"); return 7;} for(size_t i=0;i<nR;i++) if(S[j].R[i].w!=S[0].R[i].w){ printf("R word differs\n"); return 7;} }
+        auto lin=[&](i128 x0,i128 x1,i128 x2,i128 x3)->bool{ return x1-x0==x2-x1 && x2-x1==x3-x2; };
+        for(size_t i=0;i<nL;i++) if(!lin(S[0].L[i].c,S[1].L[i].c,S[2].L[i].c,S[3].L[i].c)){ printf("L count %zu not affine\n",i); return 7; }
+        for(size_t i=0;i<nR;i++) if(!lin(S[0].R[i].c,S[1].R[i].c,S[2].R[i].c,S[3].R[i].c)){ printf("R count %zu not affine\n",i); return 7; }
+        if(!lin(S[0].base,S[1].base,S[2].base,S[3].base) || !lin(S[0].lastleft,S[1].lastleft,S[2].lastleft,S[3].lastleft)){ printf("positions not affine\n"); return 7; }
+        i128 d1=S[1].steps-S[0].steps, d2=S[2].steps-S[1].steps, d3=S[3].steps-S[2].steps, D=d2-d1;
+        if(d3-d2!=D){ printf("step cost not quadratic: %s %s %s\n", i2s(d1).c_str(), i2s(d2).c_str(), i2s(d3).c_str()); return 7; }
+        printf("period cost %s, grows by %s per period\n", i2s(d3).c_str(), i2s(D).c_str());
+        auto kmax=[&]()->i128{ i128 k=(i128)1<<120; auto lim=[&](const vector<Item>& A,const vector<Item>& B){ for(size_t i=0;i<A.size();i++){ i128 dl=B[i].c-A[i].c; if(dl!=0) printf("  %s ^ %s  %+lld per period\n", A[i].w.c_str(), i2s(B[i].c).c_str(), (long long)dl); if(dl<0){ i128 mg=100000+4*(-dl); i128 kk=(B[i].c-mg)/(-dl); if(kk<k) k=kk; } } }; lim(S[2].L,S[3].L); lim(S[2].R,S[3].R); return k; };
+        auto apply=[&](RSim& r, i128 k, i128 dlast)->i128{ for(size_t i=0;i<nL;i++) r.L[i].c+=k*(S[3].L[i].c-S[2].L[i].c); for(size_t i=0;i<nR;i++) r.R[i].c+=k*(S[3].R[i].c-S[2].R[i].c); r.base+=k*(S[3].base-S[2].base); r.lastleft+=k*(S[3].lastleft-S[2].lastleft); r.lastright+=k*(S[3].lastright-S[2].lastright); i128 c=k*dlast+D*k*(k+1)/2; r.steps+=c; return c; };
+        i128 K=kmax(); printf("room for %s periods\n", i2s(K).c_str()); if(K<VK+2){ printf("not enough room\n"); return 7; }
+        // verify: predict VK periods ahead, then simulate them directly
+        RSim::Snap pred=S[3]; { RSim tmp(m,false); tmp.L=pred.L; tmp.R=pred.R; tmp.base=pred.base; tmp.lastleft=pred.lastleft; tmp.lastright=pred.lastright; tmp.steps=pred.steps; apply(tmp,VK,d3); pred.L=tmp.L; pred.R=tmp.R; pred.base=tmp.base; pred.lastleft=tmp.lastleft; pred.steps=tmp.steps; }
+        sim.capnext=sim.capturn+VK*P; sim.capN=5; while((long)sim.snaps.size()<5){ if(!sim.run(sim.steps+(i128)1e27)) break; }
+        if(sim.snaps.size()<5){ printf("verify capture failed\n"); return 7; }
+        auto& V=sim.snaps[4]; bool ok = V.L==pred.L && V.R==pred.R && V.steps==pred.steps && V.s==pred.s && V.base==pred.base;
+        printf("verify %ld periods by direct simulation: %s (steps %s predicted %s)\n", VK, ok?"MATCH":"MISMATCH", i2s(V.steps).c_str(), i2s(pred.steps).c_str()); if(!ok) return 8;
+        sim.capmode=false; i128 k=K-VK; if(getenv("SKIPMAX")){ i128 sm=(i128)atoll(getenv("SKIPMAX")); if(k>sm) k=sm; }
+        i128 dl=d3+(i128)VK*D; i128 c=apply(sim,k,dl);
+        printf("skipped %s periods (%s left turns), %s steps: now at %s\n", i2s(k).c_str(), i2s(k*P).c_str(), i2s(c).c_str(), i2s(sim.steps).c_str());
+        ckdir=argv[3]; ck_save(sim); printf("saved %s/state.txt %s\n", argv[3], tapehash(sim).c_str()); return 0;
+    }
+    if(mode=="turnhash"){ ck_load(sim,string(getenv("CKPT"))+"/state.txt"); sim.jumps=false; sim.hashturns=atol(argv[3]); while(sim.hashturns>0){ if(!sim.run(sim.steps+(i128)1e15)) break; } printf("done turns %ld steps %s\n", sim.nturn, i2s(sim.steps).c_str()); return 0; }
     if(mode=="turndump"){   // turndump N: from $CKPT/state.txt, print the tape at the next N long turns (TL = turn at left end)
         ck_load(sim,string(getenv("CKPT"))+"/state.txt"); sim.jumps=false; sim.dumpturns=atol(argv[3]);
         while(sim.dumpturns>0){ if(!sim.run(sim.steps+(i128)1e15)) break; }
