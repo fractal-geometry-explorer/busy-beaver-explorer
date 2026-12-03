@@ -102,6 +102,9 @@ Holdouts one transition away from a table that DeepMind proved never halts are i
 as they stand; for `1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB` Lean proves that it halts if and only if DeepMind's
 table `1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA`, started in state C, halts.
 
+How the 39 machines that DeepMind's stack reductions list as later decided were actually settled, and a recipe for taking
+a stack reduction to a decision: [`STACK_REDUCTION_TO_DECISION.md`](STACK_REDUCTION_TO_DECISION.md).
+
 ## Proofs and labels from outside
 
 `external.json` holds, for every machine, what is known from outside its own ledger: Rocq proofs in open pull requests
