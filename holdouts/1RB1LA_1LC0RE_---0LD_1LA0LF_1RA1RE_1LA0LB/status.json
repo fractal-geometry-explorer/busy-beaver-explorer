@@ -202,7 +202,7 @@
    }
   ]
  },
- "summary": "Blocks of 1s on both sides of the head; a long block next to an empty one is dismantled, half to each neighbour, ending in 2 or 3 ones by parity. Lean proves that the machine halts iff the orbit of an explicit map on the two block lists uses up the left list (a lone block of 3(2^m - 1) ones, or a run of blocks 111 to the left end); no halt in 1.5·10^24 steps.",
+ "summary": "Blocks of 1s on both sides of the head; a long block next to an empty one is dismantled, half to each neighbour, ending in 2 or 3 ones by parity. Lean proves that the machine halts iff the orbit of an explicit map on the two block lists uses up the left list (a lone block of 3(2^m - 1) ones, or a run of blocks 111 to the left end); Deepest run so far: no halt in 1.14&middot;10<sup>25</sup> steps (accelerated run).",
  "family": "unary blocks split in halves, Collatz-like",
  "decision": "open"
 }

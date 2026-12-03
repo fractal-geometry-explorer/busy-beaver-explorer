@@ -140,7 +140,7 @@
   "python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_twins.py --check    # the ten twin pairs and their windows"
  ],
  "explainer": {
-  "lede": "A six-state machine that counts in base 5. Its digits are little defects in a periodic tape; each sweep of the head adds one to the number; the digits drift across the tape, overflow, and now and then crash into each other. Nobody knows whether one of those crashes will stop it. No halt in the first 10<sup>16</sup> steps.",
+  "lede": "A six-state machine that counts in base 5. Its digits are little defects in a periodic tape; each sweep of the head adds one to the number; the digits drift across the tape, overflow, and now and then crash into each other. Nobody knows whether one of those crashes will stop it. Deepest run so far: no halt in 4.8&middot;10<sup>200</sup> steps (exact block-list map).",
   "facts": [
    {
     "level": "kernel",

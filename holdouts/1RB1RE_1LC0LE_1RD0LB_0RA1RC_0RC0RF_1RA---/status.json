@@ -279,7 +279,7 @@
    }
   ]
  },
- "summary": "Nested run counter (x10/3 per epoch, mod-3 branching): the machine is twelve local rules on two stacks (Lean); for every left tape, every excursion from 'A at the right end' that reads at most 60 cells ends without halting (200,500,042 cases); 8,000 epochs (~10^8021 steps) simulated; no closed invariant found, open. Accelerated run: no halt in 1.84e103694 steps.",
+ "summary": "Nested run counter (x10/3 per epoch, mod-3 branching): the machine is twelve local rules on two stacks (Lean); for every left tape, every excursion from 'A at the right end' that reads at most 60 cells ends without halting (200,500,042 cases); 8,000 epochs (~10^8021 steps) simulated; no closed invariant found, open. Deepest run so far: no halt in 4.08&middot;10<sup>324,703</sup> steps (region-memo accelerator).",
  "family": "nested run counter, x10/3 per epoch (mod-3 branching)",
  "decision": "open"
 }

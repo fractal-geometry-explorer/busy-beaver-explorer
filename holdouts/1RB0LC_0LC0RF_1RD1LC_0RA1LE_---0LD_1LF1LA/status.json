@@ -198,6 +198,6 @@
    }
   ]
  },
- "summary": "Antihydra-like: a 3/2 map on one counter, paid for from a budget of 01 pairs; it halts iff a budget runs out on the wrong parity (survived 4 refills; the 5th budget has 2^1479 pairs). Accelerated run: no halt in 6.82e75210 steps.",
+ "summary": "Antihydra-like: a 3/2 map on one counter, paid for from a budget of 01 pairs; it halts iff a budget runs out on the wrong parity (survived 4 refills; the 5th budget has 2^1479 pairs). Deepest run so far: no halt in 1.40&middot;10<sup>136,781</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

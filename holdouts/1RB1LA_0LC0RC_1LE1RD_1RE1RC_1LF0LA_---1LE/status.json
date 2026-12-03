@@ -246,7 +246,7 @@
    }
   ]
  },
- "summary": "Two blocks of ones K(p, q): an odd p is halved ((p−3)/2, the second block absorbing the rest), an even p becomes 3p/2 + q; proved in Lean: it halts iff some p reached with q = 1 has p + 3 a power of two, and not before 2^2073 steps. Doucette family (Lean): D -> D + a + v. Accelerated run: no halt in 4.07e25927 steps.",
+ "summary": "Two blocks of ones K(p, q): an odd p is halved ((p−3)/2, the second block absorbing the rest), an even p becomes 3p/2 + q; proved in Lean: it halts iff some p reached with q = 1 has p + 3 a power of two, and not before 2^2073 steps. Doucette family (Lean): D -> D + a + v. Deepest run so far: no halt in 2.87&middot;10<sup>84,951</sup> steps (region-memo accelerator).",
  "family": "Collatz-like halving / 3n/2 map",
  "decision": "open"
 }

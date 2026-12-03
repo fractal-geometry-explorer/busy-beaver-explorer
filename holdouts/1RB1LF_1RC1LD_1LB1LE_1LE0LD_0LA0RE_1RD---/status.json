@@ -160,6 +160,6 @@
    }
   ]
  },
- "summary": "Each round pushes a new run of 10010s about 6 or 4/3 times the previous top onto a stack that is otherwise frozen; the exact map is not yet known. Accelerated run: no halt in 1.12e37 steps.",
+ "summary": "Each round pushes a new run of 10010s about 6 or 4/3 times the previous top onto a stack that is otherwise frozen; the exact map is not yet known. Deepest run so far: no halt in 10<sup>86</sup> steps (proved in Lean, checked accelerated simulator).",
  "decision": "open"
 }

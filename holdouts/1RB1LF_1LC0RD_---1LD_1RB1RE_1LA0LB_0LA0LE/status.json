@@ -189,6 +189,6 @@
    }
   ]
  },
- "summary": "One long block grows about 4/3 per round while being re-encoded (ones, 100s, 10s), with a list of counters on the left; the round rule is not yet known. Accelerated run: no halt in 2.12e21747 steps.",
+ "summary": "One long block grows about 4/3 per round while being re-encoded (ones, 100s, 10s), with a list of counters on the left; the round rule is not yet known. Deepest run so far: no halt in 6.62&middot;10<sup>27,877</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

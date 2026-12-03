@@ -205,6 +205,6 @@
   ]
  },
  "family": "wall counter (base 5, drifting walls)",
- "summary": "A base-5 counter: the tape is runs of the block 1000 split by walls that each cycle through five shapes; a bouncer sweeps from the left end to the first wall, walls drift right and merge, and the right end grows only when every digit overflows. Accelerated run: no halt in 1.81e16 steps.",
+ "summary": "A base-5 counter: the tape is runs of the block 1000 split by walls that each cycle through five shapes; a bouncer sweeps from the left end to the first wall, walls drift right and merge, and the right end grows only when every digit overflows. Deepest run so far: no halt in 1.31&middot;10<sup>217</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

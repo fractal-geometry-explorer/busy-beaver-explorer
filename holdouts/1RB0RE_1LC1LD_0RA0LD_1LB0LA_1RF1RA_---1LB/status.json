@@ -198,6 +198,6 @@
    }
   ]
  },
- "summary": "A 3/2-Collatz-like map that burns a fuel counter: each round halts with chance about 1/3; it survived the rounds with fuel 5, 14 and 185, and the next has fuel 22,205,951,667,644,132,025,548. Accelerated run: no halt in 3.75e93198 steps.",
+ "summary": "A 3/2-Collatz-like map that burns a fuel counter: each round halts with chance about 1/3; it survived the rounds with fuel 5, 14 and 185, and the next has fuel 22,205,951,667,644,132,025,548. Deepest run so far: no halt in 3.31&middot;10<sup>162,204</sup> steps (region-memo accelerator).",
  "family": "Collatz-like map with fuel (Hydra-like)"
 }

@@ -314,6 +314,6 @@
   }
  },
  "family": "Counter zone beside a growing block of 111110 words; a halt needs a lone 1 at the left end of the tape",
- "summary": "A zone of about 120 cells is rewritten like a counter by passes coming from a growing block of 111110 words; a halt needs a pass that reaches a lone 1 at the left end of the tape. A pass reached the left end near step 3.3·10^11 without halting and left a reservoir of 134,619 pairs 10 1110 that shields the left end until it is used up (134,615 pairs left at step 5·10^11, where the run ends without a halt).",
+ "summary": "A zone of about 120 cells is rewritten like a counter by passes coming from a growing block of 111110 words; a halt needs a pass that reaches a lone 1 at the left end of the tape. A pass reached the left end near step 3.3·10^11 without halting and left a reservoir of 134,619 pairs 10 1110 that shields the left end until it is used up (134,615 pairs left at step 5·10^11, where the run ends without a halt). Deepest run so far: no halt in 9&middot;10<sup>40</sup> steps (proved in Lean).",
  "decision": "open"
 }

@@ -224,7 +224,7 @@
    }
   ]
  },
- "summary": "One big block that alternates between (010)^Y and (10)^X: turning d's into a's doubles it, turning a's back into d's takes two thirds of it, so Y grows by about 4/3 per cycle (a Collatz-like 4/3 map), with the remainders kept in a small counter at the right end. Accelerated run: no halt in 1.78e21315 steps.",
+ "summary": "One big block that alternates between (010)^Y and (10)^X: turning d's into a's doubles it, turning a's back into d's takes two thirds of it, so Y grows by about 4/3 per cycle (a Collatz-like 4/3 map), with the remainders kept in a small counter at the right end. Deepest run so far: no halt in 8.10&middot;10<sup>26,604</sup> steps (region-memo accelerator).",
  "family": "Collatz-like 4/3 block map + bouncer",
  "decision": "open"
 }

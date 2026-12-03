@@ -314,6 +314,6 @@
   ]
  },
  "family": "Nested block counter (core 1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB, frames A/B/X)",
- "summary": "Block counter: in frame A the tape is a list of (10)^b blocks run like a base-5 nested counter (visit rule for every depth and its closed form in Lean); halting needs a rare F-event (D1) to read a 1. Mirror image of 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1RA--- started in C. Same run as 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE--- except for two steps at each F-event. No halt in 1.4·10^100 steps of the exact block-list map, all F-events clean.",
+ "summary": "Block counter: in frame A the tape is a list of (10)^b blocks run like a base-5 nested counter (visit rule for every depth and its closed form in Lean); halting needs a rare F-event (D1) to read a 1. Mirror image of 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1RA--- started in C. Same run as 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE--- except for two steps at each F-event. No halt in 1.4·10^100 steps of the exact block-list map, all F-events clean. Deepest run so far: no halt in 5.4&middot;10<sup>200</sup> steps (exact block-list map).",
  "decision": "open"
 }

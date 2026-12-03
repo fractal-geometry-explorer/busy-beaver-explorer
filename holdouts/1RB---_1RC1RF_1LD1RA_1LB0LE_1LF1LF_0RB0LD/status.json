@@ -190,6 +190,6 @@
    }
   ]
  },
- "summary": "A base-4 counter written as defects in a 001 background, gaining a digit at the bottom on overflow; its blocks run out at a critical rate, so digits collide and merge (open; no halt in 3·10^15 steps).",
+ "summary": "A base-4 counter written as defects in a 001 background, gaining a digit at the bottom on overflow; its blocks run out at a critical rate, so digits collide and merge (open; no halt in 3·10^15 steps). Deepest run so far: no halt in 3.19&middot;10<sup>314</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

@@ -200,6 +200,6 @@
    }
   ]
  },
- "summary": "Two blocks of 1s play a Euclid-like game with tripling, (i, j) to (i - j - 1, 3j + 2) and similar; Lean proves it halts iff the orbit reaches i = j or i + 1 = j, which no iterate up to 10<sup>6</sup> rounds does. Accelerated run: no halt in 3.78e9068 steps.",
+ "summary": "Two blocks of 1s play a Euclid-like game with tripling, (i, j) to (i - j - 1, 3j + 2) and similar; Lean proves it halts iff the orbit reaches i = j or i + 1 = j, which no iterate up to 10<sup>6</sup> rounds does. Deepest run so far: no halt in 1.86&middot;10<sup>100,539</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

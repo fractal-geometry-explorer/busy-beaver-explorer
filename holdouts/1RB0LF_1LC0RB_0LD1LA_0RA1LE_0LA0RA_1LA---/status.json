@@ -215,7 +215,7 @@
    }
   ]
  },
- "summary": "A Collatz-like map with residues mod 4: each round counts a run (10)^N down two cells per sweep, then rebuilds it into a new N of about 1.5 to 2.75 times the size; four branches of the round map are proved in Lean, carrying the run from blank tape to step 1,842,640,229. Accelerated run: no halt in 1.15e12116 steps.",
+ "summary": "A Collatz-like map with residues mod 4: each round counts a run (10)^N down two cells per sweep, then rebuilds it into a new N of about 1.5 to 2.75 times the size; four branches of the round map are proved in Lean, carrying the run from blank tape to step 1,842,640,229. Deepest run so far: no halt in 3.05&middot;10<sup>90,539</sup> steps (region-memo accelerator).",
  "family": "Collatz-like map (mod 4) + counting sweeps",
  "decision": "open"
 }

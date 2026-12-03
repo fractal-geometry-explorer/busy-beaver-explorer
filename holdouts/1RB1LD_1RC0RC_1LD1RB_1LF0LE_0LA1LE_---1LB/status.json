@@ -309,7 +309,7 @@
    "cost": 12
   }
  },
- "summary": "The table of 73071 with renamed states, started in another state. A zone of about a hundred cells is rewritten like a counter by passes coming from a growing block of 111110 words; a halt needs a pass that reaches a lone 1 at the left end of the tape. Eleven arrivals at the left end up to step 25,407,980,161, none halting; no halt in 10^11 steps.",
+ "summary": "The table of 73071 with renamed states, started in another state. A zone of about a hundred cells is rewritten like a counter by passes coming from a growing block of 111110 words; a halt needs a pass that reaches a lone 1 at the left end of the tape. Eleven arrivals at the left end up to step 25,407,980,161, none halting; Deepest run so far: no halt in 1.5&middot;10<sup>39</sup> steps (proved in Lean).",
  "decision": "open",
  "family": "Counter zone beside a growing block of 111110 words; a halt needs a lone 1 at the left end of the tape"
 }

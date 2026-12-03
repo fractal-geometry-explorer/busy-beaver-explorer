@@ -210,6 +210,6 @@
   ]
  },
  "family": "Collatz-like: 3K/2 map sampled at walls",
- "summary": "A wall of 1s is spent one cell per phase while K pairs grow like K → 3K/2; when the wall runs out the machine halts iff K is even, otherwise the whole tape becomes a new, much longer wall (walls 3, 25, 227097, then a 39,991-digit one): halting is proved equivalent to this parity question. Accelerated run: no halt in 1.88e79981 steps.",
+ "summary": "A wall of 1s is spent one cell per phase while K pairs grow like K → 3K/2; when the wall runs out the machine halts iff K is even, otherwise the whole tape becomes a new, much longer wall (walls 3, 25, 227097, then a 39,991-digit one): halting is proved equivalent to this parity question. Deepest run so far: no halt in 3.31&middot;10<sup>203,569</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

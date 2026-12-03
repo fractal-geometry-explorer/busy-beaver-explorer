@@ -174,5 +174,5 @@
    }
   ]
  },
- "summary": "The tape is two periodic regions (111010 and 111110) with one to three defects; rightward sweeps in every state convert one into the other a word at a time (proved in Lean), the region sizes swing, the tape grows like sqrt(steps). Halts only if D reads 0 0. No halt in 10^11 steps. Accelerated run: no halt in 2.67e16 steps."
+ "summary": "The tape is two periodic regions (111010 and 111110) with one to three defects; rightward sweeps in every state convert one into the other a word at a time (proved in Lean), the region sizes swing, the tape grows like sqrt(steps). Halts only if D reads 0 0. Deepest run so far: no halt in 3.82&middot;10<sup>27,451</sup> steps (region-memo accelerator)."
 }

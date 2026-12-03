@@ -253,5 +253,5 @@
   ]
  },
  "family": "Collatz-like map with a stack",
- "summary": "A block of M ones is turned into a wall and back each phase, M -> about 8M/3; the residue M mod 3 pushes, pops and edits a small stack of blocks beside it, and the machine halts only if that stack ever holds two adjacent blocks of two ones in the right residue; such a stack is reachable through 108 prescribed residues (observed; a cryptid). Accelerated run: no halt in 9.88e89217 steps."
+ "summary": "A block of M ones is turned into a wall and back each phase, M -> about 8M/3; the residue M mod 3 pushes, pops and edits a small stack of blocks beside it, and the machine halts only if that stack ever holds two adjacent blocks of two ones in the right residue; such a stack is reachable through 108 prescribed residues (observed; a cryptid). Deepest run so far: no halt in 1.88&middot;10<sup>299,809</sup> steps (region-memo accelerator)."
 }

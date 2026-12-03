@@ -230,6 +230,6 @@
   ]
  },
  "family": "particles in a 1010 sea, counter-like (fixed/sqrt)",
- "summary": "The tape is a sea of 1010 carrying a dozen particles that a 2-bit gadget at the left end pushes around like a counter with carries; a halt needs a D-run, and D-runs have only happened when a rare trip reached the wall at the right end. Accelerated run: no halt in 6.48e16 steps.",
+ "summary": "The tape is a sea of 1010 carrying a dozen particles that a 2-bit gadget at the left end pushes around like a counter with carries; a halt needs a D-run, and D-runs have only happened when a rare trip reached the wall at the right end. Deepest run so far: no halt in 2.79&middot;10<sup>21</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

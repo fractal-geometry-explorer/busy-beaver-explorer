@@ -234,7 +234,7 @@
   ]
  },
  "family": "4/3 map on (101)^n with a tail word transformed each round (finite-state rounds)",
- "summary": "Each round multiplies a block of (101)s by 4/3 and rewrites a short tail word; the round depends on n only mod 3, so the map is exact and iterated 100,000 rounds (past 10^24990 steps) without a halt; the P-map is proved in Lean for all n. Accelerated run: no halt in 3.45e30862 steps. Decided outside: DeepMind's Lean proof in cryptids PR 37 (compiled here) shows it never halts, with a tail-parametric certificate.",
+ "summary": "Each round multiplies a block of (101)s by 4/3 and rewrites a short tail word; the round depends on n only mod 3, so the map is exact and iterated 100,000 rounds (past 10^24990 steps) without a halt; the P-map is proved in Lean for all n. Deepest run so far: no halt in 3.06&middot;10<sup>111,528</sup> steps (region-memo accelerator). Decided outside: DeepMind's Lean proof in cryptids PR 37 (compiled here) shows it never halts, with a tail-parametric certificate.",
  "decision": "nonhalting",
  "decision_level": "outside"
 }

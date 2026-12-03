@@ -228,7 +228,7 @@
    }
   ]
  },
- "summary": "Bouncer whose tape is (10)^x 1^y: each sweep trades two pairs for six 1s; when the pairs run out the block 1^t is recycled by an explicit map, and it is a Lean theorem that the machine halts iff the orbit of 44 hits t = 2^(j+1) - 2j - 7. Accelerated run: no halt in 3.33e1615 steps.",
+ "summary": "Bouncer whose tape is (10)^x 1^y: each sweep trades two pairs for six 1s; when the pairs run out the block 1^t is recycled by an explicit map, and it is a Lean theorem that the machine halts iff the orbit of 44 hits t = 2^(j+1) - 2j - 7. Deepest run so far: no halt in 4.28&middot;10<sup>3,287</sup> steps (region-memo accelerator).",
  "family": "two-region bouncer with a Collatz-like reset",
  "decision": "open"
 }

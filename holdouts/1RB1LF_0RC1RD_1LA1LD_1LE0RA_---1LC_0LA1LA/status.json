@@ -196,6 +196,6 @@
    }
   ]
  },
- "summary": "Two blocks of ones (a, c) follow a piecewise-linear map with c about tripled each round; Lean proves, with no extra assumption, that it halts iff the orbit hits c - a = 10, 12 (c even) or a - c = 1, 3 (c odd); 2·10^7 rounds miss them. Accelerated run: no halt in 4.24e6365 steps.",
+ "summary": "Two blocks of ones (a, c) follow a piecewise-linear map with c about tripled each round; Lean proves, with no extra assumption, that it halts iff the orbit hits c - a = 10, 12 (c even) or a - c = 1, 3 (c odd); 2·10^7 rounds miss them. Deepest run so far: no halt in 9.15&middot;10<sup>96,987</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

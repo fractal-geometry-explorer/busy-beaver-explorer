@@ -290,6 +290,6 @@
   ]
  },
  "family": "binary counter with growing digit blocks and a reservoir",
- "summary": "A binary counter written in runs of 10s with one-cell digits; each increment spends two 10s of a reservoir at the right end and lengthens the blocks next to the carry; the basic increments are proved in Lean. Accelerated run: no halt in 8.55e16 steps.",
+ "summary": "A binary counter written in runs of 10s with one-cell digits; each increment spends two 10s of a reservoir at the right end and lengthens the blocks next to the carry; the basic increments are proved in Lean. Deepest run so far: no halt in 3.14&middot;10<sup>134</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

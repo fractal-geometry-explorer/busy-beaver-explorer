@@ -169,5 +169,5 @@
  },
  "family": "Collatz-like walk (Antihydra)",
  "decision": "open",
- "summary": "Antihydra: halts iff the walk x → ⌊3x/2⌋, with a counter +2 for even x and −1 for odd x, ever drives the counter below 0 (proved equivalent in Lean); open, and heuristically never. Accelerated run: no halt in 3.83e82866 steps."
+ "summary": "Antihydra: halts iff the walk x → ⌊3x/2⌋, with a counter +2 for even x and −1 for odd x, ever drives the counter below 0 (proved equivalent in Lean); open, and heuristically never. Deepest run so far: no halt in 1.60&middot;10<sup>203,416</sup> steps (region-memo accelerator)."
 }

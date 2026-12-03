@@ -308,5 +308,5 @@
   ]
  },
  "family": "Collatz-like map with a stack",
- "summary": "A run of Z zeros is turned into a wall of 100 words and back each phase, Z -> about 3Z/2; Z mod 4 drives a counter in a short word at the fixed end. Five phase rules, proved in Lean for any word to the left, cover all but 17 of the first 10^6 phases, and those are proved one by one: no halt in 10^17610 steps (kernel) or 10^176092 (native_decide). There is no finite law for Z mod 8 at the cycle ends (they are the 2-adic digits of the orbit); with free residues halting is reachable. Accelerated run: no halt in 5.06e78595 steps."
+ "summary": "A run of Z zeros is turned into a wall of 100 words and back each phase, Z -> about 3Z/2; Z mod 4 drives a counter in a short word at the fixed end. Five phase rules, proved in Lean for any word to the left, cover all but 17 of the first 10^6 phases, and those are proved one by one: no halt in 10^17610 steps (kernel) or 10^176092 (native_decide). There is no finite law for Z mod 8 at the cycle ends (they are the 2-adic digits of the orbit); with free residues halting is reachable. Deepest run so far: no halt in 10<sup>352,184</sup> steps."
 }

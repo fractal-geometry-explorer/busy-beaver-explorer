@@ -2,7 +2,7 @@
  "generated": false,
  "group": "G07",
  "family": "Collatz-like (3z/2) phases with a growing block stack",
- "summary": "Phases in which a zero block z becomes about 3z/2 (z = 4k+1 gives 6k+1, z = 4k+3 gives 6k+7), while a stack of blocks on its left records z mod 4; the stack is rewritten only near its right end, and 900 phases (about 10^319 steps, reduced simulation) show no halt; open.",
+ "summary": "Phases in which a zero block z becomes about 3z/2 (z = 4k+1 gives 6k+1, z = 4k+3 gives 6k+7), while a stack of blocks on its left records z mod 4; the stack is rewritten only near its right end, and 900 phases (about 10^319 steps, reduced simulation) show no halt; open. Deepest run so far: no halt in 2.16&middot;10<sup>163,946</sup> steps (region-memo accelerator).",
  "decision": "open",
  "title": "What is known about 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA",
  "description": "Proof status of the six-state BB(6) holdout 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA.",

@@ -323,6 +323,6 @@
   }
  },
  "family": "Counter zone beside a growing block of 111110 words; a halt needs a lone 1 at the left end of the tape",
- "summary": "A zone of about a hundred cells is rewritten like a counter by passes coming from a growing block of 111110 words; a halt needs a pass that reaches a lone 1 at the left end of the tape. The last arrival at the left end was at step 143,858,957; no halt in 10^11 steps.",
+ "summary": "A zone of about a hundred cells is rewritten like a counter by passes coming from a growing block of 111110 words; a halt needs a pass that reaches a lone 1 at the left end of the tape. The last arrival at the left end was at step 143,858,957; Deepest run so far: no halt in 1.5&middot;10<sup>39</sup> steps (proved in Lean).",
  "decision": "open"
 }

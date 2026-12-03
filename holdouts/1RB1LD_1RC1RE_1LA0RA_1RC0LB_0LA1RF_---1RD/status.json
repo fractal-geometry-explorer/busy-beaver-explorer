@@ -245,6 +245,6 @@
    }
   ]
  },
- "summary": "A base-4 countdown on a list of blocks of 101110, now an exact map on (n, word) that reproduces every tick boundary of the first 6e9 steps and runs on to 1.0·10^19 steps; it has written the same tape as 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC for 10^9 steps (observed, not proved). Accelerated run: no halt in 3.25e17 steps.",
+ "summary": "A base-4 countdown on a list of blocks of 101110, now an exact map on (n, word) that reproduces every tick boundary of the first 6e9 steps and runs on to 1.0·10^19 steps; it has written the same tape as 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC for 10^9 steps (observed, not proved). Deepest run so far: no halt in 2.24&middot;10<sup>73,459</sup> steps.",
  "family": "block-list countdown with base-4 separators"
 }

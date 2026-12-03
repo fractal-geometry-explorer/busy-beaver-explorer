@@ -190,7 +190,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">Nobody knows yet. The machine works in cycles. Each cycle fills a long gap of 0s four cells at a time, then opens a new gap about twice as long and rewrites a short prefix that holds smaller gaps. Lean proves the filling. A simulator that jumps over it ran 28 cycles, 10<sup>17</sup> steps, without a halt.</p></div>
+  <div class="col"><p class="lede">Nobody knows yet. The machine works in cycles. Each cycle fills a long gap of 0s four cells at a time, then opens a new gap about twice as long and rewrites a short prefix that holds smaller gaps. Lean proves the filling. A simulator that jumps over it ran 28 cycles, 10<sup>17</sup> steps, without a halt. Deepest run so far: no halt in 2.15&middot;10<sup>5,835</sup> steps (accelerated run, blocks of 6).</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>2.15&middot;10<sup>5,835</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 6).</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>1,920</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>

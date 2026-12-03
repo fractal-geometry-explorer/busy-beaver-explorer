@@ -1,6 +1,6 @@
 # 1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB
 
-A bouncer with a moving inner wall, interrupted by zigzag phases through the left part of the tape; the left end grows in bursts of multiples of 30 cells. Halting is open.
+A bouncer with a moving inner wall, interrupted by zigzag phases through the left part of the tape; the left end grows in bursts of multiples of 30 cells. Halting was open when these notes were written; the machine is now decided non-halting by outside proofs (a Lean proof in DeepMind's cryptids pull request 42 and a Rocq proof, both compiled here), and bbchallenge's list of 515 holdouts no longer includes it.
 
 | state | read 0 | read 1 |
 |---|---|---|

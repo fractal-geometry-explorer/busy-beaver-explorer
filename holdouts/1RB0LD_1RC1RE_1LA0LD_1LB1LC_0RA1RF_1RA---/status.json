@@ -196,6 +196,6 @@
   ]
  },
  "family": "counter: parity carry chain over (10)-blocks",
- "summary": "The tape is a list of blocks (10)^n; each sweep sends a signal right that passes blocks of odd length and decrements the block after the first even one (a binary carry chain on the parities), the front block grows by 3, and an emptied block makes the list shift; exact item model run for 5e10 sweeps with no halt.",
+ "summary": "The tape is a list of blocks (10)^n; each sweep sends a signal right that passes blocks of odd length and decrements the block after the first even one (a binary carry chain on the parities), the front block grows by 3, and an emptied block makes the list shift; exact item model run for 5e10 sweeps with no halt. Deepest run so far: no halt in 2.77&middot;10<sup>177</sup> steps (region-memo accelerator).",
  "decision": "open"
 }
