@@ -32,7 +32,7 @@ Here:
     By default (`affine="exp"`) only rules whose linear part grows exponentially (an eigenvalue other than 0 and 1)
     are kept: the polynomial ones (a length reset each cycle, or one length added to another) took the place of
     better additive rules and made several holdouts slower (`affine="all"` keeps them, `"off"` none).
-    A recorded run (record=True, for rleaccel_lean) proves none;
+    rleaccel_lean writes affine rules from a recorded run (record=True).
   * one-cycle Collatz rules: a split proof (x = m*w + r) whose cycle ends with the lengths affine in w but not
     of the additive form (x = 2w + 1 -> 3w + 4, x = 8w + 3 -> 27w + 24, x = 9w + 4 -> 16w + 13: the halving and
     tripling steps of the Collatz-like holdouts) is kept as a rule taken one cycle at a time (rule[9]: per length,
@@ -359,9 +359,9 @@ class RecSim(Sim):
 
     def __init__(self, m, k=1, max_level=3, record=False, bitcap=1 << 20, affine="exp", collatz=True, **kw):
         super().__init__(m, k, **kw)
-        # which affine rules to prove: "all", "exp" (only those with exponential growth), "off".  rleaccel_lean does
-        # not write affine rules yet, so record=True turns them off.
-        self.affine = "off" if record else affine
+        # which affine rules to prove: "all", "exp" (only those with exponential growth), "off".  rleaccel_lean writes
+        # an affine rule's cycle and its k cycles, but not its use inside a later rule's proof.
+        self.affine = affine
         self.bitcap = bitcap    # an affine jump is cut short so that no length passes this many bits
         self.overflow = None
         self.naff = 0           # affine rules proved

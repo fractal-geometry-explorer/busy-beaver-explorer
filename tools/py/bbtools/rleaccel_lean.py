@@ -4,7 +4,7 @@
 Lean theorems about the machine (the definition written by `bbtools.leangen`; lemmas in `tools/lean/TM/MacroRules.lean`):
 
 * `r<i>_cycle`: one cycle.  The rule's window (the W runs of blocks on each side of the head, the head's state, its
-  direction and, on the back-symbol machine, the block it carries) is a configuration `r<i>_win x0 .. L R` whose
+  direction and, on the back-symbol machine, the w blocks it carries behind it) is a configuration `r<i>_win x0 .. L R` whose
   varying run lengths are the arguments `x_v` and whose tape beyond the window is any `L`, `R`.  For all `n_v`, from
   `x_v = n_v + min_v` the machine reaches `x_v = n_v + min_v + delta_v` in `t` steps, with `D * t + N- = N+`
   (`N+`, `N-` the polynomial step count of the rule times `D`, split by the signs of its coefficients).  The proof is
@@ -15,7 +15,13 @@ Lean theorems about the machine (the definition written by `bbtools.leangen`; le
   (`grind` checks the algebra).  A shrinking length `x_v` (delta_v < 0) starts at `n_v + min_v + delta_v + |delta_v| k`
   and ends at `n_v + min_v + delta_v`, the others move by `k delta_v`.
 
-So a rule, and every application of it to any lengths, is a theorem: Lean is the judge, the Python only writes the
+* An affine (multiplying) rule (`rleaccel_rec`'s x_v -> sum_u M[v][u] x_u + b_v): `r<i>_cycle` as above, with the end
+  lengths that linear combination; for `k` cycles, `r<i>_pow` and `r<i>_time` (the lengths above the minimums and the
+  steps after `k` cycles, defined by recursion on `k`) and `r<i>_iter` (proved by induction on `k`; a counter
+  x -> x - c needs c * k <= n).  A later rule whose proof uses an affine rule is not written yet.
+
+The back window may be wider than one block (`K` like 6b2): the carried blocks are written behind the head, nearest
+first.  So a rule, and every application of it to any lengths, is a theorem: Lean is the judge, the Python only writes the
 proof.  What is not covered: the concrete run that finds the rules (which configuration the run is in when it applies
 one) stays trusted computation.
 
@@ -83,8 +89,6 @@ class Writer:
     def __init__(self, sim):
         if not sim.record:
             raise ValueError("run RecSim with record=True")
-        if sim.back > 1:
-            raise ValueError("Lean output supports one carried block (back symbol), not a wider back window")
         self.sim = sim
         self.k = sim.k
         self.back = sim.back
@@ -100,9 +104,16 @@ class Writer:
         return [(sym >> (k - 1 - i)) & 1 for i in range(k)]
 
     def split(self, qc):
+        """(state, carried blocks nearest the head first), or (state, None) without a back window."""
         if self.back:
-            return qc >> self.k, qc & ((1 << self.k) - 1)
+            k, w = self.k, self.back
+            return qc >> (w * k), tuple((qc >> (i * k)) & ((1 << k) - 1) for i in range(w))
         return qc, None
+
+    def carried(self, b, d):
+        """The carried blocks as cells, nearest the head first: behind the head, on the left when it moves right."""
+        cells = [c for blk in b for c in (self.bits(blk)[::-1] if d == 1 else self.bits(blk))]
+        return word(cells)
 
     def cnt(self, c, mins):
         """A run length: int, or rleaccel Lin over the cycle's x_v, written in the n_v (x_v = n_v + mins[v])."""
@@ -146,9 +157,9 @@ class Writer:
         Rt = self.side(R, True, Rc, mins, zero == 1)
         if b is not None:
             if d == 1:
-                Lt = f"app {word(self.bits(b)[::-1])} ({Lt})"
+                Lt = f"app {self.carried(b, d)} ({Lt})"
             else:
-                Rt = f"app {word(self.bits(b))} ({Rt})"
+                Rt = f"app {self.carried(b, d)} ({Rt})"
         if d == 1:
             return f"(⟨{Lt}, {Rt}, St.{STATES[q]}⟩ : Config)"
         return f"(lcfg ({Lt}) ({Rt}) St.{STATES[q]} : Config)"
@@ -179,9 +190,9 @@ class Writer:
         Lt, Rt = side(Lw, False, "L"), side(Rw, True, "R")
         if b is not None:
             if d == 1:
-                Lt = f"app {word(self.bits(b)[::-1])} ({Lt})"
+                Lt = f"app {self.carried(b, d)} ({Lt})"
             else:
-                Rt = f"app {word(self.bits(b))} ({Rt})"
+                Rt = f"app {self.carried(b, d)} ({Rt})"
         body = f"⟨{Lt}, {Rt}, St.{STATES[qq]}⟩" if d == 1 else f"lcfg ({Lt}) ({Rt}) St.{STATES[qq]}"
         args = " ".join(f"x{v}" for v in range(nv))
         return nv, (f"/-- The window of rule {i}. -/\n"
@@ -199,12 +210,12 @@ class Writer:
         self.blocks[key] = name
         S = STATES[q]
         if d == 1:
-            u = word(self.bits(b)[::-1]) if b is not None else "[]"
+            u = self.carried(b, d) if b is not None else "[]"
             w, v = word(self.bits(sym)), word(self.bits(ns)[::-1])
             txt = (f"theorem {name} : ∀ L R : Tape, steps {st} (⟨app {u} L, app {w} R, St.{S}⟩ : Config) =\n"
                    f"    some ⟨app {u} (app {v} L), R, St.{S}⟩ := fun _ _ => rfl\n")
         else:
-            u = word(self.bits(b)) if b is not None else "[]"
+            u = self.carried(b, d) if b is not None else "[]"
             w, v = word(self.bits(sym)[::-1]), word(self.bits(ns))
             txt = (f"theorem {name} : ∀ L R : Tape, steps {st} (lcfg (app {w} L) (app {u} R) St.{S} : Config) =\n"
                    f"    some (lcfg L (app {u} (app {v} R)) St.{S}) := fun _ _ => rfl\n")
@@ -214,15 +225,18 @@ class Writer:
     def rule(self, i, proof):
         rule, start, events, end = proof
         spec, consts, mins, deltas, P, home, level = rule[:7]
+        aff = rule[8] if len(rule) > 8 else None
         nv = len(mins)
+        rows = aff[0] if aff is not None else [{v: 1} for v in range(nv)]
         for v in range(nv):
-            if mins[v] + deltas[v] < 0:
+            if sum(a * mins[u] for u, a in rows[v].items()) + deltas[v] < 0:
                 raise LeanFail("a length below 0")
         nvw, wdef = self.win_def(i, start)
         assert nvw == nv
         n = [f"n{v}" for v in range(nv)]
         lines = []
         hs, counts = [], []
+        gs = []                 # the steps facts of earlier rules' `_iter` theorems
         uses_iter = False
 
         def snap_after(j):
@@ -311,6 +325,8 @@ class Writer:
             ri = self.index.get(id(r))
             if ri is None:
                 raise LeanFail("uses a rule without a Lean proof")
+            if len(r) > 8 and r[8] is not None:
+                raise LeanFail("uses an affine rule")
             uses_iter = True
             rspec, rconsts, rmins, rdeltas = r[0], r[1], r[2], r[3]
             W = self.W
@@ -344,6 +360,7 @@ class Writer:
                             out.append(self.cnt(c, mins))
                 return out
             t = f"t{len(hs)}"
+            gs.append(f"g{len(hs)}")
             lines.append(f"  obtain ⟨{t}, e{len(hs)}, g{len(hs)}⟩ := r{ri}_iter ({K}) {' '.join('(' + a + ')' for a in nargs)} ({Lrest}) ({Rrest})")
             lines.append(f"  have {h} : steps {t} {self.cfg(before, mins)} = some {self.cfg(after, mins)} :=")
             lines.append(f"    steps_bridge trans g{len(hs)} rfl")
@@ -366,7 +383,7 @@ class Writer:
         for h in reversed(hs[:-1]):
             chain = f"steps_seq trans {h} ({chain})"
         startc = [f"n{v} + {mins[v]}" for v in range(nv)]
-        endc = [self.cnt(Lin(deltas[v], {v: 1}), mins) for v in range(nv)]
+        endc = [self.cnt(Lin(deltas[v], dict(rows[v])), mins) for v in range(nv)]
         binders = f" ({' '.join(n)} : Nat)" if nv else ""
         out = [wdef]
         out.append(f"/-- Rule {i} (level {level}), one cycle: deltas {deltas}, minimums {mins}. -/")
@@ -375,10 +392,76 @@ class Writer:
         out.append(f"      steps t ({self.win(i, startc)}) = some ({self.win(i, endc)}) := by")
         out += lines
         arith = "grind" if uses_iter or D != 1 or Pn.deg() > 1 else "omega"
-        out.append(f"  exact ⟨{total}, by {arith}, {chain}⟩")
+        # the step facts are cleared first: omega and grind scan every hypothesis, and whnf of the long `steps`
+        # equations of a wide window took minutes (K = 6, two blocks behind)
+        clr = " ".join(hs + gs)
+        out.append(f"  exact ⟨{total}, by clear {clr}; {arith}, {chain}⟩")
         out.append("")
-        out.append(self.iter_thm(i, nv, mins, deltas, P, level))
+        if aff is None:
+            out.append(self.iter_thm(i, nv, mins, deltas, P, level))
+        else:
+            out.append(self.aff_iter_thm(i, nv, mins, rows, deltas, D, pos, neg, level))
         return "\n".join(out) + "\n"
+
+    def aff_iter_thm(self, i, nv, mins, rows, b, D, pos, neg, level):
+        """`k` cycles of an affine rule: the lengths after k cycles and the steps are Lean functions defined by
+        recursion on k (`r<i>_pow`, `r<i>_time`), and the theorem is proved by induction on k.  A counter
+        (x -> x - c) needs c * k <= n, so that every cycle starts at or above the minimum."""
+        n = [f"n{v}" for v in range(nv)]
+        nb = " ".join(n)
+        nxt = []                # one cycle on the n_v (x_v = n_v + min_v)
+        counters = []
+        for v in range(nv):
+            const = sum(a * mins[u] for u, a in rows[v].items()) + b[v] - mins[v]
+            parts = [(f"n{u}" if a == 1 else f"{a} * n{u}") for u, a in sorted(rows[v].items())]
+            if const < 0:
+                if rows[v] != {v: 1}:
+                    raise LeanFail("affine row below its minimum")
+                counters.append((v, -const))
+                nxt.append(f"n{v} - {-const}")
+            else:
+                if const:
+                    parts.append(str(const))
+                nxt.append(" + ".join(parts) or "0")
+        tup = "Nat" if nv == 1 else " × ".join(["Nat"] * nv)
+
+        def proj(e, v):
+            if nv == 1:
+                return e
+            return f"({e})" + ".2" * v + (".1" if v < nv - 1 else "")
+        args = " ".join(f"({e})" for e in nxt)
+        val = n[0] if nv == 1 else "(" + ", ".join(n) + ")"
+        under = ", ".join("_" for _ in range(nv))
+        nbc = ", ".join(n)
+        steps1 = f"({pos} - ({neg})) / {D}" if neg != "0" else (f"({pos}) / {D}" if D != 1 else f"({pos})")
+        L = [f"/-- Rule {i} (affine): the lengths (above the minimums) after `k` cycles. -/",
+             f"def r{i}_pow : Nat → {' → '.join(['Nat'] * nv)} → {tup}",
+             f"  | 0, {nbc} => {val}",
+             f"  | k + 1, {nbc} => r{i}_pow k {args}",
+             "",
+             f"/-- Rule {i} (affine): the steps of `k` cycles. -/",
+             f"def r{i}_time : Nat → {' → '.join(['Nat'] * nv)} → Nat",
+             f"  | 0, {under} => 0",
+             f"  | k + 1, {nbc} => {steps1} + r{i}_time k {args}",
+             ""]
+        hyps = "".join(f" (hc{v} : {c} * k ≤ n{v})" for v, c in counters)
+        startw = self.win(i, [f"n{v} + {mins[v]}" for v in range(nv)])
+        endw = self.win(i, [f"{proj(f'r{i}_pow k {nb}', v)} + {mins[v]}" for v in range(nv)])
+        L.append(f"/-- Rule {i} (level {level}, affine), `k` cycles. -/")
+        L.append(f"theorem r{i}_iter (k {nb} : Nat){hyps} (L R : Tape) :")
+        L.append(f"    ∃ t, t = r{i}_time k {nb} ∧ steps t ({startw}) = some ({endw}) := by")
+        L.append(f"  induction k generalizing {nb} with")
+        L.append(f"  | zero => exact ⟨0, rfl, steps_bridge trans (steps_zero trans ({startw})) rfl rfl rfl⟩")
+        L.append(f"  | succ k ih =>")
+        L.append(f"    obtain ⟨t1, e1, h1⟩ := r{i}_cycle {nb} L R")
+        ihh = " ".join(f"(by omega)" for _ in counters)
+        L.append(f"    obtain ⟨t2, e2, h2⟩ := ih {args}{(' ' + ihh) if ihh else ''}")
+        midw = self.win(i, [f"{e} + {mins[v]}" for v, e in enumerate(nxt)])
+        L.append(f"    have h1' : steps t1 ({startw}) = some ({midw}) :=")
+        L.append(f"      steps_bridge trans h1 rfl rfl (by congr 1 <;> omega)")
+        L.append(f"    exact ⟨t1 + t2, by clear h1 h1' h2 ih; simp only [r{i}_time]; omega,")
+        L.append(f"      steps_bridge trans (steps_seq trans h1' h2) rfl rfl rfl⟩")
+        return "\n".join(L) + "\n"
 
     def iter_thm(self, i, nv, mins, deltas, P, level):
         KV = -2
@@ -441,7 +524,7 @@ class Writer:
         L.append(f"    obtain ⟨t2, e2, h2⟩ := ih {' '.join('(' + a + ')' for a in ih_args)}")
         L.append(f"    have h1' : steps t1 ({self.win(i, c_start('(k + 1)'))}) = some ({self.win(i, ih_start)}) :=")
         L.append(f"      steps_bridge trans h1 rfl (by congr 1 <;> omega) (by congr 1 <;> omega)")
-        L.append(f"    exact ⟨t1 + t2, by grind, steps_bridge trans (steps_seq trans h1' h2) rfl rfl (by congr 1 <;> omega)⟩")
+        L.append(f"    exact ⟨t1 + t2, by clear h1 h1' h2 ih; grind, steps_bridge trans (steps_seq trans h1' h2) rfl rfl (by congr 1 <;> omega)⟩")
         return "\n".join(L) + "\n"
 
     # ---------------------------------------------------------------- all rules
