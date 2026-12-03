@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-03",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: the change of stage at the first item, in Lean",
+ "text": "Lean now proves what a change of stage of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- does at the first item. If the rest of the chain takes the carry as an ordinary unit, the event is an ordinary one (class E). If the C-wave comes back, the head first returns in state A or D as the phase says. On a wide chain, 34 theorems take the whole change of stage from one event to the next: D −2, D −6, A −9 and A +2, for any left words further away (<code>lean/StageChange.lean</code>, <code>lean/StageTrans.lean</code>).",
+ "rests": "kernel",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---"
+ ]
+}
