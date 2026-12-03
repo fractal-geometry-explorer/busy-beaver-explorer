@@ -1,7 +1,8 @@
 """tools/c/rleaccel.cpp is a port of bbtools.rleaccel with the same policy: after the same number of macro steps
-both must report the same machine step count and tape width, and the same halt, with and without the back symbol
-(K with a trailing b).  The C++ tape is also compared cell for cell (state and head position too) with a direct run
-of tools/c/tmrun.c for the same number of steps, and BB(5) must halt after exactly 47,176,870 steps at every K.
+both must report the same machine step count and tape width, and the same halt, without a back symbol, with one
+(K with a trailing b) and with a window of 2 or 3 blocks behind the head (K b2, K b3).  The C++ tape is also
+compared cell for cell (state and head position too) with a direct run of tools/c/tmrun.c for the same number of
+steps, and BB(5) must halt after exactly 47,176,870 steps at every K and window.
 
 usage: python3 tools/tests/test_rleaccel_cpp.py     (needs g++)
 """
@@ -98,9 +99,9 @@ class T(unittest.TestCase):
 
     def test_same_as_python(self):
         for m, k, n in CASES:
-            for back in (False, True):
+            for back in (0, 1, 2, 3):
                 s = Sim(m, k, back=back)
-                out = self.run_cpp(m, "%d%s" % (k, "b" if back else ""), n)
+                out = self.run_cpp(m, "%d%s" % (k, ["", "b", "b2", "b3"][back]), n)
                 w = out[-2].split()
                 # the C++ program stops at OVERFLOW (128-bit run lengths, 256-bit steps); compare where it stopped
                 s.run(int(w[1]))
@@ -131,7 +132,9 @@ class T(unittest.TestCase):
         n = jumps = 0
         for m in DIRECT:
             for k in range(1, 7):
-                for b in ("", "b"):
+                for b in ("", "b", "b2", "b3"):
+                    if len(b) > 1 and k * (int(b[1]) + 1) > 18:
+                        continue
                     for macro in (3000, 30000, 300000):
                         out = self.run_cpp(m, "%d%s" % (k, b), macro, "--tape")
                         w = out[-3].split()
@@ -146,19 +149,20 @@ class T(unittest.TestCase):
                                          (m, k, b, macro))
                         n += 1
                         jumps += int(w[-1])
-        self.assertGreater(n, 150)
+        self.assertGreater(n, 300)
         self.assertGreater(jumps, 1000)
 
     def test_bb5_halts(self):
         for k in range(1, 7):
-            for b in ("", "b"):
+            for b in ("", "b", "b2", "b3"):
                 self.assertEqual(self.run_cpp(BB5, "%d%s" % (k, b), 10 ** 8)[-1], "HALTED after 47176870 steps",
                                  (k, b))
 
     def test_auto(self):
-        out = self.run_cpp(BB5, "auto", 10 ** 8, "--probe", "0.5")
-        self.assertTrue(out[0].startswith("probe:"))
-        self.assertEqual(out[-1], "HALTED after 47176870 steps")
+        for a in ("auto", "auto2"):
+            out = self.run_cpp(BB5, a, 10 ** 8, "--probe", "0.5")
+            self.assertTrue(out[0].startswith("probe:"))
+            self.assertEqual(out[-1], "HALTED after 47176870 steps")
 
 
 if __name__ == "__main__":
