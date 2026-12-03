@@ -81,7 +81,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA</p>
     <h1>What is known about 1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA</h1>
     <p class="machine">1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA</p>
-    <p class="stand merged"><b>Decided by an outside Rocq proof: it never halts</b><span>A Rocq proof in busycoq pull request 124 (open, not yet reviewed by the maintainer) was compiled here, on busycoq's own definitions, with no axioms beyond Coq's own. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
+    <p class="stand merged"><b>Decided by an outside Rocq proof: it never halts</b><span>A Rocq proof in busycoq pull request 124 (merged into busycoq's BB6 branch on 2026-12-02) was compiled here, on busycoq's own definitions, with no axioms beyond Coq's own. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
     <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 30 November 2026 an outside Rocq proof settled it: it never halts. The head sweeps across the whole tape. Most of the tape is one word of 51 cells repeated over and over, the number of copies growing by one every few sweeps; the left end is a run <code>(1 0 1)^a</code>, and between them, and at the right end, sit short zones with no visible order. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p class="asof">Status as of 30 November 2026.</p>
   </header>
@@ -94,13 +94,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
-      <div class="card report">
-        <h3>Solved by a pending busycoq pull request: it never halts</h3>
-        <p><a href="https://github.com/ccz181078/busycoq/pull/124">busycoq pull request 124</a> proves that this machine never halts. It is not merged yet, so the machine is still on bbchallenge's list of 515 holdouts.</p>
-      </div>
       <div class="card proof">
         <h3>An outside Rocq proof, compiled here: it never halts</h3>
-        <p><a href="https://github.com/ccz181078/busycoq/pull/124">busycoq pull request 124</a> (Dahoas (Alex Havrilla), 2026-11-30) contains a Rocq proof that this machine never halts (<code>verify/M_1RB0LD_0RC1RA_1LD1RC_1LE0RF_HHH1LA_1LF0LA.v</code>). The pull request is open: not merged and not reviewed by the maintainer. We compiled the file on busycoq's BB6 branch (commit <code>b89dd09</code>) with Coq 8.20.1 on 30 November 2026, in 49 s: the theorem <code>nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, <code>Print Assumptions</code> reports no axioms, and the file's transition table is this machine. It is their proof, not one written in this repository. The verdict on this page rests on this proof.</p>
+        <p><a href="https://github.com/ccz181078/busycoq/pull/124">busycoq pull request 124</a> (Dahoas (Alex Havrilla), 2026-11-30) contains a Rocq proof that this machine never halts (<code>verify/M_1RB0LD_0RC1RA_1LD1RC_1LE0RF_HHH1LA_1LF0LA.v</code>). busycoq's maintainer merged it into the BB6 branch on 2026-12-02 (merge commit <code>eaeea70</code>) after rewriting the proof; it now lives in <code>M_1RB0LD_0RC1RA_1LD1RC_1LE0RF_HHH1LA_1LF0LA.v</code> on the BB6 branch (head <code>69c20cb</code>). We rebuilt the BB6 branch at <code>69c20cb</code> with Coq 8.20.1 on 2026-12-03 and the rewritten proof compiles: <code>Print Assumptions</code> reports no axioms; Coq's native compiler was off, so its <code>native_cast_no_check</code> steps were checked by the kernel's bytecode machine instead. We compiled the file on busycoq's BB6 branch (commit <code>b89dd09</code>) with Coq 8.20.1 on 30 November 2026, in 49 s: the theorem <code>nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, <code>Print Assumptions</code> reports no axioms, and the file's transition table is this machine. It is their proof, not one written in this repository. The verdict on this page rests on this proof.</p>
       </div>
       <div class="card label">
         <h3>Community label</h3>

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-03",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "A Spaghetti holdout never halts: busycoq's maintainer proves 1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD",
+ "text": "busycoq's maintainer added <a href=\"https://github.com/ccz181078/busycoq/blob/69c20cb/verify/SpaghettiS16FAR.v\"><code>SpaghettiS16FAR.v</code></a> to the BB6 branch on 2 December 2026: a generated finite-automata reduction (FAR) proving that 1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD, stated for its mirror image, never halts. It compiles here in 46 s on Coq's primitive integers and arrays only. The binary zone on the right, which this repository had seen rewritten every round trip with no known rule, stays inside a regular language. The same day the maintainer merged pull requests 124 and 125, rewritten into much shorter proofs.",
+ "rests": "coq",
+ "machines": [
+  "1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD"
+ ]
+}

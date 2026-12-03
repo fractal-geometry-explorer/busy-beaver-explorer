@@ -341,7 +341,22 @@ def elsewhere(M, decision="open"):
                             f"<code>{html.escape(', '.join(q['files']))}</code>), proves that this machine halts from "
                             f"blank tape exactly when <a href=\"../{q['partner']}/explainer.html\">{q['partner']}</a> "
                             "does. It decides neither machine, so halting stays open."})
-    if e.get("merged") and not e["merged"].get("pr"):
+    if e.get("merged") and not e["merged"].get("pr") and e["merged"].get("rechecked"):
+        g = e["merged"]
+        r = g["rechecked"]
+        ax = ("<code>Print Assumptions</code> reports no axioms" if not r.get("axioms") else
+              "it rests only on " + ", ".join(html.escape(a) for a in r["axioms"]))
+        out.append({"kind": "proof", "title": f"Proved upstream in busycoq, compiled here: it {CLAIM[g['claim']]}",
+                    "text": f"busycoq's maintainer proved in Rocq that this machine {CLAIM[g['claim']]}, in "
+                            + ", ".join(f"<code>{html.escape(f)}</code>" for f in g.get("files", [])) +
+                            f" on the BB6 branch (<a href=\"{ext['busycoq']}/commit/{g['commit']}\">commit "
+                            f"<code>{g['commit']}</code></a>, {g['date']}). We compiled it at that commit with Coq {r['coq']} on "
+                            f"{r['date']}: the theorem <code>{html.escape(r['theorem'])}</code> is stated on busycoq's own "
+                            f"definitions, and {ax}."
+                            + (" " + html.escape(g["note"]) if g.get("note") else "")
+                            + (" Coq's native compiler was off here, so its <code>native_cast_no_check</code> step was "
+                               "evaluated by the kernel's bytecode machine." if g.get("native") else "")})
+    elif e.get("merged") and not e["merged"].get("pr"):
         g = e["merged"]
         out.append({"kind": "report", "title": f"Proved outside this repository: it {CLAIM[g['claim']]}",
                     "text": f"A Rocq proof that this machine {CLAIM[g['claim']]} is merged in {g['where']} "
@@ -462,6 +477,13 @@ def standing_line(M, decision, level="lean"):
                          else "open, not yet reviewed by the maintainer") + ") was "
                         f"compiled here, on busycoq's own definitions, {ax}. It is their proof, "
                         "not one written in this repository; the ledger below says what this repository checked on its own."}
+    if kind == "outside" and outside_by(M, decision) == "busycoq":
+        g = e["merged"]
+        return {"kind": "merged", "label": f"Decided by an outside Rocq proof: it {CLAIM[decision]}",
+                "text": f"busycoq's maintainer proved it in Rocq directly in the BB6 branch (commit {g['commit']}, {g['date']}), "
+                        "and the proof was compiled here on busycoq's own definitions, with no axioms beyond the standard "
+                        "ones for Coq's machine integers and arrays. It is their proof, not one written in this repository; "
+                        "the ledger below says what this repository checked on its own."}
     if kind == "outside":
         k = CLAIM[e["deepmind"]["kind"]]
         where = (f"An open pull request ({e['deepmind']['pr']}) to DeepMind's cryptids repository proves it in Lean"
@@ -522,6 +544,9 @@ def outside_by(M, decision):
         return "lean"
     if any(p.get("compiled") and p["claim"] == decision for p in e.get("prs", [])):
         return "rocq"
+    g = e.get("merged", {})
+    if g and not g.get("pr") and g.get("rechecked") and g.get("claim") == decision:
+        return "busycoq"
     return ""
 
 
@@ -899,6 +924,7 @@ function standingBase(r){
   if (r.st === "computed") return `<b>${WORD[r.dec]}</b>, computed here, not proved` + (prs ? `; also ${prs}` : "");
   if (r.st === "outside" && r.ob === "rocq") { const n = r.pr.filter(p => p[2] && p[1] === r.dec).map(p => p[0]);
     return `<b>${WORD[r.dec]}</b>, by the Rocq proof of PR ${n[0]}, compiled here` + (r.dm ? `; DeepMind Lean: ${WORD[r.dm.k]}` : ""); }
+  if (r.st === "outside" && r.ob === "busycoq") return `<b>${WORD[r.dec]}</b>, by a Rocq proof in busycoq's BB6 branch, compiled here`;
   if (r.st === "outside") return `<b>${WORD[r.dm.k]}</b>, by DeepMind's Lean proof, compiled here` + (prs ? `; also ${prs}` : "");
   if (r.st === "merged") return "open here; proved in busycoq (merged)";
   if (r.st === "pr") return `open here; outside proof awaiting review (${prs}${DMS(r) ? "; DeepMind Lean: " + WORD[r.dm.k] + (r.dm.c ? ", compiled here" : "") : ""})`;
