@@ -55,18 +55,18 @@ stretches of counting at once; it matched direct runs exactly at every check.
 **Overflows.** When the left counter runs out the hub moves and the counters are laid out again; the accelerator
 then simulates directly until it can learn the new layout. The hub turn moves to a new cell at each overflow (table below).
 
-At each overflow the left counter has just counted down to 0 and the right counter holds one digit fewer than the left counter had (`cjump.py`, the counters as read at the last hub event before the head leaves on the overflow excursion, which lasts up to 10^8 steps; afterwards the left counter has n digits and a value close to 2^n):
+At each overflow the left counter has just counted down to 0 and the right counter holds one digit fewer than the left counter had (`cjump.py`, the counters as read at the last counting event of the layout; afterwards the left counter has n digits and a value close to 2^n). As in the sibling 1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA--- the right counter's digit words read complemented, so the value column is not yet the right counter's count. An earlier version of this table gave each step 10^8 too late (the time the accelerator waited before deciding the layout had ended); the steps below are those of the last counting event, the first three exact (8,403,023, 201,930,875 and 1,015,763,390):
 
-| overflow at step | left counter (digits) | right counter (digits) | right counter (value) |
+| last counting event (step) | left counter (digits) | right counter (digits) | right counter (value) |
 |---|---|---|---|
-| 1.0840·10^8 | 16 | 15 | 24,568 |
-| 3.0193·10^8 | 21 | 20 | 1,030,851 |
-| 1.1158·10^9 | 23 | 22 | 3,931,266 |
-| 3.0225·10^9 | 23 | 22 | 3,113,491 |
-| 9.5873·10^9 | 25 | 24 | 15,594,836 |
-| 2.4898·10^10 | 25 | 24 | 12,435,756 |
-| 1.0974·10^11 | 27 | 26 | 65,925,904 |
-| 8.3885·10^11 | 31 | 30 | 1,056,827,025 |
+| 8.403·10^6 | 16 | 15 | 24,568 |
+| 2.0193·10^8 | 21 | 20 | 1,030,851 |
+| 1.0158·10^9 | 23 | 22 | 3,931,266 |
+| 2.922·10^9 | 23 | 22 | 3,113,491 |
+| 9.487·10^9 | 25 | 24 | 15,594,836 |
+| 2.480·10^10 | 25 | 24 | 12,435,756 |
+| 1.0964·10^11 | 27 | 26 | 65,925,904 |
+| 8.3875·10^11 | 31 | 30 | 1,056,827,025 |
 
 **Accelerated halt hunt.** A 30-minute run of `cjump.py` (with the phase fix of 24 November) reached step 1,011,583,489,816 (1.01·10^12) with 386 cells visited and no halt, through 8 overflows. After the overflow at step 8.39·10^11 a third counter sits between the two and the learner finds no model; the rest of the run is direct. (An earlier figure of 3.45·10^15 came from a version that could jump from the wrong phase of a period-2 or period-4 model and is withdrawn.)
 

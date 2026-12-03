@@ -30,7 +30,7 @@ tape is a word over a, b and single 1s (e.g. `a^6 b^14 a 1 b^2 a^3 1 b^4 a^5 b^2
 
 **Halting.** F on 1 is the only halt and F is entered only from E on 1: the machine halts exactly at `E>1 1`. Not seen.
 
-**Open:** the overflow rule (how the counters are laid out again when the left one runs out), and whether `E>1 1` can occur at an overflow.
+**Open:** the exact overflow rule (its shape is below), and whether `E>1 1` can occur at an overflow.
 
 ## The two counters
 
@@ -55,21 +55,30 @@ stretches of counting at once; it matched direct runs exactly at every check.
 **Overflows.** When the left counter runs out the hub moves and the counters are laid out again; the accelerator
 then simulates directly until it can learn the new layout. The hub turn moves to a new cell at each overflow (table below).
 
-At each overflow the left counter has just counted down to 0 and the right counter holds one more digit than the left counter had (`cjump.py`, the counters as read at the last hub event before the head leaves on the overflow excursion, which lasts up to 10^8 steps; afterwards the left counter has n digits and a value close to 2^n):
+**What an overflow does** (worked out on the first overflow, at step 110,106,824, and checked on the third and fifth):
 
-| overflow at step | left counter (digits) | right counter (digits) | right counter (value) |
-|---|---|---|---|
-| 2.1011·10^8 | 18 | 19 | 228,440 |
-| 1.2920·10^9 | 23 | 24 | 8,316,170 |
-| 4.5633·10^9 | 26 | 27 | 64,999,639 |
-| 1.6005·10^10 | 25 | 26 | 29,229,807 |
-| 1.2801·10^11 | 31 | 32 | 2,128,592,315 |
-| 6.0541·10^11 | 31 | 32 | 1,876,710,861 |
-| 9.9268·10^12 | 38 | 39 | 272,461,191,975 |
-| 3.9152·10^13 | 37 | 38 | 120,108,424,947 |
-| 1.5808·10^14 | 39 | 40 | 530,410,399,330 |
-| 1.4603·10^15 | 41 | 42 | 2,181,240,383,542 |
-| 4.9618·10^15 | 46 | 47 | 68,151,962,712,175 |
+- It is short: about 1,000 steps from the last counting event of the old layout to the first of the new one.
+- The right counter is stored complemented: the digit words `10100` and `10101` read as 1 and 0 the other way round from the left counter's. Read that way it counts *up* while the left counts down, and left + right is the same at every event of a layout (checked over 400,000 events of the layout after step 3.5·10^7, and between the first and last events of the layouts after the first and third overflows).
+- The hub moves right and the right counter now starts 2 to 4 digits further out, so it loses its lowest 2 to 4 digits: in the complemented reading it is halved that many times, rounded down (first overflow: 295,847 becomes 73,961 = ⌊295,847/4⌋; third: ⌊69,218,088/16⌋; fifth: ⌊2,166,374,980/8⌋).
+- On the left, the cells just left of the old hub become the new lowest digits, the digits and separators of the old left counter keep their places, and the run of zero digits above its highest separator turns into ones. So the new left counter is close to 2^n (first overflow: 8,387,085 = 2^23 − 1,523, with 23 digits), and the next layout runs about 2^n counting events.
+
+The exact rule for the new lowest digits and for how many right digits are dropped is still open; so is a symbolic proof of the overflow.
+
+Overflows of the first 30-minute run (the counters as read at the last counting event; the right counter then has one more digit than the left; one row was read with a different hub and is left out). An earlier version of this table gave each step 10^8 too late: that was the time the accelerator waited before deciding the layout had ended.
+
+| last counting event before the overflow (step) | left counter (digits) | right counter (digits) |
+|---|---|---|
+| 1.1011·10^8 | 18 | 19 |
+| 1.1920·10^9 | 23 | 24 |
+| 4.4633·10^9 | 26 | 27 |
+| 1.5905·10^10 | 25 | 26 |
+| 1.2791·10^11 | 31 | 32 |
+| 6.0531·10^11 | 31 | 32 |
+| 9.9267·10^12 | 38 | 39 |
+| 3.9152·10^13 | 37 | 38 |
+| 1.5808·10^14 | 39 | 40 |
+| 1.4603·10^15 | – | – |
+| 4.9618·10^15 | 46 | 47 |
 
 **Accelerated halt hunt.** A 500-second run of the updated `tools/py/bbtools/cjump.py` (1 December 2026; exact step counts) reaches step 5,344,455,658,003,135,011,541,647,280 (5.34·10^27) with 971 cells visited and no halt. The old version stopped after the overflow at 4.96·10^15: there a fixed 17-cell stretch sits between the right counter's lowest digit and the rest of it, a layout its learner did not try. The update tries such a stretch when ordinary learning keeps failing, requires the counter to keep its digit words, and uses the model only after a jump of up to 65,536 events matches direct simulation exactly. Command: `python3 tools/py/bbtools/cjump.py 1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA--- 1e3000 500`.
 
@@ -84,7 +93,7 @@ Open.
 
 ## Next steps
 
-Decode the overflow from the layouts before and after each hub move (the times and cells are in the section above), write it as a rule on the two counter values, and prove it with `symtm` as for the counting rules; then the run becomes a map on (left, right) values that can be iterated far beyond 10^13.
+Pin down the overflow exactly (which cells become the new lowest left digits, how many right digits are dropped, and when the hub turn changes period), write it as a rule on the tape and prove it with `symtm` as for the counting rules; then the run becomes a map on (separator layout, left, right) that can be iterated without simulating, and the halting question becomes whether `E>1 1` can ever appear at an overflow.
 
 ## Pages
 
