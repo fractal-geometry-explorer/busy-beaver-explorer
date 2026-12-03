@@ -1,0 +1,59 @@
+# FAR certificates with computed automata
+
+Tools for busycoq's FAR checker (`verify/CTL.v`, module `FAR`, BB6 branch). That checker keeps the tape on one side of
+the head exactly (as a stack) and abstracts the other side by a DFA that is read from the blank far end toward the
+head. The DFA may be any computable function, so a certificate can be a generated table or a program.
+Upstream's `verify/SpaghettiS16FAR.v` (commit 69c20cb) builds its DFA from crossing histories of sampled round trips.
+The goal here was to make that generator generic. The checker, the Coq output and an automatic tape grammar work. The
+abstraction that decides which tapes to sample is still machine-specific, so **no new machine is proved yet**.
+
+| file | what it is |
+|---|---|
+| `farclosure.h` | busycoq's FAR closure, event for event (`h2s`, `h3s`, `ret2`, `ret3`, `retL`, `pre23`, `pre32`, `pre33`, `pre3L`, `dfa_trans`), for a lazily computed DFA. `FARTRACE=1` prints the chain of events that reached a halt |
+| `far_table_coq.py` | writes a closed DFA (a `.dfa` table from the tools below) as a Coq file: two primitive arrays and a lookup, checked by `FAR_decide_nonhalt_spec`; a mirrored certificate is turned back with `Flip.flip_halts_c0` |
+| `spagport.cpp` | a C++ port of the generator in `SpaghettiS16FAR.v`, with exact labels instead of hashes, plus switches for ablations |
+| `xfar.cpp` | learner 1: labels (crossing histories of the current and previous epochs, optional tape windows), edges seen in the run. `DFATEST=1` instead loads the hand-written DFA of `verify/M_1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LFHHH_1LB1RF.v` (the validation oracle) |
+| `hfar.cpp` | learner 2: Hennie's crossing-sequence construction. Labels are (tape window at the epoch start, side, crossing sequence), and every locally consistent edge is added (`FULL=1`: whole-epoch sequences with a progress index). Also pairs the DFA with the exact far-end prefixes of the first `T0` steps, as upstream does |
+| `sigfar.cpp` | learner 3: classes of right-hand words by their behavioural signature to depth d (exit state and, recursively, the signature of the rewritten word, for every entry state) |
+| `ktfar.cpp` | learner 4: k-tails state merging on the prefix tree of all right-hand tapes of the run |
+| `gfar.cpp` | learner 5, the generic upstream scheme: automatic tags (an exact far-end prefix in which a block repeated `RCOP` times becomes a cycle, then the near end's distance mod P, and a positional cap), crossing histories, the real run's epochs, and an exploration of abstract far parts on synthetic tapes (`Y`: near parts taken from the run) |
+
+## Validation
+
+- **Hand-written DFA.** `DFATEST=1 xfar 1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF 10 0 2 0 0` closes: 296 DFA states,
+  3,350 events. The mirrored run fails, as it should.
+- **Upstream generator.** `spagport` closes for `1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD` in 5 s: 348 abstract
+  states (the Coq file also explores 348; this was checked by evaluating its `explore` in Coq), 34,609 NFA subsets,
+  42,785 DFA states with the prefix component, and 1,858,641 events.
+- **Coq output.** The table of the hand-written DFA, written by `far_table_coq.py`, compiles with Coq 8.20.1 against
+  busycoq BB6 69c20cb in under a second. Native compilation was off there, so `native_check_eq` fell back to the VM.
+
+## What the ablations say (all on `spagport`)
+
+| change | result |
+|---|---|
+| none | closes |
+| no exact-prefix component for the transient | fails after 132 events |
+| no extra edge at the bulk boundary | closes |
+| tags from the automatic grammar (`GTAGS=1`), repeats compressed after 10 copies | closes |
+| the same, compressed after 4 or 6 copies | fails (runs of equal digits get compressed too) |
+| one constant top width instead of the hand-written width table (8, 12, 15, 19, 24 digits) | explodes at 8, 12 and 24 (over 10,000 abstract states); fails at 15 (1.2M events) and 19 (12.7M events) |
+| abstraction = first X cells of the far part (X = 40 to 160), with or without cutting at a digit boundary, with 32 synthetic repeats | fails or explodes |
+
+So the hand-written grammar can be replaced by an automatic one. What cannot yet be replaced is the width table: how
+many top digits to keep, as a function of the junk length and of the top digits themselves. That table encodes the
+machine's arithmetic (one round trip divides the number by 3 from its far end). The learners that use only the real
+run never close, even on the Spaghetti machine. The closure visits far parts that the run never shows, so it reaches
+tapes the automaton has no path for (`empty=` in the output), or it overgeneralises.
+
+One structural point explains part of this. In FAR a right move pops the head cell and picks any DFA predecessor, and
+the DFA cannot see the machine state. A label's crossing history therefore says nothing about the state in which the
+head really enters a cell. Crossing labels help only when the tags beside them pin down the content.
+
+## Usage
+
+```
+g++ -O2 -o spagport spagport.cpp && ./spagport                    # closes
+g++ -O2 -o hfar hfar.cpp && FULL=1 ./hfar MACHINE 3000000 0 1 4 20 out.dfa
+python3 far_table_coq.py out.dfa M_xxx.v EVENTS                   # Coq file for busycoq verify/
+```
