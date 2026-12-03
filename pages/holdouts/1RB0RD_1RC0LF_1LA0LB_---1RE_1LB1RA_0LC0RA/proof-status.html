@@ -195,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.04&middot;10<sup>25</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with a back symbol, no Collatz rules from the start; blocks of 6 with a back symbol, all affine rules, no Collatz rules from macro step 3,034,000. It runs 3,266,000 macro steps from blank tape without a halt, in 68 seconds. That is more than 1.04&middot;10<sup>25</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA --replay '6b:c@0,6b:ac@3034000' --macro 3266000</code></p>
+      </div>
+      <div class="card">
         <h3>The tail cycles</h3>
         <p>Within a round the tape is <code>010 (01)^a 000 (01)^b T</code>. After a start-up the tail T repeats with a fixed period: 15 visits of the left end (a &minus; 45, b + 99; three different tails), 16 visits (a &minus; 48, b + 99), 22 visits (a &minus; 66, b + 141) or 9 visits (a &minus; 27, b + 57). Each cycle is established by one symbolic run with a and b free (steps affine in both) and re-checked on numbers.</p>
         <p class="where"><code>py/closure/accel.py</code> (<code>verify</code>, <code>selftest</code>)</p>

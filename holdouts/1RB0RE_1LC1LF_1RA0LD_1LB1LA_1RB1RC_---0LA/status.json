@@ -42,9 +42,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 4.10·10<sup>17</sup> steps (accelerated run)",
-   "text": "<code>tools/c/rleaccel.cpp</code>, the compiled port of the run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (same rules: blocks of 3 cells, runs crossed in one step, cycle jumps only after their one-cycle rule is proved symbolically; tested against the Python program by <code>tools/tests/test_rleaccel_cpp.py</code>), runs from blank tape without a halt to 4.10·10<sup>17</sup> machine steps (exact count; tape spanning 529,943,007 cells).  It ran about 30 minutes and was resumed from a checkpoint after interruptions, so its macro-step count (27,065,000,000) is not that of an uninterrupted run; the step count it reports is exact either way.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0RE_1LC1LF_1RA0LD_1LB1LA_1RB1RC_---0LA 3 1000000000000000 run.ck 300</code>"
+   "title": "No halt in the first 3.21&middot;10<sup>80</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 3 with 3 blocks carried behind from the start. It runs 6,600,000 macro steps from blank tape without a halt, in 73 seconds. That is more than 3.21&middot;10<sup>80</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RE_1LC1LF_1RA0LD_1LB1LA_1RB1RC_---0LA --replay '3b3@0' --macro 6600000</code>"
   },
   {
    "level": "kernel",
@@ -86,6 +86,11 @@
  "explainer": {
   "lede": "It never halts. For a very long time it works on a list of blocks of <code>110</code>, trading length between neighbours in a Collatz-like way. After about 10<sup>890</sup> steps it turns into a small pattern that walks right across the blank tape forever.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "3.21&middot;10<sup>80</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -158,7 +163,7 @@
    }
   ]
  },
- "summary": "A list of 110-blocks whose main move is an exact transfer cycle (x, y, z) -> (x-2, y+3, z-1) in 28y+111 steps between three neighbouring blocks, a 3-for-2 exchange; the rules at the end of a cycle are not known. Decided outside: busycoq PR 95 proves in Rocq that it never halts (compiled here).",
+ "summary": "A list of 110-blocks whose main move is an exact transfer cycle (x, y, z) -> (x-2, y+3, z-1) in 28y+111 steps between three neighbouring blocks, a 3-for-2 exchange; the rules at the end of a cycle are not known. Decided outside: busycoq PR 95 proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 3.21e80 steps.",
  "family": "block list with a 3-for-2 transfer cycle (Collatz-like)",
  "decision": "nonhalting",
  "decision_level": "outside"

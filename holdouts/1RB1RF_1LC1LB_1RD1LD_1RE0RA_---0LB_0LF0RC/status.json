@@ -68,6 +68,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 5.43&middot;10<sup>6,156</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with a back symbol, no Collatz rules from the start; blocks of 12 with a back symbol, no Collatz rules from macro step 6,321,000. It runs 10,233,000 macro steps from blank tape without a halt, in 69 seconds. That is more than 5.43&middot;10<sup>6,156</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC --replay '8b:c@0,12b:c@6321000' --macro 10233000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The first counter ran out at step 2.995&middot;10<sup>23</sup>, without a halt",
    "text": "The counter that starts at 22 (step 6,183) reaches 0 at step 2.995&middot;10<sup>23</sup>. No marker is in front at that moment: the block of 103,352,228,706 runs of 3 becomes a new counter, the old last counter (4) is absorbed, and the tail becomes <code>3^131245843096 s 3^103352228710 1</code>. The new first counter has lost 143 by 10<sup>159</sup> steps and 199 by 10<sup>210</sup> (about one per factor of ten in steps), so it runs out after about 10^(10<sup>11</sup>) steps.",
    "where": "<code>py/runlist.py events 27</code> (events 55 to 59); inside the range where the run-list simulator agrees with the accelerated macro run",
@@ -114,6 +120,11 @@
  "explainer": {
   "lede": "Nobody knows, and this machine is a good candidate for never being decided. Started on a blank tape it has not stopped in 10<sup>210</sup> steps. It keeps a countdown; each time the countdown reaches zero it either stops for good or starts a far longer countdown, and which of the two happens depends on remainders nobody can predict. The first countdown ended at step 3&middot;10<sup>23</sup> without a stop; the second will end after about 10^(10<sup>11</sup>) steps.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "5.43&middot;10<sup>6,156</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>210</sup> steps",
@@ -199,7 +210,7 @@
    }
   ]
  },
- "summary": "Two growing blocks rebuilt by a Collatz-like map (K' = 3K/4 or 3K/4 + X) drive a short list of counters; when the first counter runs out the machine halts or builds much larger counters, depending on remainders; the first run-out (step 3.0&middot;10<sup>23</sup>) did not halt, the next is due after about 10^(10<sup>11</sup>) steps; open.",
+ "summary": "Two growing blocks rebuilt by a Collatz-like map (K' = 3K/4 or 3K/4 + X) drive a short list of counters; when the first counter runs out the machine halts or builds much larger counters, depending on remainders; the first run-out (step 3.0&middot;10<sup>23</sup>) did not halt, the next is due after about 10^(10<sup>11</sup>) steps; open. Accelerated run: no halt in 5.43e6156 steps.",
  "family": "nested counters driven by a Collatz-like block map",
  "decision": "open"
 }

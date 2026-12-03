@@ -42,6 +42,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.87&middot;10<sup>27</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with 2 blocks carried behind, no Collatz rules from the start; blocks of 6 with 2 blocks carried behind, all affine rules, no Collatz rules from macro step 5,949,000; blocks of 12 with a back symbol, no Collatz rules from macro step 6,165,000. It runs 6,415,000 macro steps from blank tape without a halt, in 65 seconds. That is more than 1.87&middot;10<sup>27</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LF_1LC0LA_1RA0RD_---1RE_1LA1RC_0LB0RC --replay '6b2:c@0,6b2:ac@5949000,12b:c@6165000' --macro 6415000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: sqrt/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.497). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.507).",
@@ -117,6 +123,11 @@
  "explainer": {
   "lede": "It never halts, and Lean proves it: the tape is a list of counts, the first one counts down by 3 on every trip, the rest of the list cycles through one of four patterns, and every way this can go has been checked symbolically. This page runs it in your browser and shows the counters.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.87&middot;10<sup>27</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "native",
     "value": "never halts",
@@ -1562,7 +1573,7 @@
    }
   ]
  },
- "summary": "A list of counts written in stretches of 01: each round trip takes 3 from the first count while the rest of the list cycles through one of four periodic patterns, and when the first count runs out the second takes its place; Lean proves it never halts (kernel rounds, native_decide for the long runs).",
+ "summary": "A list of counts written in stretches of 01: each round trip takes 3 from the first count while the rest of the list cycles through one of four periodic patterns, and when the first count runs out the second takes its place; Lean proves it never halts (kernel rounds, native_decide for the long runs). Accelerated run: no halt in 1.87e27 steps.",
  "family": "two-sided bouncer, a list of (01)-stretches; four periodic regimes in growing epochs",
  "decision": "nonhalting"
 }

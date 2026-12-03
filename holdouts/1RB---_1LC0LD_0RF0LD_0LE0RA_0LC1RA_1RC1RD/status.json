@@ -34,6 +34,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.23&middot;10<sup>23,341</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 2 with 3 blocks carried behind, no Collatz rules from the start. It runs 4,174,000 macro steps from blank tape without a halt, in 92 seconds. That is more than 1.23&middot;10<sup>23,341</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD --replay '2b3:c@0' --macro 4174000</code>"
+  },
+  {
    "level": "kernel",
    "title": "The E-pass map, for all n",
    "text": "With an E-event <code>E&gt; 0^6 (10)^n T</code> (<code>Ev n T</code>): <code>next T n</code> gives the next E-event and the exact number of steps to it, for every tail T (1, X<sub>k</sub>, Y<sub>k</sub>, Z<sub>k</sub>) and every n, except Z<sub>k</sub> with k = 0 or n &lt; 12k+12. <code>next_sound</code> proves that the machine goes there in exactly that many steps. It rests on 83 case theorems (tail 1 by parity of n; X and Y by n mod 8, with a generic k and a few small k; Z by the parities of k and n), each a chain of symbolic-simulator segments and loops (three rounds of the 9/8 phase, or one round of the 3/2 phase) proved by induction. Axioms: propext and Quot.sound only.",
@@ -156,6 +162,11 @@
   "lede": "Probably never. The machine multiplies a number n by 3/2 or by 9/8 at each pass. A short word at the right end of the tape carries a second, much smaller counter, which mostly moves up or down by one and occasionally grows by half. Halting needs the small counter to catch up with the big one, and the big one is far ahead.",
   "facts": [
    {
+    "level": "trusted",
+    "value": "1.23&middot;10<sup>23,341</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
+   {
     "level": "kernel",
     "value": "map proved",
     "text": "The pass map in Lean's kernel, for every tail and every n, and the one region where a halt can start: it halts in the pass exactly when k is odd and n = 12k+9."
@@ -264,6 +275,6 @@
    }
   ]
  },
- "summary": "A Collatz-like map n -> 3n/2 or 9n/8 with a second counter k in the tail word that moves by -2..+1 or is multiplied by 3/2; the map is proved in Lean for every n, and inside the region Z_k, n < 12k+12 (where a halt starts) Lean proves it halts in the pass iff k is odd and n = 12k+9, and its exits for k < 20 are closed in Lean (each of 2,502 starts halts or returns to the map), so halting is exactly the orbit of the extended map up to region starts with k >= 20; reaching the region needs k to catch up with n (orbit checked in Lean for 10^5 passes; probviously non-halting).",
+ "summary": "A Collatz-like map n -> 3n/2 or 9n/8 with a second counter k in the tail word that moves by -2..+1 or is multiplied by 3/2; the map is proved in Lean for every n, and inside the region Z_k, n < 12k+12 (where a halt starts) Lean proves it halts in the pass iff k is odd and n = 12k+9, and its exits for k < 20 are closed in Lean (each of 2,502 starts halts or returns to the map), so halting is exactly the orbit of the extended map up to region starts with k >= 20; reaching the region needs k to catch up with n (orbit checked in Lean for 10^5 passes; probviously non-halting). Accelerated run: no halt in 1.23e23341 steps.",
  "family": "Two-level Collatz: n -> 3n/2 or 9n/8 with a tail counter k -> 3k/2"
 }

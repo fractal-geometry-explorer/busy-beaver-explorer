@@ -149,15 +149,15 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 2.23&middot;10<sup>2,505</sup> steps (accelerated run, Quick_Sim)",
-   "text": "Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611) with recursive rules (<code>-r</code>: a macro machine with a block size it picks itself and a back symbol, rules proved symbolically from repeated tape shapes, and rules whose proofs use earlier rules) runs 2,259,592 loops from blank tape without a halt, in 121 seconds of a 2-minute screen. That is more than 2.23&middot;10<sup>2,505</sup> machine steps. It is an outside program, run here without changes; it reported no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 Code/Quick_Sim.py -r --max-loops=2259592 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD</code>"
-  },
-  {
-   "level": "trusted",
    "title": "No halt in the first 2.01&times;10<sup>100309</sup> steps (region-memo accelerator)",
    "text": "The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran the mirrored table (so that the counter is at the left end), with blocks of 2 cells, from blank tape for 3600 seconds and reached step 2.01&times;10<sup>100309</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 38 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD 2 3600 mirror</code>; <code>holdouts/regaccel.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 2.97&middot;10<sup>15,485</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 4 with a back symbol from the start. It runs 4,299,000 macro steps from blank tape without a halt, in 94 seconds. That is more than 2.97&middot;10<sup>15,485</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD --replay '4b@0' --macro 4299000</code>"
   },
   {
    "level": "open",
@@ -177,8 +177,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "2.23&middot;10<sup>2,505</sup> steps",
-    "text": "No halt in an accelerated run (Quick_Sim, an outside program)."
+    "value": "2.97&middot;10<sup>15,485</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
    },
    {
     "level": "native",
@@ -265,5 +265,5 @@
    }
   ]
  },
- "summary": "Halts iff a two-counter map (subtract the smaller count from the larger and triple it) lands on its diagonal; reduction proved in Lean, no hit in 10<sup>6</sup> rounds. Accelerated run: no halt in 2.23e2505 steps."
+ "summary": "Halts iff a two-counter map (subtract the smaller count from the larger and triple it) lands on its diagonal; reduction proved in Lean, no hit in 10<sup>6</sup> rounds. Accelerated run: no halt in 2.97e15485 steps."
 }

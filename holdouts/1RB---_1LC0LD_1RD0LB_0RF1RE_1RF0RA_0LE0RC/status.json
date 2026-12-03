@@ -40,6 +40,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.87&middot;10<sup>14</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with a back symbol, no Collatz rules from the start; blocks of 4 with a back symbol, no Collatz rules from macro step 14,863,000; blocks of 12 with a back symbol, no Collatz rules from macro step 19,784,000; blocks of 4 with a back symbol, no Collatz rules from macro step 24,037,000. It runs 24,378,000 macro steps from blank tape without a halt, in 75 seconds. That is more than 1.87&middot;10<sup>14</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC --replay '8b:c@0,4b:c@14863000,12b:c@19784000,4b:c@24037000' --macro 24378000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: fixed/sqrt",
    "text": "Left of the start, the visited part of the tape stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.498).",
@@ -78,6 +84,11 @@
  "explainer": {
   "lede": "Nobody knows. The machine converts long runs of short words one into another, a word at a time at the right end and a run at a time when walking back; the runs it leaves behind have nearly doubling lengths, but the exact map has not been found.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.87&middot;10<sup>14</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "trusted",
     "value": "991, 1982, 3966",
@@ -140,6 +151,6 @@
    }
   ]
  },
- "summary": "Long runs of 4-cell and 2-cell words, converted run by run; at the end one 1011 becomes three 10 every five visits, and the runs left behind have nearly doubling lengths (991, 1981, 3966, 7939): a binary-like hierarchy, not decoded.",
+ "summary": "Long runs of 4-cell and 2-cell words, converted run by run; at the end one 1011 becomes three 10 every five visits, and the runs left behind have nearly doubling lengths (991, 1981, 3966, 7939): a binary-like hierarchy, not decoded. Accelerated run: no halt in 1.87e14 steps.",
  "decision": "open"
 }

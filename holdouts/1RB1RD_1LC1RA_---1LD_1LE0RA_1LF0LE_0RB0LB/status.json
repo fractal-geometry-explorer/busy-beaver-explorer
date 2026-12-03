@@ -52,6 +52,12 @@
    "where": "<code>rvis ... 10 4 9320 4000000 0</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.87&middot;10<sup>12</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8, no Collatz rules from the start; blocks of 8, no Collatz rules, no affine rules from macro step 6,728,000; blocks of 8 with a back symbol, no Collatz rules from macro step 9,850,000; blocks of 8 with 2 blocks carried behind, no Collatz rules from macro step 10,446,000. It runs 10,719,000 macro steps from blank tape without a halt, in 49 seconds. That is more than 1.87&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB --replay '8:c@0,8:co@6728000,8b:c@9850000,8b2:c@10446000' --macro 10719000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Next event about 2<sup>1100</sup> sweeps away",
    "text": "The counter's front advances about 16.6 cells per doubling of the number of sweeps; the reservoir has about 18,400 cells.",
@@ -87,6 +93,11 @@
  "explainer": {
   "lede": "Nobody knows. A block of repeated eight-cell words grows at every sweep; behind it a scrambled counter slowly eats a reservoir, and when the reservoir is gone the whole block becomes the next one. This page runs the real machine in your browser and explains the pieces.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.87&middot;10<sup>12</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "trusted",
     "value": "18,659 cells",
@@ -158,6 +169,6 @@
   ]
  },
  "family": "chaotic counter eating a reservoir (mirror image, 8-cell words; cryptid-like)",
- "summary": "Mirror image of the reservoir counters: a block of 10111010 words grows at the right and a chaotic counter eats a reservoir (about 17 cells per doubling of sweeps); events after sweeps 24, 91 and 9,305 (region now 18,659 cells), the next about 2^1100 sweeps away.",
+ "summary": "Mirror image of the reservoir counters: a block of 10111010 words grows at the right and a chaotic counter eats a reservoir (about 17 cells per doubling of sweeps); events after sweeps 24, 91 and 9,305 (region now 18,659 cells), the next about 2^1100 sweeps away. Accelerated run: no halt in 1.87e12 steps.",
  "decision": "open"
 }

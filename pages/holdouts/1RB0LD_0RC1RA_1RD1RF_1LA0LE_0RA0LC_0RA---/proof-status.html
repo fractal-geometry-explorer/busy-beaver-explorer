@@ -143,6 +143,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/snap.c</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 2.45&middot;10<sup>13</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with a back symbol, no Collatz rules from the start; blocks of 8 with a back symbol, all affine rules, no Collatz rules from macro step 10,446,000. It runs 20,987,000 macro steps from blank tape without a halt, in 84 seconds. That is more than 2.45&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- --replay '8b:c@0,8b:ac@10446000' --macro 20987000</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same tape and head as 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC at every one of the first 10<sup>7</sup> steps (the tables differ). The same table as 1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>

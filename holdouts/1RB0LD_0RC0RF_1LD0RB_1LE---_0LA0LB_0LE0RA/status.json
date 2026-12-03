@@ -100,6 +100,12 @@
    "where": "<code>py/closure/yline.py run 90</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.55&middot;10<sup>350</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 4 with 2 blocks carried behind, no Collatz rules from the start. It runs 3,133,000 macro steps from blank tape without a halt, in 80 seconds. That is more than 1.55&middot;10<sup>350</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA --replay '4b2:c@0' --macro 3133000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "How close the run comes to the line (observed)",
    "text": "In that run Y is visited 972 times; the closest to the line is |Q &minus; 3M + 1| = 101, and Q &minus; 3M + 1 takes every residue mod 2, 3 and 4, so no simple congruence keeps the run off the line.",
@@ -134,6 +140,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine is a counter machine in disguise: its tape holds a few long blocks of 1s whose lengths go up and down by fixed amounts on every trip. This page runs it in your browser and shows the counters.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.55&middot;10<sup>350</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "native",
     "value": "1 of 7,030 shapes",
@@ -221,7 +232,7 @@
    }
   ]
  },
- "summary": "A counter machine in disguise: the tape is a few long blocks of 1s whose lengths change by fixed amounts on every round trip (for long stretches 8 ones leave two blocks and 32 join a third), until a block runs out and the tape is reorganised into a longer epoch. Open. Lean proves (native_decide, replaying a symbolic class search) that it halts iff one checkpoint shape is reached, which by the programs happens when two block counts satisfy Q = 3M - 1; not hit in about 1e95 steps.",
+ "summary": "A counter machine in disguise: the tape is a few long blocks of 1s whose lengths change by fixed amounts on every round trip (for long stretches 8 ones leave two blocks and 32 join a third), until a block runs out and the tape is reorganised into a longer epoch. Open. Lean proves (native_decide, replaying a symbolic class search) that it halts iff one checkpoint shape is reached, which by the programs happens when two block counts satisfy Q = 3M - 1; not hit in about 1e95 steps. Accelerated run: no halt in 1.55e350 steps.",
  "family": "two-sided bouncer, words 1111 | 1000, a few counters in epochs; probable cryptid (halting is whether one orbit of block counts hits an exact line)",
  "decision": "open"
 }

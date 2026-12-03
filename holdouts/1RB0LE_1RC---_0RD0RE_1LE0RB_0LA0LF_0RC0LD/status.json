@@ -106,6 +106,12 @@
    "where": "<code>python3 py/closure/hline.py run 120 py/closure/classes_mod2.json.gz</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 9.14&middot;10<sup>381</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 4 with 2 blocks carried behind, no Collatz rules from the start. It runs 3,944,000 macro steps from blank tape without a halt, in 88 seconds. That is more than 9.14&middot;10<sup>381</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD --replay '4b2:c@0' --macro 3944000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "How close the run comes to the two lines (observed)",
    "text": "In that run A is visited 108 times; the closest to its line is |Q &minus; 3P + 16| = 749, and the residues of P and Q show no obstruction. In that sample B is always visited with Q even, but that is not a law: iterating the certificate&rsquo;s node map exactly (<code>py/closure/nodemap.py</code>) for 10<sup>6</sup> nodes, B is visited with Q odd from node 3,693 on (60 times), confirmed by the accelerated simulator. The closest approaches to the two lines in those 10<sup>6</sup> nodes (counts up to 2,031 digits) are still 749 and 2,999.",
@@ -147,6 +153,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine bounces back and forth across a tape of 4-cell blocks, and its run comes in phases: inside a phase every round trip does the same thing (proved in Lean for every size), and at the end of a phase the tape is rebuilt about three times bigger. A symbolic search finds that it can only stop from one tape shape, reached when two block counts hit an exact line; in about 10<sup>111</sup> steps they have not.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "9.14&middot;10<sup>381</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "kernel",
     "value": "all sizes",
@@ -248,7 +259,7 @@
    }
   ]
  },
- "summary": "Two-sided bouncer on blocks 1000 | 0001: each round trip adds 1000s on the left and the right end eats a 0001 on two trips of three; when the 0001s run out the tape is rebuilt with about three times as many (main regime proved for all sizes). Lean proves (native_decide, replaying a symbolic class search) that it halts iff two block counts hit the exact line Q = 3P - 16 or Q = 3P - 24 at one of two left-end shapes; not hit in about 1e111 steps.",
+ "summary": "Two-sided bouncer on blocks 1000 | 0001: each round trip adds 1000s on the left and the right end eats a 0001 on two trips of three; when the 0001s run out the tape is rebuilt with about three times as many (main regime proved for all sizes). Lean proves (native_decide, replaying a symbolic class search) that it halts iff two block counts hit the exact line Q = 3P - 16 or Q = 3P - 24 at one of two left-end shapes; not hit in about 1e111 steps. Accelerated run: no halt in 9.14e381 steps.",
  "family": "two-sided bouncer, words 1000 | 0001, phases that roughly triple; probable cryptid (halting is whether one orbit of two block counts hits an exact line)",
  "decision": "open"
 }

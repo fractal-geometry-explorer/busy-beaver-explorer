@@ -177,9 +177,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 3.99&middot;10<sup>6,276</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
-        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 4 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 1,110,000 macro steps from blank tape without a halt, in 31 seconds. That is more than 3.99&middot;10<sup>6,276</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA 4b --macro 1110000</code></p>
+        <h3>No halt in the first 4.36&middot;10<sup>17,950</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with 3 blocks carried behind, no Collatz rules from the start. It runs 5,149,000 macro steps from blank tape without a halt, in 89 seconds. That is more than 4.36&middot;10<sup>17,950</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA --replay '8b3:c@0' --macro 5149000</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

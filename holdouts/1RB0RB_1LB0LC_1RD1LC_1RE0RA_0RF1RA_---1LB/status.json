@@ -89,6 +89,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 1.25&middot;10<sup>9,603</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with 3 blocks carried behind from the start. It runs 8,341,000 macro steps from blank tape without a halt, in 79 seconds. That is more than 1.25&middot;10<sup>9,603</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB --replay '6b3@0' --macro 8341000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "No closed tape language from windows up to 7",
    "text": "<code>bbtools.ctl</code> with K = 2 to 7 closes but allows a halt (7 to 386 abstract halting configurations); n-gram CPS (widths 3 to 7, -H, -U) fails, as it must: the halting family above is real.",
    "where": "<code>tools/py/bbtools/ctl.py</code>"
@@ -127,6 +133,11 @@
  "explainer": {
   "lede": "Nobody knows, but the question is now a clean number puzzle. Lean proves that this Turing machine halts exactly when a simple Collatz-like map, started from (3, 1), hits one particular case, and that it does not halt in its first 10<sup>3747</sup> steps. This page runs the real machine in your browser, shows the shape of its run, and explains the map.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.25&middot;10<sup>9,603</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "kernel",
     "value": "10<sup>3747</sup> steps",
@@ -219,7 +230,7 @@
    }
   ]
  },
- "summary": "A tape of 1s with a single hole: a bouncer carries the hole to the right end, and each time it gets there the hole jumps to (p-2)/3 if its position p is 2 mod 3, else the tape grows by about a third; it halts exactly when a run of such divisions ends at position 2 with a length divisible by 3. Doucette family (Lean): base 3, D -> D + a + v + 2 + rho.",
+ "summary": "A tape of 1s with a single hole: a bouncer carries the hole to the right end, and each time it gets there the hole jumps to (p-2)/3 if its position p is 2 mod 3, else the tape grows by about a third; it halts exactly when a run of such divisions ends at position 2 with a length divisible by 3. Doucette family (Lean): base 3, D -> D + a + v + 2 + rho. Accelerated run: no halt in 1.25e9603 steps.",
  "family": "Collatz-like hole map (division by 3) + bouncer",
  "decision": "open"
 }

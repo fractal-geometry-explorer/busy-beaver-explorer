@@ -96,6 +96,12 @@
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD 4 600</code>; <code>holdouts/regaccel.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 8.10&middot;10<sup>18,467</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 4 with 2 blocks carried behind, no Collatz rules from the start. It runs 5,727,000 macro steps from blank tape without a halt, in 98 seconds. That is more than 8.10&middot;10<sup>18,467</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD --replay '4b2:c@0' --macro 5727000</code>"
+  },
+  {
    "level": "kernel",
    "title": "Halts if and only if DeepMind's map stops",
    "text": "The machine halts from blank tape if and only if the orbit of DeepMind's map <code>DM.next</code> on E(q, a, b, c) = 0<sup>&infin;</sup> E&gt; 0 0<sup>q</sup> 1<sup>a</sup> 0 1<sup>b</sup> 0 1<sup>c</sup> 0<sup>&infin;</sup> and F(d, 2k, b, c) = 0<sup>&infin;</sup> 1<sup>d+1</sup> F&gt; 1<sup>2k</sup> 0 1<sup>b</sup> 0 1<sup>c</sup> 0<sup>&infin;</sup> from E(1, 3, 0, 0) stops. Proved here on this repository's machine semantics with core Lean (it used to be a cited axiom from google-deepmind/cryptids): every case of the map, split by the parities that decide the next state, is one of 36 symbolic rules (<code>lean/DMRules.lean</code>, from <code>py/dmrules.py</code>).",
@@ -119,6 +125,11 @@
  "explainer": {
   "lede": "This machine writes a few long blocks of 1s and keeps coming back to a tape with a single block. The block's length follows a Collatz-like map: three times plus a little for odd lengths, and a nested, 2-adic computation for even ones, which sometimes halts. The run has dodged every halt so far.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "8.10&middot;10<sup>18,467</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "trusted",
     "value": "1.9&middot;10<sup>18</sup> steps",
@@ -202,6 +213,6 @@
   ]
  },
  "family": "Collatz-like map on block lengths (piecewise linear on 2-adic classes)",
- "summary": "Blocks of 1s; the visits Y(n) = 0^inf 1^n 0 B>0 follow n -> 3n - 7 for odd n and a 2-adic piecewise-linear map for even n that halts on a sparse set (10, 12, 34, 48, 3*4^k, ...); followed to n = 1,397,089,014 (step 1.24e18) and on to step 1.88e18, no halt; probviously non-halting.",
+ "summary": "Blocks of 1s; the visits Y(n) = 0^inf 1^n 0 B>0 follow n -> 3n - 7 for odd n and a 2-adic piecewise-linear map for even n that halts on a sparse set (10, 12, 34, 48, 3*4^k, ...); followed to n = 1,397,089,014 (step 1.24e18) and on to step 1.88e18, no halt; probviously non-halting. Accelerated run: no halt in 8.10e18467 steps.",
  "decision": "open"
 }

@@ -43,6 +43,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.89&middot;10<sup>70,398</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 4 with 2 blocks carried behind, no Collatz rules from the start. It runs 2,112,000 macro steps from blank tape without a halt, in 101 seconds. That is more than 1.89&middot;10<sup>70,398</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA --replay '4b2:c@0' --macro 2112000</code>"
+  },
+  {
    "level": "kernel",
    "title": "The phase start and the map",
    "text": "A phase start is <code>P m n = 0^inf (1011)^m 1^n (10)^3 A&gt; 1 0^inf</code>. Writing <code>n = 3k + 3 + r</code> with <code>r &lt; 3</code>, from <code>P m n</code> the machine reaches: for <code>r = 0</code>, <code>P (m-1) (8k+19)</code> if <code>m ≥ 1</code> and <code>P (2k+4) 5</code> if <code>m = 0</code>; for <code>r = 1</code>, <code>P (m-2) (8k+29)</code> if <code>m ≥ 2</code>, a halt if <code>m = 1</code>, <code>P 0 (8k+18)</code> if <code>m = 0</code>; for <code>r = 2</code>, <code>P (m-2) (8k+35)</code> if <code>m ≥ 2</code>, <code>P (2k+8) 5</code> if <code>m = 1</code>, <code>P 0 (8k+18)</code> if <code>m = 0</code>. Each case is a chain of symbolic runs proved step by step plus an induction over the inner bouncer.",
@@ -93,6 +99,11 @@
  "explainer": {
   "lede": "Nobody knows, and now we know exactly why. Lean proves that this machine's whole run is the orbit of a two-number map: a block of ones grows by a factor of about 8/3 each phase while a stack of <code>1011</code> words drains. It halts only if the stack runs out in one particular way, a residue question about a Collatz-like sequence. Twice it has not; the third chance comes after about 10<sup>2901</sup> phases.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.89&middot;10<sup>70,398</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "kernel",
     "value": "halts ⇔ map hits (1, n≡1)",
@@ -174,5 +185,5 @@
   ]
  },
  "family": "Collatz-like map with a draining counter (Antihydra-like)",
- "summary": "Kernel-proved reduction to a map on two numbers: a block n grows like 8n/3 while a stack m of 1011s drains by 1 or 2 per phase; halts iff the stack runs out at m=1 with n ≡ 1 (mod 3). Two cycles pass without halting; the third needs about 10^2901 phases."
+ "summary": "Kernel-proved reduction to a map on two numbers: a block n grows like 8n/3 while a stack m of 1011s drains by 1 or 2 per phase; halts iff the stack runs out at m=1 with n ≡ 1 (mod 3). Two cycles pass without halting; the third needs about 10^2901 phases. Accelerated run: no halt in 1.89e70398 steps."
 }

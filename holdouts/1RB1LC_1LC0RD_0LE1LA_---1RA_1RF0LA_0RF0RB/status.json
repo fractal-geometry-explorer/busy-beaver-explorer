@@ -77,6 +77,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 1.25&middot;10<sup>6,130</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 4 with a back symbol, no Collatz rules from the start. It runs 7,454,000 macro steps from blank tape without a halt, in 81 seconds. That is more than 1.25&middot;10<sup>6,130</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB --replay '4b:c@0' --macro 7454000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The even-block merge and the leftward pass",
    "text": "After crossing an even block the head returns onto a single 0, merges the block with its left neighbour (x + n &minus; 2) and, when the merged length is odd, runs to the left end turning single 0s into <code>00</code>. Read off the simulation; not yet in Lean.",
    "where": "<code>README.md</code>, <code>py/accel.py --rec</code>"
@@ -105,6 +111,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine keeps a row of blocks of 1s and sends a single 0, a hole, travelling through them; each trip moves a few 1s between blocks. It halts only if the head meets a block of exactly one or two 1s at the wrong moment. This page shows the moves, the two halting patterns (proved in Lean) and how far the run has been followed.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.25&middot;10<sup>6,130</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "kernel",
     "value": "11 rules",
@@ -160,5 +171,5 @@
    }
   ]
  },
- "summary": "Blocks of 1s crossed by a travelling hole (3/2 at the left end, 1:3 split per sweep); halts iff the head meets a block of length 1 or 2 at the wrong moment; exact accelerated simulator finds no halt in 10^2000 steps."
+ "summary": "Blocks of 1s crossed by a travelling hole (3/2 at the left end, 1:3 split per sweep); halts iff the head meets a block of length 1 or 2 at the wrong moment; exact accelerated simulator finds no halt in 10^2000 steps. Accelerated run: no halt in 1.25e6130 steps."
 }

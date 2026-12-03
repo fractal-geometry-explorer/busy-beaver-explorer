@@ -153,6 +153,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/accel.py run 210</code>, <code>py/ctxmacro.py</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 5.43&middot;10<sup>6,156</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with a back symbol, no Collatz rules from the start; blocks of 12 with a back symbol, no Collatz rules from macro step 6,321,000. It runs 10,233,000 macro steps from blank tape without a halt, in 69 seconds. That is more than 5.43&middot;10<sup>6,156</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC --replay '8b:c@0,12b:c@6321000' --macro 10233000</code></p>
+      </div>
+      <div class="card">
         <h3>The first counter ran out at step 2.995&middot;10<sup>23</sup>, without a halt</h3>
         <p>The counter that starts at 22 (step 6,183) reaches 0 at step 2.995&middot;10<sup>23</sup>. No marker is in front at that moment: the block of 103,352,228,706 runs of 3 becomes a new counter, the old last counter (4) is absorbed, and the tail becomes <code>3^131245843096 s 3^103352228710 1</code>. The new first counter has lost 143 by 10<sup>159</sup> steps and 199 by 10<sup>210</sup> (about one per factor of ten in steps), so it runs out after about 10^(10<sup>11</sup>) steps.</p>
         <p class="where"><code>py/runlist.py events 27</code> (events 55 to 59); inside the range where the run-list simulator agrees with the accelerated macro run</p>

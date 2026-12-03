@@ -42,9 +42,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 3.69&middot;10<sup>12</sup> steps (accelerated run, block size re-probed)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, exact polynomial step counts), driven by <code>tools/py/bbtools/rleaccel_reprobe.py</code>: when the run stalls, the tape is converted to other block sizes, with and without a back symbol, the conversions race briefly, and the furthest goes on. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with a back symbol from the start, blocks of 12 from macro step 13,610,000, blocks of 12 with a back symbol from macro step 16,250,000, blocks of 12 from macro step 20,215,000. It runs 21,830,000 macro steps from blank tape without a halt, in 125 seconds. That is more than 3.69&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_reprobe.py 1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF --replay '6b@0,12@13610000,12b@16250000,12@20215000' --macro 21830000</code>"
+   "title": "No halt in the first 5.80&middot;10<sup>12</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with 3 blocks carried behind, no Collatz rules from the start; blocks of 12 with 2 blocks carried behind, no Collatz rules from macro step 6,726,000; blocks of 12 with 2 blocks carried behind, no Collatz rules, no affine rules from macro step 13,838,000. It runs 14,661,000 macro steps from blank tape without a halt, in 85 seconds. That is more than 5.80&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF --replay '8b3:c@0,12b2:c@6726000,12b2:co@13838000' --macro 14661000</code>"
   },
   {
    "level": "kernel",
@@ -97,8 +97,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "3.69&middot;10<sup>12</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, block size re-probed when the run stalls)."
+    "value": "5.80&middot;10<sup>12</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
    },
    {
     "level": "kernel",
@@ -162,7 +162,7 @@
   ]
  },
  "family": "Glider collider: a bouncer over a period-12 background, gun at the left end, counter at the right",
- "summary": "A bouncer over the period-12 background 100110001001 / (01)^4 1^4 carrying gliders: every second burst at the slow right end makes the left end emit a glider, which drifts right and merges into the pile near the right end. Decided outside: busycoq PR 45 (merged 26 Nov 2026) proves in Rocq that it halts (compiled here). Accelerated run: no halt in 3.69e12 steps.",
+ "summary": "A bouncer over the period-12 background 100110001001 / (01)^4 1^4 carrying gliders: every second burst at the slow right end makes the left end emit a glider, which drifts right and merges into the pile near the right end. Decided outside: busycoq PR 45 (merged 26 Nov 2026) proves in Rocq that it halts (compiled here). Accelerated run: no halt in 5.80e12 steps.",
  "decision": "halts",
  "decision_level": "outside"
 }

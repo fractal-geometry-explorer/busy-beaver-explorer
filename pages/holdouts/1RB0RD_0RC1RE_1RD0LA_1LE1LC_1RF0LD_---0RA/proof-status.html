@@ -169,6 +169,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.89&middot;10<sup>70,398</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 4 with 2 blocks carried behind, no Collatz rules from the start. It runs 2,112,000 macro steps from blank tape without a halt, in 101 seconds. That is more than 1.89&middot;10<sup>70,398</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA --replay '4b2:c@0' --macro 2112000</code></p>
+      </div>
+      <div class="card">
         <h3>The map against the machine</h3>
         <p>Simulating the machine from <code>P m n</code> for 598 pairs (all <code>m ≤ 7</code> with <code>3 ≤ n &lt; 59</code>, and 150 random pairs up to <code>m = 60</code>, <code>n = 400</code>) gives the next phase start the map predicts, or a halt exactly at <code>m = 1</code>, <code>n ≡ 1 (mod 3)</code>; the run from blank tape passes through the phase starts the map predicts up to step 3.6·10<sup>9</sup>. (Lean proves the map for all values; this is an independent check.)</p>
         <p class="where"><code>py/m6check.py</code>, <code>c/m6c.c</code></p>

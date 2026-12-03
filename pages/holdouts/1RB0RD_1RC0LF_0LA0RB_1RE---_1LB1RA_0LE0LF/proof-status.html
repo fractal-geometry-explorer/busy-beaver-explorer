@@ -167,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/edge.c</code>, <code>py/check_edge.py</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 3.61&middot;10<sup>9</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with 2 blocks carried behind, no Collatz rules from the start; blocks of 12 with 3 blocks carried behind, no Collatz rules from macro step 9,454,000; blocks of 1 with motif words, no Collatz rules from macro step 13,643,000. It runs 15,419,000 macro steps from blank tape without a halt, in 78 seconds. That is more than 3.61&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RD_1RC0LF_0LA0RB_1RE---_1LB1RA_0LE0LF --replay '8b2:c@0,12b3:c@9454000,1m:c@13643000' --macro 15419000</code></p>
+      </div>
+      <div class="card">
         <h3>Every prefix of the data is periodic</h3>
         <p>Over cycles 50,000 to 300,000 the first k data cells repeat with an exact period, for every k up to 120: period 5 (k &le; 7), 15, 30, 60, 300, 900, 2,700, 13,500, 40,500. Each new stretch of cells multiplies the period by 2, 3 or 5.</p>
         <p class="where"><code>py/check_edge.py</code></p>

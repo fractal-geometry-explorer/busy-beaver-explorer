@@ -191,6 +191,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.87&middot;10<sup>27</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with 2 blocks carried behind, no Collatz rules from the start; blocks of 6 with 2 blocks carried behind, all affine rules, no Collatz rules from macro step 5,949,000; blocks of 12 with a back symbol, no Collatz rules from macro step 6,165,000. It runs 6,415,000 macro steps from blank tape without a halt, in 65 seconds. That is more than 1.87&middot;10<sup>27</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LF_1LC0LA_1RA0RD_---1RE_1LA1RC_0LB0RC --replay '6b2:c@0,6b2:ac@5949000,12b:c@6165000' --macro 6415000</code></p>
+      </div>
+      <div class="card">
         <h3>D never reads a 0 in 2&middot;10<sup>8</sup> steps</h3>
         <p>In the first 2&middot;10<sup>8</sup> steps the machine is in state D 22,202,037 times, every time on a 1: the halting transition D0 is never close to firing in a way the run shows.</p>
         <p class="where"><code>c/visits.c</code></p>

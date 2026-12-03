@@ -187,9 +187,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 6 3600</code>; <code>holdouts/regaccel.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 7.97&middot;10<sup>3,921</sup> steps (accelerated run, blocks of 6 and a back symbol)</h3>
-        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 6 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 1,430,000 macro steps from blank tape without a halt, in 21 seconds. That is more than 7.97&middot;10<sup>3,921</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 6b --macro 1430000</code></p>
+        <h3>No halt in the first 1.15&middot;10<sup>12,116</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with a back symbol, no Collatz rules from the start. It runs 4,215,000 macro steps from blank tape without a halt, in 48 seconds. That is more than 1.15&middot;10<sup>12,116</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- --replay '6b:c@0' --macro 4215000</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

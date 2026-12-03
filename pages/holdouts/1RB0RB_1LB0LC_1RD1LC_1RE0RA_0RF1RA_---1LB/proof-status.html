@@ -182,6 +182,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/c/tmrun.c</code>, <code>py/holemap.py run 30000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.25&middot;10<sup>9,603</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with 3 blocks carried behind from the start. It runs 8,341,000 macro steps from blank tape without a halt, in 79 seconds. That is more than 1.25&middot;10<sup>9,603</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB --replay '6b3@0' --macro 8341000</code></p>
+      </div>
+      <div class="card">
         <h3>No closed tape language from windows up to 7</h3>
         <p><code>bbtools.ctl</code> with K = 2 to 7 closes but allows a halt (7 to 386 abstract halting configurations); n-gram CPS (widths 3 to 7, -H, -U) fails, as it must: the halting family above is real.</p>
         <p class="where"><code>tools/py/bbtools/ctl.py</code></p>
