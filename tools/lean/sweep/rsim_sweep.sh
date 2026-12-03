@@ -1,6 +1,7 @@
 #!/bin/bash
 # Build the compiled sweep program of the checked accelerated simulator (RSimSweep.lean) and run it on machines.
-# usage: LEAN=... LEANLIB=... tools/lean/sweep/rsim_sweep.sh SECONDS MACHINE...   (prints one line per machine)
+# usage: [EVERY=30] LEAN=... LEANLIB=... tools/lean/sweep/rsim_sweep.sh SECONDS MACHINE...   (one line per machine;
+# with EVERY, also the depth reached every EVERY seconds)
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 LIB="$(cd "$HERE/.." && pwd)"
@@ -18,4 +19,4 @@ if [ ! -x "$B/rsim_sweep" ]; then
   for f in "$B"/*.c; do "$LEANC" -c -O3 "$f" -o "${f%.c}.o"; done
   "$LEANC" -o "$B/rsim_sweep" "$B"/*.o
 fi
-for m in "$@"; do "$B/rsim_sweep" "$m" "$SECS"; done
+for m in "$@"; do "$B/rsim_sweep" "$m" "$SECS" $EVERY; done

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Its run is a sequence of <em>epochs</em>; each epoch is a Collatz-like countdown, and the way it ends decides whether the machine halts, runs away forever, or starts a bigger epoch."
  ],
- "asof": "Status as of 2 December 2026.",
+ "asof": "Status as of 3 December 2026.",
  "verdict": [
   "<b>The question is open, and is now a question about a 3/2 map.</b> In configurations <code>X(k, m) = A&gt;0 0 (10)^k 1^m 0</code> (blank on both sides) the machine sends <i>k</i> to about 3<i>k</i>/2 and <i>m</i> down by 2 or 3 according to the parity of <i>k</i>. When <i>m</i> runs out the machine halts, runs right forever on blank tape, or starts a new epoch with <i>m</i> ≈ 3<i>k</i>.",
   "<b>Where the run is.</b> Exactly computed: epochs start with m = 6, 41, 16,169 and then a 1,139-digit number. The fourth epoch would take about 10<sup>1138</sup> macro steps, far out of reach, so the outcome cannot be computed. With fair-coin parities each epoch ends in a halt with probability 1/5, in a run to infinity with probability 3/10 and in a new epoch with probability 1/2: overall the machine halts with probability 2/5 (Racheline's estimate on the bbchallenge wiki, recovered here exactly)."
@@ -72,8 +72,8 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>7,525</sup> steps (checked accelerated simulator)",
-   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>7,525</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "title": "No halt in the first 10<sup>106,000</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>106,000</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
@@ -121,7 +121,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7,525</sup> steps",
+    "value": "10<sup>106,000</sup> steps",
     "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    }
   ],
