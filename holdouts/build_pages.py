@@ -686,6 +686,31 @@ _NUM = r"(?:(\d+(?:\.\d+)?)\s*(?:·|&middot;|×|&times;)\s*)?(?:10<sup>([\d,]+)<
 _STEPS = re.compile(r"(?:" + _NUM + r")\s*(?:machine )?steps")
 
 
+def studied_specs():
+    """The five studied machines whose pages are built from a status.json of their own folder (bb6-*/status.json),
+    with the standing line and the "elsewhere" box added as for every other holdout: (folder, out dir, page spec)."""
+    for M, folder in STUDIED.items():
+        p = os.path.join(REPO, folder, "status.json")
+        if not os.path.isfile(p):
+            continue
+        with open(p) as f:
+            spec = json.load(f)
+        spec["source"] = f"{folder}/status.json"
+        d = os.path.join(REPO, "pages", STUDIED_PAGES[folder][0].split("/")[1])
+        yield folder, d, page_spec(spec)
+
+
+def build_studied_pages():
+    """proof-status.html of each studied machine, and its explainer when status.json has an "explainer" (the other
+    explainers are written by hand)."""
+    for folder, d, spec in studied_specs():
+        with open(os.path.join(d, "proof-status.html"), "w") as f:
+            f.write(build_status.build(spec, spec.get("home", "../index.html")))
+        if "explainer" in spec:
+            with open(os.path.join(d, "explainer.html"), "w") as f:
+                f.write(build_explainer.build(spec, spec.get("home", "../index.html")))
+
+
 def _log10(m):
     a, e1, e2, plain = m.groups()
     if e1 or e2:
@@ -1148,6 +1173,8 @@ def main(argv):
         for name, spec in specs():
             if not want or name in want:
                 build_machine_pages(name, spec)
+        if not want:
+            build_studied_pages()
     build_index()
     import build_overview  # noqa: E402  (families.html and recent.html, which read the index rows)
     build_overview.build()
