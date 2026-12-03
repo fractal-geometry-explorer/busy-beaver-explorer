@@ -56,6 +56,12 @@ LEVEL2 = ["1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD", "1RB0RE_1LC0RA_0LD1LB_1LA
 # proved separately for even lengths (rules with a residue condition appear before 3*10^5 steps at K = 2)
 SPLIT = "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC"
 
+# holdouts whose run proves one-cycle Collatz rules early (K, back symbol, macro steps)
+COLLATZ = [("1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA", 4, 56000),
+           ("1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD", 4, 35000),
+           ("1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA", 4, 87000)]
+
+
 class T(unittest.TestCase):
     def check(self, m, k, target):
         s = RecSim(m, k)
@@ -163,6 +169,57 @@ class T(unittest.TestCase):
         P = Poly({(0, 1): 1})
         got = sum_over_cycles(P, {0: Poly.of(5), 1: Poly.of(40)}, [2, -1], 7).const()
         self.assertEqual(got, sum((5 + 2 * j) * (40 - j) for j in range(7)))
+
+    def test_collatz_rules_against_direct(self):
+        """one-cycle Collatz rules (a split cycle ending as x = m*w + r -> a*w + c): every rule found early on three
+        holdouts, instantiated at several lengths of its residue class, against a direct run from its window"""
+        from fractions import Fraction
+        from bbtools.rleaccel import INF
+        checked = 0
+        for m, k, nmacro in COLLATZ:
+            s = RecSim(m, k, back=True)
+            s.run(nmacro)
+            self.assertGreater(s.colljumps, 0, m)
+            T = parse(m)
+            for sig, rl in s.rules.items():
+                for r in rl:
+                    if len(r) < 10 or r[9] is None:
+                        continue
+                    spec, consts, mins, deltas, P, home, level, cond, _, crow = r
+                    q, d, symL, symR = sig
+                    for j in range(4):
+                        xs = [mins[v] + (rr - mins[v]) % md + md * ((j + v) % 5) for v, (md, rr) in enumerate(cond)]
+                        ws = [(x - rr) // md for x, (md, rr) in zip(xs, cond)]
+                        new = [cc + sum(a * ws[u] for u, a in ca.items()) for cc, ca in crow]
+                        if min(new) < 1:
+                            continue
+                        st = Fraction(P.subst({v: Poly.of(x) for v, x in enumerate(xs)}).const())
+                        self.assertEqual(st.denominator, 1)
+
+                        def window(vals):
+                            t = RecSim(m, k, back=True)
+                            t.q, t.d = q, d
+                            Lw = [[sym, vals[spec[0][i]] if spec[0][i] is not None else consts[0][i]]
+                                  for i, sym in enumerate(symL)]
+                            Rw = [[sym, vals[spec[1][i]] if spec[1][i] is not None else consts[1][i]]
+                                  for i, sym in enumerate(symR)]
+                            t.L = ([] if Lw[0][1] == INF else [[0, INF]]) + Lw
+                            t.R = ([] if Rw[0][1] == INF else [[0, INF]]) + Rw
+                            return accel_full(t)
+                        q0, t0, h0 = window(xs)
+                        tape = dict(enumerate(map(int, t0)))
+                        pos, qq = h0, q0
+                        for _ in range(int(st)):
+                            tr = T[(qq, tape.get(pos, 0))]
+                            tape[pos] = tr[0]
+                            pos += tr[1]
+                            qq = tr[2]
+                        lo = min([i for i, c in tape.items() if c] + [pos])
+                        hi = max([i for i, c in tape.items() if c] + [pos])
+                        got = norm(qq, "".join(str(tape.get(i, 0)) for i in range(lo, hi + 1)), pos - lo)
+                        self.assertEqual(got, window(new), (m, sig, xs))
+                        checked += 1
+        self.assertGreater(checked, 10)
 
     def test_affine_eval(self):
         """k cycles of x -> M x + b with steps P(x), by matrix powers, against cycle-by-cycle iteration (also with

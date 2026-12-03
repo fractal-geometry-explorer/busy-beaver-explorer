@@ -32,10 +32,15 @@ Here:
     By default (`affine="exp"`) only rules whose linear part grows exponentially (an eigenvalue other than 0 and 1)
     are kept: the polynomial ones (a length reset each cycle, or one length added to another) took the place of
     better additive rules and made several holdouts slower (`affine="all"` keeps them, `"off"` none).
-    Affine rules are not combined with residue splits (a split proof must still end with each length its own
-    variable plus a constant), and a recorded run (record=True, for rleaccel_lean) proves none.
+    A recorded run (record=True, for rleaccel_lean) proves none;
+  * one-cycle Collatz rules: a split proof (x = m*w + r) whose cycle ends with the lengths affine in w but not
+    of the additive form (x = 2w + 1 -> 3w + 4, x = 8w + 3 -> 27w + 24, x = 9w + 4 -> 16w + 13: the halving and
+    tripling steps of the Collatz-like holdouts) is kept as a rule taken one cycle at a time (rule[9]: per length,
+    the constant and the coefficients of the w's), only on lengths in its residue class, with its exact step
+    polynomial; the residue of the result is not known in advance, so the next cycle matches the rules again.
+    It is not used inside other proofs, and a recorded run proves none (`collatz=False` turns them off).
 
-usage: python3 tools/py/bbtools/rleaccel_rec.py MACHINE [K] [SECONDS] [--affine=exp|all|off]
+usage: python3 tools/py/bbtools/rleaccel_rec.py MACHINE [K] [SECONDS] [--affine=exp|all|off] [--no-collatz]
        (or --macro N for a fixed macro count)
        K with a trailing b (e.g. 2b) runs on the back-symbol macro machine (`rleaccel.BackMacro`, after Quick_Sim);
        bW (e.g. 2b2) carries W blocks behind the head instead of one, so a turn reaching W blocks back is one step;
@@ -352,7 +357,7 @@ class RecSim(Sim):
 
     fold_tapes = None   # optional hook fold_tapes(L, R), run after each macro step in proofs (rleaccel_motif.py)
 
-    def __init__(self, m, k=1, max_level=3, record=False, bitcap=1 << 20, affine="exp", **kw):
+    def __init__(self, m, k=1, max_level=3, record=False, bitcap=1 << 20, affine="exp", collatz=True, **kw):
         super().__init__(m, k, **kw)
         # which affine rules to prove: "all", "exp" (only those with exponential growth), "off".  rleaccel_lean does
         # not write affine rules yet, so record=True turns them off.
@@ -368,6 +373,9 @@ class RecSim(Sim):
         self.record = record
         self.proofs = []
         self.nrec = 0           # rules whose proof used another rule
+        self.collatz = collatz and not record   # one-cycle Collatz rules (rleaccel_lean does not write them)
+        self.ncoll = 0          # Collatz rules proved
+        self.colljumps = 0      # and applied
         self.nsplits = 0        # proofs redone with a residue split
         self.ncondjumps = 0     # applications of rules with a residue condition
         self.levels = {}
@@ -396,6 +404,28 @@ class RecSim(Sim):
         self.affjumps += 1
         return True
 
+    def apply_coll(self, rule, xs):
+        """one cycle of a Collatz rule: lengths x_u = md_u * w_u + r_u, each length ends as c + sum_u a_u w_u"""
+        cond, crow, P, home = rule[7], rule[9], rule[4], rule[5]
+        if not cond_ok(cond, xs):
+            return False
+        ws = [(x - r) // md for x, (md, r) in zip(xs, cond)]
+        new = [cc + sum(a * ws[u] for u, a in ca.items()) for cc, ca in crow]
+        if any(x < 1 for x in new):
+            return False
+        st = P.subst({v: Poly.of(x) for v, x in enumerate(xs)}).const()
+        if isinstance(st, Fraction):
+            assert st.denominator == 1, st
+            st = st.numerator
+        L, R = self.L[-self.W:], self.R[-self.W:]
+        for v, x in enumerate(new):
+            side, i = home[v]
+            (L if side == 0 else R)[i][1] = x
+        self.steps += int(st)
+        self.njumps += 1
+        self.colljumps += 1
+        return True
+
     # ---- concrete application ----
     def apply_rule(self, rule):
         spec, consts, mins, deltas, P, home, level = rule[:7]
@@ -417,6 +447,8 @@ class RecSim(Sim):
                     if c == INF or c < mins[v]:
                         return False
                     xs.append(c)
+        if len(rule) > 9 and rule[9] is not None:
+            return self.apply_coll(rule, xs)
         if len(rule) > 8 and rule[8] is not None:
             return self.apply_aff(rule, xs)
         if not cond_ok(cond, xs):
@@ -668,6 +700,8 @@ class RecSim(Sim):
                         elif lower(c) < rmins[v]:
                             return None     # not sure it applies: take plain macro steps instead
                         xs.append(c)
+            if len(r) > 9 and r[9] is not None:
+                return None             # a Collatz rule is not used inside proofs: plain macro steps instead
             if len(r) > 8 and r[8] is not None:
                 return try_aff(r, xs, wL, wR)
             if rcond:
@@ -775,6 +809,8 @@ class RecSim(Sim):
             steps = steps + st
         deltas = [None] * nv
         rows = []
+        crow = []
+        coll = False
         spec = ([], [])
         vi = 0
         for side, fin, src in ((0, L, oL), (1, R, oR)):
@@ -784,9 +820,20 @@ class RecSim(Sim):
                 if vi < nv and home[vi] == (side, i):
                     md, r = split.get(vi, (1, 0))
                     if split:
-                        if isinstance(c, int) or len(c.a) != 1 or c.a.get(vi) != md:
-                            raise ProofFail("not own var")
-                        deltas[vi] = c.c - r
+                        # in w-space: the length ends as c.c + sum_u a_u w_u (w_u the split variables, or the
+                        # length itself when not split).  Its own variable times md is an additive row; anything
+                        # else (x = 2w + 1 -> 3w + 4) makes a one-cycle Collatz rule.
+                        if c == INF:
+                            raise ProofFail("inf")
+                        cc, ca = (c, {}) if isinstance(c, int) else (c.c, dict(c.a))
+                        if any(a < 0 for a in ca.values()):
+                            raise ProofFail("negative coefficient")
+                        crow.append((cc, ca))
+                        if ca != {vi: md}:
+                            if not self.collatz:
+                                raise ProofFail("not own var")
+                            coll = True
+                        deltas[vi] = cc - r
                         rows.append({vi: 1})
                     elif c == INF:
                         raise ProofFail("inf")
@@ -838,16 +885,19 @@ class RecSim(Sim):
             if md > 1:
                 mins[v] = md * mins[v] + r
                 sub[v] = Poly({(v,): Fraction(1, md), (): Fraction(-r, md)})
+        if coll:
+            self.ncoll += 1
+            return (spec, consts, mins, deltas, steps.subst(sub), home, level, tuple(cond), None, tuple(crow))
         return (spec, consts, mins, deltas, steps.subst(sub), home, level, tuple(cond))
 
 
 
-def probe(m, budget, ks=(1, 2, 3, 4, 5, 6), chunk=5000, affine="exp", backs=(0, 1)):
+def probe(m, budget, ks=(1, 2, 3, 4, 5, 6), chunk=5000, affine="exp", backs=(0, 1), collatz=True):
     """Choose the block size and back-window setting (0 = none, w = w blocks behind) by running every combination
     for `budget` seconds in all (round robin, equal time each).  Returns the simulators, furthest first; a run that
     ended (halt or a non-halt verdict) comes first."""
     import time
-    sims = [RecSim(m, k, back=b, affine=affine) for k in ks for b in backs]
+    sims = [RecSim(m, k, back=b, affine=affine, collatz=collatz) for k in ks for b in backs]
     used = [0.0] * len(sims)
     each = budget / len(sims)
     while True:
@@ -881,18 +931,21 @@ if __name__ == "__main__":
         if a.startswith("--affine="):
             aff_mode = a.split("=", 1)[1]
             sys.argv.remove(a)
+    coll = "--no-collatz" not in sys.argv
+    if not coll:
+        sys.argv.remove("--no-collatz")
     m = sys.argv[1]
     ka = sys.argv[2] if len(sys.argv) > 2 else "2"
     t0 = time.time()
     if ka in ("auto", "auto2"):
         budget = float(sys.argv[3]) if len(sys.argv) > 3 else 60
         ranked = probe(m, float(sys.argv[4]) if len(sys.argv) > 4 else budget / 4, affine=aff_mode,
-                       backs=(0, 1, 2) if ka == "auto2" else (0, 1))
+                       backs=(0, 1, 2) if ka == "auto2" else (0, 1), collatz=coll)
         print("probe:", " ".join("%s:%.1f" % (label(r), math.log10(max(r.steps, 1))) for r in ranked), flush=True)
         s = ranked[0]
     else:
         k, w = parse_k(ka)
-        s = RecSim(m, k, back=w, affine=aff_mode)
+        s = RecSim(m, k, back=w, affine=aff_mode, collatz=coll)
     if len(sys.argv) > 4 and sys.argv[3] == "--macro":
         s.run(int(float(sys.argv[4])))
     else:
@@ -900,5 +953,5 @@ if __name__ == "__main__":
         while s.halted is None and s.nonhalt is None and s.overflow is None and time.time() - t0 < budget:
             s.run(s.nmacro + 20000)
     print("K", label(s), "macro", s.nmacro, "log10steps %.2f" % math.log10(max(s.steps, 1)), "rules", s.nrules,
-          "levels", s.levels, "jumps", s.njumps, "affine", "%d/%d" % (s.naff, s.affjumps), "%.0fs" % (time.time() - t0),
+          "levels", s.levels, "jumps", s.njumps, "affine", "%d/%d" % (s.naff, s.affjumps), "collatz", "%d/%d" % (s.ncoll, s.colljumps), "%.0fs" % (time.time() - t0),
           "HALT" if s.halted else (s.nonhalt or s.overflow or "open"))

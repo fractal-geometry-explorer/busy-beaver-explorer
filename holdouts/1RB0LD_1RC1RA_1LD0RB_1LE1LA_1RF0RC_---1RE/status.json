@@ -71,15 +71,15 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 2.55&middot;10<sup>49,665</sup> steps (accelerated run, blocks of 4)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 4,180,000 macro steps from blank tape without a halt, in 610 seconds. That is more than 2.55&middot;10<sup>49,665</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel.py 1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE 4 4180000</code>"
-  },
-  {
-   "level": "trusted",
    "title": "No halt in the first 3.31&times;10<sup>203569</sup> steps (region-memo accelerator)",
    "text": "The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran the mirrored table (so that the counter is at the left end), with blocks of 2 cells, from blank tape for 3600 seconds and reached step 3.31&times;10<sup>203569</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 2 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE 2 3600 mirror</code>; <code>holdouts/regaccel.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 1.88&middot;10<sup>79,981</sup> steps (accelerated run, blocks of 2, Collatz rules)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts, and one-cycle Collatz rules (a cycle proved for every length in a residue class, such as x = 2w + 1 going to 3w + 4, taken one cycle at a time); tested cell for cell against direct runs) runs 4,460,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 1.88&middot;10<sup>79,981</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE 2 --macro 4460000</code>"
   },
   {
    "level": "heuristic",
@@ -106,8 +106,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "2.55&middot;10<sup>49,665</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+    "value": "1.88&middot;10<sup>79,981</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
    },
    {
     "level": "native",
@@ -210,6 +210,6 @@
   ]
  },
  "family": "Collatz-like: 3K/2 map sampled at walls",
- "summary": "A wall of 1s is spent one cell per phase while K pairs grow like K → 3K/2; when the wall runs out the machine halts iff K is even, otherwise the whole tape becomes a new, much longer wall (walls 3, 25, 227097, then a 39,991-digit one): halting is proved equivalent to this parity question. Accelerated run: no halt in 2.55e49665 steps.",
+ "summary": "A wall of 1s is spent one cell per phase while K pairs grow like K → 3K/2; when the wall runs out the machine halts iff K is even, otherwise the whole tape becomes a new, much longer wall (walls 3, 25, 227097, then a 39,991-digit one): halting is proved equivalent to this parity question. Accelerated run: no halt in 1.88e79981 steps.",
  "decision": "open"
 }

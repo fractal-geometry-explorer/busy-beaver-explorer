@@ -108,6 +108,10 @@ def claim_for(r):
     elif r["tool"] == "rleaccel_rec.py":
         text = REC_TEXT.format(tool=tool, K=K, macro=macro, seconds=r["seconds"], depth=depth,
                                back=back_text(r))
+        if r.get("collatz"):
+            text = text.replace("with exact polynomial step counts;", "with exact polynomial step counts, and "
+                                "one-cycle Collatz rules (a cycle proved for every length in a residue class, such as "
+                                "x = 2w + 1 going to 3w + 4, taken one cycle at a time);")
     elif r["tool"] == "rleaccel_reprobe.py":
         text = REPROBE_TEXT.format(tool=REC_TOOL, tool2=tool, macro=macro, seconds=r["seconds"], depth=depth,
                                    sched=", ".join(sched_words(r["schedule"])))
@@ -119,6 +123,8 @@ def claim_for(r):
             f"without a halt, in {r['seconds']:,} seconds. That is more than {depth} machine steps. "
             f"It found no rule that repeats forever, so it does not decide the machine.")
     what = ("Quick_Sim" if r["tool"] == "Quick_Sim" else "block size re-probed" if r["tool"] == "rleaccel_reprobe.py" else f"blocks of {K}" + back_what(r, " and "))
+    if r.get("collatz"):
+        what += ", Collatz rules"
     return {"level": "trusted", "title": f"No halt in the first {depth} steps ({TAG}, {what})", "text": text,
             "where": "<code>" + cmd.format(m=m, K=K, macro=macro, b=back_arg(r), schedule=r.get("schedule", "")) + "</code>"}
 

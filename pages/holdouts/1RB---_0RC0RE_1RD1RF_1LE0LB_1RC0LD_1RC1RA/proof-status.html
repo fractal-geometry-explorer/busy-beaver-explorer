@@ -171,11 +171,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 py/phases.py bfs 600</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 9.66&middot;10<sup>72,809</sup> steps (accelerated run, blocks of 6)</h3>
-        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 6 cells, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 10,440,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 9.66&middot;10<sup>72,809</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>python3 tools/py/bbtools/rleaccel_rec.py 1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA 6 --macro 10440000</code></p>
-      </div>
-      <div class="card">
         <h3>The real orbit</h3>
         <p>From the first phase start (step 110, P = <code>1111110</code>, n = 12), computed exactly: no halt in 2,000 phases (n then has 2,835 bits); 20 distinct words, the longest 17 cells, and the word keeps returning to empty.</p>
         <p class="where"><code>python3 py/phases.py orbit 2000</code></p>
@@ -189,6 +184,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 1.71&times;10<sup>299748</sup> steps (region-memo accelerator)</h3>
         <p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran the mirrored table (so that the counter is at the left end), with blocks of 4 cells, from blank tape for 3600 seconds and reached step 1.71&times;10<sup>299748</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 5 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA 4 3600 mirror</code>; <code>holdouts/regaccel.json</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 1.36&middot;10<sup>116,015</sup> steps (accelerated run, blocks of 2 and a back symbol, Collatz rules)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts, and one-cycle Collatz rules (a cycle proved for every length in a residue class, such as x = 2w + 1 going to 3w + 4, taken one cycle at a time); tested cell for cell against direct runs) runs 3,320,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 1.36&middot;10<sup>116,015</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_rec.py 1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA 2b --macro 3320000</code></p>
       </div>
       <div class="card">
         <h3>The orbit of the phase map stays covered</h3>
