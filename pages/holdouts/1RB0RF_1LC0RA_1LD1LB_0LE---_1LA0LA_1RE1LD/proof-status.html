@@ -158,9 +158,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 2.21&middot;10<sup>37</sup> steps (accelerated run, blocks of 2 and a back symbol)</h3>
-        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,378,332,758 macro steps from blank tape without a halt, in 185 seconds. That is more than 2.21&middot;10<sup>37</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD 2b 1378332758</code></p>
+        <h3>No halt in the first 5.88&middot;10<sup>40</sup> steps (accelerated run, blocks of 2 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 3,210,000,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 5.88&middot;10<sup>40</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD 2b 3210000000</code></p>
       </div>
       <div class="card">
         <h3>The cycles by direct simulation, to step 5.23&middot;10<sup>10</sup></h3>

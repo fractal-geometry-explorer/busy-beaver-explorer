@@ -209,3 +209,37 @@ as far as it got (it passed the new record on one machine; on the others Python 
 | `1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC` | 10^22.42 (rleaccel.cpp, K 4) | 10^22.76 (K 4, back) |
 
 On 11 of these machines another method (region-memo accelerator, checked accelerated simulator, a map of the machine's cycles) already gives a deeper bound, so there only the accelerated-run line moved; on the other 36 the new run is the deepest known bound.
+
+## Follow-up: 128-bit run lengths and 256-bit step counts in `rleaccel.cpp`
+
+The 64-bit ceiling is gone. Run lengths are now 128-bit and the step count is a 256-bit integer; the program stops
+with OVERFLOW only when a run length would pass 2^100 or the step count 2^250 (about 1.8·10^75). The cycle-jump
+arithmetic (k·sc + Σ sa·(k·x + k(k−1)/2·δ)) is done exactly in 256 bits, with every product bounded by bit lengths
+first, and a jump that would pass a limit is still not made, so an OVERFLOW run reports the exact state before it.
+The hot loop is as fast as before (20 million macro steps: 3.2 s old, 3.2 s new; 3.0 s and 3.1 s at K = 4 with the
+back symbol; identical step counts). Checkpoints are written in a new format (`RLE3`); the old formats still load.
+
+On machines whose counts grow exponentially the ceiling moves from about 10^37.5 to about 10^61 (the 2^100 run-length
+limit is reached first). Checks:
+
+- `tools/tests/test_rleaccel_cpp.py` has a new test, `test_past_old_ceiling`: three runs that stopped near 10^37 now
+  stop with OVERFLOW above 10^60, and macro count, step count and width equal `rleaccel.Sim` exactly at that point,
+  while one more macro step in Python passes 2^100 or 2^250. The test file now runs in CI.
+- Twenty of the 101 settings that hit the old ceiling in the 608-holdout sweep were rerun for 10 s: every one now
+  goes on (18 to OVERFLOW between 10^60.5 and 10^62.5, two polynomial ones simply further), and `rleaccel.Sim`
+  gives the same step count and width at the same macro count (at the OVERFLOW point itself when it is at most
+  100,000 macro steps, 12 of them).
+
+**Reruns.** Of the machines that hit the old ceiling, most already have deeper bounds from `rleaccel_rec.py` or
+`rleaccel.py` (Python big integers). Five open machines did not, and ran again (600 s, same K):
+
+| machine | before | now |
+|---|---|---|
+| `1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD` | 2.35·10^17 (rleaccel.cpp, K 6) | 5.14·10^61 (K 6, back; OVERFLOW after 8 s, equal to `rleaccel.Sim` at that macro count) |
+| `1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB` | 10^36.21 (K 2) | 10^41.91 (K 2) |
+| `1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD` | 10^37.34 (K 2, back) | 10^40.77 (K 2, back) |
+| `1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE` | 10^37.43 (K 2, back) | 10^38.21 (K 2, back) |
+| `1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB` | 10^37.25 (K 2, back) | 10^38.20 (K 2, back) |
+
+No halt and no non-halting verdict. Each of the four 600-second runs was repeated at its fixed macro count and gave
+the same step count. The four polynomial machines are now limited by time, not by the integer width.

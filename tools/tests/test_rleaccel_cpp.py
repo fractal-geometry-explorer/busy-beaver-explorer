@@ -26,6 +26,12 @@ CASES = [
     ("1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA", 4, 5000),
     ("1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---", 6, 15000),
 ]
+# runs that stopped near 10^37 with 64-bit counts; now they stop with OVERFLOW above 10^60, within 15,000 macro steps
+DEEP = [
+    ("1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC", 6, True),
+    ("1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA", 6, True),
+    ("1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE", 6, True),
+]
 # machines that gained the most from the back symbol in the 608-holdout sweep, plus the cases above
 DIRECT = [m for m, _, _ in CASES] + [
     "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA",
@@ -96,16 +102,30 @@ class T(unittest.TestCase):
                 s = Sim(m, k, back=back)
                 out = self.run_cpp(m, "%d%s" % (k, "b" if back else ""), n)
                 w = out[-2].split()
-                # the C++ program stops at OVERFLOW (64-bit counts); compare at the macro step where it stopped
+                # the C++ program stops at OVERFLOW (128-bit run lengths, 256-bit steps); compare where it stopped
                 s.run(int(w[1]))
                 self.assertEqual((int(w[1]), int(w[3]), int(w[5])), (s.nmacro, s.steps, s.width()), (m, k, back))
                 if out[-1].startswith("OVERFLOW"):
                     # the C++ run stops on the exact state of its last macro step: either that step or the next one
-                    # (a jump the C++ program did not make) passes the 64-bit limits
+                    # (a jump the C++ program did not make) passes its limits
                     s.run(s.nmacro + 1)
-                    self.assertTrue(s.steps > 2 ** 125 or max(c for _, c in s.L + s.R) > 2 ** 61, (m, k, back))
+                    self.assertTrue(s.steps > 2 ** 250 or max(c for _, c in s.L + s.R) > 2 ** 100, (m, k, back))
                 else:
                     self.assertEqual(out[-1], "no halt in the first %d steps" % s.steps, (m, k, back))
+
+    def test_past_old_ceiling(self):
+        """runs that the 64-bit version stopped near 10^37 now go on to about 10^61, step for step as rleaccel.Sim;
+        the last macro step before OVERFLOW agrees too, and the next one passes 2^100 or 2^250 in Python"""
+        for m, k, back in DEEP:
+            out = self.run_cpp(m, "%d%s" % (k, "b" if back else ""), 10 ** 6)
+            self.assertTrue(out[-1].startswith("OVERFLOW"), (m, out[-1]))
+            w = out[-2].split()
+            self.assertGreater(int(w[3]), 10 ** 60, m)
+            s = Sim(m, k, back=back)
+            s.run(int(w[1]))
+            self.assertEqual((int(w[1]), int(w[3]), int(w[5])), (s.nmacro, s.steps, s.width()), m)
+            s.run(s.nmacro + 1)
+            self.assertTrue(s.steps > 2 ** 250 or max(c for _, c in s.L + s.R) > 2 ** 100, m)
 
     def test_against_direct(self):
         n = jumps = 0

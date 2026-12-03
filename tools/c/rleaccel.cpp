@@ -1,8 +1,9 @@
 // C++ port of tools/py/bbtools/rleaccel.py (same algorithm, same policy, so macro-step counts agree with the
 // Python program run for run): run-length tape of K-cell blocks, chain steps, and cycle jumps used only after the
-// one-cycle rule has been proved by a symbolic replay.  Counts are 64-bit (the program stops with OVERFLOW when a
-// run length passes 2^61 or the step count passes 2^125; a cycle jump that would pass them is not made, so the
-// reported macro count, step count and tape are exact), so it is for machines of polynomial growth.
+// one-cycle rule has been proved by a symbolic replay.  Run lengths are 128-bit and the step count is 256-bit (the
+// program stops with OVERFLOW when a run length passes 2^100 or the step count passes 2^250, about 1.8e75; a cycle
+// jump that would pass them is not made, so the reported macro count, step count and tape are exact).  Machines whose
+// counts grow exponentially pass these limits after a few hundred jumps; rleaccel_rec.py has no limit.
 //
 // K with a trailing b (e.g. 2b) runs on the back-symbol macro machine of rleaccel.BackMacro (after Ligocki's
 // Quick_Sim): the head carries the block just behind it, so the macro state is q << K | back, and a transition runs
@@ -38,6 +39,46 @@ typedef int64_t i64;
 typedef __int128 i128;
 typedef unsigned __int128 u128;
 static const i64 INF = -1;
+static const i128 CMAX = (i128)1 << 100;   // largest run length
+
+// 256-bit two's complement integer, enough for the step count and for exact cycle-jump arithmetic
+struct U256 {
+    uint64_t w[4];
+    U256() { w[0] = w[1] = w[2] = w[3] = 0; }
+    static U256 of(i128 x) { U256 r; r.w[0] = (uint64_t)x; r.w[1] = (uint64_t)((u128)x >> 64); r.w[2] = r.w[3] = x < 0 ? ~0ULL : 0; return r; }
+    static U256 ofu(u128 x) { U256 r; r.w[0] = (uint64_t)x; r.w[1] = (uint64_t)(x >> 64); return r; }
+    static U256 pow2(int k) { U256 r; r.w[k / 64] = 1ULL << (k % 64); return r; }
+    bool neg() const { return w[3] >> 63; }
+    bool zero() const { return !(w[0] | w[1] | w[2] | w[3]); }
+    U256 &operator+=(const U256 &o) {
+        u128 c = 0;
+        for (int i = 0; i < 4; i++) { c += (u128)w[i] + o.w[i]; w[i] = (uint64_t)c; c >>= 64; }
+        return *this;
+    }
+    U256 &operator+=(u128 x) {   // the hot path: add a nonnegative 128-bit number
+        u128 lo = (u128)w[0] | ((u128)w[1] << 64), s = lo + x;
+        w[0] = (uint64_t)s; w[1] = (uint64_t)(s >> 64);
+        if (s < lo && ++w[2] == 0) ++w[3];
+        return *this;
+    }
+    U256 operator+(const U256 &o) const { U256 r = *this; r += o; return r; }
+    U256 operator*(const U256 &o) const {   // modulo 2^256 (exact when the true product fits)
+        U256 r;
+        for (int i = 0; i < 4; i++) {
+            u128 c = 0;
+            for (int j = 0; i + j < 4; j++) { c += (u128)w[i] * o.w[j] + r.w[i + j]; r.w[i + j] = (uint64_t)c; c >>= 64; }
+        }
+        return r;
+    }
+    U256 half() const { U256 r; for (int i = 0; i < 4; i++) r.w[i] = (w[i] >> 1) | (i < 3 ? w[i + 1] << 63 : w[3] & (1ULL << 63)); return r; }
+    bool operator<(const U256 &o) const { for (int i = 3; i >= 0; i--) if (w[i] != o.w[i]) return w[i] < o.w[i]; return false; }   // unsigned
+    bool operator>(const U256 &o) const { return o < *this; }
+    double dbl() const { double r = 0; for (int i = 3; i >= 0; i--) r = r * 18446744073709551616.0 + (double)w[i]; return r; }
+};
+static const U256 SMAX = U256::pow2(250);
+static string dec(u128 x) { if (x == 0) return "0"; string s; while (x) { s = char('0' + (int)(x % 10)) + s; x /= 10; } return s; }   // largest step count
+// bits of |x|
+static int bits(i128 x) { u128 a = x < 0 ? -(u128)x : (u128)x; int n = 0; while (a) { n++; a >>= 1; } return n; }
 
 struct Tr { int kind; int ns, nq, nd; i64 st; };   // kind 0 ok, 1 halt, 2 loop
 static int T[8][2][3]; static bool Thalt[8][2];
@@ -59,7 +100,7 @@ static bool parse(const char *m) {
     return q > 0;
 }
 
-struct Run { int sym; i64 cnt; };
+struct Run { int sym; i128 cnt; };
 struct Key {
     uint64_t a, b, c;
     bool operator==(const Key &o) const { return a == o.a && b == o.b && c == o.c; }
@@ -67,7 +108,7 @@ struct Key {
 struct KeyHash { size_t operator()(const Key &k) const { uint64_t h = k.a * 0x9E3779B97F4A7C15ULL; h ^= (k.b + 0x7F4A7C15ULL) * 0xC2B2AE3D27D4EB4FULL; h ^= (k.c + 13) * 0x165667B19E3779F9ULL; return h ^ (h >> 29); } };
 
 static const int W = 8;
-struct Lin { i64 c; vector<pair<int, i64>> a; };
+struct Lin { i128 c; vector<pair<int, i64>> a; };
 static Lin lin_add(const Lin &x, const Lin &y, i64 mul) {
     Lin r; r.c = x.c + y.c * mul; r.a = x.a;
     for (auto &p : y.a) {
@@ -81,9 +122,9 @@ static Lin lin_add(const Lin &x, const Lin &y, i64 mul) {
     }
     return r;
 }
-struct SRun { int sym; bool islin; i64 cnt; Lin lin; };
+struct SRun { int sym; bool islin; i128 cnt; Lin lin; };
 struct Rule {
-    vector<int> spec[2]; vector<i64> consts[2]; vector<i64> mins, deltas; i128 sc; vector<i128> sa; vector<pair<int, int>> home;
+    vector<int> spec[2]; vector<i128> consts[2]; vector<i128> mins, deltas; i128 sc; vector<i128> sa; vector<pair<int, int>> home;
 };
 struct Past { int q, d; vector<Run> L, R; uint64_t nmacro; uint64_t prevdelta; };
 struct ProofFail {};
@@ -105,7 +146,7 @@ struct Sim {
     // macro transitions, memoised: index (combined state, block, direction); combined state = q, or q << K | back
     vector<Tr> memo; vector<char> have;
     vector<Run> L, R; int q = 0, d = 1;
-    u128 steps = 0; uint64_t nmacro = 0;
+    U256 steps; uint64_t nmacro = 0;
     int halted = 0; const char *nonhalt = 0; bool overflow_ = false;
     unordered_map<Key, Past, KeyHash> past;
     unordered_map<Key, vector<Rule>, KeyHash> rules;
@@ -178,10 +219,10 @@ struct Sim {
     inline void basic() {
         vector<Run> &stack = d == 1 ? R : L, &other = d == 1 ? L : R;
         Run &top = stack.back();
-        int sym = top.sym; i64 cnt = top.cnt;
+        int sym = top.sym; i128 cnt = top.cnt;
         Tr &tr = trans(q, sym, d);
         if (tr.kind != 0) {
-            if (tr.kind == 1) { steps += tr.st; halted = 1; } else nonhalt = "in-block loop";
+            if (tr.kind == 1) { steps += (u128)tr.st; halted = 1; } else nonhalt = "in-block loop";
             return;
         }
         if (tr.nq == q && tr.nd == d) {
@@ -189,7 +230,7 @@ struct Sim {
             stack.pop_back();
             steps += (u128)cnt * (u128)tr.st;
             Run &o = other.back();
-            if (o.sym == tr.ns) { if (o.cnt != INF) { o.cnt += cnt; if (o.cnt > ((i64)1 << 61)) overflow_ = true; } }
+            if (o.sym == tr.ns) { if (o.cnt != INF) { o.cnt += cnt; if (o.cnt > CMAX) overflow_ = true; } }
             else other.push_back(Run{tr.ns, cnt});
             return;
         }
@@ -198,19 +239,19 @@ struct Sim {
         Run &o = tgt.back();
         if (o.sym == tr.ns) { if (o.cnt != INF) o.cnt += 1; }
         else tgt.push_back(Run{tr.ns, 1});
-        q = tr.nq; d = tr.nd; steps += tr.st;
+        q = tr.nq; d = tr.nd; steps += (u128)tr.st;
     }
 
     Rule try_prove(const Past &old, uint64_t nloops) {
         nproofs++;
-        vector<SRun> SL, SR; vector<i64> mins; vector<pair<int, int>> home; int nv = 0;
+        vector<SRun> SL, SR; vector<i128> mins; vector<pair<int, int>> home; int nv = 0;
         size_t nl = L.size() < (size_t)W ? L.size() : W, nr = R.size() < (size_t)W ? R.size() : W;
         for (int side = 0; side < 2; side++) {
             const vector<Run> &src = side == 0 ? old.L : old.R; const vector<Run> &cur = side == 0 ? L : R;
             size_t off = side == 0 ? L.size() - nl : R.size() - nr;
             vector<SRun> &dst = side == 0 ? SL : SR;
             for (size_t i = 0; i < src.size(); i++) {
-                i64 c = src[i].cnt; SRun s; s.sym = src[i].sym;
+                i128 c = src[i].cnt; SRun s; s.sym = src[i].sym;
                 if (c != INF && (c != cur[off + i].cnt || c >= gen_thresh)) {
                     s.islin = true; s.cnt = 0; s.lin.c = 0; s.lin.a.push_back(make_pair(nv, (i64)1));
                     mins.push_back(1); home.push_back(make_pair(side, (int)i)); nv++;
@@ -237,7 +278,7 @@ struct Sim {
                 if (!top.islin) { if (top.cnt == 1) stack.pop_back(); else stack.back().cnt = top.cnt - 1; }
                 else {
                     // need count >= 2 under the current minimums
-                    Lin &e = stack.back().lin; i64 lo = e.c;
+                    Lin &e = stack.back().lin; i128 lo = e.c;
                     for (auto &p : e.a) { if (p.second < 0) throw ProofFail(); lo += p.second * mins[p.first]; }
                     if (lo < 2) {
                         if (e.a.size() == 1 && e.a[0].second == 1) mins[e.a[0].first] = 2 - e.c;
@@ -272,40 +313,42 @@ struct Sim {
     bool apply_rule(const Rule &r) {
         size_t nl = L.size() < (size_t)W ? L.size() : W, nr = R.size() < (size_t)W ? R.size() : W;
         size_t offs[2] = {L.size() - nl, R.size() - nr};
-        i64 xs[2 * W + 2]; int nx = 0;
+        i128 xs[2 * W + 2]; int nx = 0;
         for (int side = 0; side < 2; side++) {
             vector<Run> &cur = side == 0 ? L : R; size_t n = side == 0 ? nl : nr;
             if (r.spec[side].size() != n) return false;
             for (size_t i = 0; i < n; i++) {
-                i64 c = cur[offs[side] + i].cnt; int v = r.spec[side][i];
+                i128 c = cur[offs[side] + i].cnt; int v = r.spec[side][i];
                 if (v < 0) { if (c != r.consts[side][i]) return false; }
                 else { if (c == INF || c < r.mins[v]) return false; xs[nx++] = c; }
             }
         }
-        i64 k = -1;
+        i128 k = -1;
         for (size_t v = 0; v < r.deltas.size(); v++) if (r.deltas[v] < 0) {
-            i64 kk = (xs[v] - r.mins[v]) / (-r.deltas[v]) + 1;
+            i128 kk = (xs[v] - r.mins[v]) / (-r.deltas[v]) + 1;
             if (k < 0 || kk < k) k = kk;
         }
         if (k < 0) { nonhalt = "cycle rule repeats forever"; return true; }
-        // all in 128 bits with overflow checks, before anything is changed: a jump that would take a count past 2^61
-        // or the step count past 2^125 is not made, and the run stops with OVERFLOW on the exact state before it
-        const i128 CMAX = (i128)1 << 61; const u128 SMAX = (u128)1 << 125;
-        i128 st, nvs[2 * W + 2];
-        bool bad = __builtin_mul_overflow((i128)k, r.sc, &st);
+        // exact, before anything is changed: a jump that would take a run length past 2^100 or the step count past
+        // 2^250 is not made, and the run stops with OVERFLOW on the exact state before it.  k <= the largest count
+        // <= 2^100; every product below is first bounded by bit lengths so that it fits in 255 bits.
+        i128 nvs[2 * W + 2];
+        bool bad = bits(k) + bits(r.sc) > 250;
+        U256 K = U256::of(k), st = K * U256::of(r.sc), tri = (K * U256::of(k - 1)).half();
         for (size_t v = 0; v < r.deltas.size() && !bad; v++) {
-            nvs[v] = (i128)xs[v] + (i128)k * r.deltas[v];
+            if (bits(r.deltas[v]) + bits(k) > 120) { bad = true; break; }
+            nvs[v] = xs[v] + k * r.deltas[v];
             if (nvs[v] > CMAX) { bad = true; break; }
-            i128 tri = (((i128)k * (k - 1)) / 2), a, b, c;
-            bad = __builtin_mul_overflow(tri, (i128)r.deltas[v], &a) || __builtin_add_overflow((i128)k * xs[v], a, &b)
-                  || __builtin_mul_overflow(r.sa[v], b, &c) || __builtin_add_overflow(st, c, &st);
+            // sa * (k x + k (k - 1) / 2 * delta)
+            if (bits(r.sa[v]) + bits(r.deltas[v]) + 2 * bits(k) > 245 || bits(r.sa[v]) + bits(k) + bits(xs[v]) > 245) { bad = true; break; }
+            st += U256::of(r.sa[v]) * (K * U256::of(xs[v]) + tri * U256::of(r.deltas[v]));
         }
-        if (bad || st < 0 || steps + (u128)st > SMAX) { overflow_ = true; return true; }
+        if (bad || st.neg() || steps + st > SMAX) { overflow_ = true; return true; }
         for (size_t v = 0; v < r.deltas.size(); v++) {
             int side = r.home[v].first, i = r.home[v].second;
-            (side == 0 ? L : R)[offs[side] + i].cnt = (i64)nvs[v];
+            (side == 0 ? L : R)[offs[side] + i].cnt = nvs[v];
         }
-        steps += (u128)st; njumps++;
+        steps += st; njumps++;
         return true;
     }
     bool live() const { return !halted && !nonhalt && !overflow_; }
@@ -343,7 +386,7 @@ struct Sim {
             if (past.size() > 20000) past.clear();
             if (rules.size() > 200000) { rules.clear(); fails.clear(); }
             basic();
-            if (steps > ((u128)1 << 125)) overflow_ = true;
+            if (steps > SMAX) overflow_ = true;
         }
     }
     // tape width in cells; with the back symbol the carried block is put back on the tape behind the head, as
@@ -369,24 +412,29 @@ struct Sim {
             else if (side.back().cnt != INF) side.back().cnt++;
         }
         string o = "tape " + to_string(base_state()) + " " + to_string(d) + " |";
-        for (size_t i = 1; i < l.size(); i++) o += " " + to_string(l[i].sym) + ":" + to_string(l[i].cnt);
+        for (size_t i = 1; i < l.size(); i++) o += " " + to_string(l[i].sym) + ":" + dec((u128)l[i].cnt);
         o += " |";
-        for (size_t i = 1; i < r.size(); i++) o += " " + to_string(r[i].sym) + ":" + to_string(r[i].cnt);
+        for (size_t i = 1; i < r.size(); i++) o += " " + to_string(r[i].sym) + ":" + dec((u128)r[i].cnt);
         return o;
     }
     void save(const char *fn) const {
         string tmp = string(fn) + ".tmp"; FILE *f = fopen(tmp.c_str(), "wb"); if (!f) return;
         uint64_t nL = L.size(), nR = R.size(); int32_t qq = q, dd = d, kk = K | (back ? 0x100 : 0);
-        fwrite("RLE2", 4, 1, f); fwrite(&kk, 4, 1, f);
-        fwrite(&nmacro, 8, 1, f); fwrite(&steps, 16, 1, f); fwrite(&qq, 4, 1, f); fwrite(&dd, 4, 1, f); fwrite(&nL, 8, 1, f); fwrite(&nR, 8, 1, f);
-        fwrite(L.data(), sizeof(Run), nL, f); fwrite(R.data(), sizeof(Run), nR, f); fclose(f); rename(tmp.c_str(), fn);
+        fwrite("RLE3", 4, 1, f); fwrite(&kk, 4, 1, f);
+        fwrite(&nmacro, 8, 1, f); fwrite(steps.w, 8, 4, f); fwrite(&qq, 4, 1, f); fwrite(&dd, 4, 1, f); fwrite(&nL, 8, 1, f); fwrite(&nR, 8, 1, f);
+        for (int side = 0; side < 2; side++) for (const Run &r : side == 0 ? L : R) {
+            int32_t sym = r.sym; fwrite(&sym, 4, 1, f); fwrite(&r.cnt, 16, 1, f);
+        }
+        fclose(f); rename(tmp.c_str(), fn);
     }
     // 1 loaded, 0 no file, -1 the file is for another block size or back-symbol setting
     int load(const char *fn) {
         FILE *f = fopen(fn, "rb"); if (!f) return 0;
         uint64_t nL, nR; int32_t qq, dd; char mg[4];
         if (fread(mg, 4, 1, f) != 1) { fclose(f); return 0; }
-        if (memcmp(mg, "RLE2", 4) == 0) {
+        // RLE3: 256-bit steps and 128-bit counts; RLE2 and the headerless first format: 128-bit steps, 64-bit counts
+        bool v3 = memcmp(mg, "RLE3", 4) == 0;
+        if (v3 || memcmp(mg, "RLE2", 4) == 0) {
             int32_t kk;
             if (fread(&kk, 4, 1, f) != 1 || kk != (K | (back ? 0x100 : 0))) { fclose(f); return -1; }
         } else {
@@ -395,14 +443,29 @@ struct Sim {
             fseek(f, 0, SEEK_SET);
         }
         if (fread(&nmacro, 8, 1, f) != 1) { fclose(f); return 0; }
-        if (fread(&steps, 16, 1, f) != 1 || fread(&qq, 4, 1, f) != 1 || fread(&dd, 4, 1, f) != 1 || fread(&nL, 8, 1, f) != 1 || fread(&nR, 8, 1, f) != 1) { fclose(f); return 0; }
+        steps = U256();
+        if (fread(steps.w, 8, v3 ? 4 : 2, f) != (v3 ? 4u : 2u) || fread(&qq, 4, 1, f) != 1 || fread(&dd, 4, 1, f) != 1 || fread(&nL, 8, 1, f) != 1 || fread(&nR, 8, 1, f) != 1) { fclose(f); return 0; }
         L.resize(nL); R.resize(nR);
-        if (fread(L.data(), sizeof(Run), nL, f) != nL || fread(R.data(), sizeof(Run), nR, f) != nR) { fclose(f); return 0; }
+        for (int side = 0; side < 2; side++) for (Run &r : side == 0 ? L : R) {
+            int32_t sym; i64 c64;
+            if (v3) { if (fread(&sym, 4, 1, f) != 1 || fread(&r.cnt, 16, 1, f) != 1) { fclose(f); return 0; } }
+            else { int32_t pad; if (fread(&sym, 4, 1, f) != 1 || fread(&pad, 4, 1, f) != 1 || fread(&c64, 8, 1, f) != 1) { fclose(f); return 0; } r.cnt = c64; }
+            r.sym = sym;
+        }
         fclose(f); q = qq; d = dd; return 1;
     }
 };
 
-static string dec(u128 x) { if (x == 0) return "0"; string s; while (x) { s = char('0' + (int)(x % 10)) + s; x /= 10; } return s; }
+static string dec(U256 x) {
+    if (x.zero()) return "0";
+    string s;
+    while (!x.zero()) {
+        u128 rem = 0;
+        for (int i = 3; i >= 0; i--) { u128 cur = (rem << 64) | x.w[i]; x.w[i] = (uint64_t)(cur / 10); rem = cur % 10; }
+        s += char('0' + (int)rem);
+    }
+    reverse(s.begin(), s.end()); return s;
+}
 static double now() { return chrono::duration<double>(chrono::steady_clock::now().time_since_epoch()).count(); }
 
 // K = 1..6 with and without the back symbol, `each` seconds apiece, round robin in slices; furthest first
@@ -452,7 +515,7 @@ int main(int argc, char **argv) {
         if (ck) { fprintf(stderr, "no checkpoint with K = auto: give the K the probe chose\n"); return 2; }
         auto ranked = probe(probe_each, mx);
         printf("probe:");
-        for (auto &r : ranked) printf(" %s:%.2f%s", r->label().c_str(), r->steps ? log10((double)r->steps) : 0.0,
+        for (auto &r : ranked) printf(" %s:%.2f%s", r->label().c_str(), !r->steps.zero() ? log10(r->steps.dbl()) : 0.0,
                                       r->halted ? "H" : r->nonhalt ? "N" : r->overflow_ ? "O" : "");
         printf("\n"); fflush(stdout);
         sp = move(ranked[0]);
