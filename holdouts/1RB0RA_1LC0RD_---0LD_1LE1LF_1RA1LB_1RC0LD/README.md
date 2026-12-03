@@ -25,6 +25,70 @@ reduction: a generated automaton recognises a set of configurations that holds t
 machine's steps and holds no halting configuration, so the binary word on the right, which looked like an
 unexplained cellular automaton, stays inside a regular language.
 
+## How the upstream proof works (studied 3 December 2026)
+
+Recompiled here at busycoq BB6 69c20cb with Coq 8.20.1 (37 s; `Print Assumptions` lists only the PrimInt63/Uint63 and
+PArray primitives). The file has about 150 lines, and nearly all of them are a *generator*. The proof itself is busycoq's
+generic FAR checker (`verify/CTL.v`, module `FAR`). That checker takes any computable DFA transition function
+(`dfa_trans : K -> Sym -> dir -> global_state -> K * global_state`), explores it lazily, and checks that the tape
+language it defines contains the start, is closed under the machine's steps and contains no halting configuration.
+Soundness does not depend on how the DFA was found: hash collisions or bad sampling can only make the check fail.
+
+**What the generator does** (the theorem is about the mirror image, so "west" below is this machine's left end):
+
+1. *The binary zone is a number.* After a rightward sweep the zone reads as 4-cell tokens. The file's `digits`
+   writes digit 0 as `1100` and digit 1 as `1110`, and `parse` reads them back with the least significant digit at the
+   east end. The rest of the tape is the end marker `10110`, the block `(110)^n` and a few junk cells (`j`).
+2. *Sample round trips.* `example` builds a synthetic tape
+   `10110 (110)^32 [junk j] [high digits p] [low digits u] [fixed east tail]` and runs the machine from the east end
+   in state D until it returns there (at most 100,000 steps). It then reads the new tape back as a pair `(j', p')`.
+   `normalize` keeps only the top 1 to 19 bits of `p'`; how many depends on the junk. The comment says these are
+   "enough high bits to distinguish future west-end behaviour".
+3. *Explore the abstraction.* `explore` starts from `(1, 901018)` and follows every new `(j, p)` pair, trying 32 low-digit
+   words `u` at the start and 4 later ("to exercise the distinct input ports"). Instrumented here: it closes after
+   **348 abstract states**, with no new state left to visit.
+4. *Learn an NFA from crossing histories.* While these sample runs execute, every cell boundary gets a label: its
+   place in the synthetic tape's grammar (`tag`), plus a hash of the states in which the head has crossed it during this
+   round trip (`hist`). Each time a cell is left eastward, the edge `label(x) --bit--> label(x+1)` is added. The
+   result is a nondeterministic automaton whose paths spell the tapes that one round trip can produce.
+5. *Transient and DFA.* `prefixes` records the exact tape prefixes of the first 155,479 steps from blank. The DFA
+   state is a pair: the hash of a subset of NFA vertices (subset construction, done lazily and cached inside the
+   checker's global state), and the exact prefix while it is still one of the recorded ones. When the prefix leaves
+   that set, it falls into a sink.
+
+**What it says about the machine.** The method needs every round trip to be a finite transduction. Measured by
+`tools/c/xseq.c`, counting epochs at left-end extensions: across 5,719 epochs in 10^8 steps, no boundary is crossed
+more than 36 times in an epoch, and only 117 distinct crossing sequences occur in the second half of the run, none of
+them new. The divide-by-3 law below is a guess at why so few bits are needed. The proof does not depend on it.
+
+**The divide-by-3 law (observed here, `py/div3.py`).** Read the zone at a visit to the right end as a binary number
+`a` with `L` digits (token `0110` = 0, `0111` = 1, most significant digit at the left). In most cases the zone one
+right-end visit later has `L+1` digits, and its number `b` satisfies
+
+    3 b = a + m 2^L,   m in {2, 3, 4}
+
+Exactly one `m` in {2, 3, 4} makes the right side divisible by 3, so the law is deterministic. Up to 8·10^7 steps it
+holds for all 81 consecutive pairs that parse with tail `100` (m = 2: 37, m = 3: 28, m = 4: 16). In 13 more pairs the
+junk cells changed from `111` to nothing, and the law was not checked. In fractions, `x = a/2^L` goes to
+`x' = (x + m)/6`. So one round trip divides the number by 3 starting from its west end, which a finite-state sweep can
+do (the remainder is the state). The top bits of the result depend only on `m` and the top bits of `a`. That is why
+an abstraction that keeps a few top bits, and branches over the low digits, can close.
+
+**Does it carry over?** We ran the same crossing-sequence screen on all 608 holdouts (10^8 steps, both ends; results
+in the project files, `notes/xseq-screen-608-20261203.txt`). Bounded crossings are common: 262 machines have, at one
+end, at most 400 distinct sequences and none new in the second half. Most of these are plain bouncers, where the
+crossings were never the obstacle. Among the 17 machines labelled Spaghetti, only this one passes. The other 16 have
+3,300 to 590,000 distinct crossing sequences per half-run (at their better end), and most of those are new in the second
+half. Their round trips are not finite transductions at this scale, so this generator, which learns from crossing
+histories, would not close for them without a different idea. The screen is not a test for FAR in general:
+`1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF` fails it badly (470,000 sequences), yet it now has a FAR proof with a
+hand-designed DFA (below). The
+general lesson for this repository: busycoq accepts a FAR certificate whose DFA is *computed* (lazily, with a
+global cache) rather than listed. The commit before this one (011f8d6) also rewrote the earlier recursive proof of
+`1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF` as such a FAR certificate, with a hand-written DFA of about 40 classes.
+So any invariant that can be read by a finite automaton over each side of the tape, even one with a very large
+state count, can be submitted this way.
+
 ## The sweeps
 
 A visit to the right end adds 3 cells; a visit to the left end adds 10 to 64 (the head bounces several times near the left end before leaving). The

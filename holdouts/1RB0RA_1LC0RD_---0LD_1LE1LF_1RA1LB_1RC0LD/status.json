@@ -76,6 +76,18 @@
    "where": "<code>py/sweeps.py</code>"
   },
   {
+   "level": "heuristic",
+   "title": "The binary zone divides by 3 every round trip",
+   "text": "Read the zone at a visit to the right end as a binary number <code>a</code> with <code>L</code> digits (token <code>0110</code> = 0, <code>0111</code> = 1, most significant digit on the left). In all 81 consecutive pairs of right-end visits up to step 8&middot;10<sup>7</sup> where both zones parse, the next number <code>b</code> satisfies <code>3b = a + m&middot;2<sup>L</sup></code>, where <code>m</code> is the one value in {2, 3, 4} that makes the right side divisible by 3. In 13 further pairs the junk cells next to the block changed and the law was not checked. The busycoq proof uses the same digit encoding and keeps only the top bits of this number.",
+   "where": "<code>py/div3.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Bounded crossing sequences",
+   "text": "Cut the run into epochs at the visits that extend the left end: 5,719 epochs in the first 10<sup>8</sup> steps. No cell boundary is crossed more than 36 times in one epoch, and the second half of the run uses only 117 distinct crossing sequences, none of them new. So each epoch is a finite transduction of the tape, which is what the crossing-history automaton of the busycoq proof relies on. Of the 17 holdouts labelled Spaghetti, this is the only one with this property.",
+   "where": "<code>tools/c/xseq.c</code>"
+  },
+  {
    "level": "trusted",
    "title": "The halting state is never close",
    "text": "C0 is the only halting transition and C is entered only by B0 (1LC). When B comes from A (A0 = 1RB) the cell C reads is the 1 A just wrote, so a halt needs B to come from E1 (1LB) onto two 0s: the pattern <code>0 0 E&gt;1</code>. In the first 10<sup>9</sup> steps C is entered 100,516,612 times and reads 1 every time.",
@@ -151,6 +163,19 @@
     "eyebrow": "Halting",
     "heading": "What a halt would need",
     "html": "<p>C0 is the only halting transition, and C is entered only from B on a 0 (writing 1, moving left). B is entered from A0 (1RB) and from E1 (1LB). After A0, the cell C reads is the 1 A has just written, so that path never halts. A halt needs E reading a 1 with two 0s to its left: <code>0 0 E&gt;1</code>. In the first 10<sup>9</sup> steps C is entered 100,516,612 times and reads 1 every time; no halt in 10<sup>10</sup> steps.</p>"
+   },
+   {
+    "id": "far",
+    "eyebrow": "How it was decided",
+    "heading": "A computed automaton, and a number divided by 3",
+    "html": [
+     "<p>The proof that settles this machine (busycoq BB6 <code>verify/SpaghettiS16FAR.v</code>, about 150 lines, compiled here in 37 s) is a <b>finite-automata reduction</b>. busycoq's generic checker takes a deterministic automaton that reads the tape from one end, builds the language of configurations it describes, and checks three things: the blank start is in it, every step keeps you in it, and no halting configuration is in it. The automaton is not written out. It is <i>computed</i>, lazily, by a generator inside the proof file, and no assumption about the generator enters the proof: a bad generator can only make the check fail.</p>",
+     "<p><b>The generator</b> treats the binary zone as a number. In the proof's own encoding (mirrored), digit 0 is the 4-cell token <code>1100</code> and digit 1 is <code>1110</code>. It builds synthetic tapes <code>10110 (110)<sup>32</sup> [junk] [high digits] [low digits] [tail]</code>, runs one round trip, and reads the result back. It keeps only the top 1 to 19 digits, which is all that matters for the far end. Starting from one seed, the set of reachable abstract states closes after 348 states. During these sample runs every cell boundary is labelled by its place in the synthetic tape and by the states in which the head has crossed it. The labelled edges form a nondeterministic automaton, which the checker determinizes on the fly. The exact tapes of the first 155,479 steps are kept separately for the transient.</p>",
+     "<p><b>Why so little information is enough.</b> Read the zone at a right-end visit as a binary number <code>a</code> with <code>L</code> digits (<code>0110</code> = 0, <code>0111</code> = 1). One round trip later, in every clean case up to 8&middot;10<sup>7</sup> steps, the zone holds <code>b = (a + m&middot;2<sup>L</sup>) / 3</code>, with <code>m</code> the one value in {2, 3, 4} that makes the division exact. As a fraction, <code>x = a/2<sup>L</sup></code> goes to <code>(x + m)/6</code>. Dividing by 3 from the most significant digit is something a finite sweep can do, because the remainder is the only state it needs. The leading digits of the result depend only on <code>m</code> and on the leading digits of <code>a</code>. Try it:</p>",
+     "<div class=\"div3\" style=\"margin:1em 0\"><label>zone digits <input id=\"d3in\" value=\"011000110011111010010111\" style=\"font-family:var(--mono,monospace);width:min(100%,28em)\"></label> <button id=\"d3go\" type=\"button\">one round trip</button><pre id=\"d3out\" style=\"overflow-x:auto;white-space:pre\"></pre></div>",
+     "<script>(function(){var i=document.getElementById('d3in'),o=document.getElementById('d3out'),g=document.getElementById('d3go');if(!i||typeof BigInt==='undefined')return;function step(){var s=i.value.replace(/[^01]/g,'');if(!s){o.textContent='enter digits 0 and 1';return;}var a=BigInt('0b'+s),L=BigInt(s.length),P=1n<<L,m=2n;while((a+m*P)%3n!==0n)m++;var b=(a+m*P)/3n,t=b.toString(2);while(t.length<s.length+1)t='0'+t;o.textContent='a = '+s+'  ('+s.length+' digits)\\nm = '+m+'\\nb = '+t+'  ('+t.length+' digits)\\nx = '+(Number(a)/Number(P)).toFixed(4)+'  ->  '+((Number(a)/Number(P)+Number(m))/6).toFixed(4);i.value=t;}g.addEventListener('click',step);})();</script>",
+     "<p>Rule observed with <code>py/div3.py</code> (heuristic, not proved here); the proof does not need it. Of the 608 holdouts, 262 show bounded crossing sequences at one end (most are plain bouncers), but among the 17 labelled Spaghetti only this machine does, so this generator does not carry over to them directly.</p>"
+    ]
    },
    {
     "id": "shape",

@@ -157,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/c/tmrun.c</code></p>
       </div>
       <div class="card">
+        <h3>Bounded crossing sequences</h3>
+        <p>Cut the run into epochs at the visits that extend the left end: 5,719 epochs in the first 10<sup>8</sup> steps. No cell boundary is crossed more than 36 times in one epoch, and the second half of the run uses only 117 distinct crossing sequences, none of them new. So each epoch is a finite transduction of the tape, which is what the crossing-history automaton of the busycoq proof relies on. Of the 17 holdouts labelled Spaghetti, this is the only one with this property.</p>
+        <p class="where"><code>tools/c/xseq.c</code></p>
+      </div>
+      <div class="card">
         <h3>The halting state is never close</h3>
         <p>C0 is the only halting transition and C is entered only by B0 (1LC). When B comes from A (A0 = 1RB) the cell C reads is the 1 A just wrote, so a halt needs B to come from E1 (1LB) onto two 0s: the pattern <code>0 0 E&gt;1</code>. In the first 10<sup>9</sup> steps C is entered 100,516,612 times and reads 1 every time.</p>
         <p class="where">direct simulation</p>
@@ -183,6 +188,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The binary zone</h3>
         <p>Right of the block, at the left-end visits, the tape is single 1s separated by one or three 0s (24,768 of 24,769 runs of 1s have length 1; the runs of 0s: 16,366 of length 1, 8,368 of length 3, 35 others) in the first 3·10<sup>8</sup> steps: a binary word, <code>01</code> and <code>0001</code>, of about 23% of the tape, rewritten every round trip.</p>
         <p class="where"><code>py/sweeps.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The binary zone divides by 3 every round trip</h3>
+        <p>Read the zone at a visit to the right end as a binary number <code>a</code> with <code>L</code> digits (token <code>0110</code> = 0, <code>0111</code> = 1, most significant digit on the left). In all 81 consecutive pairs of right-end visits up to step 8&middot;10<sup>7</sup> where both zones parse, the next number <code>b</code> satisfies <code>3b = a + m&middot;2<sup>L</sup></code>, where <code>m</code> is the one value in {2, 3, 4} that makes the right side divisible by 3. In 13 further pairs the junk cells next to the block changed and the law was not checked. The busycoq proof uses the same digit encoding and keeps only the top bits of this number.</p>
+        <p class="where"><code>py/div3.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
