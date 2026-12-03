@@ -94,6 +94,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card proof">
+        <h3>A stack reduction in DeepMind's Lean, compiled here (halting stays open)</h3>
+        <p><a href="https://github.com/google-deepmind/cryptids/blob/84769e6/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RCHHH.lean">M_1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RCHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/58">google-deepmind/cryptids pull request 58</a> (Tom Zahavy, 3 December 2026; open, not merged into their main branch) proves <code>HasStackReduction target</code>: from blank tape the run enters a family of configurations described by stacks of digit tuples, with bounded-prefix views at both ends, that is closed under the machine's steps up to halting. This turns the question into one about a stack system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 3 December 2026 at the head of the stacked pull requests 55 to 58 (commit <code>84769e6</code>): the theorem <code>BusyBeaver.M_1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RCHHH.has_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine.</p>
+      </div>
       <div class="card label">
         <h3>Community label</h3>
         <p>In the community's BB(6) tracker the machine's class is <b>Chaotic Bell Class 3</b>. These are labels read off the run by others, not results.</p>
