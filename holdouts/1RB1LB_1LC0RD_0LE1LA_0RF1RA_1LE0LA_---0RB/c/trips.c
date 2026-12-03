@@ -15,7 +15,10 @@
    With the environment variable TL=n it also prints the last n cells (TL trip hi cells, n up to 20,000) whenever they change
    (input for py/rend_cycle.py). With SEG=n it samples, every n trips, each segment (a maximal run of 0s whose gaps
    are multiples of 3) between lo+40 and 12,000 cells from the right end, and reports per size class the fewest
-   x words (gaps other than 3) any sampled segment had: 0 would be an all-y segment. */
+   x words (gaps other than 3) any sampled segment had: 0 would be an all-y segment.
+   With TA=a TB=b it prints, for each trip k in [a, b) done by the automaton, a line `T k Q-lo hi-Q gap lo`, where gap
+   is the distance between the 0s on both sides of the turn after it (the new wall is R_K with gap 3K+1); input for
+   py/wall_resets.py. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -75,6 +78,7 @@ int main(int argc,char**argv){
   { long p=st; int s=0; for(;;){ int r=GET(t,p); SET(t,p,W[s][r]); int d=D[s][r]; s=S[s][r]; p+=d; steps++; if(p>hi)hi=p; if(p<lo){lo=p;break;} } }
   long tl=getenv("TL")?atol(getenv("TL")):0; static char tlcur[20096],tlprev[20096]; if(tl>20000) tl=20000;
   long segev=getenv("SEG")?atol(getenv("SEG")):0; long minx[4]={1L<<60,1L<<60,1L<<60,1L<<60},minat[4]={0},minsz[4]={0};
+  long tA=getenv("TA")?atol(getenv("TA")):0, tB=getenv("TB")?atol(getenv("TB")):0;
   long nca=0,ntm=0,niso=0,npre=0,bad=0;
   for(long k=0;k<ntrips;k++){
     long Q=firstQ(t,lo,(NB<<6)-128);
@@ -89,6 +93,7 @@ int main(int argc,char**argv){
       long z=zeros(t,lo,Q+1);
       if(mode){ long w0=(lo-64)>>6, w1=(Q+256)>>6; memcpy(t2+w0,t+w0,8*(w1-w0)); }
       ca(t,Q); nca++;
+      if(k>=tA && k<tB){ long a=Q; while(GET(t,a)) a--; long b=Q+1; while(GET(t,b)) b++; printf("T %ld %ld %ld %ld %ld\n",k,Q-lo,hi-Q,b-a,lo); }
       if(mode){ long ns,mx; if(!runtrip(t2,&ns,&mx)){printf("HALT in validation\n");return 0;}
         if(ns!=4*(Q-lo)-6*z+15){ bad++; printf("STEPCOUNT trip %ld\n",k);} 
         long w0=(lo-64)>>6, w1=(Q+256)>>6; if(memcmp(t2+w0,t+w0,8*(w1-w0))){ bad++; printf("MISMATCH trip %ld\n",k);} }

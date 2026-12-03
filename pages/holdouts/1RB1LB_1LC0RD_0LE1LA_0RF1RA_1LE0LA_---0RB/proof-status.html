@@ -257,6 +257,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Sampling every segment between the left end and 12,000 cells from the right end every 1,000 trips up to 4&middot;10<sup>6</sup> trips: none has fewer than 100 0s, and the fewest <code>x</code> words seen are 195 of 450 (segments of 100 to 999 0s) and 466 of 1,006 (1,000 or more). An all-<code>y</code> segment, the only way left to a halt, would need 0.</p>
       </div>
       <div class="card">
+        <h3>The bulk walls reset like coin flips</h3>
+        <p>After a turn a wall is R<sub>K</sub> with K = m' + m (the distances to the next 0 on each side); for random segment contents P(K) = (K&minus;1)/2<sup>K</sup>. Over 11,179 turns in trips 10<sup>6</sup> to 1.02&middot;10<sup>6</sup> the counts match (2,837, 2,744, 2,021, 1,410 for K = 2..5 against 2,795, 2,795, 2,096, 1,397; chi-square 17.5 on 11 degrees of freedom; <code>py/wall_resets.py</code>). The bulk acts like independent counters over random bit strings; with every segment beyond the proved window holding at least 100 0s, a halt has probability about 2<sup>&minus;100</sup> per trip or less. A probabilistic non-halter: a proof must exclude the all-110 coincidence outright.</p>
+      </div>
+      <div class="card">
         <h3>A defect's lifetime is one map on the gap</h3>
         <p>Read the gap with the defect as constant term, <code>W = 1 + g<sub>0</sub> z + &hellip;</code> over GF(2). Shielded sweeps multiply <code>W</code> by <code>1 + z</code>; a jump strips the leading run of ones and the run of zeros after it (<code>L = j + a + 2</code> slots) and, with the clock, gives <code>F(W) = (1 + z)<sup>L</sup> C</code> at the next jump. The left words fix only the first jump. Every deep sweep of the real run to 1.2&middot;10<sup>7</sup> steps (54 shielded, 10 jumps, 3 merges) follows the rules, the gap agrees with the model on every word the old gap determines (63 of 63), and all 10 jumps and merges after a first jump came on the clock. For random gaps the run of ones at a jump is geometric (<code>py/fmap.py</code>), so the map does not by itself prevent a halt; the real run had <code>j</code> = 0 or 1 at every jump.</p>
         <p class="where"><code>c/turns.c</code>, <code>py/defect_life.py</code>, <code>py/fmap.py</code></p>
@@ -308,7 +312,8 @@ python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/jump_gaps.py turns
 gcc -O2 -o trips holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/c/trips.c &amp;&amp; ./trips 300000 1 &amp;&amp; ./trips 10000000 0
 python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/rend_cycle.py   # with TL=100 ./trips 3000000 0 | grep ^TL &gt; tl.txt: add tl.txt
 python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/lend_closure.py 30
-gcc -O2 -o rend_orbit holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/c/rend_orbit.c &amp;&amp; TL=12000 ./trips 600000 0 10000000 | grep ^TL | tail -1 | cut -d&#x27; &#x27; -f4 &gt; tail.txt &amp;&amp; ./rend_orbit 3000 tail.txt</code></pre>
+gcc -O2 -o rend_orbit holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/c/rend_orbit.c &amp;&amp; TL=12000 ./trips 600000 0 10000000 | grep ^TL | tail -1 | cut -d&#x27; &#x27; -f4 &gt; tail.txt &amp;&amp; ./rend_orbit 3000 tail.txt
+TA=1000000 TB=1020000 ./trips 1020000 0 10000000 | grep &#x27;^T &#x27; &gt; turns.txt &amp;&amp; python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/wall_resets.py turns.txt</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/status.json</code>; edit that file and rebuild rather than editing this page.</p>
