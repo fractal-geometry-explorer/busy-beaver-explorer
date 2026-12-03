@@ -41,9 +41,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 2.69&middot;10<sup>37</sup> steps (accelerated run, blocks of 2 and a back symbol)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,886,200,000 macro steps from blank tape without a halt, in 241 seconds. That is more than 2.69&middot;10<sup>37</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE 2b 1886200000</code>"
+   "title": "No halt in the first 1.64&middot;10<sup>38</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 3,210,000,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 1.64&middot;10<sup>38</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE 2b 3210000000</code>"
   },
   {
    "level": "heuristic",
@@ -116,8 +116,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "2.69&middot;10<sup>37</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, back symbol)."
+    "value": "1.64&middot;10<sup>38</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
    },
    {
     "level": "trusted",
@@ -214,7 +214,7 @@
    }
   ]
  },
- "summary": "Bouncer 1^x 0 (10)^y: each sweep turns two 1s into two 10 pairs; every reset starts from 1 1 0 (10)^y with ternary rounds (proved in Lean) that end in nested rounds; the resets from y = 1461, 3158, 5834 halt. Accelerated run: no halt in 2.69e37 steps.",
+ "summary": "Bouncer 1^x 0 (10)^y: each sweep turns two 1s into two 10 pairs; every reset starts from 1 1 0 (10)^y with ternary rounds (proved in Lean) that end in nested rounds; the resets from y = 1461, 3158, 5834 halt. Accelerated run: no halt in 1.64e38 steps.",
  "family": "two-region bouncer with a Collatz-like reset",
  "decision": "open"
 }

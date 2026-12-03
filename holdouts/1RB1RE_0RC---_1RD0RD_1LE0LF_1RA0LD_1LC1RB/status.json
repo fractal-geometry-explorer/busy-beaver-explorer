@@ -119,9 +119,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 1.77&middot;10<sup>37</sup> steps (accelerated run, blocks of 2 and a back symbol)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,881,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.77&middot;10<sup>37</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB 2b 1881200000</code>"
+   "title": "No halt in the first 1.60&middot;10<sup>38</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 3,180,000,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 1.60&middot;10<sup>38</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB 2b 3180000000</code>"
   },
   {
    "level": "trusted",
@@ -164,8 +164,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "1.77&middot;10<sup>37</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, back symbol)."
+    "value": "1.60&middot;10<sup>38</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
    },
    {
     "level": "kernel",
@@ -275,7 +275,7 @@
    }
   ]
  },
- "summary": "One drain mechanism at every scale: a block of 1s is drained into pairs, the same sweep runs a ternary counter, and a drain of the wrong parity wipes its block into a gap where a copy of the whole run restarts; it halts only if a gap has one of a sparse set of fatal sizes (3, 29, 75, 115, 289, ...), open and Collatz-like. Accelerated run: no halt in 1.77e37 steps.",
+ "summary": "One drain mechanism at every scale: a block of 1s is drained into pairs, the same sweep runs a ternary counter, and a drain of the wrong parity wipes its block into a gap where a copy of the whole run restarts; it halts only if a gap has one of a sparse set of fatal sizes (3, 29, 75, 115, 289, ...), open and Collatz-like. Accelerated run: no halt in 1.60e38 steps.",
  "family": "self-similar drain (nested ternary counter)",
  "decision": "open"
 }
