@@ -1,5 +1,5 @@
 {
- "_source": "Proofs and labels from outside this repository, as read on 19 November 2026; pull requests #43 to #68 compiled here on 21 November 2026 (pull requests up to #109; #98, #99 and #101 were closed unmerged: #98 and #99 were valu42 resubmitting of our own Coq proofs of 1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD--- and 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE, which we submitted ourselves as #108 and #109, and #101 is an earlier copy of #100). 'prs': pull requests open (not merged, not reviewed by the maintainer) on github.com/ccz181078/busycoq that contain a Rocq proof about the machine; none was compiled here unless the entry has 'compiled' (Coq version, busycoq BB6 commit it was built on, date, seconds, theorem, and the axioms Print Assumptions reports; [] means closed under the global context; 'note' says when the audit file bridges a second instance of busycoq's TM functor). 'merged': proved in busycoq's BB6 branch ('pr' names the merged pull request; on 26 November 2026 the maintainer merged 25 pull requests, #43 to #114, into BB6 at 9c078ca, covering 37 machines, every merged file byte-identical to the copy compiled here). 'tracker': the class the community's BB(6) tracker spreadsheet gives the machine and whether its 3 November 2026 edition lists it as a cryptid; heuristic labels, not results. 'deepmind': the machine's Lean file in google-deepmind/cryptids (BusyBeaver/BB6, commit 3647718, 12 November 2026), not compiled here; kind 'halts' or 'nonhalting' (a proof of the verdict), 'map' (a halts-iff theorem for an explicit map; 'here' says whether this repository proves one too: 'iff', 'conditional' or 'none'), 'reduction' (a structural stack, odometer or transducer reduction), 'acceleration' (a proved acceleration, halting left open) or 'cryptid' (classed as a hard cryptid); 'compiled': the file was built here (Lean version, module, theorem, axioms, seconds, date). 'rocq_pr' is the open busycoq pull request with a Rocq proof of the same verdict; 'rocq_relation' is 'same' when DeepMind's Alex Havrilla submitted it as a Rocq version of DeepMind's own Lean proof (pull requests 47-53, opened 3 November, before the Lean appeared in cryptids on 6 November) and 'different' when it is someone else's independent proof by another method (pull request 44, Alk). Merge status rechecked with git on 17 November 2026: busycoq's BB6 branch has not moved since 3 November, so none of these pull requests is merged. 'wiki_solved': the bbchallenge wiki export of 17 November 2026 lists the machine as solved. 'coq_here': Coq proofs in this repository, on busycoq's definitions. Edit by hand, then run python3 holdouts/build_pages.py. Pull requests #110 to #112 compiled here on 24 November 2026. DeepMind's open cryptids pull request 37 (Tom Zahavy, 21 November 2026, head ee4318b, 21 single-file BB(6) proofs) compiled here on 24 November 2026; entries from it carry 'pr' and 'commit', and 'earlier' keeps the main-branch entry it replaces. Pull requests #113 to #119 compiled here on 25 November 2026. DeepMind's open cryptids pull request 42 (Tom Zahavy, 26 November 2026, head 84c3ef8, 13 single-file BB(6) proofs) compiled here on 27 November 2026. On 27 November 2026 the maintainer merged 40 more pull requests into BB6 (head 70a1ffc): #47, #54, #56, #58, #61 to #63, #65, #69 to #80, #83 to #85, #87 to #89, #91, #93 to #96, #104, #105, #107, #111 and #115 to #119, covering 46 holdouts that were already decided here plus the #77 equivalence (#65 is about the champion, not a holdout). Except for #61 to #63, the maintainer rewrote each proof before merging (shared libraries, certificates computed instead of stored), so those 'merged' entries carry 'revised': true and 'files' (the files in BB6 that now hold the proof); the 'compiled' entries are the pull requests' own versions; 'rechecked' (28 November 2026) says the merged, revised version was rebuilt here at 70a1ffc with Coq 8.20.1 (all 51 files the merges added compile), with the theorem and the axioms Print Assumptions reports. 'native': true means the merged version uses native_cast_no_check, so it also trusts Coq's native compiler. 'merged_equivalence': a merged halts-iff theorem between two open holdouts; it decides neither. Pull request #121 (Alk) compiled here on 28 November 2026 at BB6 70a1ffc. On 28 November 2026 the maintainer merged #108 and #109 (ours; rewritten to reuse the checked #100 accelerator through PR100RunShared.v) and #121 (unchanged) into BB6 (head 44c84f5). DeepMind merged cryptids pull requests 37 (26 November 2026, d1d231a) and 42 (27 November 2026, a63a9e0) into their main branch; 'main' on those entries gives the main commit rebuilt here (745c4e2, 29 November 2026, all 34 files), the merge commit, and 'identical' (whether the merged file is byte-identical to the pull-request version compiled earlier). On 30 November 2026 bbchallenge's new list of 515 holdouts replaced the 608 list here as the upstream reference: 'upstream_list' describes it and 'off_515' marks the 93 machines no longer on it; 'pending_pr' marks the nine machines still on it that open busycoq pull requests solve. Pull requests #122 to #125 compiled here on 30 November 2026 at BB6 b89dd09 with Coq 8.20.1 (all closed or primitive-integer axioms only). On 30 November 2026 the maintainer merged #122 (visvirial: Alk's pushdown-saturation proof of 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---, with the stored 11,253-state automaton replaced by one generated in Gallina) unchanged (head b89dd09). #123 to #125 (Alex Havrilla, Rocq translations of Lean proofs) are open. On 1 December 2026 (01:25 UTC) the maintainer merged #123 into BB6 (a72b759) after rewriting it as a generated FAR certificate on the mirrored machine (1LB0RD_1RC0LE_---1RD_1RE1RA_1LA0RF_1RC1LE); the merged file compiles here with Coq 8.20.1 (23 s, native compiler off) and rests only on the PrimInt63/Uint63 and PArray primitives. On 1 December 2026 the maintainer replaced the merged #112 proof in BB6 with a raw FAR certificate (011f8d6); it compiles here and rests only on the PrimInt63/Uint63 and PArray primitives, so that entry now carries 'revised' and 'rechecked'. 'reductions': open busycoq pull requests that prove a halts-iff reduction to an abstract machine (no verdict), compiled here: #127 (Vis Virial, 1 December 2026) for 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB and its state-renamed twin 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE. On 2 December 2026 the maintainer merged #124 (eaeea70) and #125 (1e5969c), both rewritten into much shorter proofs, and proved the holdout 1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD never halts directly in BB6 (69c20cb, verify/SpaghettiS16FAR.v, a generated finite-automata reduction stated for the mirror image); a 'merged' entry without 'pr' but with 'rechecked' is such a maintainer proof compiled here.",
+ "_source": "Proofs and labels from outside this repository, as read on 19 November 2026; pull requests #43 to #68 compiled here on 21 November 2026 (pull requests up to #109; #98, #99 and #101 were closed unmerged: #98 and #99 were valu42 resubmitting of our own Coq proofs of 1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD--- and 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE, which we submitted ourselves as #108 and #109, and #101 is an earlier copy of #100). 'prs': pull requests open (not merged, not reviewed by the maintainer) on github.com/ccz181078/busycoq that contain a Rocq proof about the machine; none was compiled here unless the entry has 'compiled' (Coq version, busycoq BB6 commit it was built on, date, seconds, theorem, and the axioms Print Assumptions reports; [] means closed under the global context; 'note' says when the audit file bridges a second instance of busycoq's TM functor). 'merged': proved in busycoq's BB6 branch ('pr' names the merged pull request; on 26 November 2026 the maintainer merged 25 pull requests, #43 to #114, into BB6 at 9c078ca, covering 37 machines, every merged file byte-identical to the copy compiled here). 'tracker': the class the community's BB(6) tracker spreadsheet gives the machine and whether its 3 November 2026 edition lists it as a cryptid; heuristic labels, not results. 'deepmind': the machine's Lean file in google-deepmind/cryptids (BusyBeaver/BB6, commit 3647718, 12 November 2026), not compiled here; kind 'halts' or 'nonhalting' (a proof of the verdict), 'map' (a halts-iff theorem for an explicit map; 'here' says whether this repository proves one too: 'iff', 'conditional' or 'none'), 'reduction' (a structural stack, odometer or transducer reduction), 'acceleration' (a proved acceleration, halting left open) or 'cryptid' (classed as a hard cryptid); 'compiled': the file was built here (Lean version, module, theorem, axioms, seconds, date). 'rocq_pr' is the open busycoq pull request with a Rocq proof of the same verdict; 'rocq_relation' is 'same' when DeepMind's Alex Havrilla submitted it as a Rocq version of DeepMind's own Lean proof (pull requests 47-53, opened 3 November, before the Lean appeared in cryptids on 6 November) and 'different' when it is someone else's independent proof by another method (pull request 44, Alk). Merge status rechecked with git on 17 November 2026: busycoq's BB6 branch has not moved since 3 November, so none of these pull requests is merged. 'wiki_solved': the bbchallenge wiki export of 17 November 2026 lists the machine as solved. 'coq_here': Coq proofs in this repository, on busycoq's definitions. Edit by hand, then run python3 holdouts/build_pages.py. Pull requests #110 to #112 compiled here on 24 November 2026. DeepMind's open cryptids pull request 37 (Tom Zahavy, 21 November 2026, head ee4318b, 21 single-file BB(6) proofs) compiled here on 24 November 2026; entries from it carry 'pr' and 'commit', and 'earlier' keeps the main-branch entry it replaces. Pull requests #113 to #119 compiled here on 25 November 2026. DeepMind's open cryptids pull request 42 (Tom Zahavy, 26 November 2026, head 84c3ef8, 13 single-file BB(6) proofs) compiled here on 27 November 2026. On 27 November 2026 the maintainer merged 40 more pull requests into BB6 (head 70a1ffc): #47, #54, #56, #58, #61 to #63, #65, #69 to #80, #83 to #85, #87 to #89, #91, #93 to #96, #104, #105, #107, #111 and #115 to #119, covering 46 holdouts that were already decided here plus the #77 equivalence (#65 is about the champion, not a holdout). Except for #61 to #63, the maintainer rewrote each proof before merging (shared libraries, certificates computed instead of stored), so those 'merged' entries carry 'revised': true and 'files' (the files in BB6 that now hold the proof); the 'compiled' entries are the pull requests' own versions; 'rechecked' (28 November 2026) says the merged, revised version was rebuilt here at 70a1ffc with Coq 8.20.1 (all 51 files the merges added compile), with the theorem and the axioms Print Assumptions reports. 'native': true means the merged version uses native_cast_no_check, so it also trusts Coq's native compiler. 'merged_equivalence': a merged halts-iff theorem between two open holdouts; it decides neither. Pull request #121 (Alk) compiled here on 28 November 2026 at BB6 70a1ffc. On 28 November 2026 the maintainer merged #108 and #109 (ours; rewritten to reuse the checked #100 accelerator through PR100RunShared.v) and #121 (unchanged) into BB6 (head 44c84f5). DeepMind merged cryptids pull requests 37 (26 November 2026, d1d231a) and 42 (27 November 2026, a63a9e0) into their main branch; 'main' on those entries gives the main commit rebuilt here (745c4e2, 29 November 2026, all 34 files), the merge commit, and 'identical' (whether the merged file is byte-identical to the pull-request version compiled earlier). On 30 November 2026 bbchallenge's new list of 515 holdouts replaced the 608 list here as the upstream reference: 'upstream_list' describes it and 'off_515' marks the 93 machines no longer on it; 'pending_pr' marks the nine machines still on it that open busycoq pull requests solve. Pull requests #122 to #125 compiled here on 30 November 2026 at BB6 b89dd09 with Coq 8.20.1 (all closed or primitive-integer axioms only). On 30 November 2026 the maintainer merged #122 (visvirial: Alk's pushdown-saturation proof of 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---, with the stored 11,253-state automaton replaced by one generated in Gallina) unchanged (head b89dd09). #123 to #125 (Alex Havrilla, Rocq translations of Lean proofs) are open. On 1 December 2026 (01:25 UTC) the maintainer merged #123 into BB6 (a72b759) after rewriting it as a generated FAR certificate on the mirrored machine (1LB0RD_1RC0LE_---1RD_1RE1RA_1LA0RF_1RC1LE); the merged file compiles here with Coq 8.20.1 (23 s, native compiler off) and rests only on the PrimInt63/Uint63 and PArray primitives. On 1 December 2026 the maintainer replaced the merged #112 proof in BB6 with a raw FAR certificate (011f8d6); it compiles here and rests only on the PrimInt63/Uint63 and PArray primitives, so that entry now carries 'revised' and 'rechecked'. 'reductions': open busycoq pull requests that prove a halts-iff reduction to an abstract machine (no verdict), compiled here: #127 (Vis Virial, 1 December 2026) for 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB and its state-renamed twin 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE. On 2 December 2026 the maintainer merged #124 (eaeea70) and #125 (1e5969c), both rewritten into much shorter proofs, and proved the holdout 1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD never halts directly in BB6 (69c20cb, verify/SpaghettiS16FAR.v, a generated finite-automata reduction stated for the mirror image); a 'merged' entry without 'pr' but with 'rechecked' is such a maintainer proof compiled here. 'dm_stack': a 2nd-order digit-stack reduction (HasStackReduction, no verdict) from DeepMind's open cryptids pull requests 55 to 58 (Tom Zahavy, 2-3 December 2026; 116 new files, plus 8 earlier is_stack_cryptid files upgraded in 56), all built here on 3 December 2026 with Lean v4.35.0-rc4 at the stacked head 84769e6 (1479 s for the build), on the standard axioms only, every transition table matching.",
  "asof": "3 December 2026",
  "busycoq": "https://github.com/ccz181078/busycoq",
  "prs": {
@@ -360,16 +360,67 @@
   "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RBHHH_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RBHHH_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RBHHH_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RBHHH_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bouncer"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RBHHH_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RBHHH_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB": {
@@ -385,6 +436,23 @@
   "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bouncer"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RBHHH_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RBHHH_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA": {
@@ -488,6 +556,23 @@
   "1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bouncer"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RBHHH_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RBHHH_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF": {
@@ -503,6 +588,23 @@
   "1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC": {
    "tracker": {
     "class": "Chaotic Bell Class 2"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RBHHH_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RBHHH_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE": {
@@ -552,6 +654,23 @@
   "1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RBHHH_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RBHHH_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA": {
@@ -597,6 +716,23 @@
   "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA": {
    "tracker": {
     "class": "Cubic Mess"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RBHHH_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RBHHH_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA": {
@@ -646,6 +782,23 @@
   "1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RBHHH_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RBHHH_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB": {
@@ -682,6 +835,23 @@
   "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RBHHH_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RBHHH_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF": {
@@ -792,6 +962,23 @@
   "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---": {
    "tracker": {
     "class": "Chaotic Fractal Type 1"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RDHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RDHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD": {
@@ -1172,6 +1359,23 @@
   "1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_HHH1LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_HHH1LC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---": {
@@ -1192,11 +1396,45 @@
   "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LB_1RC1LC_1LD1RE_HHH0LA_1LE0RF_1RA0LF.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LB_1RC1LC_1LD1RE_HHH0LA_1LE0RF_1RA0LF.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LB_1RC1LC_1LD1RE_HHH0LA_1RE0RF_1RA0LF.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LB_1RC1LC_1LD1RE_HHH0LA_1RE0RF_1RA0LF.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF": {
@@ -1207,6 +1445,23 @@
   "1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA": {
    "tracker": {
     "class": "Spaghetti"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LB_1RC1LE_1LD0RF_HHH1LB_0LA0LC_1LB1RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LB_1RC1LE_1LD0RF_HHH1LB_0LA0LC_1LB1RA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF": {
@@ -1520,6 +1775,23 @@
   "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0REHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0REHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LC_1LC0RB_0LE0LD_1LC---_0RA1LF_1LA1LF": {
@@ -1609,6 +1881,23 @@
   "1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB": {
    "tracker": {
     "class": "Cubic Mess"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_HHH0RB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_HHH0RB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA": {
@@ -1762,21 +2051,89 @@
   "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bouncer"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_HHH0RD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_HHH0RD.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA": {
@@ -1792,6 +2149,23 @@
   "1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---": {
    "tracker": {
     "class": "Cubic Mess"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA": {
@@ -1958,6 +2332,24 @@
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH.lean",
     "how": "IsStackCryptid"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "upgraded": true
    }
   },
   "1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA": {
@@ -2441,6 +2833,23 @@
   "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RFHHH_0LD1RB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RFHHH_0LD1RB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC": {
@@ -2497,11 +2906,45 @@
   "1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA": {
    "tracker": {
     "class": "Quadratic Mess"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_HHH1RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_HHH1RA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---": {
@@ -2618,6 +3061,23 @@
   "1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC": {
    "tracker": {
     "class": "Monotone list"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_0RCHHH_1RD0LA_1RE0RA_1LC0LF_0RC1LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_0RCHHH_1RD0LA_1RE0RA_1LC0LF_0RC1LC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---": {
@@ -2648,6 +3108,23 @@
   "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---": {
    "tracker": {
     "class": "Cubic Mess"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE": {
@@ -2695,6 +3172,23 @@
   "1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---": {
@@ -2705,6 +3199,23 @@
   "1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_HHH1LA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_HHH1LA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---": {
@@ -2715,6 +3226,24 @@
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH.lean",
     "how": "IsStackCryptid"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "upgraded": true
    }
   },
   "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---": {
@@ -2725,6 +3254,24 @@
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH.lean",
     "how": "IsStackCryptid"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "upgraded": true
    }
   },
   "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---": {
@@ -2735,6 +3282,24 @@
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH.lean",
     "how": "IsStackCryptid"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "upgraded": true
    }
   },
   "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---": {
@@ -2745,6 +3310,24 @@
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH.lean",
     "how": "IsStackCryptid"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "upgraded": true
    }
   },
   "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---": {
@@ -2755,6 +3338,24 @@
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH.lean",
     "how": "IsStackCryptid"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "upgraded": true
    }
   },
   "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---": {
@@ -2765,6 +3366,24 @@
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH.lean",
     "how": "IsStackCryptid"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "upgraded": true
    }
   },
   "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---": {
@@ -2775,6 +3394,24 @@
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH.lean",
     "how": "IsStackCryptid"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "upgraded": true
    }
   },
   "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---": {
@@ -3032,6 +3669,23 @@
   "1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0REHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0REHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---": {
@@ -3042,6 +3696,23 @@
   "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bouncer"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LEHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LEHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---": {
@@ -3204,6 +3875,23 @@
   "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bell"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_1RC1RB_1RD0RA_0REHHH_1LF1LA_1LA1LF.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_1RC1RB_1RD0RA_0REHHH_1LF1LA_1LA1LF.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD": {
@@ -3224,6 +3912,23 @@
   "1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RDHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RDHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---": {
@@ -3234,6 +3939,23 @@
   "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LF_0LC1LB_0RD1LA_1RE0RA_HHH1RD_1RC1LF.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LF_0LC1LB_0RD1LA_1RE0RA_HHH1RD_1RC1LF.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD": {
@@ -3249,6 +3971,23 @@
   "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB": {
    "tracker": {
     "class": "Chaotic Bell Class 2"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RFHHH_1LA0LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RFHHH_1LA0LB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE": {
@@ -3478,6 +4217,23 @@
   "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---": {
    "tracker": {
     "class": "Chaotic Fractal Type 1"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA": {
@@ -3644,6 +4400,23 @@
   "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LF_1LC1RF_HHH1LD_0LE0LB_0RA0LA_0RA1RB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LF_1LC1RF_HHH1LD_0LE0LB_0RA0LA_0RA1RB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA": {
@@ -3814,6 +4587,23 @@
   "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bell"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LFHHH_0LD1LA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LFHHH_0LD1LA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE": {
@@ -4290,6 +5080,23 @@
   "1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA": {
    "tracker": {
     "class": "Quadratic Mess"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_HHH1RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_HHH1RA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD": {
@@ -4300,6 +5107,23 @@
   "1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB": {
    "tracker": {
     "class": "Bell eats counter"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RB_0LC0RA_1LE1LD_0LEHHH_1LF0LC_1RA1LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RB_0LC0RA_1LE1LD_0LEHHH_1LF0LC_1RA1LB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_---0LA": {
@@ -4377,6 +5201,23 @@
   "1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bell"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RB_1LCHHH_0LA1LD_1RE0LC_1RF1RE_1RA0RD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RB_1LCHHH_0LA1LD_1RE0LC_1RF1RE_1RA0RD.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---": {
@@ -4408,6 +5249,23 @@
   "1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC": {
    "tracker": {
     "class": "Shift-overflow bouncer counter"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RB_1LC1RA_0LE1LD_0RE1LF_HHH1LA_1LD0LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RB_1LC1RA_0LE1LD_0RE1LF_HHH1LA_1LD0LC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA": {
@@ -4454,6 +5312,23 @@
   "1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bouncer"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RC_0LA0RA_0LD0RA_1LEHHH_0LF1LB_1LA1LD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RC_0LA0RA_0LD0RA_1LEHHH_0LF1LB_1LA1LD.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RC_0LC0LE_1RA0RD_1LB1RF_1LC1LB_0RA---": {
@@ -4568,16 +5443,67 @@
   "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LCHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LCHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LCHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LCHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LCHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LCHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF": {
@@ -4659,6 +5585,23 @@
   "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD": {
    "tracker": {
     "class": "Spaghetti"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RC_1LC0RB_1RE1LD_0LB0LF_HHH0RA_1LB1LD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RC_1LC0RB_1RE1LD_0LB0LF_HHH0RA_1LB1LD.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---": {
@@ -4739,6 +5682,23 @@
   "1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD": {
@@ -4884,6 +5844,23 @@
   "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF": {
    "tracker": {
     "class": "Spaghetti"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RD_0LC1LD_1RA1LA_1RE1LB_HHH0RF_1RA1RF.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RD_0LC1LD_1RA1LA_1RE1LB_HHH0RF_1RA1RF.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA": {
@@ -4969,21 +5946,89 @@
   "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RBHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RBHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RBHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC": {
    "tracker": {
     "class": "Shift-overflow bouncer counter"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RD_1LC0RA_1LF1LD_0RE0LC_HHH1LB_1RB1RC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RD_1LC0RA_1LF1LD_0RE0LC_HHH1LB_1RB1RC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD": {
@@ -4999,6 +6044,23 @@
   "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RD_1RC0LF_0LA0RB_1RE---_1LB1RA_0LE0LF": {
@@ -5202,6 +6264,23 @@
   "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bouncer"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LDHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LDHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF": {
@@ -5272,6 +6351,23 @@
   "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RE_1LCHHH_0RA0LD_1LC1LD_1RF0LA_1RC1RE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RE_1LCHHH_0RA0LD_1LC1LD_1RF0LA_1RC1RE.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RE_1LC0LB_1RD0LB_1RF0LA_1RC---_0RA0LD": {
@@ -5321,6 +6417,23 @@
   "1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE": {
    "tracker": {
     "class": "Cubic Mess"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RE_1LC0RA_1LA1LD_1LAHHH_0RF0LB_0LD1RE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RE_1LC0RA_1LA1LD_1LAHHH_0RF0LB_0LD1RE.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---": {
@@ -5498,6 +6611,23 @@
   "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LBHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB": {
@@ -5561,6 +6691,23 @@
   "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RE_1LC1LF_1RA1LD_0LBHHH_1RF1LE_0LB0RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RE_1LC1LF_1RA1LD_0LBHHH_1RF1LE_0LB0RA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---": {
@@ -5586,6 +6733,23 @@
   "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---": {
    "tracker": {
     "class": "Bell eats counter"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF": {
@@ -5679,11 +6843,45 @@
   "1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bell"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RE_1RC0RC_1LDHHH_0LB1LE_1RF0LD_1RA1RF.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RE_1RC0RC_1LDHHH_0LB1LE_1RF0LD_1RA1RF.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC": {
    "tracker": {
     "class": "Spaghetti"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_HHH0RC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_HHH0RC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD": {
@@ -5719,6 +6917,23 @@
   "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RF_0LC1RE_HHH1LD_1LE0LB_0RF0LD_1RD1RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RF_0LC1RE_HHH1LD_1LE0LB_0RF0LD_1RD1RA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA": {
@@ -5754,11 +6969,45 @@
   "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA": {
    "tracker": {
     "class": "Chaotic Ack-like Bell"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RFHHH_1LE1RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RFHHH_1LE1RA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB": {
    "tracker": {
     "class": "Monotone list"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LBHHH_0LB1RB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LBHHH_0LB1RB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB": {
@@ -5960,6 +7209,23 @@
   "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RCHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RCHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA": {
@@ -6012,6 +7278,23 @@
   "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB": {
    "tracker": {
     "class": "Cubic Mess"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LA_1LC0RE_HHH0LD_1LA0LF_1RA1RE_1LA0LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LA_1LC0RE_HHH0LD_1LA0LF_1RA1RE_1LA0LB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB": {
@@ -6084,6 +7367,23 @@
   "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA": {
    "tracker": {
     "class": "Spaghetti"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_HHH0RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_HHH0RA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---": {
@@ -6104,6 +7404,23 @@
   "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bouncer"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_HHH0RB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_HHH0RB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC": {
@@ -6163,6 +7480,23 @@
   "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LC_0LCHHH_1RE1LD_1RD0LA_1RF0RC_0RA1RC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LC_0LCHHH_1RE1LD_1RD0LA_1RF0RC_0RA1RC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB": {
@@ -6260,6 +7594,23 @@
   "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD": {
    "tracker": {
     "class": "Chaotic Ack-like Bell"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LC_1LAHHH_1LD0LA_1RE0LE_0RF1RE_1LB1RD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LC_1LAHHH_1LD0LA_1RE0LE_0RF1RE_1LB1RD.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---": {
@@ -6312,6 +7663,23 @@
   "1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LC_1LA0RE_0LDHHH_1RE0LF_1RF0RD_1LD0LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LC_1LA0RE_0LDHHH_1RE0LF_1RF0RD_1LD0LB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---": {
@@ -6354,6 +7722,23 @@
   "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_HHH0RC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_HHH0RC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB": {
@@ -6409,11 +7794,45 @@
   "1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB": {
    "tracker": {
     "class": "Quadratic Mess"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LC_1LC0RD_0LE1LA_HHH1RA_1RF0LA_0RF0RB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LC_1LC0RD_0LE1LA_HHH1RA_1RF0LA_0RF0RB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB": {
    "tracker": {
     "class": "Quadratic Mess"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_HHH0RB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_HHH0RB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA": {
@@ -6495,6 +7914,23 @@
   "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LD_0LC0RA_1RA1LC_1RE0LC_HHH1RF_0RD0RB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LD_0LC0RA_1RA1LC_1RE0LC_HHH1RF_0RD0RB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA": {
@@ -6515,6 +7951,23 @@
   "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF": {
    "tracker": {
     "class": "Cubic Mess"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LAHHH_0RB0LF.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LAHHH_0RB0LF.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB": {
@@ -6540,6 +7993,23 @@
   "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RBHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---": {
@@ -6759,6 +8229,23 @@
   "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC": {
    "tracker": {
     "class": "Bouncer + Chaotic Edge"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_HHH1RC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_HHH1RC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB": {
@@ -6780,16 +8267,67 @@
   "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_HHH1RB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_HHH1RB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_HHH1RD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_HHH1RD.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LD_1RC1RF_1LA1RD_1RE0LB_HHH0RA_0LA1RC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LD_1RC1RF_1LA1RD_1RE0LB_HHH0RA_0LA1RC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE": {
@@ -6822,6 +8360,23 @@
   "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bouncer"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LBHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB": {
@@ -7176,6 +8731,23 @@
   "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_HHH1LE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_HHH1LE.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE": {
@@ -7380,6 +8952,23 @@
   "1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_HHH1LD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_HHH1LD.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA": {
@@ -7412,6 +9001,23 @@
   "1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LF_1LC0RD_HHH1LA_0LA0RE_1LA1RA_1LB0LD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LF_1LC0RD_HHH1LA_0LA0RE_1LA1RA_1LB0LD.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE": {
@@ -7442,6 +9048,23 @@
   "1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LAHHH_1RF0LD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LAHHH_1RF0LD.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---": {
@@ -7532,6 +9155,23 @@
   "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RBHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RA_0LC0RA_1RC1LD_0LB1LE_1LF0RC_---0LD": {
@@ -7601,6 +9241,23 @@
   "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD": {
    "tracker": {
     "class": "Bouncer + Chaotic Edge"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RA_0LC0RF_1LD1LC_1RE1LB_HHH0RA_1RF0RD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RA_0LC0RF_1LD1LC_1RE1LB_HHH0RA_1RF0RD.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA": {
@@ -7617,6 +9274,23 @@
   "1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_HHH1RE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_HHH1RE.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC": {
@@ -7738,11 +9412,45 @@
   "1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bell"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LFHHH_1RA1RB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LFHHH_1RA1RB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA": {
    "tracker": {
     "class": "Cubic Mess"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RA_1LC1LB_1RE0LD_1RA0LB_HHH0RF_1RC0RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RA_1LC1LB_1RE0LD_1RA0LB_HHH0RF_1RC0RA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB": {
@@ -7758,6 +9466,23 @@
   "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB": {
    "tracker": {
     "class": "Bouncer + Chaotic Edge"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RA_1LC1RE_HHH0LD_1LE1LD_0RA0LF_1LF0LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RA_1LC1RE_HHH0LD_1LE1LD_0RA0LF_1LF0LB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC": {
@@ -7768,16 +9493,67 @@
   "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RA_1RC0RE_0RD1LE_0LEHHH_1LF0LC_0RA1LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RA_1RC0RE_0RD1LE_0LEHHH_1LF0LC_0RA1LC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bouncer"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LDHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LDHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bell"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RA_1RC0RF_1RD0RD_1LEHHH_0LC1LF_1RA0LE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RA_1RC0RF_1RD0RD_1LEHHH_0LC1LF_1RA0LE.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF": {
@@ -7846,6 +9622,23 @@
   "1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD": {
    "tracker": {
     "class": "Cubic Mess"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_HHH0LD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_HHH0LD.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RB_0LC0LD_0LE1LD_1LB0RE_1RA0RF_1RD---": {
@@ -8057,16 +9850,67 @@
   "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC": {
    "tracker": {
     "class": "Shift-overflow bouncer counter"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_HHH0RC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_HHH0RC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE": {
    "tracker": {
     "class": "Shift-overflow bouncer counter"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_HHH1RE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_HHH1RE.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD": {
    "tracker": {
     "class": "Shift-overflow bouncer counter"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_HHH1RD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_HHH1RD.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD": {
@@ -8094,11 +9938,45 @@
   "1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LDHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LDHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bell"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RD_0LC0LB_0RE0LD_1LB0RB_1RF---_0RA0RC": {
@@ -8192,6 +10070,23 @@
   "1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC": {
    "tracker": {
     "class": "Chaotic 1dCA-like in bouncer"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RDHHH_0RA1RC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RDHHH_0RA1RC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB": {
@@ -8291,6 +10186,23 @@
   "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE": {
    "tracker": {
     "class": "Cubic Mess"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RD_1LC0LE_1RA0LB_1RBHHH_0LF0RC_0RA1LE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RD_1LC0LE_1RA0LB_1RBHHH_0LF0RC_0RA1LE.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF": {
@@ -8511,6 +10423,23 @@
   "1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA": {
    "tracker": {
     "class": "Quadratic Mess"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RE_0LC1RF_HHH1LD_1LE0LD_1LA1LB_1RF0RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RE_0LC1RF_HHH1LD_1LE0LD_1LA1LB_1RF0RA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB": {
@@ -8582,6 +10511,23 @@
   "1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RCHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RCHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---": {
@@ -8725,11 +10671,45 @@
   "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RAHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC": {
    "tracker": {
     "class": "Shift-overflow bouncer counter"
+   },
+   "dm_stack": {
+    "pr": 55,
+    "commit": "2728c37",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_HHH1RC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_HHH1RC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA": {
@@ -8825,6 +10805,23 @@
   "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RE_1LC1RE_HHH1LD_1LE0LB_0RF0LD_1RD1RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC1RE_HHH1LD_1LE0LB_0RF0LD_1RD1RA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC": {
@@ -8891,6 +10888,23 @@
   "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RF_0RC0LE_1RD0RF_1LBHHH_1LB1LE_1RA0LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RF_0RC0LE_1RD0RF_1LBHHH_1LB1LE_1RA0LC.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RF_0RC0RE_0RD1RA_1LE0LA_1LB0LD_0RD---": {
@@ -8995,6 +11009,23 @@
   "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RDHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RDHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---": {
@@ -9123,6 +11154,23 @@
   "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_stack": {
+    "pr": 56,
+    "commit": "9911f2d",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RF_1LC1RD_1RA1LD_1RE0LA_HHH0RC_0LC1RB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RF_1LC1RD_1RA1LD_1RE0LA_HHH0RC_0LC1RB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---": {
@@ -9158,6 +11206,23 @@
   "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---": {
    "tracker": {
     "class": "Bell eats counter"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RBHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC": {
@@ -9168,16 +11233,67 @@
   "1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RCHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RCHHH.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "84769e6",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_0LD0RE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_0LD0RE.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_stack": {
+    "pr": 57,
+    "commit": "477ddee",
+    "date": "2 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_1RB0RE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "3 December 2026",
+     "at": "84769e6",
+     "theorem": "BusyBeaver.M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_1RB0RE.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE": {

@@ -406,6 +406,23 @@ def elsewhere(M, decision="open"):
                             "it was not compiled here."})
     if e.get("deepmind"):
         out.append(deepmind_entry(M, e["deepmind"], decision))
+    sr = e.get("dm_stack")
+    if sr:
+        dm = external()["deepmind"]
+        c = sr["compiled"]
+        link = (f"<a href=\"{dm['repo']}/blob/{sr['commit']}/BusyBeaver/BB6/{sr['path']}\">"
+                f"{html.escape(sr['path'].rsplit('/', 1)[-1])}</a> in "
+                f"<a href=\"{dm['repo']}/pull/{sr['pr']}\">google-deepmind/cryptids pull request {sr['pr']}</a> "
+                f"(Tom Zahavy, {sr['date']}; open, not merged into their main branch)")
+        out.append({"kind": "proof", "title": "A stack reduction in DeepMind's Lean, compiled here (halting stays open)",
+                    "text": f"{link} proves <code>HasStackReduction target</code>: from blank tape the run enters a family of "
+                            "configurations described by stacks of digit tuples, with bounded-prefix views at both ends, "
+                            "that is closed under the machine's steps up to halting. This turns the question into one "
+                            "about a stack system; it does not say whether the machine halts. "
+                            + (f"The file replaces an earlier <code>is_stack_cryptid</code> proof. " if sr.get("upgraded") else "")
+                            + f"We built it with Lean {c['lean']} on {c['date']} at the head of the stacked pull requests 55 to 58 "
+                            f"(commit <code>{c['at']}</code>): the theorem <code>{html.escape(c['theorem'])}</code> rests only "
+                            f"on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine."})
     k = wiki_entry(M)
     if k:
         out.append(k)
