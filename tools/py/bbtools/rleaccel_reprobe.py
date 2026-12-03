@@ -55,8 +55,9 @@ def side_runs(s):
     in outward order (right to left on the left side).  The infinite zero run is left out."""
     L, R = s.stacks()
     k = s.k
-    left = [(bits(v, k)[::-1], c) for v, c in reversed(L[1:])]
-    right = [(bits(v, k), c) for v, c in reversed(R[1:])]
+    cells = getattr(s.mm, "cells", None) or (lambda v: bits(v, k))    # a motif tape has words of any width
+    left = [(cells(v)[::-1], c) for v, c in reversed(L[1:])]
+    right = [(cells(v), c) for v, c in reversed(R[1:])]
     for v, c in (L[0], R[0]):
         assert v == 0 and c == INF, (v, c)
     return left, right
@@ -170,23 +171,31 @@ def same_tape(s, t):
     return same_runs(la, lb) and same_runs(ra, rb)
 
 
-def convert(s, k2, back2, m):
-    """a new RecSim at block size k2 (back-symbol machine if back2) on the tape, state and step count of s.  Rules
-    are not carried over (they are about k-blocks).  Raises NotConvertible."""
+def convert(s, k2, back2, m, make=None):
+    """a new RecSim at block size k2 on the tape, state and step count of s.  back2: False/0 for plain k2-blocks,
+    True/1 for the back-symbol machine, w >= 2 to carry w blocks behind the head.  make(): an empty simulator of that
+    block size and back width to fill in (default RecSim(m, k2, back=back2)), e.g. one with other options or a motif
+    tape.  Rules are not carried over (they are about k-blocks).  Raises NotConvertible."""
     left, right = side_runs(s)
     d = s.d
     q = s.state()
-    t = RecSim(m, k2, back=back2)
+    w = int(back2)
+    t = make() if make else RecSim(m, k2, back=w)
+    assert t.k == k2 and t.back == w, (t.k, t.back, k2, w)
     skip = (0, 0)
     b = 0
-    if back2:
+    if w:
         behind = left if d == 1 else right
-        bc = Stream(behind).take(k2)
-        if d == 1:
-            bc = bc[::-1]           # outward order is right to left
-        for c in bc:
-            b = 2 * b + c
-        skip = (k2, 0) if d == 1 else (0, k2)
+        bc = Stream(behind).take(w * k2)        # outward from the head: b_1 first
+        for i in range(w):
+            blk = bc[i * k2:(i + 1) * k2]
+            if d == 1:
+                blk = blk[::-1]         # outward order is right to left; a block's value reads left to right
+            v = 0
+            for c in blk:
+                v = 2 * v + c
+            b |= v << (i * k2)
+        skip = (w * k2, 0) if d == 1 else (0, w * k2)
     nl = regroup(left, k2, skip[0])
     nr = regroup(right, k2, skip[1])
 
@@ -197,14 +206,14 @@ def convert(s, k2, back2, m):
         return v
     t.L = [[0, INF]] + [[val(blk[::-1]), c] for blk, c in reversed(nl)]
     t.R = [[0, INF]] + [[val(blk), c] for blk, c in reversed(nr)]
-    t.q = (q << k2) | b if back2 else q
+    t.q = (q << (w * k2)) | b if w else q
     t.d = d
     t.steps = s.steps
     t.nmacro = s.nmacro
     t.halted = s.halted
     t.nonhalt = s.nonhalt
     if not same_tape(s, t):
-        raise AssertionError("conversion changed the tape: %s -> %d%s" % (label(s), k2, "b" if back2 else ""))
+        raise AssertionError("conversion changed the tape: %s -> %s" % (label(s), label(t)))
     return t
 
 
@@ -288,7 +297,9 @@ def adaptive(m, budget, window=None, probe_budget=None, first_probe=None, ks=KS,
 
 
 def parse_label(x):
-    return int(x.rstrip("b")), x.endswith("b")
+    """'2' -> (2, 0), '2b' -> (2, 1), '2b3' -> (2, 3)"""
+    k, b, w = x.partition("b")
+    return int(k), (int(w) if w else 1) if b else 0
 
 
 def replay(m, sched, macro):

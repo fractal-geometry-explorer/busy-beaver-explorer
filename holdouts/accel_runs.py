@@ -1,6 +1,7 @@
 """Record long accelerated runs in the machines' status.json files.
 
 usage: python3 holdouts/accel_runs.py            apply holdouts/accel_runs.json to every machine it lists
+       python3 holdouts/accel_runs.py MACHINE... apply only the runs of these machines
        python3 holdouts/accel_runs.py --check    exit 1 if some status.json is not what applying would give
 
 holdouts/accel_runs.json lists runs made with the generic accelerators (tools/py/bbtools/rleaccel.py and its C++
@@ -25,6 +26,8 @@ TOOLS = {
     "rleaccel_rec.py": ("<code>tools/py/bbtools/rleaccel_rec.py</code>", "python3 tools/py/bbtools/rleaccel_rec.py {m} {K}{b} --macro {macro}"),
     "rleaccel_reprobe.py": ("<code>tools/py/bbtools/rleaccel_reprobe.py</code>",
                             "python3 tools/py/bbtools/rleaccel_reprobe.py {m} --replay '{schedule}' --macro {macro}"),
+    "rleaccel_auto.py": ("<code>tools/py/bbtools/rleaccel_auto.py</code>",
+                         "python3 tools/py/bbtools/rleaccel_auto.py {m} --replay '{schedule}' --macro {macro}"),
     "Quick_Sim": ("Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611)",
                   "python3 Code/Quick_Sim.py -r --max-loops={macro} {m}"),
 }
@@ -48,12 +51,35 @@ REPROBE_TEXT = ("The run-length simulator {tool} (runs crossed in one step, cycl
                 "macro steps from blank tape without a halt, in {seconds:,} seconds. That is more than {depth} machine "
                 "steps. It found no rule that repeats forever, so it does not decide the machine.")
 
+AUTO_TEXT = ("The run-length simulator {tool} (runs crossed in one step, cycle jumps used only after a symbolic proof of "
+             "the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules "
+             "for residue classes, exact step counts), driven by the best-mode driver {tool2}: every setting (block size, back window, motif tape, rule options) starts from "
+             "blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every "
+             "other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, "
+             "and leaves the step count unchanged. Schedule: {sched}. It runs {macro:,} macro steps from blank tape "
+             "without a halt, in {seconds:,} seconds. That is more than {depth} machine steps. It found no rule that "
+             "repeats forever, so it does not decide the machine.")
+OPT_WORDS = {"a": "all affine rules", "o": "no affine rules", "s": "no residue splits", "c": "no Collatz rules"}
+
+
+def setting_words(lab):
+    """'6b2:s' -> 'blocks of 6 with 2 blocks carried behind, no residue splits'"""
+    lab, _, opts = lab.partition(":")
+    g = re.match(r"^(\d+)(?:b(\d*))?(?:m(\d*))?$", lab)
+    k, w, mw = g.group(1), g.group(2), g.group(3)
+    t = "blocks of %s" % k
+    if w is not None:
+        t += " with a back symbol" if w in ("", "1") else " with %s blocks carried behind" % w
+    if mw is not None:
+        t += " with motif words" + ("" if mw == "" else " up to %s cells" % mw)
+    return ", ".join([t] + [OPT_WORDS[o] for o in opts])
+
 
 def sched_words(schedule):
     out = []
     for part in schedule.split(","):
         lab, at = part.split("@")
-        what = "blocks of %s%s" % (lab.rstrip("b"), " with a back symbol" if lab.endswith("b") else "")
+        what = setting_words(lab)
         out.append(what + (" from the start" if at == "0" else " from macro step {:,}".format(int(at))))
     return out
 
@@ -112,6 +138,9 @@ def claim_for(r):
             text = text.replace("with exact polynomial step counts;", "with exact polynomial step counts, and "
                                 "one-cycle Collatz rules (a cycle proved for every length in a residue class, such as "
                                 "x = 2w + 1 going to 3w + 4, taken one cycle at a time);")
+    elif r["tool"] == "rleaccel_auto.py":
+        text = AUTO_TEXT.format(tool=REC_TOOL, tool2=tool, macro=macro, seconds=r["seconds"], depth=depth,
+                                sched="; ".join(sched_words(r["schedule"])))
     elif r["tool"] == "rleaccel_reprobe.py":
         text = REPROBE_TEXT.format(tool=REC_TOOL, tool2=tool, macro=macro, seconds=r["seconds"], depth=depth,
                                    sched=", ".join(sched_words(r["schedule"])))
@@ -122,7 +151,8 @@ def claim_for(r):
             f"minimums it needs; tested cell for cell against direct runs) runs {macro:,} macro steps from blank tape "
             f"without a halt, in {r['seconds']:,} seconds. That is more than {depth} machine steps. "
             f"It found no rule that repeats forever, so it does not decide the machine.")
-    what = ("Quick_Sim" if r["tool"] == "Quick_Sim" else "block size re-probed" if r["tool"] == "rleaccel_reprobe.py" else f"blocks of {K}" + back_what(r, " and "))
+    what = ("Quick_Sim" if r["tool"] == "Quick_Sim" else "block size re-probed" if r["tool"] == "rleaccel_reprobe.py"
+            else "best mode" if r["tool"] == "rleaccel_auto.py" else f"blocks of {K}" + back_what(r, " and "))
     if r.get("collatz"):
         what += ", Collatz rules"
     return {"level": "trusted", "title": f"No halt in the first {depth} steps ({TAG}, {what})", "text": text,
@@ -148,6 +178,9 @@ def apply(spec, r):
                          "text": ("No halt in an accelerated run (Quick_Sim, an outside program)." if r["tool"] == "Quick_Sim"
                                   else "No halt in the run-length accelerator (proved cycle jumps, block size re-probed when the run stalls)."
                                   if r["tool"] == "rleaccel_reprobe.py"
+                                  else "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: "
+                                  "every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+                                  if r["tool"] == "rleaccel_auto.py"
                                   else f"No halt in the run-length accelerator (proved cycle jumps, blocks of {r['K']}"
                                   + back_what(r, ", ") + ").")})
         ex["facts"] = facts
@@ -157,11 +190,13 @@ def apply(spec, r):
     return spec
 
 
-def main(check=False):
+def main(check=False, only=None):
     with open(os.path.join(HERE, "accel_runs.json")) as f:
         runs = json.load(f)["runs"]
     stale = []
     for r in runs:
+        if only and r["machine"] not in only:
+            continue
         p = os.path.join(HERE, r["machine"], "status.json")
         with open(p) as f:
             old = f.read()
@@ -180,4 +215,4 @@ def main(check=False):
 
 
 if __name__ == "__main__":
-    sys.exit(main("--check" in sys.argv))
+    sys.exit(main("--check" in sys.argv, [a for a in sys.argv[1:] if not a.startswith("--")]))

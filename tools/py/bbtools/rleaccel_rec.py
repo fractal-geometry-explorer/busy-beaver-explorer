@@ -44,8 +44,11 @@ usage: python3 tools/py/bbtools/rleaccel_rec.py MACHINE [K] [SECONDS] [--affine=
        (or --macro N for a fixed macro count)
        K with a trailing b (e.g. 2b) runs on the back-symbol macro machine (`rleaccel.BackMacro`, after Quick_Sim);
        bW (e.g. 2b2) carries W blocks behind the head instead of one, so a turn reaching W blocks back is one step;
-       K = auto first runs K = 1..6 with and without the back symbol for a quarter of SECONDS (or [PROBE] seconds:
-       MACHINE auto SECONDS PROBE) and continues the one that got furthest; auto2 also probes the two-block window
+       K = auto runs the best-mode driver `rleaccel_auto` (every block size, back window, motif tape and rule option
+       from the blank tape by successive halving, then the winner, converted to another setting whenever it stalls)
+       and prints the schedule that reproduces the run (`rleaccel_auto.py MACHINE --replay SCHEDULE --macro N`);
+       K = probe only runs K = 1..6 with and without the back symbol for a quarter of SECONDS (or [PROBE] seconds:
+       MACHINE probe SECONDS PROBE) and continues the one that got furthest; probe2 also probes the two-block window
 
 Trust level: trusted computation (Python); tools/tests/test_rleaccel_rec.py compares tape, state and step count with
 direct runs, and the same check was run on 59 holdouts at three block sizes up to 3*10^9 steps (372 comparisons, 93
@@ -367,6 +370,7 @@ class RecSim(Sim):
         self.naff = 0           # affine rules proved
         self.affjumps = 0
         self.max_level = max_level
+        self.maxmod = MAXMOD    # largest modulus of a residue split (1: no splits)
         # record=True keeps the replay of every proved rule, in the order proved, for `rleaccel_lean` (Lean proofs):
         # (rule, start, events, end); start/end are (q, d, L, R) windows, events are
         # ('basic', before, ns, nq, nd, st) | ('chain', before, ns, st) | ('rule', before, rule, xs, k)
@@ -536,7 +540,7 @@ class RecSim(Sim):
                 return self.try_prove(sig, old, nloops, split)
             except NeedSplit as e:
                 # rleaccel_lean has no residue conditions yet: a recorded run proves only unsplit rules
-                if self.record or e.mod > MAXMOD or len(split) >= 3 or split.get(e.v, (1, 0))[0] >= e.mod:
+                if self.record or e.mod > self.maxmod or len(split) >= 3 or split.get(e.v, (1, 0))[0] >= e.mod:
                     raise ProofFail("split")
                 side, i = self._home_of(old, e.v)
                 cur = (self.L if side == 0 else self.R)[-self.W:][i][1]
@@ -913,7 +917,17 @@ def probe(m, budget, ks=(1, 2, 3, 4, 5, 6), chunk=5000, affine="exp", backs=(0, 
 
 
 def label(s):
-    return "%d%s" % (s.k, "" if not s.back else "b" if s.back == 1 else "b%d" % s.back)
+    """'2', '2b', '2b3' (block size, back width); a motif tape adds 'm' (or 'mW' for words up to W cells other than 12),
+    and options other than the default add ':' and letters: a = affine 'all', o = affine 'off', s = no residue splits,
+    c = no Collatz rules"""
+    t = "%d%s" % (s.k, "" if not s.back else "b" if s.back == 1 else "b%d" % s.back)
+    mw = getattr(s, "maxw", None)
+    if mw:
+        t += "m" if mw == 12 else "m%d" % mw
+    o = {"all": "a", "off": "o"}.get(getattr(s, "affine", "exp"), "") + ("s" if getattr(s, "maxmod", MAXMOD) == 1 else "") \
+        + ("c" if not getattr(s, "collatz", True) else "")
+    o = "".join(sorted(o))
+    return t + (":" + o if o else "")
 
 
 def parse_k(ka):
@@ -937,10 +951,17 @@ if __name__ == "__main__":
     m = sys.argv[1]
     ka = sys.argv[2] if len(sys.argv) > 2 else "2"
     t0 = time.time()
-    if ka in ("auto", "auto2"):
+    if ka == "auto":
+        try:
+            from .rleaccel_auto import main as auto_main
+        except ImportError:
+            from rleaccel_auto import main as auto_main
+        auto_main([m] + sys.argv[3:])
+        sys.exit(0)
+    if ka in ("probe", "probe2"):
         budget = float(sys.argv[3]) if len(sys.argv) > 3 else 60
         ranked = probe(m, float(sys.argv[4]) if len(sys.argv) > 4 else budget / 4, affine=aff_mode,
-                       backs=(0, 1, 2) if ka == "auto2" else (0, 1), collatz=coll)
+                       backs=(0, 1, 2) if ka == "probe2" else (0, 1), collatz=coll)
         print("probe:", " ".join("%s:%.1f" % (label(r), math.log10(max(r.steps, 1))) for r in ranked), flush=True)
         s = ranked[0]
     else:
