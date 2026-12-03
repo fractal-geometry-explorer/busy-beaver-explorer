@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-03",
+ "prs": [],
+ "kind": "reduction",
+ "title": "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA--- and its twin: a collapse can halt only next to a digit of 5 blocks or fewer",
+ "text": "Run on the machine one collapse at a time: with 6 or more blocks next to it, every collapse turns back into plain counter digits; all 301 halting starts have a small run beside the collapse, and direct runs of the machine agree. The closest call so far was b1&rsquo;s collapse at 2.2&times;10<sup>228</sup>, with 47 blocks beside it. Both runs go on with no halt, to 1.18&times;10<sup>261</sup> and 8.5&times;10<sup>260</sup> steps.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---",
+  "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---"
+ ]
+}

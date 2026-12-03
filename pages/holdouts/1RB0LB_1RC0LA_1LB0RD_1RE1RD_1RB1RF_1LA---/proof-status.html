@@ -218,9 +218,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/lean.py run</code>, <code>data/b1_lean5.log</code>, <code>data/b2_lean5.log</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 1.2&times;10<sup>260</sup> (b1) and 5.7&times;10<sup>259</sup> (b2) steps</h3>
+        <h3>No halt in the first 1.18&times;10<sup>261</sup> (b1) and 8.5&times;10<sup>260</sup> (b2) steps</h3>
         <p>The lean accelerator runs on from 9.6&times;10<sup>235</sup> steps as restartable jobs (logs <code>data/b1_lean6.log</code>, <code>data/b2_lean6.log</code>). Periods of the low system now take longer to learn than one chunk of a job; a learn in progress is saved every 15 minutes and resumed, and a learn interrupted half way gives the same period, state and step count as one run straight through.</p>
         <p class="where"><code>py/lean.py run</code>, <code>data/b1_lean6.log</code>, <code>data/b2_lean6.log</code></p>
+      </div>
+      <div class="card">
+        <h3>A collapse can halt only next to a digit of 5 blocks or fewer</h3>
+        <p>Between two carries that reach a collapsing digit, the digits below it run through their counter and come back to all T, so a collapse depends only on the run of the top carry digit and on the digits from the collapse on. Run with the machine&rsquo;s own sweeps from 5,808 starts (both machines alike): with 6 or more blocks next to the collapse and large runs after it, every collapse ends in plain Z, O and T digits again within 13 carries. The 301 halting starts all have 0 to 2 blocks in the digit beyond the collapse, or 3 to 5 with a T of no blocks after it. Tapes built from 34 sampled starts, run directly on the machine, agree in every case. For example, T[20] T[15] T[0] Z[1] O[30] T[40] (from the head) halts after 27,276 steps. In the runs so far the closest call was b1&rsquo;s collapse at 2.2&times;10<sup>228</sup>, with 47 blocks next to it. The cycle law puts the next collapses at the far end of the list: the twin&rsquo;s after about 120 cycles (near 10<sup>350</sup> steps), b1&rsquo;s after about 1,131.</p>
+        <p class="where"><code>py/cascade.py local|check|forecast</code>, <code>data/cascades_b1.txt</code>, <code>data/cascades_b2.txt</code></p>
       </div>
       <div class="card">
         <h3>The sweep rules form a short table</h3>

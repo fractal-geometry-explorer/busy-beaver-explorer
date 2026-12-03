@@ -516,6 +516,48 @@ the logs skip the chunks of 29 November to 1 December). At 7.4x10^259 the b1 job
 halt: a period from the cache file named a wall (`b1_2`) that the new process had not parsed yet. A sweep now
 registers such a wall and tries again (1 December).
 
+## Where a halt could come from: one collapse at a time (3 December 2026)
+
+Result: **a collapse ends back in plain Z, O and T digits whenever the digits next to it have 6 or more blocks, and
+it can halt only when the digit just beyond it has 5 blocks or fewer.** Both kinds were checked on the machine
+itself. In the runs so far the closest call was b1's collapse at 2.2x10^228, with 47 blocks next to it.
+
+**The collapse as a small system.** A collapse starts when the carry reaches a Z or O digit k and the top T digit of
+the chain in front of it (digit k-1) has too few blocks to give: none, or 1 when digit k is an O. Odd walls then sit
+at digit k, and every later carry that gets that far stops there until they are plain digits again. Between two such
+carries, the digits below k run through their counter and come back to all T. Only these carries take blocks from
+digit k-1. So the collapse depends only on the run t of digit k-1 and on digits k, k+1, ...; the digits below enter
+only as long runs. `py/cascade.py local` runs this system with the machine's own sweeps (`py/cdigits.py`, symbolic
+runs of the machine) for 5,808 starts. The starts are: t = 0, 1 or 2; digit k a Z or an O with run v0 (0 to 6, or
+large); then two more digits (Z, O, T or the end) with runs v1 and v2 (small or large). The output is
+`data/cascades_b1.txt` and `data/cascades_b2.txt`, the same for both machines:
+
+* With v0 at least 6 and v1, v2 large, all 156 starts end in Z, O and T digits again, after 1 to 13 carries.
+* 301 starts halt. Each one has v0 = 0, 1 or 2, or v0 = 3 to 5 with digit k+1 a T of no blocks. For example, take
+  the digits T[20] T[15] T[0] Z[1] O[30] T[40], counted from the head. The machine halts after 27,276 steps. With
+  Z[9] in place of Z[1], it runs on past 3x10^8 steps.
+* `py/cascade.py check` builds tapes from 34 sampled starts, with runs of a few hundred blocks in place of the large
+  ones, and runs the mirror machine on them directly, with no model. Every halting start halted, and every absorbed
+  one ran 5x10^7 steps without halting. No mismatch for either machine.
+
+**How close the runs came.** The collapses deep in the list come from the cycle law: per cycle, the oldest digit
+loses 2 blocks and digit j loses 3^j. Fed the state at 6.1x10^135, the law (`py/cascade.py forecast`) gives b1's
+second-segment collapse 97 cycles later, with 47 blocks left in the oldest digit next to it. The logged states near
+2.2x10^228 show the same 47. That is far from 5, but not astronomically far. Fed the states at 9.6x10^235, the law
+puts the next collapses at the far end of the list, the oldest digit running out: for the twin after 120 cycles
+(near 10^350 steps), for b1 after 1,131 (near 10^1315). Collapses at the far end were already passed twice without a
+halt (the twin's oldest segment, b1's end counter). The forecast leaves out the few blocks a collapse adds when it
+merges digits, so it is a guide, not a proof.
+
+**For the Lean proof.** Two things are left. First, the steps of these collapses (large runs) are all in the Lean
+rule table, except one wall: b5_3 followed by a Z, a T or the end. There the carry runs on past b5_3, through T
+digits, to the next stop, so it needs a second carry chain in `py/stops_lean.py`, not just one more stop shape.
+Second, the closed set needs a bound that keeps small runs away from collapses. That is the arithmetic of the cycle
+law. The rule shapes alone cannot give it.
+
+The runs go on: b1 at 1.18x10^261 and the twin at 8.5x10^260 steps, no halt (`data/b1_lean6.log`,
+`data/b2_lean6.log`, with the chunks of 2 and 3 December added).
+
 ## The other stop rules, in Lean for every carry length (25 November 2026)
 
 `lean/Chain.lean` covered the sweeps whose carry stops on a Z or an O digit after a top T digit with at least one
@@ -621,7 +663,7 @@ needs facts about the runs of neighbouring digits, not only about the walls.
 | trusted | **No halt in the first 6.1x10^135 steps, through the end counter merging at 4.8x10^54 and about 87 more middle collapses.** The lean accelerator with cycle reuse reproduces every logged state of the counter-macro run and of the slower lean runs, step counts included; each middle collapse takes 2 blocks from the oldest segment (241 left) and multiplies the step count by about 9. | `py/lean.py run`, `py/lean.py verify`, `data/b1_lean2.log` |
 | trusted | **No halt in the first 6.5x10^197 (b1) and 7.2x10^196 (b2) steps, through the twin's oldest-segment collapse near 3.6x10^192.** The lean accelerator runs on from 3.0x10^121; in the twin the oldest segment runs out as forecast, the empty digit is absorbed and the usual cycle returns by 1.2x10^194. | `py/lean.py run`, `data/b1_lean4.log`, `data/b2_lean4.log` |
 | trusted | **No halt in the first 3.07x10^228 (b1) and 2.0x10^229 (b2) steps, through b1's second-segment collapse near 1.85x10^228.** The empty digit passes under the top digits and is absorbed at 3.07x10^228, one segment fewer; the twin runs on in its usual cycle. | `py/lean.py run`, `data/b1_lean5.log`, `data/b2_lean5.log` |
-| trusted | **No halt in the first 1.2x10^260 (b1) and 5.7x10^259 (b2) steps.** The lean accelerator runs on from 9.6x10^235 as jobs of the long-run tool; learns of long periods are saved part way and resumed, with the same result as an uninterrupted learn. | `py/lean.py run`, `data/b1_lean6.log`, `data/b2_lean6.log` |
+| trusted | **No halt in the first 1.18x10^261 (b1) and 8.5x10^260 (b2) steps.** The lean accelerator runs on from 9.6x10^235 as jobs of the long-run tool; learns of long periods are saved part way and resumed, with the same result as an uninterrupted learn. | `py/lean.py run`, `data/b1_lean6.log`, `data/b2_lean6.log` |
 | heuristic | **The next collapses do not halt (tried ahead of time).** On today's tape with the digit that runs out first set to 0 (b2: the oldest segment, due near 10^192; b1: the second segment, due near 10^228), the exact run passes the collapse without a halt and returns to known patterns. The real tape will have more bottom digits by then. | `py/probe.py`, `data/probes/` |
 | trusted | **The sweep rules form a short table.** Every exact rule of a run over one cycle (about 295) is a stop rule plus a carry chain that does not depend on its length: the generic Z and O stops, 3 borrows that start odd walls, the odd-wall cascades that merge back, and the end rule. | `py/ruletable.py table`, `data/rule_table_b1.txt` |
 | open | **Does it halt from blank tape?.** Not known. Halting needs the head in state D on a 0 with `1 1` to its right (D0 → 1RE, E1 → 1RF, F1 halts). The law never produces it, and neither did the first collapse, the middle collapses at 2.06x10^35 and 2.58x10^54, or the oldest-segment collapse at 2.8x10^54 to 3.0x10^54 (exact runs). The next oldest segment holds 293 blocks; the run goes on from 3.09x10^54 steps. |  |
