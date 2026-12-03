@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
   <div class="col"><p class="lede">Nobody knows, but we know exactly what the question is. The machine spends a <em>wall</em> of 1s one cell at a time while a counter K grows by half each time; when the wall is gone it halts if K is even, and otherwise turns the whole tape into a new, vastly longer wall. Lean proves that this is all it does. The first three walls (3, 25 and 227,097 cells) end with K odd; the fourth has 39,991 digits.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>1.88&middot;10<sup>79,981</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 2).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>3.31&middot;10<sup>203,569</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>36,300</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>halts ⇔ K even</b><span class="small">Halting is proved equivalent to a parity at the end of an epoch.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>3 epochs</b><span class="small">Survived: walls 3, 25, 227,097; more than 10<sup>79,981</sup> steps.</span></div>

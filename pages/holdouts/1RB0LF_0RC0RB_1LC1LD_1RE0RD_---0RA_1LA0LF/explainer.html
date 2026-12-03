@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows yet. This machine keeps almost all of its tape as a plain <code>1010...</code> pattern that its head flips back and forth without changing anything; what matters are a dozen small defects, <em>particles</em>, that a little counter at the left end pushes around one at a time, like carries. Lean proves the machine can only halt in a rare event that, so far, has only happened at the far right wall of the tape, four times, early on.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>6.48&middot;10<sup>16</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 4, back symbol).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>2.79&middot;10<sup>21</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>halt &rArr; D-run</b><span class="small">A halt needs D erasing 1s (Lean, kernel); D-runs have only happened at the wall.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>cycle rules</b><span class="small">Exact cycles of the particle dynamics, for all parameters (Lean, kernel).</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>11</sup> steps</b><span class="small">No halt in the C simulator.</span></div>

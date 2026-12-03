@@ -192,6 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this Turing machine runs for at least 1.2&middot;10<sup>70</sup> steps without stopping, a bound checked in Lean. Two binary counters tick together; each overflow of the left one adds a power of two to the right one, which shows up as a marker moving through a word, and when the right one overflows the word is rebuilt. This page runs the real machine in your browser and lists what is known.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>11</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>1.2&middot;10<sup>70</sup> steps</b><span class="small">No halt, proved in Lean from a certificate of 20,226 batches of counter ticks.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>23 rebuilds</b><span class="small">The word is rebuilt 23 times by 1.6&middot;10<sup>45</sup> steps, the last at 1.5&middot;10<sup>42</sup>.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>+2<sup>z</sup></b><span class="small">Each overflow of the left counter adds 2<sup>z</sup> to the number in the word: one binary carry.</span></div>

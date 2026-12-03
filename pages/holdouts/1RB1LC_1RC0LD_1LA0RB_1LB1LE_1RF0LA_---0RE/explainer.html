@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
   <div class="col"><p class="lede">Nobody knows, but the question is now about numbers. Started on a blank tape, this machine runs in rounds; each round reads a number N off the tape and writes a bigger one, and Lean proves that the machine halts exactly when one round finds a remainder of 0. This page shows how a round works, the map it computes, and why a halt looks hopeless.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>4.65&middot;10<sup>1,516</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 4).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>1.55&middot;10<sup>3,084</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>214</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>halts &hArr; m = 0</b><span class="small">The machine halts iff the orbit of 22 under the round map ever has remainder 0 (Lean, kernel).</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>6</sup> rounds</b><span class="small">The map iterated a million rounds from 22 without a halt.</span></div>

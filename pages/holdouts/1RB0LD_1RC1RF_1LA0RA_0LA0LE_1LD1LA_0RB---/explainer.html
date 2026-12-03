@@ -198,6 +198,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
   <div class="col"><p class="lede">Nobody knows, but it comes down to a Collatz-like map. The tape is a wall of 0s that the head eats three cells per sweep; when the wall is used up it is rebuilt about 4/3 as long, and a counter y moves by +4, +6 or &minus;1 depending on the wall's length mod 3. Lean proves the machine never halts unless y ever hits 0. In a million rebuilds y has only climbed, to almost three million.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev c">Computed</span><b>3.09&middot;10<sup>177,252</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>(3k+r, y) &rarr; (4k+c, y+d)</b><span class="small">The machine follows this map; it halts only if y reaches 0 (Lean, kernel).</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>2400</sup> steps</b><span class="small">No halt, proved in Lean by running 10,000 macro steps.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>6</sup> macro steps</b><span class="small">No exit; y grew to 2,999,377 (Python).</span></div>

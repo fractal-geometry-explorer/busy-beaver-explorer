@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Probably never, but nobody has proved it. This machine keeps a list of runs of 1s on its tape. It eats the last long run three cells at a time, leaving a trail of single 1s, and when the run is used up, the remainder mod 3 decides how the trail is turned into a new run, about 10/3 times longer than the old one.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>1.84&middot;10<sup>103,694</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 2).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>4.08&middot;10<sup>324,703</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>52,400</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>12 rules</b><span class="small">The whole machine as local rewriting rules on the tape left and right of the head; only <code>A&gt; 111</code> halts.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>0 of 200,500,042</b><span class="small">Halting cases among all excursions that read at most 60 cells, for any tape to the left.</span></div>

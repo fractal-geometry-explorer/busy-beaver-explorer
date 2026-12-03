@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
   <div class="col"><p class="lede">Nobody knows whether it halts. Lean proves that this machine halts exactly when a simple walk on numbers does: a number is multiplied by 3/2 again and again, and a counter goes up 2 for every even result and down 1 for every odd one. The machine halts only if the counter ever drops below zero. It has climbed past 500,000 and keeps climbing, but nobody can prove it never comes back.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>3.83&middot;10<sup>82,866</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 1, a back symbol).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>1.60&middot;10<sup>203,416</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>49,500</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>halts ⇔ walk stops</b><span class="small">Proved in Lean for the whole run, both directions.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>6</sup> walk steps</b><span class="small">No stop; the counter ends near 500,000.</span></div>

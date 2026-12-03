@@ -192,6 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
   <div class="col"><p class="lede">Probably never, but nobody can prove it. The machine keeps a number m (a gap of zeros) that grows by a factor 4/3 at each round, and a small counter that goes up or down depending on m mod 3. It can only stop if the counter runs out, and the counter is drifting upwards: a question of the same kind as the famous Antihydra.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev c">Computed</span><b>1.64&middot;10<sup>177,574</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>map proved</b><span class="small">Every round E(a, m) &rarr; E(a', m') is proved in Lean for all a &ge; 1, m &ge; 2, with exact step counts.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>5000</sup> steps</b><span class="small">No halt: the counter stays positive for 20,000 rounds (Lean, native_decide).</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>10<sup>&minus;28,700</sup></b><span class="small">Chance that the counter ever runs out, if m mod 3 is like a fair die.</span></div>

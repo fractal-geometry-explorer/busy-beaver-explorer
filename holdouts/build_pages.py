@@ -543,6 +543,7 @@ def page_spec(spec):
     the related machines to draw side by side."""
     M, dec = spec["machine"], spec.get("decision", "open")
     out = dict(spec, standing=standing_line(M, dec, spec.get("decision_level", "lean")))
+    out = refresh_cards(out)
     e = elsewhere(M, dec)
     if e:
         out["elsewhere"] = e
@@ -550,6 +551,77 @@ def page_spec(spec):
     if c:
         out["compare"] = c
     return out
+
+
+_NOHALT = re.compile(r"(?i)no halt|without a halt|without halting")
+# a headline card at or below these depths is the baseline run every folder starts with (the triage run, 10^9 steps;
+# the Lean run from blank tape, 10^7 steps): a deeper card goes beside it, not in its place
+_CARD_GROUPS = (("trusted", ("trusted",), 9.5, ""),
+                ("lean", ("kernel", "native"), 7.5, "proved in Lean"))
+
+
+def _deepest(claims, levels):
+    """The ledger claim with the largest no-halt bound among the given levels: (log10, match, claim) or None."""
+    best = None
+    for c in claims:
+        t = c.get("title", "")
+        if c.get("level") not in levels or not _NOHALT.search(t):
+            continue
+        for m in _STEPS.finditer(t):
+            v = _log10(m)
+            if best is None or v > best[0]:
+                best = (v, m, c)
+    return best
+
+
+def _steps_html(m):
+    a, e1, e2, plain = m.groups()
+    if e1 or e2:
+        e = int((e1 or e2).replace(",", ""))
+        return (f"{a}&middot;" if a else "") + f"10<sup>{e:,}</sup> steps"
+    return f"{int(plain.replace(',', '')):,} steps"
+
+
+def refresh_cards(spec):
+    """Keep the headline cards of the explainer up to date with the ledger: when the deepest no-halt claim of the
+    ledger (computed, or proved in Lean) is deeper than every card of the same kind, the deepest such card is replaced
+    by one for that claim (or, when the deepest card is the baseline run, the new card goes in front of it); a card within a factor of about 3 of the claim is a rounding of it and stays. Cards
+    are written by hand in status.json and new results add claims; this keeps the two from drifting apart."""
+    ex = spec.get("explainer")
+    if not isinstance(ex, dict) or not ex.get("facts"):
+        return spec
+    facts = list(ex["facts"])
+    changed = False
+    for kind, levels, base, how in _CARD_GROUPS:
+        best = _deepest(spec.get("claims", []), levels)
+        if not best or best[0] <= base:
+            continue
+        top, ti = None, None
+        for i, f in enumerate(facts):
+            if f.get("level") not in levels or not _NOHALT.search(f.get("text", "") + " " + f.get("value", "")):
+                continue
+            vs = [_log10(m) for m in re.finditer(_NUM, f.get("value", "")) if m.group(0)]
+            if vs and (top is None or max(vs) > top):
+                top, ti = max(vs), i
+        if top is not None and best[0] < top + 0.5:
+            continue
+        v, m, c = best
+        rest = c["title"][m.end():].strip()
+        par = re.match(r"\(([^()]+)\)$", rest)
+        what = par.group(1).strip() if par else ""
+        if kind == "lean":
+            text = "No halt, " + how + (f" ({what})" if what else "") + "; the deepest Lean bound in the ledger below."
+        else:
+            text = "No halt" + (f" ({what})" if what else "") + "; the deepest run in the ledger below."
+        card = {"level": c["level"], "value": _steps_html(m), "text": text}
+        if top is not None and top > base:
+            facts[ti] = card
+        else:
+            facts.insert(ti if ti is not None else 0, card)
+        changed = True
+    if not changed:
+        return spec
+    return dict(spec, explainer=dict(ex, facts=facts))
 
 
 def outside_by(M, decision):
@@ -610,7 +682,7 @@ STUDIED_PAGES = {
 
 
 GITHUB = "https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/"
-_NUM = r"(?:(\d+(?:\.\d+)?)\s*(?:·|&middot;|×)\s*)?(?:10<sup>([\d,]+)</sup>|10\^([\d,]+))|(\d[\d,]*)"
+_NUM = r"(?:(\d+(?:\.\d+)?)\s*(?:·|&middot;|×|&times;)\s*)?(?:10<sup>([\d,]+)</sup>|10\^([\d,]+))|(\d[\d,]*)"
 _STEPS = re.compile(r"(?:" + _NUM + r")\s*(?:machine )?steps")
 
 

@@ -193,7 +193,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <div class="col"><p class="lede">It never halts. A small engine at the left end eats a stack of identical 20-cell half-units, while a block of 10-cell words at the right grows by one word per round trip; when the stack is gone, the block becomes the next stack, about 8.8 times larger. Busycoq pull request 92 proves that this goes on for ever, with a finite table of engine states and a size that never shrinks.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>30 epochs</b><span class="small">Exact symbolic round trips from step 449,234,410: about 7·10<sup>61</sup> steps, no halt.</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>10<sup>10</sup> steps</b><span class="small">No halt in the C simulator.</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>7&middot;10<sup>61</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>7</sup> steps</b><span class="small">No halt, proved in Lean; the first 10,000 by the kernel alone.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>sqrt/sqrt</b><span class="small">The growth shape of the two sides of the tape (see below).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>5 rules</b><span class="small">The sweep rules of <code>lean/Rules.lean</code>, for every repeat count.</span></div>

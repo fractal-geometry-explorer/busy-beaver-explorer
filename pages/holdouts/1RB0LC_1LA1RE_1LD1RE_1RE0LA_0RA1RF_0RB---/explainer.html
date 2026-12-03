@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Not known yet. Most of the time the machine runs a simple Collatz-like map, multiplying a number n by about 3/2 at each pass. When a parity test comes out the wrong way, it opens a nested phase with a second number, which can nest again. How it could halt, if it ever does, is hidden in those nested phases.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>4.47&middot;10<sup>48,268</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 6).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>1.93&middot;10<sup>175,825</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>18</sup> steps</b><span class="small">No halt in the macro simulator (checked against the direct one at 10<sup>9</sup>).</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>&times; 3/2</b><span class="small">The single-number map, matched against the run from blank tape up to 4&middot;10<sup>10</sup> steps.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>22,800</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>

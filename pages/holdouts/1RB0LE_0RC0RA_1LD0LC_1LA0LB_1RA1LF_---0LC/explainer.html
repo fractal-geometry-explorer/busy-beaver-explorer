@@ -192,6 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows yet, but we know what it does: it counts in binary, and every time the counter fills up the carry scribbles on the far left of the tape. Very rarely the carry reaches the left end; then the whole counter freezes into the left part and the wall, by then unimaginably long, becomes a new counter. Lean follows the machine through the first of these events, past 8<sup>p0+1</sup> steps with p0 &asymp; 3.2&middot;10<sup>23</sup>. What happens at the later ones looks random.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev n">native_decide</span><b>2.4&middot;10<sup>17</sup> steps</b><span class="small">No halt, proved in Lean; the deepest Lean bound in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>8<sup>p0+1</sup> steps</b><span class="small">No halt, proved in Lean; p0 = 321,163,084,821,590,067,792,163.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>every rule</b><span class="small">Increments, full counts and left-end events up to the second level, for all counter and wall lengths.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>4 levels</b><span class="small">Simulated through the second, third and fourth left-end events without a halt.</span></div>

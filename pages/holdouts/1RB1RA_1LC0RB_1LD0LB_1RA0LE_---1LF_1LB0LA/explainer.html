@@ -192,6 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows. This machine runs in <em>phases</em>: in each one a block of 0s is eaten four cells per sweep while a block of 1s grows six cells per sweep, and the 1s then turn into the next, half-again-larger block of 0s. The page runs the real machine and explains the phases.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev c">Computed</span><b>2.16&middot;10<sup>163,946</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>900 phases</b><span class="small">No halt in about 10<sup>319</sup> steps (reduced phase simulation).</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>z &rarr; ~3z/2</b><span class="small">The zero block of each phase is half again as long as the last.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>sweep rule</b><span class="small">One sweep proved in Lean for every size.</span></div>

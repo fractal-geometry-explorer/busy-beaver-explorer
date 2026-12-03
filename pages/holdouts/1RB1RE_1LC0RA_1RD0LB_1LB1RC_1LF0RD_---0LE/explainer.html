@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
   <div class="col"><p class="lede">Nobody knows, but the question is now about one number. Read at the moments the head is at the left end, the tape holds a single number n; Lean proves that the machine halts exactly when a simple map on n, started at 1, lands on one of the thresholds 3, 12, 31, 70, 149, ... The map has been iterated 1.25 million times without that happening.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>3.26&middot;10<sup>1,492</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 4).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>1.12&middot;10<sup>3,085</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>317</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>halts ⇔ n = c<sub>i</sub></b><span class="small">Lean: the machine halts iff the orbit of 1 lands on a threshold.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>1.25·10<sup>6</sup> map steps</b><span class="small">No hit; n has about 833,000 bits by then.</span></div>

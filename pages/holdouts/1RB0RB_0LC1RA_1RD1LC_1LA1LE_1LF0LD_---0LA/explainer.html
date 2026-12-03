@@ -192,6 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand merged"><b>Decided by an outside Lean proof: it halts</b><span>An open pull request (42) to DeepMind's cryptids repository proves it in Lean, and the proof was compiled here with only the standard axioms. It is their proof, on their definitions, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
   <div class="col"><p class="lede">Nobody knows. The machine counts down in base 4, and each countdown is exponentially longer than the last: the third one, which starts at step 589,506, lasts about 10<sup>53</sup> steps, and the fourth about 4<sup>3·10<sup>25</sup></sup> excursions. It can only stop at the end of a countdown, and only if a remainder comes out right.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>18</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>0 0 D&gt; 1</b><span class="small">The only way to halt; it can happen only at the left end of the tape.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>step 589,506</b><span class="small">Epoch 3 starts on the tape <code>P (01)^520</code>, proved in Lean.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>≈3.6·10<sup>26</sup></b><span class="small">Excursions in epoch 3, from the law E(m+12) = 4E(m)+2; it ends without a halt.</span></div>

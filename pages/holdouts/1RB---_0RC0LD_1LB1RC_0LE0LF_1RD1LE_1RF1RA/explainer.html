@@ -192,6 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows. The tape is blocks of 1s separated by 0s, and the machine moves cells from block to block: a zigzag cuts a block to two thirds, a sweep shifts every 0 one cell left. Lean proves that this block arithmetic is all the machine does, and that it halts exactly if a zigzag ever leaves a block of 3 cells next to a block of 8.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev c">Computed</span><b>2.75&middot;10<sup>23</sup> steps</b><span class="small">No halt (accelerated run); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>1</b><span class="small">Event left: the machine halts iff a zigzag cuts a block to 3 cells next to a block of 8 (<code>halts_iff_8</code>).</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>8</sup></b><span class="small">Frames of the block map checked, none critical (3.0·10<sup>11</sup> steps).</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>t<sup>1/3</sup></b><span class="small">Width after t steps (fitted exponents 0.33 and 0.35).</span></div>

@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
   <div class="col"><p class="lede">Nobody knows, and the reason is the same as for Antihydra: the machine multiplies a number by about 3/2 each round and keeps score of its parities. Even values push a counter up by two, odd values pull it down by one; it stops only if the counter ever falls below zero. Lean proves that this is exactly what the machine does.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>4.62&middot;10<sup>89,359</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>4.62&middot;10<sup>179,118</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>3,200</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>halts ⇔ counter &lt; 0</b><span class="small">Halting reduced to an Antihydra-like map, proved in Lean.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>m = 50,008</b><span class="small">The counter after 10<sup>5</sup> rounds; never below 1.</span></div>
