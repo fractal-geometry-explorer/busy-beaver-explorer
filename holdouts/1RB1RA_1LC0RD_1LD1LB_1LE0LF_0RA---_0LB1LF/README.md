@@ -171,6 +171,25 @@ whether the sweep acts on it as a finite transducer.
 - **Further run (1 December 2026).** The same job went through a slow phase near 7·10^26 and another near
   3.35·10^27, each followed by a fast stretch; at 20:35 UTC: **no halt in 13,728,939,566,142,554,738,957,499,028
   steps (1.37·10^28)**.
+- **A periodic slow phase, and the period skip (3 December 2026).** From about 20:35 UTC on 1 December the run
+  crawled. The tape was an irregular part of about 300 cells on the left, then `(001001001111111)^M` and
+  `(001110011111)^N` with N about 1.27·10^13. Each sweep eats one copy of the N block, and at 2·10^4 sweeps a second
+  the block would have lasted about 10^5 hours. Hashing the tape at each left turn, with counts of 10^5 or more
+  replaced by their word, shows that it repeats exactly every 5,386 left turns: per period N falls by 5,385,
+  M grows by 5,028, everything else is unchanged, and the step cost of a period grows by exactly
+  1,624,546,800 from one period to the next. The new mode `periodskip` in `c/rsim_chain.cpp` finds such a period,
+  checks over three periods that every count and position changes by a constant and the cost by a constant second
+  difference, predicts a further run of periods and compares the prediction with direct simulation (3, 20 and 200
+  periods: exact matches of tape, state and step count), then skips as many periods as leave every shrinking block
+  above 10^5 + 4 decrements. From the last checkpoint (1.3729·10^28) it skipped 2,361,548,376 periods to
+  18,259,950,871,396,835,456,549,613,704 steps. A skip from a checkpoint 40 hours earlier reached the same tape at
+  the same step count (both meet at the first left turn with N ≤ 10^5: 18,259,950,887,387,771,505,622,346,024).
+  When the N block runs out, the accelerated simulator's jumps take the run to 1.17·10^31 within seconds, and the
+  chain-phase macro steps take over again. Check: from the skip, the run with linear skips and composites and the run
+  without them share 2,129,368 visit states up to 1.17·10^31, all with the same step count. **No halt in
+  11,739,960,658,092,436,307,838,884,036,274 steps (1.17·10^31).** The `longrun` job
+  `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF-chain-engine3` continues; `c/run_chain.sh` tries a period skip before
+  each chunk.
 
 The same table from other starts: 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF (start B),
 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF (start C) and 1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF (start D). The same

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-03",
+ "prs": [],
+ "kind": "bound",
+ "title": "0LB1LF: no halt in 1.17·10^31 steps",
+ "text": "For 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF the run had stalled in a phase where the tape repeats exactly every 5,386 sweeps, apart from two big blocks whose counts change by constants. A new period skip checks the prediction against direct simulation and jumps 2.36&middot;10<sup>9</sup> periods; skips from two checkpoints reach the same tape. The run then went on to 11,739,960,658,092,436,307,838,884,036,274 steps with no halt.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF"
+ ]
+}
