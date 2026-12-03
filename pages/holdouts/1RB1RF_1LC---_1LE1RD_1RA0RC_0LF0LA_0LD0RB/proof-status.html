@@ -187,6 +187,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/emap.c</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 5.95&middot;10<sup>1,050</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 2 with a back symbol from the start. It runs 28,621,000 macro steps from blank tape without a halt, in 86 seconds. That is more than 5.95&middot;10<sup>1,050</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB --replay '2b@0' --macro 28621000</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>

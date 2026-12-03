@@ -162,6 +162,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 2.95&middot;10<sup>7,514</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 1 with a back symbol, no Collatz rules from the start. It runs 8,060,000 macro steps from blank tape without a halt, in 87 seconds. That is more than 2.95&middot;10<sup>7,514</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB --replay '1b:c@0' --macro 8060000</code></p>
+      </div>
+      <div class="card">
         <h3>The model against direct simulation</h3>
         <p>The Python transcription of the model reproduces every P-event of the run from blank tape up to 10<sup>10</sup> steps (14 events, n = 5, 11, 20, 67, 104, 277, 419, 632, 2070, 5378, 11434, 24303, 36458, 77479; steps exact), as does the Lean function.</p>
         <p class="where"><code>py/model.py blank 1e10</code>, <code>c/pevents.c</code></p>

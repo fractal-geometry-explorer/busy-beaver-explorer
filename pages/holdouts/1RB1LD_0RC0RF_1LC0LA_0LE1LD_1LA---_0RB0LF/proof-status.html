@@ -162,11 +162,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 2.89·10<sup>14</sup> steps (accelerated run)</h3>
-        <p><code>tools/c/rleaccel.cpp</code>, the compiled port of the run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (same rules: blocks of 6 cells, runs crossed in one step, cycle jumps only after their one-cycle rule is proved symbolically; tested against the Python program by <code>tools/tests/test_rleaccel_cpp.py</code>), runs from blank tape without a halt to 2.89·10<sup>14</sup> machine steps (exact count; tape spanning 346,326 cells).  It ran about 30 minutes and was resumed from a checkpoint after interruptions, so its macro-step count (16,560,000,000) is not that of an uninterrupted run; the step count it reports is exact either way.</p>
-        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF 6 1000000000000000 run.ck 300</code></p>
-      </div>
-      <div class="card">
         <h3>Where it halts: two small blocks at the left end</h3>
         <p>Outside the map's domain the machine was run directly on 8,569 lists. A later value 5 halts every time (3,777 lists; proved in Lean, next entry); a later value 3 with a block after it halts every time (2,209); a 4 or 7 at the last block halts (383); a later value 1 with a block after it halts in 446 lists and not in 551; a later value 2 never halts. A bad value needs the first block to be 1, 4 or 7 and the second at most 5, or three small blocks in a row.</p>
         <p class="where"><code>py/passmap.py off</code></p>
@@ -175,6 +170,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in 1.1&middot;10<sup>12</sup> events of the map</h3>
         <p>From the list 7, 2 (step 66) the map runs 2<sup>40</sup> = 1.1&middot;10<sup>12</sup> events without leaving its domain; the tape then holds 3.2&middot;10<sup>12</sup> ones in 9 blocks. The map is proved in Lean; the run of it is a C program on 64-bit counts, trusted. It took 5.4 hours, in stretches resumed from saved lists.</p>
         <p class="where"><code>c/passrun.c</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2.63&middot;10<sup>16</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 1 with a back symbol, no Collatz rules from the start. It runs 14,295,000 macro steps from blank tape without a halt, in 74 seconds. That is more than 2.63&middot;10<sup>16</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF --replay '1b:c@0' --macro 14295000</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

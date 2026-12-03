@@ -167,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/accel.py</code>, <code>c/rounds.c</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.25&middot;10<sup>6,130</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 4 with a back symbol, no Collatz rules from the start. It runs 7,454,000 macro steps from blank tape without a halt, in 81 seconds. That is more than 1.25&middot;10<sup>6,130</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB --replay '4b:c@0' --macro 7454000</code></p>
+      </div>
+      <div class="card">
         <h3>The even-block merge and the leftward pass</h3>
         <p>After crossing an even block the head returns onto a single 0, merges the block with its left neighbour (x + n &minus; 2) and, when the merged length is odd, runs to the left end turning single 0s into <code>00</code>. Read off the simulation; not yet in Lean.</p>
         <p class="where"><code>README.md</code>, <code>py/accel.py --rec</code></p>

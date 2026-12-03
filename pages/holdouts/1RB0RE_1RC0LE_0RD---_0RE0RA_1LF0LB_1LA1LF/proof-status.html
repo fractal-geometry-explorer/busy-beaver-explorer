@@ -152,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.72&middot;10<sup>13</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with 2 blocks carried behind, no Collatz rules from the start; blocks of 8 with 2 blocks carried behind, no Collatz rules, no affine rules from macro step 13,278,000. It runs 13,713,000 macro steps from blank tape without a halt, in 45 seconds. That is more than 1.72&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF --replay '8b2:c@0,8b2:co@13278000' --macro 13713000</code></p>
+      </div>
+      <div class="card">
         <h3>No full sweeps, a frozen prefix</h3>
         <p>Up to step 3&middot;10<sup>9</sup> the last time the head reaches one end of the tape after having been at the other is step 2,791,354. In the first 10<sup>9</sup> steps only 24 straight runs of 10 or more cells occur, the last at step 211,281,720 (tape 14,879 cells). From step 3,401,999 on, successive snapshots agree on their first 1,850 to 2,000 cells.</p>
         <p class="where"><code>edges</code></p>

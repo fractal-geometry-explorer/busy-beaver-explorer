@@ -164,6 +164,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 4.63&middot;10<sup>10</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with 2 blocks carried behind, no Collatz rules from the start; blocks of 10 with 2 blocks carried behind, no Collatz rules from macro step 8,223,000. It runs 9,935,000 macro steps from blank tape without a halt, in 48 seconds. That is more than 4.63&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB --replay '8b2:c@0,10b2:c@8223000' --macro 9935000</code></p>
+      </div>
+      <div class="card">
         <h3>The halt needs <code>E&gt;0 0</code></h3>
         <p>The only halting transition F0 is reached only from <code>E&gt;0 0</code>. In the first 10<sup>9</sup> steps E reads a 0 28,543,358 times, never with a 0 on its right.</p>
         <p class="where"><code>c/prehalt.c</code></p>

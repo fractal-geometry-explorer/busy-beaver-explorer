@@ -206,6 +206,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.51&middot;10<sup>12</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 4 with a back symbol, no Collatz rules from the start; blocks of 8 with a back symbol, no Collatz rules from macro step 8,178,000. It runs 8,402,000 macro steps from blank tape without a halt, in 30 seconds. That is more than 1.51&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LE_1RC---_1RD1RE_1LA0RF_0RC0LA_0LC0RB --replay '4b:c@0,8b:c@8178000' --macro 8402000</code></p>
+      </div>
+      <div class="card">
         <h3>The replay agrees with the simulation up to 3&middot;10<sup>10</sup> steps</h3>
         <p><code>py/macro.py</code> replays the run with the table's rules only and predicts 49 configurations before step 3&middot;10<sup>10</sup>, each with its exact step. The plain C simulator (<code>c/checkpoints.c</code>) finds every one of them on the tape at exactly that step: state, head position and every cell. The phase boundaries of <code>c/boundaries.c</code> (29,301, 191,775, 808,896, 6,370,604, 27,629,379, 223,234,215, 3,043,404,308, 22,249,365,380) are among them. So within 3&middot;10<sup>10</sup> steps every branch the run takes is in the table.</p>
         <p class="where"><code>py/macro.py --checkpoints</code>, <code>c/checkpoints.c</code></p>

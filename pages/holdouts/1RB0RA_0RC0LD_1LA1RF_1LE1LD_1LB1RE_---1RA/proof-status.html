@@ -185,6 +185,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.35&middot;10<sup>11</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with 3 blocks carried behind, no Collatz rules from the start; blocks of 12 with 3 blocks carried behind, no Collatz rules from macro step 883,000. It runs 1,932,000 macro steps from blank tape without a halt, in 34 seconds. That is more than 1.35&middot;10<sup>11</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA --replay '8b3:c@0,12b3:c@883000' --macro 1932000</code></p>
+      </div>
+      <div class="card">
         <h3>Step counts of the counter</h3>
         <p>The step counts that the decomposition gives: M_k takes 3·2<sup>k+2</sup> − 6 steps (checked for k &lt; 3000 from the recursion), so a whole counter phase K(1, b) → K(b+1, b) takes 3·2<sup>b+3</sup> − 6b − 24 steps.</p>
         <p class="where"><code>py/hybrid.py</code> (<code>TM</code>, <code>TG</code>)</p>

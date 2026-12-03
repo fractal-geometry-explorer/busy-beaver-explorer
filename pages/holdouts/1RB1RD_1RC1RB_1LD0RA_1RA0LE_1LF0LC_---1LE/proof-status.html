@@ -175,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 4.31&middot;10<sup>12</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6, no Collatz rules from the start; blocks of 3, no Collatz rules from macro step 7,471,000. It runs 17,860,000 macro steps from blank tape without a halt, in 75 seconds. That is more than 4.31&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_---1LE --replay '6:c@0,3:c@7471000' --macro 17860000</code></p>
+      </div>
+      <div class="card">
         <h3>The number of steps, by three Python simulators</h3>
         <p><code style="word-break:break-all">853177647932005270554892218084<wbr>645935472995035642746848454477<wbr>793277027802995098762076895667<wbr>304703808111420498351739937140<wbr>047615589683</code> steps (the halting transition counted), 9.6&middot;10<sup>65</sup> visits of the right end. The same number as the Coq proof; the Lean proof does not count steps. <code>py/accel.py</code> (86,729 closed-form jumps, 116,906 visits on a run-length tape), <code>py/odo.py</code> (the jumps composed by doubling instead of the closed form) and <code>py/leansim.py</code> (the Lean simulator's algorithm, 86,734 other jumps) give the same number.</p>
         <p class="where"><code>py/accel.py</code>, <code>py/odo.py</code>, <code>py/leansim.py</code></p>
