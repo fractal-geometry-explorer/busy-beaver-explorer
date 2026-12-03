@@ -95,7 +95,7 @@ model, after a tower of exponentials of steps.
 * Trusted: the run from blank reaches S_3(4, 4), S_3(4, 22), S_3(6, 1138) and the first 16 steps of phase 2.
 * Heuristic: everything from phase 3 on.
 * Lean (`lean/Blank.lean`): no halt in 10⁷ steps; C: no halt in 10⁹ steps.
-* Lean (native), `lean/RSimLong.lean` (`lean/check_big.sh`, about 5 minutes): no halt in the first 10^100000 steps, by
+* Lean (native), `lean/RSimLong.lean` (`lean/check_big.sh`, about 6 minutes): no halt in the first 10^108000 steps, by
   the checked accelerated simulator of `tools/lean/TM/RSim.lean` (every move and jump proved), evaluated by compiled code.
 * Lean (kernel), `lean/AccelRules.lean`: the 40 cycle rules that `tools/py/bbtools/rleaccel_rec.py` proves on its
   accelerated run (K = 2 with the back symbol, 1,310,000 macro steps, 10^15325 steps), each for all run lengths, one

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 2 December 2026.",
+ "asof": "Status as of 3 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced exactly to a three-counter map.</b> Every time the head turns left into D the tape is <code>X(a,b,c) = 1^a 0 (10)^b 1 D&gt; 0 1^c</code>, the same with <code>00</code> (Y), or <code>Z(a,c) = 1^a 0 D&gt; 0 1^c</code>. Lean proves the 20 rules that take each shape to the next, for all values, and (kernel only, <code>halts_iff</code> in <code>lean/Model.lean</code>) that the machine halts from blank tape exactly when the orbit of X(2,0,3) reaches some Z(a,2). That needs a run of the Y rule whose middle block empties exactly when the right block holds 3 ones: impossible by parity in the doubling stage of a round, a chance of about 1/N elsewhere. 2,000 rounds of the map (N about 10<sup>756</sup>, about 10<sup>1511</sup> steps) show no halt."
  ],
@@ -65,8 +65,8 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>63</sup> steps (checked accelerated simulator)",
-   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>63</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "title": "No halt in the first 10<sup>289</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>289</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
@@ -131,7 +131,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>63</sup> steps",
+    "value": "10<sup>289</sup> steps",
     "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {

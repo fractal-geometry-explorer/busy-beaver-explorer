@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 2 December 2026.",
+ "asof": "Status as of 3 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced to an orbit.</b> A step takes <code>W A&gt; 0 b^N 1</code> (b = 110) to <code>W' A&gt; 0 b^N' 1</code> with N' = (3N + c)/2, where the new wall W' and c are computed from the wall W and the parity of N. Lean proves the transfer loop behind the 3/2, the step map for every wall on which its simulator answers, and that, as long as it answers along the orbit, the machine halts from blank tape exactly when the orbit reaches a halting step. Since 22 November non-halting follows from a statement about integers alone: if the integer counter-stack recursion from the step start never makes a count negative (or zero off the pile of empty counters), the machine never halts. The map has been iterated for 40,000 steps without a halt (the plain-simulation map for 300,000), and no wall with a halting step occurs in a search of the walls reachable with either parity. Such walls exist, though (26 November): from <code>1 K(24) K(7) K(1) A&gt; 0 b^N 1</code> the machine halts for every odd N from 252 on (Lean), because two counts of the stack fail together. So the machine has a halting mechanism, of the kind the other 3/2-map cryptids have; no wall of that kind is known to be reachable, and no invariant excluding them is proved."
  ],
@@ -191,8 +191,8 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>1,581</sup> steps (checked accelerated simulator)",
-   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>1,581</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "title": "No halt in the first 10<sup>26,900</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>26,900</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
@@ -247,7 +247,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>1,581</sup> steps",
+    "value": "10<sup>26,900</sup> steps",
     "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {

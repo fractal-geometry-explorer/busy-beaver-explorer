@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 2 December 2026.",
+ "asof": "Status as of 3 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The run is understood at the level of passes: the tape is a run of 1s with a few 0s; one 0 (the marker) moves right by 4 cells per bounce while the right end moves by 1, so a marker that starts g cells from the end catches it after about g/3 bounces and the pass ends with the tape g/3 cells wider. New markers start near the left end, so the width is multiplied by about 4/3 per pass (checked for the 21 passes to 1.6&middot;10<sup>10</sup> steps). Which marker comes next is decided by a short prefix at the left end and by residues of the width mod 3; whether that Collatz-like process ever lines up to halt is not known."
  ],
@@ -77,8 +77,8 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>1,185</sup> steps (checked accelerated simulator)",
-   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>1,185</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "title": "No halt in the first 10<sup>21,900</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>21,900</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
@@ -124,7 +124,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>1,185</sup> steps",
+    "value": "10<sup>21,900</sup> steps",
     "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {

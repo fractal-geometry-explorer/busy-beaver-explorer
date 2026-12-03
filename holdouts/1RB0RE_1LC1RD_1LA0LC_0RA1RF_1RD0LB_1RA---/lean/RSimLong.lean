@@ -1,7 +1,7 @@
 import RSimRun
 
 /-!
-# 1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---: no halt in the first 10^126 steps
+# 1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---: no halt in the first 10^2250 steps
 
 By the checked accelerated simulator of `TM/RSim.lean` (every move proved, every jump checked by running one period
 symbolically), evaluated by `native_decide` with compiled code loaded: `check_big.sh`.  Written by

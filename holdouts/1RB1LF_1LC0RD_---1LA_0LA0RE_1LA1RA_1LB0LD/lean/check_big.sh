@@ -1,5 +1,5 @@
 #!/bin/bash
-# The long run of the checked accelerated simulator (RSimLong.lean, 10^2803 steps), with compiled code loaded for
+# The long run of the checked accelerated simulator (RSimLong.lean, 10^40500 steps), with compiled code loaded for
 # native_decide (tools/lean/check_native.sh); RSimRun.lean is compiled with the machine so that the run is
 # specialized to it.  Written by holdouts/rsim_deep.py.
 set -e
