@@ -40,6 +40,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 8.66&middot;10<sup>10</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with a back symbol, no Collatz rules from the start; blocks of 6 with a back symbol, no Collatz rules, no residue splits from macro step 10,043,000; blocks of 10 with a back symbol, no Collatz rules from macro step 20,927,000. It runs 25,641,000 macro steps from blank tape without a halt, in 84 seconds. That is more than 8.66&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC--- --replay '6b:c@0,6b:cs@10043000,10b:c@20927000' --macro 25641000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: fixed/sqrt",
    "text": "Left of the start, the visited part of the tape stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.559).",
@@ -163,6 +169,11 @@
   "lede": "Nobody knows, but probably not. The tape is a queue of blocks <code>0101&hellip;</code> separated by a five-cell marker, and single odd cells (cursors) travel through it, making every block four times longer. The machine can only stop if three such cursors pile up at exactly the moment a new one is born, next to a block of a single copy, with a short queue after them. In 10<sup>5000</sup> steps the pile-up happened nine times, never at that moment, and never next to such a block.",
   "facts": [
    {
+    "level": "trusted",
+    "value": "8.66&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
+   {
     "level": "kernel",
     "value": "11 rules",
     "text": "Feeding, crossing a separator and the birth of a cursor, proved in Lean for all block sizes.",
@@ -256,7 +267,7 @@
    }
   ]
  },
- "summary": "Block queue with cursors (block sizes 4^j - 2): all local rules proved in Lean; tapes of the same form that halt are proved in Lean (a family for all sizes); an exact accelerated simulator runs 10^7500 steps without a halt; the nine near misses would not have halted even with the coincidence (wrong left context); open, heuristically non-halting.",
+ "summary": "Block queue with cursors (block sizes 4^j - 2): all local rules proved in Lean; tapes of the same form that halt are proved in Lean (a family for all sizes); an exact accelerated simulator runs 10^7500 steps without a halt; the nine near misses would not have halted even with the coincidence (wrong left context); open, heuristically non-halting. Accelerated run: no halt in 8.66e10 steps.",
  "family": "block queue with cursors (counter-like), sizes 4^j - 2",
  "decision": "open"
 }

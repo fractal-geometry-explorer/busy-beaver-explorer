@@ -41,6 +41,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 3.07&middot;10<sup>12</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with a back symbol, no Collatz rules from the start; blocks of 12 with a back symbol, no Collatz rules from macro step 7,267,000; blocks of 12 with a back symbol, no Collatz rules, no residue splits from macro step 11,028,000; blocks of 12 with a back symbol, no Collatz rules, no affine rules, no residue splits from macro step 15,033,000; blocks of 12 with a back symbol, all affine rules, no Collatz rules, no residue splits from macro step 18,692,000. It runs 20,636,000 macro steps from blank tape without a halt, in 71 seconds. That is more than 3.07&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB--- --replay '6b:c@0,12b:c@7267000,12b:cs@11028000,12b:cos@15033000,12b:acs@18692000' --macro 20636000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Units of growing size, to 2&middot;10<sup>10</sup> steps",
    "text": "Written with t = <code>110</code> and the defect D = <code>0 t^2 1 0 1 0</code>, the tape is a sequence of units <code>t^s D</code>. In direct simulation the unit sizes come in levels s = 13, 51, 241, 1191 (ratios about 4, 4.7, 4.9): units of one level are added one at a time at the left end of the active region, about six t of a reservoir on the right being spent for each, and when the reservoir is empty the next level's units are built. No halt.",
    "where": "<code>holdouts/1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/c/reservoir.c</code>"
@@ -80,6 +86,11 @@
  "explainer": {
   "lede": "Nobody knows. The tape is made of units of a repeated word, and the machine counts them in levels, each level's units several times longer than the last. This page shows the levels; the rule between them has not been found.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "3.07&middot;10<sup>12</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -155,6 +166,6 @@
    }
   ]
  },
- "summary": "A multi-level counter on a 110 background: units t^13 D added while a reservoir drains, then levels of size 51, 241, 1191. Not decoded.",
+ "summary": "A multi-level counter on a 110 background: units t^13 D added while a reservoir drains, then levels of size 51, 241, 1191. Not decoded. Accelerated run: no halt in 3.07e12 steps.",
  "family": "nested multi-level counter (undecoded)"
 }

@@ -61,6 +61,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 3.61&middot;10<sup>9</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with 2 blocks carried behind, no Collatz rules from the start; blocks of 12 with 3 blocks carried behind, no Collatz rules from macro step 9,454,000; blocks of 1 with motif words, no Collatz rules from macro step 13,643,000. It runs 15,419,000 macro steps from blank tape without a halt, in 78 seconds. That is more than 3.61&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RD_1RC0LF_0LA0RB_1RE---_1LB1RA_0LE0LF --replay '8b2:c@0,12b3:c@9454000,1m:c@13643000' --macro 15419000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Every prefix of the data is periodic",
    "text": "Over cycles 50,000 to 300,000 the first k data cells repeat with an exact period, for every k up to 120: period 5 (k &le; 7), 15, 30, 60, 300, 900, 2,700, 13,500, 40,500. Each new stretch of cells multiplies the period by 2, 3 or 5.",
    "where": "<code>py/check_edge.py</code>"
@@ -93,6 +99,11 @@
  "explainer": {
   "lede": "It halts, after about 8.86&middot;10<sup>27</sup> steps. The machine can be cut in two: a wall of seven-cell words that grows by three words per cycle and does nothing else, and a short data word at the fixed end that behaves like an odometer whose wheels have 5, 3, 2, &hellip; positions. The proof runs that odometer exactly, one group of wheels at a time, until the data shows the one pattern that stops the machine.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "3.61&middot;10<sup>9</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "kernel",
     "value": "Z(n) &rarr; Z(n+3)",
@@ -190,7 +201,7 @@
   ]
  },
  "family": "bouncer with a mixed-radix odometer at the fixed end",
- "summary": "Exact reduction: a wall of n words 1001111 plus a data word; the head leaves the data, sweeps the wall seven times in 168(n-1)+575 steps and comes back with n+3 (proved in Lean for every n), so only the data word matters. The data behaves like an odometer with digits of period 5, 3, 2, ...; no halt in 750,000,000 cycles (1.4e20 steps). Decided outside: busycoq PR 88 proves in Rocq that it halts (compiled here).",
+ "summary": "Exact reduction: a wall of n words 1001111 plus a data word; the head leaves the data, sweeps the wall seven times in 168(n-1)+575 steps and comes back with n+3 (proved in Lean for every n), so only the data word matters. The data behaves like an odometer with digits of period 5, 3, 2, ...; no halt in 750,000,000 cycles (1.4e20 steps). Decided outside: busycoq PR 88 proves in Rocq that it halts (compiled here). Accelerated run: no halt in 3.61e9 steps.",
  "decision": "halts",
  "decision_level": "outside"
 }

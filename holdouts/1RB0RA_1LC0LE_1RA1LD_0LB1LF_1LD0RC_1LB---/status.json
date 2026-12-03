@@ -64,6 +64,12 @@
    "where": "<code>py/run_accel.py 1000</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 2.13&middot;10<sup>5,233</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 3 with a back symbol, no Collatz rules from the start. It runs 2,983,000 macro steps from blank tape without a halt, in 85 seconds. That is more than 2.13&middot;10<sup>5,233</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- --replay '3b:c@0' --macro 2983000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "A Collatz-like counter",
    "text": "The residue of y mod 3 at the end of each phase looks irregular; y ≡ 1 starts a secondary bouncer that rebuilds the left part, and the run returns to the clean form with p = 0. Levels further right are reset in turn, each a bit longer than before.",
@@ -91,6 +97,11 @@
  "explainer": {
   "lede": "Nobody knows yet. This machine builds a row of counters on its tape. The front counter grows by a factor of about 4/3 each round, and whether the count is divisible by 3 decides what happens next, just like in the Collatz problem. It has been followed for 10<sup>1000</sup> steps without stopping.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.13&middot;10<sup>5,233</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>1000</sup> steps",
@@ -188,6 +199,6 @@
   ]
  },
  "family": "Collatz-like nested counter (y -> 4y/3)",
- "summary": "A row of counter levels W^x 11100 V^y; each sweep turns three 100s into four 110s, so a phase maps the front level y to about 4y/3 (y mod 3 decides the branch) and ticks the next level; no halt in 10^1000 steps.",
+ "summary": "A row of counter levels W^x 11100 V^y; each sweep turns three 100s into four 110s, so a phase maps the front level y to about 4y/3 (y mod 3 decides the branch) and ticks the next level; no halt in 10^1000 steps. Accelerated run: no halt in 2.13e5233 steps.",
  "decision": "open"
 }

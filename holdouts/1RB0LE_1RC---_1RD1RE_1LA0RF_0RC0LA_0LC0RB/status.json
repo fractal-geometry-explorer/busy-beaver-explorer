@@ -42,6 +42,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.51&middot;10<sup>12</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 4 with a back symbol, no Collatz rules from the start; blocks of 8 with a back symbol, no Collatz rules from macro step 8,178,000. It runs 8,402,000 macro steps from blank tape without a halt, in 30 seconds. That is more than 1.51&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LE_1RC---_1RD1RE_1LA0RF_0RC0LA_0LC0RB --replay '4b:c@0,8b:c@8178000' --macro 8402000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: sqrt/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.465). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.529).",
@@ -154,6 +160,11 @@
  "explainer": {
   "lede": "It never halts, and Lean proves it. This machine alternates between long stays at its right end and rounds of full sweeps, each phase longer than the last; every way one phase can lead to the next is proved for all sizes, and linear inequalities on the counts show the run always stays where those rules apply. This page runs it in your browser.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.51&middot;10<sup>12</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "kernel",
     "value": "never halts",
@@ -979,6 +990,6 @@
   ]
  },
  "family": "phase machine: right-end accumulation alternating with two-sided round trips",
- "summary": "Alternates between long phases at the right end, which turn a run of 10 into a run of 1111110 or 1111011, and phases of round trips, which use that run up while runs of 1000 and 10 grow on the left. A table of phase rules is proved in Lean for all sizes, with a rule for every residue of the counts, and a linear invariant on the counts is restored by every rule; Lean proves it never halts (kernel only).",
+ "summary": "Alternates between long phases at the right end, which turn a run of 10 into a run of 1111110 or 1111011, and phases of round trips, which use that run up while runs of 1000 and 10 grow on the left. A table of phase rules is proved in Lean for all sizes, with a rule for every residue of the counts, and a linear invariant on the counts is restored by every rule; Lean proves it never halts (kernel only). Accelerated run: no halt in 1.51e12 steps.",
  "decision": "nonhalting"
 }

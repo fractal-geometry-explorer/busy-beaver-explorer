@@ -41,6 +41,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.72&middot;10<sup>13</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with 2 blocks carried behind, no Collatz rules from the start; blocks of 8 with 2 blocks carried behind, no Collatz rules, no affine rules from macro step 13,278,000. It runs 13,713,000 macro steps from blank tape without a halt, in 45 seconds. That is more than 1.72&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF --replay '8b2:c@0,8b2:co@13278000' --macro 13713000</code>"
+  },
+  {
    "level": "kernel",
    "title": "Shift rules",
    "text": "<code>e_right</code>: E runs right over a block of <code>10</code> words. <code>d_right</code>: D runs right over a block of <code>110</code> words, shifting it by one cell. Both hold for every n and every surrounding tape.",
@@ -79,6 +85,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine does not sweep. Its head inches along in short zigzags, rewriting a string of digits written as words (10)^d 0 1. The left part of the tape stopped changing long ago, while the right part keeps changing and growing.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.72&middot;10<sup>13</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -136,7 +147,7 @@
    }
   ]
  },
- "summary": "A string of digit words (10)^d 0 1 with d mostly 1 to 4, rewritten by a head that moves only in short zigzags; a prefix of about 1,900 cells has frozen, and the rest keeps changing and growing. Decided outside: busycoq PR 55 proves in Rocq that it never halts (compiled here).",
+ "summary": "A string of digit words (10)^d 0 1 with d mostly 1 to 4, rewritten by a head that moves only in short zigzags; a prefix of about 1,900 cells has frozen, and the rest keeps changing and growing. Decided outside: busycoq PR 55 proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 1.72e13 steps.",
  "family": "zigzag rewriter of a digit string (irregular)",
  "decision": "nonhalting",
  "decision_level": "outside"

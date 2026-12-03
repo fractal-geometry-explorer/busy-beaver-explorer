@@ -2,7 +2,7 @@
  "generated": false,
  "group": "G09",
  "family": "two-block transfer with a tail counter",
- "summary": "Two long blocks of pairs 01: every visit of the left end takes 3 pairs from the left block and adds about 6.6 to the right one, paced by a short tail that runs in one of four cycles; when the left block is empty the right one takes its place (rounds grow 2.06 to 2.2-fold). It never halts: a closed set of 1,144 round-end classes (62 tails, the block size by its remainder) is proved in Lean by a symbolic executor with a soundness proof, its runs evaluated by <code>native_decide</code>.",
+ "summary": "Two long blocks of pairs 01: every visit of the left end takes 3 pairs from the left block and adds about 6.6 to the right one, paced by a short tail that runs in one of four cycles; when the left block is empty the right one takes its place (rounds grow 2.06 to 2.2-fold). It never halts: a closed set of 1,144 round-end classes (62 tails, the block size by its remainder) is proved in Lean by a symbolic executor with a soundness proof, its runs evaluated by <code>native_decide</code>. Accelerated run: no halt in 1.04e25 steps.",
  "decision": "nonhalting",
  "title": "What is known about 1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA",
  "description": "Proof status of the six-state BB(6) holdout 1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA.",
@@ -42,6 +42,12 @@
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 38,989 cells have been visited and 19,487 of them hold a 1.",
    "where": "<code>holdouts/triage.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 1.04&middot;10<sup>25</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with a back symbol, no Collatz rules from the start; blocks of 6 with a back symbol, all affine rules, no Collatz rules from macro step 3,034,000. It runs 3,266,000 macro steps from blank tape without a halt, in 68 seconds. That is more than 1.04&middot;10<sup>25</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA --replay '6b:c@0,6b:ac@3034000' --macro 3266000</code>"
   },
   {
    "level": "heuristic",
@@ -158,6 +164,11 @@
  "explainer": {
   "lede": "It never halts, and Lean proves it. Two long blocks on this machine's tape act like two buckets: at every visit of the left end a little is poured from the left one into the right one, which grows about twice as fast as the left one shrinks. When the left one is empty the right one takes its place. A short stretch at the right end, the tail, decides how much is poured; at the end of a round it is always one of 62 words, and from none of them does the machine stop.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.04&middot;10<sup>25</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "native",
     "value": "no halt",

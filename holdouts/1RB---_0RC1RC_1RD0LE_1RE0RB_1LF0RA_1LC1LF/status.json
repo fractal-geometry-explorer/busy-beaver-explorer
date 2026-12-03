@@ -46,6 +46,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 5.91&middot;10<sup>14</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with a back symbol, no Collatz rules from the start; blocks of 8 with a back symbol, no Collatz rules, no residue splits from macro step 5,672,000; blocks of 8 with a back symbol, all affine rules, no Collatz rules, no residue splits from macro step 8,581,000; blocks of 8 with 3 blocks carried behind, no Collatz rules from macro step 13,564,000. It runs 14,754,000 macro steps from blank tape without a halt, in 62 seconds. That is more than 5.91&middot;10<sup>14</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF --replay '8b:c@0,8b:cs@5672000,8b:acs@8581000,8b3:c@13564000' --macro 14754000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: power/sqrt",
    "text": "Left of the start, the visited part of the tape grows like a power of the step count other than 1/2 (fitted exponent 0.234). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.499).",
@@ -86,6 +92,11 @@
  "explainer": {
   "lede": "Nobody knows. This page runs the machine in your browser and describes the structure seen in its run.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "5.91&middot;10<sup>14</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -151,7 +162,7 @@
    }
   ]
  },
- "summary": "Bouncer: the right end gains 3 cells per sweep; the tape is long runs of the word 0111 separated by short junctions and solid runs of 1s, which are rewritten each time the head reaches the slowly growing left end (no regular pattern found).",
+ "summary": "Bouncer: the right end gains 3 cells per sweep; the tape is long runs of the word 0111 separated by short junctions and solid runs of 1s, which are rewritten each time the head reaches the slowly growing left end (no regular pattern found). Accelerated run: no halt in 5.91e14 steps.",
  "family": "bouncer over 0111 blocks with a slowly consumed left side (chaotic)",
  "decision": "open"
 }

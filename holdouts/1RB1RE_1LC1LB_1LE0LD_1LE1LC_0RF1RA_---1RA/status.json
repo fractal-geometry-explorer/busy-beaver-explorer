@@ -118,6 +118,12 @@
    "where": "<code>python3 py/adic.py check 100000</code>, <code>python3 py/adic.py run 1e7</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 7.48&middot;10<sup>32,820</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with 2 blocks carried behind, no Collatz rules from the start. It runs 4,708,000 macro steps from blank tape without a halt, in 77 seconds. That is more than 7.48&middot;10<sup>32,820</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA --replay '6b2:c@0' --macro 4708000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "The real counter digs like a random 2-adic counter",
    "text": "Call the dig from an epoch the largest later drop of the number of runs of the stack; a halt needs a dig of the whole stack. Over the first 10<sup>6</sup> epochs the real run digs 10 runs or more from 3.6% of the epochs, 20 or more from 0.079%, 30 or more from 0.0016%, at most 35. Coin flips from the real stack (by <code>word_class</code>, random 2-adic counters) give the same shares within sampling error (3.3% and 0.05% at 10 and 20). The tail falls by a factor 0.68 per run; extrapolated, the 2-adic counters that could still empty the stack of epoch 10<sup>7</sup> (11,380,629 runs) have measure about 10<sup>&minus;1,906,000</sup>. A literal &ldquo;depth d needs d parities&rdquo; is false: some words of 12 parities dig 27 runs.",
@@ -197,6 +203,11 @@
  "explainer": {
   "lede": "Nobody knows, but the question is now pure arithmetic. Read the tape as a list of numbers (the lengths of its runs of ones): each time the head comes back to the left end, the list has changed by a simple rule, and the machine stops only if every number in the list is ever even at once. This page runs the real machine in your browser and explains the rule.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "7.48&middot;10<sup>32,820</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "kernel",
     "value": "halts &hArr; all even",
@@ -345,7 +356,7 @@
    }
   ]
  },
- "summary": "Exact reduced map, proved in Lean (halts_iff): read as runs of 1s, the tape changes between visits of the left end by an explicit map on lists, and the machine halts iff the orbit of [12, 1^9] reaches a list with only even runs; a 3/2 counter whose parities drive a stack of slower counters, no halt in 10,000,000 epochs (more than 10^3521825 steps); the counter digs into the stack like a random 2-adic counter.",
+ "summary": "Exact reduced map, proved in Lean (halts_iff): read as runs of 1s, the tape changes between visits of the left end by an explicit map on lists, and the machine halts iff the orbit of [12, 1^9] reaches a list with only even runs; a 3/2 counter whose parities drive a stack of slower counters, no halt in 10,000,000 epochs (more than 10^3521825 steps); the counter digs into the stack like a random 2-adic counter. Accelerated run: no halt in 7.48e32820 steps.",
  "family": "Collatz-like: 3/2 counter feeding a stack of slower counters (exact visit map on run lists)",
  "decision": "open"
 }

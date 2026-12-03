@@ -34,6 +34,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 4.31&middot;10<sup>12</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6, no Collatz rules from the start; blocks of 3, no Collatz rules from macro step 7,471,000. It runs 17,860,000 macro steps from blank tape without a halt, in 75 seconds. That is more than 4.31&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_---1LE --replay '6:c@0,3:c@7471000' --macro 17860000</code>"
+  },
+  {
    "level": "kernel",
    "title": "The machine halts: a second proof, in Coq (busycoq)",
    "text": "<code>halts_172044 : halts tm c0</code> on the definitions of busycoq's BB6 branch, with no axioms. The same method as the Lean proof (the visit rule and the closed-form jump, proved for every zone; a run-length simulator proved to follow the machine) plus two block rules that cross a whole counter level in one round (D leftwards over <code>1 0 (011)<sup>k</sup> 1</code>, C rightwards over <code>(100)<sup>m</sup> 1 0 1 1 0</code>, proved for every k, m). They bring the run from 88.9 to 19.0 million rounds. The run from blank tape to F0 is evaluated by <code>vm_compute</code>, which the kernel checks: about 8.5 minutes with the step counts below (160 seconds without them, in an earlier version on the busycoq fork).",
@@ -113,6 +119,11 @@
   "title": "This machine halts, after 8.5&middot;10<sup>131</sup> steps",
   "lede": "Lean and Coq both prove that it halts, and Coq proves after exactly how many steps: a simulator that is proved to follow the machine runs it from blank tape to its halting transition. The machine keeps a binary odometer on its tape whose digits are fuel tanks; the tanks drain exponentially slowly, the odometer grows to 215 digits, and one day the carry runs off the left end of the tape. The simulator below runs the real machine, but it would need far longer than the age of the universe to get there.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "4.31&middot;10<sup>12</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "kernel",
     "value": "It halts",
@@ -1268,7 +1279,7 @@
   ]
  },
  "family": "binary odometer of fuel tanks with an irregular left end",
- "summary": "Halts (Coq proof on busycoq's definitions, evaluated by vm_compute, and a Lean proof evaluated by native_decide: a verified run-length simulator with closed-form jumps) after exactly 853177647932005270554892218084645935472995035642746848454477793277027802995098762076895667304703808111420498351739937140047615589683 ≈ 8.53·10^131 steps (exact count proved in Coq): a binary odometer whose digits are counters (011)^n that run down, until the carry falls off the left end of a tape of 2.9·10^66 cells.",
+ "summary": "Halts (Coq proof on busycoq's definitions, evaluated by vm_compute, and a Lean proof evaluated by native_decide: a verified run-length simulator with closed-form jumps) after exactly 853177647932005270554892218084645935472995035642746848454477793277027802995098762076895667304703808111420498351739937140047615589683 ≈ 8.53·10^131 steps (exact count proved in Coq): a binary odometer whose digits are counters (011)^n that run down, until the carry falls off the left end of a tape of 2.9·10^66 cells. Accelerated run: no halt in 4.31e12 steps.",
  "decision": "halts",
  "decision_level": "kernel"
 }

@@ -48,11 +48,20 @@ fresh start, whatever the option.
 
 **Records.** Each of the 96 runs that beat its machine's accelerated-run claim (or, with none, the deepest "No halt
 in ..." claim by at least a factor of 10) was replayed from its schedule to the same macro step: same step count
-(digits and SHA-256) in all 96. That was on the code before one-cycle Collatz rules (#741), which `rleaccel_rec` now
-proves by default and which change these runs, so the `accel_runs.json` entries are written in a follow-up, from
-replays on the current code. 26 of the runs would replace an entry and 64 would add one (6 more are machines with
-their own `bb6-*` folders, which `accel_runs.json` does not cover). Rows over 10^100 or replacing an entry, as found
-in the sweep:
+(digits and SHA-256) in all 96. Then one-cycle Collatz rules (#741) merged, which `rleaccel_rec` now proves by
+default, so the 90 runs on machines with a `holdouts/` folder were replayed again on the current code:
+
+- 22 schedules replayed as they are (Collatz rules on). At the same macro step most reach the same depth, and four
+  go much deeper but take longer: `1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA` 10^37,140 → 10^186,632 (2,145 s),
+  `1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE`, `1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA`,
+  `1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA` (10^74,000 to 10^80,000 in 4 to 5 min).
+- The other 68 took more than 50 minutes with Collatz rules on (the first, `1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA`,
+  did not finish), so they were replayed with every setting given the `:c` option (Collatz rules off), which is the
+  original run: all 68 give the original step count exactly.
+
+`accel_runs.json` takes each replay that beats the current entry (or the deepest claim by a factor of 10 where there
+is none): 16 entries replaced, 63 added. 11 runs were not taken: Collatz-rule runs merged in the meantime
+(#741) already reach further on those machines. Rows over 10^100 or replacing an entry, as found in the sweep:
 
 | machine | before | now (120 s) | schedule |
 |---|---|---|---|

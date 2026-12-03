@@ -41,6 +41,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 3.75&middot;10<sup>12</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with 2 blocks carried behind from the start; blocks of 6 with a back symbol from macro step 6,496,000; blocks of 6 with a back symbol, no affine rules from macro step 15,272,000; blocks of 12 with a back symbol from macro step 20,859,000. It runs 21,166,000 macro steps from blank tape without a halt, in 62 seconds. That is more than 3.75&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB---_1RC0LE_1RD1RF_1LB0LB_0RD0LD_0RC0RA --replay '8b2@0,6b@6496000,6b:o@15272000,12b@20859000' --macro 21166000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: fixed/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.444). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).",
@@ -85,6 +91,11 @@
  "explainer": {
   "lede": "It halts, after about 10<sup>98,832</sup> steps. Right of the head’s home the tape is a stack of long runs of the word <code>100001000</code>, separated by short markers. Each pass of the head puts a new run at the front about one and a half times longer than the old front run, and halves the runs it crosses; after 192,575 passes a marker that means “stop” reaches the front and the machine halts.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "3.75&middot;10<sup>12</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "heuristic",
     "value": "ratios &asymp; 3/2",
@@ -150,7 +161,7 @@
    }
   ]
  },
- "summary": "Phases of transfer between long runs of period-6 and period-9 words; the frozen runs it leaves behind shrink by ratios close to 3/2, the mark of a Collatz-like map (not extracted). Decided outside: busycoq PR 81 (merged 26 Nov 2026) proves in Rocq that it halts (compiled here).",
+ "summary": "Phases of transfer between long runs of period-6 and period-9 words; the frozen runs it leaves behind shrink by ratios close to 3/2, the mark of a Collatz-like map (not extracted). Decided outside: busycoq PR 81 (merged 26 Nov 2026) proves in Rocq that it halts (compiled here). Accelerated run: no halt in 3.75e12 steps.",
  "decision": "halts",
  "decision_level": "outside"
 }

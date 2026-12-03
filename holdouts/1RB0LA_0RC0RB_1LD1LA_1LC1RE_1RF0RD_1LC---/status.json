@@ -77,6 +77,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 2.91&middot;10<sup>49,096</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 2 with 2 blocks carried behind, no Collatz rules from the start. It runs 2,633,000 macro steps from blank tape without a halt, in 96 seconds. That is more than 2.91&middot;10<sup>49,096</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- --replay '2b2:c@0' --macro 2633000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Halts at pass 731,899,010,930",
    "text": "<code>c/vstream.c</code> iterates the same map as <code>c/orbit.c</code>, from (<code>1</code>, 19), in 171 chunks of 2<sup>32</sup> passes. Between chunks it keeps n<sub>j</sub> mod 2<sup>K&minus;j+1</sup>, at most 2.7&middot;10<sup>11</sup> bits, in a file on disk and updates it in one streaming pass; the dropped low bits are checked to be zero. At pass 731,899,010,930 the context is <code>1111011</code> and n &equiv; 1 mod 4, a halting rule. That is the halt Thomas Reus reported for this orbit. The run took about 4 days of computing on 4 cores with 15 GB of memory. It agrees with <code>c/orbit.c</code> at 2<sup>24</sup> and 2<sup>26</sup> passes (n mod 2<sup>64</sup>, the final context, every context count), also when stopped and resumed. 87 contexts occur; the list, with first passes and visit counts, is in <code>py/contexts-to-halt.txt</code>.",
    "where": "<code>c/vstream.c</code>, <code>py/contexts-to-halt.txt</code>"
@@ -136,6 +142,11 @@
  "explainer": {
   "lede": "It halts, astronomically late: a computation found the halt 731,899,010,930 passes in, where Thomas Reus had reported it. The machine multiplies a number n by about 3/2 again and again; a short word on the far left of the tape is updated after every pass like a binary counter, steered by one bit of n per pass. Two values of that word make the machine stop. The bits behave like coin flips, and the right ones came up after 7.3&middot;10<sup>11</sup> passes, about when the odds said they would.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.91&middot;10<sup>49,096</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "trusted",
     "value": "pass 731,899,010,930",
@@ -224,7 +235,7 @@
    }
   ]
  },
- "summary": "3/2-Collatz n -> (3n+d)/2 (proved in Lean for every n) driven by a binary-counter-like context word; two rules halt (proved). An exact run (c/vstream.c) reaches the halting rule 1111011 at pass 731,899,010,930, matching Thomas Reus's report: halts by computation, Lean proof pending (2-adic checker run).",
+ "summary": "3/2-Collatz n -> (3n+d)/2 (proved in Lean for every n) driven by a binary-counter-like context word; two rules halt (proved). An exact run (c/vstream.c) reaches the halting rule 1111011 at pass 731,899,010,930, matching Thomas Reus's report: halts by computation, Lean proof pending (2-adic checker run). Accelerated run: no halt in 2.91e49096 steps.",
  "family": "3/2 Collatz with a binary-counter context word (halts by computation, very late)",
  "decision": "halts",
  "decision_level": "trusted"

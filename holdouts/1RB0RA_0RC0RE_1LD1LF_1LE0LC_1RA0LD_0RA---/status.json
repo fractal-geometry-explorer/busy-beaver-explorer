@@ -66,6 +66,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 8.99&middot;10<sup>11</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with 2 blocks carried behind, no Collatz rules from the start; blocks of 12 with 2 blocks carried behind, no Collatz rules from macro step 1,357,000; blocks of 12 with 2 blocks carried behind, all affine rules, no Collatz rules from macro step 1,999,000; blocks of 12 with 2 blocks carried behind, all affine rules, no Collatz rules, no residue splits from macro step 2,724,000. It runs 2,898,000 macro steps from blank tape without a halt, in 21 seconds. That is more than 8.99&middot;10<sup>11</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- --replay '6b2:c@0,12b2:c@1357000,12b2:ac@1999000,12b2:acs@2724000' --macro 2898000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "No closed tape language from windows up to 7",
    "text": "<code>bbtools.ctl</code> with windows of K = 2 to 7 cells closes but allows F to read a 1 (18 to 1,920 abstract halting configurations). n-gram CPS (widths 3 to 7, with history and LRU augmentations) fails too.",
    "where": "<code>tools/py/bbtools/ctl.py</code>"
@@ -132,6 +138,11 @@
  "explainer": {
   "lede": "It halts, after about 1.05&times;10<sup>42</sup> steps. It is the same table as <a href=\"../1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/explainer.html\">1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---</a> seen in a mirror and started in another state: the same bouncing head, the same counter of block pairs, and a tail with one word more. That one word changes when the counter's carries finally break into the tail, so it halts later than its partner, in bounce 4.01&times;10<sup>20</sup> instead of 2.84&times;10<sup>20</sup>.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "8.99&middot;10<sup>11</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "trusted",
     "value": "1.05&times;10<sup>42</sup> steps",
@@ -223,7 +234,7 @@
    }
   ]
  },
- "summary": "The table of 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- mirrored and started in state C: the same bouncer-driven counter of block pairs with one extra word in the tail, which parts from the partner's tail at visit 101. Halts after 1,047,664,076,384,998,016,388,098,204,077,682,431,819,579 steps (bounce 4.01e20), by an outside exact GPU run (shok-ing/bb6, 1 Dec 2026) re-using the partner's counter; the partner's Rocq-proved checker applies unchanged (Partner.v, compiled here).",
+ "summary": "The table of 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC--- mirrored and started in state C: the same bouncer-driven counter of block pairs with one extra word in the tail, which parts from the partner's tail at visit 101. Halts after 1,047,664,076,384,998,016,388,098,204,077,682,431,819,579 steps (bounce 4.01e20), by an outside exact GPU run (shok-ing/bb6, 1 Dec 2026) re-using the partner's counter; the partner's Rocq-proved checker applies unchanged (Partner.v, compiled here). Accelerated run: no halt in 8.99e11 steps.",
  "family": "bouncer driving a base-4/3 pair counter that collides with its tail (halts by outside GPU run; partner of 1RB0RE_1LC0RA)",
  "decision": "halts",
  "decision_level": "trusted"

@@ -46,6 +46,12 @@
    "where": "<code>c/snap.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 2.45&middot;10<sup>13</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with a back symbol, no Collatz rules from the start; blocks of 8 with a back symbol, all affine rules, no Collatz rules from macro step 10,446,000. It runs 20,987,000 macro steps from blank tape without a halt, in 84 seconds. That is more than 2.45&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- --replay '8b:c@0,8b:ac@10446000' --macro 20987000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "A counter of groups at the left",
    "text": "Left of the long run of <code>P</code> the tape is a row of groups <code>11 P^a s P^b s' P^c</code>, the separators <code>s, s'</code> being one of <code>111010</code>, <code>101111</code>, <code>101011</code>, <code>111111</code>. Each leftward sweep passes through the last few groups and changes their separators and lengths by one; the group lengths grow roughly geometrically from left to right. Right of the long run lie runs of <code>Q</code> (for example <code>Q^269 010101 Q^542</code> at 3&middot;10<sup>7</sup> steps); the nearest one loses 8 words every two round trips while the last group gains 8, and when it is used up a new group is built.",
@@ -73,6 +79,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine sweeps back and forth over most of its tape, turning one 8-cell word into another and back. Where each sweep turns around is decided by a counter at the left end, made of groups of runs separated by small digits. The sweeping is proved in Lean; the counter has only been watched.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.45&middot;10<sup>13</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>11</sup> steps",
@@ -172,6 +183,6 @@
   ]
  },
  "family": "bouncer over a counter of grouped runs",
- "summary": "A bouncer: the head sweeps between a counter at the left and the right end, turning an 8-cell word P into Q and back. The counter is a row of groups 11 P^a s P^b s' P^c whose separators cycle through four 6-cell digits; how far left each sweep reaches is set by the counter, and a run of Q at the right is eaten a few words per trip until a new group is built.",
+ "summary": "A bouncer: the head sweeps between a counter at the left and the right end, turning an 8-cell word P into Q and back. The counter is a row of groups 11 P^a s P^b s' P^c whose separators cycle through four 6-cell digits; how far left each sweep reaches is set by the counter, and a run of Q at the right is eaten a few words per trip until a new group is built. Accelerated run: no halt in 2.45e13 steps.",
  "decision": "open"
 }

@@ -88,6 +88,12 @@
    "where": "<code>py/orbit.py 1000000</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 6.66&middot;10<sup>13,189</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 4 with a back symbol, no Collatz rules from the start. It runs 7,005,000 macro steps from blank tape without a halt, in 94 seconds. That is more than 6.66&middot;10<sup>13,189</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA --replay '4b:c@0' --macro 7005000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Halting would need an exact power of two",
    "text": "Halting means x0+3 is a power of two at the start of a run of odd rounds. If those x0 behave like random numbers the chance is about 2<sup>&minus;n</sup> for n bits; past the rounds already followed they have tens of thousands of bits.",
@@ -113,6 +119,11 @@
  "explainer": {
   "lede": "Nobody knows yet, and it looks like a Collatz problem. The tape is a list of numbers; each round halves them from the left and pours the halves to the right. The machine stops exactly when the first number reaches 1, which needs a number to be an exact power of two. In 1,000,000 rounds (more than 10<sup>94,000</sup> steps) that has not happened.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "6.66&middot;10<sup>13,189</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "kernel",
     "value": "x0 = 1 halts",
@@ -180,5 +191,5 @@
    }
   ]
  },
- "summary": "The tape is a list of blocks a^x; each round halves blocks from the left with a carry and pours the halves to the right (a single block x goes to (3x+5)/2 when odd). It halts iff a first block reaches 1, i.e. x0+3 is a power of two at the start of a run of odd rounds. Exact round map computed and checked; no halt in 1,000,000 rounds (> 10^94,000 steps)."
+ "summary": "The tape is a list of blocks a^x; each round halves blocks from the left with a carry and pours the halves to the right (a single block x goes to (3x+5)/2 when odd). It halts iff a first block reaches 1, i.e. x0+3 is a power of two at the start of a run of odd rounds. Exact round map computed and checked; no halt in 1,000,000 rounds (> 10^94,000 steps). Accelerated run: no halt in 6.66e13189 steps."
 }

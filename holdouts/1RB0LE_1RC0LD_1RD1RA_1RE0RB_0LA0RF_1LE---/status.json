@@ -76,6 +76,12 @@
    "where": "<code>c/brec.c</code>, <code>c/dsim.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 9.03&middot;10<sup>13</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with a back symbol, no Collatz rules from the start; blocks of 6 with 2 blocks carried behind, no Collatz rules from macro step 16,374,000; blocks of 6 with 2 blocks carried behind, all affine rules, no Collatz rules from macro step 21,510,000. It runs 28,327,000 macro steps from blank tape without a halt, in 79 seconds. That is more than 9.03&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE--- --replay '6b:c@0,6b2:c@16374000,6b2:ac@21510000' --macro 28327000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "The rest of a nested run",
    "text": "Passed digits 3, 5, &hellip; are eaten in another phase pattern; the inner counter has its own left-end events, including nested runs inside the nested run; the run ends with the right end in its other phase when the passed region is used up. Seen in simulation (on both machines), not formalized. In this run nested runs come at sweeps 5, 28 and 258,075.",
@@ -109,6 +115,11 @@
  "explainer": {
   "lede": "Nobody knows yet, but we know what it is doing: it counts like its twin 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD--- with the states renamed. The tape is a row of blocks of ones, each block a digit, and once per trip of the head the number goes up by one. Now and then a carry falls off the left end and the machine starts counting inside its own count. Lean proves every ordinary trip and the inner trips of a nested count, and runs the counter up to its third nested count: no halt in 2.66&middot;10<sup>11</sup> steps.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "9.03&middot;10<sup>13</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "native",
     "value": "2.66&middot;10<sup>11</sup> steps",
@@ -227,6 +238,6 @@
   ]
  },
  "family": "counter in blocks 1^(3d+2), with nested runs of itself at the left end",
- "summary": "The same counter as 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD--- under renamed states: digits are blocks of 3d+2 ones, one sweep per increment, and a carry into an even leftmost block starts a nested run of the counter inside the tape. Lean gives no halt in 2.66·10^11 steps, up to the start of the third nested run.",
+ "summary": "The same counter as 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD--- under renamed states: digits are blocks of 3d+2 ones, one sweep per increment, and a carry into an even leftmost block starts a nested run of the counter inside the tape. Lean gives no halt in 2.66·10^11 steps, up to the start of the third nested run. Accelerated run: no halt in 9.03e13 steps.",
  "decision": "open"
 }
