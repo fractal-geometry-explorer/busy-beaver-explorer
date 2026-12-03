@@ -399,6 +399,20 @@ and 12,000 cells from the end): no segment there has fewer than 100 0s. The clos
 450 (100 to 999 0s) and 466 out of 1,006 (1,000 or more). So deep segments look like even mixtures of `x` and `y`, with no sign of
 the Pascal structure an all-`y` segment would need. This is a measurement, not a proof.
 
+**The bulk walls reset like coin flips** (`TA=1000000 TB=1020000 ./trips 1020000 0 | grep '^T '`, `py/wall_resets.py`). At a turn
+the wall becomes `R_K` with `K = m' + m`: `m'` is how far, in steps of three cells, the left segment's new last 0 lies, and `m` is how
+far the right segment's next 0 lies. If segment contents were fair coins, `m` and `m'` would be independent geometric(1/2), so
+`P(K) = (K - 1) / 2^K`. Over the 11,179 turns in trips 10^6 to 1.02·10^6 the observed counts are 2,837, 2,744, 2,021, 1,410, 897,
+583 for `K = 2..7`, against 2,795, 2,795, 2,096, 1,397, 873, 524 for coin flips. The chi-square is 17.5 on 11 degrees of freedom.
+`K = 1` never occurs, as the formula requires. The turns fall on 32 walls, each drifting left by about 6 cells per turn. Each wall turns
+about 1.25 times as often as the next one to its left, which is `1 + 1/E[K]` for independent counters, since the coin-flip `E[K]` is 4.
+
+So the bulk behaves like independent counters over random bit strings. A halt needs a turn whose segment is entirely `110` words. A
+segment of `w` words is that with probability `2^-w`. Every segment deeper than the proved 12,000-cell window has at least 100 0s,
+and there is at most one turn per trip. So the chance of a halt is at most about `2^-100` per trip, and segments keep growing. The
+machine is a probabilistic non-halter: a proof needs an argument that excludes the all-`y` coincidence outright, not just one that
+makes it rare.
+
 ## Lean
 
 `lean/Rules.lean` (from `py/rules.py`): ten shift rules over 3-cell words (and runs of 0s), found by a symbolic

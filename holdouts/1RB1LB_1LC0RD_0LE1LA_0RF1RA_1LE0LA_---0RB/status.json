@@ -109,6 +109,11 @@
    "text": "Sampling every segment between the left end and 12,000 cells from the right end every 1,000 trips up to 4&middot;10<sup>6</sup> trips: none has fewer than 100 0s, and the fewest <code>x</code> words seen are 195 of 450 (segments of 100 to 999 0s) and 466 of 1,006 (1,000 or more). An all-<code>y</code> segment, the only way left to a halt, would need 0."
   },
   {
+   "level": "heuristic",
+   "title": "The bulk walls reset like coin flips",
+   "text": "After a turn a wall is R<sub>K</sub> with K = m' + m (the distances to the next 0 on each side); for random segment contents P(K) = (K&minus;1)/2<sup>K</sup>. Over 11,179 turns in trips 10<sup>6</sup> to 1.02&middot;10<sup>6</sup> the counts match (2,837, 2,744, 2,021, 1,410 for K = 2..5 against 2,795, 2,795, 2,096, 1,397; chi-square 17.5 on 11 degrees of freedom; <code>py/wall_resets.py</code>). The bulk acts like independent counters over random bit strings; with every segment beyond the proved window holding at least 100 0s, a halt has probability about 2<sup>&minus;100</sup> per trip or less. A probabilistic non-halter: a proof must exclude the all-110 coincidence outright."
+  },
+  {
    "level": "trusted",
    "title": "The left end is closed for any first-segment content",
    "text": "In the frame of the new blank cell, a trip rewrites the first L cells from the first L+3 only, and beyond the first ~20 cells the tape is the first segment (0s in one class). <code>py/lend_closure.py</code> treats the two cells after the window as free (only the segment's class may be 0) and closes the left-end states: 448, 1,152, 4,608 states for L = 20, 24, 30, no halt, the window never reaches the segment's wall; all 10 real left windows dumped up to 10<sup>6</sup> trips are in the set. So the left end cannot halt unless a <code>110</code> chain from a left-end lone 1 runs through the whole first segment (longest real chain up to 1.5&middot;10<sup>6</sup> trips: 62 cells, segment about 10<sup>5</sup> cells)."
@@ -234,7 +239,8 @@
   "gcc -O2 -o trips holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/c/trips.c && ./trips 300000 1 && ./trips 10000000 0",
   "python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/rend_cycle.py   # with TL=100 ./trips 3000000 0 | grep ^TL > tl.txt: add tl.txt",
   "python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/lend_closure.py 30",
-  "gcc -O2 -o rend_orbit holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/c/rend_orbit.c && TL=12000 ./trips 600000 0 10000000 | grep ^TL | tail -1 | cut -d' ' -f4 > tail.txt && ./rend_orbit 3000 tail.txt"
+  "gcc -O2 -o rend_orbit holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/c/rend_orbit.c && TL=12000 ./trips 600000 0 10000000 | grep ^TL | tail -1 | cut -d' ' -f4 > tail.txt && ./rend_orbit 3000 tail.txt",
+  "TA=1000000 TB=1020000 ./trips 1020000 0 10000000 | grep '^T ' > turns.txt && python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/wall_resets.py turns.txt"
  ],
  "explainer": {
   "lede": "Nobody knows. The left half of the tape is a long string of two 3-cell words, x = 111 and y = 110, and each round trip of the head replaces every word by the XOR of it and its right neighbour: a linear cellular automaton running on the tape. What could make it halt is a defect coming in from the right end.",
