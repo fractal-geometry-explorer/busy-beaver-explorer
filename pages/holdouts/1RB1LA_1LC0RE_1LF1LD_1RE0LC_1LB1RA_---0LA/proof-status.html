@@ -186,14 +186,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA/py/model.py</code>, <code>holdouts/1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA/py/rules_check.py</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 5.62&middot;10<sup>27,651</sup> steps (accelerated run, Quick_Sim)</h3>
-        <p>Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611) with recursive rules (<code>-r</code>: a macro machine with a block size it picks itself and a back symbol, rules proved symbolically from repeated tape shapes, and rules whose proofs use earlier rules) runs 2,352,000 loops from blank tape without a halt, in 121 seconds of a 2-minute screen. That is more than 5.62&middot;10<sup>27,651</sup> machine steps. It is an outside program, run here without changes; it reported no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>python3 Code/Quick_Sim.py -r --max-loops=2352000 1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA</code></p>
-      </div>
-      <div class="card">
         <h3>No halt in the first 3.70&times;10<sup>130329</sup> steps (region-memo accelerator)</h3>
         <p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran with blocks of 2 cells, from blank tape for 3600 seconds and reached step 3.70&times;10<sup>130329</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 6 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA 2 3600</code>; <code>holdouts/regaccel.json</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 3.67&middot;10<sup>87,648</sup> steps (accelerated run, blocks of 2 and a back symbol, Collatz rules)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts, and one-cycle Collatz rules (a cycle proved for every length in a residue class, such as x = 2w + 1 going to 3w + 4, taken one cycle at a time); tested cell for cell against direct runs) runs 1,480,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 3.67&middot;10<sup>87,648</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_rec.py 1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA 2b --macro 1480000</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

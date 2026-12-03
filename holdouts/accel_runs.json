@@ -28,9 +28,11 @@
   {
    "machine": "1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA",
    "tool": "rleaccel_rec.py",
-   "K": 6,
-   "macro": 10440000,
-   "log10": 72809.985,
+   "K": 2,
+   "back": true,
+   "collatz": true,
+   "macro": 3320000,
+   "log10": 116015.135,
    "seconds": 300
   },
   {
@@ -87,11 +89,13 @@
   },
   {
    "machine": "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA",
-   "tool": "Quick_Sim",
-   "K": 0,
-   "macro": 1602000,
-   "log10": 32351.95,
-   "seconds": 121
+   "tool": "rleaccel_rec.py",
+   "K": 2,
+   "back": true,
+   "collatz": true,
+   "macro": 1660000,
+   "log10": 75210.834,
+   "seconds": 300
   },
   {
    "machine": "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---",
@@ -103,11 +107,13 @@
   },
   {
    "machine": "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE",
-   "tool": "Quick_Sim",
-   "K": 0,
-   "macro": 2219000,
-   "log10": 27158.75,
-   "seconds": 121
+   "tool": "rleaccel_rec.py",
+   "K": 2,
+   "back": true,
+   "collatz": true,
+   "macro": 3500000,
+   "log10": 73642.694,
+   "seconds": 300
   },
   {
    "machine": "1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---",
@@ -154,11 +160,13 @@
   },
   {
    "machine": "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE",
-   "tool": "rleaccel.py",
-   "K": 4,
-   "macro": 4180000,
-   "log10": 49665.407,
-   "seconds": 610
+   "tool": "rleaccel_rec.py",
+   "K": 2,
+   "back": false,
+   "collatz": true,
+   "macro": 4460000,
+   "log10": 79981.275,
+   "seconds": 300
   },
   {
    "machine": "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA",
@@ -449,11 +457,13 @@
   },
   {
    "machine": "1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---",
-   "tool": "Quick_Sim",
-   "K": 0,
-   "macro": 2516000,
-   "log10": 28643.15,
-   "seconds": 121
+   "tool": "rleaccel_rec.py",
+   "K": 3,
+   "back": true,
+   "collatz": true,
+   "macro": 5860000,
+   "log10": 78595.705,
+   "seconds": 300
   },
   {
    "machine": "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---",
@@ -481,11 +491,13 @@
   },
   {
    "machine": "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB",
-   "tool": "rleaccel.py",
-   "K": 4,
-   "macro": 4840000,
-   "log10": 41498.539,
-   "seconds": 602
+   "tool": "rleaccel_rec.py",
+   "K": 2,
+   "back": false,
+   "collatz": true,
+   "macro": 580000,
+   "log10": 93198.575,
+   "seconds": 300
   },
   {
    "machine": "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---",
@@ -497,11 +509,13 @@
   },
   {
    "machine": "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
-   "tool": "rleaccel.py",
-   "K": 6,
-   "macro": 5400000,
-   "log10": 46707.258,
-   "seconds": 602
+   "tool": "rleaccel_rec.py",
+   "K": 2,
+   "back": true,
+   "collatz": true,
+   "macro": 3040000,
+   "log10": 87702.004,
+   "seconds": 300
   },
   {
    "machine": "1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD",
@@ -571,11 +585,13 @@
   },
   {
    "machine": "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA",
-   "tool": "Quick_Sim",
-   "K": 0,
-   "macro": 2352000,
-   "log10": 27651.75,
-   "seconds": 121
+   "tool": "rleaccel_rec.py",
+   "K": 2,
+   "back": true,
+   "collatz": true,
+   "macro": 1480000,
+   "log10": 87648.565,
+   "seconds": 300
   },
   {
    "machine": "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF",
@@ -720,11 +736,13 @@
   },
   {
    "machine": "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC",
-   "tool": "Quick_Sim",
-   "K": 0,
-   "macro": 2781000,
-   "log10": 20543.35,
-   "seconds": 121
+   "tool": "rleaccel_rec.py",
+   "K": 6,
+   "back": true,
+   "collatz": true,
+   "macro": 5320000,
+   "log10": 55025.235,
+   "seconds": 300
   },
   {
    "machine": "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD",
@@ -746,11 +764,13 @@
   },
   {
    "machine": "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE",
-   "tool": "rleaccel.py",
-   "K": 6,
-   "macro": 3140000,
-   "log10": 41433.011,
-   "seconds": 601
+   "tool": "rleaccel_rec.py",
+   "K": 2,
+   "back": false,
+   "collatz": true,
+   "macro": 1620000,
+   "log10": 90396.944,
+   "seconds": 300
   },
   {
    "machine": "1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD",
@@ -854,19 +874,23 @@
   },
   {
    "machine": "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA",
-   "tool": "rleaccel.py",
-   "K": 4,
-   "macro": 4860000,
-   "log10": 41681.313,
-   "seconds": 604
+   "tool": "rleaccel_rec.py",
+   "K": 1,
+   "back": true,
+   "collatz": true,
+   "macro": 500000,
+   "log10": 82866.584,
+   "seconds": 300
   },
   {
    "machine": "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC",
    "tool": "rleaccel_rec.py",
    "K": 2,
-   "macro": 10520000,
-   "log10": 65295.385,
-   "seconds": 301
+   "back": true,
+   "collatz": true,
+   "macro": 540000,
+   "log10": 95322.815,
+   "seconds": 300
   },
   {
    "machine": "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC",
@@ -904,11 +928,13 @@
   },
   {
    "machine": "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA",
-   "tool": "rleaccel.py",
-   "K": 4,
-   "macro": 3460000,
-   "log10": 43888.677,
-   "seconds": 602
+   "tool": "rleaccel_rec.py",
+   "K": 2,
+   "back": true,
+   "collatz": true,
+   "macro": 560000,
+   "log10": 89359.665,
+   "seconds": 300
   },
   {
    "machine": "1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE",
@@ -1021,11 +1047,13 @@
   },
   {
    "machine": "1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF",
-   "tool": "rleaccel.py",
-   "K": 6,
-   "macro": 3940000,
-   "log10": 49522.418,
-   "seconds": 600
+   "tool": "rleaccel_rec.py",
+   "K": 2,
+   "back": false,
+   "collatz": true,
+   "macro": 240000,
+   "log10": 83970.795,
+   "seconds": 300
   },
   {
    "machine": "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC",

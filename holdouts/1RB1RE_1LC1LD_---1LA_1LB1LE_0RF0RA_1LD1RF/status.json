@@ -40,12 +40,6 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 2.61&middot;10<sup>49,522</sup> steps (accelerated run, blocks of 6)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (blocks of 6 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 3,940,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 2.61&middot;10<sup>49,522</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel.py 1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF 6 3940000</code>"
-  },
-  {
    "level": "heuristic",
    "title": "Growth shape: fixed/sqrt",
    "text": "Left of the start, the visited part of the tape stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.496).",
@@ -107,6 +101,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 6.23&middot;10<sup>83,970</sup> steps (accelerated run, blocks of 2, Collatz rules)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts, and one-cycle Collatz rules (a cycle proved for every length in a residue class, such as x = 2w + 1 going to 3w + 4, taken one cycle at a time); tested cell for cell against direct runs) runs 240,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 6.23&middot;10<sup>83,970</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF 2 --macro 240000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "H<sup>m</sup>(10) is odd: an outside certified computation",
    "text": "<a href=\"https://github.com/Yeyito777/bbchallenge-discoveries/tree/main/bb6-hydra-point\">Yeyito777/bbchallenge-discoveries, bb6-hydra-point</a> (Yeyito, 29 November 2026; the work was done by AI agents and has not yet been reviewed by a person) computed H<sup>m</sup>(10) mod 2<sup>64</sup> = <code>0x09fe79b53711fae7</code>, which is odd, in 94 hours on one 192-core, 1.5 TB machine. The method is the halving identity H<sup>k</sup>(2<sup>k</sup>q + r) = 3<sup>k</sup>q + H<sup>k</sup>(r) as a divide-and-conquer recursion with FFT products, keeping only low bits (H<sup>k</sup>(x) mod 2<sup>w</sup> depends only on x mod 2<sup>k+w</sup>). A separate 266-line checker recomputed every 4,096-step leaf and checked the integer identity 2<sup>N</sup>X + &sum; e<sub>i</sub>2<sup>i</sup>3<sup>N&minus;1&minus;i</sup> = 3<sup>N</sup>x<sub>0</sub> for each of 16 segments modulo four random 61-bit primes: a false run passes with probability below 2.7&middot;10<sup>&minus;17</sup>. Checked here on 30 November 2026: their Rocq files (<code>hydra_point_halts</code>, <code>hydra_point_from_run</code>, <code>right_edge</code>) compile with Coq 8.20.1 and no axioms, on busycoq files byte-identical to busycoq's BB6 branch, and their <code>run/check_run.py</code> passes. Not checked here: the computation itself, and 15 recorded 64-bit high limbs that the certificate does not cover.",
    "where": "<a href=\"https://github.com/Yeyito777/bbchallenge-discoveries/tree/main/bb6-hydra-point\">PROOF.md, METHOD.md, VERIFY.md</a>",
@@ -135,6 +135,11 @@
   "facts": [
    {
     "level": "trusted",
+    "value": "6.23&middot;10<sup>83,970</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
+   },
+   {
+    "level": "trusted",
     "value": "odd",
     "text": "H<sup>m</sup>(10), m = 114,817,814,715,809: computed outside (<a href=\"https://github.com/Yeyito777/bbchallenge-discoveries/tree/main/bb6-hydra-point\">Yeyito777/bbchallenge-discoveries, bb6-hydra-point</a>), certified modulo 4 random primes. So it halts.",
     "added": true
@@ -149,11 +154,6 @@
     "value": "odd &rArr; halt",
     "text": "If H<sup>m</sup>(10) is odd the machine halts (proved here in Lean, and outside in Rocq).",
     "added": true
-   },
-   {
-    "level": "trusted",
-    "value": "2.61&middot;10<sup>49,522</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6)."
    },
    {
     "level": "kernel",
@@ -261,7 +261,7 @@
    }
   ]
  },
- "summary": "Hydra-like: each epoch eats a run of c ones 4 at a time while a block grows by X -> floor(3X/2)+5; c mod 4 and the last parity decide halt or a new epoch. Lean: halts iff the iteration reaches its halting case, and halts if H^m(10) is odd (H(n) = floor(3n/2), m = 114,817,814,715,809). An outside certified computation (Yeyito, bb6-hydra-point, 29 Nov 2026) finds H^m(10) odd: halts at the end of epoch 4. The computation was not repeated here.",
+ "summary": "Hydra-like: each epoch eats a run of c ones 4 at a time while a block grows by X -> floor(3X/2)+5; c mod 4 and the last parity decide halt or a new epoch. Lean: halts iff the iteration reaches its halting case, and halts if H^m(10) is odd (H(n) = floor(3n/2), m = 114,817,814,715,809). An outside certified computation (Yeyito, bb6-hydra-point, 29 Nov 2026) finds H^m(10) odd: halts at the end of epoch 4. The computation was not repeated here. Accelerated run: no halt in 6.23e83970 steps.",
  "family": "Hydra-like (3X/2 iteration, mod-4 epoch ends; halts by outside computation)",
  "decision": "halts",
  "decision_level": "trusted"

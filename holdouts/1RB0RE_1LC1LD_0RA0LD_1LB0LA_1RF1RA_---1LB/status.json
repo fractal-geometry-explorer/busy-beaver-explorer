@@ -40,12 +40,6 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 3.45&middot;10<sup>41,498</sup> steps (accelerated run, blocks of 4)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 4,840,000 macro steps from blank tape without a halt, in 602 seconds. That is more than 3.45&middot;10<sup>41,498</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel.py 1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB 4 4840000</code>"
-  },
-  {
    "level": "kernel",
    "title": "The rules of a round",
    "text": "Ten rules on symbolic tapes, each for all values of its variables: <code>start</code> (blank tape to D(0,0,5) in 136 steps), <code>d_step</code> (D(k+1,y,z) to D(k,y+3,z)), <code>d_zero</code> (D(0,y,z) to A(y+3,z)), <code>a_odd</code>, <code>a_odd_one</code>, <code>a_even</code>, <code>a_even_two</code> (A to D using fuel), <code>reset_odd</code>, <code>reset_even</code> (out of fuel: the block becomes the new fuel) and <code>halt_even</code> (out of fuel with an even block: halt).",
@@ -76,6 +70,12 @@
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB 2 3601</code>; <code>holdouts/regaccel.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 3.75&middot;10<sup>93,198</sup> steps (accelerated run, blocks of 2, Collatz rules)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts, and one-cycle Collatz rules (a cycle proved for every length in a residue class, such as x = 2w + 1 going to 3w + 4, taken one cycle at a time); tested cell for cell against direct runs) runs 580,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 3.75&middot;10<sup>93,198</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB 2 --macro 580000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Each round halts with chance about 1/3",
    "text": "Every round starts at k = 0, so the sequence of k values is the same in every round; only the fuel z decides where it stops. Writing u = k + 2 the sequence is u &rarr; 3&lceil;u/2&rceil; from u = 2, and a round with fuel z halts exactly when z equals the fuel spent before some odd u. For z up to 20,000 that is 33.6% of the values. If the reset values behave like random numbers, the machine halts with probability 1, in some round after the third.",
@@ -100,8 +100,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "3.45&middot;10<sup>41,498</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+    "value": "3.75&middot;10<sup>93,198</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
    },
    {
     "level": "native",
@@ -198,6 +198,6 @@
    }
   ]
  },
- "summary": "A 3/2-Collatz-like map that burns a fuel counter: each round halts with chance about 1/3; it survived the rounds with fuel 5, 14 and 185, and the next has fuel 22,205,951,667,644,132,025,548. Accelerated run: no halt in 3.45e41498 steps.",
+ "summary": "A 3/2-Collatz-like map that burns a fuel counter: each round halts with chance about 1/3; it survived the rounds with fuel 5, 14 and 185, and the next has fuel 22,205,951,667,644,132,025,548. Accelerated run: no halt in 3.75e93198 steps.",
  "family": "Collatz-like map with fuel (Hydra-like)"
 }

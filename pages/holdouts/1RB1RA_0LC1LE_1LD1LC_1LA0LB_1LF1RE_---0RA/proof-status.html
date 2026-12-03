@@ -163,11 +163,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 2.05&middot;10<sup>41,681</sup> steps (accelerated run, blocks of 4)</h3>
-        <p>The run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 4,860,000 macro steps from blank tape without a halt, in 604 seconds. That is more than 2.05&middot;10<sup>41,681</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>python3 tools/py/bbtools/rleaccel.py 1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA 4 4860000</code></p>
-      </div>
-      <div class="card">
         <h3>The walk does not stop in its first 10<sup>6</sup> steps</h3>
         <p>Python big integers iterate <code>nxt</code> from (2, 7) a million times: p never falls below 2 and ends at 498,505 (a then has 584,967 bits). The first 12 points agree with a direct simulation of the machine, cell for cell, at the step counts the Lean rules give (step 62, 173, 423, …, 1,405,109).</p>
         <p class="where"><code>py/walk.py run 1000000</code>, <code>py/walk.py check 3e6</code></p>
@@ -176,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 1.60&times;10<sup>203416</sup> steps (region-memo accelerator)</h3>
         <p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran the mirrored table (so that the counter is at the left end), with blocks of 4 cells, from blank tape for 3600 seconds and reached step 1.60&times;10<sup>203416</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 10 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA 4 3600 mirror</code>; <code>holdouts/regaccel.json</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 3.83&middot;10<sup>82,866</sup> steps (accelerated run, blocks of 1 and a back symbol, Collatz rules)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 1 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts, and one-cycle Collatz rules (a cycle proved for every length in a residue class, such as x = 2w + 1 going to 3w + 4, taken one cycle at a time); tested cell for cell against direct runs) runs 500,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 3.83&middot;10<sup>82,866</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_rec.py 1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA 1b --macro 500000</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

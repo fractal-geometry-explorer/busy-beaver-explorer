@@ -40,12 +40,6 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 5.62&middot;10<sup>27,158</sup> steps (accelerated run, Quick_Sim)",
-   "text": "Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611) with recursive rules (<code>-r</code>: a macro machine with a block size it picks itself and a back symbol, rules proved symbolically from repeated tape shapes, and rules whose proofs use earlier rules) runs 2,219,000 loops from blank tape without a halt, in 121 seconds of a 2-minute screen. That is more than 5.62&middot;10<sup>27,158</sup> machine steps. It is an outside program, run here without changes; it reported no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 Code/Quick_Sim.py -r --max-loops=2219000 1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE</code>"
-  },
-  {
    "level": "heuristic",
    "title": "Growth shape: fixed/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.527). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).",
@@ -88,6 +82,12 @@
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE 2 3600</code>; <code>holdouts/regaccel.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 4.94&middot;10<sup>73,642</sup> steps (accelerated run, blocks of 2 and a back symbol, Collatz rules)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts, and one-cycle Collatz rules (a cycle proved for every length in a residue class, such as x = 2w + 1 going to 3w + 4, taken one cycle at a time); tested cell for cell against direct runs) runs 3,500,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 4.94&middot;10<sup>73,642</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE 2b --macro 3500000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "A coin flip per budget",
    "text": "When the last pair is reached the machine halts if the phase ends with a = 1 (rather than 0) and b is even. If those parities behave like fair coins each budget end halts with probability about 1/4, so the machine would halt with probability 1, but only after a time beyond any computation.",
@@ -111,8 +111,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "5.62&middot;10<sup>27,158</sup> steps",
-    "text": "No halt in an accelerated run (Quick_Sim, an outside program)."
+    "value": "4.94&middot;10<sup>73,642</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
    },
    {
     "level": "native",
@@ -196,6 +196,6 @@
    }
   ]
  },
- "summary": "Antihydra-like: a 3/2 map on one counter, paid for from a budget of 01 pairs; it halts iff a budget ends at a = 1 with b even (survived 4 budget ends; the 5th budget holds a 399,947-bit number of pairs). Accelerated run: no halt in 5.62e27158 steps.",
+ "summary": "Antihydra-like: a 3/2 map on one counter, paid for from a budget of 01 pairs; it halts iff a budget ends at a = 1 with b even (survived 4 budget ends; the 5th budget holds a 399,947-bit number of pairs). Accelerated run: no halt in 4.94e73642 steps.",
  "decision": "open"
 }

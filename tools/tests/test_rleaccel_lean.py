@@ -35,7 +35,7 @@ def lean_env():
 class TestRecord(unittest.TestCase):
     def test_same_run(self):
         for m, k, back, n in CASES:
-            a = RecSim(m, k, back=back)
+            a = RecSim(m, k, back=back, collatz=False)   # a recorded run proves no Collatz rules
             b = RecSim(m, k, back=back, record=True)
             a.run(n)
             b.run(n)

@@ -118,12 +118,6 @@
    "where": "<code>py/phaseiter.py 1000000 --events FILE</code>"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 1.41&middot;10<sup>28,643</sup> steps (accelerated run, Quick_Sim)",
-   "text": "Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611) with recursive rules (<code>-r</code>: a macro machine with a block size it picks itself and a back symbol, rules proved symbolically from repeated tape shapes, and rules whose proofs use earlier rules) runs 2,516,000 loops from blank tape without a halt, in 121 seconds of a 2-minute screen. That is more than 1.41&middot;10<sup>28,643</sup> machine steps. It is an outside program, run here without changes; it reported no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 Code/Quick_Sim.py -r --max-loops=2516000 1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---</code>"
-  },
-  {
    "level": "heuristic",
    "title": "Halting words exist",
    "text": "With the residue Z mod 4 chosen freely at every phase, 23,305 words of at most 24 cells are reachable from the first phase start, and 7,145 of the (word, residue) pairs met halt, for example <code>0 1 0 0 1 1 1 0 1</code> with Z &equiv; 3. So halting is not excluded by the words alone; it depends on the residues along the real orbit.",
@@ -140,6 +134,12 @@
    "title": "No halt in the first 3.50&times;10<sup>139210</sup> steps (region-memo accelerator)",
    "text": "The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran the mirrored table (so that the counter is at the left end), with blocks of 3 cells, from blank tape for 3600 seconds and reached step 3.50&times;10<sup>139210</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 5 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB--- 3 3600 mirror</code>; <code>holdouts/regaccel.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 5.06&middot;10<sup>78,595</sup> steps (accelerated run, blocks of 3 and a back symbol, Collatz rules)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 3 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts, and one-cycle Collatz rules (a cycle proved for every length in a residue class, such as x = 2w + 1 going to 3w + 4, taken one cycle at a time); tested cell for cell against direct runs) runs 5,860,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 5.06&middot;10<sup>78,595</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB--- 3b --macro 5860000</code>"
   },
   {
    "level": "heuristic",
@@ -197,6 +197,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine runs a cousin of the Collatz map. Each phase it turns a run of Z zeros into a wall of <code>100</code> words and back into about 3Z/2 zeros. The remainder of Z mod 4 ticks a counter kept in a short word at the far end of the tape, and the counter runs through cycles that grow threefold.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "5.06&middot;10<sup>78,595</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 3, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>352,184</sup> steps",
@@ -303,5 +308,5 @@
   ]
  },
  "family": "Collatz-like map with a stack",
- "summary": "A run of Z zeros is turned into a wall of 100 words and back each phase, Z -> about 3Z/2; Z mod 4 drives a counter in a short word at the fixed end. Five phase rules, proved in Lean for any word to the left, cover all but 17 of the first 10^6 phases, and those are proved one by one: no halt in 10^17610 steps (kernel) or 10^176092 (native_decide). There is no finite law for Z mod 8 at the cycle ends (they are the 2-adic digits of the orbit); with free residues halting is reachable."
+ "summary": "A run of Z zeros is turned into a wall of 100 words and back each phase, Z -> about 3Z/2; Z mod 4 drives a counter in a short word at the fixed end. Five phase rules, proved in Lean for any word to the left, cover all but 17 of the first 10^6 phases, and those are proved one by one: no halt in 10^17610 steps (kernel) or 10^176092 (native_decide). There is no finite law for Z mod 8 at the cycle ends (they are the 2-adic digits of the orbit); with free residues halting is reachable. Accelerated run: no halt in 5.06e78595 steps."
 }
