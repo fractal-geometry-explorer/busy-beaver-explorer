@@ -1,0 +1,40 @@
+# Every Lean folder outside holdouts/, weekly (Sunday 10:00 UTC, an hour after the holdouts/ sweep in holdouts.yml)
+# and by hand (workflow_dispatch). Pull requests check only what they touch (tests.yml, holdouts.yml, wall.yml,
+# return62.yml), so a change to the shared library or a clashing lemma name can break a folder no pull request ran;
+# this run finds it within a week. The long kernel-only checks (wall.yml, return62.yml) are not repeated here: they
+# import only their own folder and tools/lean, and already run whenever either changes.
+# The folders are found by `ls`, so a new bb6-*/lean/check.sh is included without editing this file.
+name: Lean, weekly
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 10 * * 0"
+
+concurrency:
+  group: lean-weekly
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  all:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Lean
+        run: sudo bash scripts/setup-lean.sh
+      - name: check.sh of tools/lean and every bb6-*/lean
+        run: |
+          . /etc/profile.d/lean.sh
+          : > failed.txt
+          for d in tools/lean $(ls -d bb6-*/lean | sort); do
+            echo "::group::$d"
+            start=$(date +%s)
+            "$d/check.sh" || echo "$d" >> failed.txt
+            echo "$d: $(( $(date +%s) - start )) s"
+            echo "::endgroup::"
+          done
+          if [ -s failed.txt ]; then echo "Lean failed in:"; cat failed.txt; exit 1; fi
