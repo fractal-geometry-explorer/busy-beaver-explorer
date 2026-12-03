@@ -8,11 +8,11 @@
  "home": "../index.html",
  "source": "holdouts/1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 2 December 2026 busycoq's maintainer settled it with a Rocq proof merged straight into the BB6 branch: it never halts. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 3 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> A fixed fraction (77%) of the tape is a uniform block whose sweeps are proved in Lean; the rest is a binary word rewritten every round trip with no known rule. No halt in 10<sup>10</sup> steps."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> busycoq's maintainer added <code>verify/SpaghettiS16FAR.v</code> to the BB6 branch (<a href=\"https://github.com/ccz181078/busycoq/commit/69c20cb\">commit 69c20cb</a>, 2 December 2026, \"Prove Spaghetti S16 nonhalting with a generated FAR classifier\"). Its theorem <code>SpaghettiS16.nonhalt : ~ halts tm c0</code> is stated for <code>1LB0LA_1RC0LD_---0RD_1RE1RF_1LA1RB_1LC0RD</code>, the mirror image of this machine (left and right swapped), which halts exactly when this machine does. We compiled it on 3 December 2026 with Coq 8.20.1 at that commit (46 s): <code>Print Assumptions</code> lists only Coq's primitive machine integers and arrays (PrimInt63/Uint63, PArray), and its final check uses <code>native_cast_no_check</code>, which Coq's bytecode machine evaluated here because the native compiler was off. The proof is a finite-automata reduction (FAR): a generated automaton over the tape, keyed by pairs of machine integers, recognises a set of configurations that contains the start, is closed under the machine's steps and contains no halting configuration. It is their proof, not one written in this repository; everything else on this page is what this repository found on its own."
  ],
  "claims": [
   {
@@ -166,7 +166,8 @@
    }
   ]
  },
- "summary": "Three quarters of the tape is one uniform block (001 repeated) that grows at the left; the other quarter, on the right, is a binary word (1s separated by single or triple 0s) that each round trip rewrites like a cellular automaton; halting needs E on a 1 with two 0s to its left, never seen.",
+ "summary": "Three quarters of the tape is one uniform block (001 repeated) that grows at the left; the other quarter, on the right, is a binary word (1s separated by single or triple 0s) that each round trip rewrites like a cellular automaton; halting needs E on a 1 with two 0s to its left, never seen. Decided outside: busycoq's maintainer proved in Rocq (BB6 69c20cb, a generated finite-automata reduction on the mirrored table, compiled here) that it never halts.",
  "family": "uniform block plus a binary cellular-automaton zone",
- "decision": "open"
+ "decision": "nonhalting",
+ "decision_level": "outside"
 }
