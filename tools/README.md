@@ -85,7 +85,8 @@ python3 -m bbtools.macro MACHINE 4 1e12                                # macro m
 python3 -m bbtools.cycles MACHINE 4 2e13                               # the same with proved cycle jumps
 python3 bbtools/cjump.py MACHINE 1e3000 600                           # two counters at a hub: exact jumps, 600 s
 python3 bbtools/rleaccel_rec.py MACHINE 2 300                         # run-length blocks, recursive rules, 300 s
-python3 bbtools/rleaccel_rec.py MACHINE auto 300                      # the same, block size and back symbol chosen by a probe
+python3 bbtools/rleaccel_rec.py MACHINE probe 300                     # the same, block size and back symbol chosen by a probe
+python3 bbtools/rleaccel_rec.py MACHINE auto 300                      # best mode: every setting raced, switched when the run stalls
 python3 bbtools/rleaccel_reprobe.py MACHINE 300                       # the same, re-probed whenever the run stalls
 python3 bbtools/rleaccel_rec.py MACHINE 6b2 300                       # blocks of 6, the head carrying the two blocks behind it
 python3 -c 'from bbtools.symtm import prove; print(prove("MACHINE", "rule", "L A> 1^n R", "L 1^n A> R")[0])'
