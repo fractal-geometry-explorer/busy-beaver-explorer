@@ -8,14 +8,17 @@
 // K with a trailing b (e.g. 2b) runs on the back-symbol macro machine of rleaccel.BackMacro (after Ligocki's
 // Quick_Sim): the head carries the block just behind it, so the macro state is q << K | back, and a transition runs
 // the base machine on the 2K cells (back block, block ahead) until the head leaves them.  Run for run the same as
-// rleaccel.Sim(m, K, back=True).
+// rleaccel.Sim(m, K, back=True).  K with bW (e.g. 6b2, W = 2..4) carries the W blocks behind the head (the back
+// window of rleaccel.BackMacro(m, K, W)): the state is q << WK | backs, a transition runs the (W+1)K cells, and a turn
+// that reaches up to W blocks back is one macro step.  Run for run the same as rleaccel.Sim(m, K, back=W).
 //
-// K = auto first runs K = 1..6 with and without the back symbol, PROBE seconds each (default 2), round robin in
+// K = auto first runs K = 1..6 with and without the back symbol (auto2: also with the two-block window), PROBE
+// seconds each (default 2), round robin in
 // slices of 200,000 macro steps, and continues the run that got furthest (a run that ended comes first), as
 // rleaccel_rec.probe does.  The chosen setting is printed ("K 4b"); give it explicitly to repeat a run exactly.
 //
 // usage: rleaccel MACHINE K MAX_MACRO [checkpoint-file [seconds-between-checkpoints]] [options]
-//        rleaccel MACHINE auto MAX_MACRO [--probe PROBE] [options]
+//        rleaccel MACHINE auto|auto2 MAX_MACRO [--probe PROBE] [options]
 //   options: --seconds S   stop after S seconds (probe included) at the end of a slice of 5,000,000 macro steps; the
 //                          macro count printed then repeats the run exactly with the K printed
 //            --tape        also print the final tape (for tools/tests/test_rleaccel_cpp.py)
@@ -142,9 +145,9 @@ static void spush(vector<SRun> &st, int ns, const SRun &c) {
 static const uint64_t maxloop = 4000; static const i64 gen_thresh = 4;
 
 struct Sim {
-    int K; bool back;
+    int K, bw; bool back;   // bw = number of blocks carried behind the head (0: plain blocks)
     // macro transitions, memoised: index (combined state, block, direction); combined state = q, or q << K | back
-    vector<Tr> memo; vector<char> have;
+    vector<Tr> memo; vector<char> have; unordered_map<uint64_t, Tr> bigmemo;   // bigmemo when the state space is large
     vector<Run> L, R; int q = 0, d = 1;
     U256 steps; uint64_t nmacro = 0;
     int halted = 0; const char *nonhalt = 0; bool overflow_ = false;
@@ -153,58 +156,50 @@ struct Sim {
     unordered_map<Key, int, KeyHash> fails;
     uint64_t nrules = 0, njumps = 0, nproofs = 0, proofcost = 0;
 
-    Sim(int k, bool b) : K(k), back(b) {
-        size_t nq = (size_t)NST << (back ? K : 0);
-        memo.resize(nq * 64 * 2); have.assign(nq * 64 * 2, 0);
+    Sim(int k, int w) : K(k), bw(w), back(w > 0) {
+        size_t nq = (size_t)NST << (bw * K);
+        if (bw * K <= 12) { memo.resize(nq * 64 * 2); have.assign(nq * 64 * 2, 0); }
         L.push_back(Run{0, INF}); R.push_back(Run{0, INF});
     }
-    string label() const { return to_string(K) + (back ? "b" : ""); }
-    int base_state() const { return back ? q >> K : q; }
+    string label() const { return to_string(K) + (bw == 0 ? "" : bw == 1 ? "b" : "b" + to_string(bw)); }
+    int base_state() const { return q >> (bw * K); }
+    // the carried blocks, nearest the head first
+    int backblock(int i) const { return (q >> (i * K)) & ((1 << K) - 1); }
 
-    // the head enters a K-block (value sym, cell i = bit K-1-i) moving in direction d
+    // the head enters a K-block (value sym, cell i = bit K-1-i) moving in direction d.  With bw carried blocks
+    // (b_1 nearest the head in the low K bits of qc, then b_2, ...) the cells are b_bw .. b_1, block ahead in the
+    // direction of motion, as rleaccel.BackMacro
     Tr &trans(int qc, int sym, int dd) {
         size_t idx = ((size_t)qc * 64 + sym) * 2 + (dd == 1);
-        if (have[idx]) return memo[idx];
+        if (memo.empty()) { auto it = bigmemo.find(idx); if (it != bigmemo.end()) return it->second; }
+        else if (have[idx]) return memo[idx];
         Tr r; r.ns = r.nq = r.nd = 0; r.st = 0;
-        int n = back ? 2 * K : K, cells[12], pos, qq;
-        if (!back) {
-            for (int i = 0; i < K; i++) cells[i] = (sym >> (K - 1 - i)) & 1;
-            pos = dd == 1 ? 0 : K - 1; qq = qc;
-        } else {
-            // cells: (back block, block ahead) in tape order; the head is on the first cell of the block ahead
-            int b = qc & ((1 << K) - 1); qq = qc >> K;
-            int bc[6], sc[6];
-            for (int i = 0; i < K; i++) { bc[i] = (b >> (K - 1 - i)) & 1; sc[i] = (sym >> (K - 1 - i)) & 1; }
-            for (int i = 0; i < K; i++) {
-                cells[i] = dd == 1 ? bc[i] : sc[i];
-                cells[K + i] = dd == 1 ? sc[i] : bc[i];
-            }
-            pos = dd == 1 ? K : K - 1;
-        }
+        int n = (bw + 1) * K, cells[64], pos, qq = qc >> (bw * K);
+        int blocks[8];   // in tape order
+        if (dd == 1) { for (int i = 0; i < bw; i++) blocks[i] = (qc >> ((bw - 1 - i) * K)) & ((1 << K) - 1); blocks[bw] = sym; pos = bw * K; }
+        else { blocks[0] = sym; for (int i = 0; i < bw; i++) blocks[1 + i] = (qc >> (i * K)) & ((1 << K) - 1); pos = K - 1; }
+        for (int j = 0; j <= bw; j++) for (int i = 0; i < K; i++) cells[j * K + i] = (blocks[j] >> (K - 1 - i)) & 1;
         i64 steps_ = 0;
         unordered_set<uint64_t> seen;
         while (true) {
-            uint64_t key = (uint64_t)qq | ((uint64_t)pos << 4);
-            for (int i = 0; i < n; i++) key |= (uint64_t)cells[i] << (8 + i);
+            uint64_t key = (uint64_t)qq | ((uint64_t)pos << 3);
+            for (int i = 0; i < n; i++) key |= (uint64_t)cells[i] << (9 + i);
             if (!seen.insert(key).second) { r.kind = 2; break; }
             int c = cells[pos];
             if (Thalt[qq][c]) { r.kind = 1; r.st = steps_ + 1; break; }
             cells[pos] = T[qq][c][0]; pos += T[qq][c][1]; qq = T[qq][c][2]; steps_++;
             if (pos < 0 || pos >= n) {
                 r.kind = 0; r.nd = pos >= n ? 1 : -1; r.st = steps_;
-                if (!back) {
-                    int ns = 0; for (int i = 0; i < K; i++) ns = ns * 2 + cells[i];
-                    r.ns = ns; r.nq = qq;
-                } else {
-                    int lo = 0, hi = 0;
-                    for (int i = 0; i < K; i++) { lo = lo * 2 + cells[i]; hi = hi * 2 + cells[K + i]; }
-                    // the block nearer the side the head left by becomes the new back block; the other is emitted
-                    int emit = r.nd == 1 ? lo : hi, nb = r.nd == 1 ? hi : lo;
-                    r.ns = emit; r.nq = (qq << K) | nb;
-                }
+                int out[8] = {0};
+                for (int j = 0; j <= bw; j++) { out[j] = 0; for (int i = 0; i < K; i++) out[j] = out[j] * 2 + cells[j * K + i]; }
+                // the block farthest from the exit is emitted; the others are carried, nearest the exit first
+                int emit = r.nd == 1 ? out[0] : out[bw], nb = 0;
+                for (int i = 0; i < bw; i++) nb |= (r.nd == 1 ? out[bw - i] : out[i]) << (i * K);
+                r.ns = emit; r.nq = (qq << (bw * K)) | nb;
                 break;
             }
         }
+        if (memo.empty()) return bigmemo[idx] = r;
         have[idx] = 1; memo[idx] = r; return memo[idx];
     }
 
@@ -213,7 +208,7 @@ struct Sim {
         size_t nl = L.size() < (size_t)W ? L.size() : W, nr = R.size() < (size_t)W ? R.size() : W;
         for (size_t i = L.size() - nl; i < L.size(); i++) k.a = k.a * 64 + L[i].sym;
         for (size_t i = R.size() - nr; i < R.size(); i++) k.b = k.b * 64 + R[i].sym;
-        k.c = (uint64_t)q | ((uint64_t)(d == 1) << 10) | ((uint64_t)nl << 12) | ((uint64_t)nr << 20);
+        k.c = (uint64_t)q | ((uint64_t)(d == 1) << 32) | ((uint64_t)nl << 40) | ((uint64_t)nr << 48);
         return k;
     }
     inline void basic() {
@@ -396,8 +391,13 @@ struct Sim {
         for (size_t i = 1; i < L.size(); i++) w += L[i].cnt;
         for (size_t i = 1; i < R.size(); i++) w += R[i].cnt;
         if (back) {
-            int b = q & ((1 << K) - 1); const vector<Run> &side = d == 1 ? L : R;
-            if (side.back().sym != b || side.back().cnt != INF) w += 1;
+            const vector<Run> &side = d == 1 ? L : R;
+            int top = side.back().sym; bool inf = side.back().cnt == INF;
+            for (int i = bw - 1; i >= 0; i--) {   // farthest first, as rleaccel.Sim.stacks
+                int b = backblock(i);
+                if (top != b || !inf) w += 1;
+                if (top != b) { top = b; inf = false; }
+            }
         }
         return w * K;
     }
@@ -407,9 +407,12 @@ struct Sim {
     string tape() const {
         vector<Run> l = L, r = R;
         if (back) {
-            int b = q & ((1 << K) - 1); vector<Run> &side = d == 1 ? l : r;
-            if (side.back().sym != b) side.push_back(Run{b, 1});
-            else if (side.back().cnt != INF) side.back().cnt++;
+            vector<Run> &side = d == 1 ? l : r;
+            for (int i = bw - 1; i >= 0; i--) {
+                int b = backblock(i);
+                if (side.back().sym != b) side.push_back(Run{b, 1});
+                else if (side.back().cnt != INF) side.back().cnt++;
+            }
         }
         string o = "tape " + to_string(base_state()) + " " + to_string(d) + " |";
         for (size_t i = 1; i < l.size(); i++) o += " " + to_string(l[i].sym) + ":" + dec((u128)l[i].cnt);
@@ -419,7 +422,7 @@ struct Sim {
     }
     void save(const char *fn) const {
         string tmp = string(fn) + ".tmp"; FILE *f = fopen(tmp.c_str(), "wb"); if (!f) return;
-        uint64_t nL = L.size(), nR = R.size(); int32_t qq = q, dd = d, kk = K | (back ? 0x100 : 0);
+        uint64_t nL = L.size(), nR = R.size(); int32_t qq = q, dd = d, kk = K | (bw << 8);
         fwrite("RLE3", 4, 1, f); fwrite(&kk, 4, 1, f);
         fwrite(&nmacro, 8, 1, f); fwrite(steps.w, 8, 4, f); fwrite(&qq, 4, 1, f); fwrite(&dd, 4, 1, f); fwrite(&nL, 8, 1, f); fwrite(&nR, 8, 1, f);
         for (int side = 0; side < 2; side++) for (const Run &r : side == 0 ? L : R) {
@@ -436,7 +439,7 @@ struct Sim {
         bool v3 = memcmp(mg, "RLE3", 4) == 0;
         if (v3 || memcmp(mg, "RLE2", 4) == 0) {
             int32_t kk;
-            if (fread(&kk, 4, 1, f) != 1 || kk != (K | (back ? 0x100 : 0))) { fclose(f); return -1; }
+            if (fread(&kk, 4, 1, f) != 1 || kk != (K | (bw << 8))) { fclose(f); return -1; }
         } else {
             // the first format (no header): plain blocks only
             if (back) { fclose(f); return -1; }
@@ -469,9 +472,9 @@ static string dec(U256 x) {
 static double now() { return chrono::duration<double>(chrono::steady_clock::now().time_since_epoch()).count(); }
 
 // K = 1..6 with and without the back symbol, `each` seconds apiece, round robin in slices; furthest first
-static vector<unique_ptr<Sim>> probe(double each, uint64_t mx) {
+static vector<unique_ptr<Sim>> probe(double each, uint64_t mx, int nb) {
     vector<unique_ptr<Sim>> sims; vector<double> used;
-    for (int k = 1; k <= 6; k++) for (int b = 0; b < 2; b++) { sims.emplace_back(new Sim(k, b)); used.push_back(0); }
+    for (int k = 1; k <= 6; k++) for (int b = 0; b < nb; b++) { sims.emplace_back(new Sim(k, b)); used.push_back(0); }
     const uint64_t slice = 200000;
     while (true) {
         bool any = false, ended = false;
@@ -496,7 +499,7 @@ static vector<unique_ptr<Sim>> probe(double each, uint64_t mx) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 4) { fprintf(stderr, "usage: rleaccel MACHINE K MAX_MACRO [checkpoint [seconds]]   (K = 1..6, 1b..6b or auto)\n"); return 2; }
+    if (argc < 4) { fprintf(stderr, "usage: rleaccel MACHINE K MAX_MACRO [checkpoint [seconds]]   (K = 1..6, 1b..6b, 1b2..6b4, auto or auto2)\n"); return 2; }
     if (!parse(argv[1])) { fprintf(stderr, "cannot parse machine\n"); return 2; }
     uint64_t mx = strpbrk(argv[3], "eE.") ? (uint64_t)strtod(argv[3], 0) : strtoull(argv[3], 0, 10);
     unique_ptr<Sim> sp;
@@ -511,9 +514,9 @@ int main(int argc, char **argv) {
         else { fprintf(stderr, "unexpected argument %s\n", argv[i]); return 2; }
     }
     double t0 = now();
-    if (strcmp(argv[2], "auto") == 0) {
+    if (strcmp(argv[2], "auto") == 0 || strcmp(argv[2], "auto2") == 0) {
         if (ck) { fprintf(stderr, "no checkpoint with K = auto: give the K the probe chose\n"); return 2; }
-        auto ranked = probe(probe_each, mx);
+        auto ranked = probe(probe_each, mx, strcmp(argv[2], "auto2") == 0 ? 3 : 2);
         printf("probe:");
         for (auto &r : ranked) printf(" %s:%.2f%s", r->label().c_str(), !r->steps.zero() ? log10(r->steps.dbl()) : 0.0,
                                       r->halted ? "H" : r->nonhalt ? "N" : r->overflow_ ? "O" : "");
@@ -521,9 +524,10 @@ int main(int argc, char **argv) {
         sp = move(ranked[0]);
     } else {
         char *e; long k = strtol(argv[2], &e, 10);
-        bool b = *e == 'b';
-        if (k < 1 || k > 6 || (*e && strcmp(e, "b") != 0)) { fprintf(stderr, "K must be 1..6, optionally with a trailing b, or auto (the transition memo is sized for 64 block symbols)\n"); return 2; }
-        sp.reset(new Sim((int)k, b));
+        int w = 0;
+        if (*e == 'b') { w = e[1] ? (int)strtol(e + 1, &e, 10) : 1; if (*e == 'b') e++; }
+        if (k < 1 || k > 6 || *e || w < 0 || w > 4) { fprintf(stderr, "K must be 1..6, optionally with a trailing b (one block carried behind the head) or bW (W = 2..4 blocks), or auto / auto2\n"); return 2; }
+        sp.reset(new Sim((int)k, w));
         if (ck && sp->load(ck) < 0) { fprintf(stderr, "checkpoint %s is for another K\n", ck); return 2; }
     }
     Sim &s = *sp;

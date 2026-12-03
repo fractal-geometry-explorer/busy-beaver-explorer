@@ -243,3 +243,17 @@ limit is reached first). Checks:
 
 No halt and no non-halting verdict. Each of the four 600-second runs was repeated at its fixed macro count and gave
 the same step count. The four polynomial machines are now limited by time, not by the integer width.
+
+## Follow-up: the back window in `rleaccel.cpp`
+
+`rleaccel.cpp` now takes `K bW` (e.g. `6b2`, W = 2..4): the head carries the W blocks behind it, as
+`rleaccel.BackMacro(m, K, W)` (see `backwindow.md`), and `auto2` adds W = 2 to the probe. When W·K > 12 the
+transition table is a hash map instead of an array. Tests: macro count, step count and width equal `rleaccel.Sim`
+for W = 2 and 3 on the 8 test machines; tape, state and head equal direct `tmrun` runs cell for cell for W = 2 and 3
+wherever (W+1)·K ≤ 18; BB(5) halts at 47,176,870 steps for every K and W = 0..3, and with `auto2`.
+
+It gives no new records. The machines that the window helps most in Python grow exponentially and pass the
+10^61 ceiling at once (`1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE` at K 6, W 2: OVERFLOW after 0.09 s; the Python
+runs with recursive rules reach 10^21747). On the three K = 5 machines where W = 2 helped in Python, 60 s at
+W = 2 reach 10^21.4 to 10^22.1 (against 10^15.5 to 10^16.1 with one block), still below their Quick_Sim runs
+(10^33 to 10^37).
