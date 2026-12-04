@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is described exactly (checked against direct simulation) by an item-level counter whose sweeps are a binary carry chain on the parities of the block lengths. The item simulator ran 5·10<sup>10</sup> sweeps (4.3·10<sup>21</sup> machine steps) without meeting a sweep it does not model; a halt needs one particular small pattern in the slowly changing tail of the list. Lean proves the main sweep rules for all block lengths and that the halting pattern does halt."
+  "<b>The question is open.</b> The run is described exactly (checked against direct simulation) by an item-level counter whose sweeps are a binary carry chain on the parities of the block lengths. The item simulator ran 5·10<sup>10</sup> sweeps (4.3·10<sup>21</sup> machine steps) without meeting a sweep it does not model; a halt needs one particular small pattern in the slowly changing tail of the list. Lean proves the main sweep rules for all block lengths, that the halting pattern does halt, and (through the mirror) the ordinary-visit counter rule of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- for this machine."
  ],
  "claims": [
   {
@@ -62,6 +62,18 @@
    "title": "No halt in the first 2.77&times;10<sup>177</sup> steps (region-memo accelerator)",
    "text": "The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran with blocks of 4 cells, from blank tape for 1200 seconds and reached step 2.77&times;10<sup>177</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 18 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- 4 1200</code>; <code>holdouts/regaccel.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Same sweep map as 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---; no halt in 10<sup>703</sup> sweeps",
+   "text": "From every sweep start of the first 3&middot;10<sup>6</sup> steps (1,200 sweeps), mirroring the tape and running one visit of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- (A at the right end on blank) gives exactly the mirror of the next sweep start, and that machine's complete counter-list rule (<code>py/counters.py</code> in its folder) predicts all 1,200. The two runs differ only in the far-end leftovers of their first steps (59 here, 35 there). Running that machine's exact accelerator (<code>py/accel.py</code>) from this machine's state at step 3&middot;10<sup>6</sup>: no halt and no case outside the rule in 10<sup>703</sup> sweeps (each sweep is at least one step); 6,139 slot rebuilds, the smallest counter next to a slot 103. Found because the carry screen <code>tools/py/bbtools/levgram.py</code> gives the two machines the same carry statistics.",
+   "where": "<code>python3 holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/py/via_twin.py check 3e6</code>; <code>python3 holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/py/via_twin.py far 703 400</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The counter rule of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---, for every counter list",
+   "text": "The table of this machine is that machine's table read in a mirror with A and D exchanged (<code>is_mirror</code>), so every run of that machine is, cell for cell in the mirror, a run of this one. <code>ordinary_sweep</code>: whenever that machine's rule <code>ordinary k ps</code> (its <code>lean/Macro.lean</code>: the carry passes every odd counter with a separator 0 on its left, a counter loses one, the last counter gains 3) gives <code>(k', ps')</code>, this machine goes from the sweep start <code>W k ps</code> (D on the leftmost cell, then the counter list mirrored) to <code>W k' ps'</code>. The twin's rules are regenerated with its generator and copied beside this machine's files by <code>py/twin_lean.py</code>. <code>sweep161</code>: from blank tape the machine is at <code>W 2 [(0, 6), (1, 3), (1, 1)]</code> after 161 steps. The rebuild sweeps (about 1 in 24 of the first 263) are not covered, as in the twin's file, so this does not decide the machine.",
+   "where": "<code>ordinary_sweep</code>, <code>sweep161</code>, <code>lean/Counter.lean</code>"
   },
   {
    "level": "heuristic",
@@ -181,7 +193,7 @@
     "eyebrow": "Status",
     "heading": "What is proved",
     "html": [
-     "<p>In Lean (kernel), for all block lengths: the sweeps that act on items 1, 2 and 3 and the reset at item 1 (<code>lean/Rules.lean</code>), and that the halting pattern halts (<code>lean/Halt.lean</code>). The general sweep for any depth, and an invariant of the item lists that would exclude the halting pattern forever, are not proved; the item model is a trusted computation checked against direct simulation.</p>"
+     "<p>In Lean (kernel), for all block lengths: the sweeps that act on items 1, 2 and 3 and the reset at item 1 (<code>lean/Rules.lean</code>), that the halting pattern halts (<code>lean/Halt.lean</code>), and, through the mirror image of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---, that machine's counter rule for every ordinary sweep of this one (<code>lean/Counter.lean</code>, <code>ordinary_sweep</code>). The general sweep for any depth, and an invariant of the item lists that would exclude the halting pattern forever, are not proved; the item model is a trusted computation checked against direct simulation.</p>"
     ]
    },
    {
@@ -196,6 +208,6 @@
   ]
  },
  "family": "counter: parity carry chain over (10)-blocks",
- "summary": "The tape is a list of blocks (10)^n; each sweep sends a signal right that passes blocks of odd length and decrements the block after the first even one (a binary carry chain on the parities), the front block grows by 3, and an emptied block makes the list shift; exact item model run for 5e10 sweeps with no halt. Deepest run so far: no halt in 2.77&middot;10<sup>177</sup> steps (region-memo accelerator).",
+ "summary": "The tape is a list of blocks (10)^n; each sweep sends a signal right that passes blocks of odd length and decrements the block after the first even one (a binary carry chain on the parities), the front block grows by 3, and an emptied block makes the list shift; exact item model run for 5e10 sweeps with no halt. Every sweep is one visit of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- on the mirrored tape, so that machine's exact counter rule applies: no halt in 10<sup>703</sup> sweeps.",
  "decision": "open"
 }

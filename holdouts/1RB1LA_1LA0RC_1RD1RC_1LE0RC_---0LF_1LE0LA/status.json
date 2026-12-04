@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 8 November 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps."
+  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps.",
+  "Lean proves that this machine halts from blank tape if and only if <a href=\"../1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html\"><code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code></a> does (<code>F10.halts_iff</code>): both reduce to the same map on lists of block lengths, so the two holdouts are one open question, and halting of both is reduced in Lean to a question about that map."
  ],
  "claims": [
   {
@@ -70,6 +71,12 @@
    "where": "<code>c/sstat.c</code>"
   },
   {
+   "level": "kernel",
+   "title": "Halts if and only if 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA halts",
+   "text": "<a href=\"../1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html\"><code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code></a> and this machine follow one map on lists of block lengths (<code>F10.nxt</code>): <a href=\"../1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html\"><code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code></a> writes every block of 1s twice as long (1 &#8614; 11). Every step of the map is proved to be a run of each machine, for every list, and each machine halts from blank tape exactly when the map, iterated from the record list [3, 1], reaches a frame where it is undefined (<code>haltsX_iff</code>, <code>haltsY_iff</code>). So the two holdouts are one question. Kernel only, no <code>native_decide</code>.",
+   "where": "<code>F10.halts_iff</code>, <code>holdouts/F10-doubling/lean/Doubling.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known.",
@@ -81,7 +88,8 @@
   "holdouts/1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA 1000000000",
   "gcc -O2 -o mrun holdouts/1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/c/mrun.c && ./mrun 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA 2 1000000000000000",
-  "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA 2 1000000000000000 run.ck 300    # 30 minutes"
+  "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA 2 1000000000000000 run.ck 300    # 30 minutes",
+  "holdouts/F10-doubling/lean/check.sh    # F10.halts_iff, the doubled pair halts together"
  ],
  "explainer": {
   "lede": "Nobody knows. The tape is a chain of long solid blocks separated by single 0s, with an alternating tail; the last block is halved over and over, each half moving into the block before it, and the chain is rebuilt when it runs out.",

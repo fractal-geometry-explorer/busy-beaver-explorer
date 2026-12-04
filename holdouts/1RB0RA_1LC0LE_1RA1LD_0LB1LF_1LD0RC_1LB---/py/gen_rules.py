@@ -27,6 +27,26 @@ RULES = [
      "new front of p + 1 100s with an empty counter.",
      "0^inf C> 0 1 0 (110)^p+1 1 0 1 1 1 1 (100)^X+6 R",
      "0^inf C> 0 1 0 1 1 1 1 1 1 1 0 0 1 0 0 (100)^p 1 1 0 1 1 0 1 1 1 1 0 1 1 0 1 1 0 1 1 0 1 1 (100)^X+2 R"),
+    ("r2b0", "Phase end with two 100 left (y = 2 mod 3) when the next level has no 100: it resets to 6 110s, its 110s "
+     "become 100s, and the level after it ticks.",
+     f"{P} (110)^x+2 11100 (100)^2 (110)^z+8 11 (110)^u+2 11100 (100)^w+2 R",
+     "0^inf C> 0 1 0 (110)^p+2 1111 11100 (100)^x+4 (110)^6 11100 (100)^z+2 (110)^u+4 11100 (100)^w R"),
+    ("r2b1", "Phase end with two 100 left when the next level has one 100: it resets to 2 110s.",
+     f"{P} (110)^x+2 11100 (100)^2 (110)^z+2 11100 (110)^u+2 11100 (100)^w+2 R",
+     "0^inf C> 0 1 0 (110)^p+2 1111 11100 (100)^x+4 (110)^2 11100 (100)^z+1 (110)^u+4 11100 (100)^w R"),
+    ("r1b0", "Phase end with one 100 left (y = 1 mod 3) when the next level has no 100: a clean phase, not the "
+     "y = 1 regime.",
+     f"{P} (110)^x+2 11100 100 (110)^z+8 11 (110)^u+2 11100 (100)^w+2 R",
+     "0^inf C> 0 1 0 (110)^p+2 1111 11100 (100)^x+2 (110)^6 11100 (100)^z+2 (110)^u+4 11100 (100)^w R"),
+    ("r1b1", "Phase end with one 100 left when the next level has one 100: a clean phase.",
+     f"{P} (110)^x+2 11100 100 (110)^z+2 11100 (110)^u+2 11100 (100)^w+2 R",
+     "0^inf C> 0 1 0 (110)^p+2 1111 11100 (100)^x+2 (110)^2 11100 (100)^z+1 (110)^u+4 11100 (100)^w R"),
+    ("r0b0", "Phase end with no 100 left (y = 0 mod 3) when the next level has no 100: the y = 1 regime starts.",
+     f"{P} (110)^x+2 11100 (110)^z+8 11 (110)^u+2 11100 (100)^w+2 R",
+     "0^inf C> 0 1 0 (110)^p+1 1 0 1 1 1 1 (100)^x+2 (110)^6 11100 (100)^z+2 (110)^u+4 11100 (100)^w R"),
+    ("r0b1", "Phase end with no 100 left when the next level has one 100: the y = 1 regime starts.",
+     f"{P} (110)^x+2 11100 (110)^z+2 11100 (110)^u+2 11100 (100)^w+2 R",
+     "0^inf C> 0 1 0 (110)^p+1 1 0 1 1 1 1 (100)^x+2 (110)^2 11100 (100)^z+1 (110)^u+4 11100 (100)^w R"),
 ]
 
 if __name__ == "__main__":

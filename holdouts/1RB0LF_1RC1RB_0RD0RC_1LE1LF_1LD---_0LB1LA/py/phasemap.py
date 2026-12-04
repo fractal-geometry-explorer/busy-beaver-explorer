@@ -49,8 +49,11 @@ _lib = None
 
 def _load_c():
     global _lib
-    src = os.path.join(HERE, "../c/sweep.c")
-    so = os.path.join(os.environ.get("TMPDIR", "/tmp"), "sweep116372.so")
+    name = os.environ.get("PHASEMAP_SWEEP", "sweep_fast.c")      # sweep.c: the plain loop, same results
+    src = os.path.join(HERE, "../c/" + name)
+    if not os.path.exists(src):
+        src = os.path.join(HERE, name)          # flat copy (a longrun job's src/ folder)
+    so = os.path.join(os.environ.get("TMPDIR", "/tmp"), "sweep116372_" + os.path.basename(src) + ".so")
     try:
         if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(src):
             subprocess.run(["gcc", "-O2", "-shared", "-fPIC", "-o", so, src], check=True)

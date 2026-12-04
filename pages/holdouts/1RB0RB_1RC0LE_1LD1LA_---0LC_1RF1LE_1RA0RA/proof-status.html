@@ -90,6 +90,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open.</b> The tape is a list of even blocks of 1s; at the left wall the leftmost block is halved again and again (the machine halts if it ever reaches 2, i.e. if a chain starts from a power of two), then a long sweep redistributes the blocks; open, number-theoretic.</p>
       <p>Lean proves the halving at the wall for every block size and every tape (<code>halve_W</code>), that a chain starting from a power of two halts (<code>W_pow_halts</code>), that a chain from 2<sup>j</sup>·q stops at q, and that the blank tape reaches the wall shape; also no halt in the first 10<sup>7</sup> steps. The long sweep from an odd block back to the wall (the sandpile part) is observation only, so halting is not reduced to a number question in Lean.</p>
+      <p>Lean proves that this machine halts from blank tape if and only if <a href="../1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/explainer.html"><code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code></a> does (<code>F10.halts_iff</code>): both reduce to the same map on lists of block lengths, so the two holdouts are one open question, and halting of both is reduced in Lean to a question about that map.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -156,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>After 8 steps from blank tape the machine is in <code>W(1, blank)</code> (E at the left wall, a block of one 1).</p>
         <p class="where"><code>blank_to_W1</code>, <code>lean/Halving.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Halts if and only if 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA halts</h3>
+        <p><a href="../1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/explainer.html"><code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code></a> and this machine follow one map on lists of block lengths (<code>F10.nxt</code>): <a href="../1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html"><code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code></a> writes every block of 1s twice as long (1 &#8614; 11). Every step of the map is proved to be a run of each machine, for every list, and each machine halts from blank tape exactly when the map, iterated from the record list [3, 1], reaches a frame where it is undefined (<code>haltsX_iff</code>, <code>haltsY_iff</code>). So the two holdouts are one question. Kernel only, no <code>native_decide</code>.</p>
+        <p class="where"><code>F10.halts_iff</code>, <code>holdouts/F10-doubling/lean/Doubling.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -221,7 +227,8 @@ holdouts/1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA 1000000000
 python3 holdouts/1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/py/halving.py
 python3 holdouts/1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/py/rules.py  # regenerates lean/HalvingRules.lean
-g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA 6 1000000000000000 run.ck 300    # 30 minutes</code></pre>
+g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA 6 1000000000000000 run.ck 300    # 30 minutes
+holdouts/F10-doubling/lean/check.sh    # F10.halts_iff, the doubled pair halts together</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

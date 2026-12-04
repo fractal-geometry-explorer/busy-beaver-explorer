@@ -90,6 +90,30 @@ false (on the item model; not proved in Lean). Details in `holdouts/EQUIVALENCES
 
     gcc -O2 -o items_pair holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/c/items_pair.c && ./items_pair 1e11   # about an hour
 
+## Same sweeps as 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- (4 December 2026)
+
+The carry screen `tools/py/bbtools/levgram.py` gives this machine and
+[`1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---`](../1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/README.md) nearly the same
+carry statistics. Checked cell by cell (`py/via_twin.py check 3e6`): from each of the 1,200 sweep starts of the first
+3·10^6 steps, mirroring the tape and running **one visit** of that machine (A at the right end on blank) gives
+exactly the mirror of this machine's next sweep start, and that machine's complete counter-list rule
+(`py/counters.py` in its folder) predicts all 1,200. The two runs differ only in the far-end leftovers of their first
+steps (here a last item 59, there 35); the near items are equal (`[398]0[48]0[703]0[226]0[351]0[447]0[201]0`).
+
+So this machine's run is the other machine's visit map started from another tape, and that machine's exact
+accelerator applies. `py/via_twin.py far 703 400` runs it from this machine's state at step 3·10^6: **no halt and
+no case outside the rule in 10^703 sweeps** (each sweep is at least one step, so this passes the 2.77·10^177 steps of
+the region-memo run), 6,139 slot rebuilds, the smallest counter next to a slot 103. Trusted (Python).
+
+In Lean (`lean/Counter.lean`, kernel): this table is the other one read in a mirror with A and D exchanged
+(`is_mirror`, with the mirror lemma `mirror_steps`), so the other machine's `ordinary_visit` carries over:
+`ordinary_sweep` says that whenever its rule `ordinary k ps` gives `(k', ps')`, this machine goes from the sweep start
+`W k ps` (D on the leftmost cell reading 0, then `0 (10)^k s1 (10)^c1 ...`) to `W k' ps'`. The other machine's rules
+are regenerated with its generator (`py/macro.py` there) and copied, with its `Macro.lean`, under the module names
+`TwinMachine`, `TwinMacroRules`, `TwinMacro` by `py/twin_lean.py`. `sweep161`: from blank tape the machine is at
+`W 2 [(0, 6), (1, 3), (1, 1)]` after 161 steps. Of the first 263 sweep starts, 252 are ordinary; the rebuilds are not
+covered (as in the other machine's file), so this does not decide the machine.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/explainer.html`](../../pages/holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/explainer.html)

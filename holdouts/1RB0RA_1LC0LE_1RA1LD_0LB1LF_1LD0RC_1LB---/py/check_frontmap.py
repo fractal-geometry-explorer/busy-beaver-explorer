@@ -12,6 +12,14 @@
                                             (default 12,000: 238 states), rerun exactly with the front y replaced by
                                             each of 1000..1026 until the run is back to a phase with room; any halt
                                             is printed (about 15 minutes)
+    python3 check_frontmap.py levels [N]    the hybrid run with the level-reset rules for N phases (default 20,000),
+                                            the exact machine also run on every phase near or at a reset, which
+                                            must agree with the rules; counts the cascades the rules do not decide
+    python3 check_frontmap.py ldeep [N]     the same run without the extra exact phases (default 300,000 phases, two
+                                            minutes; 800,000 phases take six minutes, y has 180,297 digits)
+    python3 check_frontmap.py lsynth [Y0]   3,240 constructed level states (N with p = 2..20, E with k = -1..8, y =
+                                            Y0..Y0+8, L1 b = 0..5, L2 b = 0, 1 or larger), three phases each by
+                                            the rules and exactly
     python3 check_frontmap.py h2 [N]        the front map with residues only (bbtools.towerres): the precision a run
                                             of N phases needs
 """
@@ -158,9 +166,48 @@ def h2(n):
           f"({exact[2].bit_length() / 1.585:.0f} 3-adic digits)")
 
 
+def levels(n, check=True):
+    t0, c = time.time(), {}
+    for i, src, ls, tm in F.lhybrid(F.START, n, check=check):
+        c[src] = c.get(src, 0) + 1
+        if src == 'HALT':
+            print('HALT', i)
+            return
+    print(json.dumps(dict(phases=n, by_rules=c.get('map', 0), resets_checked_exactly=c.get('checked', 0),
+                          undecided_run_exactly=c.get('tm', 0), seconds=round(time.time() - t0),
+                          ydigits=F.digits(ls[2]), L=ls[3][:4])))
+
+
+def lsynth(y0):
+    import random
+    random.seed(1)
+    tail = F.parse_levels('W2 11100 W2 1110011')
+    n = 0
+    for mode, pars in (('N', range(2, 22, 2)), ('E', range(-1, 9))):
+        for par in pars:
+            for y in range(y0, y0 + 9):
+                for b, b2 in [(b, b2) for b in range(6) for b2 in (0, 1, None)]:
+                    b2 = random.randint(2, 9) if b2 is None else b2
+                    L = [(random.randint(14, 40), b), (random.randint(8, 20), b2), (6, 4)]
+                    ls = (mode, par, y, L + tail[0], tail[1])
+                    tm = F.state_of(ls)
+                    for _ in range(3):
+                        ls = F.lstep(ls)
+                        tm = F.tm_next(tm)[0]
+                        got = F.level_state(tm)
+                        if got is None:
+                            assert tm[2] == ls[2] and (tm[1] == 0 or (ls[0], ls[1]) == ('N', tm[1])), (mode, par, y)
+                        else:
+                            assert got[:3] == ls[:3] and got[3] == ls[3], (mode, par, y, L, got[:4], ls[:4])
+                    n += 1
+    print(f"{n} constructed level states: three phases each follow the level rules")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'exact'
     arg = int(sys.argv[2]) if len(sys.argv) > 2 else None
     {'exact': lambda: exact(arg or 1000), 'synth': lambda: synth(arg or 300),
      'deep': lambda: deep(arg or 12000), 'resets': lambda: resets(arg or 12000),
-     'h2': lambda: h2(arg or 60)}[cmd]()
+     'h2': lambda: h2(arg or 60),
+     'levels': lambda: levels(arg or 20000),
+     'ldeep': lambda: levels(arg or 300000, check=False), 'lsynth': lambda: lsynth(arg or 300)}[cmd]()

@@ -53,6 +53,13 @@ Not proved: the sweep from W(odd, R) back to the next wall configuration (so the
 observed), and that a halt can only happen at the end of a chain (the 5-cell closed language says so, trusted
 Python). Nothing proved here decides halting.
 
+- `../F10-doubling/lean/Doubling.lean`, kernel only: this machine halts from blank tape if and only if
+  `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA` does (`F10.halts_iff`). Both follow one map on lists of block lengths (`F10.nxt`), this machine with every
+  block of ones doubled, and each halts exactly when that map, iterated from the record list `[3, 1]`, reaches a frame
+  where it is undefined (`haltsX_iff`). This covers the whole run, the sweeps included, so halting is now reduced in
+  Lean to a question about that map, though the map itself is still open. See
+  [`../F10-doubling/README.md`](../F10-doubling/README.md).
+
 ## Evidence and how to reproduce
 
 ```sh

@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 4 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The sweep, the phase and the two clean phase ends are proved in Lean for all values (kernel); blank tape reaches the clean regime at step 58,429 (<code>native_decide</code>) and four clean phases follow by the kernel. The exact cycle accelerator runs 10<sup>1000</sup> steps without a halt. The <i>y</i> ≡ 1 regime is now decoded as a second family of phases with closed formulas (an 8/3 map), checked by computation on every phase of the exact run but not yet proved; with it, a hybrid run passes 10<sup>27,000</sup> steps without a halt. The resets of the levels are not yet closed rules."
+  "<b>The question is open.</b> The sweep, the phase and the clean phase ends are proved in Lean for all values (kernel), and so are the phases in which the first level runs out (with y ≡ 1 or 2, and up to the start of the y ≡ 1 regime for y ≡ 0); blank tape reaches the clean regime at step 58,429 (<code>native_decide</code>). The exact cycle accelerator runs 10<sup>1000</sup> steps without a halt. The <i>y</i> ≡ 1 regime and the resets of the first two levels are decoded as closed rules, checked by computation but not yet proved; on them a run passes 800,000 phases (more than 10<sup>360,000</sup> steps) without a halt, using the exact machine only for 55 phases. Cascades three levels deep are not yet rules."
  ],
  "claims": [
   {
@@ -58,6 +58,12 @@
    "where": "<code>end1</code>, <code>oneCounter</code>, <code>cleanC2</code>, <code>lean/Macro.lean</code> (from <code>reset1</code>, <code>counter1</code> of <code>lean/Rules.lean</code>)"
   },
   {
+   "level": "kernel",
+   "title": "Phases in which the first level has run out",
+   "text": "When the first level after the front has 0 or 1 <code>100</code> left, the phase end resets it: its <code>110</code>s become <code>100</code>s, it restarts from (110)<sup>6</sup> or (110)<sup>2</sup>, and the level after it ticks. For y ≡ 2 this is a full phase to N(p + 2, (4y − 2)/3); for y ≡ 1 it is a clean phase to N(p + 2, (4y − 4)/3) instead of the y ≡ 1 regime; for y ≡ 0 it runs up to the start of the y ≡ 1 regime (the same <code>cfgOne</code> as <code>cleanC</code>).",
+   "where": "<code>resetA0</code>, <code>resetA1</code>, <code>resetB0</code>, <code>resetB1</code>, <code>resetD0</code>, <code>resetD1</code>, <code>lean/Reset.lean</code> (from <code>r2b0</code> ... <code>r0b1</code>, <code>lean/Rules.lean</code>)"
+  },
+  {
    "level": "native",
    "title": "Blank tape enters the clean regime",
    "text": "After 58,429 steps the tape is <code>cfg 2 (lv 0 72 (lv 12 26 (lv 10 3 (lv 2 1 (lv 2 0 (lv 2 0 11))))))</code>; four clean phases (kernel) take y through 72, 96, 128, 170, 226 and reach step 399,523, exactly where the simulator sees that tape.",
@@ -94,6 +100,18 @@
    "where": "<code>python3 py/check_frontmap.py deep 60000</code> (about 25 minutes)"
   },
   {
+   "level": "trusted",
+   "title": "The level resets of one and two levels follow closed rules",
+   "text": "A reset runs the front map on a count shifted by 2 (when the first level's last <code>100</code>s are 0 or 1) or 0 (when an E phase has overdrawn it), restarts the first level from 2, 4, 6, 8 or 10 words <code>110</code> with all its old words turned into <code>100</code>s, and ticks the next level; when the second level is out of room too, it is reset the same way and the third level ticks. All 503 first-level resets of the 60,000-phase run match, 1,404 constructed two-level cascades match, 3,240 constructed level states follow the rules for three phases, and a rerun of 60,000 phases checks every one of its 955 resets against the exact machine.",
+   "where": "<code>frontmap.lstep</code>; <code>python3 py/check_frontmap.py levels 60000</code>, <code>lsynth</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "No halt in 800,000 phases (more than 10<sup>360,000</sup> steps)",
+   "text": "On the front map and the level-reset rules, with the exact machine for the 55 phases they do not decide (the small-y start and the three-level cascades), the run reaches 800,000 phases in six minutes; the front y then has 180,297 digits. No halt. It rests on the front map and the reset rules, which are checked but not proved.",
+   "where": "<code>python3 py/check_frontmap.py ldeep 800000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Not a tower: the H2 residue method does not apply",
    "text": "The levels stay small (hundreds of words) and the only large number, the front y, is cheap to keep exactly. Every phase divides y by 3 and branches on y mod 3, so a residue-only run needs one more 3-adic digit per phase (200 phases needed y mod 3<sup>256</sup> in <code>bbtools.towerres</code>, while y has 95 3-adic digits).",
@@ -102,7 +120,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts exactly when D reads a 1 with a 1 to its left (C at <code>1 1 C&gt;1</code> or E at <code>1 1 E&gt;0</code>); the proved rules and the decoded front map never do that. The level resets are the only transitions not yet written as rules, so a halt would have to come from one of them.",
+   "text": "Not known. It halts exactly when D reads a 1 with a 1 to its left (C at <code>1 1 C&gt;1</code> or E at <code>1 1 E&gt;0</code>); the proved rules, the decoded front map and the one- and two-level reset rules never do that. Cascades three levels deep and the right end of the tape are the only transitions not yet written as rules, so a halt would have to come from one of them.",
    "where": ""
   },
   {
@@ -117,15 +135,17 @@
   "holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/lean/check.sh",
   "python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/gen_rules.py",
   "python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/run_accel.py 1000",
-  "python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py exact   # the front map on every phase to 10^1000 (3 min)"
+  "python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py exact   # the front map on every phase to 10^1000 (3 min)",
+  "python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py levels 60000   # level rules vs exact (70 s)",
+  "python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py ldeep 800000   # no halt in 800,000 phases (6 min)"
  ],
  "explainer": {
-  "lede": "Nobody knows yet. This machine builds a row of counters on its tape. The front counter grows by a factor of about 4/3 or 8/3 each round, and whether the count is divisible by 3 decides which, just like in the Collatz problem. It has been followed exactly for 10<sup>1000</sup> steps, and with its decoded rounds for more than 10<sup>27,000</sup> steps, without stopping.",
+  "lede": "Nobody knows yet. This machine builds a row of counters on its tape. The front counter grows by a factor of about 4/3 or 8/3 each round, and whether the count is divisible by 3 decides which, just like in the Collatz problem. It has been followed exactly for 10<sup>1000</sup> steps, and with its decoded rounds and counter resets for more than 10<sup>360,000</sup> steps, without stopping.",
   "facts": [
    {
     "level": "heuristic",
-    "value": "10<sup>27,000</sup> steps",
-    "text": "No halt in a hybrid run of 60,000 phases (decoded front map, exact machine for the level resets)."
+    "value": "10<sup>360,000</sup> steps",
+    "text": "No halt in 800,000 phases on the decoded front map and level-reset rules (exact machine for 55 phases)."
    },
    {
     "level": "trusted",
@@ -146,6 +166,11 @@
     "level": "native",
     "value": "step 58,429",
     "text": "Blank tape reaches the clean regime."
+   },
+   {
+    "level": "kernel",
+    "value": "level reset",
+    "text": "The phase in which the first counter runs out, proved for all values."
    }
   ],
   "presets": [
@@ -202,7 +227,9 @@
      "<h3>The y ≡ 1 regime</h3>",
      "<p>Read the tape whenever the head is back at the left end. Besides <b>N(p, y)</b> (counter p, front y) there is one more form, <b>E(k, y)</b>: no counter, the front, then a short level of 4k <code>100</code>s and a long level of y + 12k + 22 <code>100</code>s. A phase moves between them like this (y is the front, the next level ticks once or twice):</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>from</th><th>when</th><th>to</th></tr></thead><tbody><tr><td>N(p, y)</td><td>y ≡ 0</td><td>N(p + 2, 4y/3)</td></tr><tr><td>N(p, y)</td><td>y ≡ 2</td><td>N(p + 2, (4y − 2)/3)</td></tr><tr><td>N(p, y)</td><td>y ≡ 1</td><td>E(p/2 − 1, (4y − 18p − 52)/3)</td></tr><tr><td>E(k, y)</td><td>y − k ≡ 0</td><td>N(2, (8y + 64k + 156)/3)</td></tr><tr><td>E(k, y)</td><td>y − k ≡ 1</td><td>N(2, (8y + 64k + 154)/3)</td></tr><tr><td>E(k, y)</td><td>y − k ≡ 2</td><td>E(−1, (8y + 64k + 104)/3)</td></tr></tbody></table></div>",
-     "<p>An E phase has to work through the front and then through its long twin, so it multiplies the front by about 8/3 instead of 4/3. From step 58,427: N(10, 226) → E(4, 224) → N(2, 734), and later E(2, 51476) → E(−1, 137368) → E(−1, 366328) → … These formulas hold on every phase of the exact run to 10<sup>1000</sup> steps that is not a level reset (1,983 of them); they are not yet proved.</p>"
+     "<p>An E phase has to work through the front and then through its long twin, so it multiplies the front by about 8/3 instead of 4/3. From step 58,427: N(10, 226) → E(4, 224) → N(2, 734), and later E(2, 51476) → E(−1, 137368) → E(−1, 366328) → … These formulas hold on every phase of the exact run to 10<sup>1000</sup> steps that is not a level reset (1,983 of them); they are not yet proved.</p>",
+     "<h3>When a level runs out</h3>",
+     "<p>Write a level as (a, b): a words <code>110</code>, the marker <code>11</code>, b words <code>100</code>. Each phase ticks the first level L1 behind the front, (a, b) → (a + 2, b − 2). When L1 has only 0 or 1 <code>100</code> left, the next phase resets it, and this too follows closed rules: the front map runs as in the table above but on a count shifted by 2 (so a front with y ≡ 1 now gives a plain 4/3 phase, and one with y ≡ 0 starts the E regime), L1's old words all turn into <code>100</code>s and it starts again from 2, 4, 6, 8 or 10 words <code>110</code>, and the level after it ticks. If that level has run out as well, it is reset the same way and the third level ticks. The reset of L1 in N phases is proved in Lean for all values; the rest is checked against the exact machine on thousands of cases. Only cascades three levels deep, about one every 100,000 phases, are not yet rules.</p>"
     ]
    },
    {
@@ -210,7 +237,7 @@
     "eyebrow": "The question",
     "heading": "Where it could halt",
     "html": [
-     "<p>The only halting transition is F reading 1. F is entered only from D reading 1, so the machine halts exactly when D reads a 1 that has a 1 on its left: C at <code>1 1 C&gt;1</code> or E at <code>1 1 E&gt;0</code>. The sweeps and the clean phase ends never do that (they are proved for all values), and neither does any phase of the decoded y ≡ 1 regime. What is not yet written as a rule is the reset of a level whose <code>100</code>s run out; that is where a halt would have to come from. A hybrid run (decoded phases, exact machine for every reset) passes 60,000 phases, more than 10<sup>27,000</sup> steps, without one.</p>"
+     "<p>The only halting transition is F reading 1. F is entered only from D reading 1, so the machine halts exactly when D reads a 1 that has a 1 on its left: C at <code>1 1 C&gt;1</code> or E at <code>1 1 E&gt;0</code>. The sweeps and the clean phase ends never do that (they are proved for all values), and neither does any phase of the decoded y ≡ 1 regime or any decoded reset of the first two levels. What is not yet written as a rule is a cascade three levels deep and the right end of the tape; that is where a halt would have to come from. A run on the decoded rules (exact machine only for the 55 phases they do not decide) passes 800,000 phases, more than 10<sup>360,000</sup> steps, without one.</p>"
     ]
    },
    {
@@ -218,7 +245,7 @@
     "eyebrow": "Status",
     "heading": "What is proved",
     "html": [
-     "<ul><li><b>Kernel</b>: the sweep, the phase (any number of sweeps), the two clean phase ends and the 4/3 map, and the start of the y ≡ 1 regime up to the point where the counter has become a new front (<code>cleanC2</code>) (<code>lean/Rules.lean</code>, <code>lean/Macro.lean</code>).</li><li><b>native_decide</b>: blank tape reaches the clean regime after 58,429 steps; four clean phases then reach step 399,523 (<code>lean/Start.lean</code>).</li><li><b>Trusted computation</b>: no halt in 10<sup>1000</sup> steps (exact cycle accelerator); every non-reset phase in that run follows the decoded front map (<code>py/check_frontmap.py</code>).</li><li><b>Heuristic</b>: no halt in 60,000 phases (more than 10<sup>27,000</sup> steps) of a hybrid run that relies on the decoded front map.</li><li><b>Open</b>: whether it ever halts.</li></ul>"
+     "<ul><li><b>Kernel</b>: the sweep, the phase (any number of sweeps), the two clean phase ends and the 4/3 map, the start of the y ≡ 1 regime up to the point where the counter has become a new front (<code>cleanC2</code>), and the phases in which the first level runs out (<code>lean/Rules.lean</code>, <code>lean/Macro.lean</code>, <code>lean/Reset.lean</code>).</li><li><b>native_decide</b>: blank tape reaches the clean regime after 58,429 steps; four clean phases then reach step 399,523 (<code>lean/Start.lean</code>).</li><li><b>Trusted computation</b>: no halt in 10<sup>1000</sup> steps (exact cycle accelerator); every non-reset phase in that run follows the decoded front map, and every reset of one or two levels follows the decoded reset rules (<code>py/check_frontmap.py</code>).</li><li><b>Heuristic</b>: no halt in 800,000 phases (more than 10<sup>360,000</sup> steps) of a run that relies on the decoded front map and reset rules.</li><li><b>Open</b>: whether it ever halts.</li></ul>"
     ]
    },
    {
@@ -233,6 +260,6 @@
   ]
  },
  "family": "Collatz-like nested counter (y -> 4y/3)",
- "summary": "A row of counter levels W^x 11100 V^y; each sweep turns three 100s into four 110s, so a phase maps the front y to about 4y/3, and a phase with y = 1 mod 3 starts a second family that maps it by about 8/3 (formulas decoded and checked, not proved); the next level ticks. No halt in 10^1000 steps (exact) or 60,000 phases (> 10^27,000 steps, hybrid).",
+ "summary": "A row of counter levels W^x 11100 V^y; each sweep turns three 100s into four 110s, so a phase maps the front y to about 4y/3, and a phase with y = 1 mod 3 starts a second family that maps it by about 8/3 (formulas decoded and checked, not proved); the next level ticks, and when it runs out it is reset by closed rules (one and two levels decoded, first-level resets with y = 1, 2 proved). No halt in 10^1000 steps (exact) or 800,000 phases (> 10^360,000 steps, on the rules).",
  "decision": "open"
 }

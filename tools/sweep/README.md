@@ -12,6 +12,7 @@ all 36 maps on one engine, far past their earlier bounds, and compares them with
 | `maps/m_<machine>.py` | one module per machine (`---` written `ZZZ`): `MACHINE`, `LEAN` (file and theorem names), `VARS`, `START`, `HALT`, `KIND`, `BOUND` (the best run before this sweep), `step` (the Lean map, case for case), optional `margin` and `accel` (exact batching) |
 | `maps/_cycle.py` | exact batching of translation cycles for the frame maps given as data (keeps Lean's first-match order) |
 | `residue.py` | divide and conquer runner for "affine residue walks" (one big number x ↦ (A·x + B[x mod D]) / D and a small counter): K steps at once from x mod D^K in O(M(K) log K), special steps done by the module's own `step` |
+| `basins.py`, `basins_report.py`, `BASINS.md` | small-parameter halting basins of every map: fates of all small states, halting rate by residue class, sampled residue-shield search (work item 27; no shield found) |
 | `report_A.md` … `report_D.md` | transcription reports: the map, the Lean theorem, what each module was checked against |
 | `report_F08.md` | the four F08 zone-orbit machines (run by their own engine, recorded here for the table) |
 
