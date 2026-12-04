@@ -10,10 +10,11 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
   "<b>The question is open.</b> At a left turn the tape is <code>0 1^n 0</code> followed by blocks of ones of odd length (1, 3, 5, &hellip;) separated by single 0s. The block <code>1^n</code> is always 3 mod 4 and grows by multiples of 4; it is half of the tape (1,231 of 2,299 cells at 2.9&middot;10<sup>6</sup> steps). The odd blocks on the right are rewritten every round trip, without visible order. Five shift rules of the sweeps are proved in Lean.",
-  "Lean proves no halt in the first 10<sup>7</sup> steps (10,000 by the kernel alone); the C simulator finds none in 10<sup>9</sup>."
+  "Lean proves no halt in the first 10<sup>7</sup> steps (10,000 by the kernel alone); the C simulator finds none in 10<sup>9</sup>.",
+  "December 2026: a closed-set search over explicit side automata handles the bulk of the tape but does not close. It fails at the right end, where the run builds unbounded stretches of single 1s in front of the tail. Over 10<sup>9</sup> steps, no <code>000</code> ever appears to the right of F inside the tape, and every <code>00</code> there lies within 21 cells of the right end. The work is parked; see the machine notes."
  ],
  "claims": [
   {

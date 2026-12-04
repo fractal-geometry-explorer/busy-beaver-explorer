@@ -74,6 +74,26 @@ None closes. Each reaches a halting configuration in its abstraction, which says
 - Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4).
 - Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..8; n = 9 not finished in 150 s.
 
+## Closed-set attempts with explicit automata (December 2026, parked)
+
+Details: [`holdouts/recent-proofs/followup/fuzzscreen.md`](../recent-proofs/followup/fuzzscreen.md), fourth to sixth follow-ups.
+
+- **Facts measured on the run.**
+  - Right of the head the tape is in *R-form*: single 0s between odd runs of 1s.
+  - Left of the head it is in *L-form*: odd runs of 0s and odd runs of 1s of length 3 or more, after the big block.
+  - At every visit to the left end, the whole tape is the block, then R-form, then a short right-end tail.
+  - About 1 sweep in 100 reaches the right end.
+  - Over 10^9 steps, F never has `000` inside the tape to its right. Every `00` right of F lies within 21 cells of the right end. A halt needs `F> 0001`.
+- **The tools.**
+  - `tools/c/dfa_ctl.cpp` is a closed-set search over explicit side automata, and writes a certificate if the set closes.
+  - `py/sidelangs.py` builds the automata: exact run counters, the minimum block length, and a coupled length counter. Optionally it also adds the measured end-zone words from `data/` and per-tail caps.
+  - `c/` holds the collectors and `c/ctl_observe.cpp`.
+- **Why it does not close.**
+  - The bulk is handled.
+  - What fails is the right end. Just before a sweep reaches the tail, F erases a stretch of `(01)^n`. That stretch is unbounded: it reaches 17 in the run and is still growing. Erasing it lets the abstraction build tails that the real run has not shown, such as an extra 0 in front of a known tail.
+  - A list of measured tails is therefore not enough. Caps on the stretch in front of each tail are not either: the abstraction pumps it past them.
+- **What would be needed:** a regular description of all right-end tails together with the single-1 stretches in front of them, or a direct proof that a right-end visit never makes `000`.
+
 ## Where a halt can come from
 
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
