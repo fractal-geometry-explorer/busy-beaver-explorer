@@ -13,7 +13,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
   "<b>The question is open, and it is now the Pascal machine's question.</b> This table is the table of <a href=\"../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html\">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a> in a mirror, started in state D: every bounce writes the next row of Pascal's triangle mod 2, an odd frozen block halts, and the machine never halts if that machine's list program never fails from <code>EO [b, a, b, a, a, a] none 0</code> (all Lean, kernel). The list program ran 10<sup>6</sup> steps from there without failing."
  ],
@@ -155,6 +155,24 @@
    "title": "Regular-language deciders tried (F11)",
    "text": "None of these closes: each reaches a halting configuration in its abstraction, which says nothing about whether the machine halts. n-gram CPS (<code>tools/c/ngramcps.c</code>), equal widths on both sides: a halting local configuration is reached with plain up to width 24, history 1 up to width 24, history 2 up to width 24, history 3 up to width 24, LRU history up to width 3 (larger widths ran out of the 150 s or 60 million configuration budget). n-gram CPS with every cell tagged by its position mod p: fails for p = 2 up to width 20, p = 3 up to width 20, p = 4 up to width 20, p = 6 up to width 20. n-gram CPS where each side also carries the state of a small automaton that has read that side from the far end (every automaton with up to 3 states on both sides, or 4 states on one side), with position mod 1..4 and widths 4, 6, 8: no closed set without a halt in all 120 parameter sets. Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4). Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..7; n = 8 not finished in 150 s.",
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
+  },
+  {
+   "level": "trusted",
+   "title": "The list program reproduces the run (3 December 2026)",
+   "text": "Started from this machine's first right turn (<code>EO [b, a, b, a, a, a] none 0</code>, step 46), the Pascal machine's list program <code>astep</code> gives configurations that all occur, in order, in the plain run from blank tape: 42,477 list states in 10<sup>9</sup> steps.",
+   "where": "<code>tmcheck</code>/<code>tmfind</code> of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The Wiki's start-state cluster is not an equivalence",
+   "text": "The machines of the Pascal table and of its slow twin table, started in any state, all follow the same list program, but from six different starts; no two of these list orbits share a state in their first 3&middot;10<sup>5</sup> list steps. So settling one of these holdouts does not settle another, unless the argument is an invariant of the list program containing all six starts.",
+   "where": "<code>hashes</code> mode of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "6.57&middot;10<sup>6</sup> list steps without a failure",
+   "text": "6,570,181 list steps (20 minutes on one core, previous bound 10<sup>6</sup>) without a failure of <code>astep</code>: 3,417,606 <code>T</code>, 3,152,542 <code>T2</code>, 33 <code>EO</code> turns, zone up to 3,735,694 letters (about 7.5&middot;10<sup>6</sup> cells, of the order of 10<sup>13</sup> machine steps by the README's growth estimate). E reads the last 1 during a crossing once more after 10<sup>6</sup> (list step 1,310,253, near part of 9 letters, the <code>b a b a^6</code> window of <code>window_W3</code>), and the only crossing turn without a witness after 10<sup>6</sup> is the one right after it. 458,003 crossing turns with blank end, 6 without a witness, all in such windows.",
+   "where": "<code>START=D ./startlist lr</code> (<code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>)"
   },
   {
    "level": "trusted",

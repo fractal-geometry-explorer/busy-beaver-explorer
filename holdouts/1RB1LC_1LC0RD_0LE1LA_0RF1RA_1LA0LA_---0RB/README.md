@@ -32,6 +32,31 @@ The explainer page replays this map in the browser (rule viewer on the real mach
 
 The sections below are the earlier, partial description (a different phase of the same rounds); the event map above supersedes it.
 
+## Running the event map far (3 December 2026, stack-ladder worker)
+
+`c/evmap.c` is a C+GMP transcription of `evT`/`arr`/`event` (lean/Events.lean), with one era skip: a chain of
+`odd` events (block m odd, gap g of 0s on its left: each event takes two 1s and one 0) is applied at once,
+k = min(g, (m-1)/2) events. `py/evmap.py` is the same in Python, plus `validate` against the plain machine.
+
+- validation: `python3 py/evmap.py validate 3e7` (every event state of the first 3*10^7 steps, 337 events, equals the
+  plain machine's tape); C = Python states after 100,000 / 400,001 / 1,000,003 events; after 2,999,995 events the
+  right block has 13,275.7 digits, as `no_halt_native` says.
+- run (24 min, trusted): 71,642,514 events, 3,168,847 folds, no unmodelled anchor; right block 10^316447, so no halt
+  in the first 10^316447 steps (same argument as `long_run`). About 23 events per fold, each fold x1.5, so digits grow
+  linearly in events and the time quadratically. Event counts: zero 13.2M, split 13.2M, odd 24.3M, two 6.6M,
+  shift 6.5M, one 4.7M, fold 3.2M, zeroE/oneE never, oneO once, `arr` passing a block once.
+- Lean (`lean/Far2.lean`, `no_halt_native_far`, native_decide, about 9 minutes, run by `lean/check_far.sh` and not
+  by the quick `check.sh`): the same `long_run` argument with 30,000,000 events gives no halt in the first
+  10^132533 steps.
+- longrun job `1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB-evmap-far` (registered, not run) continues from the
+  checkpoint to 10^1,000,000 (about 4 CPU hours).
+
+```sh
+gcc -O2 -o evmap c/evmap.c /lib/x86_64-linux-gnu/libgmp.so.10   # no gmp.h needed
+./evmap -n 2999995          # compare with lean/Far.lean
+./evmap 1440 ckdir          # 24 minutes, checkpoints in ckdir
+```
+
 ## What it does
 
 At the moments the head, in A, extends the tape to the right, the tape is two long blocks of 1s with a gap `000`

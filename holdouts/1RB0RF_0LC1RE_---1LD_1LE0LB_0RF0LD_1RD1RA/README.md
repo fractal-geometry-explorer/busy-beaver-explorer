@@ -117,3 +117,45 @@ no invariant mod 2..12.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh
 ```
+
+## The stack map T in closed form, and a run to 10^51,839 steps (4 December 2026)
+
+Write the tape at a left-end visit (state E, head left of every 1) as
+
+* `A(a)         = 0^inf E> 0 (10)^a 1`
+* `S(a; c1..ck) = 0^inf E> 0 (10)^a 1 10 0 (10)^c1 0 (10)^c2 ... 0 (10)^ck 1`
+
+(so `A(a)` is the README's `C(a - 2)` at its next left-end visit, and the c's are the stack of the X/Y table above).
+The round from one left-end visit to the next is, for every visit of the blank-tape orbit so far, one of five rule
+families (the tails c2.. are always even on the orbit):
+
+| from | condition | to |
+|---|---|---|
+| `A(a)` | a odd | `A((3a + 5)/2)` |
+| `A(a)` | a even | `S(a/2 - 1; a/2)` |
+| `S(a; c1, τ)` | a odd (c1 even) | `S((a - 3)/2; (a - 1)/2, c1 + 2, τ)`: **push** |
+| `S(a; c1, c2, τ)` | a even, c1 odd | `S((a + c1 + 3)/2; (a + c1 - 1)/2 + c2, τ)`: **pop**; for k = 1: `A((3a + 3c1 + 7)/2)` |
+| `S(a; c1, ..., ck)` | a, c1 even | one sweep over the whole stack. With O = a + c1 + c3 + ... and E = c2 + c4 + ...: k even: `A(3O/2 + E + 3)`; k odd: `S(O/2 + E + k + 1; O/2 - (k + 1)/2)` |
+
+The **halt**: `S(1; τ)` halts after 15 steps for every stack τ (checked). A run of pushes maps a to (a - 3)/2, i.e. it
+halves a + 3, so the machine halts exactly when a run of pushes starts with **a + 3 a power of two** (a ≥ 5), which
+includes `A(2^(m+1) - 4)` (the README's e = 2^k − 6). This is the same doorway as in the sibling
+1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA (x0 + 3 a power of two).
+
+How it is computed (`py/leacc.py`, trusted, not proved): the round is affine in every count once the count's parity
+is fixed and it is at least 16, so each count above 16 is cut to 16 or 17, the cut-down tape and the tapes with one
+count 2 and 4 larger (and two counts 2 larger, for the step count) are run on the plain machine (C, `py/lesim.c`),
+and the result is extended linearly (counts) or quadratically (steps, Newton form). Every new cut-down tape checks
+affinity on its own second difference. `py/orbit.py` iterates it from blank tape; `py/validate.py` compares it with
+the plain machine: the first 41 rounds from blank tape (to step 9,358,407,285, at `A(70798)`) agree exactly, tape and
+step count, and 2,813 random configurations of the 15 orbit shapes (counts 0..6 or 16..90) agree exactly (another
+187 halt in both).
+
+Run (`python3 py/orbit.py 1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA E 10 1000000000 1440`): **314,598 rounds from
+blank tape in 24 minutes, no halt, 2.139·10^51,839 steps** (exact; 172,207 bits; sha256 of its hex
+`374ef5d6a54749d4…`). It ends at `A(a)` with a of 86,103 bits. The whole run used 58 cut-down tapes (affine pieces);
+the longest stack had 18 counters; 113,528 rounds were single `A`.
+
+Not proved: the parity invariant (on the orbit a push always has c1 even and a pop always gives a', c1' of the same
+parity, which needs a mod-4 relation on the tails), and the rule families for all k as theorems. Next: state the five
+families as symtm rules (counts symbolic, τ an abstract tape) and prove the reduction in Lean.

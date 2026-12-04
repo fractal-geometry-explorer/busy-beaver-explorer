@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "4 December 2026",
  "verdict": [
   "<b>Open.</b> The tape is a list of registers, runs of the word <code>011101</code> with short separators. The first register grows while the second shrinks, about four units for one, and when the second runs low the list shifts by one. The transfer and shift rules have not been extracted. Direct simulation: no halt in 10<sup>11</sup> steps."
  ],
@@ -68,6 +68,12 @@
    "title": "No halt in the first 4.05&times;10<sup>9138</sup> steps (region-memo accelerator, through two top-level resets)",
    "text": "The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> (blocks of 6 cells, exact, step counts included), run and checkpointed by <code>py/ratrack.py</code>, reached step 4.05609256814&times;10<sup>9138</sup> from blank tape without a halt. Its log decodes the tape into the block list whenever the head is at the right end (the decoded snapshots up to 2&times;10<sup>9</sup> steps agree with a direct run). On the way the last block of the list (the far-end countdown) ran out twice, near 10<sup>500</sup> and at 3.86&times;10<sup>5137</sup> steps, and the far end rearranged without a halt; the second time middle blocks also ran out and the list was rebuilt from the front. A bounded run; it says nothing about later steps.",
    "where": "<code>py/ratrack.py run 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB 6 3600 ckpt=FILE every=100 hb=60</code>; <code>/mnt/project-files/countdown-hunt/A.md</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Level tower: no halt through 21 more timer run-outs, past 2<sup>6.2&middot;10<sup>1343</sup></sup> right-end visits (period skips with residues)",
+   "text": "At every visit of the right end the tape is a front cycle of 15 shapes, a big block F that grows as F &rarr; 9F + c per cycle, and timers: the timer k places from the end loses 2&middot;4<sup>k&minus;1</sup> words per visit (the base-4 odometers' timer law). <code>py/pskip.py</code> runs the exact region-memo accelerator and jumps whole cycles when the last two cycles follow one affine law, stopping 4 cycles before the next run-out, which regaccel then computes exactly; counts above 20,000 bits are carried by residues and sizes (<code>py/res.py</code>), and at the tower level the jump length itself is such a value. The run passed the run-out of the last block 1,863,041,528 (the event forecast near 10<sup>1.2&middot;10<sup>8</sup></sup> steps) and 20 later run-outs, to more than 2<sup>6.2&middot;10<sup>1343</sup></sup> visits (so more than 10<sup>10<sup>1343</sup></sup> steps), with no halt. Checks: identical tape to plain regaccel at visit 7,000 (4 jumps); residue run equal to the exact skip-run at visit 178,449; the tower-level jump formula equal to exact arithmetic on 30 cases. Heuristic because each jump extrapolates the observed cycle law.",
+   "where": "<code>py/pskip.py</code>, <code>py/res.py</code>, <code>py/pval.py</code>, <code>py/pval2.py</code>, <code>py/pval3.py</code>; logs in <code>/mnt/project-files/stackfam/stride-base4/logs/</code>"
   },
   {
    "level": "open",
@@ -150,6 +156,6 @@
    }
   ]
  },
- "summary": "A cascade of registers made of the word 011101: the first grows about four units for each unit the second loses, then the list shifts; no halt in 10^11 steps; the rules are not decoded. Deepest run so far: no halt in 4.05&middot;10<sup>9,138</sup> steps (region-memo accelerator, through two top-level resets).",
+ "summary": "A cascade of registers made of the word 011101: the first grows about four units for each unit the second loses, then the list shifts; no halt in 10^11 steps; the rules are not decoded. Deepest exact run so far: no halt in 4.05&middot;10<sup>9,138</sup> steps (region-memo accelerator, through two top-level resets). Decoded at right-end visits (4 December 2026): timers losing 2&middot;4^(k-1) words per visit and a front block F -> 9F + c per 15-visit cycle, a level tower; period skips with residues pass 20 more run-outs without a halt (heuristic).",
  "decision": "open"
 }

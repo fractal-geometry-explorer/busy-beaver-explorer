@@ -68,6 +68,17 @@ None closes. Each reaches a halting configuration in its abstraction, which says
 - Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4).
 - Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..10; n = 11 not finished in 150 s.
 
+## Stack reduction and a longer run (4 December 2026, stack-ladder worker)
+
+DeepMind's `HasStackReduction` file for this machine encodes the tape as runs of 1s separated by single 0s, with
+four modes BL, AL, DL, DR, one block per step. Its `HasOddSentinel` (the right stack ends with an odd digit) is
+**not** a shield for the blank-tape run: the same file proves `counterexample_BL_0_sentinel_one_halts` (from
+`BL [0] [1]` the reduced system halts in 3 macro steps); it only shows that sentinel configurations are not stuck.
+No era rule is given there.
+
+`rleaccel` (6b) for 20 minutes: 18,050,000,000 macro steps, 5,053,967,594,713 steps, no halt, no cycle rule learned
+(linear progress only); tape 3,153,720 cells.
+
 ## Where a halt can come from
 
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one

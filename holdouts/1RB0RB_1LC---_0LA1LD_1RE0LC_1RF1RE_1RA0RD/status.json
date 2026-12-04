@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The passes are simple rewritings, proved in Lean for every length, but their composition produces a digit string with no visible regularity. The machine halts only if E, moving right, finds a 0 followed by another 0 (and a 1 two cells later) inside the tape; so far a 0 under E inside the tape has always had a 1 after it."
  ],
@@ -92,6 +92,18 @@
    "title": "Regular-language deciders tried (F11)",
    "text": "None of these closes: each reaches a halting configuration in its abstraction, which says nothing about whether the machine halts. n-gram CPS (<code>tools/c/ngramcps.c</code>), equal widths on both sides: a halting local configuration is reached with plain up to width 18, history 1 up to width 20, history 2 up to width 16, history 3 up to width 15, LRU history up to width 3 (larger widths ran out of the 150 s or 60 million configuration budget). n-gram CPS with every cell tagged by its position mod p: fails for p = 2 up to width 16, p = 3 up to width 16, p = 4 up to width 16, p = 6 up to width 16. n-gram CPS where each side also carries the state of a small automaton that has read that side from the far end (every automaton with up to 3 states on both sides, or 4 states on one side), with position mod 1..4 and widths 4, 6, 8: no closed set without a halt in all 120 parameter sets. Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4). Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..8; n = 9 not finished in 150 s.",
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
+  },
+  {
+   "level": "trusted",
+   "title": "The list program reproduces the run (3 December 2026)",
+   "text": "Started from this machine's first right turn (twin table from B: list orbit of Pascal C (that is 1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---'s list orbit)), the Pascal machine's list program <code>astep</code> gives configurations that all occur, in order, in the plain run from blank tape: 33,839 list states in 10<sup>9</sup> steps.",
+   "where": "<code>tmcheck</code>/<code>tmfind</code> of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The Wiki's start-state cluster is not an equivalence",
+   "text": "The machines of the Pascal table and of its slow twin table, started in any state, all follow the same list program, but from six different starts; no two of these list orbits share a state in their first 3&middot;10<sup>5</sup> list steps. So settling one of these holdouts does not settle another, unless the argument is an invariant of the list program containing all six starts.",
+   "where": "<code>hashes</code> mode of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>"
   },
   {
    "level": "trusted",

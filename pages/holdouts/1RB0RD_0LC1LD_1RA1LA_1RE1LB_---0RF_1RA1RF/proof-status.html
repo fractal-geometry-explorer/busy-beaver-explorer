@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 10<sup>9</sup>. The macro structure described below is observed in the simulation, not proved.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 1.5&middot;10<sup>11</sup>. The macro structure described below is observed in the simulation, not proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -150,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 91,588 cells have been visited and 72,516 of them hold a 1.</p>
         <p class="where"><code>holdouts/triage.json</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 1.5&middot;10<sup>11</sup> steps</h3>
+        <p>The C simulator <code>tools/c/tmrun.c</code> runs 150,000,000,000 steps from blank tape without a halt (12 minutes, 4 December 2026); the tape then holds 1,274,245 ones. The run-length accelerator <code>tools/c/rleaccel.cpp</code> does not help here: its probe (2 s per setting, block sizes 1 to 6 with and without the back symbol) reaches only 10<sup>7.35</sup> steps at best, because the swept word is irregular. DeepMind's stack reduction (<code>M_1RB0RD_0LC1LD_1RA1LA_1RE1LB_HHH0RF_1RA1RF.lean</code>, modes BR, FL, AR, FL_0 over runs of 1s separated by single 0s) moves one block per step and has no era rules either.</p>
+        <p class="where"><code>gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF 150000000000</code></p>
       </div>
       <div class="card">
         <h3>Regular-language deciders tried (F11)</h3>

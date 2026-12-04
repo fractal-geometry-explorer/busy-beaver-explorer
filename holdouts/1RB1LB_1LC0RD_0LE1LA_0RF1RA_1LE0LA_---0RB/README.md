@@ -413,6 +413,22 @@ and there is at most one turn per trip. So the chance of a halt is at most about
 machine is a probabilistic non-halter: a proof needs an argument that excludes the all-`y` coincidence outright, not just one that
 makes it rare.
 
+<!-- wiki-family 2026-12-03 -->
+## A resumable trip simulator (3 December 2026, `c/trips_lr.c`)
+
+`c/trips_lr.c` is `c/trips.c` (fast mode) with the checkpoint contract of `notes/long-runs.md`: the tape between the
+ends, the counters and the ISO/PRE/HALT lines go to `$LR_CKPT` every 5 minutes, and a run resumes from there. It gives
+the same END line as `./trips 200000 0` (21,012,933,403 steps, 18 ISO, 5 PRE), also when stopped and resumed. The
+trips themselves were validated against the machine before (`./trips 300000 1`). `./trips 1000000 0` takes about 105 s
+of CPU (525,469,170,051 steps, still 18 ISO and 5 PRE, all before 8.5·10^6 steps); the cost grows about like the square
+of the number of trips, so 10^7 trips is a few hours and 4·10^7 trips (about 8·10^14 steps) a few core-days. That run is
+registered as `/mnt/project-files/jobs/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB-trips-4e7` (not run yet). A HALT line
+there would be a halt of the machine (the trip is then run on the machine's own table).
+
+DeepMind's `M_1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_HHH0RB.lean` (PR 58) proves `HasStackReduction` with a 4-mode
+(`EL`, `AL0`, `AL1`, `AL2`) pair-stack: a closed description of the tapes (blocks `1^(a+1)` and `0`/`00` separators),
+not a transition rule and not a decision; the round-trip automaton of `lean/Trip.lean` is the finer rule.
+
 ## Lean
 
 `lean/Rules.lean` (from `py/rules.py`): ten shift rules over 3-cell words (and runs of 0s), found by a symbolic

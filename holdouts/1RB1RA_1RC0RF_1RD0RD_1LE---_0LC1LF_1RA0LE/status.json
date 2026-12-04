@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is a bouncer over a list of blocks of 1s, with a list that changes in a chaotic way. Lean proves only the sweep rules; the description of the list comes from simulation."
+  "<b>The question is open.</b> This is the slow twin of the Pascal table 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF started in F, a run that halts after 17,825,053 steps. This machine survives that halt (it is a break of the twin relation, not a halt here) and afterwards, from step 26,845,278, follows the Pascal machine's list program from a new start (observed for 28,672 list states up to 10<sup>9</sup> steps). That list program ran 5.35&middot;10<sup>6</sup> list steps from there without a failure."
  ],
  "claims": [
   {
@@ -86,6 +86,18 @@
    "title": "Does it halt from blank tape?",
    "text": "Not known. The block list is rewritten in a way that looks chaotic; no round map and no invariant are known.",
    "where": ""
+  },
+  {
+   "level": "trusted",
+   "title": "A Pascal list orbit after the twin's halt (3 December 2026)",
+   "text": "Started in F, the Pascal table halts after 17,825,053 steps. This machine is its slow twin; it survives the twin's halt (a break: the twin halts on <code>B&gt; 1</code>, this machine writes 0 and goes on) and at step 26,845,278 stands at a right turn of list shape with a 3,979-letter zone. From there all of the next 28,672 list states of the Pascal machine's list program occur in its run, in order, up to step 10<sup>9</sup>; the list program ran 5,351,133 list steps from there without a failure (zone up to 3,359,151 letters, one crossing turn with blank end and no witness, at list step 4,012).",
+   "where": "<code>tmfind</code> (with REFIND=1) and <code>lr</code> of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>; start in <code>c/restart_eo.txt</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The Wiki's start-state cluster is not an equivalence",
+   "text": "The machines of the Pascal table and of its slow twin table, started in any state, all follow the same list program, but from six different starts; no two of these list orbits share a state in their first 3&middot;10<sup>5</sup> list steps. So settling one of these holdouts does not settle another, unless the argument is an invariant of the list program containing all six starts.",
+   "where": "<code>hashes</code> mode of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>"
   },
   {
    "level": "trusted",

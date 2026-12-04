@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves the shift rules of the sweeps and the two halting shapes (<code>C&gt; 0 0 1</code>, <code>C&gt; 0 1 1</code>). C reads a 0 only at the right end of the tape, 42 times in 10<sup>9</sup> steps, always with <code>0 0</code> to its right. The sweeps behave like a chaotic cellular automaton, for which no invariant is known."
  ],
@@ -92,6 +92,18 @@
    "title": "Does it halt from blank tape?",
    "text": "Not known. A halt needs C to read a 0 somewhere other than the right end, which never happened; the CA-like dynamics that decide when deep sweeps happen are not understood.",
    "where": ""
+  },
+  {
+   "level": "trusted",
+   "title": "The list program reproduces the run (3 December 2026)",
+   "text": "Started from this machine's first right turn (twin table from E: list orbit of Pascal E (that is 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF's list orbit)), the Pascal machine's list program <code>astep</code> gives configurations that all occur, in order, in the plain run from blank tape: 32,425 list states in 10<sup>9</sup> steps.",
+   "where": "<code>tmcheck</code>/<code>tmfind</code> of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The Wiki's start-state cluster is not an equivalence",
+   "text": "The machines of the Pascal table and of its slow twin table, started in any state, all follow the same list program, but from six different starts; no two of these list orbits share a state in their first 3&middot;10<sup>5</sup> list steps. So settling one of these holdouts does not settle another, unless the argument is an invariant of the list program containing all six starts.",
+   "where": "<code>hashes</code> mode of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>"
   },
   {
    "level": "trusted",

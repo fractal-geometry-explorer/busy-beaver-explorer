@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves two crossings of the sweeps and the situations that lead to a halt (kernel), and no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in 10<sup>9</sup> steps.",
   "<b>The scrambling is decoded.</b> In 4-cell letters s = <code>0111</code> and c = <code>1111</code> of the dense form, one round trip replaces the letter word by its running XOR: backwards in time the list evolves by the XOR cellular automaton (rule 102). This is proved in Lean for <a href=\"../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/explainer.html#ca\">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</a>, which has the same tapes, and checked on this machine's run for every letter away from the far end of the tape over 2&middot;10<sup>8</sup> steps. Only a thin layer at that end is not decoded, and a halt can only come from the ends.",
@@ -83,6 +83,12 @@
    "title": "Regular-language deciders tried (F11)",
    "text": "None of these closes: each reaches a halting configuration in its abstraction, which says nothing about whether the machine halts. n-gram CPS (<code>tools/c/ngramcps.c</code>), equal widths on both sides: a halting local configuration is reached with plain up to width 24, history 1 up to width 24, history 2 up to width 24, history 3 up to width 24, LRU history up to width 7 (larger widths ran out of the 150 s or 60 million configuration budget). n-gram CPS with every cell tagged by its position mod p: fails for p = 2 up to width 20, p = 3 up to width 20, p = 4 up to width 20, p = 6 up to width 20. n-gram CPS where each side also carries the state of a small automaton that has read that side from the far end (every automaton with up to 3 states on both sides, or 4 states on one side), with position mod 1..4 and widths 4, 6, 8: no closed set without a halt in all 120 parameter sets. Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4). Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..8; n = 9 not finished in 150 s.",
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 1.90&middot;10<sup>11</sup> steps (memoised chunks)",
+   "text": "<code>c/chunkrun.c</code> simulates the machine exactly with 16-cell chunks whose transitions (state, entry side, content) are computed once by single steps and memoised, about 1.5&middot;10<sup>9</sup> steps a second. Checked against its own single-step mode (<code>PLAIN=1</code>, same tape hash after 1,234,567,891 steps) for this machine and the seven other sweeping machines of the stack family; agrees with <code>tools/c/tmrun.c</code> on the number of 1s after 10<sup>9</sup> steps. Ran 190,000,000,016 steps from blank tape without a halt: 404,854 ones, 493,392 cells between the outermost nonempty chunks, tape hash 333a3978d3a2b087. A longrun job (<code>1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE----chunkrun-1e13</code>) is registered to continue to 10<sup>13</sup>.",
+   "where": "<code>gcc -O2 -o chunkrun holdouts/1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---/c/chunkrun.c && ./chunkrun 1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE--- 190000000016</code>"
   },
   {
    "level": "open",

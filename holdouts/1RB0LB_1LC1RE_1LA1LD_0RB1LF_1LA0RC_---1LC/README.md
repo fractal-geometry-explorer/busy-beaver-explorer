@@ -46,6 +46,24 @@ No halt in the first 2.03x10^19 steps: the macro simulator `holdouts/1RB0LB_1RC0
 from blank tape to step 20,369,325,558,327,741,845. It is exact, and at this block size it agrees with the
 direct simulator after 2,000,015,650 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/deep.py run 240`, then `verify`).
 
+## Level tower: period skips with residues (4 December 2026, stack-family thread)
+
+**No halt to more than 2^(2.6·10^45) right-end visits** (so more than 10^(7.8·10^44) steps) — a **heuristic** result
+(exact regaccel between jumps, extrapolated period laws inside jumps, huge counts held by residues).
+
+The mirrored table (as in the region-memo run above) has the same arrival structure as its E1 sibling
+1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB (see that README, "Level tower"): at every right-end visit the timer k
+places from the right end loses 2·4^(k−1) words, the front repeats a cycle of 15 visits and its big block grows as
+F → 9F + c per period, and a run-out of a timer is followed by a reorganisation and a new timer about 9^(old
+lifetime). `py/pskip.py` (copy of the sibling's) ran 600 s:
+`python3 holdouts/1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC/py/pskip.py 1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC 6 600 mirror cap=20000 res log=60 maxK2=10000000 vj`
+and passed run-outs of timers of about 2^36, 2^149, 2^(2.4·10^36), 2^(1.3·10^37), 2^(2.6·10^45) words, with no halt,
+no undecidable comparison and no failure (log: `/mnt/project-files/stackfam/stride-base4/logs/sib1.log`).
+
+Checks: `py/pval.py ... 6 7000 4e6 mirror`: skip-run (3 jumps, 14,265 extrapolated arrivals) and plain regaccel give
+the identical tape at arrival 14,619; `py/pval2.py ... 6 150000 3000 3000 mirror`: the residue run and the exact
+skip-run agree at arrival 152,233 (9 jumps). What is not checked is the same as for the sibling (the extrapolation).
+
 ## Pages
 
 - [`pages/holdouts/1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC/explainer.html`](../../pages/holdouts/1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC/explainer.html)

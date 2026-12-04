@@ -44,7 +44,10 @@ rules have not been extracted. The machine halts only from the head in D on a 0 
 
 Open. Proved in Lean: the transfer and the doubling chain, for all parameters. Trusted: no halt to 7.3e12 steps
 (`c/transfer.c`, which applies the transfer in closed form; checked against the plain machine by
-`py/check_transfer.py`). Others report simulations to 2.4e14 steps.
+`py/check_transfer.py`). Others report simulations to 2.4e14 steps. Trusted, 4 December 2026: `tools/c/rleaccel.cpp`
+(4b, 20 minutes) reaches 192,033,068,474,630 steps with no halt (7,232,200,000 macro steps, 258 proved cycle rules,
+442 jumps, tape 17,787,144 cells). DeepMind's stack reduction (modes A, B, C, E, one block per step) has no era
+rules; the doubling chain above is the only closed-form era known.
 
 ## For later
 

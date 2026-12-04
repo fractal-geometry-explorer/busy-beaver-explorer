@@ -58,6 +58,18 @@
    "where": "<code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code>"
   },
   {
+   "level": "heuristic",
+   "title": "No halt in the first 6.2&times;10<sup>15</sup> steps of the same accelerated run, longer",
+   "text": "The same simulator <code>rsim.py</code> (trip-level jumps validated against direct simulation, not proved), run for 20 minutes on 4 December 2026, reached step 6,202,638,486,147,219 without a halt. At step about 10<sup>13</sup> the right part of the tape is made of digit words <code>0 0 1 1 (0 1 1)^k</code> again while the left part holds 34,287 copies of <code>0 1 0 1^4</code>; at the end (6.2&middot;10<sup>15</sup>) the tape is again a row of ternary blocks (next claim). Whether the seventh reset has ended was not checked.",
+   "where": "<code>python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_longrun.py 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB 1200 out.jsonl</code> (output copied to <code>/mnt/project-files/stackfam/ladders/rsim140963.jsonl</code>)"
+  },
+  {
+   "level": "heuristic",
+   "title": "The resets are ternary odometers",
+   "text": "During a reset the tape is a row of blocks <code>0 1 0 1^4 (0 1 1)^n</code>, and the block sizes n are almost all of the form 3<sup>k</sup>&minus;1: 2, 8, 26, 80, 242, 728, 2186, 6560, 19682, 59048, 177146, 531440. Snapshots every 2&middot;10<sup>8</sup> steps of the seventh reset show a front moving left through the row in which three neighbouring blocks of size 3<sup>k</sup>&minus;1 become one block of size 3<sup>k+1</sup>&minus;1 (for example six blocks of 80 become two of 242, then three of 728 one of 2186), with one irregular block at the front. Left of the front the reset leaves the low levels untouched: 99 blocks of level 0, 78 of level 1 (size 2), 74 of level 2 (size 8) at step 4&middot;10<sup>9</sup>. So a reset is a carry running through a base-3 counter, the setting of the level-tower (H2) arguments, not a closed-form quadratic era.",
+   "where": "<code>tmrun 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB 4000000000 every 200000000</code>, compressed by repeated words; <code>rsim_longrun.py</code> snapshots"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Open. It halts exactly when B reads a 0 with a 0 on its left (<code>0 B&gt;0</code>, then C reads 0). Deciding it needs a description of the resets.",

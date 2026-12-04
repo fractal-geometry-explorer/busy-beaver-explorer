@@ -95,3 +95,21 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB`](../1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB/README.md): rename A→D, B→E, C→B, D→C, E→A, F→F and exchange left and right; it is this table started in state E, in a mirror
 
 <!-- end of related machines -->
+
+## Counters-a pass (4 December 2026)
+
+DeepMind's `HasStackReduction` file for this machine (cryptids PR 58, `StackReduction/M_1RB0LE_0RCHHH_1RD0LA_1RE0RA_1LC0LF_0RC1LC.lean`) proves that the run stays in a family of configurations written as two stacks of block lengths, with modes CL0, B00, C10: left blocks of 1s separated by one 0, right blocks of 1s separated by 1-3 zeros (`b % 3`), peel rule `cl0_peel_step` (a left block loses 4 ones and pushes `1 000` on the right); it proves closure only (each configuration of the family reaches another one or the halt), and its rules move one block at a time, so as a simulator it is the machine itself at block level. The exact run below uses the block macro simulator `c/msim_ca.c` of `holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF` (a copy of `holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/c/msim.c` with a settable run capacity and a quiet output), validated against `tools/c/tmrun.c` by `py/check_msim_ca.py check 1e10` (same state, head and tape after about 10^10 steps).
+
+- **No halt in 6,922,728,149,771,687 steps** (6.92·10^15; trusted): `python3 holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py deep 1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC 1e22 33554432`, stopped by a 24-minute limit (about 11,000 runs).
+- Left-end visits (C reading the leftmost cell) up to 2·10^9 steps: ..., 7,742,585; 22,969,011; 86,874,709; 1,594,567,115.
+  Written in the words `P = 0011`, `Q = 0001`, the tape right of the left end is runs `P^a Q^b` whose lengths grow along the
+  tape. No rule for the visit-to-visit map yet.
+- **The only door to the halt, and how close the run comes (DeepMind's `Inv189` section + a count).** DeepMind's file
+  proves (kernel, in cryptids) that the invariant `Inv189` (left stack nonempty in modes CL0 and B00; in C10 left stack
+  nonempty or right stack starting `(0, 1)`) holds from blank tape and is kept by every step except one family: mode
+  C10 with right stack `(0, b), p, ...`, `b % 3 = 0` (`mode_C10_zero_s0_cons_halts`), which halts. On the tape that is
+  C reading 0 with `1 0 1` to its right (`C>0 1 0 1` halts in 4 steps through D, A, B). It also exhibits halting
+  configurations inside `Inv189`, so `Inv189` alone is not a proof. Counting in the first 2·10^9 steps (`c/near.c` in
+  `holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF`, heuristic): C reads 0 with right context `100` 43,480,048 times, `110` 33 times, `000`
+  23,370 times, `010` 23,503 times, and `101` (the halt) and `111` never. Safety rests on the cell after `C>0 1 0`
+  always being 0; a closed tape language proving that is the missing N2/N3 piece.

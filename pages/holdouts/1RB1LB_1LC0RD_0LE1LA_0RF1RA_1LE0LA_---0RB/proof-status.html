@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 22 November 2026.</p>
+    <p class="asof">Status as of 4 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -242,6 +242,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Closed tape language searches (16 November 2026)</h3>
         <p>None closes; each reaches a halting configuration in its abstraction or runs out of budget. Abstract regular model checking over whole-tape automata, merging states by k-step Moore equivalence (forward, reversed, both), k = 1..6, forward from blank and backward from F reading 0. Run-length windows with lengths mod 3 (the F11 sweep tried M = 1, 2, 4 only): K = 2..16 nearest runs with exact lengths below 3 halt; exact lengths up to 4..8, or runs near the blank ends kept exact, exceed 5 to 30 million abstract configurations. The reason found: the bulk is a full shift (any word string), so windows of K runs grow like 2<sup>K</sup>, while the right end needs exact lengths.</p>
         <p class="where"><code>c/rlwin.cpp</code> (run-length windows); the model-checking scripts are in the project folder <code>ctl-696/tools</code></p>
+      </div>
+      <div class="card">
+        <h3>A resumable trip simulator (3 December 2026)</h3>
+        <p>The fast round-trip simulator, made resumable for long runs, gives the same result as the original at 2&middot;10<sup>5</sup> trips (21,012,933,403 steps, 18 trips with a lone 1, 5 y-segment births), also after a stop and resume; at 10<sup>6</sup> trips (5.25&middot;10<sup>11</sup> steps) still no new lone 1 after 8.5&middot;10<sup>6</sup> steps. A run to 4&middot;10<sup>7</sup> trips (about 8&middot;10<sup>14</sup> steps) is registered as a long-run job.</p>
+        <p class="where"><code>c/trips_lr.c</code>; job <code>1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB-trips-4e7</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
   "<b>The question is open, and it is now proved in Lean to be a question about a simple map on lists of numbers.</b> At the moments the head, in A, is at the left wall, the tape is a list of blocks of 1s separated by <code>00</code>. From one such moment to the next the list changes by a <em>halving cascade</em>: halve the first block, carry the other half into the next block, and go on halving while the value halved was even. Lean proves that the machine halts from blank tape <b>iff</b> the orbit of (1, 1) under this map reaches a cascade that runs past the last block with a carry that is a power of 2 (<code>halts_iff</code>). Iterating the map 6&middot;10<sup>10</sup> times from the start finds none."
  ],
@@ -86,6 +86,12 @@
    "title": "The sum grows by 3 per step; halting is a question of chance",
    "text": "A cascade keeps the sum of the blocks except for the final +2 and +1, so after t steps of the map the sum is 3t + 2, while the number of blocks stays small (5 to 9). About 1.5% of steps run past the end, with a carry of the order of the blocks; such a carry is a power of 2 with probability of order 1/carry. Summed over the future this expected number of halts grows only like the logarithm of the number of steps, so if the carries behave like random numbers the machine would halt eventually, but nothing here predicts when, and nothing rules out a hidden reason that keeps the carries away from powers of 2.",
    "where": "this page"
+  },
+  {
+   "level": "heuristic",
+   "title": "No residue shield on the carries past the end",
+   "text": "The machine halts iff a carry past the end of the list is a power of 2. Over the first 10<sup>8</sup> map steps (1,703,929 such carries) every residue class mod 3, mod 5 and mod 7 occurs, with frequencies equal to within 0.5%, and the 2-adic valuations 0, 1, 2, ... occur with frequencies halving each time (852,866, 425,917, 213,010, ...). So no small-modulus invariant excludes a power of 2. DeepMind's reduction of this machine (modes F, B1, B0; <code>odd_cascade_B1</code>, <code>cfg_Halt_B0</code>) is the same cascade map.",
+   "where": "<code>c/carry_residues.c</code>"
   },
   {
    "level": "open",
