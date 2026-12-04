@@ -330,6 +330,25 @@ On a balanced word with a final descent of length H, Λ ≤ 1 + 3Ψ + 2^(−H). 
 is below 2^(−40) from round 9 on, below 2^(−1600) by round 36. So a proof now needs only one more fact: the descent
 length H and the gains inside the descent keep the inflows I_r summable, for example I_r ≤ 2^(−H_r) with H_r growing.
 
+**What the open point comes down to.** Ψ can stay put for many rounds, so it does not have to shrink.
+
+- A peak V K followed by a V answers B, so its V stays where it is. Its K is replaced by a new K or Q in front of
+  it.
+- A sawtooth (V K)^k keeps its teeth at fixed heights and loses one tooth per round from its left end. For example,
+  `'V'*20 + 'VK'*32 + 'Q'*20` still has 5 teeth after 27 rounds.
+- Such structures are harmless: Ψ never grows, so they only keep weight that was already there.
+
+So the only way Λ can reach 2 is through the inflows I_r. Each descent token is raised by 3 at every gain before
+it, so I_r ≤ 8^(−c_desc)·(1/2 + 2^(1−H)), where c_desc is the number of gains before the final descent of u_r. c_desc is 64 at
+round 25 and 538 at round 39.
+
+**The proof therefore needs exactly one more fact: c_desc grows without bound,** or at least Σ_r 8^(−c_desc(r)) stays
+below the slack 1/3 − Ψ.
+
+A gain is the token in front of a Q-like token that answers B. Every maximal run of Q-like tokens has such a token.
+And by the subtree law, Q-like or K-like is decided by the subtree each token closes. So the question is how many
+runs of Q-like tokens the inner word must contain. This is now a question about the tree of the word alone.
+
 **Halting.** The only halting transition is F on 1. F is entered only from E on 1 (0LF), and E only from C on 1 (0LE): the machine halts exactly when C reads a 1 with two 1s to its left, `1 1 C>1`. A normal tick cannot halt (it is proved to reach its end), so a halt can only come
 at a phase end. In the round view, a halt needs a round whose C-calls die out before the last V or Q of the word
 (above). This happens only if Λ(u_r) ≥ 2 for some round word, or if the word stops being balanced. Open: whether that ever happens.
