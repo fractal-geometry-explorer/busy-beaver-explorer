@@ -211,6 +211,13 @@ def _(M):
     return extract("modrle")
 
 
+@tech("hand-abstractions", "Machine-specific abstractions (by hand)", "closed languages", "2026-12-04",
+      "single machines", "holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/README.md",
+      "invariants designed for one machine; one row per machine, families listed in the detail")
+def _(M):
+    return extract("hand-abstractions")
+
+
 @tech("return-shape", "Return-shape (PR 42 proof shape)", "closed languages", "2026-11-27",
       "501 open holdouts, both sides", "holdouts/recent-proofs/followup/return-shape.md",
       "run-grammar candidates L1-2, J1-2, j0-2 per side")
