@@ -1,0 +1,77 @@
+{
+ "format": "rsys/0.1",
+ "name": "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE-leanmap",
+ "machine": "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE",
+ "description": "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE: lean/Macro.lean `mstep`, `halts_iff_mstep` (and `halts_iff`).",
+ "source": {
+  "kind": "lean",
+  "ref": "holdouts/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/lean/Macro.lean: mstep, M0, halts_iff_mstep (epoch form: g, seq, nextWall, epochs, halts_iff)",
+  "level": "kernel",
+  "converted_from": "tools/sweep/maps/m_1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_ZZZ1RE.py (checked state for state against its step())"
+ },
+ "counters": [
+  "c0",
+  "c1",
+  "c2"
+ ],
+ "modes": [
+  "S"
+ ],
+ "mode_counters": {
+  "S": [
+   "c0",
+   "c1",
+   "c2"
+  ]
+ },
+ "init": {
+  "mode": "S",
+  "counters": {
+   "c0": 3,
+   "c1": 0,
+   "c2": 1
+  }
+ },
+ "order": "first",
+ "rules": [
+  {
+   "name": "S: H",
+   "mode": "S",
+   "guard": "(c1 % 2 == 0) and (c0 == 0)",
+   "to": "HALT"
+  },
+  {
+   "name": "S: even",
+   "mode": "S",
+   "guard": "(c1 % 2 == 0)",
+   "set": {
+    "c0": "c0 - 1",
+    "c1": "c2 + 3 * (c1 // 2) + 1",
+    "c2": "0"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: reset",
+   "mode": "S",
+   "guard": "(c0 == 0)",
+   "set": {
+    "c0": "2 * (c2 + 3 * (c1 // 2)) + 7",
+    "c1": "0",
+    "c2": "1"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: odd",
+   "mode": "S",
+   "set": {
+    "c0": "c0 - 1",
+    "c1": "c2 + 3 * (c1 // 2) + 3",
+    "c2": "1"
+   },
+   "to": "S"
+  }
+ ],
+ "notes": "Counters c0.. are the positions of the Lean state (('a', 'K', 'j')). Map kind: parity-3/2. Halt: a = 0 and K even. Earlier bound: 3 epochs (walls 3, 25, 227097; 227,128 phases, ~1e79981 steps), epoch 3 odd by native_decide (lean/Epoch3.lean epoch3_odd, halts_late); epoch 4 wall has 39,991 digits."
+}

@@ -1,0 +1,19 @@
+{
+ "format": "rsys/0.1",
+ "name": "shield-toy",
+ "machine": null,
+ "description": "Test system for the absint screen: x stays even and every stack element stays odd, so neither halt door can be reached. A residue shield (N3) on a counter and on stack elements.",
+ "source": {"kind": "hand", "ref": "tools/rsys/test_rsys.py", "level": "heuristic"},
+ "counters": ["x"],
+ "stacks": {"S": {"default": null}},
+ "modes": ["A", "B"],
+ "init": {"mode": "A", "counters": {"x": 4}, "stacks": {"S": [1, 3]}},
+ "rules": [
+  {"name": "odd_x", "mode": "A", "guard": "x % 2 == 1", "to": "HALT"},
+  {"name": "grow", "mode": "A", "pop": {"S": ["t"]}, "set": {"x": "3*x + 2*t"}, "push": {"S": ["t + 2", "x // 2 * 2 + 1", "t"]}, "to": "B"},
+  {"name": "empty", "mode": "A", "to": "B"},
+  {"name": "even_top", "mode": "B", "pop": {"S": ["t"]}, "guard": "t % 2 == 0", "to": "HALT"},
+  {"name": "shrink", "mode": "B", "pop": {"S": ["t", "u"]}, "set": {"x": "x + u + t + 2"}, "push": {"S": ["u + t + 1"]}, "to": "A"},
+  {"name": "one", "mode": "B", "to": "A"}
+ ]
+}

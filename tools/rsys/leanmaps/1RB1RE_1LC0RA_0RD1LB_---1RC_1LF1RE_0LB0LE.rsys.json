@@ -1,0 +1,77 @@
+{
+ "format": "rsys/0.1",
+ "name": "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE-leanmap",
+ "machine": "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE",
+ "description": "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE: lean/Map.lean `f`, `orbit`, `halts_iff_orbit`.",
+ "source": {
+  "kind": "lean",
+  "ref": "holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/lean/Map.lean: f, orbit, halts_iff_orbit",
+  "level": "kernel",
+  "converted_from": "tools/sweep/maps/m_1RB1RE_1LC0RA_0RD1LB_ZZZ1RC_1LF1RE_0LB0LE.py (checked state for state against its step())"
+ },
+ "counters": [
+  "c0",
+  "c1"
+ ],
+ "modes": [
+  "S"
+ ],
+ "mode_counters": {
+  "S": [
+   "c0",
+   "c1"
+  ]
+ },
+ "init": {
+  "mode": "S",
+  "counters": {
+   "c0": 2,
+   "c1": 1
+  }
+ },
+ "order": "first",
+ "rules": [
+  {
+   "name": "S: outside the Lean domain",
+   "mode": "S",
+   "guard": "(c1 < 1)",
+   "to": "GAP"
+  },
+  {
+   "name": "S: D",
+   "mode": "S",
+   "guard": "(c1 >= c0 + 2)",
+   "set": {
+    "c0": "2 * c0 + 2",
+    "c1": "c1 - c0 - 1"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: H",
+   "mode": "S",
+   "guard": "(c1 == c0 + 1)",
+   "to": "HALT"
+  },
+  {
+   "name": "S: =",
+   "mode": "S",
+   "guard": "(c1 == c0)",
+   "set": {
+    "c0": "2",
+    "c1": "4 * c0 + 1"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: <",
+   "mode": "S",
+   "set": {
+    "c0": "c0 - c1",
+    "c1": "4 * c1 + 2"
+   },
+   "to": "S"
+  }
+ ],
+ "notes": "Counters c0.. are the positions of the Lean state (('p', 'r')). Map kind: subtractive-3x. Halt: r = p + 1. Earlier bound: 3e7 map steps, 6.5e6 bits (tools/c/redmaps.c re0, halt-hunt/maps/NOTES.md, 16 Nov 2026)."
+}

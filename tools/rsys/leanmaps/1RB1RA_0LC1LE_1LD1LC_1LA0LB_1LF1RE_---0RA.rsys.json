@@ -1,0 +1,67 @@
+{
+ "format": "rsys/0.1",
+ "name": "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA-leanmap",
+ "machine": "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA",
+ "description": "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA (Antihydra): lean/Macro.lean `nxt`, `orbit`, `halts_iff`.",
+ "source": {
+  "kind": "lean",
+  "ref": "holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/Macro.lean: nxt, orbit, halts_iff",
+  "level": "kernel",
+  "converted_from": "tools/sweep/maps/m_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_ZZZ0RA.py (checked state for state against its step())"
+ },
+ "counters": [
+  "c0",
+  "c1"
+ ],
+ "modes": [
+  "S"
+ ],
+ "mode_counters": {
+  "S": [
+   "c0",
+   "c1"
+  ]
+ },
+ "init": {
+  "mode": "S",
+  "counters": {
+   "c0": 2,
+   "c1": 7
+  }
+ },
+ "order": "first",
+ "rules": [
+  {
+   "name": "S: outside the Lean domain",
+   "mode": "S",
+   "guard": "(c1 < 2)",
+   "to": "GAP"
+  },
+  {
+   "name": "S: odd",
+   "mode": "S",
+   "guard": "(c1 % 2 == 1)",
+   "set": {
+    "c0": "c0 + 2",
+    "c1": "3 * (c1 // 2) + 4"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: H",
+   "mode": "S",
+   "guard": "(c0 == 0)",
+   "to": "HALT"
+  },
+  {
+   "name": "S: even",
+   "mode": "S",
+   "set": {
+    "c0": "c0 - 1",
+    "c1": "3 * (c1 // 2) + 2"
+   },
+   "to": "S"
+  }
+ ],
+ "notes": "Counters c0.. are the positions of the Lean state (('p', 'a')). Map kind: parity-3/2. Halt: a even and p = 0. Earlier bound: 1e6 walk steps (status.json, Python py/walk.py run; p = 498,505 at the end)."
+}

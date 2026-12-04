@@ -1,0 +1,99 @@
+{
+ "format": "rsys/0.1",
+ "name": "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD-leanmap",
+ "machine": "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD",
+ "description": "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD: lean/MapThm.lean `mstep`, `orbit`, `halts_iff`.",
+ "source": {
+  "kind": "lean",
+  "ref": "holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/MapThm.lean: mstep, orbit, halts_iff",
+  "level": "kernel",
+  "converted_from": "tools/sweep/maps/m_1RBZZZ_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD.py (checked state for state against its step())"
+ },
+ "counters": [
+  "c0",
+  "c1",
+  "c2"
+ ],
+ "modes": [
+  "S"
+ ],
+ "mode_counters": {
+  "S": [
+   "c0",
+   "c1",
+   "c2"
+  ]
+ },
+ "init": {
+  "mode": "S",
+  "counters": {
+   "c0": 7,
+   "c1": 1,
+   "c2": false
+  }
+ },
+ "order": "first",
+ "rules": [
+  {
+   "name": "S: B",
+   "mode": "S",
+   "guard": "(c1 % 2 == 0) and (c0 >= 1)",
+   "set": {
+    "c0": "c0 - 1",
+    "c1": "c1 + 4",
+    "c2": "not c2"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: R",
+   "mode": "S",
+   "guard": "(c1 % 2 == 0)",
+   "set": {
+    "c0": "(c1 + 6) // 2",
+    "c1": "3 if c2 else 1",
+    "c2": "False"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: H",
+   "mode": "S",
+   "guard": "(c0 == 0)",
+   "to": "HALT"
+  },
+  {
+   "name": "S: C",
+   "mode": "S",
+   "guard": "((c1 + 5) // 2 <= c0)",
+   "set": {
+    "c0": "c0 - (c1 + 5) // 2",
+    "c1": "2 * c1 + 7 - (1 if c2 else 0)",
+    "c2": "c2"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: A'",
+   "mode": "S",
+   "guard": "(c0 + 1 == (c1 + 5) // 2 and (not c2))",
+   "set": {
+    "c0": "2 * c0 + 3",
+    "c1": "1",
+    "c2": "False"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: A",
+   "mode": "S",
+   "set": {
+    "c0": "2 * c0 + 1",
+    "c1": "c1 + 4 - 2 * c0",
+    "c2": "not c2"
+   },
+   "to": "S"
+  }
+ ],
+ "notes": "Counters c0.. are the positions of the Lean state (('x', 'm', 's')). Map kind: subtractive-3x. Halt: m odd and x = 0 (only reachable from a C step with s = 0 landing exactly on x = (m+5)/2). Earlier bound: 10,000 R rounds of the map (py/samplemap.py orbit, status.json: 29,225,208 C steps, 25,330 A steps, x thousands of bits); map checked against the machine for 1e10 steps (samplemap.py check)."
+}
