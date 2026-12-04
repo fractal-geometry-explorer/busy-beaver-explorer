@@ -1,0 +1,81 @@
+{
+ "format": "rsys/0.1",
+ "name": "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB-leanmap",
+ "machine": "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB",
+ "description": "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB: lean/Macro.lean `next`, `orbit`, `round`, `halts_iff`.",
+ "source": {
+  "kind": "lean",
+  "ref": "holdouts/1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/lean/Macro.lean: next, orbit, round, halts_iff",
+  "level": "kernel",
+  "converted_from": "tools/sweep/maps/m_1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_ZZZ1LB.py (checked state for state against its step())"
+ },
+ "counters": [
+  "c0",
+  "c1"
+ ],
+ "modes": [
+  "S"
+ ],
+ "mode_counters": {
+  "S": [
+   "c0",
+   "c1"
+  ]
+ },
+ "init": {
+  "mode": "S",
+  "counters": {
+   "c0": 0,
+   "c1": 5
+  }
+ },
+ "order": "first",
+ "rules": [
+  {
+   "name": "S: e-reset",
+   "mode": "S",
+   "guard": "(c0 % 2 == 0) and (c1 == 0)",
+   "set": {
+    "c0": "0",
+    "c1": "3 * (c0 // 2) + 2"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: e",
+   "mode": "S",
+   "guard": "(c0 % 2 == 0)",
+   "set": {
+    "c0": "3 * (c0 // 2) + 1",
+    "c1": "c1 - 1"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: H",
+   "mode": "S",
+   "guard": "(c1 == 0)",
+   "to": "HALT"
+  },
+  {
+   "name": "S: o-reset",
+   "mode": "S",
+   "guard": "(c1 == 1)",
+   "set": {
+    "c0": "0",
+    "c1": "3 * (c0 // 2) + 5"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: o",
+   "mode": "S",
+   "set": {
+    "c0": "3 * (c0 // 2) + 4",
+    "c1": "c1 - 2"
+   },
+   "to": "S"
+  }
+ ],
+ "notes": "Counters c0.. are the positions of the Lean state (('k', 'z')). Map kind: reset-table. Halt: k odd and z = 0. Earlier bound: 3 rounds (fuel 5, 14, 185) then the start of round 4, (0, 22205951667644132025548), after 138 applications of next (status.json, py/orbit.py); round 4 cannot halt before its fuel is spent (~1e22 applications)."
+}

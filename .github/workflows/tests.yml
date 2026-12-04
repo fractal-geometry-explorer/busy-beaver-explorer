@@ -32,6 +32,8 @@ jobs:
         run: . /etc/profile.d/lean.sh && python3 tools/tests/test_rleaccel_lean.py
       - name: rleaccel.cpp against rleaccel.py and direct runs
         run: python3 tools/tests/test_rleaccel_cpp.py
+      - name: rsys reduced-system runner
+        run: python3 tools/rsys/test_rsys.py
       - name: 1RB1RA_1RC1LB Lean
         run: . /etc/profile.d/lean.sh && bb6-1RB1RA_1RC1LB/lean/check.sh
       - name: 1RB1RA_1RC1LB cycles in pieces (16 levels; the full check is check_cycles.sh 35 6)

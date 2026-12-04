@@ -1,0 +1,77 @@
+{
+ "format": "rsys/0.1",
+ "name": "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD-leanmap",
+ "machine": "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD",
+ "description": "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD (Space Needle): lean/Macro.lean `g`, `orbit`, `halts_iff`.",
+ "source": {
+  "kind": "lean",
+  "ref": "holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/lean/Macro.lean: g, orbit, halts_iff (Collatz.lean: halts_iff_pow2)",
+  "level": "kernel",
+  "converted_from": "tools/sweep/maps/m_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_ZZZ0LD.py (checked state for state against its step())"
+ },
+ "counters": [
+  "c0",
+  "c1"
+ ],
+ "modes": [
+  "S"
+ ],
+ "mode_counters": {
+  "S": [
+   "c0",
+   "c1"
+  ]
+ },
+ "init": {
+  "mode": "S",
+  "counters": {
+   "c0": 3,
+   "c1": 1
+  }
+ },
+ "order": "first",
+ "rules": [
+  {
+   "name": "S: outside the Lean domain",
+   "mode": "S",
+   "guard": "(c1 < 1)",
+   "to": "GAP"
+  },
+  {
+   "name": "S: H",
+   "mode": "S",
+   "guard": "(c0 == 1)",
+   "to": "HALT"
+  },
+  {
+   "name": "S: 0",
+   "mode": "S",
+   "guard": "(c0 == 0)",
+   "set": {
+    "c0": "c1 + 2",
+    "c1": "1"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: E",
+   "mode": "S",
+   "guard": "(c0 % 2 == 0)",
+   "set": {
+    "c0": "5 * ((c0 - 2) // 2) + c1 + 7",
+    "c1": "1"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: O",
+   "mode": "S",
+   "set": {
+    "c0": "(c0 - 3) // 2",
+    "c1": "(c0 - 3) // 2 + c1 + 4"
+   },
+   "to": "S"
+  }
+ ],
+ "notes": "Counters c0.. are the positions of the Lean state (('b', 'c')). Map kind: power-of-2. Halt: b = 1 (equivalently: b + 3 is a power of two at a c = 1 visit). Earlier bound: 3e6 Doucette terms (c/doucette.c, trusted C); 300,000 terms Lean native_decide (Fit_native); community 1e8 terms."
+}
