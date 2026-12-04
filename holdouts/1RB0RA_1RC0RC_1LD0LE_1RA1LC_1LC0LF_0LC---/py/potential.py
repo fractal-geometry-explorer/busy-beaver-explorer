@@ -18,7 +18,16 @@ bound: (x_i + 1) / 2^h_i grows by at most 2^(1-h) at a K or Q, so x_L + 1 <= 1 +
 balanced (h_L = 0), and the tail (K^inf) gets at most 3 D-units; then the calls also reach every token the
 decoding needs (the n-condition of roundmap.py).
 
-usage: python3 potential.py rounds N     check sigma_i >= 2 - Lambda_i on rounds 0..N-1 and Lambda < 2, h_L = 0,
+How the path moves (checked by `laws`): in the new word, every old token j that is not absorbed starts at height
+1 + h_j + 3 c_j, where c_j counts the "gains" before j (a K-like or Q-like token whose left neighbour answers B).
+Token by token, with n the C-calls in:
+    V, left A -> V;   V, left B -> K (n odd) or Q (n even), then V;   K-like, left A -> K (n even) or Q (n odd);
+    K-like or Q-like, left B -> V (a gain: its left neighbour is absorbed into this V);   Q-like, left A -> absorbed.
+This is the decoding of the final cells read in pairs: the cells of a round are pairs 00, 01, 10, and the hub's
+three cells shift the reading by one, so a new V is a 01 pair followed by a 10 pair.
+
+usage: python3 potential.py laws N       check the token law and the height law on rounds 0..N-1
+       python3 potential.py rounds N     check sigma_i >= 2 - Lambda_i on rounds 0..N-1 and Lambda < 2, h_L = 0,
                                          x_L <= 3 on rounds 1..N-1; print Lambda - 1 and 2^-a (a = leading Vs)
        python3 potential.py random N     N random balanced words starting with V and Lambda < 2: the round is
                                          defined on each of them (roundmap.formulas raises otherwise)
@@ -61,9 +70,54 @@ def check_round(u, strict=True):
     return acc, new
 
 
+def mids(u, xs):
+    out = []
+    for i, x in enumerate(xs):
+        c = u[i] if i < len(u) else 'K'
+        out.append('V' if c == 'V' else ('Q' if (c == 'K') == (x % 2 == 1) else 'K'))
+    return out
+
+
+def check_laws(u):
+    xs, mode, ns, new = formulas(u)
+    m = mids(u, xs)
+    N = len(ns)
+    out = ['V']
+    start = []
+    for i in range(N):
+        left = mode[i + 1] if i + 1 < N else 'A'
+        n = ns[i]
+        start.append(len(out))
+        if m[i] == 'V':
+            out += ['V'] if left == 'A' else ['K' if n % 2 else 'Q', 'V']
+        elif left == 'B':
+            assert n >= 1
+            out.append('V')
+        elif m[i] == 'K':
+            out.append('Q' if n % 2 else 'K')
+    assert ''.join(out).rstrip('K') == new, "token law"
+    H = [0]
+    for c in new:
+        H.append(H[-1] + (1 if c == 'V' else -1))
+    h = c = 0
+    for j in range(len(u)):
+        left = mode[j + 1]
+        if not (m[j] == 'Q' and left == 'A'):
+            assert H[start[j]] == 1 + h + 3 * c, ("height law", j)
+        if m[j] != 'V' and left == 'B':
+            c += 1
+        h += 1 if u[j] == 'V' else -1
+    return new
+
+
 def main():
     cmd, k = sys.argv[1], int(sys.argv[2])
-    if cmd == "rounds":
+    if cmd == "laws":
+        u = "VKQ"
+        for r in range(k):
+            u = check_laws(u)
+        print("token law and height law hold on rounds 0 to", k - 1)
+    elif cmd == "rounds":
         u = "VKQ"
         for r in range(k):
             acc, new = check_round(u, r > 0)     # round 0 (VKQ) is not balanced; rounds 1, 2, ... are

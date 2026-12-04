@@ -241,6 +241,39 @@ path alone, with no counts in it.
 Λ < 2 is not kept by the map on all words: random words with Λ < 2 often map to words with Λ ≥ 2. A proof has to
 describe the words further. The frozen head `V^a s V^8 s V^9 s V^15 ...` and its heights are the place to start.
 
+**How the path moves from one round to the next.** The new contents are pairs of cells: 00, 01 or 10. The hub's
+three cells shift the reading by one, so a new V is a 01 pair followed by a 10 pair. Read this way, the map acts
+token by token. Here n is the number of C-calls the token received:
+
+| old token (after its D-units) | left neighbour answers A | left neighbour answers B |
+|---|---|---|
+| V | V | K (n odd) or Q (n even), then V |
+| K-like | K (n even) or Q (n odd) | V, a *gain* |
+| Q-like | nothing: its 10 completes the V of its right neighbour | V, a *gain* |
+
+Call a token whose left neighbour answers B, other than a V, a gain. Let c_j be the number of gains before token j.
+Then every old token j that does not disappear starts in the new word at height exactly **1 + h_j + 3·c_j**. The
+potential gains a factor 8 at exactly these places. So the losses of round r, 2^(−h_j)/8^(c_j), are the weights of
+the down steps of the next word.
+
+`python3 py/potential.py laws 30` checks the token law and the height law. With them, the inner part of Λ, without
+the final descent, changes as follows from one round to the next:
+
+- a down step that stays a down step loses at least half its weight;
+- a V followed by a B-answering Q turns its peak into a valley and keeps at most its weight;
+- the only case that grows is the triple [V answering a B][Q][K-like], whose weight grows by up to 6/5.
+
+On top of that, the final descent becomes inner, at weight up to about 8^(−c_L), where c_L is the number of gains in
+the whole word.
+
+A closed bound needs these two things:
+
+- the triple cannot repeat in consecutive rounds;
+- every round has at least two gains.
+
+In the run the inner part times 2^a is exactly 3.02353 from round 10 on: only the frozen head contributes, and
+everything else rises out of the way.
+
 **Halting.** The only halting transition is F on 1. F is entered only from E on 1 (0LF), and E only from C on 1 (0LE): the machine halts exactly when C reads a 1 with two 1s to its left, `1 1 C>1`. A normal tick cannot halt (it is proved to reach its end), so a halt can only come
 at a phase end. In the round view, a halt needs a round whose C-calls die out before the last V or Q of the word
 (above). This happens only if Λ(u_r) ≥ 2 for some round word, or if the word stops being balanced. Open: whether that ever happens.
@@ -283,8 +316,8 @@ Open.
   with this table); `roundmap.py direct N` and `roundmap.py check REF` compare it with the plain run and with a list
   of exact round words (`rounds.py` with exact step counts).
 - `py/gen_tokens.py > lean/Tokens.lean`: the one-call rules in Lean.
-- `py/potential.py rounds N` / `random N`: the potential σ and the sum Λ on the round words, and the claim "Λ < 2 gives
-  a next round" on random words.
+- `py/potential.py rounds N` / `random N` / `laws N`: the potential σ and the sum Λ on the round words, the claim
+  "Λ < 2 gives a next round" on random words, and the token and height laws of the map.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10` — compare with `tmrun` at every visit (a few minutes).
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- run 1000` — the phases up to 10^1000 steps.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/gen_clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` — writes `lean/Rules.lean` and `lean/Clock.lean`.
@@ -298,7 +331,9 @@ has Λ(u) < 2. Left:
 1. A set of words that the round map keeps, inside {balanced, starts with V, Λ < 2}. The run suggests a frozen head
    `V^a s V^8 s V^9 s V^15 ...` (s alternating K and Q, a growing by one every two rounds), with the rest of the
    path far above height a and a straight final descent. Random words of the plain shape are not kept, so the set
-   has to say more about the middle.
+   has to say more about the middle. The token and height laws above reduce this to two points: the triple
+   [V answering a B][Q][K-like], which can grow its weight by 6/5, and a lower bound of two gains per round, which
+   keeps the old final descent light once it becomes part of the inner word.
 2. The potential lemma in Lean: Λ(u) < 2 and balance give `okW`, the conditions of `next` and decoding.
    Decoding follows because a final `10` is always preceded by a final ending in `01`.
 3. The same for the three siblings with this table, which follow the same map from their first round word.
@@ -316,7 +351,7 @@ has Λ(u) < 2. Left:
 python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 7
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 62
-cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py && python3 potential.py rounds 48 && python3 potential.py random 3000
+cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py && python3 potential.py rounds 48 && python3 potential.py random 3000 && python3 potential.py laws 30
 ```
 
 <!-- related machines: written by holdouts/related.py -->
