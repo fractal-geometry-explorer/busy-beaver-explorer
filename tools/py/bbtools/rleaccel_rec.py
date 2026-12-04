@@ -47,8 +47,15 @@ Here:
     y -> 2y + 7: one run pays for another that doubles, a "geometric drain").  Such a rule holds on the polyhedron its
     conditions cut out, is taken one cycle at a time (a cycle of many macro steps and inner jumps becomes one step),
     and is not used inside other proofs.
+  * drain jumps (`drainjump=True`, setting option `j`, implies `g`): an order rule whose cycle is additive in its
+    residue coordinates, or a geometric drain (x -> x - y - c while y -> 2y + d), is taken k cycles at once.  The
+    homogeneous cycle matrix Gt must satisfy (Gt - I)^2 (Gt - 2I) = 0 (checked exactly), so every condition along the
+    cycles is A*2^j + B*j + C, linear, convex or concave in j; k is the first cycle at which a condition (order
+    conditions, minimums, new lengths >= 1) fails, found exactly, and the steps sum_{j<k} P(x_j) are summed in closed
+    form.  Residue classes must be kept by the cycle itself.  `drain_check = True` redoes every jump one cycle at a
+    time and compares.
 
-usage: python3 tools/py/bbtools/rleaccel_rec.py MACHINE [K] [SECONDS] [--affine=exp|all|off] [--no-collatz] [--order]
+usage: python3 tools/py/bbtools/rleaccel_rec.py MACHINE [K] [SECONDS] [--affine=exp|all|off] [--no-collatz] [--order] [--drain]
        (or --macro N for a fixed macro count)
        K with a trailing b (e.g. 2b) runs on the back-symbol macro machine (`rleaccel.BackMacro`, after Quick_Sim);
        bW (e.g. 2b2) carries W blocks behind the head instead of one, so a turn reaching W blocks back is one step;
@@ -377,6 +384,105 @@ def aff_eval(aff, mins, xs, k):
     return new, S
 
 
+# ---- drain jumps: many cycles of a one-cycle order rule at once (`drainjump=True`, setting option `j`) ----
+#
+# An order rule (option g) maps its lengths, in the coordinates w_u = (x_u - r_u) / md_u of its residue classes, by
+# w -> G w + g (integers) and holds while finitely many linear conditions a.w + c >= 0 hold (the order conditions,
+# the minimums, every new length >= 1).  When the homogeneous matrix Gt = [[G, g], [0, 1]] satisfies
+# (Gt - I)^2 (Gt - 2I) = 0 (checked exactly), every linear function of w_j is A*2^j + B*j + C: an additive cycle
+# (A = 0 throughout) or a geometric drain (x -> x - y - c while y -> 2y + d).  Such a function is linear, convex or
+# concave in j, so the first cycle at which a condition fails is found exactly by bisection, and the step count
+# sum_{j<k} P(x_j) is a sum of terms q^j j^e with a closed form.  The residue classes are kept by every cycle (checked
+# on the rule: each new constant is r_v and each coefficient a multiple of md_v mod md_v), so k cycles are k valid
+# applications of the rule.
+
+
+def _first_neg(A, B, C, cap):
+    """smallest integer j in [0, cap) with f(j) = A*2^j + B*j + C < 0, or cap if there is none"""
+    def f(j):
+        return (A << j) + B * j + C
+    if cap <= 0:
+        return cap
+    if f(0) < 0:
+        return 0
+    if A == 0:
+        if B >= 0:
+            return cap
+        return min(cap, C // (-B) + 1)
+    if A < 0:
+        # differences A*2^j + B decrease: f rises then falls, so with f(0) >= 0 the j with f(j) >= 0 are a prefix
+        lo, hi = 0, 1
+        while hi < cap and f(hi) >= 0:
+            lo, hi = hi, min(2 * hi, cap)
+        if hi >= cap:
+            if f(cap - 1) >= 0:
+                return cap
+            hi = cap - 1
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if f(mid) >= 0:
+                lo = mid
+            else:
+                hi = mid
+        return hi
+    # A > 0: f falls while A*2^j + B < 0, then rises; its least value is at js, the first j with A*2^j + B >= 0
+    js = 0
+    if B < 0:
+        js = max(0, (-B).bit_length() - A.bit_length() - 1)
+        while (A << js) + B < 0:
+            js += 1
+    js = min(js, cap - 1)
+    if f(js) >= 0:
+        return cap
+    lo, hi = 0, js
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if f(mid) >= 0:
+            lo = mid
+        else:
+            hi = mid
+    return hi
+
+
+def _geo_sum(q, e, k):
+    """sum_{j=0}^{k-1} q^j j^e (q a positive integer), exactly"""
+    if q == 1:
+        return sum(a * k ** i for i, a in enumerate(faulhaber(e)))
+    from math import comb
+    # R of degree e with q R(j+1) - R(j) = j^e; then the sum is q^k R(k) - R(0)
+    rho = [Fraction(0)] * (e + 1)
+    for t in range(e, -1, -1):
+        s = Fraction(int(t == e)) - q * sum(rho[i] * comb(i, t) for i in range(t + 1, e + 1))
+        rho[t] = s / (q - 1)
+    return q ** k * sum(c * k ** i for i, c in enumerate(rho)) - rho[0]
+
+
+def drain_plan(rule):
+    """(G, g, conds, Pw-free data) for an order rule whose k cycles have the closed form above, or None"""
+    cond, crow, P, mins = rule[7], rule[9], rule[4], rule[2]
+    oc = rule[10] if len(rule) > 10 else None
+    n = len(cond)
+    for v, (md, r) in enumerate(cond):
+        cc, ca = crow[v]
+        if (cc - r) % md or any(a % md for a in ca.values()):
+            return None
+    G = [[crow[v][1].get(u, 0) // cond[v][0] for u in range(n)] for v in range(n)]
+    g = [(crow[v][0] - cond[v][1]) // cond[v][0] for v in range(n)]
+    Gt = [G[v] + [g[v]] for v in range(n)] + [[0] * n + [1]]
+    I1 = [[Gt[i][j] - (i == j) for j in range(n + 1)] for i in range(n + 1)]
+    I2 = [[Gt[i][j] - 2 * (i == j) for j in range(n + 1)] for i in range(n + 1)]
+    if any(any(row) for row in mat_mul(mat_mul(I1, I1), I2)):
+        return None
+    conds = []      # (coefficients on w, constant): a.w + c >= 0 before each cycle
+    for v, (md, r) in enumerate(cond):
+        conds.append(({v: md}, r - mins[v]))
+    for cc, ca in (oc or ()):
+        conds.append((dict(ca), cc))
+    for cc, ca in crow:
+        conds.append((dict(ca), cc - 1))
+    return (G, g, conds, P.deg())
+
+
 class RecSim(Sim):
     """Sim with recursive rules (see the module docstring).  A rule is
     (spec, consts, mins, deltas, steps_poly, home, level, cond, aff): cond is None or one (mod, r) per variable (a
@@ -386,7 +492,7 @@ class RecSim(Sim):
     fold_tapes = None   # optional hook fold_tapes(L, R), run after each macro step in proofs (rleaccel_motif.py)
 
     def __init__(self, m, k=1, max_level=3, record=False, bitcap=1 << 20, affine="exp", collatz=True,
-                 ordsplit=False, **kw):
+                 ordsplit=False, drainjump=False, **kw):
         super().__init__(m, k, **kw)
         # which affine rules to prove: "all", "exp" (only those with exponential growth), "off".  rleaccel_lean writes
         # an affine rule's cycle and its k cycles, but not its use inside a later rule's proof.
@@ -412,6 +518,13 @@ class RecSim(Sim):
         self.ordsplit = ordsplit and not record
         self.nord = 0           # rules with order conditions proved
         self.ordjumps = 0       # and applied
+        # drain jumps (`drainjump=True`, option j, only with order splits): k cycles of an order rule at once when
+        # its cycle is additive or a geometric drain (see drain_plan)
+        self.drainjump = drainjump and self.ordsplit
+        self.ndrain = 0         # drain jumps of 2 or more cycles
+        self.draincycles = 0    # cycles they took
+        self.drain_check = False    # True: redo every drain jump one cycle at a time and compare (tests)
+        self._dplans = {}
         self.colljumps = 0      # and applied
         self.nsplits = 0        # proofs redone with a residue split
         self.ncondjumps = 0     # applications of rules with a residue condition
@@ -441,11 +554,94 @@ class RecSim(Sim):
         self.affjumps += 1
         return True
 
+    def apply_drain(self, rule, xs):
+        """k >= 2 cycles of an order rule at once (drain_plan); None when the rule or the lengths do not allow it"""
+        key = id(rule)
+        if key not in self._dplans:
+            self._dplans[key] = (rule, drain_plan(rule))
+        plan = self._dplans[key][1]
+        if plan is None:
+            return None
+        G, g, conds, _ = plan
+        cond, P, home = rule[7], rule[4], rule[5]
+        n = len(xs)
+        w0 = [(x - r) // md for x, (md, r) in zip(xs, cond)]
+        w1 = [sum(G[v][u] * w0[u] for u in range(n) if G[v][u]) + g[v] for v in range(n)]
+        w2 = [sum(G[v][u] * w1[u] for u in range(n) if G[v][u]) + g[v] for v in range(n)]
+
+        def abc(f0, f1, f2):
+            A = f2 - 2 * f1 + f0
+            return A, f1 - f0 - A, f0 - A
+        comp = [abc(w0[v], w1[v], w2[v]) for v in range(n)]
+        cap = 10 ** 18
+        if any(A for A, _, _ in comp):
+            cap = min(cap, self.bitcap - max(x.bit_length() for x in xs) - 2)
+        if cap < 2:
+            return None
+        k = cap
+        for a, c in conds:
+            A = sum(av * comp[u][0] for u, av in a.items())
+            B = sum(av * comp[u][1] for u, av in a.items())
+            C = sum(av * comp[u][2] for u, av in a.items()) + c
+            k = min(k, _first_neg(A, B, C, k))
+            if k < 2:
+                return None
+        # x_v(j) = md_v (A_v 2^j + B_v j + C_v) + r_v as polynomials in (E = 2^j, j): {(a, e): coefficient}
+        xpol = []
+        for v, (md, r) in enumerate(cond):
+            A, B, C = comp[v]
+            t = {}
+            for key2, c in (((1, 0), md * A), ((0, 1), md * B), ((0, 0), md * C + r)):
+                if c:
+                    t[key2] = c
+            xpol.append(t)
+        st = Fraction(0)
+        for mono, c in P.t.items():
+            term = {(0, 0): Fraction(c)}
+            for v in mono:
+                nt = {}
+                for (a1, e1), c1 in term.items():
+                    for (a2, e2), c2 in xpol[v].items():
+                        kk = (a1 + a2, e1 + e2)
+                        nt[kk] = nt.get(kk, 0) + c1 * c2
+                term = nt
+            for (a, e), c1 in term.items():
+                if c1:
+                    st += c1 * _geo_sum(1 << a, e, k)
+        assert st.denominator == 1, st
+        st = st.numerator
+        new = [md * ((A << k) + B * k + C) + r for (A, B, C), (md, r) in zip(comp, cond)]
+        if self.drain_check:
+            ys, tot = list(xs), 0
+            crow, oc = rule[9], rule[10]
+            for _ in range(k):
+                assert cond_ok(cond, ys) and all(y >= mn for y, mn in zip(ys, rule[2])), (ys, rule)
+                ws = [(y - r) // md for y, (md, r) in zip(ys, cond)]
+                assert all(cc + sum(a * ws[u] for u, a in ca.items()) >= 0 for cc, ca in oc), (ys, rule)
+                tot += poly_at(P, ys)
+                ys = [cc + sum(a * ws[u] for u, a in ca.items()) for cc, ca in crow]
+                assert all(y >= 1 for y in ys), (ys, rule)
+            assert ys == new and tot == st, (k, ys, new, tot, st)
+        L, R = self.L[-self.W:], self.R[-self.W:]
+        for v, x in enumerate(new):
+            side, i = home[v]
+            (L if side == 0 else R)[i][1] = x
+        self.steps += st
+        self.njumps += 1
+        self.ordjumps += 1
+        self.ndrain += 1
+        self.draincycles += k
+        return True
+
     def apply_coll(self, rule, xs):
         """one cycle of a Collatz rule: lengths x_u = md_u * w_u + r_u, each length ends as c + sum_u a_u w_u"""
         cond, crow, P, home = rule[7], rule[9], rule[4], rule[5]
         if not cond_ok(cond, xs):
             return False
+        if self.drainjump and len(rule) > 10 and rule[10]:
+            done = self.apply_drain(rule, xs)
+            if done is not None:
+                return done
         ws = [(x - r) // md for x, (md, r) in zip(xs, cond)]
         oc = rule[10] if len(rule) > 10 else None
         if oc and any(cc + sum(a * ws[u] for u, a in ca.items()) < 0 for cc, ca in oc):
@@ -1028,13 +1224,13 @@ def probe(m, budget, ks=(1, 2, 3, 4, 5, 6), chunk=5000, affine="exp", backs=(0, 
 def label(s):
     """'2', '2b', '2b3' (block size, back width); a motif tape adds 'm' (or 'mW' for words up to W cells other than 12),
     and options other than the default add ':' and letters: a = affine 'all', o = affine 'off', s = no residue splits,
-    c = no Collatz rules, g = order splits (geometric drains)"""
+    c = no Collatz rules, g = order splits (geometric drains), j = order splits with drain jumps (implies g)"""
     t = "%d%s" % (s.k, "" if not s.back else "b" if s.back == 1 else "b%d" % s.back)
     mw = getattr(s, "maxw", None)
     if mw:
         t += "m" if mw == 12 else "m%d" % mw
     o = {"all": "a", "off": "o"}.get(getattr(s, "affine", "exp"), "") + ("s" if getattr(s, "maxmod", MAXMOD) == 1 else "") \
-        + ("c" if not getattr(s, "collatz", True) else "") + ("g" if getattr(s, "ordsplit", False) else "")
+        + ("c" if not getattr(s, "collatz", True) else "") + ("j" if getattr(s, "drainjump", False) else "g" if getattr(s, "ordsplit", False) else "")
     o = "".join(sorted(o))
     return t + (":" + o if o else "")
 
@@ -1060,6 +1256,9 @@ if __name__ == "__main__":
     order = "--order" in sys.argv
     if order:
         sys.argv.remove("--order")
+    djump = "--drain" in sys.argv
+    if djump:
+        sys.argv.remove("--drain")
     m = sys.argv[1]
     ka = sys.argv[2] if len(sys.argv) > 2 else "2"
     t0 = time.time()
@@ -1078,7 +1277,7 @@ if __name__ == "__main__":
         s = ranked[0]
     else:
         k, w = parse_k(ka)
-        s = RecSim(m, k, back=w, affine=aff_mode, collatz=coll, ordsplit=order)
+        s = RecSim(m, k, back=w, affine=aff_mode, collatz=coll, ordsplit=order or djump, drainjump=djump)
     if len(sys.argv) > 4 and sys.argv[3] == "--macro":
         s.run(int(float(sys.argv[4])))
     else:
@@ -1087,5 +1286,5 @@ if __name__ == "__main__":
             s.run(s.nmacro + 20000)
     print("K", label(s), "macro", s.nmacro, "log10steps %.2f" % math.log10(max(s.steps, 1)), "rules", s.nrules,
           "levels", s.levels, "jumps", s.njumps, "affine", "%d/%d" % (s.naff, s.affjumps), "collatz", "%d/%d" % (s.ncoll, s.colljumps),
-          "order", "%d/%d" % (s.nord, s.ordjumps), "%.0fs" % (time.time() - t0),
+          "order", "%d/%d" % (s.nord, s.ordjumps), "drain", "%d/%d" % (s.ndrain, s.draincycles), "%.0fs" % (time.time() - t0),
           "HALT" if s.halted else (s.nonhalt or s.overflow or "open"))

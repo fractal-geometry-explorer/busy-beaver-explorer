@@ -95,15 +95,15 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 3.33&middot;10<sup>1,615</sup> steps (accelerated run, blocks of 4)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 94,140,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 3.33&middot;10<sup>1,615</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel.py 1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA 4 94140000</code>"
-  },
-  {
-   "level": "trusted",
    "title": "No halt in the first 4.28&times;10<sup>3287</sup> steps (region-memo accelerator)",
    "text": "The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran the mirrored table (so that the counter is at the left end), with blocks of 2 cells, from blank tape for 3600 seconds and reached step 4.28&times;10<sup>3287</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 180 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA 2 3600 mirror</code>; <code>holdouts/regaccel.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 8.64&middot;10<sup>29,359</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 2 with a back symbol, drain jumps (many cycles of an order-split rule at once) from the start. It runs 3,100,000 macro steps from blank tape without a halt, in 120 seconds. That is more than 8.64&middot;10<sup>29,359</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA --replay '2b:j@0' --macro 3100000</code>"
   },
   {
    "level": "heuristic",
@@ -131,8 +131,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "3.33&middot;10<sup>1,615</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+    "value": "8.64&middot;10<sup>29,359</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
    },
    {
     "level": "trusted",
@@ -228,7 +228,7 @@
    }
   ]
  },
- "summary": "Bouncer whose tape is (10)^x 1^y: each sweep trades two pairs for six 1s; when the pairs run out the block 1^t is recycled by an explicit map, and it is a Lean theorem that the machine halts iff the orbit of 44 hits t = 2^(j+1) - 2j - 7. Deepest run so far: no halt in 4.28&middot;10<sup>3,287</sup> steps (region-memo accelerator).",
+ "summary": "Bouncer whose tape is (10)^x 1^y: each sweep trades two pairs for six 1s; when the pairs run out the block 1^t is recycled by an explicit map, and it is a Lean theorem that the machine halts iff the orbit of 44 hits t = 2^(j+1) - 2j - 7. Deepest run so far: no halt in 4.28&middot;10<sup>3,287</sup> steps (region-memo accelerator). Accelerated run: no halt in 8.64e29359 steps.",
  "family": "two-region bouncer with a Collatz-like reset",
  "decision": "open"
 }

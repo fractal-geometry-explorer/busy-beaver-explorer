@@ -57,9 +57,9 @@ OPEN_BACKS = (0, 1, 2, 3)
 OPEN_MOTIF = (1, 2)                    # motif tapes tried from the blank tape
 SWITCH_KS = (1, 2, 3, 4, 5, 6, 8, 10, 12)
 SWITCH_MOTIF = (1, 2, 3)
-OPTS = ("a", "o", "s", "c", "g")           # rule options tried as variants of the current setting
+OPTS = ("a", "o", "s", "c", "g", "j")           # rule options tried as variants of the current setting
 
-LABEL_RE = re.compile(r"^(\d+)(?:b(\d*))?(?:m(\d*))?(?::([acgos]+))?$")
+LABEL_RE = re.compile(r"^(\d+)(?:b(\d*))?(?:m(\d*))?(?::([acgjos]+))?$")
 
 
 def parse(lab):
@@ -71,6 +71,8 @@ def parse(lab):
     w = (int(g.group(2)) if g.group(2) else 1) if g.group(2) is not None else 0
     mw = (int(g.group(3)) if g.group(3) else 12) if g.group(3) is not None else 0
     o = "".join(sorted(g.group(4) or ""))
+    if "j" in o:
+        o = o.replace("g", "")         # j (drain jumps) implies g (order splits)
     if mw and w:
         raise ValueError("motif tapes have no back window: %r" % lab)
     if ("a" in o) + ("o" in o) > 1:
@@ -83,9 +85,10 @@ def make_sim(m, lab):
     k, w, mw, o = parse(lab)
     aff = "all" if "a" in o else "off" if "o" in o else "exp"
     coll = "c" not in o
-    order = "g" in o
-    s = MotifSim(m, k, maxw=mw, affine=aff, collatz=coll, ordsplit=order) if mw else \
-        RecSim(m, k, back=w, affine=aff, collatz=coll, ordsplit=order)
+    order = "g" in o or "j" in o
+    dj = "j" in o
+    s = MotifSim(m, k, maxw=mw, affine=aff, collatz=coll, ordsplit=order, drainjump=dj) if mw else \
+        RecSim(m, k, back=w, affine=aff, collatz=coll, ordsplit=order, drainjump=dj)
     if "s" in o:
         s.maxmod = 1
     assert label(s) == lab or parse(label(s)) == parse(lab), (label(s), lab)
@@ -172,6 +175,8 @@ def switches(s, m, ks=SWITCH_KS, backs=OPEN_BACKS, motif=SWITCH_MOTIF, opts=OPTS
             o2 = o0.replace(o, "")
         else:
             o2 = "".join(sorted(set(o0 + o) - ({"a", "o"} - {o} if o in "ao" else set())))
+        if "j" in o2:
+            o2 = o2.replace("g", "")       # j implies g
         labs.append(base + (":" + o2 if o2 else ""))
     out = []
     for lab in labs:

@@ -30,7 +30,7 @@ def full(s):
 
 class T(unittest.TestCase):
     def test_labels(self):
-        for lab in ("1", "2b", "6b2", "3b3", "2m", "1m8", "4:a", "2b:os", "3m:s", "2b:c", "6b2:acs"):
+        for lab in ("1", "2b", "6b2", "3b3", "2m", "1m8", "4:a", "2b:os", "3m:s", "2b:c", "6b2:acs", "2:j", "8b3:cj"):
             self.assertEqual(label(make_sim(BB5, lab)), lab)
         self.assertEqual(parse("6b2:s"), (6, 2, 0, "s"))
         for bad in ("2bm", "2b2m", "x", "2:ao", "2:q"):
@@ -61,10 +61,11 @@ class T(unittest.TestCase):
         s.sched = [(0, "2b")]
         s.run(3000)
         labs = {label(t) for t in switches(s, LEVEL2[0], ks=(2,), backs=(1,), motif=())}
-        self.assertEqual(labs, {"2b:a", "2b:o", "2b:s", "2b:c", "2b:g"})
+        self.assertEqual(labs, {"2b:a", "2b:o", "2b:s", "2b:c", "2b:g", "2b:j"})
         t = convert_to(s, "2b:a", LEVEL2[0])
         labs = {label(x) for x in switches(t, LEVEL2[0], ks=(2,), backs=(1,), motif=())}
-        self.assertEqual(labs, {"2b", "2b:o", "2b:as", "2b:ac", "2b:ag"})
+        self.assertEqual(labs, {"2b", "2b:o", "2b:as", "2b:ac", "2b:ag", "2b:aj"})
+        self.assertEqual(parse("2:gj"), (2, 0, 0, "j"))
 
     def test_bb5_halts_after_conversions(self):
         s = make_sim(BB5, "2b")

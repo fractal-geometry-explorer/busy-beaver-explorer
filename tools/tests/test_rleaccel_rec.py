@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "py"))
 
 from bbtools.rleaccel import parse  # noqa: E402
 from bbtools.rleaccel_rec import RecSim, Poly, faulhaber, sum_over_cycles, probe, cond_ok, once_only  # noqa: E402
-from bbtools.rleaccel_rec import make_aff, aff_eval  # noqa: E402
+from bbtools.rleaccel_rec import make_aff, aff_eval, _first_neg, _geo_sum  # noqa: E402
 from fractions import Fraction  # noqa: E402
 import random  # noqa: E402
 from test_rleaccel import MACHINES, BB5, direct, cells  # noqa: E402
@@ -46,6 +46,13 @@ def accel_full(s):
     left = "".join(format(b, "0%db" % k) * c for b, c in L[1:])
     right = "".join(format(b, "0%db" % k) * c for b, c in reversed(R[1:]))
     return norm(s.state(), left + right, len(left) - (1 if s.d == -1 else 0))
+
+
+# holdouts whose order rules are taken many cycles at once early at K = 2 (drain jumps): two geometric drains
+# (x -> x - y - c, y -> 2y + d) and three additive cycles
+DRAIN = ["1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD", "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE",
+         "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD", "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD",
+         "1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB"]
 
 
 # holdouts where level-2 rules occur in the first 3*10^5 steps
@@ -114,6 +121,44 @@ class T(unittest.TestCase):
             self.assertGreater(s.nord, 0, m)
             total += s.ordjumps
         self.assertGreater(total, 10)
+
+
+    def test_drain_jump_against_direct(self):
+        """drain jumps (k cycles of an order rule at once: additive cycles and geometric drains) against direct runs,
+        after each of the first drain jumps and at the end; every jump is also redone one cycle at a time"""
+        cycles = 0
+        for m in DRAIN:
+            s = RecSim(m, 2, ordsplit=True, drainjump=True)
+            s.drain_check = True
+            last = 0
+            while s.steps < 1500000:
+                s.run(s.nmacro + 1)
+                self.assertIsNone(s.halted)
+                if s.ndrain != last and s.ndrain <= 4:
+                    last = s.ndrain
+                    self.assertEqual(accel_full(s), direct_full(m, s.steps), (m, s.nmacro))
+            self.assertEqual(accel_full(s), direct_full(m, s.steps), m)
+            self.assertGreater(s.ndrain, 0, m)
+            cycles += s.draincycles
+        self.assertGreater(cycles, 100)
+
+    def test_drain_jump_off_by_default(self):
+        s = RecSim(DRAIN[0], 2, ordsplit=True)
+        s.run(20000)
+        self.assertEqual(s.ndrain, 0)
+        self.assertGreater(s.ordjumps, 0)
+
+    def test_first_neg_and_geo_sum(self):
+        rnd = random.Random(5)
+        for _ in range(3000):
+            A, B, C = rnd.randint(-40, 40), rnd.randint(-300, 300), rnd.randint(-50, 2000)
+            cap = rnd.randint(1, 40)
+            want = next((j for j in range(cap) if A * 2 ** j + B * j + C < 0), cap)
+            self.assertEqual(_first_neg(A, B, C, cap), want, (A, B, C, cap))
+        for q in (1, 2, 4, 8):
+            for e in range(4):
+                for k in range(12):
+                    self.assertEqual(_geo_sum(q, e, k), sum(q ** j * j ** e for j in range(k)), (q, e, k))
 
     def test_order_split_off_by_default(self):
         s = RecSim(ORDER[0], 2)
