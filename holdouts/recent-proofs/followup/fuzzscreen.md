@@ -218,3 +218,37 @@ and then erases a stretch `(10)^n` up to it.
 **What would close it.** The rightward pass, as a map from R-form to L-form on run lengths: which L-form words occur.
 With that image language on the left, and R-form on the right, the search above (`oddruns_ctl` with a third DFA)
 is the natural next attempt (`oddruns_ctl` now takes windows up to 63 cells; K = 10 to 24 with `RSINGLE=1 … nd` still reach a halt, up to 39 million configurations). No verdict changes.
+
+## Fourth follow-up (4 December, night): the back-and-forth moves, by hand
+
+The table is A: `1RB 0RF`, B: `1RC 1RE`, C: `0LD ---`, D: `1LE 1LD`, E: `1RF 0RF`, F: `0RA 0LB`. Followed step by step:
+
+- **Leftward pass (D).** D crosses 1s. At a 0 whose left neighbour is 1, it goes D, E, F, B, C, D and leaves every
+  cell as it was: D crosses single 0s too. At the first `00` (reading leftwards) it writes `11` and turns: F starts
+  right of them. So a 0-run of length L becomes L - 2, and its parity is kept.
+- **Rightward pass (F).** F crosses a 1 whose left neighbour is 1 (F, B, E, F; nothing changes). At a 0, F goes to
+  A on the next cell; A erases a 1 there and F goes on (this is "F erases the 1s of `(01)^n`"). F on a 1 whose left
+  neighbour is 0 bounces: `0 1` becomes `1 0`, and D runs back left. So `F> 0 1^a` with a ≥ 2 becomes
+  `0 1 0 1^(a-2)` and the head goes back left to the nearest `00`.
+- **The halt.** C reads a 1 only after A reads 0 and B reads 0, with A entered from F reading 0: the halt is exactly
+  `F> 0 0 0 1`. So a halt needs a `00` followed by a 1 to the right of the head.
+- **Where a `00` right of the head comes from.** Zeros are written to the right of the head only by C (`0LD`) and
+  by F (`0LB`). The F case is the bounce. It leaves a lasting `00` (then a 1) only if it bounces on a 1-run of
+  **even** length (`0 11 0 1` becomes `0 1 0 0 1`). With odd 1-runs and single 0s right of the head (the R-form), a
+  bounce cannot make one, and the D pass keeps it (it crosses only single 0s). This is why the R-form is the invariant
+  and why even runs halt in the synthetic tapes.
+
+**The closed-set search, corrected.** `oddruns_ctl` treated the run that straddles the end zone's inner boundary as
+exempt, and that exemption also switched off the single-0 rule of `RSINGLE`. So a long run of 0s could be popped from
+there, which is how every earlier abstract halt got its `000` right of the head. With that fixed (the single-0 rule
+now holds in exempt runs too), `LMIN3=1 RSINGLE=1 … nd` reaches **no halt** for K = 8 to 16 and end zones of 2 to 40
+cells. It stops instead because the language is broken: a 1-run of even length is pushed out of the window on the
+right (end zones of 2 to 10 cells), or a 0-run of even length on the left (larger zones, where the abstraction
+erases a `(10)^n` stretch that holds an even 1-run).
+
+**What is left.** Real tapes do have even 1-runs right of the head, but only near the right end (end tails such as
+`a10 b1 a1 b1 a1 b1 a6 b1 a2`, up to about 40 cells; see above). There, bounces on even runs make `00`s, and the D
+passes turn them back into `11`s in a carry-like ripple, without reaching `F> 0001` in the real run. The proof
+needs that end zone as an exact finite system (which even-run tails occur and how a visit of the head rewrites them),
+in place of the free zone of `nd`. With the bulk now closed in the abstraction, that is the one remaining piece.
+No verdict changes.
