@@ -229,5 +229,9 @@
   ]
  },
  "summary": "A countdown phase: x -> floor(3x/2)+7 while c counts down; at the end it halts for one residue class of x in four, else a new countdown of length about x. Step, resets and halts_iff proved in Lean; phases 0-2 do not halt (native); no halt in 10^108000 steps (native, checked accelerated simulator); phase 3 is out of reach. Accelerated run: no halt in 1.91e186632 steps.",
- "family": "nested exponential counter with a residue-class halt (probviously halting)"
+ "family": "nested exponential counter with a residue-class halt (probviously halting)",
+ "reduced": {
+  "problem": "the orbit of (x, c, t) = (4, 4, 3) under the phase map <code>next</code> reaches a halt (x becomes &lfloor;3x/2&rfloor;+7 while c counts down by 2; when c runs out, one residue class of x in four halts and the others start a new countdown with c about x)",
+  "where": "<code>halts_iff</code>, <code>lean/Reset.lean</code>"
+ }
 }

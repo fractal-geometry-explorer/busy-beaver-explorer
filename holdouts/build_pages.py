@@ -558,10 +558,15 @@ def compare(M):
     return out[:8]
 
 
-def standing_line(M, decision, level="lean"):
+def standing_line(M, decision, level="lean", reduced=None):
     """{kind, label, text}: the one line under a page's title."""
-    kind = standing(M, decision, level)
+    kind = standing(M, decision, level, reduced)
     e = external()["machines"].get(M, {})
+    if kind == "cryptid" and reduced:
+        return {"kind": kind, "label": "Open: reduced to a number problem (a cryptid)",
+                "text": "Lean proves that the machine halts from blank tape if and only if " + reduced["problem"] +
+                        " (" + reduced["where"] + "). Nobody knows how to settle that question. The ledger below says "
+                        "what each part rests on."}
     if kind == "here" and level == "coq":
         return {"kind": kind, "label": f"Decided: it {CLAIM[decision]}",
                 "text": "Proved in this repository, checked by Coq on busycoq's own definitions of a machine and of "
@@ -636,7 +641,7 @@ def page_spec(spec):
     """The spec a machine's pages are built from: its status.json plus the standing line, the "elsewhere" box and
     the related machines to draw side by side."""
     M, dec = spec["machine"], spec.get("decision", "open")
-    out = dict(spec, standing=standing_line(M, dec, spec.get("decision_level", "lean")))
+    out = dict(spec, standing=standing_line(M, dec, spec.get("decision_level", "lean"), spec.get("reduced")))
     out = refresh_cards(out)
     e = elsewhere(M, dec)
     if e:
@@ -733,7 +738,7 @@ def outside_by(M, decision):
     return ""
 
 
-def standing(M, decision, level="lean"):
+def standing(M, decision, level="lean", reduced=None):
     """One word for the index: here (decided in this repository by a Lean proof), computed (a verdict from a trusted
     computation, "decision_level": "trusted" in status.json, not a Lean proof), outside (an outside Lean proof compiled
     here, "decision_level": "outside"; "coq" for a proof here in Coq only), merged, pr, cryptid or open."""
@@ -744,7 +749,7 @@ def standing(M, decision, level="lean"):
         return "merged"
     if e.get("prs"):
         return "pr"
-    if e.get("tracker", {}).get("cryptid"):
+    if reduced or e.get("tracker", {}).get("cryptid"):
         return "cryptid"
     return "open"
 
@@ -902,7 +907,7 @@ def index_rows(triage, known, spec_by):
         })
         e = ext["machines"].get(M, {})
         rows[-1].update({
-            "st": standing(M, rows[-1]["dec"], s.get("decision_level", "lean")), "tc": e.get("tracker", {}).get("class", ""),
+            "st": standing(M, rows[-1]["dec"], s.get("decision_level", "lean"), s.get("reduced")), "tc": e.get("tracker", {}).get("class", ""),
             "cr": 1 if e.get("tracker", {}).get("cryptid") else 0, "coq": 1 if M in ext["coq_here"] else 0, "lv": s.get("decision_level", "lean"),
             "pr": [[p["n"], p["claim"]] + ([1] if p.get("compiled") else []) for p in e.get("prs", [])],
             "ob": outside_by(M, rows[-1]["dec"]),
@@ -1006,7 +1011,8 @@ td.fm{white-space:nowrap;font-family:var(--mono);font-size:.75rem}
  pull requests that are not merged yet. The <i>Lean results</i> chips filter both.</p>
  <p><b>New:</b> the <a href="recent.html">latest results</a>, newest first, and the
  <a href="families.html">families of the undecided machines</a>, each family with its mechanism, what is known and the
- technique that could settle it, and the <a href="ranking.html">machines closest to being solved</a>.</p>
+ technique that could settle it, the <a href="ranking.html">machines closest to being solved</a>, and
+ <a href="negative-results.html">what has been tried on each machine</a> (every sweep, its parameters and outcome).</p>
 </header>
 
 <section class="panel">

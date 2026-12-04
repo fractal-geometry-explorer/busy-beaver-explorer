@@ -257,5 +257,9 @@
   ]
  },
  "summary": "A counter beside a growing wall of 10s, ticked once per sweep by a carry automaton. Lean proves every end event for every counter (set the last cell, add a digit, turn the wall into digits, or halt), so the machine halts exactly when a small event system does. The first end event, about 2·10^20 steps in, turns a wall of 8·10^9 pairs into digits; which kind the next one is is not known.",
- "family": "automaton counter beside a growing wall"
+ "family": "automaton counter beside a growing wall",
+ "reduced": {
+  "problem": "the event system <code>evstep</code> (a counter of binary digits ticked once per sweep by a three-state carry automaton, with four kinds of end event when the carry runs off the last digit) reaches a halting end event from a wall of 10 pairs and the digits <code>X0</code>",
+  "where": "<code>blank_halts_iff_events</code>, <code>lean/Ends.lean</code>"
+ }
 }

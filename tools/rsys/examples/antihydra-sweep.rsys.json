@@ -1,0 +1,88 @@
+{
+ "format": "rsys/0.1",
+ "name": "antihydra-sweep",
+ "machine": "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA",
+ "description": "Antihydra at the level of the Lean rules of lean/Macro.lean: Q p a b = 0^inf 1^p 0 1^a 0 1^b B> 0^inf. A sweep moves 2 ones out of the middle block and adds 3 to the right block; at the end of the sweeps, a = 1 (odd) or a = 2 (even) decides the next (p, a). Blank tape reaches Q 2 7 2 after 62 steps (blank_to_Q).",
+ "source": {
+  "kind": "lean",
+  "ref": "holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/Macro.lean",
+  "level": "kernel"
+ },
+ "counters": [
+  "p",
+  "a",
+  "b"
+ ],
+ "modes": [
+  "Q"
+ ],
+ "init": {
+  "mode": "Q",
+  "counters": {
+   "p": 2,
+   "a": 7,
+   "b": 2
+  }
+ },
+ "init_steps": 62,
+ "rules": [
+  {
+   "name": "sweep",
+   "mode": "Q",
+   "guard": "a >= 3 and b >= 1",
+   "set": {
+    "a": "a - 2",
+    "b": "b + 3"
+   },
+   "to": "Q",
+   "lean": "sweep_one",
+   "steps": "11 + 2*b"
+  },
+  {
+   "name": "odd_end",
+   "mode": "Q",
+   "guard": "a == 1 and b >= 2",
+   "set": {
+    "p": "p + 2",
+    "a": "b + 2",
+    "b": "2"
+   },
+   "to": "Q",
+   "lean": "odd_end",
+   "steps": "22 + 2*b + 2*p"
+  },
+  {
+   "name": "halt_end",
+   "mode": "Q",
+   "guard": "a == 2 and b >= 2 and p == 0",
+   "to": "HALT",
+   "lean": "halt_end"
+  },
+  {
+   "name": "even_end",
+   "mode": "Q",
+   "guard": "a == 2 and b >= 2",
+   "set": {
+    "p": "p - 1",
+    "a": "b + 3",
+    "b": "2"
+   },
+   "to": "Q",
+   "lean": "even_end",
+   "steps": "16 + 2*b"
+  }
+ ],
+ "tape": {
+  "Q": [
+   "0^inf",
+   "1^p",
+   "0",
+   "1^a",
+   "0",
+   "1^b",
+   "B>",
+   "0^inf"
+  ]
+ },
+ "notes": "Step counts of sweep, odd_end and even_end were fitted by `rsys.py validate` and then checked exactly for the first 2000 rules (validate runs the machine for exactly `steps` steps per rule). halt_end has no step count (the halting door is never reached in any run so far)."
+}

@@ -1,0 +1,107 @@
+{
+ "format": "rsys/0.1",
+ "name": "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB-leanmap",
+ "machine": "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB",
+ "description": "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB: lean/Map.lean `f`, `orb`, `sample_step`, `halts_iff`.",
+ "source": {
+  "kind": "lean",
+  "ref": "holdouts/1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/lean/Map.lean: f, orb, sample_step, halts_iff",
+  "level": "kernel",
+  "converted_from": "tools/sweep/maps/m_1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_ZZZ1LB.py (checked state for state against its step())"
+ },
+ "counters": [
+  "c0",
+  "c1"
+ ],
+ "modes": [
+  "S"
+ ],
+ "mode_counters": {
+  "S": [
+   "c0",
+   "c1"
+  ]
+ },
+ "init": {
+  "mode": "S",
+  "counters": {
+   "c0": 3,
+   "c1": 1
+  }
+ },
+ "order": "first",
+ "rules": [
+  {
+   "name": "S: outside the Lean domain",
+   "mode": "S",
+   "guard": "(c0 < 1 or c1 < 1)",
+   "to": "GAP"
+  },
+  {
+   "name": "S: p1",
+   "mode": "S",
+   "guard": "(c0 == 1)",
+   "set": {
+    "c0": "c1 + 4",
+    "c1": "1"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: p2a",
+   "mode": "S",
+   "guard": "(c0 == 2) and (c1 % 3 == 1)",
+   "set": {
+    "c0": "c1 + 5",
+    "c1": "1"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: p2b",
+   "mode": "S",
+   "guard": "(c0 == 2) and (c1 % 3 == 2)",
+   "set": {
+    "c0": "c1 + 3",
+    "c1": "2"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: H",
+   "mode": "S",
+   "guard": "(c0 == 2)",
+   "to": "HALT"
+  },
+  {
+   "name": "S: c0",
+   "mode": "S",
+   "guard": "(c0 % 3 == 0)",
+   "set": {
+    "c0": "4 * (c0 // 3 - 1) + c1 + 6",
+    "c1": "1"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: c1",
+   "mode": "S",
+   "guard": "(c0 % 3 == 1)",
+   "set": {
+    "c0": "4 * ((c0 - 4) // 3) + c1 + 8",
+    "c1": "1"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: div",
+   "mode": "S",
+   "set": {
+    "c0": "(c0 - 5) // 3 + 1",
+    "c1": "2 * ((c0 - 5) // 3) + c1 + 5"
+   },
+   "to": "S"
+  }
+ ],
+ "notes": "Counters c0.. are the positions of the Lean state (('p', 'r')). Map kind: power-of-3. Halt: p = 2 and 3 | r. Earlier bound: 30,000 samples, numbers 1,874 digits, > 10^3747 machine steps (Lean kernel, lean/Bound.lean; status.json)."
+}

@@ -1,0 +1,214 @@
+{
+ "format": "rsys/0.1",
+ "name": "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE-leanmap",
+ "machine": "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE",
+ "description": "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE: lean/Phases.lean (namespace H137865) `next`, `halts_iff`.",
+ "source": {
+  "kind": "lean",
+  "ref": "holdouts/1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/lean/Phases.lean: next, next_sound, e_halts, init_r, halts_iff, no_halt_phases",
+  "level": "kernel",
+  "converted_from": "tools/sweep/maps/m_1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_ZZZ0RE.py (checked state for state against its step())"
+ },
+ "counters": [
+  "c0",
+  "c1",
+  "c2"
+ ],
+ "modes": [
+  "e",
+  "q",
+  "r"
+ ],
+ "mode_counters": {
+  "e": [
+   "c0",
+   "c1"
+  ],
+  "q": [
+   "c0",
+   "c1",
+   "c2"
+  ],
+  "r": [
+   "c0",
+   "c1"
+  ]
+ },
+ "init": {
+  "mode": "r",
+  "counters": {
+   "c0": 0,
+   "c1": 2
+  }
+ },
+ "order": "first",
+ "rules": [
+  {
+   "name": "e: e _ 0",
+   "mode": "e",
+   "guard": "(c1 == 0)",
+   "to": "HALT"
+  },
+  {
+   "name": "e: e _ 1",
+   "mode": "e",
+   "guard": "(c1 == 1)",
+   "to": "HALT"
+  },
+  {
+   "name": "e: e x z+2",
+   "mode": "e",
+   "guard": "(c1 >= 2)",
+   "set": {
+    "c0": "c0",
+    "c1": "0",
+    "c2": "c1 - 2"
+   },
+   "to": "q"
+  },
+  {
+   "name": "q: q m+1 k t+3",
+   "mode": "q",
+   "guard": "(c0 >= 1 and c2 >= 3)",
+   "set": {
+    "c0": "nsub(c0 - 1 + 1, min(c0 - 1 + 1, (c2 - 3 + 2) // 2))",
+    "c1": "c1 + 2 * min(c0 - 1 + 1, (c2 - 3 + 2) // 2)",
+    "c2": "nsub(c2 - 3 + 3, 2 * min(c0 - 1 + 1, (c2 - 3 + 2) // 2))"
+   },
+   "to": "q"
+  },
+  {
+   "name": "q: q 0 k t+5",
+   "mode": "q",
+   "guard": "(c0 == 0 and c2 >= 5)",
+   "set": {
+    "c0": "c1 + 4",
+    "c1": "c2 - 5 + 1"
+   },
+   "to": "e"
+  },
+  {
+   "name": "q: q 0 k 4",
+   "mode": "q",
+   "guard": "(c0 == 0 and c2 == 4)",
+   "set": {
+    "c0": "0",
+    "c1": "2 * c1 + 10"
+   },
+   "to": "r"
+  },
+  {
+   "name": "q: q 0 k 3",
+   "mode": "q",
+   "guard": "(c0 == 0 and c2 == 3)",
+   "set": {
+    "c0": "0",
+    "c1": "2 * c1 + 8"
+   },
+   "to": "r"
+  },
+  {
+   "name": "q: q m k 2",
+   "mode": "q",
+   "guard": "(c2 == 2)",
+   "set": {
+    "c0": "c0",
+    "c1": "2 * c1 + 7"
+   },
+   "to": "r"
+  },
+  {
+   "name": "q: q m k 1",
+   "mode": "q",
+   "guard": "(c2 == 1)",
+   "set": {
+    "c0": "c0",
+    "c1": "2 * c1 + 5"
+   },
+   "to": "r"
+  },
+  {
+   "name": "q: q m k 0",
+   "mode": "q",
+   "guard": "(c2 == 0)",
+   "set": {
+    "c0": "c0",
+    "c1": "2 * c1 + 3"
+   },
+   "to": "r"
+  },
+  {
+   "name": "r: r 0 0",
+   "mode": "r",
+   "guard": "(c0 == 0 and c1 == 0)",
+   "set": {
+    "c0": "0",
+    "c1": "1"
+   },
+   "to": "e"
+  },
+  {
+   "name": "r: r 0 y+1",
+   "mode": "r",
+   "guard": "(c0 == 0 and c1 >= 1)",
+   "set": {
+    "c0": "0",
+    "c1": "c1 - 1 + 2"
+   },
+   "to": "e"
+  },
+  {
+   "name": "r: r 1 0",
+   "mode": "r",
+   "guard": "(c0 == 1 and c1 == 0)",
+   "set": {
+    "c0": "0",
+    "c1": "4"
+   },
+   "to": "r"
+  },
+  {
+   "name": "r: r 1 1",
+   "mode": "r",
+   "guard": "(c0 == 1 and c1 == 1)",
+   "set": {
+    "c0": "0",
+    "c1": "6"
+   },
+   "to": "r"
+  },
+  {
+   "name": "r: r 1 y+2",
+   "mode": "r",
+   "guard": "(c0 == 1 and c1 >= 2)",
+   "set": {
+    "c0": "2",
+    "c1": "c1 - 2 + 1"
+   },
+   "to": "e"
+  },
+  {
+   "name": "r: r x+2 0",
+   "mode": "r",
+   "guard": "(c0 >= 2 and c1 == 0)",
+   "set": {
+    "c0": "c0 - 2",
+    "c1": "1",
+    "c2": "0"
+   },
+   "to": "q"
+  },
+  {
+   "name": "r: r x+2 y+1",
+   "mode": "r",
+   "guard": "(c0 >= 2 and c1 >= 1)",
+   "set": {
+    "c0": "c0 - 2",
+    "c1": "0",
+    "c2": "c1 - 1 + 2"
+   },
+   "to": "q"
+  }
+ ],
+ "notes": "Counters c0.. are the positions of the Lean state (('tag', 'x|m', 'z|y|k', '-|t')). Map kind: frame. Halt: e(x, z) with z <= 1. Earlier bound: 1e11 phases, ~4.1e30 steps (holdouts/<m>/c/mrun.c; halt-hunt/maps logs/ph2.log)."
+}

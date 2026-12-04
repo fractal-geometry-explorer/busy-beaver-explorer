@@ -1,0 +1,88 @@
+{
+ "format": "rsys/0.1",
+ "name": "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC-leanmap",
+ "machine": "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC",
+ "description": "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC: lean/Doubling.lean `op`, `opIter`, `halts_iff_op`.",
+ "source": {
+  "kind": "lean",
+  "ref": "holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/lean/Doubling.lean: op, opIter, halts_iff_op",
+  "level": "kernel",
+  "converted_from": "tools/sweep/maps/m_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_ZZZ1LC.py (checked state for state against its step())"
+ },
+ "counters": [
+  "c0",
+  "c1",
+  "c2"
+ ],
+ "modes": [
+  "S"
+ ],
+ "mode_counters": {
+  "S": [
+   "c0",
+   "c1",
+   "c2"
+  ]
+ },
+ "init": {
+  "mode": "S",
+  "counters": {
+   "c0": 0,
+   "c1": 2,
+   "c2": 5
+  }
+ },
+ "order": "first",
+ "rules": [
+  {
+   "name": "S: dbl",
+   "mode": "S",
+   "guard": "(2 * c1 < c2)",
+   "set": {
+    "c0": "c0",
+    "c1": "2 * c1",
+    "c2": "c2 + 1"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: empty",
+   "mode": "S",
+   "guard": "(c0 >= 1) and (2 * c1 == c2)",
+   "set": {
+    "c0": "c0 - 1",
+    "c1": "1",
+    "c2": "c2 + 2"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: carry",
+   "mode": "S",
+   "guard": "(c0 >= 1)",
+   "set": {
+    "c0": "c0 - 1",
+    "c1": "2 * c1 - c2",
+    "c2": "c2 + 1"
+   },
+   "to": "S"
+  },
+  {
+   "name": "S: H",
+   "mode": "S",
+   "guard": "(2 * c1 == c2)",
+   "to": "HALT"
+  },
+  {
+   "name": "S: reset",
+   "mode": "S",
+   "set": {
+    "c0": "2 * (c2 - c1 - 1)",
+    "c1": "2 * c1 - c2",
+    "c2": "2 * c1 - c2 + 3"
+   },
+   "to": "S"
+  }
+ ],
+ "notes": "Counters c0.. are the positions of the Lean state (('c', 'u', 'v')). Map kind: doubling-mod. Halt: c = 0 and 2u = v. Earlier bound: 1e11 operations (5.0e10 visits, 54 resets, v ~ 3.5e10), c/odo.c (status.json); 1e7 by native_decide (op_native)."
+}
