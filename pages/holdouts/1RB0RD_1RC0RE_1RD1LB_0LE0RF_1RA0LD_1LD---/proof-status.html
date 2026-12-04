@@ -178,6 +178,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>gcc -O2 -o chunkrun holdouts/1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---/c/chunkrun.c && ./chunkrun 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- 170000000032</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>13</sup> steps (memoised chunks)</h3>
+        <p>The same exact simulator <code>c/chunkrun.c</code> (16-cell memoised chunks, checked against its single-step mode), continued under the checkpointed long-run job <code>1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD----chunkrun-1e13</code>, ran 10,000,000,000,000 steps from blank tape without a halt (4 December 2026); 3,587,120 cells between the outermost nonempty chunks at the end.</p>
+        <p class="where">longrun job <code>1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD----chunkrun-1e13</code> (final checkpoint 00000012-b0dc12d7)</p>
+      </div>
+      <div class="card">
         <h3>The round trip is a running XOR (on the run)</h3>
         <p>At every return of the head to the end where the rewriting sweep starts, in the first 2&middot;10<sup>8</sup> steps (4,081 round trips), every letter before the far-end layer is the XOR of the same letter one round trip later and its neighbour on the starting side: 8,143,510 letters, no exception. The rule is proved in Lean for 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---.</p>
         <p class="where"><code>holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/ca_check.py</code></p>

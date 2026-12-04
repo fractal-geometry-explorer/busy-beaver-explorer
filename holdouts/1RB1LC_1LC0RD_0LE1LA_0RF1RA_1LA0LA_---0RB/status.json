@@ -13,7 +13,7 @@
  "asof": "Status as of 13 November 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a few huge blocks of 1s, and everything the machine does is arithmetic on their lengths: an even block is split, a quarter going left and three quarters going right; odd blocks are glued to their neighbours; an odd block at the left end is folded, every 2 ones becoming 3.",
-  "Lean proves these rules for every size, proves that the machine halts if and only if the orbit of the resulting map reaches a halting configuration, and proves that there is no halt in the first 10<sup>137</sup> steps (10<sup>13275</sup> and 10<sup>132533</sup> by compiled evaluation; 10<sup>316447</sup> by a C port of the map, 71.6 million events, trusted). Whether the rules go on for ever is not known: it depends on remainders modulo 4 of numbers that keep being multiplied by 3/4 and 3/2."
+  "Lean proves these rules for every size, proves that the machine halts if and only if the orbit of the resulting map reaches a halting configuration, and proves that there is no halt in the first 10<sup>137</sup> steps (10<sup>13275</sup> and 10<sup>132533</sup> by compiled evaluation; 10<sup>1000003</sup> by a C port of the map, 226 million events, trusted). Whether the rules go on for ever is not known: it depends on remainders modulo 4 of numbers that keep being multiplied by 3/4 and 3/2."
  ],
  "claims": [
   {
@@ -84,6 +84,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 10<sup>1000003</sup> steps (C port of the event map, long run)",
+   "text": "The same program <code>c/evmap.c</code>, continued from the 71.6-million-event checkpoint under the long-run job <code>1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB-evmap-far</code>, followed 226,410,160 events in total without an unmodelled anchor (the only way the machine can halt); the largest block then had more than 10<sup>1000003</sup> ones (log10 = 1,000,003.6), so by the argument of <code>long_run</code> (lean/Far.lean) the machine does not halt in its first 10<sup>1000003</sup> steps (4 December 2026).",
+   "where": "longrun job <code>1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB-evmap-far</code>, final checkpoint 00000024-d5e18d4d (RESULT: target reached, no unmodelled anchor)"
+  },
+  {
+   "level": "trusted",
    "title": "The explainer's event map agrees with the machine",
    "text": "The JavaScript of the explainer page (a transcription of the Lean definitions) is run against the plain machine: every example of the rule viewer over its whole range, and the first 467 events of the run (4&middot;10<sup>8</sup> steps).",
    "where": "<code>node holdouts/1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB/explainer/test.js 4e8</code>"
@@ -128,8 +134,8 @@
    },
    {
     "level": "trusted",
-    "value": "10<sup>316447</sup> steps",
-    "text": "No halt, by a C port of the same event map (71.6 million events)."
+    "value": "10<sup>1000003</sup> steps",
+    "text": "No halt, by a C port of the same event map (226 million events)."
    },
    {
     "level": "kernel",
