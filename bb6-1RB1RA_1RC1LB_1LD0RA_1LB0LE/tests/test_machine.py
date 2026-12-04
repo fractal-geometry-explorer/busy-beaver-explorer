@@ -41,6 +41,14 @@ def tmrun():
     return out
 
 
+
+def page_spec(spec):
+    """The spec as holdouts/build_pages.py builds this machine's pages from it: with the standing line and the
+    "elsewhere" box (outside proofs) that every holdout page has."""
+    sys.path.insert(0, os.path.join(os.path.dirname(TOOLS), "holdouts"))
+    import build_pages
+    return build_pages.page_spec(spec)
+
 class TestGenerated(unittest.TestCase):
     def test_machine_lean_current(self):
         with open(os.path.join(ROOT, "lean", "Machine.lean")) as f:
@@ -59,7 +67,7 @@ class TestGenerated(unittest.TestCase):
             spec = json.load(f)
         spec.setdefault("source", f"bb6-{SHORT}/status.json")
         with open(os.path.join(REPO, "pages", SHORT, "proof-status.html")) as f:
-            self.assertEqual(f.read(), build_status.build(spec, spec.get("home", "../index.html")))
+            self.assertEqual(f.read(), build_status.build(page_spec(spec), spec.get("home", "../index.html")))
 
 
 class TestRun(unittest.TestCase):

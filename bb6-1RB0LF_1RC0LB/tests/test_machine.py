@@ -35,6 +35,14 @@ def spec():
     return s
 
 
+
+def page_spec(spec):
+    """The spec as holdouts/build_pages.py builds this machine's pages from it: with the standing line and the
+    "elsewhere" box (outside proofs) that every holdout page has."""
+    sys.path.insert(0, os.path.join(os.path.dirname(TOOLS), "holdouts"))
+    import build_pages
+    return build_pages.page_spec(spec)
+
 class TestGenerated(unittest.TestCase):
     def test_machine_lean_current(self):
         with open(os.path.join(ROOT, "lean", "Machine.lean")) as f:
@@ -45,12 +53,12 @@ class TestGenerated(unittest.TestCase):
     def test_status_page_current(self):
         s = spec()
         with open(os.path.join(PAGES, "proof-status.html")) as f:
-            self.assertEqual(f.read(), build_status.build(s, s.get("home", "../index.html")))
+            self.assertEqual(f.read(), build_status.build(page_spec(s), s.get("home", "../index.html")))
 
     def test_explainer_current(self):
         s = spec()
         with open(os.path.join(PAGES, "explainer.html")) as f:
-            self.assertEqual(f.read(), build_explainer.build(s, s.get("home", "../index.html")))
+            self.assertEqual(f.read(), build_explainer.build(page_spec(s), s.get("home", "../index.html")))
 
 
 class TestRun(unittest.TestCase):
