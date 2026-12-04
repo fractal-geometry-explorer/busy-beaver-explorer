@@ -42,8 +42,8 @@ halts through `1 1 1`, which occurs on the real tape only rarely (first at step 
 ## Same turns as `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`
 
 With the states of `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` renamed (E, F, B, C, A, D to A, B, C, D, E, F), its table is this one except in D1 (`0RC` there, `0RA` here) and E0 (`1RC` there, `0RA` here). Every record turn from the third on has the same side and width as the other machine's, shifted by one cell
-(50 of 50 shared turns through 10^11 steps of each). The tapes at the turns agree at both ends (the right 65 to 88
-cells and the left 8 to 54) and differ in the middle, and the step counts are in ratio 0.82 to 3.3, so the
+(52 of 52 shared turns; the last two were predicted from one machine and then found in the other at 3.5·10^11 steps). The tapes at the turns agree at both ends (the right 65 to 88
+cells and the left 8 to 54) and differ in the middle, and the step counts are in ratio 0.82 to 3.5, so the
 relation is not a cell-level simulation; on perturbed tapes the two sometimes halt differently. Details:
 [REDUCED_EQUIVALENCE_SCREEN.md](../REDUCED_EQUIVALENCE_SCREEN.md), section on the F02/F03 pair. Heuristic.
 

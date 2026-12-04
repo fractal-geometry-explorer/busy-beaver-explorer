@@ -88,10 +88,13 @@ as the R04 pair; see the next section.
 - **The turns agree at every turn, not 21.** From the third turn on, every record turn of Y is X's turn shifted by
   one cell (Y's left extent one less, its right extent one more, same side): 50 of 50 shared turns through 10^11 steps
   of each (X's 52nd turn at step 38,261,399,676, Y's at 35,830,421,385, both at width 253). The left end grows by 2 to
-  12 cells per turn in an irregular pattern, so this is not just two linear growths agreeing. Started from the tape
+  12 cells per turn in an irregular pattern, so this is not just two linear growths agreeing. As a forward test, Y's turns 53
+  and 54 (steps 98,632,219,788 and 100,166,594,422) predicted X's: X made them at steps 345,032,753,515 (right, left
+  extent 204, right extent 57, state F) and 351,027,356,421 (left, 205 and 58, state D), exactly as predicted
+  (project job `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB-turn53`). So 52 of 52 turns now agree. Started from the tape
   of either machine at any of its turns 31 to 47, the other machine reaches the same next two turns.
-- **The time does not agree.** The step counts at corresponding turns are in ratio X/Y between 0.82 (early turns, and 0.86 at turn 51:
-  29,258,603,277 against 33,987,424,100) and 3.3 (turn 47: 1,427,788,553 against 435,247,332), with no trend. So
+- **The time does not agree.** The step counts at corresponding turns are in ratio X/Y between 0.82 (early turns; 0.86 at turn 51:
+  29,258,603,277 against 33,987,424,100) and 3.5 (turn 53), with no trend. So
   this is not a slowdown of one machine by the other.
 - **The tapes agree at both ends and differ in the middle.** At the turns after step 10^6 the tapes agree on the
   right 65 to 88 cells and the left 8 to 54 cells (the base-3 `110` block); in between, up to 80 cells differ. The
