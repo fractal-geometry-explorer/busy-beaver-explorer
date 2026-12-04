@@ -178,7 +178,20 @@ states that do not halt go on with new counters about as large as n.
 - **No modular obstruction.** Along the orbit, n takes every value mod 4 in shape k7. So nothing mod 4 keeps the
   orbit out of the halting case.
 
-The picture: each run-out is a fresh draw that halts with probability about 1/10, and each run-out that survives
+**How likely is a halt, more precisely.** `orbit.py sample J N` runs N run-outs from random 400-bit n, p and last
+counter. With 200,000 runs for each J:
+
+| J | 1 | 2 | 3 | 5 | 10 | 20 | 40 | 100 |
+|---|---|---|---|---|---|---|---|---|
+| halt | 5.48% | 8.39% | 9.62% | 10.73% | 11.16% | 11.06% | 11.07% | 11.17% |
+
+The sampling error is ±0.14% (two standard deviations). From J = 10 on, the fraction no longer depends on J.
+Together those runs give 0.1111 ± 0.0007, the same as 1/9 (a guess, not derived). An exact 2-adic computation
+(splitting on residues, with n and p as variables over the 2-adic integers) gives only bounds: for J = 1 it puts the
+halting measure between 4.2% and 11.1%, consistent with the 5.48% above. It cannot close, because the map ties n and p
+together (one becomes an affine function of the other with ever new slopes), so the residue cases never merge.
+
+The picture: each run-out is a fresh draw that halts with probability about 1/9, and each run-out that survives
 makes the next one exponentially further away. This is evidence, not proof. The machine probably halts, but only
 after a few more run-outs, far beyond any computation.
 
@@ -247,6 +260,7 @@ cd holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/py
 python3 halt_iff/gen.py && git diff --stat ../lean     # regenerates the Ev*.lean files (5 s); no change expected
 python3 halt_iff/orbit.py orbit 62                     # the proved map from s0 through the first run-out
 python3 halt_iff/orbit.py runout 30                    # run-outs of real orbit states with the counter set to 30
+python3 halt_iff/orbit.py sample 40 200000             # 200,000 random run-outs (about 30 s on 4 cores)
 python3 rules.py | diff - ../lean/Rules.lean && python3 halt_rule.py | diff - ../lean/HaltRule.lean
 python3 runlist.py check 3e9           # run lists against the plain machine, every visit (30 s)
 python3 accel.py check 1e12            # accelerated macro run against the plain macro run

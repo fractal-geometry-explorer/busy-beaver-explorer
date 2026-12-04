@@ -7,6 +7,8 @@ usage:
   python3 orbit.py orbit N          the first N events (large numbers shown by their digit count)
   python3 orbit.py runout J [T]     run-out experiment: T orbit states of shape k4 (counter about 1.3e11) with
                                     the first counter replaced by J, each run until it halts or 3J+400 events
+  python3 orbit.py sample J N        N run-outs from random 400-bit n, p and last counter with the first counter J
+                                    (4 processes); the fraction that halts
   python3 orbit.py bits J K [T]     does the outcome of a run-out depend only on n, p mod 2^K?  (pairs of states
                                     that agree mod 2^K, counted when their outcomes differ)
 """
@@ -97,6 +99,13 @@ def runout(a, J):
     return 0
 
 
+def _sample(args):
+    J, seed = args
+    r = random.Random(seed)
+    n, p, w = (r.getrandbits(400) | 1 << 399 for _ in range(3))
+    return runout((n, p, J, w), J)
+
+
 def k4_states(T):
     sts, _ = orbit_states(100 + 5 * T)
     return [a for i, (k, a) in enumerate(sts) if i > 100 and k == 4][:T]
@@ -114,6 +123,13 @@ if __name__ == "__main__":
         T = int(sys.argv[3]) if len(sys.argv) > 3 else 681
         r = [runout(a, J) for a in k4_states(T)]
         print(f"J = {J}: {sum(r)} of {len(r)} run-outs halt ({sum(r) / len(r):.3f})")
+    elif cmd == "sample":
+        import multiprocessing
+        J, N = int(sys.argv[2]), int(sys.argv[3])
+        with multiprocessing.Pool(4) as pool:
+            r = pool.map(_sample, [(J, J * 10 ** 6 + s) for s in range(N)], chunksize=200)
+        q = sum(r) / N
+        print(f"J = {J}: {sum(r)} of {N} halt ({q:.4f} +- {2 * (q * (1 - q) / N) ** 0.5:.4f})")
     elif cmd == "bits":
         J, K = int(sys.argv[2]), int(sys.argv[3])
         T = int(sys.argv[4]) if len(sys.argv) > 4 else 300
