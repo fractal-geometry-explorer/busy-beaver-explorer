@@ -49,6 +49,14 @@ its step count. Its token rules are proved in Lean for every number of calls. It
 others with `--start B`, `C` or `E`) with no halt to 10^22,682, 10^26,210, 10^21,241 and 10^24,484 steps. A halt needs
 a round whose calls die out before the last V or Q of the word. See that machine's README.
 
+**T20 whole round and potential (4 December 2026).** `lean/Round.lean` of
+`1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` proves the whole round for every word whose calls reach every V. Its
+consequence `nonhalt_of_rounds` says that the machine never halts if the round map is defined on every round word.
+Read the word as a path (V up, K or Q down). The potential σ = m·n/2^height then never falls except by 2^(−height)
+at a step down. So the calls cannot die out while Λ(u), the sum of those losses, is below 2. In the run
+Λ = 1 + 3.02·2^(−a), with a the number of leading Vs. This is now the open point for all four machines with this
+table.
+
 ## Why "close the word map alone" does not work as planned
 
 The plan from the regrouping was a regular language of words that P maps into itself, combined with the clock
