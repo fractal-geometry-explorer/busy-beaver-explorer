@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this machine halts from blank tape, and it may be hard to ever know: its run is a Collatz-like iteration. Each time the head, in state C, stands at the right end of the tape, the tape is <code>1^4 0 (10)^x 1^m</code> with the head on a cell s; a six-case map sends (x, m, s) to the next such moment, and one case of the map is the halt. Lean proves that this map describes the machine exactly: the machine halts from blank tape if and only if the orbit of (7, 1, 0) under the map reaches the halting case. This page explains the map and why the halting question becomes a question about powers of two.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 4 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -154,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 200 rounds, checked exactly</h3>
         <p>Lean follows the orbit of (7, 1, 0) exactly, with each whole B phase as one jump (proved equal to x steps of rule B by induction on x). Lean's kernel evaluates 12,815 jumps: 91,<wbr>065,<wbr>045,<wbr>402,<wbr>056,<wbr>075,<wbr>917,<wbr>728,<wbr>632,<wbr>641,<wbr>862,<wbr>099 (about 9.1&middot;10<sup>34</sup>) steps of the map, 200 R steps, no H. The first 20 rounds, which carry almost all of the heuristic chance of a hit, are a separate theorem (271 jumps, 109,233 map steps). Since each map step is at least one machine step, the machine runs more than 9.1&middot;10<sup>34</sup> steps from blank tape without halting.</p>
         <p class="where"><code>jrun_ok</code>, <code>orbit_round20</code>, <code>orbit_round200</code>, <code>no_halt_round200</code>, <code>lean/Early.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No invariant made of congruences and polynomial conditions</h3>
+        <p>A proof of non-halting by invariant needs a set of map points that contains the orbit, that the map never leaves and that never reaches H. On the line m = 1, s = 0 (where R steps with s = 0 land) the halting basin contains x = 2<sup>k+3</sup> &minus; k &minus; 5 for every k, and these values meet every residue class mod M at arbitrarily large x (checked for every M &le; 64; for every M it is a classic fact). So any such set that is, on each residue class mod M, eventually always true or always false along the line (every Boolean combination of congruences and integer polynomial sign conditions is) holds on the line only at bounded x; likewise on the line m = 3 with 5&middot;2<sup>k+1</sup> &minus; k &minus; 6. Lean concludes: if the R steps land at arbitrarily large x, no invariant of this kind exists. Conditions that never settle along a residue class (for example ones that depend on floor(log<sub>2</sub> x) periodically) are not covered.</p>
+        <p class="where"><code>no_tame_invariant</code>, <code>no_poly_invariant1</code>, <code>bounded1</code>, <code>bounded3</code>, <code>lean/NoTame.lean</code>; shared lemmas in <code>tools/lean/TM/Tame.lean</code>; witnesses from <code>tools/py/tame_witnesses.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -233,7 +238,8 @@ python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/samplemap.py check
 python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/samplemap.py orbit 10000
 python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/samplemap.py small
 python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/heuristic.py 1000
-holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check_big.sh</code></pre>
+holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check_big.sh
+python3 tools/py/tame_witnesses.py check 1 3 5 1000</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

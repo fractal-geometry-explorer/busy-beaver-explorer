@@ -74,3 +74,6 @@ step. Two places where it could still pay:
    Spacer solves instantly. `spacer.py` takes such rules as they are.
 2. As a routine replacement for the hand-written "never stuck" lemmas (`Good`, `Valid`, `orbit_dom`) when a new map
    is put in Lean: ask Spacer for the domain invariant, then check it with `omega`.
+
+Follow-up (4 December 2026): polynomial and log-polynomial templates, and a Lean proof that no "tame" invariant
+(congruences plus eventually decided conditions) exists for four machines: [`nonlinear-invariants.md`](nonlinear-invariants.md).

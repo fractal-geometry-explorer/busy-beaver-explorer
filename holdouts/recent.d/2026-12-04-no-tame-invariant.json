@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-04",
+ "prs": [],
+ "kind": "lemma",
+ "title": "No invariant from congruences plus polynomial conditions, for four Collatz-like holdouts",
+ "text": "For 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE and its two siblings, Lean proves that no set closed under the map is eventually decided on every residue class mod M (M &le; 64): the halting values 5&middot;2<sup>k</sup> &minus; k &minus; 6 meet every class at arbitrarily large values, and every non-halting step goes up. This rules out every invariant built from congruences and polynomial (or logarithmic) inequalities, the templates SOS and Positivstellensatz searches produce. For 1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD the same holds provided its rounds keep growing. A sampled separation screen on six more Lean-proved maps finds no polynomial or log-polynomial invariant of degree &le; 3 or 4 on most of them.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE",
+  "1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE",
+  "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE",
+  "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD"
+ ]
+}

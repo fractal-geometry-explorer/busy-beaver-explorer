@@ -151,6 +151,26 @@ K <= 3. The first 30,000 iterates equal those of `py/orbit.py`. **8·10^6 map st
 
     gcc -O2 -o redmaps tools/c/redmaps.c -l:libgmp.so.10 && ./redmaps re1 8000000 1000000 re1.ck
 
+## No invariant from congruences and polynomial conditions (4 December 2026)
+
+Lean, kernel (`lean/NoTame.lean`, by hand, on the shared module `tools/lean/TM/Tame.lean`; witnesses printed by
+`tools/py/tame_witnesses.py lean witH 5 1 7`). The congruence results show that no set of residue classes traps the
+orbit. This adds inequalities: **no set of values that contains the start 1, that `next` never leaves and never
+halts from, is tame mod M for any M ≤ 64** (`no_tame_invariant`). Tame mod M means: on every residue class mod M,
+membership is from some point on always true or always false. Every Boolean combination of congruences mod M and
+integer polynomial sign conditions is tame (`no_poly_invariant` is the case of one polynomial per class), and so is
+every set defined with real polynomials, logarithms or exponentials (o-minimal sets), though Lean here has no reals.
+So SOS or Positivstellensatz certificates, even combined with congruences, cannot prove this machine never halts.
+
+Proof: a closed set misses every h_k = 5·2^k − k − 6 (k ≥ 1), where the map halts; the h_k meet every residue class
+mod M ≤ 64 at arbitrarily large values (witnesses checked by `decide +kernel`; for every M it is the classic fact that
+2^k − k meets every residue class, not formalised, and `python3 tools/py/tame_witnesses.py check 5 1 7 1000` checks
+M ≤ 1000); so a tame closed set is bounded (`Tame.bounded_of_tame`). But a step of the map that does not halt goes
+up (`grows`, from the closed form), so a closed set containing the start is unbounded. No hypothesis on the
+orbit is needed. `#print axioms`: propext, Classical.choice, Quot.sound. Not covered: conditions that never settle
+along a residue class, such as ones that depend on the position of n inside its level (the "size" that the
+congruence section says a proof would need).
+
 ## Pages
 
 - [`pages/holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/explainer.html`](../../pages/holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/explainer.html)
