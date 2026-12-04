@@ -84,6 +84,12 @@ Only the standard axioms. The pieces, each for all lengths and any surrounding t
 at least 2 and the last at least 1. `python3 py/model.py lean 2e5` checks that `next` (mirrored in Python) equals the
 digit map `cycle` above on 200,000 cycles of the run and 200,000 random lists.
 
+`lean/WaveTwin.lean` (`wave_conj`) proves that one wave here is exactly one wave of
+`1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF` with the value shifted by one (a here, a + 1 there): the same digits, and
+a halt exactly when the other halts. The cycles around the wave (two waves of values x + 4 and the new first digit
+here, one of value x + 61 behind four fixed digits there) and the starting digits differ, so this does not make the
+two halting problems equivalent.
+
 Next steps: the step count of each cycle (to turn cycles into steps) and a memoized deep run like the twin's
 `py/fast.py`.
 
