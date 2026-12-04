@@ -40,6 +40,32 @@ What follows from each:
   are the natural tools for these two: drive them to their partner's halting configuration and see what they do
   there.
 
+## Follow-up: the PR 82 and PR 93 partners at their halts, and the F10 doubling
+
+- **The two halting partners are one table.** Busycoq PR 82 (`1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---`) and PR 93
+  (`1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---`) both prove their halt by running the same source table,
+  `1RB1RA_1LC0RE_1LD1LB_1RA0LE_1RA0LF_0LB---` mirrored, started in state B (PR 82) or C (PR 93), with the same fast
+  engine. Driving the engines to the end: PR 82's halts after 2,160,350 fast steps, on a tape of about 10^72 cells;
+  PR 93's halts after 2,452,241 fast steps. In PR 93's last states the right side holds the word `100` repeated about
+  3.1·10^420 times, and the final round trip crosses all of it (between 30 and 10 fast steps before the halt).
+- **The exact relation for group (b).** At every right record of `1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---` where it
+  enters the new cell in state D (or A), `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` is in state B (or C) with the same
+  tape followed by `11` (or `10`), two cells further right. This holds at 75 of the 76 right records in 3·10^9 steps (all but the first). It is
+  the same shape as group (a), where `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` carries `11` or `10` after the tape
+  of `1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---`.
+- **The relation depends on the tapes the run reaches.** Started from 300 right-record tapes of the halting machine,
+  both machines of group (b) reach matching right records after one round trip, 300 of 300. With one random cell
+  flipped first: 267 still match, 9 diverge without halting, in 21 only the open machine halts, and in 3 only the
+  halting one does. Group (a) behaves the same way. So nothing local forces the open machine to halt where its
+  partner does, or to run on. Whether `1RB0LE_0RC1RA_...` stops at PR 93's halting configuration is decided by a
+  round trip over about 10^420 words. That needs an accelerated engine for the open machine itself (the 21 macro rules
+  of PR 93 restated for its table). Neither pair gives a halting lead or a proof yet.
+- **F10 doubling: no step-level simulation.** Exact re-synchronisation under 1 → 11 happens only around right turns
+  (Y's C, D and E states against X's E, A and E). Between turns, X makes many short back-and-forth trips that Y
+  doesn't make, and X's tape near the head is not an image of Y's for thousands of steps. A simulation up to
+  1 → 11 with a bounded defect near the head therefore doesn't exist. A proof has to give both round trips in closed
+  form and compare them.
+
 Pairs found among machines that are all decided already (busycoq PRs 115 to 119: `1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA`,
 `1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC`, `1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE`,
 `1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA`; and the non-halting `1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA`,
@@ -107,4 +133,4 @@ python3 tools/py/eqvscreen/jointorbit.py 2000000            # the R15 pair, 2,00
 ```
 
 The raw signatures, `pairs.json` and `verified.json` of this run are in the project folder
-`eqv-screen-20261204/`.
+`eqv-screen-20261204/`; the follow-up scripts and the PR 93 dumps are in its `followup-pr82-pr93-f10/`.
