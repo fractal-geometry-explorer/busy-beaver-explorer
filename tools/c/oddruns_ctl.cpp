@@ -5,6 +5,7 @@
 //   simulated exactly, and must not halt), instead of from the blank tape.
 //   ZONEWORDS (optional, comma-separated, all of one length, each ending in 1): the right end zone is exactly one of
 //   these words (read left to right, followed by the blank tape) instead of any word of up to M cells.
+// Env LMIN3=1: on the left of the window every completed run of 1s (outside the exempt first block) has length >= 3.
 // Env RSINGLE=1: on the right of the window every 0-run outside the zone is a single 0 (a stronger language).
 //   ZONEWORDS = "nd": the zone is any word of up to M cells with no two adjacent 0s (single 0s only).
 //
@@ -43,7 +44,8 @@ static int K, W, M;
 static int NZ, NSTATE;
 static vector<string> ZW; static int TR[4096][2], TLEAF[4096], TDEPTH[4096], NT = 0, TBASE = 0;  // trie over reversed zone words
 static int zone(int k, int b) { return 1 + 2 * (k - 1) + b; }
-static int pst(int b, int par, int ex) { return NZ + (b * 2 + par) * 2 + ex; }
+static int pst(int b, int par, int ex, int sh = 1) { return NZ + ((b * 2 + par) * 2 + ex) * 2 + sh; }
+static bool LMIN3 = getenv("LMIN3") != nullptr;  // left side: every completed run of 1s has length >= 3
 static bool NODOUBLE = false;
 static bool RSINGLE = getenv("RSINGLE") != nullptr;  // right side: every 0-run outside the zone has length 1
 static int delta(int s, int c, int mzone) {
@@ -71,10 +73,11 @@ static int delta(int s, int c, int mzone) {
     if (k + 1 < mzone) return zone(k + 1, c);
     return pst(c, 0, 1);  // run starting at or straddling the zone boundary is exempt
   }
-  int r = s - NZ; int ex = r & 1; int par = (r >> 1) & 1; int b = r >> 2;
+  int r = s - NZ; int sh = r & 1; int ex = (r >> 1) & 1; int par = (r >> 2) & 1; int b = r >> 3;
   if (RSINGLE && mzone > 0 && b == 0 && c == 0 && !ex) return -1;
-  if (c == b) return pst(b, par ^ 1, ex);
+  if (c == b) return pst(b, par ^ 1, ex, (sh && par == 0) ? 1 : 0);  // len 1 -> 2 keeps sh; len 2 -> 3 clears it
   if (!ex && par == 1) return -1;  // completed run of even length
+  if (LMIN3 && mzone == 0 && !ex && b == 1 && sh) return -1;  // completed run of 1s shorter than 3 on the left
   return pst(c, 0, 0);
 }
 
@@ -104,7 +107,7 @@ int main(int argc, char **argv) {
       TLEAF[node] = w; }
     TBASE = 1; NZ = TBASE + NT;
   }
-  NSTATE = NZ + 8;
+  NSTATE = NZ + 16;
   // left DFA has no zone; right DFA has zone M
   vector<vector<pair<int,int>>> preL(NSTATE), preR(NSTATE);
   for (int st = 0; st < NSTATE; st++) for (int c = 0; c < 2; c++) {

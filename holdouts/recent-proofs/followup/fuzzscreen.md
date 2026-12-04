@@ -206,6 +206,15 @@ late (4·10^5 to 6·10^5 steps) and at the right end after the tape has grown. S
 behind a rightward head: L-form is the image of R-form under the rightward zigzags, a narrower language. That is
 what the closed-set searches lose. When they pop cells from the left side they may produce any odd-run word.
 
+**L-form, measured** (`c/lform_pairs.c`, 2·10^8 steps, about 36 million pairs left of the head): every 0-run
+has odd length, and every 1-run after a 0-run has odd length **at least 3** (two exceptions, next to the head).
+With that narrower left form the synthetic tapes still halt at the junction in 5 of 1,800 trials
+(`c/synth_twoform2.c`, `ONE3=1`), but a garden entirely in L-form with the head in state D at its right end gives
+0 of 1,200: the conversion of L-form back to R-form is safe, and what is left is how the two forms meet at the head.
+`oddruns_ctl` with `LMIN3=1 RSINGLE=1 … nd` (left 1-runs at least 3, single 0s on the right) still reaches a halt for
+K = 8 to 16: the path keeps a `000` a few cells right of the head, produced by an earlier zigzag inside the window,
+and then erases a stretch `(10)^n` up to it.
+
 **What would close it.** The rightward pass, as a map from R-form to L-form on run lengths: which L-form words occur.
 With that image language on the left, and R-form on the right, the search above (`oddruns_ctl` with a third DFA)
 is the natural next attempt (`oddruns_ctl` now takes windows up to 63 cells; K = 10 to 24 with `RSINGLE=1 … nd` still reach a halt, up to 39 million configurations). No verdict changes.
