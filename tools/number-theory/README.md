@@ -92,6 +92,17 @@ with each kind. `build_open_problems.py` writes `pages/holdouts/open-problems.ht
 a card per machine, and a runner that iterates 17 of the maps with exact integers (checked against each folder's
 README orbit).
 
+## Problem cards (4 December 2026)
+
+`problem_cards.json` writes 16 of these questions (18 machines) as self-contained problems in the style of the
+wiki's Beaver Math Olympiad, with no Turing machine needed to read them; `build_problem_cards.py` makes
+`pages/holdouts/problem-cards.html` (and, with `--wiki OUT`, a MediaWiki draft). `problem_cards.py check` codes each
+card's map exactly as the card states it and compares it with direct simulation of the machine: the first orbit
+terms must occur in order as exact tapes of the run from blank tape, and for a few hundred small states per card the
+machine must halt exactly when the card says stop and otherwise reach the card's next state (all pass, about 10 s).
+Three cards are BMO problems 1, 2 and 6; the first card puts BMO 5's machine (in another form) together with two
+machines that iterate the same map from other starts; the other twelve cards are not on the BMO list.
+
 ## Files
 
 - `ranking.json`: the 40 machines, ranked.
@@ -99,4 +110,5 @@ README orbit).
 - `samemap.py`: the shared function of the three threshold machines.
 - `residues.py`: the residue screen.
 - `build_page.py`: writes `pages/holdouts/number-theory.html` from `ranking.json`.
+- `problem_cards.json`, `problem_cards.py`, `build_problem_cards.py`: the problem cards, their check, and the page.
 - `open_problems.json`, `build_open_problems.py`: the question behind each of the 39, and `pages/holdouts/open-problems.html`.

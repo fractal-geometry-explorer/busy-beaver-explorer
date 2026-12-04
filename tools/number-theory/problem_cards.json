@@ -1,0 +1,351 @@
+{
+ "_source": "Open-problem cards: each Collatz-like holdout with a kernel-checked halts-iff theorem, written as a self-contained problem. Statements use LaTeX between $...$ (inline) and $$...$$ (display). Each card's 'key' names its map in problem_cards.py, where `python3 problem_cards.py check` compares the statement with direct simulation of the machine. Written 4 December 2026.",
+ "cards": [
+  {
+   "id": "sparse-f",
+   "key": [
+    "f0",
+    "f1",
+    "f2"
+   ],
+   "title": "Three orbits of one map, and a sparse target",
+   "machines": [
+    [
+     "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE",
+     "0"
+    ],
+    [
+     "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE",
+     "1"
+    ],
+    [
+     "1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE",
+     "2"
+    ]
+   ],
+   "bmo": "The first machine is BMO problem 5, stated there in another form. The other two are not on the BMO list.",
+   "statement": "Let $h_k = 5\\cdot 2^k - k - 6$, so $h_0=-1,\\ h_1=3,\\ h_2=12,\\ h_3=31,\\ h_4=70,\\ h_5=149,\\dots$ For an integer $n\\ge 0$ that is not one of the $h_k$, let $k\\ge 0$ be the index with $h_k < n < h_{k+1}$ and put\n$$f(n) = 3n - 10\\cdot 2^k + 3k + 14.$$",
+   "question": "Does the orbit $n, f(n), f(f(n)), \\dots$ ever land on some $h_k$ with $k \\ge 1$? Asked for $n = 0$, $n = 1$ and $n = 2$: three separate questions, one machine each.",
+   "notes": "$f(n) \\ge n + k + 4$, so every orbit increases: $n$ is roughly tripled and then pulled back by a power of two. Lean proves for each machine that it halts from blank tape if and only if its orbit lands on the target.",
+   "lean": [
+    "holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/lean/Iff.lean (halts_iff), lean/Closed.lean",
+    "holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/lean/Phase1.lean (halts_iff_orbit), lean/Closed.lean",
+    "holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/lean/Orbit.lean (halts_iff), lean/Closed.lean"
+   ],
+   "kind": "sparse"
+  },
+  {
+   "id": "bmo1",
+   "key": [
+    "r19"
+   ],
+   "title": "Double or subtract (BMO 1)",
+   "machines": [
+    [
+     "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE",
+     ""
+    ]
+   ],
+   "bmo": "This is BMO problem 1, with a = p + 1 and b = r.",
+   "statement": "Start at $(p, r) = (2, 1)$ and repeat\n$$(p, r) \\mapsto \\begin{cases} (2p+2,\\ r-p-1) & \\text{if } r \\ge p+2,\\\\ (2,\\ 4p+1) & \\text{if } r = p,\\\\ (p-r,\\ 4r+2) & \\text{if } r < p. \\end{cases}$$",
+   "question": "Is $r = p + 1$ ever reached?",
+   "notes": "Doubling runs use up $r$ and a halt can only come at the end of one, when exactly $p+1$ is left.",
+   "lean": [
+    "holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/lean/Map.lean (halts_iff_orbit)"
+   ],
+   "kind": "euclid"
+  },
+  {
+   "id": "triple-pq",
+   "key": [
+    "r20"
+   ],
+   "title": "Subtract and triple, with two labels",
+   "machines": [
+    [
+     "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD",
+     ""
+    ]
+   ],
+   "bmo": "Not on the BMO list.",
+   "statement": "States are pairs $(u, v)$ of non-negative integers carrying a label $P$ or $Q$. Start at $P(3, 0)$ and repeat\n$$\\begin{aligned} P(u,v) &\\mapsto P(3u+2,\\ v-u-1), & Q(u,v) &\\mapsto Q(3u+3,\\ v-u-1) && \\text{if } u < v,\\\\ P(u,v) &\\mapsto Q(3v+3,\\ u-v-2), & Q(u,v) &\\mapsto P(3v+5,\\ u-v-2) && \\text{if } u \\ge v+2. \\end{aligned}$$",
+   "question": "Is a state with $u = v$ or $u = v + 1$ ever reached?",
+   "notes": "Each step subtracts the smaller count from the larger and triples the smaller, like a subtractive Euclid algorithm with a factor 3.",
+   "lean": [
+    "holdouts/1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/lean/Reduction.lean (halts_iff')"
+   ],
+   "kind": "euclid"
+  },
+  {
+   "id": "triple-r12",
+   "key": [
+    "r21"
+   ],
+   "title": "Subtract and triple, with near-ties",
+   "machines": [
+    [
+     "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE",
+     ""
+    ]
+   ],
+   "bmo": "Not on the BMO list.",
+   "statement": "States are pairs $(i, j)$ of positive integers carrying a label $R_1$ or $R_2$. Start at $R_1(3, 1)$ and repeat\n$$\\begin{aligned} R_1(i,j) &\\mapsto R_1(i-j-1,\\ 3j+2), & R_2(i,j) &\\mapsto R_2(i-j-1,\\ 3j+3) && \\text{if } i \\ge j+2,\\\\ R_1(j+1,j) &\\mapsto R_2(3j,\\ 3), & R_2(j+1,j) &\\mapsto R_1(3j+3,\\ 1), \\\\ R_1(j-2,j) &\\mapsto R_1(3j-3,\\ 1), & R_2(j-2,j) &\\mapsto R_2(3j-3,\\ 3), \\\\ R_1(i,j) &\\mapsto R_2(j-i-2,\\ 3i+3), & R_2(i,j) &\\mapsto R_1(j-i-2,\\ 3i+5) && \\text{if } i+3 \\le j. \\end{aligned}$$",
+   "question": "Is a state with $i = j$ or $i + 1 = j$ ever reached?",
+   "notes": "The rules cover every pair, so the question is only whether one of the two near-ties comes up.",
+   "lean": [
+    "holdouts/1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/lean/Round.lean (halts_iff)"
+   ],
+   "kind": "euclid"
+  },
+  {
+   "id": "triple-ac",
+   "key": [
+    "r18"
+   ],
+   "title": "Euclid with a factor 3 and four exact differences",
+   "machines": [
+    [
+     "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA",
+     ""
+    ]
+   ],
+   "bmo": "Not on the BMO list.",
+   "statement": "Start at $(a, c) = (74, 30)$ and repeat\n$$(a, c) \\mapsto \\begin{cases} (a-c+12,\\ 3c-6) & c \\text{ even},\\ c \\le a+8,\\\\ (c-a-10,\\ 3a+27) & c \\text{ even},\\ c \\ge a+14,\\\\ (a-c-1,\\ 3c+6) & c \\text{ odd},\\ c \\le a-5,\\\\ (c-a+3,\\ 3a) & c \\text{ odd},\\ c > a. \\end{cases}$$\nAlong the orbit $a$ stays even and $c$ stays a multiple of 3, so the only cases left out are the four below.",
+   "question": "Is a pair ever reached with $c$ even and $c - a \\in \\{10, 12\\}$, or with $c$ odd and $a - c \\in \\{1, 3\\}$?",
+   "notes": "The second entry grows by a factor of about 1.24 per step on average.",
+   "lean": [
+    "holdouts/1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/lean/Map.lean (halts_iff)"
+   ],
+   "kind": "euclid"
+  },
+  {
+   "id": "ceil-walk",
+   "key": [
+    "r28"
+   ],
+   "title": "A 3⌈a/2⌉ walk (an Antihydra variant)",
+   "machines": [
+    [
+     "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA",
+     ""
+    ]
+   ],
+   "bmo": "Not on the BMO list. Antihydra itself is BMO problem 2.",
+   "statement": "Let $a_0 = 4$ and $a_{n+1} = 3\\lceil a_n/2 \\rceil$, so the sequence runs $4, 6, 9, 15, 24, 36, 54, 81, 123, 186, \\dots$",
+   "question": "Is there a $k$ such that among $a_0, a_1, \\dots, a_k$ there are more than twice as many odd numbers as even ones?",
+   "notes": "Equivalently, a counter starts at 0, goes up by 2 at each even term and down by 1 at each odd term; the machine halts when it would go below 0. This is Antihydra's question (BMO 2, $a \\mapsto \\lfloor 3a/2 \\rfloor$ from 8) for the map that rounds up instead of down. With fair-coin parities the counter drifts up by 1/2 per term.",
+   "lean": [
+    "holdouts/1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA/lean/Reduction.lean (halts_iff, halts_iff')"
+   ],
+   "kind": "drift"
+  },
+  {
+   "id": "four-thirds",
+   "key": [
+    "r29"
+   ],
+   "title": "A 4/3 map with a counter",
+   "machines": [
+    [
+     "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC",
+     ""
+    ]
+   ],
+   "bmo": "Not on the BMO list.",
+   "statement": "Start at $(m, k) = (8, 1)$ and repeat\n$$(m, k) \\mapsto \\begin{cases} \\bigl(\\tfrac{4m}{3}+4,\\ \\max(k-1, 0)\\bigr) & m \\equiv 0 \\pmod 3,\\\\ \\bigl(\\tfrac{4m+8}{3},\\ k+1\\bigr) & m \\equiv 1 \\pmod 3,\\\\ \\bigl(\\tfrac{4m+7}{3},\\ k+1\\bigr) & m \\equiv 2 \\pmod 3. \\end{cases}$$",
+   "question": "Is a pair ever reached with $m \\equiv 2 \\pmod 3$ and $k = 0$?",
+   "notes": "The counter $k$ goes down only on multiples of 3. If the residues of $m$ mod 3 were uniform, it would drift up by 1/3 per step, so this is the Antihydra kind of question with residues mod 3 in place of parities.",
+   "lean": [
+    "holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/lean/Round.lean (halts_iff)"
+   ],
+   "kind": "drift"
+  },
+  {
+   "id": "halving-23",
+   "key": [
+    "r23"
+   ],
+   "title": "Halve or grow (a Doucette sequence)",
+   "machines": [
+    [
+     "1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC",
+     ""
+    ]
+   ],
+   "bmo": "Not on the BMO list.",
+   "statement": "Start at $(p, r) = (2, 2)$ and repeat\n$$(p, r) \\mapsto \\begin{cases} (r+5,\\ 2) & p = 3,\\ r \\text{ odd},\\\\ (r+5,\\ 1) & p = 3,\\ r \\text{ even},\\\\ (3k+r+4,\\ 1) & p = 2k+2,\\\\ (k-1,\\ k+r+3) & p = 2k+1,\\ k \\ge 2. \\end{cases}$$",
+   "question": "Does $p = 1$ ever occur?",
+   "notes": "Odd $p$ is roughly halved, even $p$ grows by half. At the start of each run of halvings write $D = p + 3 = 2^v(2a+1)$; Lean proves the next start is $D + a + v + 1$ (with an exception at $D = 3\\cdot 2^v$ that is never met in the first 20,000 terms), and the run reaches $p = 1$ exactly when $D$ is a power of two. This is the form Katelyn Doucette wrote for the Space Needle (BMO 6).",
+   "lean": [
+    "holdouts/1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC/lean/Map.lean (halts_iff), lean/Doucette.lean (halts_iff_doucette)"
+   ],
+   "kind": "dyadic"
+  },
+  {
+   "id": "halving-24",
+   "key": [
+    "r24"
+   ],
+   "title": "Halve or grow, second variant",
+   "machines": [
+    [
+     "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB",
+     ""
+    ]
+   ],
+   "bmo": "Not on the BMO list.",
+   "statement": "Start at $(b, c) = (0, 2)$ and repeat\n$$(b, c) \\mapsto \\begin{cases} (i,\\ c+i+4) & b = 2i+3,\\\\ (c+3i+4,\\ 2) & b = 2i+2,\\\\ (c+1,\\ 2) & b = 0,\\ c \\text{ even},\\\\ (c+1,\\ 1) & b = 0,\\ c \\text{ odd}. \\end{cases}$$",
+   "question": "Does $b = 1$ ever occur?",
+   "notes": "In Doucette's form (Lean, lean/Doucette.lean): with $D = 2^v(2a+1)$ at the start of each run of halvings, $D \\mapsto D + a + v + 2$, except $D = 3\\cdot 2^v$ with $v$ even and positive; the machine halts iff $D$ reaches a power of two.",
+   "lean": [
+    "holdouts/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/lean/Macro.lean (halts_iff), lean/Doucette.lean (halts_iff_doucette)"
+   ],
+   "kind": "dyadic"
+  },
+  {
+   "id": "halving-25",
+   "key": [
+    "r25"
+   ],
+   "title": "Halve or grow, third variant",
+   "machines": [
+    [
+     "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE",
+     ""
+    ]
+   ],
+   "bmo": "Not on the BMO list.",
+   "statement": "Start at $(p, q) = (0, 2)$ and repeat\n$$(p, q) \\mapsto \\begin{cases} (2,\\ q-1) & p = 0,\\\\ (k,\\ q+k+4) & p = 2k+3,\\\\ (3k+q+3,\\ 1) & p = 2k+2. \\end{cases}$$",
+   "question": "Does $p = 1$ ever occur?",
+   "notes": "In Doucette's form: $D = p + 3 = 2^v(2a+1)$ at the samples $(p, 1)$ goes to $D + a + v$ (exception $D = 3\\cdot 2^v$, never met in the first 20,000 terms), and the machine halts iff $D$ reaches a power of two.",
+   "lean": [
+    "holdouts/1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/lean/Doucette.lean (halts_iff_doucette)"
+   ],
+   "kind": "dyadic"
+  },
+  {
+   "id": "thirds-26",
+   "key": [
+    "r26"
+   ],
+   "title": "Divide by three or grow (Doucette in base 3)",
+   "machines": [
+    [
+     "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB",
+     ""
+    ]
+   ],
+   "bmo": "Not on the BMO list.",
+   "statement": "Start at $(p, r) = (3, 1)$ and repeat\n$$(p, r) \\mapsto \\begin{cases} (r+4,\\ 1) & p = 1,\\\\ (r+5,\\ 1) & p = 2,\\ r \\equiv 1 \\pmod 3,\\\\ (r+3,\\ 2) & p = 2,\\ r \\equiv 2 \\pmod 3,\\\\ (4k+r+6,\\ 1) & p = 3k+3,\\\\ (4k+r+8,\\ 1) & p = 3k+4,\\\\ (k+1,\\ 2k+r+5) & p = 3k+5. \\end{cases}$$",
+   "question": "Is a pair $(2, r)$ with $r$ divisible by 3 ever reached?",
+   "notes": "The base-3 analogue of the Doucette sequences: $p \\equiv 2 \\pmod 3$ is divided by about 3, other $p$ grow by about a third. With $D = p + 1 = 3^v(3a+\\rho)$ Lean proves $D \\mapsto D + a + v + 2 + \\rho$ at the samples $(p, 1)$.",
+   "lean": [
+    "holdouts/1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/lean/Doucette.lean (halts_iff_doucette)"
+   ],
+   "kind": "dyadic"
+  },
+  {
+   "id": "space-needle",
+   "key": [
+    "r27"
+   ],
+   "title": "Space Needle (BMO 6)",
+   "machines": [
+    [
+     "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD",
+     ""
+    ]
+   ],
+   "bmo": "This is BMO problem 6.",
+   "statement": "Start at $(b, c) = (3, 1)$ and repeat\n$$(b, c) \\mapsto \\begin{cases} (c+2,\\ 1) & b = 0,\\\\ (5k+c+7,\\ 1) & b = 2k+2,\\\\ (k,\\ k+c+4) & b = 2k+3. \\end{cases}$$",
+   "question": "Does $b = 1$ ever occur? Equivalently (BMO 6): with $D = 2^v(2a+1)$ and $g(D) = D + v + 3a$, is some $g^n(6)$ a power of 2?",
+   "notes": "The run of $D$ is 6, 10, 17, 41, 101, 251, 626, ... The community has checked $10^8$ terms.",
+   "lean": [
+    "holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/lean/Collatz.lean (halts_iff_pow2)"
+   ],
+   "kind": "dyadic"
+  },
+  {
+   "id": "budget-37",
+   "key": [
+    "r37"
+   ],
+   "title": "Antihydra's map on a budget",
+   "machines": [
+    [
+     "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA",
+     ""
+    ]
+   ],
+   "bmo": "Not on the BMO list.",
+   "statement": "Start at $(a, b, c) = (1, 1, 4)$ and repeat\n$$(a, b, c) \\mapsto \\begin{cases} (a-2,\\ b+3,\\ c) & a \\ge 4,\\\\ (1,\\ b+3,\\ c) & a = 3,\\\\ (b+1,\\ 4,\\ c-1) & a = 1,\\ b \\ge 3,\\ c \\ge 1,\\\\ (b+1,\\ 3,\\ 0) & a = 1,\\ b \\ge 3,\\ c = 0,\\\\ (2,\\ 4,\\ c-1) & a = 1,\\ b = 1,\\ c \\ge 1,\\\\ (b+6,\\ 4,\\ c-3) & a = 2,\\ c \\ge 3,\\\\ (b+6,\\ 3,\\ 0) & a = 2,\\ c = 2,\\\\ (b+5,\\ 3,\\ 0) & a = 2,\\ c = 1,\\\\ (1,\\ 1,\\ b/2+1) & a = 2,\\ c = 0,\\ b \\text{ even}. \\end{cases}$$",
+   "question": "Is a state $(2, b, 0)$ with $b$ odd ever reached?",
+   "notes": "The first two rules move $a$ into $b$ at the rate 2 to 3, so the value carried from one visit to $a \\le 2$ to the next follows Antihydra's map $x \\mapsto 3x/2 + 7$ or $(3x+7)/2$, while $c$ is a budget that each pass spends. When the budget runs out the parity of $b$ decides: refill with half of $b$, or halt. Each budget lasts far longer than the one before (the four budget ends so far came in cycles 3, 8, 25 and 2,549), so this is an epoch problem: expected to halt eventually, at an epoch no computation reaches. No state outside these rules occurs in the first 100,000 steps.",
+   "lean": [
+    "holdouts/1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA/lean/Map.lean (halts_iff)"
+   ],
+   "kind": "epoch"
+  },
+  {
+   "id": "budget-40",
+   "key": [
+    "r40"
+   ],
+   "title": "Antihydra's map on a budget, second variant",
+   "machines": [
+    [
+     "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE",
+     ""
+    ]
+   ],
+   "bmo": "Not on the BMO list.",
+   "statement": "Start at $(a, b, c) = (15, 7, 7)$ and repeat\n$$(a, b, c) \\mapsto \\begin{cases} (a-2,\\ b+3,\\ c) & a \\ge 4,\\ c \\ge 1,\\\\ (1,\\ b+3,\\ c) & a = 3,\\ c \\ge 1,\\\\ (0,\\ b+3,\\ c) & a = 2,\\ c \\ge 1,\\\\ (b,\\ 7,\\ c-2) & a = 1,\\ b \\ge 3,\\ c \\ge 3,\\\\ (b-1,\\ 7,\\ c-2) & a = 0,\\ b \\ge 3,\\ c \\ge 3,\\\\ (2,\\ 4,\\ c-1) & a = 1,\\ b = 1,\\ c \\ge 3,\\\\ (2,\\ 1,\\ (b-1)/2) & a = 1,\\ c = 1,\\ b \\text{ odd},\\ b \\ge 3,\\\\ (5,\\ 4,\\ b/2-3) & a = 0,\\ c = 1,\\ b \\text{ even},\\ b \\ge 10,\\\\ (1,\\ 1,\\ (b-1)/2) & a = 0,\\ c = 1,\\ b \\text{ odd},\\ b \\ge 5. \\end{cases}$$",
+   "question": "Is a state $(1, b, 1)$ with $b$ even ever reached?",
+   "notes": "The same shape as the previous card with other constants: between budget ends the value follows $x \\mapsto 3x/2 + 6$ or $(3x+11)/2$. The machine also keeps a count of refills on the tape, which changes nothing. Four budget ends have been survived. No state outside these rules occurs in the first 200,000 steps.",
+   "lean": [
+    "holdouts/1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/lean/Map.lean (halts_iff)"
+   ],
+   "kind": "epoch"
+  },
+  {
+   "id": "odometer",
+   "key": [
+    "r16"
+   ],
+   "title": "Doubling modulo a growing modulus",
+   "machines": [
+    [
+     "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC",
+     ""
+    ]
+   ],
+   "bmo": "Not on the BMO list.",
+   "statement": "Start at $(c, u, v) = (0, 2, 5)$ and repeat one operation:\n$$(c, u, v) \\mapsto \\begin{cases} (c,\\ 2u,\\ v+1) & 2u < v,\\\\ (c-1,\\ 2u-v,\\ v+1) & 2u > v,\\ c \\ge 1,\\\\ (c-1,\\ 1,\\ v+2) & 2u = v,\\ c \\ge 1,\\\\ \\bigl(2(v-u-1),\\ 2u-v,\\ 2u-v+3\\bigr) & 2u > v,\\ c = 0 \\quad\\text{(a reset)}. \\end{cases}$$",
+   "question": "Is a state with $c = 0$ and $2u = v$ ever reached?",
+   "notes": "So $u$ is doubled modulo a modulus $v$ that grows by one at every operation, and $c$ counts how many wrap-arounds are allowed before a reset. A halt needs $2u = v$ exactly at a reset. In $10^{11}$ operations there were 54 resets; the closest, $(2u-v)/v$, was 0.028.",
+   "lean": [
+    "holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/lean/Doubling.lean (halts_iff_op)"
+   ],
+   "kind": "sparse"
+  },
+  {
+   "id": "antihydra",
+   "key": [],
+   "title": "Antihydra (BMO 2)",
+   "machines": [
+    [
+     "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA",
+     ""
+    ]
+   ],
+   "bmo": "This is BMO problem 2 (second part), the community's reference cryptid.",
+   "statement": "Let $a_0 = 8$ and $a_{n+1} = a_n + \\lfloor a_n/2 \\rfloor$.",
+   "question": "Is there a $k$ such that among $a_0, \\dots, a_k$ there are more than twice as many odd numbers as even ones?",
+   "notes": "Listed for comparison: the statement is the wiki's. This repository re-proves the reduction in Lean.",
+   "lean": [
+    "holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/Macro.lean (halts_iff)"
+   ],
+   "kind": "drift"
+  }
+ ]
+}

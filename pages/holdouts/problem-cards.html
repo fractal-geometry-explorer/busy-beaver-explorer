@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open-problem cards: Collatz-like holdouts for number theorists</title>
+<meta name="description" content="16 self-contained arithmetic problems, each equivalent to whether one of 18 BB(6) holdouts halts, with first terms, how far each orbit has been checked, and the Lean theorem behind it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Martian+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+:root {
+  --paper: #EEF1F5; --surface: #FFFFFF; --ink: #142033; --muted: #5A6679; --rule: #D0D8E2; --link: #2B59CF;
+  --kernel: #1F7A4D; --kernel-bg: #E2F3EA; --native: #8A5A00; --native-bg: #FBF0D9;
+  --comp: #5B3FB8; --comp-bg: #ECE7FA; --heur: #3D5A80; --heur-bg: #E3EAF3; --open: #B3261E; --open-bg: #FBE6E4;
+  --c1: #2B59CF; --c2: #1F7A4D; --c3: #B3261E; --c4: #8A5A00; --c5: #5B3FB8; --grid: #DDE3EA;
+  --font-display: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0E131A; --surface: #161E29; --ink: #E5EBF3; --muted: #95A2B4; --rule: #2B3644; --link: #7C9DFF;
+    --kernel: #6FD3A0; --kernel-bg: #15301F; --native: #F0C060; --native-bg: #33280F;
+    --comp: #B9A6F5; --comp-bg: #251C42; --heur: #9DB8DA; --heur-bg: #1B2838; --open: #FF8A80; --open-bg: #3A1714;
+    --c1: #7C9DFF; --c2: #6FD3A0; --c3: #FF8A80; --c4: #F0C060; --c5: #B9A6F5; --grid: #263140;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0E131A; --surface: #161E29; --ink: #E5EBF3; --muted: #95A2B4; --rule: #2B3644; --link: #7C9DFF;
+  --kernel: #6FD3A0; --kernel-bg: #15301F; --native: #F0C060; --native-bg: #33280F;
+  --comp: #B9A6F5; --comp-bg: #251C42; --heur: #9DB8DA; --heur-bg: #1B2838; --open: #FF8A80; --open-bg: #3A1714;
+  --c1: #7C9DFF; --c2: #6FD3A0; --c3: #FF8A80; --c4: #F0C060; --c5: #B9A6F5; --grid: #263140;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 40px 16px 56px; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(1.45rem, 3.2vw, 2.1rem); line-height: 1.2; }
+h2 { font-size: 1.05rem; line-height: 1.35; }
+h3 { font-size: 0.88rem; line-height: 1.4; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3em; display: grid; gap: 6px; }
+a { color: var(--link); }
+code { font-family: var(--font-display); font-size: 0.8em; overflow-wrap: anywhere; }
+.top { display: grid; gap: 12px; max-width: 72ch; }
+.crumb { font-size: 0.9rem; }
+.eyebrow { font-family: var(--font-display); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+section { display: grid; gap: 14px; }
+.prose { display: grid; gap: 12px; max-width: 72ch; }
+.verdict { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--link); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 10px; }
+.tag { display: inline-block; font-family: var(--font-display); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.03em; padding: 1px 7px; border-radius: 999px; white-space: nowrap; vertical-align: 0.1em; }
+.t-kernel { color: var(--kernel); background: var(--kernel-bg); }
+.t-native { color: var(--native); background: var(--native-bg); }
+.t-comp { color: var(--comp); background: var(--comp-bg); }
+.t-heur { color: var(--heur); background: var(--heur-bg); }
+.t-open { color: var(--open); background: var(--open-bg); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.card .big { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; }
+.card p { font-size: 0.92rem; }
+.small { font-size: 0.85rem; color: var(--muted); }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.tbl { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+.tbl th, .tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.tbl th { font-family: var(--font-display); font-size: 0.7rem; font-weight: 500; color: var(--muted); }
+.tbl td.num { font-family: var(--font-display); font-size: 0.78rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.controls label { font-size: 0.88rem; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+select, input[type=number], button { font: inherit; font-size: 0.88rem; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); padding: 5px 9px; }
+button { cursor: pointer; background: var(--surface); }
+button:hover { border-color: var(--link); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.seg button[aria-pressed=true] { background: var(--link); color: var(--surface); border-color: var(--link); }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--font-display); font-size: 10px; fill: var(--muted); }
+.mono { font-family: var(--font-display); font-size: 0.76rem; overflow-wrap: anywhere; }
+.strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(14px, 1fr)); gap: 2px; }
+.strip span { height: 14px; border-radius: 2px; background: var(--grid); }
+.strip span.on { background: var(--c1); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--muted); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+.out { font-family: var(--font-display); font-size: 0.74rem; line-height: 1.55; max-height: 220px; overflow: auto; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+
+.pcards { display: grid; grid-template-columns: 1fr; gap: 14px; max-width: 900px; }
+.pc { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 16px 18px;
+  display: grid; gap: 10px; }
+.pc h3 { margin: 0; }
+.pc .n { font-family: var(--font-display); font-size: 0.72rem; color: var(--muted); }
+.pc .stmt { overflow-x: auto; }
+.pc .ask { font-weight: 700; }
+.pc dl { display: grid; grid-template-columns: minmax(7em, max-content) 1fr; gap: 6px 12px; margin: 0; }
+.pc dt { font-family: var(--font-display); font-size: 0.72rem; color: var(--muted); padding-top: 3px; }
+.pc dd { margin: 0; overflow-wrap: anywhere; }
+.pc .terms { font-family: var(--font-display); font-size: 0.78rem; }
+@media (max-width: 560px) { .pc dl { grid-template-columns: 1fr; } }
+button.b { font: inherit; font-size: 0.85rem; padding: 3px 10px; border: 1px solid var(--rule); border-radius: var(--r);
+  background: var(--surface); color: var(--ink); cursor: pointer; }
+button.b:hover { border-color: var(--link); }
+.toc { columns: 2; } @media (max-width: 560px) { .toc { columns: 1; } }
+@media print { .pc { break-inside: avoid; } button.b, .crumb { display: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+  <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / <a href="index.html">holdouts</a> / problem cards</p>
+  <p class="eyebrow">16 problems, 18 machines</p>
+  <h1>Open problems for number theorists</h1>
+  <p>Each card below is an arithmetic question that needs no Turing machines to read. Answering it decides
+  whether one of the six-state machines bbchallenge has not settled halts from a blank tape: for every card, a Lean
+  theorem checked by the kernel proves that the machine halts <em>if and only if</em> the answer is yes. All of them
+  are open. They are written in the style of the bbchallenge wiki's Beaver Math Olympiad (BMO), and each card says
+  whether it is already a BMO problem.</p>
+</header>
+
+<section class="verdict">
+  <p><b>What is being asked.</b> In every card a simple map is iterated from one given start, and the question is
+  whether the orbit ever meets an exact, thin set of states. Heuristically the answer is almost certainly no for
+  most cards (the chance of a hit shrinks geometrically as the numbers grow), and almost certainly yes, far beyond
+  any computation, for the two "budget" cards. Proving either is a problem of the same kind as the Collatz
+  conjecture: maps like these can be undecidable in general (Conway), and the strongest results on Collatz (Tao)
+  cover almost every start, never a given one.</p>
+</section>
+
+<section class="prose">
+  <h2>The problems</h2>
+  <ol class="toc"><li><a href="#sparse-f">Three orbits of one map, and a sparse target</a></li><li><a href="#bmo1">Double or subtract (BMO 1)</a></li><li><a href="#triple-pq">Subtract and triple, with two labels</a></li><li><a href="#triple-r12">Subtract and triple, with near-ties</a></li><li><a href="#triple-ac">Euclid with a factor 3 and four exact differences</a></li><li><a href="#ceil-walk">A 3⌈a/2⌉ walk (an Antihydra variant)</a></li><li><a href="#four-thirds">A 4/3 map with a counter</a></li><li><a href="#halving-23">Halve or grow (a Doucette sequence)</a></li><li><a href="#halving-24">Halve or grow, second variant</a></li><li><a href="#halving-25">Halve or grow, third variant</a></li><li><a href="#thirds-26">Divide by three or grow (Doucette in base 3)</a></li><li><a href="#space-needle">Space Needle (BMO 6)</a></li><li><a href="#budget-37">Antihydra&#x27;s map on a budget</a></li><li><a href="#budget-40">Antihydra&#x27;s map on a budget, second variant</a></li><li><a href="#odometer">Doubling modulo a growing modulus</a></li><li><a href="#antihydra">Antihydra (BMO 2)</a></li></ol>
+</section>
+
+<section><div class="pcards"><article class="pc" id="sparse-f">
+<p class="n">Problem 1 · landing on a sparse target</p>
+<h3>Three orbits of one map, and a sparse target</h3>
+<div class="stmt">Let $h_k = 5\cdot 2^k - k - 6$, so $h_0=-1,\ h_1=3,\ h_2=12,\ h_3=31,\ h_4=70,\ h_5=149,\dots$ For an integer $n\ge 0$ that is not one of the $h_k$, let $k\ge 0$ be the index with $h_k &lt; n &lt; h_{k+1}$ and put
+$$f(n) = 3n - 10\cdot 2^k + 3k + 14.$$</div>
+<p class="ask">Question. Does the orbit $n, f(n), f(f(n)), \dots$ ever land on some $h_k$ with $k \ge 1$? Asked for $n = 0$, $n = 1$ and $n = 2$: three separate questions, one machine each.</p>
+<p>$f(n) \ge n + k + 4$, so every orbit increases: $n$ is roughly tripled and then pulled back by a power of two. Lean proves for each machine that it halts from blank tape if and only if its orbit lands on the target.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">from 0: 0, 4, 9, 24, 52, 99, 163, 198, 303, 618, ...<br>from 1: 1, 7, 18, 34, 45, 78, 100, 166, 207, 330, ...<br>from 2: 2, 10, 27, 61, 126, 244, 441, 715, 900, 1455, ...</dd>
+<dt>checked</dt><dd>2,000 rounds in Lean (about 10^798 steps), 10^5 in Python; 8·10^6 map steps (C, GMP); 10^6 rounds in Python</dd>
+<dt>heuristic</dt><dd>Chance about 2^-k per round at level k. After 10^5 rounds (k ≈ 66,605) a later halt has chance about 10^-20,000. Chance about 1/(10·2^i) per step at level i. After 8·10^6 map steps the expected number of later hits is about 2^-800,000. Chance about 1/(5·2^j) per round. After 10^6 rounds a later halt has chance below 10^-200,000; the closest approach was 3.8·10^-6 of the range.</dd>
+<dt>machines</dt><dd><ul><li><code>1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE</code> (start 0) · <a href="1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/explainer.html">explainer</a> · <a href="1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/proof-status.html">proof status</a></li><li><code>1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE</code> (start 1) · <a href="1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/explainer.html">explainer</a> · <a href="1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/proof-status.html">proof status</a></li><li><code>1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE</code> (start 2) · <a href="1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/explainer.html">explainer</a> · <a href="1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/lean/Iff.lean"><code>holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/lean/Iff.lean (halts_iff), lean/Closed.lean</code></a><br><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/lean/Phase1.lean"><code>holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/lean/Phase1.lean (halts_iff_orbit), lean/Closed.lean</code></a><br><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/lean/Orbit.lean"><code>holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/lean/Orbit.lean (halts_iff), lean/Closed.lean</code></a></dd>
+<dt>BMO</dt><dd>The first machine is BMO problem 5, stated there in another form. The other two are not on the BMO list.</dd>
+</dl>
+<p><button class="b" data-copy="Three orbits of one map, and a sparse target
+
+Let $h_k = 5\cdot 2^k - k - 6$, so $h_0=-1,\ h_1=3,\ h_2=12,\ h_3=31,\ h_4=70,\ h_5=149,\dots$ For an integer $n\ge 0$ that is not one of the $h_k$, let $k\ge 0$ be the index with $h_k &lt; n &lt; h_{k+1}$ and put
+$$f(n) = 3n - 10\cdot 2^k + 3k + 14.$$
+
+Question. Does the orbit $n, f(n), f(f(n)), \dots$ ever land on some $h_k$ with $k \ge 1$? Asked for $n = 0$, $n = 1$ and $n = 2$: three separate questions, one machine each.
+
+(Equivalent to the halting of the BB(6) holdouts 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE, 1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE, 1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="bmo1">
+<p class="n">Problem 2 · Euclid&#x27;s algorithm with multiplication</p>
+<h3>Double or subtract (BMO 1)</h3>
+<div class="stmt">Start at $(p, r) = (2, 1)$ and repeat
+$$(p, r) \mapsto \begin{cases} (2p+2,\ r-p-1) &amp; \text{if } r \ge p+2,\\ (2,\ 4p+1) &amp; \text{if } r = p,\\ (p-r,\ 4r+2) &amp; \text{if } r &lt; p. \end{cases}$$</div>
+<p class="ask">Question. Is $r = p + 1$ ever reached?</p>
+<p>Doubling runs use up $r$ and a halt can only come at the end of one, when exactly $p+1$ is left.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">(2, 1), (1, 6), (4, 4), (2, 17), (6, 14), (14, 7), (7, 30), (16, 22), (34, 5), (29, 22), ...</dd>
+<dt>checked</dt><dd>3·10^6 map steps (p with 137,000 bits)</dd>
+<dt>heuristic</dt><dd>The leftover r is spread over about 2p values, so the chance is about 1/(2p) per run of doublings, and p grows exponentially. No modulus below 200 excludes the halting pairs.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE</code> · <a href="1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/explainer.html">explainer</a> · <a href="1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/lean/Map.lean"><code>holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/lean/Map.lean (halts_iff_orbit)</code></a></dd>
+<dt>BMO</dt><dd>This is BMO problem 1, with a = p + 1 and b = r.</dd>
+</dl>
+<p><button class="b" data-copy="Double or subtract (BMO 1)
+
+Start at $(p, r) = (2, 1)$ and repeat
+$$(p, r) \mapsto \begin{cases} (2p+2,\ r-p-1) &amp; \text{if } r \ge p+2,\\ (2,\ 4p+1) &amp; \text{if } r = p,\\ (p-r,\ 4r+2) &amp; \text{if } r &lt; p. \end{cases}$$
+
+Question. Is $r = p + 1$ ever reached?
+
+(Equivalent to the halting of the BB(6) holdout 1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="triple-pq">
+<p class="n">Problem 3 · Euclid&#x27;s algorithm with multiplication</p>
+<h3>Subtract and triple, with two labels</h3>
+<div class="stmt">States are pairs $(u, v)$ of non-negative integers carrying a label $P$ or $Q$. Start at $P(3, 0)$ and repeat
+$$\begin{aligned} P(u,v) &amp;\mapsto P(3u+2,\ v-u-1), &amp; Q(u,v) &amp;\mapsto Q(3u+3,\ v-u-1) &amp;&amp; \text{if } u &lt; v,\\ P(u,v) &amp;\mapsto Q(3v+3,\ u-v-2), &amp; Q(u,v) &amp;\mapsto P(3v+5,\ u-v-2) &amp;&amp; \text{if } u \ge v+2. \end{aligned}$$</div>
+<p class="ask">Question. Is a state with $u = v$ or $u = v + 1$ ever reached?</p>
+<p>Each step subtracts the smaller count from the larger and triples the smaller, like a subtractive Euclid algorithm with a factor 3.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">P(3, 0), Q(3, 1), P(8, 0), Q(3, 6), Q(12, 2), P(11, 8), Q(27, 1), P(8, 24), P(26, 15), Q(48, 9), ...</dd>
+<dt>checked</dt><dd>10^6 rounds</dd>
+<dt>heuristic</dt><dd>The direction u/(u+v) follows an expanding map like x -&gt; 3x/(1+x). The chance of landing on the diagonal is about 1/(u+v), and after 10^6 rounds the total is about 2^-300,000. Residues mod 2 to 39 do not exclude the diagonal.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD</code> · <a href="1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/explainer.html">explainer</a> · <a href="1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/lean/Reduction.lean"><code>holdouts/1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/lean/Reduction.lean (halts_iff&#x27;)</code></a></dd>
+<dt>BMO</dt><dd>Not on the BMO list.</dd>
+</dl>
+<p><button class="b" data-copy="Subtract and triple, with two labels
+
+States are pairs $(u, v)$ of non-negative integers carrying a label $P$ or $Q$. Start at $P(3, 0)$ and repeat
+$$\begin{aligned} P(u,v) &amp;\mapsto P(3u+2,\ v-u-1), &amp; Q(u,v) &amp;\mapsto Q(3u+3,\ v-u-1) &amp;&amp; \text{if } u &lt; v,\\ P(u,v) &amp;\mapsto Q(3v+3,\ u-v-2), &amp; Q(u,v) &amp;\mapsto P(3v+5,\ u-v-2) &amp;&amp; \text{if } u \ge v+2. \end{aligned}$$
+
+Question. Is a state with $u = v$ or $u = v + 1$ ever reached?
+
+(Equivalent to the halting of the BB(6) holdout 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="triple-r12">
+<p class="n">Problem 4 · Euclid&#x27;s algorithm with multiplication</p>
+<h3>Subtract and triple, with near-ties</h3>
+<div class="stmt">States are pairs $(i, j)$ of positive integers carrying a label $R_1$ or $R_2$. Start at $R_1(3, 1)$ and repeat
+$$\begin{aligned} R_1(i,j) &amp;\mapsto R_1(i-j-1,\ 3j+2), &amp; R_2(i,j) &amp;\mapsto R_2(i-j-1,\ 3j+3) &amp;&amp; \text{if } i \ge j+2,\\ R_1(j+1,j) &amp;\mapsto R_2(3j,\ 3), &amp; R_2(j+1,j) &amp;\mapsto R_1(3j+3,\ 1), \\ R_1(j-2,j) &amp;\mapsto R_1(3j-3,\ 1), &amp; R_2(j-2,j) &amp;\mapsto R_2(3j-3,\ 3), \\ R_1(i,j) &amp;\mapsto R_2(j-i-2,\ 3i+3), &amp; R_2(i,j) &amp;\mapsto R_1(j-i-2,\ 3i+5) &amp;&amp; \text{if } i+3 \le j. \end{aligned}$$</div>
+<p class="ask">Question. Is a state with $i = j$ or $i + 1 = j$ ever reached?</p>
+<p>The rules cover every pair, so the question is only whether one of the two near-ties comes up.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">R₁(3, 1), R₁(1, 5), R₂(2, 6), R₁(2, 11), R₂(7, 9), R₂(24, 3), R₂(20, 12), R₂(7, 39), R₁(30, 26), R₁(3, 80), ...</dd>
+<dt>checked</dt><dd>10^6 rounds (numbers with about 92,000 digits)</dd>
+<dt>heuristic</dt><dd>i − j behaves like a random number of the size of i, so the chance is about 2^-n per round with n-bit numbers.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE</code> · <a href="1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/explainer.html">explainer</a> · <a href="1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/lean/Round.lean"><code>holdouts/1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/lean/Round.lean (halts_iff)</code></a></dd>
+<dt>BMO</dt><dd>Not on the BMO list.</dd>
+</dl>
+<p><button class="b" data-copy="Subtract and triple, with near-ties
+
+States are pairs $(i, j)$ of positive integers carrying a label $R_1$ or $R_2$. Start at $R_1(3, 1)$ and repeat
+$$\begin{aligned} R_1(i,j) &amp;\mapsto R_1(i-j-1,\ 3j+2), &amp; R_2(i,j) &amp;\mapsto R_2(i-j-1,\ 3j+3) &amp;&amp; \text{if } i \ge j+2,\\ R_1(j+1,j) &amp;\mapsto R_2(3j,\ 3), &amp; R_2(j+1,j) &amp;\mapsto R_1(3j+3,\ 1), \\ R_1(j-2,j) &amp;\mapsto R_1(3j-3,\ 1), &amp; R_2(j-2,j) &amp;\mapsto R_2(3j-3,\ 3), \\ R_1(i,j) &amp;\mapsto R_2(j-i-2,\ 3i+3), &amp; R_2(i,j) &amp;\mapsto R_1(j-i-2,\ 3i+5) &amp;&amp; \text{if } i+3 \le j. \end{aligned}$$
+
+Question. Is a state with $i = j$ or $i + 1 = j$ ever reached?
+
+(Equivalent to the halting of the BB(6) holdout 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="triple-ac">
+<p class="n">Problem 5 · Euclid&#x27;s algorithm with multiplication</p>
+<h3>Euclid with a factor 3 and four exact differences</h3>
+<div class="stmt">Start at $(a, c) = (74, 30)$ and repeat
+$$(a, c) \mapsto \begin{cases} (a-c+12,\ 3c-6) &amp; c \text{ even},\ c \le a+8,\\ (c-a-10,\ 3a+27) &amp; c \text{ even},\ c \ge a+14,\\ (a-c-1,\ 3c+6) &amp; c \text{ odd},\ c \le a-5,\\ (c-a+3,\ 3a) &amp; c \text{ odd},\ c &gt; a. \end{cases}$$
+Along the orbit $a$ stays even and $c$ stays a multiple of 3, so the only cases left out are the four below.</div>
+<p class="ask">Question. Is a pair ever reached with $c$ even and $c - a \in \{10, 12\}$, or with $c$ odd and $a - c \in \{1, 3\}$?</p>
+<p>The second entry grows by a factor of about 1.24 per step on average.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">(74, 30), (56, 84), (18, 195), (180, 54), (138, 156), (8, 441), (436, 24), (424, 66), (370, 192), (190, 570), ...</dd>
+<dt>checked</dt><dd>2·10^7 rounds</dd>
+<dt>heuristic</dt><dd>c − a is about as large as c. The chance is about Σ 4/c_k, and c grows about 1.236 times a round.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA</code> · <a href="1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/explainer.html">explainer</a> · <a href="1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/lean/Map.lean"><code>holdouts/1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/lean/Map.lean (halts_iff)</code></a></dd>
+<dt>BMO</dt><dd>Not on the BMO list.</dd>
+</dl>
+<p><button class="b" data-copy="Euclid with a factor 3 and four exact differences
+
+Start at $(a, c) = (74, 30)$ and repeat
+$$(a, c) \mapsto \begin{cases} (a-c+12,\ 3c-6) &amp; c \text{ even},\ c \le a+8,\\ (c-a-10,\ 3a+27) &amp; c \text{ even},\ c \ge a+14,\\ (a-c-1,\ 3c+6) &amp; c \text{ odd},\ c \le a-5,\\ (c-a+3,\ 3a) &amp; c \text{ odd},\ c &gt; a. \end{cases}$$
+Along the orbit $a$ stays even and $c$ stays a multiple of 3, so the only cases left out are the four below.
+
+Question. Is a pair ever reached with $c$ even and $c - a \in \{10, 12\}$, or with $c$ odd and $a - c \in \{1, 3\}$?
+
+(Equivalent to the halting of the BB(6) holdout 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="ceil-walk">
+<p class="n">Problem 6 · a counter driven by a 3/2 or 4/3 map</p>
+<h3>A 3⌈a/2⌉ walk (an Antihydra variant)</h3>
+<div class="stmt">Let $a_0 = 4$ and $a_{n+1} = 3\lceil a_n/2 \rceil$, so the sequence runs $4, 6, 9, 15, 24, 36, 54, 81, 123, 186, \dots$</div>
+<p class="ask">Question. Is there a $k$ such that among $a_0, a_1, \dots, a_k$ there are more than twice as many odd numbers as even ones?</p>
+<p>Equivalently, a counter starts at 0, goes up by 2 at each even term and down by 1 at each odd term; the machine halts when it would go below 0. This is Antihydra&#x27;s question (BMO 2, $a \mapsto \lfloor 3a/2 \rfloor$ from 8) for the map that rounds up instead of down. With fair-coin parities the counter drifts up by 1/2 per term.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">(4, 0), (6, 2), (9, 4), (15, 3), (24, 2), (36, 4), (54, 6), (81, 8), (123, 7), (186, 6), ...</dd>
+<dt>checked</dt><dd>10^5 rounds (the counter at 50,008)</dd>
+<dt>heuristic</dt><dd>With fair-coin parities the counter is a walk with steps +2 and −1 (drift +1/2). It returns from m with chance φ^-(m+2), φ = 1.618. From 50,008 that is about 10^-10,450.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA</code> · <a href="1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA/explainer.html">explainer</a> · <a href="1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA/lean/Reduction.lean"><code>holdouts/1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA/lean/Reduction.lean (halts_iff, halts_iff&#x27;)</code></a></dd>
+<dt>BMO</dt><dd>Not on the BMO list. Antihydra itself is BMO problem 2.</dd>
+</dl>
+<p><button class="b" data-copy="A 3⌈a/2⌉ walk (an Antihydra variant)
+
+Let $a_0 = 4$ and $a_{n+1} = 3\lceil a_n/2 \rceil$, so the sequence runs $4, 6, 9, 15, 24, 36, 54, 81, 123, 186, \dots$
+
+Question. Is there a $k$ such that among $a_0, a_1, \dots, a_k$ there are more than twice as many odd numbers as even ones?
+
+(Equivalent to the halting of the BB(6) holdout 1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="four-thirds">
+<p class="n">Problem 7 · a counter driven by a 3/2 or 4/3 map</p>
+<h3>A 4/3 map with a counter</h3>
+<div class="stmt">Start at $(m, k) = (8, 1)$ and repeat
+$$(m, k) \mapsto \begin{cases} \bigl(\tfrac{4m}{3}+4,\ \max(k-1, 0)\bigr) &amp; m \equiv 0 \pmod 3,\\ \bigl(\tfrac{4m+8}{3},\ k+1\bigr) &amp; m \equiv 1 \pmod 3,\\ \bigl(\tfrac{4m+7}{3},\ k+1\bigr) &amp; m \equiv 2 \pmod 3. \end{cases}$$</div>
+<p class="ask">Question. Is a pair ever reached with $m \equiv 2 \pmod 3$ and $k = 0$?</p>
+<p>The counter $k$ goes down only on multiples of 3. If the residues of $m$ mod 3 were uniform, it would drift up by 1/3 per step, so this is the Antihydra kind of question with residues mod 3 in place of parities.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">(8, 1), (13, 2), (20, 3), (29, 4), (41, 5), (57, 6), (80, 5), (109, 6), (148, 7), (200, 8), ...</dd>
+<dt>checked</dt><dd>10^6 rounds</dd>
+<dt>heuristic</dt><dd>With fair residues k is a walk with steps +1 (chance 2/3) and −1 (1/3). It returns from k with chance 2^-k, and k = 331,763 after 10^6 rounds.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC</code> · <a href="1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/explainer.html">explainer</a> · <a href="1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/lean/Round.lean"><code>holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/lean/Round.lean (halts_iff)</code></a></dd>
+<dt>BMO</dt><dd>Not on the BMO list.</dd>
+</dl>
+<p><button class="b" data-copy="A 4/3 map with a counter
+
+Start at $(m, k) = (8, 1)$ and repeat
+$$(m, k) \mapsto \begin{cases} \bigl(\tfrac{4m}{3}+4,\ \max(k-1, 0)\bigr) &amp; m \equiv 0 \pmod 3,\\ \bigl(\tfrac{4m+8}{3},\ k+1\bigr) &amp; m \equiv 1 \pmod 3,\\ \bigl(\tfrac{4m+7}{3},\ k+1\bigr) &amp; m \equiv 2 \pmod 3. \end{cases}$$
+
+Question. Is a pair ever reached with $m \equiv 2 \pmod 3$ and $k = 0$?
+
+(Equivalent to the halting of the BB(6) holdout 1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="halving-23">
+<p class="n">Problem 8 · Doucette sequences (2-adic valuation)</p>
+<h3>Halve or grow (a Doucette sequence)</h3>
+<div class="stmt">Start at $(p, r) = (2, 2)$ and repeat
+$$(p, r) \mapsto \begin{cases} (r+5,\ 2) &amp; p = 3,\ r \text{ odd},\\ (r+5,\ 1) &amp; p = 3,\ r \text{ even},\\ (3k+r+4,\ 1) &amp; p = 2k+2,\\ (k-1,\ k+r+3) &amp; p = 2k+1,\ k \ge 2. \end{cases}$$</div>
+<p class="ask">Question. Does $p = 1$ ever occur?</p>
+<p>Odd $p$ is roughly halved, even $p$ grows by half. At the start of each run of halvings write $D = p + 3 = 2^v(2a+1)$; Lean proves the next start is $D + a + v + 1$ (with an exception at $D = 3\cdot 2^v$ that is never met in the first 20,000 terms), and the run reaches $p = 1$ exactly when $D$ is a power of two. This is the form Katelyn Doucette wrote for the Space Needle (BMO 6).</p>
+<dl>
+<dt>first terms</dt><dd class="terms">(2, 2), (6, 1), (11, 1), (4, 9), (16, 1), (26, 1), (41, 1), (19, 24), (8, 36), (49, 1), ...</dd>
+<dt>checked</dt><dd>30,000 terms</dd>
+<dt>heuristic</dt><dd>An n-bit term is a power of two with chance about 2^-n. After 30,000 terms (1,835 digits) the chance is negligible.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC</code> · <a href="1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC/explainer.html">explainer</a> · <a href="1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC/lean/Map.lean"><code>holdouts/1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC/lean/Map.lean (halts_iff), lean/Doucette.lean (halts_iff_doucette)</code></a></dd>
+<dt>BMO</dt><dd>Not on the BMO list.</dd>
+</dl>
+<p><button class="b" data-copy="Halve or grow (a Doucette sequence)
+
+Start at $(p, r) = (2, 2)$ and repeat
+$$(p, r) \mapsto \begin{cases} (r+5,\ 2) &amp; p = 3,\ r \text{ odd},\\ (r+5,\ 1) &amp; p = 3,\ r \text{ even},\\ (3k+r+4,\ 1) &amp; p = 2k+2,\\ (k-1,\ k+r+3) &amp; p = 2k+1,\ k \ge 2. \end{cases}$$
+
+Question. Does $p = 1$ ever occur?
+
+(Equivalent to the halting of the BB(6) holdout 1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="halving-24">
+<p class="n">Problem 9 · Doucette sequences (2-adic valuation)</p>
+<h3>Halve or grow, second variant</h3>
+<div class="stmt">Start at $(b, c) = (0, 2)$ and repeat
+$$(b, c) \mapsto \begin{cases} (i,\ c+i+4) &amp; b = 2i+3,\\ (c+3i+4,\ 2) &amp; b = 2i+2,\\ (c+1,\ 2) &amp; b = 0,\ c \text{ even},\\ (c+1,\ 1) &amp; b = 0,\ c \text{ odd}. \end{cases}$$</div>
+<p class="ask">Question. Does $b = 1$ ever occur?</p>
+<p>In Doucette&#x27;s form (Lean, lean/Doucette.lean): with $D = 2^v(2a+1)$ at the start of each run of halvings, $D \mapsto D + a + v + 2$, except $D = 3\cdot 2^v$ with $v$ even and positive; the machine halts iff $D$ reaches a power of two.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">(0, 2), (3, 2), (0, 6), (7, 2), (2, 8), (12, 2), (21, 2), (9, 15), (3, 22), (0, 26), ...</dd>
+<dt>checked</dt><dd>accelerated run to 1.5·10^25722 steps</dd>
+<dt>heuristic</dt><dd>Only about 1.3 values per binary length end the run, and the orbit spends about 2.5 passes per length. From 80,223 bits on, the chance is about 2^-80,000.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB</code> · <a href="1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/explainer.html">explainer</a> · <a href="1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/lean/Macro.lean"><code>holdouts/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/lean/Macro.lean (halts_iff), lean/Doucette.lean (halts_iff_doucette)</code></a></dd>
+<dt>BMO</dt><dd>Not on the BMO list.</dd>
+</dl>
+<p><button class="b" data-copy="Halve or grow, second variant
+
+Start at $(b, c) = (0, 2)$ and repeat
+$$(b, c) \mapsto \begin{cases} (i,\ c+i+4) &amp; b = 2i+3,\\ (c+3i+4,\ 2) &amp; b = 2i+2,\\ (c+1,\ 2) &amp; b = 0,\ c \text{ even},\\ (c+1,\ 1) &amp; b = 0,\ c \text{ odd}. \end{cases}$$
+
+Question. Does $b = 1$ ever occur?
+
+(Equivalent to the halting of the BB(6) holdout 1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="halving-25">
+<p class="n">Problem 10 · Doucette sequences (2-adic valuation)</p>
+<h3>Halve or grow, third variant</h3>
+<div class="stmt">Start at $(p, q) = (0, 2)$ and repeat
+$$(p, q) \mapsto \begin{cases} (2,\ q-1) &amp; p = 0,\\ (k,\ q+k+4) &amp; p = 2k+3,\\ (3k+q+3,\ 1) &amp; p = 2k+2. \end{cases}$$</div>
+<p class="ask">Question. Does $p = 1$ ever occur?</p>
+<p>In Doucette&#x27;s form: $D = p + 3 = 2^v(2a+1)$ at the samples $(p, 1)$ goes to $D + a + v$ (exception $D = 3\cdot 2^v$, never met in the first 20,000 terms), and the machine halts iff $D$ reaches a power of two.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">(0, 2), (2, 1), (4, 1), (7, 1), (2, 7), (10, 1), (16, 1), (25, 1), (11, 16), (4, 24), ...</dd>
+<dt>checked</dt><dd>200,000 iterations</dd>
+<dt>heuristic</dt><dd>Near X, p is 3 below a power of two with chance about 1/X, and p grows geometrically. After 200,000 iterations (40,089 bits) the chance is negligible.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE</code> · <a href="1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/explainer.html">explainer</a> · <a href="1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/lean/Doucette.lean"><code>holdouts/1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/lean/Doucette.lean (halts_iff_doucette)</code></a></dd>
+<dt>BMO</dt><dd>Not on the BMO list.</dd>
+</dl>
+<p><button class="b" data-copy="Halve or grow, third variant
+
+Start at $(p, q) = (0, 2)$ and repeat
+$$(p, q) \mapsto \begin{cases} (2,\ q-1) &amp; p = 0,\\ (k,\ q+k+4) &amp; p = 2k+3,\\ (3k+q+3,\ 1) &amp; p = 2k+2. \end{cases}$$
+
+Question. Does $p = 1$ ever occur?
+
+(Equivalent to the halting of the BB(6) holdout 1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="thirds-26">
+<p class="n">Problem 11 · Doucette sequences (2-adic valuation)</p>
+<h3>Divide by three or grow (Doucette in base 3)</h3>
+<div class="stmt">Start at $(p, r) = (3, 1)$ and repeat
+$$(p, r) \mapsto \begin{cases} (r+4,\ 1) &amp; p = 1,\\ (r+5,\ 1) &amp; p = 2,\ r \equiv 1 \pmod 3,\\ (r+3,\ 2) &amp; p = 2,\ r \equiv 2 \pmod 3,\\ (4k+r+6,\ 1) &amp; p = 3k+3,\\ (4k+r+8,\ 1) &amp; p = 3k+4,\\ (k+1,\ 2k+r+5) &amp; p = 3k+5. \end{cases}$$</div>
+<p class="ask">Question. Is a pair $(2, r)$ with $r$ divisible by 3 ever reached?</p>
+<p>The base-3 analogue of the Doucette sequences: $p \equiv 2 \pmod 3$ is divided by about 3, other $p$ grow by about a third. With $D = p + 1 = 3^v(3a+\rho)$ Lean proves $D \mapsto D + a + v + 2 + \rho$ at the samples $(p, 1)$.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">(3, 1), (7, 1), (13, 1), (21, 1), (31, 1), (45, 1), (63, 1), (87, 1), (119, 1), (39, 82), ...</dd>
+<dt>checked</dt><dd>30,000 terms</dd>
+<dt>heuristic</dt><dd>An n-digit term in base 3 is a power of 3 with chance about 3^-n, and only one residue of v in three halts. After 30,000 terms (1,874 digits) the chance is negligible.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB</code> · <a href="1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/explainer.html">explainer</a> · <a href="1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/lean/Doucette.lean"><code>holdouts/1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/lean/Doucette.lean (halts_iff_doucette)</code></a></dd>
+<dt>BMO</dt><dd>Not on the BMO list.</dd>
+</dl>
+<p><button class="b" data-copy="Divide by three or grow (Doucette in base 3)
+
+Start at $(p, r) = (3, 1)$ and repeat
+$$(p, r) \mapsto \begin{cases} (r+4,\ 1) &amp; p = 1,\\ (r+5,\ 1) &amp; p = 2,\ r \equiv 1 \pmod 3,\\ (r+3,\ 2) &amp; p = 2,\ r \equiv 2 \pmod 3,\\ (4k+r+6,\ 1) &amp; p = 3k+3,\\ (4k+r+8,\ 1) &amp; p = 3k+4,\\ (k+1,\ 2k+r+5) &amp; p = 3k+5. \end{cases}$$
+
+Question. Is a pair $(2, r)$ with $r$ divisible by 3 ever reached?
+
+(Equivalent to the halting of the BB(6) holdout 1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="space-needle">
+<p class="n">Problem 12 · Doucette sequences (2-adic valuation)</p>
+<h3>Space Needle (BMO 6)</h3>
+<div class="stmt">Start at $(b, c) = (3, 1)$ and repeat
+$$(b, c) \mapsto \begin{cases} (c+2,\ 1) &amp; b = 0,\\ (5k+c+7,\ 1) &amp; b = 2k+2,\\ (k,\ k+c+4) &amp; b = 2k+3. \end{cases}$$</div>
+<p class="ask">Question. Does $b = 1$ ever occur? Equivalently (BMO 6): with $D = 2^v(2a+1)$ and $g(D) = D + v + 3a$, is some $g^n(6)$ a power of 2?</p>
+<p>The run of $D$ is 6, 10, 17, 41, 101, 251, 626, ... The community has checked $10^8$ terms.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">(3, 1), (0, 5), (7, 1), (2, 7), (14, 1), (38, 1), (98, 1), (248, 1), (623, 1), (310, 315), ...</dd>
+<dt>checked</dt><dd>3·10^6 terms here (2.8·10^6 bits); the community reports 10^8</dd>
+<dt>heuristic</dt><dd>If the low bits are random, v is geometric with mean 1 and D grows about 1.92 times per term (0.941 bits). An n-bit term is a power of two with chance 2^-n.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD</code> · <a href="1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/explainer.html">explainer</a> · <a href="1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/lean/Collatz.lean"><code>holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/lean/Collatz.lean (halts_iff_pow2)</code></a></dd>
+<dt>BMO</dt><dd>This is BMO problem 6.</dd>
+</dl>
+<p><button class="b" data-copy="Space Needle (BMO 6)
+
+Start at $(b, c) = (3, 1)$ and repeat
+$$(b, c) \mapsto \begin{cases} (c+2,\ 1) &amp; b = 0,\\ (5k+c+7,\ 1) &amp; b = 2k+2,\\ (k,\ k+c+4) &amp; b = 2k+3. \end{cases}$$
+
+Question. Does $b = 1$ ever occur? Equivalently (BMO 6): with $D = 2^v(2a+1)$ and $g(D) = D + v + 3a$, is some $g^n(6)$ a power of 2?
+
+(Equivalent to the halting of the BB(6) holdout 1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="budget-37">
+<p class="n">Problem 13 · epochs on a budget</p>
+<h3>Antihydra&#x27;s map on a budget</h3>
+<div class="stmt">Start at $(a, b, c) = (1, 1, 4)$ and repeat
+$$(a, b, c) \mapsto \begin{cases} (a-2,\ b+3,\ c) &amp; a \ge 4,\\ (1,\ b+3,\ c) &amp; a = 3,\\ (b+1,\ 4,\ c-1) &amp; a = 1,\ b \ge 3,\ c \ge 1,\\ (b+1,\ 3,\ 0) &amp; a = 1,\ b \ge 3,\ c = 0,\\ (2,\ 4,\ c-1) &amp; a = 1,\ b = 1,\ c \ge 1,\\ (b+6,\ 4,\ c-3) &amp; a = 2,\ c \ge 3,\\ (b+6,\ 3,\ 0) &amp; a = 2,\ c = 2,\\ (b+5,\ 3,\ 0) &amp; a = 2,\ c = 1,\\ (1,\ 1,\ b/2+1) &amp; a = 2,\ c = 0,\ b \text{ even}. \end{cases}$$</div>
+<p class="ask">Question. Is a state $(2, b, 0)$ with $b$ odd ever reached?</p>
+<p>The first two rules move $a$ into $b$ at the rate 2 to 3, so the value carried from one visit to $a \le 2$ to the next follows Antihydra&#x27;s map $x \mapsto 3x/2 + 7$ or $(3x+7)/2$, while $c$ is a budget that each pass spends. When the budget runs out the parity of $b$ decides: refill with half of $b$, or halt. Each budget lasts far longer than the one before (the four budget ends so far came in cycles 3, 8, 25 and 2,549), so this is an epoch problem: expected to halt eventually, at an epoch no computation reaches. No state outside these rules occurs in the first 100,000 steps.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">(1, 1, 4), (2, 4, 3), (10, 4, 0), (8, 7, 0), (6, 10, 0), (4, 13, 0), (2, 16, 0), (1, 1, 9), (2, 4, 8), (10, 4, 5), ...</dd>
+<dt>checked</dt><dd>four budget ends survived (cycles 3, 8, 25, 2,549)</dd>
+<dt>heuristic</dt><dd>Each budget end is a fair coin, so the machine halts with chance 1. The fifth budget has 2^1479 pairs.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA</code> · <a href="1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA/explainer.html">explainer</a> · <a href="1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA/lean/Map.lean"><code>holdouts/1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA/lean/Map.lean (halts_iff)</code></a></dd>
+<dt>BMO</dt><dd>Not on the BMO list.</dd>
+</dl>
+<p><button class="b" data-copy="Antihydra&#x27;s map on a budget
+
+Start at $(a, b, c) = (1, 1, 4)$ and repeat
+$$(a, b, c) \mapsto \begin{cases} (a-2,\ b+3,\ c) &amp; a \ge 4,\\ (1,\ b+3,\ c) &amp; a = 3,\\ (b+1,\ 4,\ c-1) &amp; a = 1,\ b \ge 3,\ c \ge 1,\\ (b+1,\ 3,\ 0) &amp; a = 1,\ b \ge 3,\ c = 0,\\ (2,\ 4,\ c-1) &amp; a = 1,\ b = 1,\ c \ge 1,\\ (b+6,\ 4,\ c-3) &amp; a = 2,\ c \ge 3,\\ (b+6,\ 3,\ 0) &amp; a = 2,\ c = 2,\\ (b+5,\ 3,\ 0) &amp; a = 2,\ c = 1,\\ (1,\ 1,\ b/2+1) &amp; a = 2,\ c = 0,\ b \text{ even}. \end{cases}$$
+
+Question. Is a state $(2, b, 0)$ with $b$ odd ever reached?
+
+(Equivalent to the halting of the BB(6) holdout 1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="budget-40">
+<p class="n">Problem 14 · epochs on a budget</p>
+<h3>Antihydra&#x27;s map on a budget, second variant</h3>
+<div class="stmt">Start at $(a, b, c) = (15, 7, 7)$ and repeat
+$$(a, b, c) \mapsto \begin{cases} (a-2,\ b+3,\ c) &amp; a \ge 4,\ c \ge 1,\\ (1,\ b+3,\ c) &amp; a = 3,\ c \ge 1,\\ (0,\ b+3,\ c) &amp; a = 2,\ c \ge 1,\\ (b,\ 7,\ c-2) &amp; a = 1,\ b \ge 3,\ c \ge 3,\\ (b-1,\ 7,\ c-2) &amp; a = 0,\ b \ge 3,\ c \ge 3,\\ (2,\ 4,\ c-1) &amp; a = 1,\ b = 1,\ c \ge 3,\\ (2,\ 1,\ (b-1)/2) &amp; a = 1,\ c = 1,\ b \text{ odd},\ b \ge 3,\\ (5,\ 4,\ b/2-3) &amp; a = 0,\ c = 1,\ b \text{ even},\ b \ge 10,\\ (1,\ 1,\ (b-1)/2) &amp; a = 0,\ c = 1,\ b \text{ odd},\ b \ge 5. \end{cases}$$</div>
+<p class="ask">Question. Is a state $(1, b, 1)$ with $b$ even ever reached?</p>
+<p>The same shape as the previous card with other constants: between budget ends the value follows $x \mapsto 3x/2 + 6$ or $(3x+11)/2$. The machine also keeps a count of refills on the tape, which changes nothing. Four budget ends have been survived. No state outside these rules occurs in the first 200,000 steps.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">(15, 7, 7), (13, 10, 7), (11, 13, 7), (9, 16, 7), (7, 19, 7), (5, 22, 7), (3, 25, 7), (1, 28, 7), (28, 7, 5), (26, 10, 5), ...</dd>
+<dt>checked</dt><dd>four budget ends survived</dd>
+<dt>heuristic</dt><dd>Each budget end halts with chance about 1/4, so the machine halts with chance 1. The fifth budget holds a 399,947-bit number of pairs.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE</code> · <a href="1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/explainer.html">explainer</a> · <a href="1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/lean/Map.lean"><code>holdouts/1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/lean/Map.lean (halts_iff)</code></a></dd>
+<dt>BMO</dt><dd>Not on the BMO list.</dd>
+</dl>
+<p><button class="b" data-copy="Antihydra&#x27;s map on a budget, second variant
+
+Start at $(a, b, c) = (15, 7, 7)$ and repeat
+$$(a, b, c) \mapsto \begin{cases} (a-2,\ b+3,\ c) &amp; a \ge 4,\ c \ge 1,\\ (1,\ b+3,\ c) &amp; a = 3,\ c \ge 1,\\ (0,\ b+3,\ c) &amp; a = 2,\ c \ge 1,\\ (b,\ 7,\ c-2) &amp; a = 1,\ b \ge 3,\ c \ge 3,\\ (b-1,\ 7,\ c-2) &amp; a = 0,\ b \ge 3,\ c \ge 3,\\ (2,\ 4,\ c-1) &amp; a = 1,\ b = 1,\ c \ge 3,\\ (2,\ 1,\ (b-1)/2) &amp; a = 1,\ c = 1,\ b \text{ odd},\ b \ge 3,\\ (5,\ 4,\ b/2-3) &amp; a = 0,\ c = 1,\ b \text{ even},\ b \ge 10,\\ (1,\ 1,\ (b-1)/2) &amp; a = 0,\ c = 1,\ b \text{ odd},\ b \ge 5. \end{cases}$$
+
+Question. Is a state $(1, b, 1)$ with $b$ even ever reached?
+
+(Equivalent to the halting of the BB(6) holdout 1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="odometer">
+<p class="n">Problem 15 · landing on a sparse target</p>
+<h3>Doubling modulo a growing modulus</h3>
+<div class="stmt">Start at $(c, u, v) = (0, 2, 5)$ and repeat one operation:
+$$(c, u, v) \mapsto \begin{cases} (c,\ 2u,\ v+1) &amp; 2u &lt; v,\\ (c-1,\ 2u-v,\ v+1) &amp; 2u &gt; v,\ c \ge 1,\\ (c-1,\ 1,\ v+2) &amp; 2u = v,\ c \ge 1,\\ \bigl(2(v-u-1),\ 2u-v,\ 2u-v+3\bigr) &amp; 2u &gt; v,\ c = 0 \quad\text{(a reset)}. \end{cases}$$</div>
+<p class="ask">Question. Is a state with $c = 0$ and $2u = v$ ever reached?</p>
+<p>So $u$ is doubled modulo a modulus $v$ that grows by one at every operation, and $c$ counts how many wrap-arounds are allowed before a reset. A halt needs $2u = v$ exactly at a reset. In $10^{11}$ operations there were 54 resets; the closest, $(2u-v)/v$, was 0.028.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">(0, 2, 5), (0, 4, 6), (2, 2, 5), (2, 4, 6), (1, 2, 7), (1, 4, 8), (0, 1, 10), (0, 2, 11), (0, 4, 12), (0, 8, 13), ...</dd>
+<dt>checked</dt><dd>10^11 operations, 54 resets</dd>
+<dt>heuristic</dt><dd>A reset finds 2u − v anywhere in [0, v), so a halt has chance about 1/v per reset, and v grows about 1.47 times per reset. A later halt has chance about 10^-10.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC</code> · <a href="1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/explainer.html">explainer</a> · <a href="1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/lean/Doubling.lean"><code>holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/lean/Doubling.lean (halts_iff_op)</code></a></dd>
+<dt>BMO</dt><dd>Not on the BMO list.</dd>
+</dl>
+<p><button class="b" data-copy="Doubling modulo a growing modulus
+
+Start at $(c, u, v) = (0, 2, 5)$ and repeat one operation:
+$$(c, u, v) \mapsto \begin{cases} (c,\ 2u,\ v+1) &amp; 2u &lt; v,\\ (c-1,\ 2u-v,\ v+1) &amp; 2u &gt; v,\ c \ge 1,\\ (c-1,\ 1,\ v+2) &amp; 2u = v,\ c \ge 1,\\ \bigl(2(v-u-1),\ 2u-v,\ 2u-v+3\bigr) &amp; 2u &gt; v,\ c = 0 \quad\text{(a reset)}. \end{cases}$$
+
+Question. Is a state with $c = 0$ and $2u = v$ ever reached?
+
+(Equivalent to the halting of the BB(6) holdout 1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article><article class="pc" id="antihydra">
+<p class="n">Problem 16 · a counter driven by a 3/2 or 4/3 map</p>
+<h3>Antihydra (BMO 2)</h3>
+<div class="stmt">Let $a_0 = 8$ and $a_{n+1} = a_n + \lfloor a_n/2 \rfloor$.</div>
+<p class="ask">Question. Is there a $k$ such that among $a_0, \dots, a_k$ there are more than twice as many odd numbers as even ones?</p>
+<p>Listed for comparison: the statement is the wiki&#x27;s. This repository re-proves the reduction in Lean.</p>
+<dl>
+<dt>first terms</dt><dd class="terms">8, 12, 18, 27, 40, 60, 90, 135, 202, 303, ...</dd>
+<dt>checked</dt><dd>10^6 steps of the walk (x with 584,967 bits)</dd>
+<dt>heuristic</dt><dd>With fair-coin parities p is a walk with drift +1/2 that returns from p with chance φ^-(p+1). After 10^6 steps p = 498,505.</dd>
+<dt>machine</dt><dd><ul><li><code>1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA</code> · <a href="1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/explainer.html">explainer</a> · <a href="1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/proof-status.html">proof status</a></li></ul></dd>
+<dt>Lean</dt><dd><a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/Macro.lean"><code>holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/Macro.lean (halts_iff)</code></a></dd>
+<dt>BMO</dt><dd>This is BMO problem 2 (second part), the community&#x27;s reference cryptid.</dd>
+</dl>
+<p><button class="b" data-copy="Antihydra (BMO 2)
+
+Let $a_0 = 8$ and $a_{n+1} = a_n + \lfloor a_n/2 \rfloor$.
+
+Question. Is there a $k$ such that among $a_0, \dots, a_k$ there are more than twice as many odd numbers as even ones?
+
+(Equivalent to the halting of the BB(6) holdout 1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA from a blank tape; Lean proof in the busy-beaver-explorer repository.)">copy statement (Markdown + LaTeX)</button></p>
+</article></div></section>
+
+<section class="prose">
+  <h2>How the cards were checked</h2>
+  <p>The cards restate maps that Lean proves exactly; each card names the theorem. To guard against slips in the
+  restatement, <code>tools/number-theory/problem_cards.py check</code> codes each card's map as written here and runs
+  the machine itself: the first terms of each orbit must appear, in order, as exact tapes of the run from blank
+  tape (up to 41 terms per card), and for a few hundred small states per card the machine, started from that state's
+  tape, must halt exactly when the card says stop and otherwise reach the card's next state. All cards pass. The
+  "checked" line of each card is how far the orbit has been followed (from
+  <a href="open-problems.html">the open-problems page</a>); the heuristic is a model, not a theorem.</p>
+  <p>Not every Collatz-like holdout fits on a card yet. Several have a proved halts-iff map that takes a long rule
+  table to state (the all-ones family, the base-6 digits machine, the nested counters); those, and the machines whose
+  Lean statement is only one-directional, are on <a href="open-problems.html">the open-problems page</a>, with the
+  ranking on <a href="number-theory.html">the number-theory page</a>.</p>
+  <p>Source: <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/tools/number-theory/problem_cards.json">problem_cards.json</a>, built by
+  <code>tools/number-theory/build_problem_cards.py</code>.</p>
+</section>
+</main>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], ignoredClasses: ['terms']});"></script>
+<script>
+for (const b of document.querySelectorAll('button[data-copy]')) b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'copied'; }
+  catch (e) { b.textContent = 'copy failed: select the text instead'; }
+  setTimeout(() => { b.textContent = 'copy statement (Markdown + LaTeX)'; }, 2000);
+};
+</script>
+</body>
+</html>
