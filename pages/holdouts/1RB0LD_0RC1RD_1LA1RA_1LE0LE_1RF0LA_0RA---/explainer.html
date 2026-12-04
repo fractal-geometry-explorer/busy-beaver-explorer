@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand merged"><b>Decided by an outside Lean proof: it never halts</b><span>An open pull request (37) to DeepMind's cryptids repository proves it in Lean, and the proof was compiled here with only the standard axioms. It is their proof, on their definitions, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
   <div class="col"><p class="lede">It never halts, by DeepMind's Lean proof (compiled here). A block of <code>101</code>s grows by 4/3 each round while a short word at the right end, the tail, gets rewritten. The proof never tracks the tail: it shows every possible rewrite hands back a big enough block.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>3.45&middot;10<sup>30,862</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 6).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>3.06&middot;10<sup>111,528</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>37,000</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>P-map</b><span class="small">The 4/3 map on <code>(101)^n 01</code> is proved in Lean for every n.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>24990</sup> steps</b><span class="small">100,000 rounds of the exact round map without a halt.</span></div>

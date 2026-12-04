@@ -192,6 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand here"><b>Decided: it never halts</b><span>Proved in this repository, checked by Lean and by Coq. The ledger below says what each part rests on.</span></p>
   <div class="col"><p class="lede">No. For its first 1.67&times;10<sup>10</sup> steps this machine goes through five ever longer epochs; then it settles into an exact repeating pattern, a <em>bouncer</em>: the head sweeps between the two ends, and every two sweeps one more block of 13 cells appears on the left while a fixed stretch of 222,182 cells is carried along. Lean proves that the pattern repeats for ever and, chunk by chunk, that the run from blank tape gets there.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>11</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>never halts</b><span class="small"><code>nonhalting</code>, proved in Lean (kernel + <code>native_decide</code>).</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>C k &rarr; C k+1</b><span class="small">One period, for every k: 184k + 3,029,040 steps.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>1.67&times;10<sup>10</sup></b><span class="small">The step at which the run reaches C 7, checked in eight chunks.</span></div>

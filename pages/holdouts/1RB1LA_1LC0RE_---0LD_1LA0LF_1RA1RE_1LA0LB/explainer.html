@@ -193,7 +193,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <div class="col"><p class="lede">Nobody knows. The tape is a list of blocks of 1s, and the head keeps cutting the block next to it in half, one half for each neighbour. Lean proves that the machine halts exactly when one explicit orbit of block lists runs out of blocks on the left, which takes an exact coincidence such as a lone block of 3·(2^m − 1) ones: a question about the binary digits of a number, like Collatz.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev k">Kernel</span><b>halts &hArr; orbit of G halts</b><span class="small">Proved in Lean: halting from blank tape is exactly the orbit question for the map G on two block lists.</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>1.5&middot;10<sup>24</sup> steps</b><span class="small">No halt: 10<sup>9</sup> applications of the accelerated map, followed with exact step counts by a C program.</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>1.14&middot;10<sup>25</sup> steps</b><span class="small">No halt (accelerated run); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>7</sup> applications</b><span class="small">No halt, proved in Lean (1.9&middot;10<sup>18</sup> steps); the first 20,000 by the kernel alone.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>3&middot;(2<sup>m</sup> &minus; 1)</b><span class="small">The length of a lone left block that would halt the machine.</span></div>
   </div>

@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows. The machine runs a Collatz-like map on the number of 1s (about ×10/3 per phase), and when the count is 2 mod 3 it leaves a small remnant on the tape that later phases absorb. Lean proves the map, remnants included, through 61,963 phases from blank tape: if it ever halts, it takes more than 2^6953 steps.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>5.29&middot;10<sup>102,641</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 2).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>9.21&middot;10<sup>324,379</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>187,000</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>&gt; 2<sup>6953</sup> steps</b><span class="small">A halt, if any, comes later (2,000 proved phases).</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>61,963 phases</b><span class="small">Covered by the proved map; a halt would take over 2<sup>215260</sup> steps.</span></div>

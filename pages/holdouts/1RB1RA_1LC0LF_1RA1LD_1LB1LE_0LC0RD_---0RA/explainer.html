@@ -192,7 +192,9 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows, but the reason has changed. The tangle on this machine's tape is fully decoded: a word in two letters, and a stack of bookmarks that makes the head rewrite the word again and again from the inside. Halting turns out to be one unlucky case that can only come up on the rare occasions when the head runs all the way to the right end of the tape.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>12</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>19 letters</b><span class="small">The shortest words on which the machine halts: the conjecture that kept it alive forever is false.</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>1.3&middot;10<sup>13</sup> steps</b><span class="small">No halt, proved in Lean; the deepest Lean bound in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>2,097,152 visits</b><span class="small">of the real run followed exactly (1.3&middot;10<sup>13</sup> steps): no halt, checked by Lean.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>about 1 in 250</b><span class="small">The estimated chance of a halt each time a visit reaches the right end; 31 such visits so far.</span></div>
   </div>

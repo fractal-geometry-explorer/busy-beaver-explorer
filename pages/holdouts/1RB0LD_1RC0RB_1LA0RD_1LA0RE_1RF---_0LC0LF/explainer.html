@@ -192,6 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows. A binary counter next to a fixed cell gets 1 at each visit of the head, and each visit also travels far to the right to update a second, nested counter. The one way to stop needs state D to read two 1s in a row, which has never happened.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev c">Computed</span><b>20,000,000,000 steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>31 rules</b><span class="small">Event rules proved in Lean for every size.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>44.7%</b><span class="small">Of the 13.8 million events of 3&middot;10<sup>9</sup> steps follow them.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>D&gt; 1 1</b><span class="small">From it the machine halts (Lean <code>halt_ctx</code>); every halt passes through it (from the table).</span></div>

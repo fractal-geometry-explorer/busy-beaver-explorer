@@ -193,7 +193,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <div class="col"><p class="lede">Nobody knows. The left end of the tape is a binary counter: one-cell bits between blocks of 10s, and every time a bit is cleared the block after it pays one copy. It can only halt if two neighbouring blocks run out at the same time.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>1000</sup> steps</b><span class="small">No halt, proved in Lean: a run-length simulator that makes whole runs of decrements in one jump.</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>5·10<sup>9</sup> steps</b><span class="small">No halt in the C simulator.</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>2.71&middot;10<sup>129</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>0 0 0 0 1</b><span class="small">A halt needs the head in A on four 0s in a row (Lean).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>binary decrement</b><span class="small">One visit of the left end decrements the counter, proved for every number of borrows.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>7 / 400</b><span class="small">Perturbed block lengths halt in about 2% of trials: the lengths matter.</span></div>

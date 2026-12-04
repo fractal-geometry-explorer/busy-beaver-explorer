@@ -192,6 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand here"><b>Decided: it halts</b><span>Proved in this repository, checked by Lean and by Coq. The ledger below says what each part rests on.</span></p>
   <div class="col"><p class="lede">Yes, it halts, and Lean has checked the proof. Behind two counters ticking together this machine is a small rewriting system: blocks <code>000</code>/<code>100</code> that act as binary digits, blocks <code>1010</code> that double the visits passing through, and a block <code>1011</code> that stops the machine. For 161,210 rounds the trap never forms; in round 161,211 it does. Nobody could watch that happen: it takes about 10<sup>24,266</sup> steps.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>11</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>halts</b><span class="small"><code>halts_from_blank</code>, proved in Lean (kernel + <code>native_decide</code> for the checker run).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>Visit law</b><span class="small">The machine as a rewriting system on streams; the checker and its correctness proof.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>round 161,211</b><span class="small">The first round in which a visit meets <code>1011</code>.</span></div>

@@ -244,6 +244,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows. A zone of about a hundred cells is rewritten again and again by passes coming from the right, where a block of 111110 words keeps growing. The machine stops only if a pass gets through the whole zone and finds a lone 1 at the very left end of the tape. Eleven passes got there in the first 2.5·10<sup>10</sup> steps and none stopped the machine.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>11</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>0 0 1 E&gt; 0</b><span class="small">The halting pattern: a pass meets a block of length 1 with two 0s on its left.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>(111110)<sup>n</sup></b><span class="small">Crossing the block of words is proved not to depend on its length.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>1.5&middot;10<sup>39</sup> steps</b><span class="small">No halt, by compiled evaluation of the cascade a period at a time (Lean).</span></div>
