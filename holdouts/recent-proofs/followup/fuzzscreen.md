@@ -252,3 +252,42 @@ passes turn them back into `11`s in a carry-like ripple, without reaching `F> 00
 needs that end zone as an exact finite system (which even-run tails occur and how a visit of the head rewrites them),
 in place of the free zone of `nd`. With the bulk now closed in the abstraction, that is the one remaining piece.
 No verdict changes.
+
+## Fifth follow-up (5 December): explicit side automata for `1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB`
+
+**Tool.** `tools/c/dfa_ctl.cpp` is a closed-set search in which each side of the window is an explicit DFA, read from
+the far end towards the head. The search starts from the real configuration at step T, a push into a dead state is a
+violation, and a pop ranges over all predecessors. If the set closes, it writes the whole set as a certificate. The
+side automata come from `holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/py/sidelangs.py`, which builds them
+from the facts measured so far:
+
+- **Right side:** blank, then one of the 36 stable end tails (`data/rightend_endings.txt`), then the R-form.
+- **Left side:** blank, then the big block, then the L-form.
+- **Exact run lengths:** every run is counted exactly up to M = 24 cells, and after that by parity only.
+- **Block length:** the block is at least 24 cells long and even.
+- **A coupled length counter (MC = 40):** each side counts its middle region (R-form or L-form), so a pop lowers one
+  counter by exactly one while the push raises the other. This stops the abstraction from bringing the block and the
+  end tail next to the head at the same time.
+- **Measured end-zone words:** when the head works at the right end, the end tail lies partly left of the head and
+  the right side leaves the R-form. These words were collected from 10⁹ steps of the real run (151 left words, 640
+  right words; `c/endzone_*_words.c`, `data/endzone_*_words.txt`) and added as tries.
+
+**What each refinement fixed.**
+
+| Version | K | Result |
+|---|---|---|
+| R-form and L-form only | 6 to 12 | violations: the big block shrinks to a few cells (left end) and the end tail leaks left of the head (right end) |
+| plus run counters and the block minimum | 6, 8 | the block is kept; the abstraction still brings the end tail next to the block |
+| plus the coupled length counter | 6 to 10 | the block-to-tail leak is gone; what remains are violations at the right end |
+| plus the measured end-zone words (with R-form allowed after them) | 6 | **abstract halt**: a stable-looking tail followed by free R-form lets an F pass end on `F> 0 0 1` |
+| plus the words, nothing after them | 6 | violation: an F pass erases a long `(01)ⁿ` stretch next to end tail 30, then a D pass writes a `00` in front of that tail |
+
+**Where it stands.** The bulk of the tape is now handled exactly. Every remaining failure happens when the head
+reaches the right end after erasing a long `(01)ⁿ` stretch. Such stretches are real: right of the head there are up
+to 19 consecutive 1-runs of length 1 in 5·10⁸ steps, and the number seems to grow. Next to the end tail they produce
+tail shapes that the finite word lists do not cover. To close the proof, the end zone has to be modelled as a
+rewriting system on (tail, length of the `(01)ⁿ` stretch in front of it) and not as a finite list. That is the next step.
+
+`c/ctl_observe.cpp` replays the real run and reports which configurations on an abstract violation path ever occur.
+It helps find where a model first goes wrong, but only roughly: harmless guesses made while popping also count as
+"unseen". No verdict changes.
