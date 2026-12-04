@@ -125,6 +125,46 @@ def main_text(e):
     return t
 
 
+DM_MORE = {
+    "dm_odometer": ("An odometer reduction",
+                    "proves <code>HasOdometerReduction target</code>: from blank tape the run enters a closed system in "
+                    "which one half of the tape holds a mixed-radix odometer, a stack of short digit words whose value "
+                    "doubles, doubles and adds one, or is divided by a base of at least 2 as words are pushed, and "
+                    "counts down by one on each return, closed under the machine's steps up to halting"),
+    "dm_wordrun": ("A word-run reduction",
+                   "proves <code>IsWordRunCryptid target</code>: from blank tape the run enters a closed family of "
+                   "configurations in which each half of the tape is a stack of runs of short words (with at most two "
+                   "counters at the bottom and at most eight modes); each macro step either stays in the family and "
+                   "makes strict progress or reaches a halt within 32 steps, and the family reaches every stack depth"),
+}
+
+
+def dm_more_entry(r, name, what):
+    """An "elsewhere" entry for a reduction in an open (or merged) cryptids pull request, built here or not."""
+    dm = external()["deepmind"]
+    link = (f"<a href=\"{dm['repo']}/blob/{r['commit']}/BusyBeaver/BB6/{r['path']}\">"
+            f"{html.escape(r['path'].rsplit('/', 1)[-1])}</a> in "
+            f"<a href=\"{dm['repo']}/pull/{r['pr']}\">google-deepmind/cryptids pull request {r['pr']}</a> "
+            f"(Tom Zahavy, commit <code>{r['commit']}</code>, {r['date']}; " + stack_merged(r) + ")")
+    text = (f"{link} {what}. This turns the question into one about that system; it does not say whether the "
+            "machine halts. " + (f"The file replaces their earlier <code>{r['upgraded']}</code> proof. " if r.get("upgraded") else ""))
+    c = r.get("compiled")
+    if not c:
+        return {"kind": "report", "title": f"Reported: {name.lower()} in DeepMind's Lean (halting stays open)",
+                "text": text + "It has not been compiled here."}
+    return {"kind": "proof", "title": f"{name} in DeepMind's Lean, compiled here (halting stays open)",
+            "text": text + f"We built it with Lean {c['lean']} on {c['date']} at the pull request's head "
+                    f"(commit <code>{c['at']}</code>): the theorem <code>{html.escape(c['theorem'])}</code> rests only "
+                    f"on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine."}
+
+
+def stack_merged(sr):
+    """Merge state of a cryptids stack-reduction file, for its link text."""
+    g = sr.get("main")
+    return (f"merged into their main branch on {g['date']}, merge commit <code>{g['merge']}</code>"
+            if g else "open, not merged into their main branch")
+
+
 def deepmind_entry(M, e, decision):
     """The "elsewhere" entry for a machine's Lean file in google-deepmind/cryptids."""
     dm = external()["deepmind"]
@@ -228,7 +268,7 @@ def dm_detail(entry, M, key):
             f"\n<p class=\"src\">Quoted from the module docstring of <code>{html.escape(d['path'].split('BB6/')[-1])}</code> "
             f"(commit <code>{d['commit']}</code>, {d['date']}, {d['lines']:,} lines); math is shown as plain text. "
             "This is their description, not something checked here.</p>")
-    return dict(entry, detail={"summary": "Their description of the reduction" if key == "dm_stack"
+    return dict(entry, detail={"summary": "Their description of the reduction" if key.startswith("dm_")
                                else "Their description of the file", "html": body})
 
 
@@ -443,7 +483,7 @@ def elsewhere(M, decision="open"):
         link = (f"<a href=\"{dm['repo']}/blob/{sr['commit']}/BusyBeaver/BB6/{sr['path']}\">"
                 f"{html.escape(sr['path'].rsplit('/', 1)[-1])}</a> in "
                 f"<a href=\"{dm['repo']}/pull/{sr['pr']}\">google-deepmind/cryptids pull request {sr['pr']}</a> "
-                f"(Tom Zahavy, commit <code>{sr['commit']}</code>, {sr['date']}; open, not merged into their main branch)")
+                f"(Tom Zahavy, commit <code>{sr['commit']}</code>, {sr['date']}; " + stack_merged(sr) + ")")
         out.append(dm_detail({"kind": "report", "title": "Reported: a stack reduction in DeepMind's Lean (halting stays open)",
                               "text": f"{link} proves <code>HasStackReduction target</code>: from blank tape the run enters a "
                                       "family of configurations described by stacks of digit tuples, with bounded-prefix "
@@ -457,7 +497,7 @@ def elsewhere(M, decision="open"):
         link = (f"<a href=\"{dm['repo']}/blob/{sr['commit']}/BusyBeaver/BB6/{sr['path']}\">"
                 f"{html.escape(sr['path'].rsplit('/', 1)[-1])}</a> in "
                 f"<a href=\"{dm['repo']}/pull/{sr['pr']}\">google-deepmind/cryptids pull request {sr['pr']}</a> "
-                f"(Tom Zahavy, {sr['date']}; open, not merged into their main branch)")
+                f"(Tom Zahavy, {sr['date']}; " + stack_merged(sr) + ")")
         out.append({"kind": "proof", "title": "A stack reduction in DeepMind's Lean, compiled here (halting stays open)",
                     "text": f"{link} proves <code>HasStackReduction target</code>: from blank tape the run enters a family of "
                             "configurations described by stacks of digit tuples, with bounded-prefix views at both ends, "
@@ -466,8 +506,13 @@ def elsewhere(M, decision="open"):
                             + (f"The file replaces an earlier <code>is_stack_cryptid</code> proof. " if sr.get("upgraded") else "")
                             + f"We built it with Lean {c['lean']} on {c['date']} at the head of the stacked pull requests 55 to 58 "
                             f"(commit <code>{c['at']}</code>): the theorem <code>{html.escape(c['theorem'])}</code> rests only "
-                            f"on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine."})
+                            f"on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine."
+                            + (" The file merged into their main branch is identical to the one built here." if sr.get("main", {}).get("identical") else "")})
         out[-1] = dm_detail(out[-1], M, "dm_stack")
+    for key, (name, what) in DM_MORE.items():
+        r = e.get(key)
+        if r:
+            out.append(dm_detail(dm_more_entry(r, name, what), M, key))
     k = wiki_entry(M)
     if k:
         out.append(k)

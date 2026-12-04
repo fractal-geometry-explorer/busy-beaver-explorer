@@ -94,6 +94,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card proof">
+        <h3>An odometer reduction in DeepMind's Lean, compiled here (halting stays open)</h3>
+        <p><a href="https://github.com/google-deepmind/cryptids/blob/eae1520/BusyBeaver/BB6/Accelerations/OdometerReduction/M_1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.lean">M_1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/60">google-deepmind/cryptids pull request 60</a> (Tom Zahavy, commit <code>eae1520</code>, 3 December 2026; open, not merged into their main branch) proves <code>HasOdometerReduction target</code>: from blank tape the run enters a closed system in which one half of the tape holds a mixed-radix odometer, a stack of short digit words whose value doubles, doubles and adds one, or is divided by a base of at least 2 as words are pushed, and counts down by one on each return, closed under the machine's steps up to halting. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 4 December 2026 at the pull request's head (commit <code>eae1520</code>): the theorem <code>BusyBeaver.M_1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.has_odometer_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine.</p>
+      </div>
       <div class="card label">
         <h3>Community label</h3>
         <p>In the community's BB(6) tracker the machine's class is <b>Shift-overflow counter</b>. These are labels read off the run by others, not results.</p>
