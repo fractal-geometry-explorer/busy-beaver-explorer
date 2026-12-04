@@ -25,8 +25,8 @@ in the same time (e.g. `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` at K 2 with t
 5 s each). `affine="off"` keeps none. Command line: `--affine=exp|all|off`.
 
 Affine rules are not combined with residue splits (#713): a split proof must still end with each length its own
-variable plus a constant. A recorded run (`record=True`, for `rleaccel_lean`) proves no affine rule, since the Lean
-writer does not handle them yet.
+variable plus a constant. A recorded run (`record=True`, for `rleaccel_lean`) does prove affine rules; `rleaccel_lean` writes them
+(`r<i>_pow`, `r<i>_iter`), and `rleaccel_halt` uses them in halt certificates (`halt-certificates.md`).
 
 ## Checks
 
