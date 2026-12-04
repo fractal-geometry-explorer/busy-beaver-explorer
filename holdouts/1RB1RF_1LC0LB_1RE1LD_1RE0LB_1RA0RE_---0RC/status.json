@@ -137,6 +137,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 9.88&middot;10<sup>13</sup> steps (accelerated run, blocks of 4 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 459,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 9.88&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC 4b 459400000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Why no regular invariant works: the block is unsafe under free sends",
    "added": true,
    "text": "Taken alone, the block misbehaves under some orders of its two operations: from an all-zero block the sends A, E, A, A, A, E, A, A, E make the head come back in state C instead of B or D (direct simulation). The real run avoids such orders by the timing of the window's counters, so a proof has to carry the exact relation between window and block; closed regular tape languages (CTL, n-gram CPS) cannot.",
@@ -191,6 +197,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has been followed for 1.1&middot;10<sup>17</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "9.88&middot;10<sup>13</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol)."
+   },
    {
     "level": "native",
     "value": "only in a B-overflow",
@@ -283,7 +294,7 @@
    }
   ]
  },
- "summary": "A binary counter at the left end (+39 or +42 every 8 sweeps) facing a base-3 counter written over the growing block; Lean proves a halt can only come in a B-overflow transient (not the first); the transient is now fully decoded and followed exactly to 1.1*10^17 steps (16 transients, no halt), but its end state depends number-theoretically on the width and the proof that it always recovers is missing: open.",
+ "summary": "A binary counter at the left end (+39 or +42 every 8 sweeps) facing a base-3 counter written over the growing block; Lean proves a halt can only come in a B-overflow transient (not the first); the transient is now fully decoded and followed exactly to 1.1*10^17 steps (16 transients, no halt), but its end state depends number-theoretically on the width and the proof that it always recovers is missing: open. Accelerated run: no halt in 9.88e13 steps.",
  "family": "odometer: binary counter (+39/+42 per 8 sweeps) against a base-3 block counter",
  "decision": "open"
 }

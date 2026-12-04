@@ -195,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 6.53&middot;10<sup>10</sup> steps (accelerated run, blocks of 6 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,323,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.53&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA 6b 2323600000</code></p>
+      </div>
+      <div class="card">
         <h3>The growth cycle: visit and step counts</h3>
         <p>C(r) reaches C(r + 321,042,928) after 116,320,154 arrivals at the left end and 650,373,336,347,246,654 + 4,382,930,856 (r &minus; 65) steps. That C(r) reaches C(r + 321,042,928) is a Lean theorem (above); the counts come from two symbolic simulators that agree (<code>py/closure/accel.py</code> and the model of the Lean executor, <code>py/replay/engine.py</code>), checked against numeric runs from C(65), C(67), C(79) and three periods of the real run; 17 injected defects are all reported.</p>
         <p class="where"><code>py/closure/cycle.py check</code>, <code>mutate</code>, <code>instance</code>; <code>py/replay/gen.py --check</code></p>

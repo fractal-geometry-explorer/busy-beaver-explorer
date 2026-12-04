@@ -153,6 +153,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/ws.py</code>, <code>py/cyc.py</code>, <code>py/lin.py</code>, <code>py/far.py</code>; checks <code>py/test_ws.py</code>, <code>py/test_cyc.py</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 4.90&middot;10<sup>10</sup> steps (accelerated run, blocks of 6 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,382,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 4.90&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC 6b 2382800000</code></p>
+      </div>
+      <div class="card">
         <h3>The last run decides by its length mod 6</h3>
         <p>When the head enters the last run of ones 1<sup>r</sup> (blank after it) moving right, it halts iff it is in E with r &equiv; 2 (mod 6) or in A with r &equiv; 1 (mod 6); otherwise it turns back. Finite check for r &le; 300, extended to all r for E by <code>ones_to_words</code>. With windows of 7 cells the closed tape language also needs r &ge; 6.</p>
         <p class="where"><code>py/lastrun.py</code>; <code>python3 -m bbtools.ctl 1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC 7</code></p>

@@ -47,6 +47,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 2.40&middot;10<sup>15</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 928,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.40&middot;10<sup>15</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC 2b 928400000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The sweep map ignores the block; the events",
    "text": "At each visit of the left end in state D the tape is <code>D&gt;0 1^n R</code>. The visit-level simulator <code>memosim</code> (8 block cells and R, the rest by formula) agrees with the direct run in block, R and step count at each of 20,000 visits after visit 200. Events after visits 5, 9, 29, 137 and 167,887: at the last one the block is 1<sup>335,500</sup>, the head leaves the region in state C at step 84,443,579,279, and the new region is 167,752 pairs <code>01</code> plus a 305-cell tail (335,809 cells).",
    "where": "<code>holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE/c/memosim.c</code>, <code>c/resetsim.c</code>"
@@ -89,6 +95,11 @@
  "explainer": {
   "lede": "Nobody knows, and it may stay that way. This machine keeps a block of ones that grows at every sweep and, behind it, a region that changes like a scrambled odometer eating a reservoir. Only when the reservoir is used up can the machine stop, and each time that moment has passed the next one is unimaginably further away. This page runs the real machine in your browser and explains the pieces.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.40&middot;10<sup>15</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "84,443,579,279",
@@ -167,6 +178,6 @@
   ]
  },
  "family": "chaotic counter eating a reservoir (cryptid-like; events at far-end contacts)",
- "summary": "A chaotic counter eats a reservoir behind a growing block; far-end contacts (events) after sweeps 5, 9, 29, 137 and 167,887 (step 84,443,579,279) did not halt, the next is about 2^19,000 sweeps away, and in short-block models about a quarter of contacts halt.",
+ "summary": "A chaotic counter eats a reservoir behind a growing block; far-end contacts (events) after sweeps 5, 9, 29, 137 and 167,887 (step 84,443,579,279) did not halt, the next is about 2^19,000 sweeps away, and in short-block models about a quarter of contacts halt. Accelerated run: no halt in 2.40e15 steps.",
  "decision": "open"
 }

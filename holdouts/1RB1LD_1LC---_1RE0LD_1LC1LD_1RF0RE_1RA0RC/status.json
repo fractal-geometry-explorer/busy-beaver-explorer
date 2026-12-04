@@ -40,6 +40,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 2.85&middot;10<sup>13</sup> steps (accelerated run, blocks of 4)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 438,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.85&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC 4 438400000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: power/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.514). Right of the start it grows like a power of the step count other than 1/2 (fitted exponent 0.181).",
@@ -73,6 +79,11 @@
  "explainer": {
   "lede": "Nobody knows. This page runs the machine in your browser and describes the structure seen in its run.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.85&middot;10<sup>13</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -138,7 +149,7 @@
    }
   ]
  },
- "summary": "Bouncer growing to the left: blocks of the word 10 separated by short separators (110, 0, 11 110, ...) that act as counter digits; the first block grows steadily, block lengths fall off to the right.",
+ "summary": "Bouncer growing to the left: blocks of the word 10 separated by short separators (110, 0, 11 110, ...) that act as counter digits; the first block grows steadily, block lengths fall off to the right. Accelerated run: no halt in 2.85e13 steps.",
  "family": "bouncer with a multi-digit counter of 10 blocks (chaotic)",
  "decision": "open"
 }

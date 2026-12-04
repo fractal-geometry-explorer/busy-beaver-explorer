@@ -71,6 +71,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 6.20&middot;10<sup>13</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 288,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.20&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD 6b 288800000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The work in W is local",
    "text": "In 3&middot;10<sup>7</sup> visits the head never goes more than 1,202 cells below the foot of the run, W eats at most 14 cells of the run in one visit (none in 68% of the visits), and the left half of W is never read again.",
    "where": "<code>c/runsim.c</code>, README"
@@ -115,6 +121,11 @@
  "explainer": {
   "lede": "Nobody knows whether it halts. Its tape is an irregular word followed by a long run of ones, and each visit of the right end adds one to the run. A halt needs the word to eat the whole run first; so far the run is winning, 137,905 cells after 2·10<sup>10</sup> steps.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "6.20&middot;10<sup>13</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "right edge",
@@ -193,5 +204,5 @@
  },
  "family": "unary visit counter fed to an irregular word",
  "decision": "open",
- "summary": "The tape is an irregular word W and a run of 1s that counts the visits (Lean); it halts iff W eats the whole run between two visits (Lean: halt only at the right edge). Exact simulation with the run as a number: no halt in 3·10^7 visits (8.6·10^14 steps), the run gains 0.96 a visit, W eats at most 14 cells in a visit with a geometric tail. Mirror-image sibling of 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB."
+ "summary": "The tape is an irregular word W and a run of 1s that counts the visits (Lean); it halts iff W eats the whole run between two visits (Lean: halt only at the right edge). Exact simulation with the run as a number: no halt in 3·10^7 visits (8.6·10^14 steps), the run gains 0.96 a visit, W eats at most 14 cells in a visit with a geometric tail. Mirror-image sibling of 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB. Accelerated run: no halt in 6.20e13 steps."
 }

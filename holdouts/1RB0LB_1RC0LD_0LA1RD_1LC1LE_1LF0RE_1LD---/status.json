@@ -42,6 +42,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 6.20&middot;10<sup>11</sup> steps (accelerated run, blocks of 4 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,049,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.20&middot;10<sup>11</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD--- 4b 1049600000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: sqrt/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.384). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.378).",
@@ -103,6 +109,11 @@
   "facts": [
    {
     "level": "trusted",
+    "value": "6.20&middot;10<sup>11</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol)."
+   },
+   {
+    "level": "trusted",
     "value": "10<sup>9</sup> steps",
     "text": "No halt in the C simulator; 10,084 cells visited."
    },
@@ -162,6 +173,6 @@
   ]
  },
  "family": "two periodic regions with a working boundary (zig-zag), period 26 on the left",
- "summary": "Two periodic regions, a 26-cell word repeated on the left and a finer pattern on the right, meet at an irregular boundary where the head works in short zig-zags; both grow like the square root of time. Open.",
+ "summary": "Two periodic regions, a 26-cell word repeated on the left and a finer pattern on the right, meet at an irregular boundary where the head works in short zig-zags; both grow like the square root of time. Open. Accelerated run: no halt in 6.20e11 steps.",
  "decision": "open"
 }

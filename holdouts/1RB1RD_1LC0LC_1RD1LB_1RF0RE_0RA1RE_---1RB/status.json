@@ -64,6 +64,12 @@
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB 6 3600 mirror</code>; <code>holdouts/regaccel.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 7.16&middot;10<sup>15</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 423,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 7.16&middot;10<sup>15</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB 6b 423000000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Next event about 2<sup>2400</sup> sweeps away",
    "text": "The near zone eats about 7 cells of reservoir per doubling of the number of sweeps; the reservoir has about 16,600 cells.",
@@ -105,6 +111,11 @@
  "explainer": {
   "lede": "Nobody knows. A block of repeated words grows at every sweep; behind it a scrambled counter nibbles at a long reservoir, and once in a long while a sweep runs through the whole reservoir and disturbs the far end. This page runs the real machine in your browser and explains the pieces.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "7.16&middot;10<sup>15</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "16,724 cells",
@@ -186,6 +197,6 @@
   ]
  },
  "family": "two chaotic counters around a reservoir of five-runs (cryptid-like)",
- "summary": "A block of 011111 words grows at the left; behind it a chaotic near zone eats a reservoir of runs of five 1s (about 7 cells per doubling of sweeps) while rare sweeps cross the reservoir and change a far zone; events after sweeps 33 and 8,347, the next about 2^2400 sweeps away.",
+ "summary": "A block of 011111 words grows at the left; behind it a chaotic near zone eats a reservoir of runs of five 1s (about 7 cells per doubling of sweeps) while rare sweeps cross the reservoir and change a far zone; events after sweeps 33 and 8,347, the next about 2^2400 sweeps away. Accelerated run: no halt in 7.16e15 steps.",
  "decision": "open"
 }

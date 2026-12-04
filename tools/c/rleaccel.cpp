@@ -22,6 +22,10 @@
 //   options: --seconds S   stop after S seconds (probe included) at the end of a slice of 5,000,000 macro steps; the
 //                          macro count printed then repeats the run exactly with the K printed
 //            --tape        also print the final tape (for tools/tests/test_rleaccel_cpp.py)
+//            --tc          record test for translated cyclers, as tools/py/bbtools/tcrec.py: when the head faces the
+//                          blank end in a state seen there before and the far stack agrees with that earlier event on
+//                          every run touched since (top runs equal, deepest touched run contained in a run of the same
+//                          symbol), the machine repeats that segment forever, shifted: DOES NOT HALT
 //   prints lines "macro N steps S cells W"; with a checkpoint file the tape is saved there and a later call resumes
 //   (rules are learned again after a resume, so macro counts then differ from an uninterrupted run; steps are exact).
 #include <cstdio>
@@ -143,6 +147,7 @@ static void spush(vector<SRun> &st, int ns, const SRun &c) {
 }
 
 static const uint64_t maxloop = 4000; static const i64 gen_thresh = 4;
+static bool G_TC = false;   // --tc: every Sim runs the record test
 
 struct Sim {
     int K, bw; bool back;   // bw = number of blocks carried behind the head (0: plain blocks)
@@ -155,6 +160,64 @@ struct Sim {
     unordered_map<Key, vector<Rule>, KeyHash> rules;
     unordered_map<Key, int, KeyHash> fails;
     uint64_t nrules = 0, njumps = 0, nproofs = 0, proofcost = 0;
+    // record test for translated cyclers (--tc; tools/py/bbtools/tcrec.py): events when the head faces the blank end
+    struct TcEv { int q; uint64_t nmacro; U256 steps; size_t cummin, len; vector<Run> snap; u128 cells; };
+    bool tc = G_TC; size_t tc_events = 400, tc_maxruns = 200;
+    vector<TcEv> tcev[2], tcanc[2]; uint64_t tccount[2] = {0, 0}; size_t tcmin[2] = {SIZE_MAX, SIZE_MAX};
+    string tcinfo; uint64_t ntc_checks = 0;
+    inline void tc_touch() {
+        if (L.size() < tcmin[0]) tcmin[0] = L.size();
+        if (R.size() < tcmin[1]) tcmin[1] = R.size();
+    }
+    void tc_jump(size_t nL, size_t nR) {   // a jump reads and writes only the W runs nearest the head
+        size_t v0 = nL > (size_t)W ? nL - W : 1, v1 = nR > (size_t)W ? nR - W : 1;
+        if (v0 < tcmin[0]) tcmin[0] = v0;
+        if (v1 < tcmin[1]) tcmin[1] = v1;
+        tc_touch();
+    }
+    static u128 tc_cells(const vector<Run> &far) { u128 c = 0; for (size_t i = 1; i < far.size(); i++) c += (u128)far[i].cnt; return c; }
+    void tc_event() {
+        if (!live()) return;
+        int side;
+        if (d == 1 && R.size() == 1 && R[0].cnt == INF) side = 0;
+        else if (d == -1 && L.size() == 1 && L[0].cnt == INF) side = 1;
+        else return;
+        vector<Run> &far = side == 0 ? L : R;
+        vector<TcEv> &ev = tcev[side];
+        size_t seg = tcmin[side];
+        tcmin[side] = far.size();
+        vector<TcEv> &anc = tcanc[side];
+        for (auto &e : ev) if (seg < e.cummin) e.cummin = seg;
+        for (auto &e : anc) if (seg < e.cummin) e.cummin = seg;
+        // the recent events, then the anchors (events number 2^j, kept while younger ones accumulate, so a period of
+        // any number of events is found once an anchor lies in the cycle)
+        for (size_t j = ev.size() + anc.size(); j-- > 0;) {
+            TcEv &e = j < anc.size() ? anc[j] : ev[j - anc.size()];
+            if (e.q != q) continue;
+            ntc_checks++;
+            size_t n1 = e.len - (e.cummin - 1);
+            if (n1 > e.snap.size() || n1 > far.size()) continue;
+            const Run *s1 = &e.snap[e.snap.size() - n1], *s2 = &far[far.size() - n1];
+            bool ok = s1[0].sym == s2[0].sym;
+            for (size_t i = 1; ok && i < n1; i++) ok = s1[i].sym == s2[i].sym && s1[i].cnt == s2[i].cnt;
+            if (!ok) continue;
+            i128 c1 = s1[0].cnt, c2 = s2[0].cnt;
+            if (c1 == INF && c2 != INF) continue;
+            if (c1 != INF && c2 != INF && c2 < c1) continue;
+            u128 shift = (tc_cells(far) - e.cells) * (u128)K;
+            tcinfo = string(side == 0 ? "right" : "left") + " records, state " + to_string(q) + ", macro " + to_string(e.nmacro)
+                     + " -> " + to_string(nmacro) + ", " + to_string(n1) + " runs compared, shift " + dec(shift) + " cells";
+            nonhalt = "translated cycle (record test)";
+            return;
+        }
+        TcEv e; e.q = q; e.nmacro = nmacro; e.steps = steps; e.cummin = far.size(); e.len = far.size(); e.cells = tc_cells(far);
+        size_t n = far.size() < tc_maxruns ? far.size() : tc_maxruns;
+        e.snap.assign(far.end() - n, far.end());
+        uint64_t c = ++tccount[side];
+        if ((c & (c - 1)) == 0) { anc.push_back(e); if (anc.size() > 3) anc.erase(anc.begin()); }
+        ev.push_back(move(e));
+        if (ev.size() > tc_events) ev.erase(ev.begin());
+    }
 
     Sim(int k, int w) : K(k), bw(w), back(w > 0) {
         size_t nq = (size_t)NST << (bw * K);
@@ -353,9 +416,10 @@ struct Sim {
             Key s = sig();
             auto ri = rules.find(s);
             bool done = false;
+            size_t nL0 = L.size(), nR0 = R.size();
             if (ri != rules.end()) for (auto &r : ri->second) if (apply_rule(r)) { done = true; break; }
             if (overflow_) { nmacro--; break; }
-            if (done) { past.clear(); continue; }
+            if (done) { if (tc) { tc_jump(nL0, nR0); tc_event(); } past.clear(); continue; }
             auto pi = past.find(s);
             bool hadold = pi != past.end(); uint64_t oldn = hadold ? pi->second.nmacro : 0;
             if (hadold) {
@@ -368,6 +432,7 @@ struct Sim {
                         vector<Rule> &v = rules[s]; v.push_back(r); nrules++;
                         if (apply_rule(v.back())) {
                             if (overflow_) { nmacro--; break; }
+                            if (tc) { tc_jump(nL0, nR0); tc_event(); }
                             past.clear(); continue;
                         }
                     } catch (ProofFail &) { fails[s]++; }
@@ -380,7 +445,9 @@ struct Sim {
             past[s] = p;
             if (past.size() > 20000) past.clear();
             if (rules.size() > 200000) { rules.clear(); fails.clear(); }
+            if (tc) tc_touch();
             basic();
+            if (tc) { tc_touch(); tc_event(); }
             if (steps > SMAX) overflow_ = true;
         }
     }
@@ -503,16 +570,18 @@ int main(int argc, char **argv) {
     if (!parse(argv[1])) { fprintf(stderr, "cannot parse machine\n"); return 2; }
     uint64_t mx = strpbrk(argv[3], "eE.") ? (uint64_t)strtod(argv[3], 0) : strtoull(argv[3], 0, 10);
     unique_ptr<Sim> sp;
-    const char *ck = 0; long every = 900; bool dump = false; double probe_each = 2, limit = 0;
+    const char *ck = 0; long every = 900; bool dump = false, tcflag = false; double probe_each = 2, limit = 0;
     int npos = 0;
     for (int i = 4; i < argc; i++) {
         if (strcmp(argv[i], "--tape") == 0) dump = true;
+        else if (strcmp(argv[i], "--tc") == 0) tcflag = true;
         else if (strcmp(argv[i], "--seconds") == 0 && i + 1 < argc) limit = atof(argv[++i]);
         else if (strcmp(argv[i], "--probe") == 0 && i + 1 < argc) probe_each = atof(argv[++i]);
         else if (npos == 0) { ck = argv[i]; npos++; }
         else if (npos == 1) { every = atol(argv[i]); npos++; }
         else { fprintf(stderr, "unexpected argument %s\n", argv[i]); return 2; }
     }
+    G_TC = tcflag;
     double t0 = now();
     if (strcmp(argv[2], "auto") == 0 || strcmp(argv[2], "auto2") == 0) {
         if (ck) { fprintf(stderr, "no checkpoint with K = auto: give the K the probe chose\n"); return 2; }
@@ -544,7 +613,7 @@ int main(int argc, char **argv) {
     printf("macro %llu steps %s cells %s rules %llu jumps %llu\n", (unsigned long long)s.nmacro, dec(s.steps).c_str(), dec(s.width()).c_str(), (unsigned long long)s.nrules, (unsigned long long)s.njumps);
     if (dump) printf("%s\n", s.tape().c_str());
     if (s.halted) printf("HALTED after %s steps\n", dec(s.steps).c_str());
-    else if (s.nonhalt) printf("DOES NOT HALT: %s\n", s.nonhalt);
+    else if (s.nonhalt) printf("DOES NOT HALT: %s%s%s\n", s.nonhalt, s.tcinfo.empty() ? "" : ": ", s.tcinfo.c_str());
     else if (s.overflow_) printf("OVERFLOW (counts too large for this program)\n");
     else printf("no halt in the first %s steps\n", dec(s.steps).c_str());
     return 0;

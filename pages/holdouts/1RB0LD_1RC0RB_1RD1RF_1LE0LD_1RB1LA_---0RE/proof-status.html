@@ -164,6 +164,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/c/tmrun.c</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 4.81&middot;10<sup>12</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 676,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 4.81&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 4b 676000000</code></p>
+      </div>
+      <div class="card">
         <h3>No near misses</h3>
         <p>In the first 10<sup>9</sup> steps C read <code>1 1</code>, <code>0 0</code> or <code>0 1</code> ahead, never <code>1 0</code>: every 1 that C reads is followed by another 1.</p>
         <p class="where"><code>c/ctxcount.c</code> of <code>holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA</code></p>

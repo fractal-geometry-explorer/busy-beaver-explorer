@@ -48,6 +48,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.27&middot;10<sup>10</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 284,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.27&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC--- 6b 284000000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: sqrt/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.501). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.476).",
@@ -99,6 +105,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine sweeps a tape of a few short words and rewrites them at every pass, and their order looks random. This page runs it in your browser.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.27&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -168,7 +179,7 @@
    }
   ]
  },
- "summary": "Two-sided bouncer: runs of the 6-cell word 001011 and blocks 000 10 11 0 11 0 11 on the left, stretches of 1010&hellip; separated by 00 on the right; the mixture changes irregularly. Open.",
+ "summary": "Two-sided bouncer: runs of the 6-cell word 001011 and blocks 000 10 11 0 11 0 11 on the left, stretches of 1010&hellip; separated by 00 on the right; the mixture changes irregularly. Open. Accelerated run: no halt in 1.27e10 steps.",
  "family": "two-sided bouncer, words 001011 / (10)<sup>n</sup> 00, chaotic",
  "decision": "open"
 }

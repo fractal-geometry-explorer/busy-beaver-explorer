@@ -72,6 +72,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 4.81&middot;10<sup>12</sup> steps (accelerated run, blocks of 4 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 676,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 4.81&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 4b 676000000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "No near misses",
    "text": "In the first 10<sup>9</sup> steps C read <code>1 1</code>, <code>0 0</code> or <code>0 1</code> ahead, never <code>1 0</code>: every 1 that C reads is followed by another 1.",
    "where": "<code>c/ctxcount.c</code> of <code>holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA</code>"
@@ -129,6 +135,11 @@
  "explainer": {
   "lede": "Nobody knows. The head sweeps a long run of four-cell words back and forth, and between sweeps it works at one cell near the left end; 99.7% of its events there follow rules proved for every size, but the sweeps themselves and what sets their length are not yet a rule. The one way to stop has never come up.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "4.81&middot;10<sup>12</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "60 rules",
@@ -211,6 +222,6 @@
    }
   ]
  },
- "summary": "A bouncer with a counter: sweeps turn a long run of 0110 into 1110 and back, and near the left end the head works at one cell (E on cell 135); 60 event rules there proved for all sizes cover 99.7% of 2.1·10^6 events in 3·10^9 steps; C> 1 0 (from it the machine halts) never occurs.",
+ "summary": "A bouncer with a counter: sweeps turn a long run of 0110 into 1110 and back, and near the left end the head works at one cell (E on cell 135); 60 event rules there proved for all sizes cover 99.7% of 2.1·10^6 events in 3·10^9 steps; C> 1 0 (from it the machine halts) never occurs. Accelerated run: no halt in 4.81e12 steps.",
  "family": "sweeping bouncer over 0110/1110, with a counter"
 }

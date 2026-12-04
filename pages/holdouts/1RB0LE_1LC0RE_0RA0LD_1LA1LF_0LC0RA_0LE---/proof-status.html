@@ -182,6 +182,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/c/tmrun.c</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 3.94&middot;10<sup>9</sup> steps (accelerated run, blocks of 1 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 1 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,581,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 3.94&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- 1b 2581200000</code></p>
+      </div>
+      <div class="card">
         <h3>Where it can halt</h3>
         <p>A closed tape language with windows of 6 cells (closed, found and checked by <code>bbtools.ctl</code>, not yet in Lean) allows a halt only with F reading a 1 and <code>110001</code> from the head on: the first 1 of a word 110 followed by a section break 000 1.</p>
         <p class="where"><code>python3 -m bbtools.ctl 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- 6</code></p>

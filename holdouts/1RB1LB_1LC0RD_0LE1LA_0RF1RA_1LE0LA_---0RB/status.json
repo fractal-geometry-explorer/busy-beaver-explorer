@@ -88,6 +88,12 @@
    "where": "<code>c/trips.c</code>, 22 November 2026"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.10&middot;10<sup>10</sup> steps (accelerated run, blocks of 3 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 3 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,999,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.10&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB 3b 1999400000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "How a bulk 10 is born, in cells",
    "text": "Between two walls the 0s of one copy of rule 102 are multiplied by (1 + u) at each pass (u = three cells left), so after a plain pass their number is even, and a turn at either wall deletes one. A bulk <code>10</code> is born when a segment's 0s run out at a turn at its left wall; that needs, first, a trip whose turn ends a segment of y words only (0s every three cells) with a <code>111</code> wall on its left. The run has 5 such trips (at 92, 108, 1,904, 2,608 and 3,403 round trips); each is followed by the token-mode trips of one <code>10</code> lifetime, and there is none in the next 10<sup>6</sup> trips. The y-only segments that keep forming sit 10, 17, 24 and 53 cells from the right end, behind walls of 6, 9 or 18 cells, as part of the right end's periodic cycle.",
@@ -251,6 +257,11 @@
  "explainer": {
   "lede": "Nobody knows. The left half of the tape is a long string of two 3-cell words, x = 111 and y = 110, and each round trip of the head replaces every word by the XOR of it and its right neighbour: a linear cellular automaton running on the tape. What could make it halt is a defect coming in from the right end.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.10&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 3, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "5.2&middot;10<sup>13</sup> steps",
@@ -814,7 +825,7 @@
    }
   ]
  },
- "summary": "On single cells one round trip is the cellular automaton c'[p] = 1 xor c[p] xor c[p+3] up to the first 00 (proved in Lean for every tape without a lone 1 there): three interleaved copies of rule 102, the words 111/110 being one of them. A halt needs a lone 1 before the turn; none after 8.5 million steps, no halt in 5.2·10^13 steps.",
+ "summary": "On single cells one round trip is the cellular automaton c'[p] = 1 xor c[p] xor c[p+3] up to the first 00 (proved in Lean for every tape without a lone 1 there): three interleaved copies of rule 102, the words 111/110 being one of them. A halt needs a lone 1 before the turn; none after 8.5 million steps, no halt in 5.2·10^13 steps. Accelerated run: no halt in 1.10e10 steps.",
  "family": "XOR (rule 102) sweep with walls (unresolved)",
  "decision": "open"
 }

@@ -48,6 +48,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 3.78&middot;10<sup>10</sup> steps (accelerated run, blocks of 4 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 404,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 3.78&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA 4b 404000000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: sqrt/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.423). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.515).",
@@ -93,6 +99,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine works its way back and forth over a tape of short blocks of 1s, and the blocks look random. This page runs it in your browser and shows the two moves it uses most.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "3.78&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -153,7 +164,7 @@
    }
   ]
  },
- "summary": "Two-sided bouncer over short blocks of 1s (lengths 2 to 7) separated by single 0s, with runs of 0111/1110; the head works in local zig-zags and the content looks random. Open.",
+ "summary": "Two-sided bouncer over short blocks of 1s (lengths 2 to 7) separated by single 0s, with runs of 0111/1110; the head works in local zig-zags and the content looks random. Open. Accelerated run: no halt in 3.78e10 steps.",
  "family": "chaotic two-sided bouncer, short runs",
  "decision": "open"
 }

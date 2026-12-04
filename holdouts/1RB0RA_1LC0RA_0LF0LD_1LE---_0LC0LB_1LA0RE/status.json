@@ -58,6 +58,12 @@
    "where": "<code>c/sweeps.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 2.08&middot;10<sup>13</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 616,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.08&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE 6b 616400000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "The sweep number is a binary counter",
    "text": "In the 31,158 sweeps of the first 2&middot;10<sup>9</sup> steps, every sweep adds 1 to the last block and, except a handful where the number of blocks changes, makes exactly one more change: a <em>move</em> M<sub>k</sub> (block 2k+1 gains a 1, block 2k+2 loses one; blocks counted from the last, which is block 0) or a <em>split</em> S<sub>k,j</sub> (block 2k+1 loses one, a block j places further left gains two, the next one loses one). The level k is the number of trailing zeros of the sweep number n in binary (n odd: k = 0; n = 2 mod 4: k = 1; ...), and M or S follows n mod 2<sup>k+2</sup> and the parities of the blocks further left. Frequencies halve with each level, like the carries of a binary counter.",
@@ -98,6 +104,11 @@
  "explainer": {
   "lede": "Nobody knows. The tape is a row of blocks of 10s. Each sweep adds a 1 to the newest block, which therefore counts the sweeps, and makes one small change further back, at a place chosen by the binary digits of the sweep number: the old blocks behave like the digits of a binary counter. Lean proves the sweep rules for the common block patterns; the simulator finds no halt in 1.03&middot;10<sup>11</sup> steps.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.08&middot;10<sup>13</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "10 sweep rules",
@@ -193,6 +204,6 @@
   ]
  },
  "family": "binary counter of block pairs (sweep counter)",
- "summary": "The tape is a row of blocks of 10s; every sweep adds one 1 to the last block (a sweep counter n) and makes one small change further left whose place is set by the binary digits of n, like a binary counter whose digits are pairs of blocks; open.",
+ "summary": "The tape is a row of blocks of 10s; every sweep adds one 1 to the last block (a sweep counter n) and makes one small change further left whose place is set by the binary digits of n, like a binary counter whose digits are pairs of blocks; open. Accelerated run: no halt in 2.08e13 steps.",
  "decision": "open"
 }

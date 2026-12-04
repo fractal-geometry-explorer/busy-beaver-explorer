@@ -153,6 +153,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 2.95&middot;10<sup>10</sup> steps (accelerated run, blocks of 5 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 5 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,047,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.95&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE 5b 2047800000</code></p>
+      </div>
+      <div class="card">
         <h3>Same table as its twin</h3>
         <p>This is the table of <code>1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE</code> with the states renamed (A→B, B→C, C→D, D→E, E→F, F→A); this machine starts in the state that one calls F. The two runs from blank tape are different (no common configuration at the left end in their first 300,000 steps), but they use the same sweeps, words and halting pattern, and every rule there holds here after renaming.</p>
         <p class="where"><code>README.md</code></p>

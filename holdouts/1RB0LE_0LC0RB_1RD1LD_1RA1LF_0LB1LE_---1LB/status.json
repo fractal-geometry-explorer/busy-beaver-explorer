@@ -89,6 +89,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 5.59&middot;10<sup>9</sup> steps (accelerated run, blocks of 1 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 1 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,765,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 5.59&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB 1b 2765800000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Trips cannot be listed",
    "text": "Read words cell by cell, stopping a prefix once the trip returns, exits or halts without reading further. The prefixes still undecided grow by about 1.7 per cell: 129, 2,956 and 70,941 at lengths 10, 16 and 22. The decided trips return or leave the region in one of five ways, and none halts.",
    "where": "<code>holdouts/R02-clock-word/py/trip_tree.py</code>"
@@ -127,6 +133,11 @@
  "explainer": {
   "lede": "Nobody knows whether it halts. A block of 1s at the left end is a clock: tick k makes it 3 cells longer and sends the head 2<sup>k</sup> times into the word on its right, each trip applying one fixed rewrite P to the word.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "5.59&middot;10<sup>9</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 1, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "2<sup>k</sup>",
@@ -225,6 +236,6 @@
    }
   ]
  },
- "summary": "A clock at the left end: the block 1^(4+3k) grows by 3 per tick and tick k applies one word map P 2^k times to the word on its right whenever the 2^k trips into the word all return (proved in Lean for every k); followed exactly through 65 phases to 6.04·10^187 steps without a halt.",
+ "summary": "A clock at the left end: the block 1^(4+3k) grows by 3 per tick and tick k applies one word map P 2^k times to the word on its right whenever the 2^k trips into the word all return (proved in Lean for every k); followed exactly through 65 phases to 6.04·10^187 steps without a halt. Accelerated run: no halt in 5.59e9 steps.",
  "family": "clock and word map (block grows by 3 at the left end)"
 }

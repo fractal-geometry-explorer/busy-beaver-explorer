@@ -113,6 +113,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 9.52&middot;10<sup>9</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,867,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 9.52&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD 2b 1867400000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The overflow map with C(r)",
    "text": "When adding 2<sup>j</sup> carries out of the top bit, let R = X + 2<sup>j</sup> − 2<sup>M</sup>. If R is even the next event has X = R + 1, M + 1, N + 3. If R is odd, let k be the number of trailing pairs of bits whose low bit is 1 and r = R mod 4<sup>k</sup>: the next event has X = C(r) + ⌊R / 4<sup>k</sup>⌋, M + 3k + 1 bits and N − 3(2k − 1), where C(01) = 43, C(11) = 104 and C(r) = C(⌊r/4⌋) + c<sub>t</sub>·8<sup>k−1</sup> with t the number of trailing 11 pairs, c<sub>0</sub> = 42, c<sub>t</sub> = 248·4<sup>t−1</sup> − 21 (2c<sub>k−1</sub> + 21 when all k pairs are 11). Checked against the machine on all 1,950 overflows with at most 9 bits (whose odd pairs stop below the top bit), on all 126 patterns r with k ≤ 6 and 12 random ones with k = 7, 8, and on the 9 overflows of the run to 4·10<sup>11</sup> steps. It agrees with the proved map <code>phase</code> at the first 1,000 overflows of the orbit (<code>py/phasemap.py</code>), so the proved map supersedes it.",
    "where": "<code>py/macro.py</code> (<code>checkO</code>, <code>checkC</code>, <code>check</code>)"
@@ -164,6 +170,11 @@
  "explainer": {
   "lede": "Nobody knows whether it halts. Started on a blank tape, this machine counts in binary twice at once: a counter at the right end, three cells a digit, and a bit string in the single 0s between the blocks on its left, which gains 4 at every count. When the bit string overflows, the run is a small machine of its own that eats the counter into the string. All of it is proved in Lean for every size: the machine halts exactly when an explicit map on three numbers reaches one pattern. Iterated for about 10<sup>153,000</sup> steps, it never does.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "9.52&middot;10<sup>9</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "halts ⇔ stuck",
@@ -277,6 +288,6 @@
    }
   ]
  },
- "summary": "Two binary counters: a right counter in 3-cell digits and a bit string in the left separators that gains 4 per count; everything is proved in Lean for every size: the machine halts iff the computable phase map reaches (m, m+2, 2^(m+1)+1) (halts_iff_family); iterated for 100,000 phases (about 10^153,000 steps) it never does.",
+ "summary": "Two binary counters: a right counter in 3-cell digits and a bit string in the left separators that gains 4 per count; everything is proved in Lean for every size: the machine halts iff the computable phase map reaches (m, m+2, 2^(m+1)+1) (halts_iff_family); iterated for 100,000 phases (about 10^153,000 steps) it never does. Accelerated run: no halt in 9.52e9 steps.",
  "family": "separator counter"
 }

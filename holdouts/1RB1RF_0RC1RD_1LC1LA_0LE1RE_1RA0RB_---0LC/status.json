@@ -40,6 +40,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.71&middot;10<sup>10</sup> steps (accelerated run, blocks of 3 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 3 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,565,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.71&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC 3b 1565000000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: fixed/linear",
    "text": "Left of the start, the visited part of the tape stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half). Right of the start it grows in proportion to the step count (the head drifts steadily that way) (fitted exponent 1.004).",
@@ -100,6 +106,11 @@
  "explainer": {
   "lede": "Nobody knows yet. The machine builds a solid wall of 1s that grows by 3 cells per pass, and in front of it the head shuttles over a short list of blocks that changes like a counter whose digits are counters. This page shows the rule and how far it has been checked.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.71&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 3, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "1,901,400",
@@ -185,5 +196,5 @@
   ]
  },
  "family": "recursive counter riding a growing wall",
- "summary": "A solid block grows to the right at one cell per pass; in front of it the head shuttles over a short list of blocks 1^(3k) that changes like a recursive counter, the same pass map as two other G13 machines."
+ "summary": "A solid block grows to the right at one cell per pass; in front of it the head shuttles over a short list of blocks 1^(3k) that changes like a recursive counter, the same pass map as two other G13 machines. Accelerated run: no halt in 1.71e10 steps."
 }

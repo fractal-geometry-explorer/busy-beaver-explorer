@@ -53,6 +53,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 3.12&middot;10<sup>10</sup> steps (accelerated run, blocks of 4 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,140,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 3.12&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD 4b 2140200000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Events",
    "text": "At the visits of F to the right end on blank the tape is blocks of 1s split by single 0s, <code>1^2 0 1^x … 0 1^N F&gt;0</code>, with x in {1, 5, 9, 13} except a few blocks near the start of a phase; within a phase N grows by 4 per event and the time between events doubles. Phases end with a rebuild: at step 2,114,623 (N 61 to 6) and at step 2,736,109,137 (N 106 to 2); after the second a block of 41 stands before N.",
    "where": "<code>tmrun 1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD 3000000000 at F R</code>"
@@ -116,6 +122,11 @@
  "explainer": {
   "lede": "Nobody knows whether it halts. The last block of 1s is a binary counter with 4-cell digits: the tick that lengthens it by 4 cells sends the head 2^j times into the rest of the tape, and each visit applies the same word map. That clock is proved in Lean for every size; what the word map does in the long run is the open part.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "3.12&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "2<sup>j</sup> excursions",
@@ -224,6 +235,6 @@
    }
   ]
  },
- "summary": "Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick; exact accelerated run past 6.30·10<sup>79</sup> steps, no halt. A halt can only come at a phase end.",
+ "summary": "Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick; exact accelerated run past 6.30·10<sup>79</sup> steps, no halt. A halt can only come at a phase end. Accelerated run: no halt in 3.12e10 steps.",
  "family": "clock and word map (block grows by 4, right end)"
 }

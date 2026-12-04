@@ -52,6 +52,12 @@
    "where": "<code>tools/c/tmrun.c</code> (<code>at B R</code>)"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.70&middot;10<sup>10</sup> steps (accelerated run, blocks of 4 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,780,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.70&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA--- 4b 1780400000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Two-level counter",
    "text": "Left of it is a slow list of blocks of length 1 mod 4 (1, 5, 9, 13, …) behind a leading 2. In each round one walker moves one or two blocks to the left through the 1s, often growing by 4 as it swallows them (<code>1 1 x → x+4</code>), or a pair <code>5 5</code> moves left; when the walker reaches the leading part the list is rebuilt, the fast counter's cells becoming many new short blocks, and the walks start over. Not shown for all sizes.",
@@ -91,6 +97,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine is a two-level counter: a fast counter at the right end of the tape needs twice as long for each round, and each round makes one small change in a slow list of blocks on its left; rarely the slow list is rebuilt. This page runs the machine and shows the rounds.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.70&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "3·10<sup>10</sup> steps",
@@ -158,5 +169,5 @@
   ]
  },
  "family": "two-level block counter (fast tail, walkers in a list of 1-mod-4 blocks, rebuilds)",
- "summary": "Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.27·10<sup>139</sup> steps, no halt. A halt can only come at a phase end."
+ "summary": "Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.27·10<sup>139</sup> steps, no halt. A halt can only come at a phase end. Accelerated run: no halt in 1.70e10 steps."
 }

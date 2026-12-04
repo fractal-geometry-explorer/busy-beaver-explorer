@@ -65,6 +65,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 1.11&middot;10<sup>11</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,137,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.11&middot;10<sup>11</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA--- 6b 2137200000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The phases in the run",
    "text": "In the direct run the right phases end (first block 0) at 8.0&middot;10<sup>4</sup>, 1.96&middot;10<sup>7</sup> and 1.234&middot;10<sup>9</sup> steps; the left phases between them last until 8.3&middot;10<sup>6</sup> and 6.5&middot;10<sup>8</sup> steps, and the third lasts past 3&middot;10<sup>9</sup>. From 1.234&middot;10<sup>9</sup> to 2&middot;10<sup>9</sup> steps the head reaches only the left end (47,163 times in state A, 23,587 in C), and the tail of 4655 blocks of three is left as it is.",
    "where": "README.md"
@@ -97,6 +103,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine alternates two phases: in one, each sweep moves one unit from the first block of the tape to a growing tail of small blocks; in the other, the head bounces at the left end and rebuilds a much longer first block from the whole list.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.11&middot;10<sup>11</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "4 rules",
@@ -157,6 +168,6 @@
   ]
  },
  "family": "Two-phase list sweeper: a countdown block feeding a tail of (10)^3 blocks, then a left-growing bounce that rebuilds the list",
- "summary": "Blocks of (10)^n separated by single 1s: in one phase each sweep takes one 10 off the first block and appends a block of three at the right end; when the first block is empty, a long phase of bounces at the left end rebuilds the list with a marker that runs through it.",
+ "summary": "Blocks of (10)^n separated by single 1s: in one phase each sweep takes one 10 off the first block and appends a block of three at the right end; when the first block is empty, a long phase of bounces at the left end rebuilds the list with a marker that runs through it. Accelerated run: no halt in 1.11e11 steps.",
  "decision": "open"
 }

@@ -202,6 +202,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.09&middot;10<sup>10</sup> steps (accelerated run, blocks of 4)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,881,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.09&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF 4 1881000000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: exp/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.501). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.064).",
@@ -246,6 +252,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.09&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -339,7 +350,7 @@
    }
   ]
  },
- "summary": "A binary word written in 4-cell letters 1110 and 1111; Lean proves each bounce maps it to the next row of Pascal's triangle mod 2 and solves the rows by Lucas' theorem; halting reduces to the parity of the frozen block at a right turn.",
+ "summary": "A binary word written in 4-cell letters 1110 and 1111; Lean proves each bounce maps it to the next row of Pascal's triangle mod 2 and solves the rows by Lucas' theorem; halting reduces to the parity of the frozen block at a right turn. Accelerated run: no halt in 1.09e10 steps.",
  "family": "running-XOR (Sierpinski) zone in epochs",
  "decision": "open"
 }
