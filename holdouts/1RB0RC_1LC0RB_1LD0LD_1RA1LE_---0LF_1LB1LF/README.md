@@ -1,6 +1,6 @@
 # 1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF
 
-A translating archive with a chaotic engine at its right end. Between round trips the whole tape, except its first 67 cells and a zone of 450 to 610 cells at the right end, is the same word moved 16 cells to the left; the left end gains one copy of the word `1^5 0 1^6 0 1^4 0 1 0` per round trip. Halting is open; it can only happen inside the engine.
+A translating archive with a chaotic engine at its right end. Between round trips the whole tape, except its first 67 cells and a zone of 450 to 610 cells at the right end, is the same word moved 16 cells to the left; the left end gains one copy of the word `1^5 0 1^6 0 1^4 0 1 0` per round trip. Halting can only happen inside the engine, and it never does: the machine is now decided non-halting by outside proofs (a Lean proof in DeepMind's cryptids pull request 42 and a Rocq proof, both compiled here), and bbchallenge's list of 515 holdouts no longer includes it. The notes below are the analysis done here before that.
 
 | state | read 0 | read 1 |
 |---|---|---|

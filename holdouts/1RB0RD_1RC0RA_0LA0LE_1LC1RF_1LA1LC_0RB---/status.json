@@ -204,7 +204,7 @@
    }
   ]
  },
- "summary": "A body of (10)^n that is repeatedly packed into (1100)^m and unpacked again by sweeps, in epochs that each grow the tape by a factor about 5/3, with a small irregular region at the left end that grows only in some epochs. Decided outside: busycoq PR 62 proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 1.71e15 steps.",
+ "summary": "A body of (10)^n that is repeatedly packed into (1100)^m and unpacked again by sweeps, in epochs that each grow the tape by a factor about 5/3, with a small irregular region at the left end that grows only in some epochs. Decided outside: busycoq PR 62 proves in Rocq that it never halts (compiled here). Deepest run so far: no halt in 10<sup>20</sup> steps (proved in Lean, checked accelerated simulator).",
  "family": "epoch bouncer: (10)/(1100) body + left debris",
  "decision": "nonhalting",
  "decision_level": "outside"

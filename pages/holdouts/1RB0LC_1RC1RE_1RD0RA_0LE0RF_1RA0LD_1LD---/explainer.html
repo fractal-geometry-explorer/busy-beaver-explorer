@@ -190,7 +190,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">Nobody knows yet, but we know what it is doing: it counts. The tape is a row of blocks of ones, each block a digit, and once per trip of the head the number goes up by one. Now and then a carry falls off the left end and the machine starts counting inside its own count. Lean proves every ordinary trip, the inner trips of that nested count, and the one nested count of the run so far: no halt in 4&middot;10<sup>14</sup> steps.</p></div>
+  <div class="col"><p class="lede">Nobody knows yet, but we know what it is doing: it counts. The tape is a row of blocks of ones, each block a digit, and once per trip of the head the number goes up by one. Now and then a carry falls off the left end and the machine starts counting inside its own count. Lean proves every ordinary trip, the inner trips of that nested count, and the one nested count of the run so far: no halt in 4&middot;10<sup>14</sup> steps. Deepest run so far: no halt in 1.8&middot;10<sup>19</sup> steps.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev n">native_decide</span><b>4&middot;10<sup>14</sup> steps</b><span class="small">No halt, proved in Lean: 10<sup>7</sup> proved trips and the first nested run.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>every trip</b><span class="small">The trip rule, for all digit values; inside a nested run too.</span></div>

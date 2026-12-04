@@ -191,7 +191,7 @@
   ]
  },
  "family": "nested binary counter with resets (1RB0RA_0RC0L)",
- "summary": "A recursive counter: B>0 1^(2k+1) 0 1^c climbs k = 1, 2, ... (each step twice as long, proved in Lean for c ≥ k) until k = c+1, then a reset rebuilds the list of blocks; halting needs B>0 1 0, not seen in 6 resets (to 10^75 steps). Sibling of 1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA. Accelerated run: no halt in 1.49e11 steps.",
+ "summary": "A recursive counter: B>0 1^(2k+1) 0 1^c climbs k = 1, 2, ... (each step twice as long, proved in Lean for c ≥ k) until k = c+1, then a reset rebuilds the list of blocks; halting needs B>0 1 0, not seen in 6 resets (to 10^75 steps). Sibling of 1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA. Deepest run so far: no halt in 10<sup>75</sup> steps.",
  "decision": "nonhalting",
  "decision_level": "outside"
 }

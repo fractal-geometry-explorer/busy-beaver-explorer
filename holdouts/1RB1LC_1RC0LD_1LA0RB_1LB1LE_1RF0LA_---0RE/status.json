@@ -233,6 +233,6 @@
    }
   ]
  },
- "summary": "Collatz-like doubling counter: halts iff the remainder m of a doubling phase is ever exactly 0; the reduction to a map on numbers is proved in Lean. Accelerated run: no halt in 4.65e1516 steps.",
+ "summary": "Collatz-like doubling counter: halts iff the remainder m of a doubling phase is ever exactly 0; the reduction to a map on numbers is proved in Lean. Deepest run so far: no halt in 1.55&middot;10<sup>3,084</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

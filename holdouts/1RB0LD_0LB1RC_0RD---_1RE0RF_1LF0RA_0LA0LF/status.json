@@ -107,7 +107,7 @@
   "cd holdouts/1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF/py && python3 vsim.py 1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF D 1e15 A     # about 3 minutes"
  ],
  "explainer": {
-  "lede": "A six-state machine that counts in base 5. Its digits are little defects in a periodic tape; each sweep of the head adds one to the number; the digits drift across the tape, overflow, and now and then crash into each other. Nobody knows whether one of those crashes will stop it. No halt in the first 10<sup>17</sup> steps.",
+  "lede": "A six-state machine that counts in base 5. Its digits are little defects in a periodic tape; each sweep of the head adds one to the number; the digits drift across the tape, overflow, and now and then crash into each other. Nobody knows whether one of those crashes will stop it. Deepest run so far: no halt in 2.03&middot;10<sup>218</sup> steps (region-memo accelerator).",
   "facts": [
    {
     "level": "kernel",

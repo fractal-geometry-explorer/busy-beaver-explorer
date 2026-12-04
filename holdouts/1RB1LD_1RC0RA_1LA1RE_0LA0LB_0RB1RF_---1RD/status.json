@@ -216,6 +216,6 @@
    }
   ]
  },
- "summary": "Three-counter machine: proved in Lean to halt if and only if the orbit of X(2,0,3) under a 20-rule counter map reaches Z(a,2); the map has been followed for 2,000 rounds (about 10^1511 steps) without halting. Accelerated run: no halt in 6.13e1709 steps.",
+ "summary": "Three-counter machine: proved in Lean to halt if and only if the orbit of X(2,0,3) under a 20-rule counter map reaches Z(a,2); the map has been followed for 2,000 rounds (about 10^1511 steps) without halting. Deepest run so far: no halt in 1.98&middot;10<sup>2,708</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

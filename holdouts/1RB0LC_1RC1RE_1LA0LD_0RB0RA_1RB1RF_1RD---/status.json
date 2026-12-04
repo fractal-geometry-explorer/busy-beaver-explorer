@@ -252,6 +252,6 @@
    }
   ]
  },
- "summary": "A counter n multiplied by about 8/3 per phase, whose residue mod 3 edits a word P of blocks on the tape; a halting word is reachable, but only through 107 prescribed residues in a row (observed; a cryptid). Accelerated run: no halt in 1.88e69794 steps.",
+ "summary": "A counter n multiplied by about 8/3 per phase, whose residue mod 3 edits a word P of blocks on the tape; a halting word is reachable, but only through 107 prescribed residues in a row (observed; a cryptid). Deepest run so far: no halt in 1.94&middot;10<sup>301,751</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

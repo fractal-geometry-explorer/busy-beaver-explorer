@@ -196,6 +196,6 @@
    }
   ]
  },
- "summary": "Antihydra-like: a 3/2 map on one counter, paid for from a budget of 01 pairs; it halts iff a budget ends at a = 1 with b even (survived 4 budget ends; the 5th budget holds a 399,947-bit number of pairs). Accelerated run: no halt in 4.94e73642 steps.",
+ "summary": "Antihydra-like: a 3/2 map on one counter, paid for from a budget of 01 pairs; it halts iff a budget ends at a = 1 with b even (survived 4 budget ends; the 5th budget holds a 399,947-bit number of pairs). Deepest run so far: no halt in 9.20&middot;10<sup>130,534</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

@@ -235,6 +235,6 @@
    }
   ]
  },
- "summary": "Marker counter (class II): a base-5 counter of markers between 0010-blocks, whose markers drift and merge; halting needs two merges close together. No halt in 10^16 steps.",
+ "summary": "Marker counter (class II): a base-5 counter of markers between 0010-blocks, whose markers drift and merge; halting needs two merges close together. Deepest run so far: no halt in 3.1&middot;10<sup>200</sup> steps (exact block-list map).",
  "decision": "open"
 }

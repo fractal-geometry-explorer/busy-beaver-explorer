@@ -179,5 +179,5 @@
   ]
  },
  "family": "chain of counters on the right",
- "summary": "A chain of counters on the right (the last one, a base-3 odometer with 4-cell digits, proved in Lean for every size) fed by an undecoded part; grows about 100 cells per tenfold time. Accelerated run: no halt in 9.16e9 steps."
+ "summary": "A chain of counters on the right (the last one, a base-3 odometer with 4-cell digits, proved in Lean for every size) fed by an undecoded part; grows about 100 cells per tenfold time. Deepest run so far: no halt in 30,000,000,000 steps."
 }

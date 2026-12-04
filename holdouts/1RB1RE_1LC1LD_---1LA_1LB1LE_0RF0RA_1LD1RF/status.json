@@ -261,7 +261,7 @@
    }
   ]
  },
- "summary": "Hydra-like: each epoch eats a run of c ones 4 at a time while a block grows by X -> floor(3X/2)+5; c mod 4 and the last parity decide halt or a new epoch. Lean: halts iff the iteration reaches its halting case, and halts if H^m(10) is odd (H(n) = floor(3n/2), m = 114,817,814,715,809). An outside certified computation (Yeyito, bb6-hydra-point, 29 Nov 2026) finds H^m(10) odd: halts at the end of epoch 4. The computation was not repeated here. Accelerated run: no halt in 6.23e83970 steps.",
+ "summary": "Hydra-like: each epoch eats a run of c ones 4 at a time while a block grows by X -> floor(3X/2)+5; c mod 4 and the last parity decide halt or a new epoch. Lean: halts iff the iteration reaches its halting case, and halts if H^m(10) is odd (H(n) = floor(3n/2), m = 114,817,814,715,809). An outside certified computation (Yeyito, bb6-hydra-point, 29 Nov 2026) finds H^m(10) odd: halts at the end of epoch 4. The computation was not repeated here. Deepest run so far: no halt in 3.58&middot;10<sup>212,345</sup> steps (region-memo accelerator).",
  "family": "Hydra-like (3X/2 iteration, mod-4 epoch ends; halts by outside computation)",
  "decision": "halts",
  "decision_level": "trusted"

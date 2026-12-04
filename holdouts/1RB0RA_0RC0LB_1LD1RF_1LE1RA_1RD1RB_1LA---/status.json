@@ -233,7 +233,7 @@
    }
   ]
  },
- "summary": "A stack of blocks of b = 10000 that a bouncer turns, one cell-block per two sweeps, into a = 11010 and back; each round adds a new block as long as all the others together, so the total doubles every round. Accelerated run: no halt in 2.81e33 steps.",
+ "summary": "A stack of blocks of b = 10000 that a bouncer turns, one cell-block per two sweeps, into a = 11010 and back; each round adds a new block as long as all the others together, so the total doubles every round. Deepest run so far: no halt in 10<sup>86</sup> steps (proved in Lean, checked accelerated simulator).",
  "family": "block-doubling counter + bouncer",
  "decision": "open"
 }

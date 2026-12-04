@@ -178,7 +178,7 @@
   ]
  },
  "family": "two-phase converter, Collatz-like growth",
- "summary": "Phases alternate: a block (01)^a grows while a block of 4-cell words (1100/1001/0011) is consumed, then the whole (01)^a is converted into the next 4-cell block of about a/2 words; the phase lengths grow by a factor of about 1.4 to 1.7, with a remainder-driven right end. Decided outside: busycoq PR 61 proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 1.48e17 steps.",
+ "summary": "Phases alternate: a block (01)^a grows while a block of 4-cell words (1100/1001/0011) is consumed, then the whole (01)^a is converted into the next 4-cell block of about a/2 words; the phase lengths grow by a factor of about 1.4 to 1.7, with a remainder-driven right end. Decided outside: busycoq PR 61 proves in Rocq that it never halts (compiled here). Deepest run so far: no halt in 10<sup>27</sup> steps (proved in Lean, checked accelerated simulator).",
  "decision": "nonhalting",
  "decision_level": "outside"
 }

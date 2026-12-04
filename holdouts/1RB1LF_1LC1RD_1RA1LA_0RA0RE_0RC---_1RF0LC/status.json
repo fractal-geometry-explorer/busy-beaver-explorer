@@ -406,6 +406,6 @@
    }
   ]
  },
- "summary": "A block of N copies of 110 is moved across a junction two copies in, three out (N -> (3N+c)/2); the parity of N rewrites a 'wall' on the left that holds a tower of smaller 3/2-counters. Lean proves the step map for every wall and the reduction to its orbit, and (26 Nov) a wall on which the step halts, 1 K(24) K(7) K(1): two counts fail together. No such wall is known to be reachable. Accelerated run: no halt in 6.38e43391 steps.",
+ "summary": "A block of N copies of 110 is moved across a junction two copies in, three out (N -> (3N+c)/2); the parity of N rewrites a 'wall' on the left that holds a tower of smaller 3/2-counters. Lean proves the step map for every wall and the reduction to its orbit, and (26 Nov) a wall on which the step halts, 1 K(24) K(7) K(1): two counts fail together. No such wall is known to be reachable. Deepest run so far: no halt in 1.15&middot;10<sup>203,321</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

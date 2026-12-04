@@ -208,5 +208,5 @@
    }
   ]
  },
- "summary": "A long block a^N, a counter and a block c^M that the counter consumes; rebuilt with M about 4/3 larger. Sweeps and the counter's 12-trip cycle proved in Lean. Closed-set search: no halting class in 1.4 million rounds, but more than 238,000 tails, not closed. Accelerated run: no halt in 1.33e1866 steps."
+ "summary": "A long block a^N, a counter and a block c^M that the counter consumes; rebuilt with M about 4/3 larger. Sweeps and the counter's 12-trip cycle proved in Lean. Closed-set search: no halting class in 1.4 million rounds, but more than 238,000 tails, not closed. Deepest run so far: no halt in 10<sup>2,430</sup> steps (proved in Lean, checked accelerated simulator)."
 }

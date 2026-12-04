@@ -217,7 +217,7 @@
    }
   ]
  },
- "summary": "A block of N ones at the left is turned, 4 ones into two words 110 per round trip, and rebuilt about 3/2 as long: a Collatz-like map N → (3N + c)/2 with c set by N mod 4, a one-bit prefix and a word growing at the right end; halting not reduced yet. Accelerated run: no halt in 9.07e41345 steps.",
+ "summary": "A block of N ones at the left is turned, 4 ones into two words 110 per round trip, and rebuilt about 3/2 as long: a Collatz-like map N → (3N + c)/2 with c set by N mod 4, a one-bit prefix and a word growing at the right end; halting not reduced yet. Deepest run so far: no halt in 1.37&middot;10<sup>176,050</sup> steps (region-memo accelerator).",
  "family": "Collatz-like 3n/2 map + prefix",
  "decision": "open"
 }

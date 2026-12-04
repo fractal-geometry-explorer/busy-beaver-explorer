@@ -233,5 +233,5 @@
    }
   ]
  },
- "summary": "A base-4 counter (digits a, b, ab, bb) between blocks of pairs ba, each block a countdown timer; digit rules proved in Lean, short-timer tapes of the same shape halt (Lean), no halt in 10^11 steps. Accelerated run: no halt in 2.50e16 steps."
+ "summary": "A base-4 counter (digits a, b, ab, bb) between blocks of pairs ba, each block a countdown timer; digit rules proved in Lean, short-timer tapes of the same shape halt (Lean), no halt in 10^11 steps. Deepest run so far: no halt in 3.33&middot;10<sup>27,640</sup> steps (region-memo accelerator)."
 }

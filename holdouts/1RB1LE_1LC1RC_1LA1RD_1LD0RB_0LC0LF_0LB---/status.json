@@ -219,6 +219,6 @@
    }
   ]
  },
- "summary": "One block of ones X grows by about 3/2 per cycle (converted to X/3 pairs 110, absorbed two at a time for +9 each), X' = (3X + c)/2 with c set by X mod 6 and a slowly growing tail; halting condition not understood. Accelerated run: no halt in 1.10e38669 steps.",
+ "summary": "One block of ones X grows by about 3/2 per cycle (converted to X/3 pairs 110, absorbed two at a time for +9 each), X' = (3X + c)/2 with c set by X mod 6 and a slowly growing tail; halting condition not understood. Deepest run so far: no halt in 6.59&middot;10<sup>203,023</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

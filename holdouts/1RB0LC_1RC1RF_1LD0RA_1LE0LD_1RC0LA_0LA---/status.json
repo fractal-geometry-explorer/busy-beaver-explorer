@@ -233,7 +233,7 @@
   ]
  },
  "family": "List of runs of 100: a quadrupling counter paid by the second run, flips and carries; halts on an exact hit (same table as 1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LD---, other start state)",
- "summary": "One table, two start states (with 1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LD---). Tape = list [n1 s1, ..., nk 1] of runs of 100; the first run quadruples, paid 2c+1 at a time by the second; flips/carries/restarts by parity (13 rules, 60,000 cases checked; 46 events from blank to step 1.95e11 all predicted). Halts iff (known way) [c 0, 2c+1 1, d ...] is met: an exact hit, chance ~log(b)/b per phase. No halt in 1e18 steps (macro simulator). No pushdown certificate with a DFA of <= 6 states. Decided outside: busycoq PR 79 proves in Rocq that it never halts (compiled here).",
+ "summary": "One table, two start states (with 1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LD---). Tape = list [n1 s1, ..., nk 1] of runs of 100; the first run quadruples, paid 2c+1 at a time by the second; flips/carries/restarts by parity (13 rules, 60,000 cases checked; 46 events from blank to step 1.95e11 all predicted). Halts iff (known way) [c 0, 2c+1 1, d ...] is met: an exact hit, chance ~log(b)/b per phase. Deepest run so far: no halt in 5.95&middot;10<sup>781</sup> steps (accelerated run). No pushdown certificate with a DFA of <= 6 states. Decided outside: busycoq PR 79 proves in Rocq that it never halts (compiled here).",
  "decision": "nonhalting",
  "decision_level": "outside"
 }

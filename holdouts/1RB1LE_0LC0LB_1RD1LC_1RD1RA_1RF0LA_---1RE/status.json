@@ -149,5 +149,5 @@
  },
  "family": "Collatz-like epochs (y ↦ ⌈3y/2⌉ countdown)",
  "decision": "open",
- "summary": "Epochs: a countdown m loses 2 or 3 per step of y ↦ ⌈3y/2⌉ by parity; each epoch ends in a halt, an endless run right, or a new epoch with m ≈ 3y. The current epoch ends in a reset to m with 1,139 digits, so deciding it means 10^1138 parity steps; open. Accelerated run: no halt in 8.79e90396 steps."
+ "summary": "Epochs: a countdown m loses 2 or 3 per step of y ↦ ⌈3y/2⌉ by parity; each epoch ends in a halt, an endless run right, or a new epoch with m ≈ 3y. The current epoch ends in a reset to m with 1,139 digits, so deciding it means 10^1138 parity steps; open. Deepest run so far: no halt in 3.85&middot;10<sup>213,008</sup> steps (region-memo accelerator)."
 }

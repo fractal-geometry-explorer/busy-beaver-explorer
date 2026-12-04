@@ -192,5 +192,5 @@
   ]
  },
  "family": "two counters (10)<sup>a</sup> 1<sup>b</sup>: b follows an irregular map while a pays (not yet mapped)",
- "summary": "Two counters (10)^a 1^b: b follows a fixed irregular map f (about 3.4b, digit-driven in base 3) while a pays; X and Y events share one table (b < 400). Open. Accelerated run: no halt in 1.65e251 steps."
+ "summary": "Two counters (10)^a 1^b: b follows a fixed irregular map f (about 3.4b, digit-driven in base 3) while a pays; X and Y events share one table (b < 400). Open. Deepest run so far: no halt in 10<sup>322</sup> steps (proved in Lean, checked accelerated simulator)."
 }

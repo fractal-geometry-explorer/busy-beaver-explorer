@@ -150,6 +150,6 @@
    }
   ]
  },
- "summary": "A cascade of registers made of the word 011101: the first grows about four units for each unit the second loses, then the list shifts; no halt in 10^11 steps; the rules are not decoded.",
+ "summary": "A cascade of registers made of the word 011101: the first grows about four units for each unit the second loses, then the list shifts; no halt in 10^11 steps; the rules are not decoded. Deepest run so far: no halt in 4.05&middot;10<sup>9,138</sup> steps (region-memo accelerator, through two top-level resets).",
  "decision": "open"
 }

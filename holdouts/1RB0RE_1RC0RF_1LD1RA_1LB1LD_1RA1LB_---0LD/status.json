@@ -245,6 +245,6 @@
    }
   ]
  },
- "summary": "A gap of X zeros is eaten in X/4 rounds; then the tail is edited and the next gap is (3X+d)/2. The map depends only on (X mod 4, tail); 2,009 phases without a halt, and no halting entry seen even for the other residues. Accelerated run: no halt in 1.77e30400 steps. With free residues a halting tail is reachable (a word of 170 residues), so a proof must use the digits of the 3/2 orbit.",
+ "summary": "A gap of X zeros is eaten in X/4 rounds; then the tail is edited and the next gap is (3X+d)/2. The map depends only on (X mod 4, tail); 2,009 phases without a halt, and no halting entry seen even for the other residues. Deepest run so far: no halt in 7.40&middot;10<sup>110,012</sup> steps (region-memo accelerator). With free residues a halting tail is reachable (a word of 170 residues), so a proof must use the digits of the 3/2 orbit.",
  "family": "Collatz-like gap map (x3/2) with a growing tail"
 }

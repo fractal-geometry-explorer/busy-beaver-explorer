@@ -251,6 +251,6 @@
   ]
  },
  "family": "Collatz-like (8/3), nested prefix counter",
- "summary": "A block of ones is turned into 01 pairs three at a time; phase to phase the block grows like m -> 8m/3 + c, with c and a nested prefix counter set by m mod 3 (Collatz-like; a halting case is 107 prescribed remainders away, observed; a cryptid). Accelerated run: no halt in 1.27e91400 steps.",
+ "summary": "A block of ones is turned into 01 pairs three at a time; phase to phase the block grows like m -> 8m/3 + c, with c and a nested prefix counter set by m mod 3 (Collatz-like; a halting case is 107 prescribed remainders away, observed; a cryptid). Deepest run so far: no halt in 4.44&middot;10<sup>299,820</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

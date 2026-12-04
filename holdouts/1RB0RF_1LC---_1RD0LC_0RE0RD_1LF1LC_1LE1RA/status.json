@@ -240,7 +240,7 @@
    }
   ]
  },
- "summary": "A Collatz-like map m → 3⌊m/2⌋ + 4 + (0, 1 or 3) on a run of m words 10, sampled once per pass; a short word at the left end acts like a counter fed by the parities of m, and the machine halts only if that counter climbs about 41 rungs in a row (heuristically certain, but after roughly 10^(10^12) steps). Accelerated run: no halt in 1.46e77198 steps.",
+ "summary": "A Collatz-like map m → 3⌊m/2⌋ + 4 + (0, 1 or 3) on a run of m words 10, sampled once per pass; a short word at the left end acts like a counter fed by the parities of m, and the machine halts only if that counter climbs about 41 rungs in a row (heuristically certain, but after roughly 10^(10^12) steps). Deepest run so far: no halt in 2.38&middot;10<sup>205,469</sup> steps (region-memo accelerator).",
  "family": "Collatz-like 3n/2 map + parity-driven prefix counter",
  "decision": "open"
 }

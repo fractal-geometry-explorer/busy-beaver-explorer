@@ -111,7 +111,7 @@
   "holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check_big.sh"
  ],
  "explainer": {
-  "lede": "Nobody knows yet. The machine works in cycles. Each cycle fills a long gap of 0s four cells at a time, then opens a new gap about twice as long and rewrites a short prefix that holds smaller gaps. Lean proves the filling. A simulator that jumps over it ran 28 cycles, 10<sup>17</sup> steps, without a halt.",
+  "lede": "Nobody knows yet. The machine works in cycles. Each cycle fills a long gap of 0s four cells at a time, then opens a new gap about twice as long and rewrites a short prefix that holds smaller gaps. Lean proves the filling. A simulator that jumps over it ran 28 cycles, 10<sup>17</sup> steps, without a halt. Deepest run so far: no halt in 2.15&middot;10<sup>5,835</sup> steps (accelerated run, blocks of 6).",
   "facts": [
    {
     "level": "trusted",

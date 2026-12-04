@@ -311,6 +311,6 @@
   ]
  },
  "family": "Counter on the left feeding a growing region on the right (exp/power; structure not yet found)",
- "summary": "Left of the start, blocks of odd numbers of 1s separated by 00 change like a counter; right of the start a region of words 1 and 11 grows like a power of the step count; no halt in 10^10 steps; macro rules not yet found. The same table started in state D is proved in busycoq (this machine with one extra 1 on the tape); its closed tape language does not contain this run up to 10^11 steps.",
+ "summary": "Left of the start, blocks of odd numbers of 1s separated by 00 change like a counter; right of the start a region of words 1 and 11 grows like a power of the step count; no halt in 10^10 steps; macro rules not yet found. The same table started in state D is proved in busycoq (this machine with one extra 1 on the tape); its closed tape language does not contain this run up to 10^11 steps. Deepest run so far: no halt in 10<sup>12</sup> steps.",
  "decision": "open"
 }

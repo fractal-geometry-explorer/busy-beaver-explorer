@@ -228,6 +228,6 @@
    }
   ]
  },
- "summary": "Marker counter (class I): a base-5 counter of markers between 0010-blocks, whose markers drift and merge; it halts only if its C1 detour through F ever reads a 1. No halt in 10^16 steps.",
+ "summary": "Marker counter (class I): a base-5 counter of markers between 0010-blocks, whose markers drift and merge; it halts only if its C1 detour through F ever reads a 1. Deepest run so far: no halt in 5.79&middot;10<sup>241</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

@@ -1,9 +1,9 @@
 # 1RB1RF_0RC0RE_0RD1RA_1LE0LA_1LB0LD_0RD---
 
-bbchallenge id 124060. One of the six-state holdouts whose halting from blank tape is open. Its tape is a
+bbchallenge id 124060. One of the six-state holdouts whose halting from blank tape was open; it is now decided: it halts, by outside proofs (a Lean proof in DeepMind's cryptids repository and a Rocq proof, both compiled here), and bbchallenge's list of 515 holdouts no longer includes it. Its tape is a
 **queue of blocks (01)^k whose sizes are mostly powers of 4: blocks are used up one copy at a time from a cursor
 and rebuilt four times larger at the right end**; the feeding rule is proved in Lean, the global schedule is not
-understood, halting is open.
+understood here; halting itself is decided by the outside proofs above.
 
 | state | read 0 | read 1 |
 |---|---|---|

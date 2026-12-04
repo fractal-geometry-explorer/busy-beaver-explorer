@@ -261,6 +261,6 @@
    }
   ]
  },
- "summary": "Marker counter (class V): a base-5 counter of markers between 0010-blocks, whose markers drift and merge; halting needs two merges close together. No halt in 10^16 steps.",
+ "summary": "Marker counter (class V): a base-5 counter of markers between 0010-blocks, whose markers drift and merge; halting needs two merges close together. Deepest run so far: no halt in 1.31&middot;10<sup>251</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

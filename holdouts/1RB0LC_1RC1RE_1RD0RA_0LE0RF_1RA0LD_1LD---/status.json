@@ -130,7 +130,7 @@
   "gcc -O2 -o dsim holdouts/1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---/c/dsim.c && ./dsim 15 1 2,0,0,1,1,1,1,1,1,0,2$(python3 -c \"print(',1'*2686)\") 231327122 1.8e19 100000000"
  ],
  "explainer": {
-  "lede": "Nobody knows yet, but we know what it is doing: it counts. The tape is a row of blocks of ones, each block a digit, and once per trip of the head the number goes up by one. Now and then a carry falls off the left end and the machine starts counting inside its own count. Lean proves every ordinary trip, the inner trips of that nested count, and the one nested count of the run so far: no halt in 4&middot;10<sup>14</sup> steps.",
+  "lede": "Nobody knows yet, but we know what it is doing: it counts. The tape is a row of blocks of ones, each block a digit, and once per trip of the head the number goes up by one. Now and then a carry falls off the left end and the machine starts counting inside its own count. Lean proves every ordinary trip, the inner trips of that nested count, and the one nested count of the run so far: no halt in 4&middot;10<sup>14</sup> steps. Deepest run so far: no halt in 1.8&middot;10<sup>19</sup> steps.",
   "facts": [
    {
     "level": "native",

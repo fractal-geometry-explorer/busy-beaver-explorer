@@ -165,6 +165,6 @@
    }
   ]
  },
- "summary": "Words 100 and 101 in nested regions, each counting off the one to its right; sweeps across the whole tape are rare (the last two at steps 827,042 and 1,021,956,316) and the structure is not yet decoded. Accelerated run: no halt in 1.75e25107 steps.",
+ "summary": "Words 100 and 101 in nested regions, each counting off the one to its right; sweeps across the whole tape are rare (the last two at steps 827,042 and 1,021,956,316) and the structure is not yet decoded. Deepest run so far: no halt in 3.18&middot;10<sup>97,153</sup> steps (region-memo accelerator).",
  "family": "nested counters in words 100/101 (irregular)"
 }

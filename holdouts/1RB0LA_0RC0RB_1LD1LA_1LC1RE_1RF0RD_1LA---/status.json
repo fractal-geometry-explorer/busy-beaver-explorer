@@ -243,6 +243,6 @@
    }
   ]
  },
- "summary": "Antihydra-like 3/2 map with a word counter: each phase multiplies n by 3/2 and its parity edits a word P; a halt is reachable but only after a specific run of 42 parities (none in 20,000 phases). Accelerated run: no halt in 1.02e54653 steps.",
+ "summary": "Antihydra-like 3/2 map with a word counter: each phase multiplies n by 3/2 and its parity edits a word P; a halt is reachable but only after a specific run of 42 parities (none in 20,000 phases). Deepest run so far: no halt in 6.45&middot;10<sup>207,473</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

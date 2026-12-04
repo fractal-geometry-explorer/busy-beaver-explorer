@@ -248,6 +248,6 @@
    }
   ]
  },
- "summary": "k copies of 10 -> (3k+c)/2 per half-phase, with a memory word w edited by the parity of k; halts when w gets 1111 with the wrong parity: probviously halting after ~2^40 half-phases. Accelerated run: no halt in 5.82e48017 steps.",
+ "summary": "k copies of 10 -> (3k+c)/2 per half-phase, with a memory word w edited by the parity of k; halts when w gets 1111 with the wrong parity: probviously halting after ~2^40 half-phases. Deepest run so far: no halt in 3.68&middot;10<sup>208,019</sup> steps (region-memo accelerator).",
  "family": "Collatz-like x3/2 map with a memory word (probviously halting)"
 }

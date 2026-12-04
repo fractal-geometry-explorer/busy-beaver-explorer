@@ -215,6 +215,6 @@
    }
   ]
  },
- "summary": "A base-5 counter: five-phase gadgets between blocks of 1000s count the passes of the head, each tick paid for by moving 1000s between blocks; passes and carries proved in Lean, round ends follow radix-5 decrements 18·5^(j−1); no halt in 2.4·10^14 steps; open.",
+ "summary": "A base-5 counter: five-phase gadgets between blocks of 1000s count the passes of the head, each tick paid for by moving 1000s between blocks; passes and carries proved in Lean, round ends follow radix-5 decrements 18·5^(j−1); no halt in 2.4·10^14 steps; open. Deepest run so far: no halt in 10<sup>600</sup> steps (proved in Lean, run-length simulator with the proved visit rule).",
  "decision": "open"
 }

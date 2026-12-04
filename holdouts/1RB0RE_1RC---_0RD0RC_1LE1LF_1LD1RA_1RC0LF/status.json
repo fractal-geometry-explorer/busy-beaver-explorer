@@ -245,7 +245,7 @@
    }
   ]
  },
- "summary": "A Collatz-like map that multiplies by powers of 3/2: phase starts [1] (10)^x 1110 go to x' ≈ (3/2)^k·x, with k set by the low binary digits of x; the orbit from blank tape stays in the decoded cases for 63 phases, up to x ≈ 2.2·10^15. Accelerated run: no halt in 1.00e87702 steps.",
+ "summary": "A Collatz-like map that multiplies by powers of 3/2: phase starts [1] (10)^x 1110 go to x' ≈ (3/2)^k·x, with k set by the low binary digits of x; the orbit from blank tape stays in the decoded cases for 63 phases, up to x ≈ 2.2·10^15. Deepest run so far: no halt in 5.07&middot;10<sup>208,047</sup> steps (region-memo accelerator).",
  "family": "Collatz-like (3/2)^k map",
  "decision": "open"
 }

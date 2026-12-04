@@ -210,7 +210,7 @@
   "python3 holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/py/tail_ops.py r3e7.txt 400      # the tail operators (recp output of 3e7 steps)"
  ],
  "explainer": {
-  "lede": "Nobody knows yet. The tape is a binary counter on blocks of <code>10</code>s, each closed by one cell. Every sweep adds one while a countdown block shrinks; when it runs out, the blocks come back about 3/2 larger, by a Collatz-like rule. An exact macro machine, its rules proved in Lean, finds no halt in 3.39&middot;10<sup>14</sup> steps. The 3/2 reset map is proved in Lean for the head of the tape, and every carry into the far part of the tape is checked in Lean for the first 130 phases (about 6&middot;10<sup>49</sup> steps); whether the carries always come back is the open part.",
+  "lede": "Nobody knows yet. The tape is a binary counter on blocks of <code>10</code>s, each closed by one cell. Every sweep adds one while a countdown block shrinks; when it runs out, the blocks come back about 3/2 larger, by a Collatz-like rule. An exact macro machine, its rules proved in Lean, finds no halt in 3.39&middot;10<sup>14</sup> steps. The 3/2 reset map is proved in Lean for the head of the tape, and every carry into the far part of the tape is checked in Lean for the first 130 phases (about 6&middot;10<sup>49</sup> steps); whether the carries always come back is the open part. Deepest run so far: no halt in 9.48&middot;10<sup>134</sup> steps (region-memo accelerator).",
   "facts": [
    {
     "level": "kernel",
@@ -371,6 +371,6 @@
   ]
  },
  "family": "binary counter on (10)^D x blocks with a countdown block; Collatz-like 3/2 reset map",
- "summary": "A binary counter on blocks (10)<sup>D</sup> x with a countdown block; an exact block macro machine (387 crossing rules, all kernel-proved in Lean for every block size) runs it with no halt in 3.39&middot;10<sup>14</sup> steps. The resets follow a Collatz-like 3/2 map, proved in Lean for the head of the tape given that the carries into the tail come back, and without that assumption for the first 130 phases (every carry checked in Lean by a proved Hashlife, about 6&middot;10<sup>49</sup> steps); no invariant excluding the halt is known.",
+ "summary": "A binary counter on blocks (10)<sup>D</sup> x with a countdown block; an exact block macro machine (387 crossing rules, all kernel-proved in Lean for every block size) runs it with no halt in 3.39&middot;10<sup>14</sup> steps. The resets follow a Collatz-like 3/2 map, proved in Lean for the head of the tape given that the carries into the tail come back, and without that assumption for the first 130 phases (every carry checked in Lean by a proved Hashlife, about 6&middot;10<sup>49</sup> steps); no invariant excluding the halt is known. Deepest run so far: no halt in 9.48&middot;10<sup>134</sup> steps (region-memo accelerator).",
  "decision": "open"
 }
