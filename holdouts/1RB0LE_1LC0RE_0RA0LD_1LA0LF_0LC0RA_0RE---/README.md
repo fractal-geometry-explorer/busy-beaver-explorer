@@ -14,9 +14,11 @@ bbchallenge id 43701. One of the six-state holdouts whose halting from blank tap
 ## Status
 
 Open. Proved in Lean (kernel): the halting configurations and the first 10,000 steps (`lean/Blank.lean`, 10^7 with
-`native_decide`), and the laws of two of the three parts of the tape for every size (`lean/Counter.lean`,
-`lean/Stream.lean`, below). Not decoded: the middle part of the tape, where the rare events that lead to F happen.
-C: no halt in 10^11 steps.
+`native_decide`), and the laws of the outer parts of the tape for every size (`lean/Counter.lean`,
+`lean/Stream.lean`, below). Trusted (December 2026): the middle is the stage layout of the family (below), and with
+the stage law the run was followed through 367 stages, about 10^283 events (so at least that many steps), with no
+halt (before: 10^11 steps of C). The stage law is proved in Lean for the siblings 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- and
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---, not yet for this table.
 
 ## What it does
 
@@ -67,18 +69,34 @@ added here), but the
 F02 event shape `0^inf 1 0 [N] A> 0 [M] 1 …` never occurs in this run (none in 10^8 steps): here N and M are kept
 apart by the middle.
 
+## The middle is the stage layout (December 2026)
+
+The middle part is the *stage* layout of the two-word sweeper family (see 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---, "Why the gifts take these
+forms", and 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---): the event cell (state A on a 0) sits inside the tape with Z empty; on its left lie
+base-3 words (the digits of N, `100`/`110`/`010` read outward) parted by `1010`, where a wrap sends 2 to the next
+word; on its right the chain of binary words, where a wrap sends 3. N's low end "moving outward" is the event cell
+moving into the chain and leaving N's low digits behind as left words.
+
+- `python3 holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/stagerun.py 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- 100000000 1000`: 10^8 steps cell by cell, then
+  the stages followed with the stage law (`stage_law.py`, the Lean functions of the sibling ported to Python), every
+  event run cell by cell checked against it, jumps by the law iterated and spot-checked, every change of stage run
+  cell by cell. Stopped by a 25-minute limit at stage 367: about 10^283 events (so at least that many steps), no halt;
+  5,709 consecutive pairs of events run cell by cell follow the law and none fail it; 24,655 spot-check events, 0
+  mismatches.
+- Lean: not yet. The chain law of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- (`Layers.lean`, E1 = 0RA like this table) checks for this table
+  unchanged (with three of its `Visit.lean` rows dropped, through D1 or F0), but the left rows of `Stage.lean`
+  differ: here a digit 2 and the top, entered in D, come back out in A, not in E (`py/stage_rows.py` on this table),
+  so `chain_event` has to be redone for E1 = 0RA.
+
 ## How far it was run
 
 - Direct C simulation (`c/longrun.c`): 10^11 steps, no halt; at the end cells -215 to 53 (269 cells), 116 ones.
   Cells visited: 164 (10^6), 175 (10^7), 222 (10^8), 239 (10^9), 258 (10^10), 269 (10^11).
-- No macro-level accelerator: the counter law and the stream laws describe the outer parts, but the time is spent in
-  the middle, whose rules are not known, so no run beyond the direct one was possible.
+- Stage law (December 2026, see above): 367 stages, about 10^283 events, no halt.
 
 ## Open questions
 
-- Decode the middle (cells -143 to -60 at 10^9): it grows by about 15 cells per tenfold time and eats N's low
-  digits. Its crossing profile has steps of 4 cells (halving from -141 to -121) and bumps at -115, -95, -77 and -63,
-  as if it held further binary counters fed by wraps.
+- (Done: the middle is the stage layout.) The stage law in Lean for this table (E1 = 0RA), and the changes of stage.
 - Write the rare D1 events (the right-end series and the cascades into N) as rules on the counters.
 - Then: can D ever read 1 with a 1 to its left?
 

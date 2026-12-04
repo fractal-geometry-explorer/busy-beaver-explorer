@@ -76,3 +76,16 @@ Next step: Read the zone as a binary word (`01` and `10` as two letters) and loo
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/lean/check.sh
 ```
+
+## Counters-a pass (4 December 2026)
+
+DeepMind's `HasStackReduction` file for this machine (cryptids PR 58, `StackReduction/M_1RB0LB_1RC1LC_1LD1RE_HHH0LA_1LE0RF_1RA0LF.lean`) proves that the run stays in a family of configurations written as two stacks of block lengths, with modes AB, AR, BB, BR, CB, ER (single-0 separators) and an inner `MItem` list (runs of 1s and lone 0s) read by a 2-state DFA; the halt is the D-left mode reaching an empty left stack; it proves closure only (each configuration of the family reaches another one or the halt), and its rules move one block at a time, so as a simulator it is the machine itself at block level. The exact run below uses the block macro simulator `c/msim_ca.c` of `holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF` (a copy of `holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/c/msim.c` with a settable run capacity and a quiet output), validated against `tools/c/tmrun.c` by `py/check_msim_ca.py check 1e10` (same state, head and tape after about 10^10 steps).
+
+- **No halt in 3,434,445,568,348,294,412 steps** (3.43·10^18; trusted): `python3 py/check_msim_ca.py deep 1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF 1e22 33554432`
+  stopped by a 24-minute limit; the tape then holds 24.5 million runs of 8-cell blocks.
+- **Zone collapses (heuristic, new).** The irregular zone behind `(10101001)^n` grows with the tape and then collapses to
+  a few hundred blocks. Collapses come at left widths of about 14,000, 34,000, 82,000, 200,000, 484,000, 1,162,000,
+  2,788,000, 6,696,000, 16,070,000, 38,570,000 and 92,572,000 blocks (steps 3.3·10^10 … 1.5·10^18); the ratios settle at
+  **2.400**. At the collapses n = 484,283, 1,162,624, 2,790,170, 6,696,526; the zones after collapses k and k+2 share
+  their first 10-12 blocks and then differ, so this is not a translated cycle of the whole tape. Next step: the rule for
+  one collapse-to-collapse round (H1 if it can feed D a 0; N1 if the round is affine in n).

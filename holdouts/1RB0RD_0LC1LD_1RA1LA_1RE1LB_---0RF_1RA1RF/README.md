@@ -51,6 +51,13 @@ None closes. Each reaches a halting configuration in its abstraction, which says
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
 of: A with 1 under the head, 0 right, 0 two right.
 
+## Longer plain run (4 December 2026, stack-ladder worker)
+
+No halt in the first 1.5*10^11 steps (`tools/c/tmrun.c`, 12 minutes; 1,274,245 ones at the end). `rleaccel` is no
+use here (best probe setting reaches 10^7.35 steps in 2 s: the swept word is irregular), and DeepMind's stack
+reduction (modes BR, FL, AR, FL_0 over 1-runs separated by single 0s) moves one block per step, without era rules.
+No closed-form era of its sweeps has been found yet.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/explainer.html`](../../pages/holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/explainer.html)

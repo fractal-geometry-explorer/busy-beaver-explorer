@@ -194,3 +194,31 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD`](../1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/README.md): rename A→C, B→A, C→B, D→D, E→E, F→F; it is this table started in state B
 
 <!-- end of related machines -->
+
+## The countdown in closed form: era jumps (4 December 2026)
+
+Read from the head, the word between two events is `v^x0 c0 v^x1 c1 ... v^xK (rest)` with every separator one of
+the four digits r = `0`, q = `10`, p = `001`, s = `1` (values 0, 1, 2, 3; in `macro.tokenize`'s greedy cut a p shows
+up as `0`, a block of one, `10`). A tick adds one to the base-4 number `D = d0 + 4 d1 + 16 d2 + ...`, and the blocks
+follow the digit transitions: at c_j (between x_j and x_(j+1)) r->q takes one from x_(j+1), q->p one from x_j, s->r
+one from x_j and gives one to x_(j+1). So N ticks, as long as no borrow passes the last digit and no block runs
+low, are a closed form (`py/odojump.py`):
+
+* arrivals at c_j: B_0 = N, B_(j+1) = number of s->r at c_j = #{u < B_j : d_j + u = 3 (mod 4)}; new digits
+  d_j + B_j mod 4; x_j loses its q->p and s->r counts and x_(j+1) loses r->q minus s->r;
+* steps: 72(Nn + N(N-1)) + 182N + 6 Σ pos + 4 Σ_(j≥1) B_j + 10 (number of q->p), where Σ pos, the sum over the
+  ticks of the bit position where each tick stops, is a finite sum: at its k-th arrival at c_j (j ≥ 1) the block x_j
+  has lost exactly [d_(j-1) = 0] to c_(j-1) and #{u < k : d_j + u ∈ {1, 3} (mod 4)} to c_j.
+
+The same jump works in the other phase of a tick (word `01 W`, every tick is W's tick with n - 1 and 90 more steps):
+it is done on W and wrapped back. Checked (trusted): `py/odorun.py MACHINE 0 test 200000` compares the accelerated run
+with the plain tick map at 5,230 states, word and exact step count, for this machine and for its twin
+1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC; `py/testjump2.py MACHINE 500 3000` checks 504 jumps in the plain phase and
+54 in the other phase, of 8 to 2,000 ticks, at states met up to 1.1·10^8 ticks: all agree.
+
+What it does to the run: `py/odorun.py` (jumps, plus a linear jump of short translated cycles such as the wall)
+reaches 10^19.6 steps in 150 s (the plain map needed a long run for 10^19), but stays far below the region-memo runs
+(10^73,459). The remaining cost is not the counter but **compound separators**: blocks of one or none between two
+digits (e.g. `r v s`, from a middle block that ran out), which take a borrow in a pattern of their own; the digit
+model above stops at the first of them. Next: model each compound separator as a finite digit of its own (its cycle
+of glue strings, the borrows it passes on, the changes to its neighbours), which would make every era a closed form.

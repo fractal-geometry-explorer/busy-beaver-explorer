@@ -98,3 +98,11 @@ The end-signature screen of 27 November listed this machine's right end as a can
 beside a write-only bulk, the structure of DeepMind's proof of 1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE. The direct
 test (10^9 steps; a trip leaves a 24-cell window at the end and goes more than 1,000 cells further): **passes, with a return state fixed by the end word**.
 Computed, not proved: the return state (D or E) of all 2,819 deep trips from the right end is fixed by the end word alone (39 end words in a 24-cell window, none new after the first quarter of the run). The right end is a finite machine that runs by itself. The halt does happen at this end, when a carry that arrives there is a power of 2 (`halts_iff`), but the carry is the *length* of a block of 1s, which no end word and no return state holds. Details and the other 11 candidates: [`recent-proofs/followup/write-only-test.md`](../recent-proofs/followup/write-only-test.md).
+
+## Counters-a pass (4 December 2026)
+
+DeepMind's reduction of this machine (modes F, B1, B0 over `00`-separated blocks; `odd_cascade_B1`,
+`even_turnaround_B1`, halting configuration `cfg_Halt_B0`) is the cascade map already proved here (`halts_iff`).
+Residue screen of the carries that run past the end (`c/carry_residues.c`, 10^8 map steps, 1,703,929 such carries):
+mod 3, 5 and 7 every class occurs with frequency equal to 0.5%; the 2-adic valuation is 0, 1, 2, ... with frequencies
+halving each time. **No small-modulus shield (N3) exists**; the question stays the probabilistic one described above.

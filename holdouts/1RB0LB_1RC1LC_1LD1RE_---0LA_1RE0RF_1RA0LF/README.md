@@ -75,3 +75,13 @@ Next step: The same reading of the zone as a binary word; in this machine also t
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF/lean/check.sh
 ```
+
+## Counters-a pass (4 December 2026)
+
+DeepMind's `HasStackReduction` file for this machine (cryptids PR 58, `StackReduction/M_1RB0LB_1RC1LC_1LD1RE_HHH0LA_1RE0RF_1RA0LF.lean`) proves that the run stays in a family of configurations written as two stacks of block lengths, with the same modes and `MItem` DFA as its twin; it proves closure only (each configuration of the family reaches another one or the halt), and its rules move one block at a time, so as a simulator it is the machine itself at block level. The exact run below uses the block macro simulator `c/msim_ca.c` of `holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF` (a copy of `holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/c/msim.c` with a settable run capacity and a quiet output), validated against `tools/c/tmrun.c` by `py/check_msim_ca.py check 1e10` (same state, head and tape after about 10^10 steps).
+
+- **No halt in 1,038,592,697,103,377,208 steps** (1.04·10^18; trusted): `python3 holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py deep 1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF 1e22 33554432` stops there because one sweep produced more than
+  2^25 runs (a sweep whose blocks alternate is not compressed by this simulator).
+- **Zone collapses (heuristic, new).** As for the twin: the zone collapses at left widths of about 4,000, 10,000, 30,000,
+  82,000, 218,000, 586,000, 1,568,000, 4,188,000, 11,188,000, 29,886,000 and 79,828,000 blocks (steps 2.5·10^9 … 1.0·10^18),
+  ratios settling at **2.671** (the twin: 2.400).

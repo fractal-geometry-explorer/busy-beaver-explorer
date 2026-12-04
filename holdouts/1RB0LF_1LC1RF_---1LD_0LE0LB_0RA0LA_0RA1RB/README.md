@@ -79,6 +79,24 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 1.69x10^15 steps f
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB 400
 ```
 
+## Further run and the shape of the resets (4 December 2026, stack-ladder worker)
+
+DeepMind's reduction of this machine (`M_1RB0LF_1LC1RF_HHH1LD_0LE0LB_0RA0LA_0RA1RB.lean`) is a run-length
+encoding of the tape (runs of 1s separated by single 0s) with one-cell steps between four modes A, B, D, F; it has
+no era rules, so the acceleration has to come from the digit phases and the resets.
+
+- `rsim.py` run for 20 minutes: no halt to step 6,202,638,486,147,219 (heuristic: its trip jumps are validated, not
+  proved). Near 10^13 the right part of the tape is digit words `0 0 1 1 (0 1 1)^k` again (the left part holds
+  34,287 copies of `0 1 0 1^4`); at the end the tape is a row of ternary blocks (below). Whether the seventh reset
+  ended was not checked.
+- The resets are **ternary odometers** (observed): the tape becomes blocks `0 1 0 1^4 (0 1 1)^n` with
+  n = 3^k - 1 (2, 8, 26, 80, 242, 728, 2186, 6560, 19682, 59048, 177146, 531440), and a front moving left merges
+  three neighbouring blocks of level k into one of level k+1 (`tmrun ... 4000000000 every 200000000`, compressed).
+  Behind the front the low levels stay (99 blocks of level 0, 78 of level 1, 74 of level 2 at step 4*10^9). So
+  the reset is a base-3 carry, and its length is exponential in the number of levels: a description of one reset
+  as a map on the level counts (with residues of the irregular front block) is the H2-style step that would let a
+  simulator jump whole resets.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/explainer.html`](../../pages/holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/explainer.html)

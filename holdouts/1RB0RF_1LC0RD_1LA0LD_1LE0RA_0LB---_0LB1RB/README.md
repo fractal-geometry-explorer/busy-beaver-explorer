@@ -71,3 +71,14 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC`](../1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/README.md): rename A→E, B→C, C→D, D→A, E→B, F→F and exchange left and right; it is this table started in state D, in a mirror
 
 <!-- end of related machines -->
+
+## Counters-a pass (4 December 2026)
+
+DeepMind's `HasStackReduction` file for this machine (cryptids PR 58, `StackReduction/M_1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LBHHH_0LB1RB.lean`) proves that the run stays in a family of configurations written as two stacks of block lengths, with modes BR0, E00, B10, the mirror image of the modes of 1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC (same table started in state E, mirrored); it proves closure only (each configuration of the family reaches another one or the halt), and its rules move one block at a time, so as a simulator it is the machine itself at block level. The exact run below uses the block macro simulator `c/msim_ca.c` of `holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF` (a copy of `holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/c/msim.c` with a settable run capacity and a quiet output), validated against `tools/c/tmrun.c` by `py/check_msim_ca.py check 1e10` (same state, head and tape after about 10^10 steps).
+
+- **No halt in 7,580,183,381,755,240 steps** (7.58·10^15; trusted): `python3 holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py deep 1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB 1e22 33554432`, stopped by a 24-minute limit (about 11,000 runs).
+- **How close the run comes to the halt (heuristic).** DeepMind's file transports `Inv419`, the mirror image of the
+  sibling's `Inv189`. Mirrored, the door is B reading 0 with `1 0 1` to its left (`1 0 1 <B 0` halts through C, D, E).
+  In the first 2·10^9 steps (`c/near.c ... B 3 L`) B reads 0 with left context (nearest first) `100` 43,480,605 times,
+  `110` 52 times, `000` 23,542, `010` 23,738, and `101` and `111` never: the same picture as for the sibling started in
+  state A.

@@ -85,6 +85,67 @@ python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/py/ratrack.py test 1R
 python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/py/ratrack.py run 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB 6 3600 ckpt=/tmp/m3.pkl every=100 hb=60
 ```
 
+## Level tower: period skips with residues (4 December 2026, stack-family thread)
+
+**No halt through 21 further timer run-outs, to more than 2^(6.2·10^1343) right-end visits** (so more than
+10^(10^1343) steps) — a **heuristic** result: exact regaccel between jumps, but each jump extrapolates an observed
+period law, and huge counts are carried only by residues and sizes. The run-out that the countdown hunt forecast
+"near 10^(1.2·10^8) steps" (the last block 1,900,754,236) was passed at visit 950,537,0xx with no halt.
+
+**The arrival map.** Sample the tape at every *arrival* (head at the right end facing blank tape, as in `ratrack.py`).
+The tape is then `[front blocks] F T_n ... T_2 T_1`, blocks of the word `111110` (DeepMind's digit stacks, digit = run
+length). Measured on the exact run (`py/pskip.py` logs, `arr.py`/`fmap2.py` in the work folder):
+- the timer k places from the right end loses exactly 2·4^(k−1) words per arrival (2, 8, 32, 128, ... ), i.e.
+  30·4^(k−1) per period — **the same timer law as the base-4 odometer twins** 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE /
+  1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD (9, 24, 96, ... cells there);
+- the front repeats a fixed cycle of 15 arrival shapes (blocks below 2^32 that count up and collapse); the big front
+  block F is multiplied by 3 twice per period and loses 2·4^n words per arrival: F → 9F + c per period;
+- when a timer runs out, the right end and the front reorganise for a few dozen arrivals (computed exactly by
+  regaccel), and later F is pushed into the timer list and a new F starts. So every new timer is about 9^(lifetime of
+  the timer that ran out before it): a level tower (H2), exactly the shape of the busycoq PR 66 / PR 75 proofs.
+
+**Method** (`py/pskip.py`, `py/res.py`). The exact region-memo accelerator `tools/py/bbtools/regaccel.py` runs the
+machine; at each arrival the run-length tape is recorded. When the shapes of the last 2P arrivals repeat with period
+P and every big count follows one law c → a·c + b over the last two periods (a = 1: timers and translations;
+a = 9: F), the run jumps K periods at once, K chosen so that the shortest-lived shrinking count keeps 4 periods of
+margin (its run-out is then computed exactly by regaccel). Counts beyond 20,000 bits become `Res` values: integer
+combinations of *atoms* known by residues modulo 2^3000·3^1500·5^400·7^200·11^50·13^50 (shrinking under division)
+and by size; quotients split atoms so that x − bd·(x div bd) stays exact; every comparison whose answer is not
+determined by sizes (8× apart) raises instead of guessing. When the binding timer is itself a `Res`, K is a `Res`
+and 9^K is computed from K's residues (Carmichael exponents); this is the tower level.
+
+**Checks.** `py/pval.py`: the skip-run (4 jumps, 6,540 extrapolated arrivals) and plain regaccel give the identical
+tape at arrival 7,000. `py/pval2.py`: the `Res` run (cap 3,000 bits) and the exact skip-run agree at arrival 178,449
+(11 jumps; 3 counts held as residues, residues and sizes match). `py/pval3.py`: the tower-level jump formula
+(9^K F + b(9^K−1)/8 with K known only by residues) agrees with exact arithmetic on 30 random cases. regaccel itself
+was checked against direct runs before (`ratrack.py test`, 11/11 to 2·10^9 steps). Not checked: that the period law
+keeps holding inside a jump (the extrapolation), and the size estimates of `Res` values (only used with a margin of 3 bits).
+
+**Run-out events passed (binding timer, its size, arrival count afterwards):**
+
+| level | timers that ran out (size in words), in order | right-end visits reached |
+|---|---|---|
+| 1 (exact timers, F held by residues) | 1,863,041,528 (the forecast event, at visit 950,537,0xx); 2^54; 2^74; 2^119; 2^215; 2^394; 2^881; 2^1307; 2^2519; 2^4468; 2^8532 | ≈ 2^8531 |
+| 2 (timers held by residues, jump length a residue value) | 2^6,280,0xx; 2^200,856,7xx; 2^(6.6·10^12); 2^(2.8·10^13); 2^(1.4·10^15); 2^(7.3·10^33); 2^(4.7·10^34); 2^(9.0·10^38); 2^(2.5·10^117); 2^(2.0·10^392); 2^(1.1·10^1033) | ≈ 2^(6.2·10^1343) |
+
+(Between these, the inner counters of the front run out and are rebuilt many times; those are computed the same way.)
+
+No step of the run halted, needed an undecidable comparison, or failed; the run stopped at its 23-minute limit.
+Logs and checkpoints (pickles of the runner): `/mnt/project-files/stackfam/stride-base4/logs/` (res7.log level 1,
+res10.log level 2, `1RB1LD_level2_binds.txt`), `/mnt/project-files/stackfam/stride-base4/ckpt/`.
+
+```sh
+python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/py/pskip.py 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB 6 1380 cap=20000 res log=30 maxK2=10000000 vj ckpt=/tmp/m.pkl
+python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/py/pval.py 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB 6 7000
+python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/py/pval2.py 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB 6 150000 3000 3000
+```
+
+**Next.** The run continues from the checkpoint; it slows at each run-out (the front rebuild is run arrival by
+arrival with large `Res` expressions). For a proof, the period map (15 arrivals: F → 9F + c, timers −30·4^(k−1)) and
+the run-out map have to be proved symbolically for all values (symtm/Lean), then an invariant on the timer list and its
+residues has to rule out the halting doorway (DeepMind: BR on a right digit 1); the data so far say the doorway is
+never met at run-outs.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/explainer.html`](../../pages/holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/explainer.html)

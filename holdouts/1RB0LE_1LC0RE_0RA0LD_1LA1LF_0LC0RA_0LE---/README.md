@@ -175,6 +175,20 @@ exactly 1 per event, as long as no carry leaves the last word.
 
 A halt can only come during a change of era (a carry leaving the last word). What a change of era hands on is open.
 
+## Further runs, and the wave of a change of era (December 2026)
+
+- `python3 holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wordchain.py 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- jump 1000 2`: 1000 changes of era,
+  3.7·10^581 events from blank tape (so at least that many steps), no halt; 15,215,677 steps run cell by cell; spot
+  checks: 79,861 events, 0 mismatches. (Before: 200 changes of era, 1.3·10^112 events.) A summary of the run is in
+  `py/jump1000_summary.json`.
+- The changes of era follow the wave law found for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- (see its README, "The wave of a change of era"):
+  the kind of change (R3) is the output of a 23-rule right-to-left transducer over the words' types, emptiness and
+  phases; the table fitted on that machine predicts all 990 changes 10 to 999 of this one (0 wrong, 0 unseen). The
+  two tables differ only where the state after F is B there and E here (F0 = 0LB / 0LE), and B and E act the same.
+  The new words are a − 1 / 3 − a of the phases plus carries for 24,635 of 25,043 words with non-empty neighbours.
+- Every entry into F in 400 changes of era (2,386) ends a leftward sweep down `1010 …` where D reads a 1, and F reads a 0
+  (`erachange.py fentries 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- 400`).
+
 ## Status
 
 - Lean (kernel): `Blank.lean` (the start configuration) and `Rules.lean` (sweep rules `a_right_01`, `a_right_011`, `b_right_10`, `b_right_110`, `e_right_10`).

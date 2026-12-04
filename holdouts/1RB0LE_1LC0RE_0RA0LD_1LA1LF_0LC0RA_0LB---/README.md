@@ -328,6 +328,65 @@ The sibling `1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA` has the same rule R1 at 
 decision is a closed form for R3 and for the new words, and whether a change of era can ever put the head on the
 halting 1.
 
+## The wave of a change of era: a closed form for R3 and the new words (December 2026)
+
+At the last event of an era, Z + 1 starts a carry that the chain law handles as nested units: a word that wraps
+sends three increments, one at a time, to the next word. Call the *phase* a_i ∈ {1, 2, 3} of word i the number of
+increments of its current batch it has taken when the carry leaves the last word (all phases follow from the words
+by the chain law alone). The head then comes back leftwards over the whole chain, the *wave*, to the event cell.
+`py/erachange.py` records, at every change of era of a jump run, the state of the wave as it crosses the start of
+each old word, the phases, and the old and new words with their cell positions.
+
+**R3 in closed form (trusted).** The wave is a finite right-to-left transducer. The state in which it leaves word i
+depends only on the type of word i (Z, W or U), the state in which it entered it, whether word i is empty, and the
+phase of word i + 1 (the word it has just crossed); it starts in C leaving the last word. Its 23 rules:
+
+| word | entered in | leaves in |
+|---|---|---|
+| W, not empty | C / A / B or E | E / D / D if the right word's phase is 1 or 2, else E |
+| W, empty | C / A / B or E | E, F, A for right phase 1, 2, 3 / C / D if right phase 1 or 2, else A |
+| U, not empty | E / D / C / A or F | C / A / A / A if right phase 1 or 2, else C |
+| U, empty | E / D / C / A or F | C, B, E for right phase 1, 2, 3 (C, E, E for the sibling with F0 = 0LE) / A / A / A if right phase 1 or 2, else E |
+| Z | E / D / C / A or F | A / C / C / C if right phase 1 or 2, else A |
+
+So between non-empty words the wave runs in one of two modes, *mode 1* (a W entered in C and left in E, a U entered
+in E and left in C) or *mode 2* (W: A to D, U: D to A), and only empty words (with the phase of their right
+neighbour) switch between them. At the event cell, A means a change with d > 0 (N loses digits) and C means d = 0.
+
+- `python3 holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/erachange.py collect MACHINE 1000 OUT.json` on both E1 = 0RA machines, then
+  `erachange.py table`: fitted on changes 10 to 999 of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- (69 keys, none ambiguous), the table
+  predicts the kind of all 990 changes 10 to 999 of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- (right 990, wrong 0, unseen key 0), and the
+  reverse as well. The two tables differ only in one entry where B and E play the same part (their F0 is 0LB / 0LE).
+  Fitted on changes 10 to 499 of this machine alone, the table predicts 489 of the next 500 right, 0 wrong (11 meet a key not seen before).
+
+**The new words (trusted, 98.5 %).** A word entered in mode 1 has its start moved 2 cells right if a = 1 and 2 cells
+left if a ≥ 2, and is read as a − 1; a word entered in mode 2 stays in place with its width and is read as 3 − a; then
+the chain law's carries apply (a word that overflows its new width keeps the rest and sends 3 per wrap to the next).
+When d is odd the new event cell is an odd number of cells away, and a W is then read as a U one cell to its left (a
+U as a W one cell to its right): the same cells, read with the other digit code. `erachange.py rewrite` on the 1000
+changes: of the words whose neighbours are not empty, 25,101 match and 371 differ (this machine; 24,635 and 408 for
+the 0LE sibling); next to an empty word 1,348 match and 122 differ. Not yet covered: the last word (it gains a digit),
+the new Z (made of the d digits eaten from N and the lowest old words), the 1.5 % of exceptions, and words entered
+in a state outside the two modes (next to empty words).
+
+**Where F is entered (trusted).** `erachange.py fentries MACHINE 400`: in 400 changes of era (from the last event of each era to the next full
+event in a layout) F is entered 2,417 times (2,386 for the 0LE sibling), and every time it ends a leftward sweep
+over cells `1010 1010 ...` in the states A E C D A E C D (A on 1, E on 0, C on 1, D on 0, …) that stops where D
+reads a 1 instead of a 0: F then stands on the cell left of that 1, reads 0, and has `1 0 0 0 1 0` on its right. Before
+the sweep these cells read `0 1 1 0 1 0 1 0 …` from F's cell on: that is what the separator `01` (token c) in front
+of a U whose digits are `1010` (= 1) looks like, with D reading the separator's 1 and F its 0 (an interpretation of
+the windows, not checked word by word). A halt needs such a sweep to stop at `1 1` instead of `0 1`, as before a U
+that follows the token d directly, which the grammar of the chain never has.
+
+**Why the sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_1LB--- halts (it is proved to halt in busycoq `PR_SOMDC23Halt.v`).** It differs from
+this machine only in F0: 1LB instead of 0LB. Its chain law and era changes are the same (`wordchain.py check`:
+22,241 events by the law in 3·10^6 steps, 0 mismatches), and its F entries are the same sweeps; but there F writes a
+1 on the cell it reads, which turns the separator `01` in front of the U into `11`: the one context in which a later
+sweep down that U ends with F on a 1. Here F writes 0 and the separator is left as it was. (This is the likely
+mechanism, read off the transitions and the windows; we have not followed the sibling's run to its halt.) (Its halt itself lies
+beyond our runs: after 9 jumps from blank tape, about 4·10^7 events, the run leaves the layout for more than 10^11
+steps without a halt; busycoq's proof uses a shift-overflow counter with a lazy run of separators.)
+
 ## Status
 
 - Lean (kernel): `Blank.lean` (the start configuration) and `Rules.lean` (sweep rules `a_right_01`, `a_right_011`, `b_right_10`, `b_right_110`, `e_right_10`).
@@ -341,7 +400,8 @@ halting 1.
 - Lean (kernel): `Layers.lean`, the chain law for every layout (any number of words, any widths), which contains the cascade and the X layer as special cases.
 - Trusted: `py/wordchain.py`, the run checked against the chain law and followed through many changes of era with no halt (see "One law for every era").
 - Trusted: `py/handoff.py`, three rules for the changes of era: N' = ⌊N/3^d⌋ + 1, d fixed by N's lowest digits when d > 0, and d = 0 exactly when the sweep back arrives in state C (see "What a change of era hands on").
-- Open: a closed form for which kind of change comes (R3) and for the new words; halting.
+- Trusted: `py/erachange.py`, the wave of a change of era: a 23-rule right-to-left transducer on (word type, entry state, empty?, phase of the right word) decides the kind of change (R3), cross-validated on 990 + 990 changes of both E1 = 0RA machines with no error; the new words are a − 1 (mode 1, moved by half a digit) or 3 − a (mode 2) plus carries for 98.5 % of the words with non-empty neighbours; every entry into F in 400 changes of era ends a sweep down a U at its separator `01`, F reading the 0.
+- Open: the new Z, the last word and the words next to empty words in closed form; halting.
 - (Earlier note) Open: the composed law after a visit of the a/z stream that comes out in C (the former "overflow of R"), the left side in the same form; halting.
 
 ## Scripts
@@ -364,6 +424,8 @@ halting 1.
 - `py/stages.py run STAGES [SPOT]`: the stages of that machine after the first one: each time the turning cell moves, it fits the gifts of the same two-chain law on cell-by-cell visits, checks them, and jumps with them.
 - `py/stage_law.py run STAGES [SPOT]`: the same stages followed with the law proved in `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---/lean/Stage.lean` (`chain_event`, ported) instead of fitted gifts; `py/stage_rows.py` writes that file's five left rows.
 - `py/layers_gen.py MACHINE NAMESPACE > lean/Layers.lean` (with `py/Layers.lean.tpl`, `py/rowgen.py`, `py/layers_bounce.json`): the chain law in Lean, for the whole family.
+- `py/erachange.py collect|table|rewrite|fentries`: the wave of a change of era (see "The wave of a change of era").
+- `py/stagerun.py MACHINE START STAGES`: `stage_law.py` started after START plain steps, for the siblings whose run reaches the stage layout early (1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---, 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---).
 - `py/chain_page.py collect|write`: the chain law and the runs (`py/chain_runs.json`) into the five status.json files.
 
 ## Pages

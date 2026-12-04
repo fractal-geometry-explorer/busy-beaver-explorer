@@ -10,9 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. It belongs to a family of six holdouts with almost the same table (F0 = 0LB, E1 = 0RA). Their tapes are made of the words 10 and 110, grouped in sections split by 000, and they grow slowly to the left. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The engine is decoded and proved in Lean for every size and every layout. At an event the tape is a base-3 counter N, then a binary counter Z, then a chain of binary words; N and Z get 1 per event, and every word is a counter that, when it wraps, sends 3 to the next word (so a carry is multiplied by 3 at every separator, and an empty word passes 3 times what it got). This chain law covers every layout the run has shown (the plain cascade, the X layer and all later eras are special cases) and is proved in <code>lean/Layers.lean</code> for any number of words of any widths. Inside a layout the whole right side is one number that grows by 1 per event, so an era change happens only when a carry runs off the last word. Using this, a simulator that jumps from one era change to the next and runs each change cell by cell has followed the run through 510 changes of era, 2.4·10<sup>297</sup> events (so at least that many steps), with no halt. At an era change N becomes ⌊N/3<sup>d</sup>⌋ + 1, where d &gt; 0 is fixed by N's lowest digits and whether d = 0 is decided by the state in which the head gets back to the left end; a closed form for that state and for the new words is the open part. C never runs out of digits: instead the chain keeps gaining words."
+  "<b>The question is open.</b> The engine is decoded and proved in Lean for every size and every layout. At an event the tape is a base-3 counter N, then a binary counter Z, then a chain of binary words; N and Z get 1 per event, and every word is a counter that, when it wraps, sends 3 to the next word (so a carry is multiplied by 3 at every separator, and an empty word passes 3 times what it got). This chain law covers every layout the run has shown (the plain cascade, the X layer and all later eras are special cases) and is proved in <code>lean/Layers.lean</code> for any number of words of any widths. Inside a layout the whole right side is one number that grows by 1 per event, so an era change happens only when a carry runs off the last word. Using this, a simulator that jumps from one era change to the next and runs each change cell by cell has followed the run through 510 changes of era, 2.4·10<sup>297</sup> events (so at least that many steps), with no halt. At an era change N becomes ⌊N/3<sup>d</sup>⌋ + 1, where d &gt; 0 is fixed by N's lowest digits and whether d = 0 is decided by the state in which the head gets back to the left end; a closed form for that state and for the new words is the open part. C never runs out of digits: instead the chain keeps gaining words.",
+  "<b>What a change of era hands on (December 2026).</b> The kind of each change (whether N loses digits) is the output of a 23-rule finite transducer run right to left over the words (their type, emptiness and phases), checked without error on 990 changes of each E1 = 0RA machine; the new words are a − 1 or 3 − a of each word's phase, shifted by half a digit in one of the two modes, for 98.5 % of the words. Every entry into F met at a change of era reads a 0: it ends a sweep down a U at the separator <code>01</code> in front of it. The sibling with F0 = 1LB, which halts, writes a 1 into that separator."
  ],
  "claims": [
   {
@@ -176,6 +177,24 @@
    "title": "No halt near 20,412 hand-built era changes",
    "text": "Every era change with Z of 2 to 4 digits, X of 0 to 3 digits, C of 5 digits about to wrap, R of 6 digits about to overflow and N from 81 to 107, followed for 12 events: none halts.",
    "where": "<code>python3 py/era_sweep.py sweep</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The kind of an era change is decided by a 23-rule wave transducer",
+   "text": "When the carry leaves the last word, every word has a phase (which of the three increments of its batch it has taken). The head then sweeps back left over the chain; its state on leaving each word depends only on the word's type (Z, W, U), the state it entered in, whether the word is empty, and the phase of the word to its right. Between non-empty words it runs in one of two modes (W: C to E, U: E to C, or W: A to D, U: D to A); only empty words switch modes. Ending in A at the event cell means N loses digits (d &gt; 0), ending in C means d = 0. Fitted on 990 changes of era of one E1 = 0RA machine, the table predicts all 990 of the other (0 wrong, 0 unseen).",
+   "where": "<code>python3 holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/erachange.py collect MACHINE 1000 OUT.json</code>, then <code>erachange.py table OUT.json OTHER.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "What an era change writes into the words",
+   "text": "A word met by the wave in mode 1 has its start moved by half a digit (2 cells right if its phase a = 1, 2 left otherwise) and reads a − 1; in mode 2 it stays and reads 3 − a; then the chain law's carries. This matches 25,101 of 25,472 words with non-empty neighbours in 1000 changes of era (24,635 of 25,043 for the 0LE sibling). The new Z, the last word and words next to empty words are not yet in closed form.",
+   "where": "<code>erachange.py rewrite OUT.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Every entry into F at an era change reads 0",
+   "text": "In 400 changes of era F is entered 2,417 times (2,386 for the 0LE sibling), always at the end of a leftward sweep A E C D A E C D … over cells 1010 1010 … that stops where D reads a 1; F reads a 0 every time, with 1 0 0 0 1 0 on its right. The halting sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_1LB--- (F0 = 1LB, proved to halt in busycoq PR_SOMDC23Halt.v) writes a 1 there instead of a 0, which is the context in which a later sweep would put F on a 1.",
+   "where": "<code>erachange.py fentries MACHINE 400</code>"
   }
  ],
  "check": [

@@ -90,3 +90,16 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE`](../1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE/README.md): 9,588,057 configurations, the last at step 10,000,000 here and step 9,588,056 there
 
 <!-- end of related machines -->
+
+## Exact long run (stack family "halving", December 2026)
+
+`c/chunkrun.c` runs the machine exactly with 16-cell chunks whose transitions (state, entry side, content) are
+computed once by single steps and memoised: about 1.5·10^9 steps a second, ten times `tools/c/tmrun.c`. It agrees
+with its own single-step mode (`PLAIN=1`, same tape hash after 1,234,567,891 steps) on this machine and the seven
+other sweeping machines of the family. **No halt in the first 200,000,000,008 steps** (trusted; 251,527 ones,
+tape hash 18bbf4dfb348172e). The run is registered as the longrun job `1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE-chunkrun-1e13` (to 10^13 steps, checkpointed;
+`python3 /mnt/project-files/tools/longrun/longrun.py run 1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE-chunkrun-1e13 --who ...`).
+
+```sh
+gcc -O2 -o chunkrun holdouts/1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE/c/chunkrun.c && ./chunkrun 1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE 200000000008 1e10
+```

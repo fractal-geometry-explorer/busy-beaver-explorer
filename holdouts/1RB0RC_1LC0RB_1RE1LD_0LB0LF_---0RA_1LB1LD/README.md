@@ -71,3 +71,17 @@ Find the block structure of the soup and the round-trip map on it.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/lean/check.sh
 ```
+
+## Counters-a pass (4 December 2026)
+
+DeepMind's `HasStackReduction` file (`StackReduction/M_1RB0RC_1LC0RB_1RE1LD_0LB0LF_HHH0RA_1LB1LD.lean`, cryptids PR 58)
+writes the run as two stacks of block lengths (modes BL, BR, AR_0, CL, DL with single-0 separators, plus token lists
+for the period-7 background), with digits d <= 3 in the token sweeps (`tok_ER_ones_sweep`, `tok_CL_ones_sweep`,
+`tok_DL_peel2_loop`, `bl_peel_step`). It proves closure only; its rules move a block or a token at a time, so as a
+simulator it is the machine at block level. The exact run below uses the block macro simulator
+`holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/msim_ca.c` with blocks of 7 cells, validated against `tools/c/tmrun.c` at 10^10 steps
+(`py/check_msim_ca.py checkone 1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD 1e10` in that folder).
+
+- **No halt in 3,231,719,254,873 steps** (3.23·10^12; trusted), stopped by hand; 283,661 runs at the end. The soup
+  compresses poorly (one macro step per about 25 machine steps), so this simulator gains little here; a token-level
+  simulator for the soup (the `(10)^k`, `010`, `110` pieces) would be needed to go much further.

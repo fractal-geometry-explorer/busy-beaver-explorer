@@ -82,3 +82,16 @@ cd holdouts/1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC/c
 gcc -O2 -o longrun longrun.c && ./longrun 1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC 100000000000
 gcc -O2 -o runhist runhist.c && ./runhist 1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC 10000000000
 ```
+
+## Exact long run (stack family "halving", December 2026)
+
+`c/chunkrun.c` runs the machine exactly with 16-cell chunks whose transitions (state, entry side, content) are
+computed once by single steps and memoised: about 1.5·10^9 steps a second, ten times `tools/c/tmrun.c`. It agrees
+with its own single-step mode (`PLAIN=1`, same tape hash after 1,234,567,891 steps) on this machine and the seven
+other sweeping machines of the family. **No halt in the first 160,000,000,013 steps** (trusted; 370,179 ones,
+tape hash 8791eb6ade1b0172). The run is registered as the longrun job `1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC-chunkrun-1e13` (to 10^13 steps, checkpointed;
+`python3 /mnt/project-files/tools/longrun/longrun.py run 1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC-chunkrun-1e13 --who ...`).
+
+```sh
+gcc -O2 -o chunkrun holdouts/1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC/c/chunkrun.c && ./chunkrun 1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC 160000000013 1e10
+```

@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps."
+  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. An exact block macro run (validated against the direct simulator) finds no halt in the first 1.04&middot;10<sup>18</sup> steps; the irregular zone collapses at tape widths growing by a factor about 2.671."
  ],
  "claims": [
   {
@@ -68,6 +68,18 @@
    "title": "Proposed family: F11, defect gases and irregular zones",
    "text": "At the left-end records the tape is <code>0^3 101 (01101010)^n</code> followed by a zone written in the pairs <code>01</code> and <code>10</code>. The block grows (n = 1,230 at 2.6&middot;10<sup>8</sup> steps, 9,822 at 1.6&middot;10<sup>10</sup>). The zone has 98, 139, 90 and 118 level-2 tokens at the left-end records at 2.6&middot;10<sup>8</sup>, 10<sup>9</sup>, 4.1&middot;10<sup>9</sup> and 1.6&middot;10<sup>10</sup> steps, so it did not grow on this screen. It does contain long waves: at 4.1&middot;10<sup>9</sup> steps one 64-cell word is repeated 390 times inside it, at 1.6&middot;10<sup>10</sup> steps 69 times, which is why the count of cells outside short repeats swings between 177 and 12,699. On these numbers alone the machine fits F01 (two periodic blocks and about a hundred irregular tokens). It is put in F11 with its sister 1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF, whose zone of the same kind grows, because the zone is the engine and it is a word over two letters with no bound known. The two machines differ in one transition (E on 0) and their runs are different: nothing is claimed about one from the other. If a closed-set test is wanted, this is the one of the two to try.",
    "where": "the README, section &ldquo;Family screen&rdquo;"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 1.04&middot;10<sup>18</sup> steps (exact macro run, counters-a pass)",
+   "text": "The macro simulator <code>msim_ca.c</code> (the exact block simulator <code>msim.c</code> of <code>holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA</code>, blocks of 8 cells, runs of equal blocks crossed in one go when the crossing is a steady state, every macro step a run of the machine counted step for step) gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after about 10<sup>10</sup> steps (<code>check_msim_ca.py check 1e10</code>). From blank tape it ran 1,038,592,697,103,377,208 steps without a halt (about 8 minutes), when one sweep produced more runs than the 2<sup>25</sup> the program holds (a sweep whose blocks alternate is not compressed by this simulator). This is a bounded run and says nothing about later steps.",
+   "where": "<code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/msim_ca.c</code>, <code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py</code>; <code>python3 holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py deep 1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF 1e22 33554432</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The zone collapses at widths growing by a factor about 2.671",
+   "text": "In the same run the zone behind the leading block grows with the tape and collapses to a few hundred blocks when the tape has grown about 4,000, 10,000, 30,000, 82,000, 218,000, 586,000, 1,568,000, 4,188,000, 11,188,000, 29,886,000 and 79,828,000 blocks of 8 cells to the left (steps 2.5&middot;10<sup>9</sup> to 1.0&middot;10<sup>18</sup>); successive ratios settle at 2.671. The twin 1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF shows the same kind of schedule with ratio 2.400.",
+   "where": "README, section &ldquo;Counters-a pass&rdquo;"
   },
   {
    "level": "open",

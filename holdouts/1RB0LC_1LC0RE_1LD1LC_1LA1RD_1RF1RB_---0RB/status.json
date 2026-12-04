@@ -10,9 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. Seen from the left end, its tape is a few long blocks of 1s separated by single 0s; the block lengths keep being cut into halves and thirds (2,666 and 1,332; 1,318, 1,975 and 655; 332, 1,489, 1,652 and 494). Seen from the right end, the left part of the tape is an alternating stretch <code>1 0 1 0 …</code> and the rest a solid block."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator shows none in 10<sup>9</sup>. How the block lengths are cut is not yet understood."
+  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator shows none in 10<sup>9</sup>, run-length acceleration none in 1.6&middot;10<sup>26</sup>.",
+  "<b>The era map is decoded</b> (from DeepMind&rsquo;s stack reduction, checked against the machine): the orbit runs along a trunk C0(k) = [72k+8, 36k+2], reached at era 27k + 2 for every k it does not skip, and a halt needs an era of odd weight first. A computation on residue classes shows that every k &lt; 2<sup>64</sup> returns to the trunk with even weight: no halt in the first 27&middot;2<sup>64</sup> eras, at least 6.7&middot;10<sup>59</sup> steps (trusted). The excursions are a 2-adic halving tower; a proof for all k needs its self-similar structure."
  ],
  "claims": [
   {
@@ -68,6 +69,47 @@
    "title": "How it could halt",
    "text": "The halting transition is F reading 0. F is entered only from E reading 0, moving right. So a halt is exactly <code>E&gt;0 0</code>: E on a 0 with a 0 to its right. E is entered only from B reading 1, which writes 0, so equivalently <code>B&gt;1 0 0</code>.",
    "where": "the transition table"
+  },
+  {
+   "level": "trusted",
+   "title": "The era map (DeepMind's <code>nextStack516</code>), checked against the machine",
+   "text": "A mode-0 configuration is <code>0<sup>&infin;</sup> A&gt;0 1<sup>d1+1</sup> 0 1<sup>d2+1</sup> 0 &hellip;</code>, written R = [d1, &hellip;]. One era is the run to the next one. DeepMind proves in Lean, in their repository (cryptids PR 58, <code>step_mode0_exact</code>; not rebuilt here), that for even weight W(R) = &sum;(d+1) the machine goes from R to <code>nextStack516 R</code> and W grows by 4, or by 5 when the scan crosses an odd block and stops on a block with d = 0; with even weight the scan cannot reach the halt (an odd remainder at the right end). <code>py/era.py</code> transcribes the map with the halt case and in run-length form, and the exact step count of an era; every mode-0 configuration in the first 3&middot;10<sup>6</sup> steps (140 eras) is the next era of the previous one, and the step formula is exact on all 212 eras of the first 10<sup>7</sup> steps. Blank tape reaches [3] at step 5.",
+   "where": "<code>python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/py/era.py validate 3e6</code>, <code>python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/py/era.py validate_steps 1e7</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>10</sup> eras (9.98&middot;10<sup>29</sup> steps)",
+   "text": "<code>c/erarun.c</code> iterates the era map from [3] (lists identical to the Python map on 3,000 eras, step sums identical on 10<sup>5</sup>): 10<sup>10</sup> eras, 998,129,752,418,698,531,770,594,934,264 steps after step 5, about 0.998&middot;eras<sup>3</sup>, in 6.5 minutes. Every era has even weight (W = 4e + 4 at era e); the lists have 2 to 5 entries.",
+   "where": "<code>gcc -O2 -o erarun holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/c/erarun.c && ./erarun 1e10 2e9</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The trunk: C0(k) = [72k+8, 36k+2] at era 27k + 2",
+   "text": "On the orbit, C0(0) is era 2, and each C0(k) is reached exactly at era 27k + 2 or skipped: from C0(k) the orbit reaches C0(k + d) in 27d eras, passing hubs [2a+4, 2z+a+c, z] in which a is halved each era (DeepMind proves C0(k) &rarr;<sup>27</sup> C0(k+1) for k even, 5 and 7 mod 8, and the hub halvings). In the first 10<sup>10</sup> eras: d = 1 for 346,498,773 values of k, d = 2 for 11,935,695, d = 3 for 69.",
+   "where": "<code>./erarun 1e10</code> (trunk lines)"
+  },
+  {
+   "level": "trusted",
+   "title": "Every k &lt; 2<sup>64</sup> returns to the trunk: no halt in the first 27&middot;2<sup>64</sup> + 2 eras (at least 6.7&middot;10<sup>59</sup> steps)",
+   "text": "<code>py/trunk.py</code> runs the era map on residue classes k = p + q&middot;u (lists of affine forms in u, a class split where a parity depends on u). Every class mod 2<sup>64</sup> closes, from C0(k) to C0(k + d), d = 1 to 4, with every era of even weight, except 17,248 classes of modulus 2<sup>65</sup> (measure 4.7&middot;10<sup>-16</sup>) whose members below 2<sup>64</sup> are run one by one (d = 4 or 5). Since the trunk is visited in order, the first 27&middot;2<sup>64</sup> + 2 eras have even weight and do not halt. The first era from C0(k) alone takes 1620k<sup>2</sup> + O(k) steps and at least one k in five is visited, so this is at least 6.7&middot;10<sup>59</sup> steps (about 1.2&middot;10<sup>62</sup> by steps &asymp; eras<sup>3</sup>). Rests on the era map (DeepMind's Lean for even weight, validated here) and this Python computation.",
+   "where": "<code>cd holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/py && python3 trunk.py 64</code> (65 s)"
+  },
+  {
+   "level": "kernel",
+   "title": "The trunk return for every k &ge; 64 outside four classes mod 128 (era map)",
+   "text": "<code>lean/Era.lean</code> states the era map (DeepMind&rsquo;s <code>nextStack516</code> with the halt case, run-length form) in core Lean. For the nine residue classes of k that close at modulus &le; 2<sup>6</sup> (k even; 5, 7 mod 8; 9, 11 mod 16; 1, 19 mod 32; 17, 3 mod 64), <code>cls_p_q</code> proves for every u that the map takes C0(p + q&middot;u) = [72k+8, 36k+2] to C0(k + d) in 27d eras without a halt (d = 1, or 2 for 17 mod 64), each era a lemma for all u decided by <code>omega</code> (270 lemmas). <code>lean/EraCover.lean</code>, <code>returns</code>: every k &ge; 64 not &equiv; 35, 49, 99, 113 mod 128 returns to the trunk. <code>start</code>: [3] reaches C0 0 in two eras. This is about the map; its link to the machine is DeepMind&rsquo;s Lean theorem (their repository), checked here by computation.",
+   "where": "<code>holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/lean/check.sh</code> (generated by <code>py/eralean.py 6</code>)"
+  },
+  {
+   "level": "native",
+   "title": "The first 2.7&middot;10<sup>6</sup> eras from C0 0 follow the trunk (era map)",
+   "text": "<code>trunk_native_100000</code>: running the Lean era map from C0 0, after every 27 eras the list is C0(k) or not of trunk shape (k skipped), and no era halts, for k up to 100,000.",
+   "where": "<code>lean/Era.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A halving tower: why a finite proof by classes does not close",
+   "text": "Classes still open shrink in measure (3.9&middot;10<sup>-8</sup> at 2<sup>32</sup>, 4.7&middot;10<sup>-16</sup> at 2<sup>64</sup>) but grow in number (336, 17,248): the jump d is unbounded along 2-adic limits of k. A proof needs the self-similar structure of these deep classes (a level map, as for the H2 proofs of PR 64 and PR 66) or a closed set of hub families with the even-weight shield. Since every k is visited in order, a single halting class would make the machine halt at its first member."
   },
   {
    "level": "open",

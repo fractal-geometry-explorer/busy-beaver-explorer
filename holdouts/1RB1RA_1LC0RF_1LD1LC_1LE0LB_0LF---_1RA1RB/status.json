@@ -13,7 +13,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
   "<b>The question is open, and it is now the Pascal machine's question.</b> This table is the table of <a href=\"../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html\">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a> in a mirror, started in state D: every bounce writes the next row of Pascal's triangle mod 2, an odd frozen block halts, and the machine never halts if that machine's list program never fails from <code>EO [b, a, b, a, a, a] none 0</code> (all Lean, kernel). The list program ran 10<sup>6</sup> steps from there without failing."
  ],
@@ -161,6 +161,24 @@
    "title": "Related holdouts",
    "text": "The same table as 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
    "where": "<code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)"
+  },
+  {
+   "level": "trusted",
+   "title": "The list program reproduces the run (3 December 2026)",
+   "text": "Started from this machine's first right turn (<code>EO [b, a, b, a, a, a] none 0</code>, step 46), the Pascal machine's list program <code>astep</code> gives configurations that all occur, in order, in the plain run from blank tape: 42,477 list states in 10<sup>9</sup> steps.",
+   "where": "<code>tmcheck</code>/<code>tmfind</code> of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The Wiki's start-state cluster is not an equivalence",
+   "text": "The machines of the Pascal table and of its slow twin table, started in any state, all follow the same list program, but from six different starts; no two of these list orbits share a state in their first 3&middot;10<sup>5</sup> list steps. So settling one of these holdouts does not settle another, unless the argument is an invariant of the list program containing all six starts.",
+   "where": "<code>hashes</code> mode of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "6.57&middot;10<sup>6</sup> list steps without a failure",
+   "text": "6,570,181 list steps (20 minutes on one core, previous bound 10<sup>6</sup>) without a failure of <code>astep</code>: 3,417,606 <code>T</code>, 3,152,542 <code>T2</code>, 33 <code>EO</code> turns, zone up to 3,735,694 letters (about 7.5&middot;10<sup>6</sup> cells, of the order of 10<sup>13</sup> machine steps by the README's growth estimate). E reads the last 1 during a crossing once more after 10<sup>6</sup> (list step 1,310,253, near part of 9 letters, the <code>b a b a^6</code> window of <code>window_W3</code>), and the only crossing turn without a witness after 10<sup>6</sup> is the one right after it. 458,003 crossing turns with blank end, 6 without a witness, all in such windows.",
+   "where": "<code>START=D ./startlist lr</code> (<code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>)"
   }
  ],
  "check": [

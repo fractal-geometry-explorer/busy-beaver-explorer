@@ -52,6 +52,12 @@
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF 6b 3345600000</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 5.05&middot;10<sup>12</sup> steps (same accelerator, 20 minutes)",
+   "text": "The same run of <code>tools/c/rleaccel.cpp</code> (blocks of 6, back symbol) continued for 20 minutes (4 December 2026): 18,050,000,000 macro steps, 5,053,967,594,713 machine steps, no halt; the tape is then 3,153,720 cells wide. It learned no cycle rule (0 rules, 0 jumps), so it advances only linearly in time; going much further needs a description of the irregular right end. DeepMind's stack reduction of this machine (modes BL, AL, DL, DR over runs of 1s separated by single 0s) moves one block per step; its odd-bottom-sentinel predicate <code>HasOddSentinel</code> is not a closed invariant: the same file proves that from <code>BL [0] [1]</code> the reduced system halts in 3 macro steps (<code>counterexample_BL_0_sentinel_one_halts</code>), so it is no shield for the run from blank tape.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; ./rleaccel 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF 6b 100000000000000 --seconds 1200</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: sqrt/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.506). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.506).",
@@ -166,7 +172,7 @@
    }
   ]
  },
- "summary": "Bouncer whose left part grows by one 6-cell block 101110 every two round trips, in front of a fixed block (1011)^77 and a slowly changing middle counter; the right end is an irregular region that the head rewrites on every visit. No regime proved yet. Accelerated run: no halt in 4.27e12 steps.",
+ "summary": "Bouncer whose left part grows by one 6-cell block 101110 every two round trips, in front of a fixed block (1011)^77 and a slowly changing middle counter; the right end is an irregular region that the head rewrites on every visit. No regime proved yet. Accelerated run: no halt in 5.05e12 steps.",
  "family": "bouncer with an irregular right end",
  "decision": "open"
 }

@@ -14,9 +14,10 @@ bbchallenge id 2327. One of the six-state holdouts whose halting from blank tape
 ## Status
 
 Open. Proved in Lean (kernel): the halting configurations and the first 10,000 steps (`lean/Blank.lean`, 10^7 with
-`native_decide`), and the laws of two of the three parts of the tape for every size (`lean/Counter.lean`,
-`lean/Stream.lean`, below). Not decoded: the middle part of the tape, where the rare events that lead to F happen.
-C: no halt in 10^11 steps.
+`native_decide`), the laws of the outer parts of the tape for every size (`lean/Counter.lean`, `lean/Stream.lean`),
+and (December 2026) the stage law of the whole tape, which is what the "middle" is (`lean/Stage.lean`,
+`chain_event`, ported from 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---, below). Trusted: with that law the run was followed through 458 stages,
+about 10^322 events (so at least that many steps), with no halt (before: 10^11 steps of C).
 
 ## What it does
 
@@ -51,14 +52,41 @@ this run (none in 10^8 steps): N and M are kept apart by the middle.
 **The rare events.** F (whose 1 halts) is entered only from D reading 1 (`1LF`): 15 times in the first 10^8 steps,
 22 by 10^11, always with a 0 to the left of D, so F reads 0 and goes on with `0LA`.
 
+## The middle is the stage layout (December 2026)
+
+The "undecoded middle" is the *stage* layout found for the sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- after 10^128 events (see its README,
+"The stage after 10^128 events" and "Why the gifts take these forms"): the event cell has moved into the chain, Z is
+empty, on its left lie base-3 words (digits `100`/`110`/`010`, lowest next to the event cell) parted by `1010` (each
+wrap sends 2 to the next word), and on its right the chain of binary words of the chain law (each wrap sends 3). This
+machine differs from that sibling only in F0 (0LA here, 1LE there) and is in the stage layout early (by step 10^8, where the run below hands over to the law), which is why the
+plain event shape never occurs here.
+
+- **Lean (kernel).** `lean/Visit.lean`, `lean/Layers.lean`, `lean/Stage.lean`, `lean/Junction.lean` are that sibling's
+  files with this machine's table: the chain law `layer_event`, the stage law `chain_event` (one event: the left words
+  get one increment, the right side moves by `evNext`, for every Z, every list of left words and any tape beyond
+  either chain), `chain_event_open` and the half-digit item `chain_event_junction`. Three rows of the sibling's
+  `Visit.lean` pass through F reading 0 (`v_A_01_EcAfEaBa`, `v_B_11_EcAf`, `v_B_10_Bd`) and do not hold here; none of
+  them is used by the other files, and everything else checks unchanged (`lean/check.sh`).
+- **Trusted run.** `python3 holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/stagerun.py 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA--- 100000000 1000`
+  runs 10^8 steps cell by cell and then follows the stages with `stage_law.py` (the Lean functions ported to
+  Python): every event run cell by cell is checked against the law, jumps use the law iterated, each jump is
+  spot-checked by rebuilding random points and running 3 events cell by cell, and every change of stage is run cell
+  by cell. Stopped by a 25-minute limit at stage 458: about 10^322 events (so at least that many steps), no halt;
+  5,572 consecutive pairs of events run cell by cell follow the law and none fail it; 22,318 spot-check events, 0
+  mismatches; 1,580 times a carry left a chain and the run came back to the same event cell.
+
+What is trusted: that each tape read off the run is in the layout, the port of the Lean functions and the jump
+arithmetic, and the changes of stage (run cell by cell; their law is only partly decoded, for the sibling, in its
+`StageChange.lean`). A halt can only come at a change of stage.
+
 ## How far it was run
 
 - Direct C simulation (`c/longrun.c`): 10^11 steps, no halt; at the end cells -202 to 47 (250 cells), 106 ones; F entered 22 times in all.
-- No macro-level accelerator: the time is spent in the undecoded middle.
+- Stage law (December 2026, see above): 458 stages, about 10^322 events, no halt.
 
 ## Open questions
 
-- Decode the middle (cells -110 to -60 at 10^9 steps); it grows and eats N's low digits.
+- (Done: the middle is the stage layout.) The changes of stage in closed form, and whether a carry can reach the halting 1 at one.
 - Write the rare D1 events as rules on the counters; can D ever read 1 with a 1 to its left?
 
 ## Scripts
