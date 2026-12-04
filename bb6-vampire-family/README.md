@@ -195,6 +195,14 @@ leaves of 24) against 42 s.
    state n alone is 34 to 91 GB at the halt, and the products of a 2^35-pass segment need tens of GB more, so
    256 GB of memory is the safe size.
 
+### Ready to run (`lean/OrbitsAdic.lean`, `lean/run/`)
+
+`VLC.Adic.check_of_meets` turns the checker's verdict back into the map's own criterion `check` (kernel only, tested
+on the checker's real halting example), and `O2.halts_of_seg_all` makes one checker run on
+`1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---` a halt of all three O2 machines. `lean/run/run.sh halt` is the whole
+long run (`lean/run/README.md`); `run.sh smoke` tests the setup in about ten minutes. It waits for a machine with
+about 256 GB of memory.
+
 ## Files
 
 - [`py/family.py`](py/family.py): the core, the renaming of each machine onto it, the simulator, the E-event map.
