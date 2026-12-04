@@ -47,6 +47,12 @@ cells and the left 8 to 54) and differ in the middle, and the step counts are in
 relation is not a cell-level simulation; on perturbed tapes the two sometimes halt differently. Details:
 [REDUCED_EQUIVALENCE_SCREEN.md](../REDUCED_EQUIVALENCE_SCREEN.md), section on the F02/F03 pair. Heuristic.
 
+Both machines are counters of the same Collatz-like kind: base-3 digits (`110` words) linked by sections of binary
+words that pass carries on at the rate 3/2^k (measured: k = 2, 3, 4, 6), so the next carry depends on a residue that
+changes with every pass. Same section, same rate, different middle words, which is why the turns agree but the
+tapes do not. Measured with `py/visits.py` of `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` (machine as third argument)
+and `tools/py/eqvscreen/sections.py`; output `py/visits_5.28e8.txt`.
+
 ## Next steps
 
 Look for the invariant behind the missing contexts: a closed tape language over the words `10`, `110`, `1000`, `011` rather than fixed windows.
