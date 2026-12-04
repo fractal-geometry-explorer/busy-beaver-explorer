@@ -86,6 +86,17 @@ def m8(v):      # Round.lean next (m, k)
             (And(nn, m % 3 == 1), (4 * (m / 3) + 4, k + 1)), (And(nn, m % 3 == 2, k == 0), 'halt'),
             (And(nn, m % 3 == 2, k >= 1), (4 * (m / 3) + 5, k + 1))]
 M['1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC'] = (2, (8, 1), m8)
+def g13(v):      # MapThm.lean mstep (x, m, s), s as 0/1
+    x, m, s = v
+    ok = And(x >= 0, m >= 0, Or(s == 0, s == 1))
+    return [(Not(ok), 'halt'),
+            (And(ok, m % 2 == 0, x >= 1), (x - 1, m + 4, 1 - s)),
+            (And(ok, m % 2 == 0, x == 0), ((m + 6) / 2, 1 + 2 * s, I(0))),
+            (And(ok, m % 2 == 1, x == 0), 'halt'),
+            (And(ok, m % 2 == 1, x >= 1, x >= (m + 5) / 2), (x - (m + 5) / 2, 2 * m + 7 - s, s)),
+            (And(ok, m % 2 == 1, x >= 1, x < (m + 5) / 2, x + 1 == (m + 5) / 2, s == 0), (2 * x + 3, I(1), I(0))),
+            (And(ok, m % 2 == 1, x >= 1, x < (m + 5) / 2, Not(And(x + 1 == (m + 5) / 2, s == 0))), (2 * x + 1, m + 4 - 2 * x, 1 - s))]
+M['1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD'] = (3, (7, 1, 0), g13)
 # validation: the "never stuck / never small" invariants that Lean proves by hand (orbit_dom, Good): halting cases are
 # sent to a sink, only the stuck cases are bad.
 def only_stuck(rules, n, stuck):

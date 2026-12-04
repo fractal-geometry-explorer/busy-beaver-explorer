@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 4 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -133,6 +133,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No congruence of any modulus can prove it never halts</h3>
         <p>This machine iterates the doubling map n &rarr; 3n &minus; 10&middot;2<sup>k</sup> + 3k + 14 (from n = 10), whose halting targets are h<sub>k</sub> = 5&middot;2<sup>k</sup> &minus; k &minus; 6. For every modulus M, a property of the residues of v = n &minus; h<sub>k</sub>, k and 2<sup>k</sup> mod M that misses the h<sub>k</sub> and is kept by the map from level K on holds at no value of any level &ge; K. So no congruence and no 2-adic class can trap this orbit. Proved once for the map, in the folder of 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE.</p>
         <p class="where"><code>no_cong_ever</code>, <code>holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/lean/CongAll.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No invariant made of congruences and polynomial conditions</h3>
+        <p>A proof of non-halting by invariant needs a set of values that contains the start 22, that the map never leaves and that never halts. The map halts at every h<sub>k</sub> = 5&middot;2<sup>k</sup> &minus; k &minus; 6, and these values meet every residue class mod M at arbitrarily large values (checked for every M &le; 64; for every M it is a classic fact). So a set that is, on every residue class mod M, eventually always true or always false (every Boolean combination of congruences and integer polynomial sign conditions is, and so is any set defined with real polynomials, logarithms or exponentials) is bounded. But every step of the map that does not halt goes up, so a closed set containing the start is unbounded. Hence no such invariant exists, for any M &le; 64. Conditions that never settle along a residue class, such as the position of n inside its level, are not covered.</p>
+        <p class="where"><code>no_tame_invariant</code>, <code>no_poly_invariant</code>, <code>lean/NoTame.lean</code>; shared lemmas in <code>tools/lean/TM/Tame.lean</code>; witnesses from <code>tools/py/tame_witnesses.py</code></p>
       </div>
       <div class="card">
         <h3>One-pass rules</h3>
@@ -229,7 +234,8 @@ gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LC_1RC0LD_1LA0RB_1LB1
 PYTHONPATH=tools/py python3 holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/py/gen_rules.py   # rewrites lean/Rules.lean
 python3 holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/py/orbit.py 1000000
 gcc -O2 -o check_map holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/c/check_map.c &amp;&amp; ./check_map 8 3000 2
-holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/lean/check_big.sh</code></pre>
+holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/lean/check_big.sh
+python3 tools/py/tame_witnesses.py check 5 1 7 1000</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

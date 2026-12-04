@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 22 November 2026.</p>
+    <p class="asof">Status as of 4 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -153,6 +153,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No congruence of any modulus can prove it never halts</h3>
         <p>For <b>every</b> modulus M: every property of the residues of v = n &minus; h<sub>k</sub>, k and 2<sup>k</sup> mod M that misses the h<sub>k</sub> and is kept by the macro step from level K on holds at no value of any level &ge; K. The proof builds the path for every M at once: moving a level increment one step later changes v by &minus;3<sup>r</sup>&middot;&delta;(k), &delta;(k) = 3 &minus; 10&middot;2<sup>k</sup>, with &delta;(k+1) = 2&delta;(k) &minus; 3; for M = 3<sup>a</sup>&middot;m (3 &#8740; m), m periodic segments with two such swaps each reach every residue mod m, and a tail of a steps at a level with 2&middot;3<sup>a</sup> | k + 2 makes v &equiv; 0 mod 3<sup>a</sup>. So no congruence, and no closed set of 2-adic classes, traps the run from any start, for all three machines that iterate this map. Core Lean, standard axioms.</p>
         <p class="where"><code>no_cong_ever</code>, <code>no_cong_any</code>, <code>reach</code>, <code>run_swap</code>, <code>run_zeros</code>, <code>lean/CongAll.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No invariant made of congruences and polynomial conditions</h3>
+        <p>A proof of non-halting by invariant needs a set of values that contains the start 4, that the map never leaves and that never halts. The map halts at every h<sub>k</sub> = 5&middot;2<sup>k</sup> &minus; k &minus; 6, and these values meet every residue class mod M at arbitrarily large values (checked for every M &le; 64; for every M it is a classic fact). So a set that is, on every residue class mod M, eventually always true or always false (every Boolean combination of congruences and integer polynomial sign conditions is, and so is any set defined with real polynomials, logarithms or exponentials) is bounded. But every step of the map that does not halt goes up, so a closed set containing the start is unbounded. Hence no such invariant exists, for any M &le; 64. Conditions that never settle along a residue class, such as the position of n inside its level, are not covered.</p>
+        <p class="where"><code>no_tame_invariant</code>, <code>no_poly_invariant</code>, <code>lean/NoTame.lean</code>; shared lemmas in <code>tools/lean/TM/Tame.lean</code>; witnesses from <code>tools/py/tame_witnesses.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -229,7 +234,8 @@ python3 holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/py/macro.py check 200
 python3 holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/py/macro.py orbit 1e10
 gcc -O2 -o pevents holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/c/pevents.c &amp;&amp; ./pevents 10000000000
 python3 holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/py/macro.py far 1e5
-python3 holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/py/trapsize.py   # ~2 min</code></pre>
+python3 holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/py/trapsize.py   # ~2 min
+python3 tools/py/tame_witnesses.py check 5 1 7 1000</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

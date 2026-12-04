@@ -134,6 +134,40 @@ chain of at most 11 classes. So no closed set of such classes exists for these N
 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE, residues, the level and the rough size together do not keep the orbit
 off the h_k. Trusted (Python); nothing to check in Lean, since there is no hit.
 
+## No invariant from congruences and polynomial conditions (4 December 2026)
+
+Lean, kernel (`lean/NoTame.lean`, by hand, on the shared module `tools/lean/TM/Tame.lean`; witness lists printed by
+`tools/py/tame_witnesses.py`). A non-halting proof by invariant needs a set I of map points that contains the orbit
+of (7, 1, 0), that the map never leaves, and that never meets H (`Closed`). Call I tame mod M on the line m = 1,
+s = 0 if on every residue class of x mod M the slice x ↦ I(x, 1, 0) is from some point on always true or always
+false (`TameSlice`). Every set built from congruences mod M and sign conditions of integer polynomials, in any
+Boolean combination, is tame (`Tame.EvDec.and/or/not`, `Tame.peval_evdec`, `Tame.tame_of_poly`); so is any set
+defined with real polynomials, logarithms or exponentials (o-minimal sets: their slices are finite unions of
+intervals), though Lean here has no reals to state that.
+
+- `basin1`, `basin3`: (2^(k+3) - k - 5, 1, 0) and (5·2^(k+1) - k - 6, 3, 0) reach H for every k, so no closed set
+  contains them (from `chain_hit`, `crit_m1`, `crit_m3`).
+- `hits1_le64`, `hits3_le64`: for every M ≤ 64, both families meet every residue class mod M at arbitrarily large
+  values (explicit witnesses checked by `decide +kernel`, extended by a period of 2^k mod M). For every M this is
+  the classic fact that 2^k - k meets every residue class (induction on M through Euler's theorem; not formalised;
+  `python3 tools/py/tame_witnesses.py check 1 3 5 1000` checks M ≤ 1000).
+- `bounded1`, `bounded3`: a closed set that is tame mod M ≤ 64 on the line holds there only at bounded x.
+- `no_tame_invariant`: if the R steps of the orbit land at arbitrarily large x (on m = 1 or m = 3; in the first
+  61 rounds 25 land on m = 1 and 36 on m = 3, with x growing to 12 digits), no closed set containing the orbit is
+  tame mod M ≤ 64 on both lines. `no_poly_invariant1`: the special case of one integer polynomial condition per
+  residue class. `#print axioms`: propext, Classical.choice, Quot.sound.
+
+So invariants of the template "congruences plus polynomial, logarithmic or other eventually decided inequalities"
+(item 22 of the 4 December plan: SOS or Positivstellensatz certificates) cannot exist unless the rounds stop
+growing, in which case the orbit meets these lines only finitely often anyway. What the theorem leaves open are
+conditions that never settle along a residue class, for example ones that depend periodically on the level
+floor(log2 x), or on the binary digits of x; `py/residues.py` (above) already searched level-and-cell classes and
+found none closed. The sampled separation screen (`tools/chc/nonlin.py`, results in
+`holdouts/recent-proofs/followup/nonlinear-invariants.md`) agrees on all three variables at once: with one class per
+residue of (x, m) mod 1, 2 or 4 and per s, no polynomial of degree ≤ 4 in (x, m), and none of degree ≤ 4 in
+(log(1 + x), log(1 + m)), separates 6,005 orbit points from 394 basin points (exact Farkas certificates for the
+polynomials).
+
 ## Pages
 
 - [`pages/holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/explainer.html`](../../pages/holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/explainer.html)
@@ -152,6 +186,7 @@ python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/heuristic.py 1000 
 python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/rounds.py jrun 200                   # the numbers lean/Early.lean checks
 python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/rounds.py chains 20                 # the chains of the first 20 rounds
 python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/residues.py                        # the residue-class search, ~25 s
+python3 tools/py/tame_witnesses.py check 1 3 5 1000; python3 tools/py/tame_witnesses.py check 5 1 6 1000   # every residue mod M <= 1000 is met (lean/NoTame.lean), ~10 s
 ```
 
 <!-- related machines: written by holdouts/related.py -->

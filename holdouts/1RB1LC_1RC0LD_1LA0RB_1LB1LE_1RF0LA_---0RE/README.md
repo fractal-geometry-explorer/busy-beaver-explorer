@@ -103,6 +103,26 @@ started at these values the machine does halt). This is a cryptid-type question:
 Open, reduced to the orbit question above. Lean: `step_none_iff`, no halt in 10^7 steps (`lean/Blank.lean`) and the
 reduction `halts_iff` (`lean/Orbit.lean`), and the closed form of the map (`lean/Closed.lean`). C (`tools/c/triage.c`): no halt in 10^9 steps.
 
+## No invariant from congruences and polynomial conditions (4 December 2026)
+
+Lean, kernel (`lean/NoTame.lean`, by hand, on the shared module `tools/lean/TM/Tame.lean`; witnesses printed by
+`tools/py/tame_witnesses.py lean witH 5 1 7`). The congruence results show that no set of residue classes traps the
+orbit. This adds inequalities: **no set of values that contains the start 22, that `next` never leaves and never
+halts from, is tame mod M for any M ≤ 64** (`no_tame_invariant`). Tame mod M means: on every residue class mod M,
+membership is from some point on always true or always false. Every Boolean combination of congruences mod M and
+integer polynomial sign conditions is tame (`no_poly_invariant` is the case of one polynomial per class), and so is
+every set defined with real polynomials, logarithms or exponentials (o-minimal sets), though Lean here has no reals.
+So SOS or Positivstellensatz certificates, even combined with congruences, cannot prove this machine never halts.
+
+Proof: a closed set misses every h_k = 5·2^k − k − 6 (k ≥ 1), where the map halts; the h_k meet every residue class
+mod M ≤ 64 at arbitrarily large values (witnesses checked by `decide +kernel`; for every M it is the classic fact that
+2^k − k meets every residue class, not formalised, and `python3 tools/py/tame_witnesses.py check 5 1 7 1000` checks
+M ≤ 1000); so a tame closed set is bounded (`Tame.bounded_of_tame`). But a step of the map that does not halt goes
+up (`grows`, from the closed form), so a closed set containing the start is unbounded. The set is read in the coordinate n (tameness survives N = 2n + 2, `Tame.TameOn.comp_affine`). No hypothesis on the
+orbit is needed. `#print axioms`: propext, Classical.choice, Quot.sound. Not covered: conditions that never settle
+along a residue class, such as ones that depend on the position of n inside its level (the "size" that the
+congruence section says a proof would need).
+
 ## Pages
 
 - [`pages/holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/explainer.html`](../../pages/holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/explainer.html)
