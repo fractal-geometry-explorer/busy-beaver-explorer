@@ -64,6 +64,22 @@ Checks: `py/pval.py ... 6 7000 4e6 mirror`: skip-run (3 jumps, 14,265 extrapolat
 the identical tape at arrival 14,619; `py/pval2.py ... 6 150000 3000 3000 mirror`: the residue run and the exact
 skip-run agree at arrival 152,233 (9 jumps). What is not checked is the same as for the sibling (the extrapolation).
 
+## Where a halt can come from: a timer born with 4 words (4 December 2026, level-tower thread)
+
+Same table as 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB, and the same rule (trusted computation on perturbed
+tapes, details in [its README](../1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/README.md)): **a run-out of the last
+timer halts exactly when the timer next to it is left with 4 words.** Here, at arrival 12 of the mirrored run,
+T_1 := a and T_2 := b blocks for a = 1..6, b = 1..29 halt exactly when b = 4a + 1. No remainder excludes it: newborn
+last timers of every class mod 4 occur. Along the deep run (`births.py` with `mirror`, heuristic) the new last
+timers were 25, 929, 31,253, 5,642,099 words, then 2^35, 2^44, 2^52, 2^127, 2^155, 2^2943 bits, then (by residues)
+about 2^47,847,965, 2^1,489,679,320, 2^(1.4·10^12), 2^(1.6·10^14) and 2^(1.5·10^17). None is near 4, so none of these
+run-outs could halt. A halt would need an exact coincidence between tower-sized numbers, which residues cannot rule out.
+
+```sh
+python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/py/haltscreen.py 1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC grid 12 25 1:7 1:30 mirror
+python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/py/births.py 1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC 1300 /tmp/births.txt mirror
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC/explainer.html`](../../pages/holdouts/1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC/explainer.html)

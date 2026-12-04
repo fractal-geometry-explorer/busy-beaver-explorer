@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open.</b> The tape is a list of registers, runs of the word <code>011101</code> with short separators. The first register grows while the second shrinks, about four units for one, and when the second runs low the list shifts by one. The transfer and shift rules have not been extracted. Direct simulation: no halt in 10<sup>11</sup> steps.</p>
+      <p><b>Open.</b> The tape is a list of registers, runs of the word <code>011101</code> with short separators. The first register grows while the second shrinks, about four units for one, and when the second runs low the list shifts by one. The transfer and shift rules have not been extracted. Direct simulation: no halt in 10<sup>11</sup> steps. A run-out of the last timer halts when the next timer is left with exactly 4 words; every run-out reached so far left it with a huge number of words, and no remainder rules the value 4 out (4 December 2026).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -162,6 +162,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/ratrack.py run 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB 6 3600 ckpt=FILE every=100 hb=60</code>; <code>/mnt/project-files/countdown-hunt/A.md</code></p>
       </div>
       <div class="card">
+        <h3>Where a halt can come from: a timer born with 4 words</h3>
+        <p>About 1,300 real arrival tapes with timer counts overwritten were run on exactly (regaccel). A run-out of the last timer T<sub>1</sub> halts when the next timer is left with exactly 4 words (T<sub>2</sub> = 4&middot;T<sub>1</sub> + 4 words: the 9 tapes on that diagonal of a 16&times;40 grid halt, no other); one level up the same; never for higher timers running out together, nor for T<sub>1</sub> alone over every parity and phase. One random tape on which three timers run out in the same arrival also halts. No remainder excludes the value 4: newborn timers of every class mod 4 occur, one even 4 mod 64. So the halt is an exact equality, which the residue technique of busycoq PRs 64, 66 and 75 cannot decide.</p>
+        <p class="where"><code>py/haltscreen.py</code>; README section "Where a halt can come from"</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -178,6 +183,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Level tower: no halt through 21 more timer run-outs, past 2<sup>6.2&middot;10<sup>1343</sup></sup> right-end visits (period skips with residues)</h3>
         <p>At every visit of the right end the tape is a front cycle of 15 shapes, a big block F that grows as F &rarr; 9F + c per cycle, and timers: the timer k places from the end loses 2&middot;4<sup>k&minus;1</sup> words per visit (the base-4 odometers' timer law). <code>py/pskip.py</code> runs the exact region-memo accelerator and jumps whole cycles when the last two cycles follow one affine law, stopping 4 cycles before the next run-out, which regaccel then computes exactly; counts above 20,000 bits are carried by residues and sizes (<code>py/res.py</code>), and at the tower level the jump length itself is such a value. The run passed the run-out of the last block 1,863,041,528 (the event forecast near 10<sup>1.2&middot;10<sup>8</sup></sup> steps) and 20 later run-outs, to more than 2<sup>6.2&middot;10<sup>1343</sup></sup> visits (so more than 10<sup>10<sup>1343</sup></sup> steps), with no halt. Checks: identical tape to plain regaccel at visit 7,000 (4 jumps); residue run equal to the exact skip-run at visit 178,449; the tower-level jump formula equal to exact arithmetic on 30 cases. Heuristic because each jump extrapolates the observed cycle law.</p>
         <p class="where"><code>py/pskip.py</code>, <code>py/res.py</code>, <code>py/pval.py</code>, <code>py/pval2.py</code>, <code>py/pval3.py</code>; logs in <code>/mnt/project-files/stackfam/stride-base4/logs/</code></p>
+      </div>
+      <div class="card">
+        <h3>No run-out so far could halt: every new last timer is huge</h3>
+        <p>Along the period-skip run with residues, every new last timer was logged: 16, 59, 870, 32,481 and 139,257 words, then 2<sup>31</sup> to 2<sup>8532</sup> bits, then about 2<sup>200,856,788</sup>, 2<sup>6.6&middot;10<sup>12</sup></sup> and 2<sup>4.7&middot;10<sup>34</sup></sup> bits. None is near 4. A halt would need a new last timer of exactly 4 words, a coincidence between tower-sized numbers.</p>
+        <p class="where"><code>py/births.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
