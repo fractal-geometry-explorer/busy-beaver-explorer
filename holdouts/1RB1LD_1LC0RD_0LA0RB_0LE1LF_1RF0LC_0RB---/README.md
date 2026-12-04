@@ -35,6 +35,14 @@ head turns at cells 5, 8, …, 20 from the left end 25, 75, 225, 675, 2025, 6075
 base-3 block next to it overflows. The junction factors 5/2, 3/10 and 3/5 (exact to three decimals) are where words of
 one base become the other; their rule is what is missing, and it is why the extensions come at irregular times.
 
+## Same turns as `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB`
+
+Renaming this machine's states E, F, B, C, A, D to A, B, C, D, E, F gives `1RB0LD_0RC---_1LD0RF_0LE0RC_1RC1LF_0LA1LB`, which is `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` except in D1 and E0. Every record turn from the third on has the same side and width as the other machine's, shifted by one cell
+(50 of 50 shared turns through 10^11 steps of each). The tapes at the turns agree at both ends (the right 65 to 88
+cells and the left 8 to 54) and differ in the middle, and the step counts are in ratio 0.82 to 3.3, so the
+relation is not a cell-level simulation; on perturbed tapes the two sometimes halt differently. Details:
+[REDUCED_EQUIVALENCE_SCREEN.md](../REDUCED_EQUIVALENCE_SCREEN.md), section on the F02/F03 pair. Heuristic.
+
 ## What is established
 
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000
