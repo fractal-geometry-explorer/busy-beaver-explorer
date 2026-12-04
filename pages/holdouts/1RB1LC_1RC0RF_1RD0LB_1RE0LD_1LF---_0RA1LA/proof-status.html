@@ -221,11 +221,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 7.07&middot;10<sup>19,058</sup> steps (accelerated run, Quick_Sim)</h3>
-        <p>Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611) with recursive rules (<code>-r</code>: a macro machine with a block size it picks itself and a back symbol, rules proved symbolically from repeated tape shapes, and rules whose proofs use earlier rules) runs 3,923,081 loops from blank tape without a halt, in 121 seconds of a 2-minute screen. That is more than 7.07&middot;10<sup>19,058</sup> machine steps. It is an outside program, run here without changes; it reported no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>python3 Code/Quick_Sim.py -r --max-loops=3923081 1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA</code></p>
-      </div>
-      <div class="card">
         <h3>An accelerated simulator, checked against the machine</h3>
         <p><code>c/m7fast.c</code> runs the machine and applies the period rule in one stroke wherever the tape has that form, with the exact step count. With <code>VAL=11</code> it runs the plain machine beside it and compares the whole tape and state at 1,164 checkpoints (every jump and every record on the left in between) up to 5.9&middot;10<sup>10</sup> steps: no difference.</p>
         <p class="where"><code>VAL=11 SZ=268435456 c/m7fast 12</code></p>
@@ -239,6 +234,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>186095</sup> steps (region-memo accelerator)</h3>
         <p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran with blocks of 8 cells, from blank tape for 1800 seconds and reached a step count of 186,096 digits (so at least 10<sup>186095</sup>) without a halt. With blocks of 4 cells the same engine stalls near 10<sup>9</sup>: the words <code>10110110</code> of length 8 split into two different 4-cell blocks, so every run of them is broken up; with blocks of 8 they become one long run, and the first and second level of the counter are both visible on the tape (<code>(11101110)^~10^771</code>, the second-level tail of about 10<sup>771</sup> words). It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 7 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA 8 1800</code>; <code>holdouts/regaccel.json</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 4.29&middot;10<sup>41,883</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with a back symbol, order splits (a run that drains by a varying amount, e.g. while another doubles) from the start. It runs 6,806,000 macro steps from blank tape without a halt, in 120 seconds. That is more than 4.29&middot;10<sup>41,883</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA --replay '8b:g@0' --macro 6806000</code></p>
       </div>
       <div class="card">
         <h3>The orbit of 22 followed exactly for 10<sup>8</sup> steps</h3>

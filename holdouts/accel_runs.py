@@ -59,7 +59,8 @@ AUTO_TEXT = ("The run-length simulator {tool} (runs crossed in one step, cycle j
              "and leaves the step count unchanged. Schedule: {sched}. It runs {macro:,} macro steps from blank tape "
              "without a halt, in {seconds:,} seconds. That is more than {depth} machine steps. It found no rule that "
              "repeats forever, so it does not decide the machine.")
-OPT_WORDS = {"a": "all affine rules", "o": "no affine rules", "s": "no residue splits", "c": "no Collatz rules"}
+OPT_WORDS = {"a": "all affine rules", "o": "no affine rules", "s": "no residue splits", "c": "no Collatz rules",
+            "g": "order splits (a run that drains by a varying amount, e.g. while another doubles)"}
 
 
 def setting_words(lab):

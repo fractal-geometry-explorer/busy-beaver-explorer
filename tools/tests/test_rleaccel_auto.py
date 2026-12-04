@@ -61,10 +61,10 @@ class T(unittest.TestCase):
         s.sched = [(0, "2b")]
         s.run(3000)
         labs = {label(t) for t in switches(s, LEVEL2[0], ks=(2,), backs=(1,), motif=())}
-        self.assertEqual(labs, {"2b:a", "2b:o", "2b:s", "2b:c"})
+        self.assertEqual(labs, {"2b:a", "2b:o", "2b:s", "2b:c", "2b:g"})
         t = convert_to(s, "2b:a", LEVEL2[0])
         labs = {label(x) for x in switches(t, LEVEL2[0], ks=(2,), backs=(1,), motif=())}
-        self.assertEqual(labs, {"2b", "2b:o", "2b:as", "2b:ac"})
+        self.assertEqual(labs, {"2b", "2b:o", "2b:as", "2b:ac", "2b:ag"})
 
     def test_bb5_halts_after_conversions(self):
         s = make_sim(BB5, "2b")

@@ -57,9 +57,9 @@ OPEN_BACKS = (0, 1, 2, 3)
 OPEN_MOTIF = (1, 2)                    # motif tapes tried from the blank tape
 SWITCH_KS = (1, 2, 3, 4, 5, 6, 8, 10, 12)
 SWITCH_MOTIF = (1, 2, 3)
-OPTS = ("a", "o", "s", "c")                # rule options tried as variants of the current setting
+OPTS = ("a", "o", "s", "c", "g")           # rule options tried as variants of the current setting
 
-LABEL_RE = re.compile(r"^(\d+)(?:b(\d*))?(?:m(\d*))?(?::([acos]+))?$")
+LABEL_RE = re.compile(r"^(\d+)(?:b(\d*))?(?:m(\d*))?(?::([acgos]+))?$")
 
 
 def parse(lab):
@@ -83,7 +83,9 @@ def make_sim(m, lab):
     k, w, mw, o = parse(lab)
     aff = "all" if "a" in o else "off" if "o" in o else "exp"
     coll = "c" not in o
-    s = MotifSim(m, k, maxw=mw, affine=aff, collatz=coll) if mw else RecSim(m, k, back=w, affine=aff, collatz=coll)
+    order = "g" in o
+    s = MotifSim(m, k, maxw=mw, affine=aff, collatz=coll, ordsplit=order) if mw else \
+        RecSim(m, k, back=w, affine=aff, collatz=coll, ordsplit=order)
     if "s" in o:
         s.maxmod = 1
     assert label(s) == lab or parse(label(s)) == parse(lab), (label(s), lab)
