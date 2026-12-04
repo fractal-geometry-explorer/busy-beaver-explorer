@@ -19,6 +19,8 @@ usage: python3 model.py check [STEPS]   direct simulation (default 3*10^7 steps)
        python3 model.py halts [YMAX]     from A>0 1^3 0 1^y (a single wave of value y reaching the end): halts
                                          exactly for y = 2^t - 2, y <= YMAX (default 200), direct simulation
        python3 model.py run CYCLES       iterate the map; print every wave that leaves the tape
+       python3 model.py lean CYCLES      the map `next` of lean/Wave.lean (mirrored here as `lean_next`) against
+                                         `cycle`, on the run and on as many random digit lists
 """
 import sys
 
@@ -74,6 +76,60 @@ def cycle(D, log=None):
     return None if w is None else wave(w[1:], w[0], log)
 
 
+# lean/Wave.lean's map, step for step: a wave entering a digit with n ones (value a = n + 2), the slots ss it left
+# behind (nearest first); `ret` is the way back, each slot s becoming the digit s + 1 (the last one s - 1).
+def lean_ret(ss, m, R):
+    for s in ss:
+        R = [m + 2] + R; m = s - 1
+    return m, R
+
+
+def lean_waveL(n, ss):
+    while True:
+        if n % 2 == 1:
+            return lean_ret(ss, n // 2 + 3, [n // 2 + 2])
+        if n == 0:
+            return None
+        if n == 2:
+            return lean_ret([2] + ss, 2, [1])
+        ss = [n // 2 + 1] + ss; n = n // 2 - 2
+
+
+def lean_wave(n, ds, ss):
+    while ds:
+        r, ds = ds[0], ds[1:]
+        if n % 2 == 1:
+            return lean_ret(ss, n // 2 + 3, [r + n // 2 + 2] + ds)
+        if r + n // 2 < 2:
+            return lean_ret([n // 2 + 1] + ss, 2, [1])
+        ss = [n // 2 + 1] + ss; n = r + n // 2 - 2
+    return lean_waveL(n, ss)
+
+
+def lean_next(D):
+    w = lean_wave(D[0] + 2, D[1:], [])
+    if w is None:
+        return None
+    w = lean_wave(w[0], w[1], [])
+    return None if w is None else [w[0] + 2] + w[1]
+
+
+def lean_check(n):
+    import random
+    D, bad = list(FIRST), 0
+    for _ in range(n):
+        a = cycle(D)
+        bad += a != lean_next(D)
+        if a is None:
+            break
+        D = a
+    for _ in range(n):
+        D = [random.randint(2, 12) for _ in range(random.randint(0, 5))] + [random.randint(1, 12)]
+        bad += cycle(D) != lean_next(D)
+    print("Lean map against `cycle`: %d cycles of the run and %d random lists, %d mismatches" % (n, n, bad))
+    return bad == 0
+
+
 def check(steps):
     starts = [b[1:] for n, f, b in visits({}, steps) if f == "0" and b and b[0] == 2 and n > 541]
     assert starts[0] == FIRST, starts[0]
@@ -117,5 +173,7 @@ if __name__ == "__main__":
         check(int(float(sys.argv[2])) if len(sys.argv) > 2 else 30_000_000)
     elif cmd == "halts":
         halts(int(sys.argv[2]) if len(sys.argv) > 2 else 200)
+    elif cmd == "lean":
+        lean_check(int(float(sys.argv[2])) if len(sys.argv) > 2 else 100_000)
     else:
         run(int(float(sys.argv[2])))

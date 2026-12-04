@@ -13,8 +13,9 @@ bbchallenge id 100296.
 
 ## Status
 
-**Open, reduced (trusted) to an arithmetic iteration** (4 December 2026, section "The carry waves" below): it halts
-exactly when a carry wave leaves the tape carrying 2^t - 2. This is the mirror image of the proved reduction of
+**Open, reduced (kernel) to an arithmetic iteration** (4 December 2026, section "The carry waves" below): Lean
+proves (`lean/Wave.lean`, `halts_iff`) that it halts exactly when a digit iteration reaches `none`, i.e. when a
+carry wave leaves the tape carrying 2^t - 2. This is the mirror image of the proved reduction of
 [`1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF`](../1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/README.md).
 
 ## What it does
@@ -47,8 +48,8 @@ A *cycle start* is a left-end visit `A>0 1^2 0 1^x 0 1^d2 0 ... 0 1^dk`; write t
 
 This is [`1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF`](../1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/README.md) seen in a
 mirror with odd and even exchanged: there the wave runs left, goes on through odd values, stops at even ones, and the
-machine halts when 2^t - 1 reaches the left end. There the reduction is proved in Lean (`halts_iff`); here it is
-checked, not proved.
+machine halts when 2^t - 1 reaches the left end. Both reductions are proved in Lean (`halts_iff`); see "The Lean
+reduction" below.
 
 Evidence (trusted, Python):
 
@@ -58,12 +59,38 @@ Evidence (trusted, Python):
 | `python3 py/model.py halts 300` | from `A>0 1^3 0 1^y` (one wave of value y reaching the end) the machine halts before the head returns to the left end exactly when y + 2 is a power of two, for all y <= 300 |
 | `python3 py/model.py run 1e7` | no halt in 10^7 cycles from the cycle start of step 544; 12 waves left the tape, the last with a 26-bit value; a + 2 never had more than 5 trailing zero bits |
 
-Next steps: the step count of each cycle (to turn cycles into steps), a memoized deep run like the twin's
-`py/fast.py`, and the Lean reduction, which can follow the twin's `lean/Wave.lean` with this machine's own rules.
+## The Lean reduction (4 December 2026)
+
+`lean/Wave.lean` (by hand, on top of `lean/Rules.lean`, which `py/rules.py` generates with `bbtools.symtm`) proves
+
+    theorem halts_iff : HaltsFromBlank ↔ ∃ k, iter k = none
+
+where `iter 0 = some [4, 6, 8, 5]` (the cycle start at step 544, `start`) and `iter (k+1) = (iter k).bind next`.
+Only the standard axioms. The pieces, each for all lengths and any surrounding tape:
+
+| rule | from | to |
+|---|---|---|
+| `st` | `0^inf A> 0 1 1 0 1^x 0 1^z 0 R` | `0^inf 1 1 0 0 1 0 0 0 D> 1^(x+2) 0 1^z 0 R` (first wave) |
+| `zig` | `L 0 1^p 0 0 0 D> 1^(n+2) 0 1^r 0 R` | `L 0 1^(p+1) 0 0 0 D> 1^n 0 1^(r+1) 0 R` |
+| `zend0` | `L 0 1^p 0 0 0 D> 0 1^(r+2) 0 1^s 0 R` | `L 0 1^p 0 0 1 0 0 0 D> 1^r 0 1^s 0 R` (slot p closed) |
+| `zend1` | `L 0 1^p 0 0 0 D> 1 0 1^r 0 R` | `L C> 0 1^(p+2) 0 1^(r+2) 0 R` (wave stops) |
+| `zspec` | `L 0 1^p 0 0 0 D> 0 1 0^inf` | `L 0 1^p 0 C> 0 1 1 0 1 0^inf` (a last digit 1) |
+| `retS`, `ret0` | `L 0 1^(q+1) 0 C> 0 1^m 0 R` | `L C> 0 1^q 0 1^(m+2) 0 R` (way back) |
+| `e1` | `0^inf C> 0 1 0 1^d 0 R` | `0^inf 1 0 0 0 D> 0 1^d 0 R` (second wave) |
+| `e0` | `0^inf C> 0 0 1^m 0 R` | `0^inf A> 0 1 1 0 1^m 0 R` (next cycle) |
+| `halt` | `L 0 1^p 0 0 0 D> 0 0^inf` | E reads 0 |
+
+`next` is the composition on digit lists (`wave`, `waveL`, `ret`); the invariant is that every digit but the last is
+at least 2 and the last at least 1. `python3 py/model.py lean 2e5` checks that `next` (mirrored in Python) equals the
+digit map `cycle` above on 200,000 cycles of the run and 200,000 random lists.
+
+Next steps: the step count of each cycle (to turn cycles into steps) and a memoized deep run like the twin's
+`py/fast.py`.
 
 ## Results
 
 - `tools/c/tmrun.c` as above: the block-list shape at every left-end visit in state A (trusted).
+- Lean (`lean/Wave.lean`): `halts_iff`, halting is equivalent to the digit iteration reaching `none` (kernel).
 - Lean (`lean/Blank.lean`): no halt in 10^7 steps; C (`tools/c/triage.c`): none in 10^9.
 
 ## First look
