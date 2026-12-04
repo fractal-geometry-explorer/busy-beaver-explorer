@@ -1,7 +1,7 @@
 {
- "phases": 800,
- "log10_t": 483,
- "t_text": "1.60&middot;10<sup>483</sup>",
+ "phases": 3334,
+ "log10_t": 2008,
+ "t_text": "6.66&middot;10<sup>2008</sup>",
  "events": [
   3,
   4,
@@ -11,8 +11,13 @@
   94,
   122,
   218,
-  490
+  490,
+  3324
  ],
- "len": 46254,
- "K_bits": 803
+ "len": 322682,
+ "K_bits": 3337,
+ "zero_run_1_mod_4_at_phase_start": [
+  1787
+ ],
+ "next_event_predicted": 4870
 }

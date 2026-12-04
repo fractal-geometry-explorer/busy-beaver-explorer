@@ -49,15 +49,29 @@ runs in full.
 Phase n starts at the sweep where the zeros become the block: the tape is `w_n 1^(K_n) 0^1`. Phase 1 starts at
 step 13 with K = 6; then K = 14, 38, 94, 198, 418, 838, 1678, 3358, 6718, 13446, ...
 
-**Run:** to phase 800 (step 1.6·10^483, K_800 ≈ 2^802), with no halt (`results/phases.tsv`; one line a phase).
+**Run:** to phase 3,334 (step 6.7·10^2008, K ≈ 2^3337), with no halt (`results/phases.tsv`; one line a phase). Phases
+1 to 800 by `py/phasemap.py`; from 800 on by `py/phasefast.py` as the longrun job
+`1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA-odometer-phases` (`py/odorun.py`), which is still running toward phase 10,000.
 
-**What the run shows** (exact for phases 1 to 800; not proved for later phases):
+**The fast engine** (`py/phasefast.py`, `c/sweep_fast.c`): the same cache with three changes, none of which changes a
+result. (1) `run` peels the whole leading run of equal cells off a suffix instead of one cell: any split is exact,
+and the recursion is then as deep as the word has runs (a few thousand), not cells, so a phase needs about 20 times
+fewer real sweeps. (2) The word is one buffer that sweeps change in place. (3) Sweeps cross runs of equal 2-cell
+blocks in one go when the head leaves a block in the state it entered, and apply `d_zigzag` (Lean) in one go; both
+only left of the rightmost cell visited, so the end-of-sweep test is unchanged. Cache entries are zlib-packed and
+keyed by a 128-bit digest, and every hit is compared with the real suffix. Checks: `c/sweep_fast.c` equals
+`c/sweep.c` on 60,000 random and real sweeps (halts and escapes included); `python3 py/phasefast.py --compare 300`
+(phases 1 to 300 equal, tape and step); phases 801 and 802 equal from the phase-800 checkpoint. About 0.4 s a phase at
+phase 800 (phasemap.py: 17 s), 15 s at phase 3,300 (320,000 cells, 0.8 GB).
+
+**What the run shows** (exact for phases 1 to 3,334; not proved for later phases):
 
 - `K_(n+1) = 2 K_n + c_n` with c_n = 2, except at the *events* n = 3, 4, 5, 6 (c = 10, 18, 10, 22) and
-  11, 94, 122, 218, 490 (c = 10). From phase 11 on, `K_n + 2 = 13448 · 2^(n-11) + 8 · Σ 2^(n-m)` over the events m ≤ n.
+  11, 94, 122, 218, 490, 3324 (c = 10). From phase 11 on, `K_n + 2 = 13448 · 2^(n-11) + 8 · Σ 2^(n-m)` over the events
+  11 < m ≤ n (checked exactly at phases 800 and 3,181).
 - Steps: t_n / K_n^2 → 5/6. Phase n lasts 5 K_n^2 / 2 + O(K_n |w_n|) steps (K drops by 1 and 3 on alternate
   sweeps, so a phase is about K_n / 2 sweeps of about 6K + 2Z steps).
-- The counter word grows: 6,482 cells at phase 250, 46,254 at phase 800. Read from the right it ends in a
+- The counter word grows: 6,482 cells at phase 250, 46,254 at phase 800, 322,682 at phase 3,334. Read from the right it ends in a
   list of blocks `1^b 0^3` that change slowly, with a part on the left that changes every phase.
 - **Events.** c_(n+1) ≠ 2 exactly when w_n ends in `1^2 0^2`, in every phase so far. The last block `1^b 0^3`
   loses one 1 a phase (230 of the 238 phases 10 to 250; the 8 others are the two phases after each event, when
@@ -67,8 +81,12 @@ step 13 with K = 6; then K = 14, 38, 94, 198, 418, 838, 1678, 3358, 6718, 13446,
   Predicted this way from phase 218 (last block 269): an event at phase 490. The run then found it there. After
   it the last blocks merged into one of 2,581 cells (phase 498), so if the blocks keep
   sliding the next event cannot come before about phase 3,080.
+- **The countdown held to phase 3,334.** The last block had 2,522 ones at phase 801 and lost exactly one a phase to
+  `1^2 0^3` at phase 3,321; phase 3,322 ended `0^7`, phase 3,323 `1^2 0^2`, and phase 3,324 was an event (c = 10),
+  the tenth. The blocks then merged into a last block of 1,542 (phase 3,326), so the next event is due near phase
+  4,870. Events now: 3, 4, 5, 6, 11, 94, 122, 218, 490, 3,324.
 
-A halt needs `1 D> 0` (`halt_shape`), which no sweep through phase 800 produced. Each sweep the cache reuses was
+A halt needs `1 D> 0` (`halt_shape`), which no sweep through phase 3,334 produced. Each sweep the cache reuses was
 run once for real, so a halt in any of them would have been seen.
 
 ## Status
@@ -78,7 +96,8 @@ Open.
 - **Lean, kernel** (`lean/Rules.lean`, from `py/rules.py`): `d_run`, `a_run`, `d_zigzag`, `b_run`, `c_run`,
   `halt_shape`, `halt_after_shape`. `lean/Passes.lean` (from `py/passes.py`): `pass_d`, `pass_c`, `pass_d_halt`,
   `pass_c_halt`. `lean/Blank.lean`: no halt in 10^7 steps.
-- **Trusted**: no halt to phase 800, step 1.6·10^483 (`py/phasemap.py`), checked against full sweeps through phase 13;
+- **Trusted**: no halt to phase 3,334, step 6.7·10^2008 (`py/phasemap.py` to phase 800, checked against full sweeps
+  through phase 13; `py/phasefast.py` from there, checked against `py/phasemap.py`);
   no halt in 10^9 steps (direct); near-miss counts (`c/nbhd.c`).
 - **Heuristic**: the event rule and the countdown of the last block.
 
@@ -88,7 +107,9 @@ Open.
   double sweeps) and the block list across phases (countdown of the last block, merges after an event). A proof
   either way needs the rule for the list, and the condition for `1 D> 0` inside the counter: no zero run of the
   word at a phase start has length 1 mod 4 (lengths seen: 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15, 16, 18, 19, 20,
-  23, 24), but runs of 1, 5 and 9 zeros occur inside phases.
+  23, 24), but runs of 1, 5 and 9 zeros occur inside phases. **Exception found:** the start of phase 1,787 has one
+  zero run of length 1, at the counter's left edge (`1^2 0^1 1^6 0^2 ...`), and no halt followed; it is the only
+  one among phases 801 to 3,334. So the condition is not "no such run at a phase start"; where the run sits matters.
 
 ## Reproduce
 
@@ -100,6 +121,9 @@ python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/passes.py > holdou
 python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasemap.py --check          # about a minute
 python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasemap.py 300              # phase 300 in about 2 minutes
 python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasemap.py 800 --log phases.log --ckpt ckpt.json
+python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasefast.py --compare 300      # about a minute
+ODORUN_SEED=ckpt.json LR_CKPT=run python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/odorun.py --target 3334
+python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/results.py --append run/phases.jsonl
 ```
 
 ## Pages
