@@ -5,7 +5,7 @@ a decided machine, up to renaming of modes, mirroring and affine changes of the 
 of [EQUIVALENCES.md](EQUIVALENCES.md) only finds pairs whose tapes agree cell by cell; this one does not need that.
 
 **Result.** The screen recovers the known relations (96% of busycoq's equivalence classes that it can test) and finds
-four new relations among open holdouts. None decides a machine. One of them transfers a much deeper run:
+four new relations among open holdouts. None decides a machine. A fifth, first rated weak (`1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` with `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`), turned out to hold at every turn on follow-up (section below). One of them transfers a much deeper run:
 
 | Pair | Family | Relation found | Evidence | Level |
 |---|---|---|---|---|
@@ -75,9 +75,62 @@ Pairs found among machines that are all decided already (busycoq PRs 115 to 119:
 `1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_1LC1LF`) confirm that the screen finds reduced-level relations: the first four
 share DeepMind's pair-stack classes (`PR115_119Dispatch.v`), which the cell-level screen never linked.
 
-Weak matches, not followed up: `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` (F02) with
-`1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` (F03): turning points agree for 21 turns, but they grow almost linearly,
-so the signal is weak, and the tapes look alike without being equal.
+The weak match `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` (F02) with `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`
+(F03), flagged here at first because its turning points agreed for only 21 turns, is a real relation of the same kind
+as the R04 pair; see the next section.
+
+## Follow-up: the F02/F03 pair (same turns, different middles)
+
+`X = 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` and `Y = 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`.
+
+- **The tables.** Renaming Y's states E, F, B, C, A, D to A, B, C, D, E, F turns Y into
+  `1RB0LD_0RC---_1LD0RF_0LE0RC_1RC1LF_0LA1LB`, which is X except in two transitions: X's D1 is `0RA` where Y's is
+  `0RC`, and X's E0 is `0RA` where Y's is `1RC`. Both halt only in X's B reading a 1, and B is entered the same way in
+  both (A0 `1RB`, F1 `1LB`), so the halting contexts are the same: `A> 0 1` and `1 F> 1`.
+- **The turns agree at every turn, not 21.** From the third turn on, every record turn of Y is X's turn shifted by
+  one cell (Y's left extent one less, its right extent one more, same side): 50 of 50 shared turns through 10^11 steps
+  of each (X's 52nd turn at step 38,261,399,676, Y's at 35,830,421,385, both at width 253). The left end grows by 2 to
+  12 cells per turn in an irregular pattern, so this is not just two linear growths agreeing. As a forward test, Y's turns 53
+  and 54 (steps 98,632,219,788 and 100,166,594,422) predicted X's: X made them at steps 345,032,753,515 (right, left
+  extent 204, right extent 57, state F) and 351,027,356,421 (left, 205 and 58, state D), exactly as predicted
+  (project job `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB-turn53`). So 52 of 52 turns now agree. Started from the tape
+  of either machine at any of its turns 31 to 47, the other machine reaches the same next two turns.
+- **The time does not agree.** The step counts at corresponding turns are in ratio X/Y between 0.82 (early turns; 0.86 at turn 51:
+  29,258,603,277 against 33,987,424,100) and 3.5 (turn 53), with no trend. So
+  this is not a slowdown of one machine by the other.
+- **The tapes agree at both ends and differ in the middle.** At the turns after step 10^6 the tapes agree on the
+  right 65 to 88 cells and the left 8 to 54 cells (the base-3 `110` block); in between, up to 80 cells differ. The
+  difference grows with the run. Between corresponding left turns (X: steps 527,885,991 to 1,435,170,377; Y:
+  230,340,544 to 441,608,368) the head crosses each of the right 50 cells exactly as often in both runs except at three
+  spots, and crosses the left block with the same ×3 profile per `110` word; the middle profiles differ.
+- **Where the runs part.** Where X takes D1 then A0, B0 (`D> 1 0 0` becomes `0 1 0` with C one cell further), Y makes
+  an 8-step detour `C0 D0 E0 C0 D1 C1 F1 B0` (in X's names) and comes out in the same state on the same tape, after
+  which both runs make the same steps again. In the right part of the tape these detours always re-synchronise;
+  in the middle they do not, which is why the middles drift apart while the ends stay equal.
+- **Not a local halting equivalence.** Started from 400 perturbed turn tapes (1 to 3 random cells flipped,
+  `perturb_pair.py`): 313 give the same outcome and turns in both (44 halt in both), 81 differ only in how far each
+  got in 2·10^8 steps, 16 give different turns, and in 5 only one machine halts. Four of those 5 are the flip of the
+  cell next to the head at the left end, where X's E0 = `0RA` reaches `A> 0 1` in 3 steps and Y's `1RC` does not; in
+  the fifth, Y halts after 418 steps and X runs on. On the blank-tape run the context `A> 0 1` never occurs in X (the
+  cell right of A is always 0), so these tapes are off the reachable set. Nothing local makes the two halt together.
+
+**What this gives.** One open question would cover both machines if the turn relation were proved, because the turn
+sequence is what both runs are made of; but the relation is not a cell-level simulation (the middles differ), so it
+can only come from the counter rule, which is unknown for both (`1RB1LD_1LC0RD_...` has a measured mixed-radix visit
+profile). A proof would need both counters in closed form, or a simulation of Y by X up to a rewriting of the middle
+words. Level: heuristic (simulation).
+
+Reproduce:
+
+```
+gcc -O2 -o turnsnap tools/c/turnsnap.c; gcc -O2 -o runfrom tools/c/runfrom.c; gcc -O2 -o crossprof tools/c/crossprof.c
+./turnsnap 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB 100000000000 > x.txt     # about 8 min each
+./turnsnap 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- 100000000000 > y.txt
+./crossprof 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB 527885991 1435170377 > cx.txt
+./crossprof 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- 230340544 441608368 > cy.txt
+python3 tools/py/eqvscreen/perturb_pair.py 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB \
+    1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- EFBCAD x.txt 20 39 400 1
+```
 
 ## Method
 

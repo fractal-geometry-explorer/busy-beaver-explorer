@@ -39,6 +39,14 @@ halts through `1 1 1`, which occurs on the real tape only rarely (first at step 
   [`../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c`](../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c) (shared by the
   batch): `./ctxcount M 1e10 S 3`, `./forbid M 1e10 S:111`.
 
+## Same turns as `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`
+
+With the states of `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` renamed (E, F, B, C, A, D to A, B, C, D, E, F), its table is this one except in D1 (`0RC` there, `0RA` here) and E0 (`1RC` there, `0RA` here). Every record turn from the third on has the same side and width as the other machine's, shifted by one cell
+(52 of 52 shared turns; the last two were predicted from one machine and then found in the other at 3.5·10^11 steps). The tapes at the turns agree at both ends (the right 65 to 88
+cells and the left 8 to 54) and differ in the middle, and the step counts are in ratio 0.82 to 3.5, so the
+relation is not a cell-level simulation; on perturbed tapes the two sometimes halt differently. Details:
+[REDUCED_EQUIVALENCE_SCREEN.md](../REDUCED_EQUIVALENCE_SCREEN.md), section on the F02/F03 pair. Heuristic.
+
 ## Next steps
 
 Look for the invariant behind the missing contexts: a closed tape language over the words `10`, `110`, `1000`, `011` rather than fixed windows.
