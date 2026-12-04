@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "24 November 2026",
+ "asof": "4 December 2026",
  "verdict": [
-  "<b>The question is open.</b> The counter rounds and the E-chain that leads to the halting transition are proved in Lean for all lengths; the map from one right-end visit to the next is computed exactly when no timer runs out, and by examples when one does. No invariant that rules out the halting residue has been found."
+  "<b>The question is open.</b> The counter rounds, the E-chain that leads to the halting transition and the bouncer are proved in Lean for all lengths. From its second right-end visit on, the run is a sequence of overflow cycles between lists of blocks of length 1 mod 3, so the machine halts exactly when the cycle from some reachable list halts. In every list tried (more than 120,000, including every residue of the top timer at its run-out) the cycle ends in another such list or in the bouncer; that this holds for every list is not proved."
  ],
  "claims": [
   {
@@ -130,9 +130,27 @@
    "where": "<code>py/timermap.py cont</code>, <code>runout</code>, <code>compare</code>; README, section of 24 November 2026; logs in the project's halt-hunt/99198-timer-map"
   },
   {
+   "level": "kernel",
+   "title": "The bouncer never halts",
+   "text": "From the tape <code>0 (110)<sup>n+1</sup> 1</code> with the head in state E on the blank cell at the left end, one round gives <code>0 (110)<sup>n+2</sup> 1</code>, for every n, so the machine never halts from it. Cycles that use up every timer end here (for example from the block lists 4 1, 7 7 and 10 10).",
+   "where": "<code>bounce</code> in <code>lean/Rules.lean</code>, <code>bounce_never_halts</code> in <code>lean/Bouncer.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "One overflow cycle from more than 120,000 block lists: no halt",
+   "text": "Every list of 1 to 4 blocks with small timers (117,116 lists), every single run-out at indices 0 to 4 with every remainder (2,892), the top timer's run-out at residues 0, 1 and 2 against small, threshold and large neighbours (6,480 lists), and 3,000 random lists of up to 6 blocks: each cycle ends in a list of blocks 1 mod 3 or in the bouncer. The script also reproduces the 16 real cycles of the right-end table exactly.",
+   "where": "<code>py/listscan.py</code> with <code>c/rmap2.c</code>; README, section of 4 December 2026"
+  },
+  {
+   "level": "heuristic",
+   "title": "The top timer's residue does not decide a halt",
+   "text": "The plan to enumerate (residue of the top timer at its run-out, context) pairs and test each for a halt finds nothing to enumerate: all three residues, in every context tried, give an ordinary list or the bouncer. A proof has to show the one-cycle property for every list, a statement about the counter, not about the arithmetic of the top timer. A closed tape language that counts runs of ones mod 3 next to a window of up to 6 cells did not close.",
+   "where": "README, section of 4 December 2026"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The timer map at overflows is known (computed) and the top timer's three run-out cases do not halt in the contexts tried, but there is no proof that no run-out ever produces the E-chain on a run of length 2 mod 3, and no exact run reaches the top run-outs (the full state costs 10 to 20 s per cycle).",
+   "text": "Not known. The halting question is the one-cycle property: does the overflow cycle from every list of blocks 1 mod 3 end in another such list or in the bouncer? It holds in every case tested but is not proved; the timer map at overflows is known (computed) and no exact run reaches the top run-outs of the real run (the full state costs 10 to 20 s per cycle).",
    "where": ""
   }
  ],
@@ -158,6 +176,16 @@
     "level": "kernel",
     "value": "twin",
     "text": "1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD halts exactly when this machine, started in state B, halts."
+   },
+   {
+    "level": "kernel",
+    "value": "bouncer",
+    "text": "The tape 0 (110)<sup>n</sup> 1 never halts, for every n."
+   },
+   {
+    "level": "trusted",
+    "value": "120,000+ lists",
+    "text": "One overflow cycle from each: a list again or the bouncer, never a halt."
    }
   ],
   "presets": [
@@ -374,9 +402,20 @@
      ],
      "note": "Start: run A (blank tape) at log cycle 380,960, just after its first top run-out. T1 is 0 mod 3, so it reaches exactly 0 (rule 3). The 1 and 2 mod 3 cases need the deeper tape and are not modelled here."
     }
+   },
+   {
+    "id": "cycles",
+    "eyebrow": "4 December 2026",
+    "heading": "Every list comes back",
+    "html": [
+     "<p>Seen from the right end, the whole run is a list of timers: blocks of ones of length 3w + 1, one per timer, w counted in words of <code>110</code>. From one right-end visit to the next (an <em>overflow cycle</em>) the counter on the left counts through all of them, the timer at place i from the right loses 3 words (i = 0) or 2·4<sup>i</sup> words, a new timer is born on the left, and timers that are too small to pay run out and merge with their neighbours. The machine can halt only inside a cycle, so it halts exactly when the cycle from some list it reaches halts.</p>",
+     "<p>The plan was to list, for the top timer's run-out, every residue and every context around it, and test each for a halt. None halts, and the residue turns out not to matter: in more than 120,000 lists tried (every list of up to 4 small timers, every single run-out at places 0 to 4 with every remainder, 6,480 top-timer contexts, 3,000 random lists), the cycle ends either in another list of blocks 1 mod 3 or in the <em>bouncer</em> <code>0 (110)<sup>n</sup> 1</code>, which grows by one pair per round forever (proved in Lean). That every list behaves this way is the open statement; it would prove that the machine never halts.</p>",
+     "<p>Run one cycle here, in your browser, on the real machine. Give the timers in words from left to right (the last one is the top timer). Lists of more than 6 or 7 timers take a while: a cycle costs about 4<sup>m</sup> counter rounds.</p>",
+     "<div class=\"panel\"><div class=\"controls\"><label for=\"lcIn\" style=\"font:13px var(--mono)\">timers (words, left to right)</label><input id=\"lcIn\" type=\"text\" value=\"513, 1, 221, 427, 157\" style=\"flex:1;min-width:220px;font:13px var(--mono)\"><button id=\"lcRun\" class=\"primary\" type=\"button\">Run one cycle</button><button id=\"lcNext\" type=\"button\">Feed the result back</button></div>\n<div class=\"controls\" style=\"margin-top:6px\"><span style=\"font:12px var(--mono);color:var(--muted)\">try:</span>\n<button type=\"button\" class=\"lcP\" data-w=\"513, 1, 221, 427, 157\">a real visit</button>\n<button type=\"button\" class=\"lcP\" data-w=\"884, 1000, 20, 0\">T1 = 0</button>\n<button type=\"button\" class=\"lcP\" data-w=\"884, 1000, 20, 1\">T1 = 1</button>\n<button type=\"button\" class=\"lcP\" data-w=\"884, 1000, 20, 2\">T1 = 2</button>\n<button type=\"button\" class=\"lcP\" data-w=\"884, 1000, 1, 0\">bouncer</button>\n<button type=\"button\" class=\"lcP\" data-w=\"144, 3, 49\">run-out in the middle</button></div>\n<div class=\"cap\" id=\"lcOut\" style=\"margin-top:8px;font:13px var(--mono)\"></div></div>\n<script>\n(function(){\n  // 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE: [write, move (+1 right), next] for symbol 0 and 1; null halts\n  var T = [[[1,1,1],[1,-1,4]],[[1,1,2],[1,-1,5]],[[0,1,3],[1,1,3]],[[1,-1,4],[0,1,4]],[[0,-1,0],[0,-1,1]],[null,[1,-1,4]]];\n  var inp = document.getElementById('lcIn'), out = document.getElementById('lcOut'), last = null;\n  function words(){ return inp.value.split(/[\\s,]+/).filter(function(s){return s.length;}).map(function(s){return parseInt(s,10);}); }\n  function cycle(ws){\n    var cells = 0; ws.forEach(function(w){ cells += 3*w + 2; });\n    var N = 1; while (N < 8*cells + 4096) N *= 2; N *= 4;\n    var t = new Uint8Array(N), off = N >> 1, p = off;\n    ws.forEach(function(w, i){ for (var j = 0; j < 3*w + 1; j++) t[p++] = 1; if (i < ws.length - 1) p++; });\n    var lo = off, hi = p - 1, h = hi, s = 3, k = 0, away = false, MAX = 3e8;\n    while (k < MAX) {\n      var x = t[h], tr = T[s][x];\n      if (!tr) return {kind: 'HALT', steps: k};\n      t[h] = tr[0]; h += tr[1]; s = tr[2]; k++;\n      if (h < lo) { lo = h; if (h < 2) return {kind: 'TAPE', steps: k}; }\n      if (h > hi) { hi = h; if (h > N - 3) return {kind: 'TAPE', steps: k}; }\n      if (h < hi - 2) away = true;\n      if (s === 4 && h === lo && t[h] === 0) {           // E on the left end: is the tape 0 (110)^n 1 ?\n        var q = lo + 1, n = 0;\n        while (q + 2 <= hi && t[q] === 1 && t[q+1] === 1 && t[q+2] === 0) { n++; q += 3; }\n        if (n >= 1 && q === hi && t[q] === 1) return {kind: 'BOUNCER', steps: k, n: n};\n      }\n      if (away && s === 3 && h === hi && t[h] === 1) {\n        var bl = [], q2 = lo, odd = false;\n        while (q2 <= hi) { var v = t[q2], r = q2; while (r <= hi && t[r] === v) r++;\n          if (v) { bl.push(r - q2); if ((r - q2) % 3 !== 1) odd = true; } else if (r - q2 > 1 && bl.length) odd = true; q2 = r; }\n        return {kind: odd ? 'ODD' : 'LIST', steps: k, words: bl.map(function(b){ return (b - 1) / 3; })};\n      }\n    }\n    return {kind: 'MAX', steps: k};\n  }\n  function fmt(n){ return String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ','); }\n  function run(){\n    var ws = words();\n    if (!ws.length || ws.some(function(w){ return !(w >= 0); })) { out.textContent = 'give the timers as whole numbers, for example 30, 7, 12'; return; }\n    var cells = ws.reduce(function(a, w){ return a + 3*w; }, 0);\n    if (ws.length > 9 || cells > 3e5) { out.textContent = 'keep it to 9 timers and 100,000 words in all: one cycle costs about 4^(number of timers) rounds'; return; }\n    out.textContent = 'running ...';\n    setTimeout(function(){\n      var r = cycle(ws); last = r.kind === 'LIST' ? r.words : null;\n      var msg = {\n        LIST: 'back at the right end after ' + fmt(r.steps) + ' steps: timers ' + (r.words || []).join(', ') + '  (blocks 1 mod 3 again)',\n        BOUNCER: 'every timer used up after ' + fmt(r.steps) + ' steps: the tape is 0 (110)^' + r.n + ' 1, the bouncer, which never halts (lean/Bouncer.lean)',\n        HALT: 'HALT after ' + fmt(r.steps) + ' steps',\n        ODD: 'back at the right end after ' + fmt(r.steps) + ' steps, but not as a list of blocks 1 mod 3',\n        MAX: 'no end of the cycle within 3·10^8 steps', TAPE: 'the tape grew past the space reserved'}[r.kind];\n      out.textContent = msg;\n    }, 20);\n  }\n  document.getElementById('lcRun').addEventListener('click', run);\n  document.getElementById('lcNext').addEventListener('click', function(){ if (last) { inp.value = last.join(', '); run(); } });\n  Array.prototype.forEach.call(document.querySelectorAll('.lcP'), function(b){ b.addEventListener('click', function(){ inp.value = b.getAttribute('data-w'); run(); }); });\n})();\n</script>\n"
+    ]
    }
   ]
  },
- "summary": "A base-4 counter on the left; its overflows reach timer blocks on the right that lose 9, 24, 96, 384, … ones per visit (exact map when none runs out); halting needs an E-chain on a run of length 2 mod 3 (proved). Twin: 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD, which halts exactly when this machine started in state B halts (proved); two separate questions. Timer map at overflows measured exactly on all 75 timers; forecast through the first two run-outs of the top timer (both starts), no halt.",
+ "summary": "A base-4 counter on the left; its overflows reach timer blocks on the right that lose 9, 24, 96, 384, … ones per visit (exact map when none runs out); halting needs an E-chain on a run of length 2 mod 3 (proved). Twin: 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD, which halts exactly when this machine started in state B halts (proved); two separate questions. Timer map at overflows measured exactly on all 75 timers; forecast through the first two run-outs of the top timer (both starts), no halt. One overflow cycle from 129,000 block lists, at every residue of the top timer: a list again or the bouncer (never halts, Lean), no halt; the residue does not decide.",
  "decision": "open"
 }

@@ -138,4 +138,19 @@ theorem carry2 (m n p : Nat) (R : Tape) :
   have h10 : steps 3 ⟨cons true (cons true (blank)), cons true (rep (n + 3) [true, true, false] (cons true (cons false (cons true (cons true (cons false (rep (m + 2) [true, true, false] (cons true (cons true (rep (p + 3) [true, true, false] (R))))))))))), .E⟩ = some ⟨blank, cons false (cons true (cons true (cons false (rep (n + 3) [true, true, false] (cons true (cons false (cons true (cons true (cons false (rep (m + 2) [true, true, false] (cons true (cons true (rep (p + 3) [true, true, false] (R)))))))))))))), .E⟩ := rfl
   exact steps_congr trans hn (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 (steps_seq trans h5 (steps_seq trans h6 (steps_seq trans h7 (steps_seq trans h8 (steps_seq trans h9 (h10)))))))))))
 
+/-- The bouncer: a tape that is only `(110)^(n+1) 1` gains one pair per round, forever (no halt). -/
+theorem bounce (n : Nat) :
+    steps (8 * n + 16) ⟨blank, cons false (rep (n + 1) [true, true, false] (cons true (blank))), .E⟩ = some ⟨blank, cons false (cons true (cons true (cons false (rep (n + 1) [true, true, false] (cons true (blank)))))), .E⟩ := by
+  have hn : 3 + ((n + 1) * 5 + (2 + ((n + 1) * 3 + (3)))) = 8 * n + 16 := by omega
+  have h0 : steps 3 ⟨blank, cons false (rep (n + 1) [true, true, false] (cons true (blank))), .E⟩ = some ⟨cons true (cons true (blank)), rep (n + 1) [true, true, false] (cons true (blank)), .C⟩ := rfl
+  have c1 : ∀ L R : Tape, steps 5 ⟨app [] L, app [true, true, false] R, .C⟩ = some ⟨app [] (app [true, true, true] L), R, .C⟩ := fun _ _ => rfl
+  have h1 : steps ((n + 1) * 5) ⟨cons true (cons true (blank)), rep (n + 1) [true, true, false] (cons true (blank)), .C⟩ = some ⟨rep (n + 1) [true, true, true] (cons true (cons true (blank))), cons true (blank), .C⟩ :=
+    cross_r trans c1 (n + 1) (cons true (cons true (blank))) (cons true (blank))
+  have h2 : steps 2 ⟨rep (n + 1) [true, true, true] (cons true (cons true (blank))), cons true (blank), .C⟩ = some ⟨rep (n + 1) [true, true, true] (cons true (cons true (blank))), cons true (cons true (blank)), .E⟩ := rfl
+  have c3 : ∀ L R : Tape, steps 3 ⟨app [true, true, true] L, app [true] R, .E⟩ = some ⟨L, app [true] (app [true, true, false] R), .E⟩ := fun _ _ => rfl
+  have h3 : steps ((n + 1) * 3) ⟨rep (n + 1) [true, true, true] (cons true (cons true (blank))), cons true (cons true (blank)), .E⟩ = some ⟨cons true (cons true (blank)), cons true (rep (n + 1) [true, true, false] (cons true (blank))), .E⟩ :=
+    cross_l trans c3 (n + 1) (cons true (cons true (blank))) (cons true (blank))
+  have h4 : steps 3 ⟨cons true (cons true (blank)), cons true (rep (n + 1) [true, true, false] (cons true (blank))), .E⟩ = some ⟨blank, cons false (cons true (cons true (cons false (rep (n + 1) [true, true, false] (cons true (blank)))))), .E⟩ := rfl
+  exact steps_congr trans hn (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (h4)))))
+
 end H99198
