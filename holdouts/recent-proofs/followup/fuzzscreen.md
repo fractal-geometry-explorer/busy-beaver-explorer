@@ -177,3 +177,35 @@ So the bulk is understood (odd runs; single 0s on the right) and every failure c
 sweeps turn and rebuild a stretch of up to about 40 cells. Closing it needs the end's own rule: what a turn at the
 right end does to the tail, as a map on run-length words (a macro step), not more cells of window. No verdict
 changes.
+
+## Third follow-up (4 December, night): two tape forms, and where the abstraction loses
+
+**The head is not a plain bouncer.** Most turns are zigzags of 10 to 40 cells inside the
+garden; a visit to the right end takes 350 to 1,400 steps. Ahead of a head moving right the garden is in the form
+seen above (odd 1-runs, single 0s: call it R-form); behind it the garden has odd runs of both symbols, with long
+0-runs (L-form). A head moving left turns L-form back into R-form.
+
+**Synthetic tapes say the R-form is the right invariant, ends included** (`c/synth_garden.c`; big block, a random
+R-form garden of 400 cells, a tail, head at the left end in state D as at a real left turn, 5·10^6 steps):
+
+| garden | tail | halts |
+|---|---|---|
+| odd 1-runs, single 0s | `(10)^m 1` with m up to 11 | 0 / 200 |
+| odd 1-runs, single 0s | `11` | 0 / 200 |
+| odd 1-runs, single 0s | `1^L`, L = 1..8 (even L included) | 0 / 200 |
+| 1-runs of any length 1-8 | `11` | 8 / 200 |
+| odd 1-runs, an occasional `00` | `11` | 14 / 200 |
+
+So the tail at the right end does not need its own rule: random tails never lead to a halt when the garden is
+R-form, and breaking R-form does. The earlier closed-set failures at the right end are a precision problem, not a
+missing end rule.
+
+**But L-form is narrower than "odd runs".** With the head at the boundary of a random L-form stretch (odd runs of both
+symbols, up to 9) and a random R-form stretch (`c/synth_twoform.c`, head in state D, 3·10^6 steps), 6 of 1,200 trials halt (seeds 1, 3, 4, 5), all
+late (4·10^5 to 6·10^5 steps) and at the right end after the tape has grown. So not every odd-run word can stand
+behind a rightward head: L-form is the image of R-form under the rightward zigzags, a narrower language. That is
+what the closed-set searches lose. When they pop cells from the left side they may produce any odd-run word.
+
+**What would close it.** The rightward pass, as a map from R-form to L-form on run lengths: which L-form words occur.
+With that image language on the left, and R-form on the right, the search above (`oddruns_ctl` with a third DFA)
+is the natural next attempt (`oddruns_ctl` now takes windows up to 63 cells; K = 10 to 24 with `RSINGLE=1 … nd` still reach a halt, up to 39 million configurations). No verdict changes.
