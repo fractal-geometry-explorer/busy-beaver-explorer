@@ -1,0 +1,608 @@
+1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA	candidate	crossing sequences look closed (d2=38); Nested block counter (core 1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB, frames A/B/X)
+1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=356, R side d2=461)
+1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=354, R side d2=458)
+1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE	candidate	crossing sequences look closed (d2=59); two-sided bouncer, dense/sparse translator with chaotic content
+1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB	candidate	crossing sequences look closed (d2=47); Nested ternary counter (segments drained at rates 2*3^j, mirrored pair)
+1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=8920, R side d2=7665)
+1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE	candidate	crossing sequences look closed (d2=57); two-sided bouncer, dense/sparse translator with chaotic content
+1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=65342, R side d2=75599)
+1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=54666, R side d2=98867)
+1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD	candidate	crossing sequences look closed (d2=27); 
+1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA	candidate	crossing sequences look closed (d2=43); 
+1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4464, R side d2=48950)
+1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=5323, R side d2=32)
+1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=255, R side d2=3125)
+1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=9035, R side d2=6313)
+1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF	candidate	crossing sequences look closed (d2=74); bouncer over 0111 blocks with a slowly consumed left side (chaotic)
+1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD	candidate	crossing sequences look closed (d2=41); Chaotic one-dimensional cellular automaton in growing bursts ("chaotic 1dCA in bell")
+1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=177, R side d2=125)
+1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF	candidate	crossing sequences look closed (d2=40); 
+1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=6495, R side d2=116)
+1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC	candidate	crossing sequences look closed (d2=50); 
+1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE	candidate	crossing sequences look closed (d2=28); 
+1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1618, R side d2=389)
+1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE	candidate	crossing sequences look closed (d2=281); 
+1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1163, R side d2=1015)
+1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=79, R side d2=142)
+1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=874, R side d2=1117)
+1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=93068, R side d2=3509)
+1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=241, R side d2=757)
+1RB---_1RC0LE_1RD1RF_1LB0LB_0RD0LD_0RC0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=49, R side d2=1375)
+1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=779, R side d2=1112)
+1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB	candidate	crossing sequences look closed (d2=22); Signals on a list of (01)^n blocks: markers 0, 00, 10, 110 travel through the list and shift block lengths (mirror pair)
+1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=151, R side d2=270)
+1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=22877, R side d2=6799)
+1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=43071, R side d2=2143)
+1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD	candidate	crossing sequences look closed (d2=12); 
+1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD	candidate	crossing sequences look closed (d2=28); 
+1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=228, R side d2=315)
+1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=96, R side d2=36463)
+1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=410, R side d2=201016)
+1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=23679, R side d2=14402)
+1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=23648, R side d2=25014)
+1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=562, R side d2=2621)
+1RB0LA_0RC0LE_0RD1RC_1LD1RE_1LA1RF_---0RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=256, R side d2=106)
+1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---	candidate	crossing sequences look closed (d2=30); 
+1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=23757, R side d2=28)
+1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=23998, R side d2=13850)
+1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=42488, R side d2=43898)
+1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---	candidate	crossing sequences look closed (d2=23); Collatz-like map on a list of blocks (X(n) -> X((9n+16)/4) for n = 0 mod 4)
+1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=217, R side d2=1026)
+1RB0LA_1LC0RD_0LD1LA_1LF0RE_1LB1RE_1RD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=55, R side d2=101)
+1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=35790, R side d2=61452)
+1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA	candidate	crossing sequences look closed (d2=75); recursive counter riding a growing wall
+1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA	candidate	crossing sequences look closed (d2=75); recursive counter riding a growing wall
+1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1888, R side d2=4014)
+1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=208, R side d2=391)
+1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC	candidate	crossing sequences look closed (d2=49); epochs with a reservoir; seven tails settled by classes mod 4, the eighth (S1) runs a binary counter
+1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4551, R side d2=10151)
+1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE	candidate	crossing sequences look closed (d2=13); 
+1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD1RF_1LA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=747, R side d2=755)
+1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD0LC_0RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=484, R side d2=2145)
+1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=484, R side d2=2149)
+1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=484, R side d2=2149)
+1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=456, R side d2=2104)
+1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA0RE_1RE---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=634, R side d2=2127)
+1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA1RB_1RE---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=607, R side d2=2093)
+1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=531, R side d2=2134)
+1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB	candidate	crossing sequences look closed (d2=32); Antihydra-like m -> 4m/3 with a +6/-1/+4 counter
+1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC	candidate	crossing sequences look closed (d2=45); 
+1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---	candidate	crossing sequences look closed (d2=26); Nested ternary counter with an exact regime law (segments drained by 3^j per event)
+1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB	candidate	crossing sequences look closed (d2=61); Glider collider: a bouncer whose background carries gliders, with a counter at the slow end
+1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4507, R side d2=1991)
+1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=19444, R side d2=12398)
+1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2931, R side d2=6281)
+1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=15987, R side d2=70)
+1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=262512, R side d2=335048)
+1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=591006, R side d2=468439)
+1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA	candidate	crossing sequences look closed (d2=80); 
+1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA	candidate	crossing sequences look closed (d2=37); 3/2-Collatz on a with a Euclid-like second number b; halts at b = 1
+1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---	candidate	crossing sequences look closed (d2=43); 
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---	candidate	crossing sequences look closed (d2=40); 
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---	candidate	crossing sequences look closed (d2=40); 
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---	candidate	crossing sequences look closed (d2=58); Nested block counter (core 1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB, frames A/B/X)
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---	candidate	crossing sequences look closed (d2=40); Nested block counter (core 1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB, frames A/B/X)
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---	candidate	crossing sequences look closed (d2=58); Nested block counter (core 1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB, frames A/B/X)
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---	candidate	crossing sequences look closed (d2=40); 
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---	candidate	crossing sequences look closed (d2=59); Nested block counter (core 1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB, frames A/B/X)
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=23849, R side d2=41)
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---	candidate	crossing sequences look closed (d2=40); Nested block counter (core 1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB, frames A/B/X)
+1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---	candidate	crossing sequences look closed (d2=40); 
+1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=14675, R side d2=43)
+1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---	candidate	crossing sequences look closed (d2=40); 
+1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---	candidate	crossing sequences look closed (d2=40); 
+1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---	candidate	crossing sequences look closed (d2=40); 
+1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---	candidate	crossing sequences look closed (d2=41); 
+1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=12555, R side d2=175)
+1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---	candidate	crossing sequences look closed (d2=56); Nested block counter (core 1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB, frames A/B/X)
+1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---	candidate	crossing sequences look closed (d2=38); Nested block counter (core 1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB, frames A/B/X)
+1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---	candidate	crossing sequences look closed (d2=41); Nested block counter (core 1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB, frames A/B/X)
+1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---	candidate	crossing sequences look closed (d2=38); 
+1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---	candidate	crossing sequences look closed (d2=38); Nested block counter (core 1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB, frames A/B/X)
+1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=39, R side d2=23851)
+1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---	candidate	crossing sequences look closed (d2=57); Nested block counter (core 1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB, frames A/B/X)
+1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---	candidate	crossing sequences look closed (d2=38); 
+1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=41, R side d2=14675)
+1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---	candidate	crossing sequences look closed (d2=38); 
+1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---	candidate	crossing sequences look closed (d2=56); Nested block counter (core 1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB, frames A/B/X)
+1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---	candidate	crossing sequences look closed (d2=38); 
+1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---	candidate	crossing sequences look closed (d2=38); 
+1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---	candidate	crossing sequences look closed (d2=46); 
+1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=73166, R side d2=81935)
+1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=99566, R side d2=66814)
+1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---	candidate	crossing sequences look closed (d2=26); Nested ternary counter with an exact regime law (segments drained by 3^j per event)
+1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---	candidate	crossing sequences look closed (d2=65); 
+1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=5912, R side d2=19503)
+1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---	candidate	crossing sequences look closed (d2=29); 3/2-Collatz with parity-triggered nested phases
+1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---	candidate	crossing sequences look closed (d2=7); bouncer feeding a reservoir, rebuilt by a tripling reflector
+1RB0LC_1LC0RB_0LE0LD_1LC---_0RA1LF_1LA1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=60, R side d2=46)
+1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=974, R side d2=223)
+1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE	candidate	crossing sequences look closed (d2=34); 
+1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE	candidate	crossing sequences look closed (d2=44); Complementing sweeper on a list of (010)^n blocks with a doubling front counter
+1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=25014, R side d2=4124)
+1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=3074, R side d2=29175)
+1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=8628, R side d2=6583)
+1RB0LC_1LC0RE_1RF1LD_1LA0LB_1RD1RA_1LB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=162, R side d2=8684)
+1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=226119, R side d2=953)
+1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---	candidate	crossing sequences look closed (d2=8); Two-phase list sweeper: a countdown block feeding a tail of (10)^3 blocks, then a left-growing bounce that rebuilds the list
+1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---	candidate	crossing sequences look closed (d2=31); 
+1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---	candidate	crossing sequences look closed (d2=30); counter list with a right-end regime and a left-end rewriting phase
+1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=351, R side d2=409)
+1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---	candidate	crossing sequences look closed (d2=20); binary-counter-like bouncer with sliding digit markers (chaotic)
+1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=20589, R side d2=45290)
+1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=16906, R side d2=45507)
+1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD	candidate	crossing sequences look closed (d2=92); Glider collider with a unary counter (0111)^n at the slow end
+1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=18258, R side d2=65898)
+1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=19729, R side d2=71784)
+1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=19007, R side d2=63892)
+1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=87916, R side d2=77444)
+1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=3639, R side d2=29116)
+1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---	candidate	crossing sequences look closed (d2=30); 
+1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---	candidate	crossing sequences look closed (d2=10); counter in blocks 1^(3d+2), with nested runs of itself at the left end
+1RB0LC_1RC1RF_1LD0RA_1LE0LD_1RC0LA_0LA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=8677, R side d2=14360)
+1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF	candidate	crossing sequences look closed (d2=38); base-5 counter with drifting, colliding digits
+1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=269, R side d2=938)
+1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=715, R side d2=2228)
+1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=74768, R side d2=2677)
+1RB0LD_0RC---_0RD0RF_1LE0LA_1LF1LE_1RA0RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=643, R side d2=178)
+1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1810, R side d2=500)
+1RB0LD_0RC0LE_1RD1RA_0RE1RF_1LF0RC_0LA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2586, R side d2=2790)
+1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA	candidate	crossing sequences look closed (d2=100); two-sided bouncer, words 1111 | 1000, a few counters in epochs; probable cryptid (halting is whether one orbit of block counts hits an exact line)
+1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=8613, R side d2=2132)
+1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=43299, R side d2=24186)
+1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---	candidate	crossing sequences look closed (d2=12); multi-level counter (a stack of 1^n (01)^m levels)
+1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=9030, R side d2=6299)
+1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=44562, R side d2=25358)
+1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=59, R side d2=27604)
+1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=14771, R side d2=24771)
+1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4049, R side d2=25534)
+1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=225350, R side d2=236310)
+1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=8088, R side d2=13254)
+1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB	candidate	crossing sequences look closed (d2=42); base-2/base-3 recoding: blocks 1^(3d+2), travelling defects in a background of 1^8
+1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=258, R side d2=553)
+1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB	candidate	crossing sequences look closed (d2=66); counter epochs at the right end leaving a stack of records
+1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1021, R side d2=1543)
+1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4161, R side d2=340)
+1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2292, R side d2=24301)
+1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---	candidate	crossing sequences look closed (d2=46); Base-4 drifting counter: blocks of (010)^n eaten at rates 4, 12, 48, 192, ... with a wall phase that reloads the first block
+1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD	candidate	crossing sequences look closed (d2=19); Nested ternary counter (segments drained at rates 2*3^j, mirrored pair)
+1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE	candidate	crossing sequences look closed (d2=29); Collatz-like: 3K/2 map sampled at walls
+1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=799, R side d2=4374)
+1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---	candidate	crossing sequences look closed (d2=31); counter: parity carry chain over (10)-blocks
+1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=5627, R side d2=15304)
+1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---	candidate	crossing sequences look closed (d2=29); Collatz-like (z -> 4z/3, Antihydra-like counter)
+1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=930, R side d2=940)
+1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=224, R side d2=159)
+1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=173292, R side d2=120048)
+1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=69, R side d2=13134)
+1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC	candidate	crossing sequences look closed (d2=77); Bouncer with a counter and drifting defects (structure seen, not yet a macro machine)
+1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---	candidate	crossing sequences look closed (d2=20); Signals on a list of (01)^n blocks: markers 0, 00, 10, 110 travel through the list and shift block lengths (mirror pair)
+1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC	candidate	crossing sequences look closed (d2=17); counter whose overflows freeze into a self-similar, chaotic left end
+1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF	candidate	crossing sequences look closed (d2=52); bouncer writing irregular sequences of units
+1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4267, R side d2=4801)
+1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=46549, R side d2=47434)
+1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=14966, R side d2=68928)
+1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=12191, R side d2=18077)
+1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB	candidate	crossing sequences look closed (d2=17); block stack machine: P(n) &rarr; P((3n+7)/2) for odd n, a halving recursion with a stack for even n
+1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---	candidate	crossing sequences look closed (d2=11); Counter with fuel (sweeps over a list of blocks; carries like base-4 arithmetic)
+1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=32421, R side d2=59826)
+1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA	candidate	crossing sequences look closed (d2=47); 4/3 Bell with a draining second counter (lottery)
+1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2229, R side d2=716)
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1506, R side d2=523)
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1368, R side d2=427)
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1418, R side d2=408)
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2049, R side d2=481)
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1168, R side d2=348)
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1505, R side d2=377)
+1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=33994, R side d2=64572)
+1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=6582, R side d2=8858)
+1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD	candidate	crossing sequences look closed (d2=96); two-sided bouncer, words 1000 | 0001, phases that roughly triple; probable cryptid (halting is whether one orbit of two block counts hits an exact line)
+1RB0LE_1RC---_1RD1RE_1LA0RF_0RC0LA_0LC0RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4732, R side d2=7304)
+1RB0LE_1RC0LB_1RD0RC_1LA1RC_---1LF_1LB1LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=3780, R side d2=6665)
+1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---	candidate	crossing sequences look closed (d2=10); signal sweeps over S-separated (10)^n blocks with one moving defect; counter-like blocks 4^k-2
+1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---	candidate	crossing sequences look closed (d2=10); counter in blocks 1^(3d+2), with nested runs of itself at the left end
+1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---	candidate	crossing sequences look closed (d2=64); two-sided bouncer, dense/sparse translator with chaotic content
+1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=12356, R side d2=136)
+1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=19729, R side d2=71774)
+1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=35421, R side d2=1920)
+1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC0LF_0RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=75126, R side d2=20581)
+1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC1LF_0RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=69050, R side d2=14387)
+1RB0LE_1RC1RB_1LD0RE_1LA1LC_1RB0LF_0LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=69038, R side d2=14387)
+1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=47, R side d2=32471)
+1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD	candidate	crossing sequences look closed (d2=33); Collatz-like map N -> ~4N/3 (base-3 regrouping)
+1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---	candidate	crossing sequences look closed (d2=7); nested counter + bouncer
+1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---	candidate	crossing sequences look closed (d2=34); binary counter on (10)^D x blocks with a countdown block; Collatz-like 3/2 reset map
+1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF	candidate	crossing sequences look closed (d2=21); bouncer with an irregular right end
+1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD	candidate	crossing sequences look closed (d2=61); periodic word with phase defects
+1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF	candidate	crossing sequences look closed (d2=127); particles in a 1010 sea, counter-like (fixed/sqrt)
+1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB	candidate	crossing sequences look closed (d2=51); trains in a 1010 sea, counted down and reloaded (fixed/sqrt)
+1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=6652, R side d2=9280)
+1RB0LF_1LC0LA_1RA0RD_---1RE_1LA1RC_0LB0RC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=182, R side d2=337)
+1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=6167, R side d2=3848)
+1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---	candidate	crossing sequences look closed (d2=14); Collatz-like map (mod 4) + counting sweeps
+1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA	candidate	crossing sequences look closed (d2=45); base-4 wall counter (110 sea)
+1RB0LF_1LC0RD_1LA1LC_---0RE_0RB1RA_1LC1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=74794, R side d2=2568)
+1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_0LE1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=78073, R side d2=2801)
+1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_1LC1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=83936, R side d2=2999)
+1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=19373, R side d2=16520)
+1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=9461, R side d2=10728)
+1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=870, R side d2=989)
+1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB	candidate	crossing sequences look closed (d2=36); digit list with a simple phase and fast-growing resets
+1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4122, R side d2=9358)
+1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=5015, R side d2=26)
+1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=3522, R side d2=64366)
+1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=3248, R side d2=34909)
+1RB0LF_1RC0RB_0RD1LE_0LE0RA_1LC1LA_0LD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=190, R side d2=7973)
+1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4800, R side d2=4268)
+1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=5802, R side d2=42855)
+1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA	candidate	crossing sequences look closed (d2=22); bouncer with a doubling tape (phases about 4 times longer each)
+1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---	candidate	crossing sequences look closed (d2=72); period-4/8 bouncer with a few drifting defects
+1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=54, R side d2=32471)
+1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=345, R side d2=138)
+1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC	candidate	crossing sequences look closed (d2=282); counter beside a growing 11010 block
+1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=8887, R side d2=113)
+1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=247, R side d2=52)
+1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---	candidate	crossing sequences look closed (d2=62); binary counter with growing digit blocks and a reservoir
+1RB0RA_0RC0LE_1LC0LD_1RA1LF_---1LD_1LD1LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1001, R side d2=132)
+1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_---1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=230, R side d2=34)
+1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4087, R side d2=44)
+1RB0RA_0RC1LD_0LD0RE_1LB1LE_1RA0LF_0LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=218, R side d2=13566)
+1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---	candidate	crossing sequences look closed (d2=77); Collatz-like nested counter (y -> 4y/3)
+1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB	candidate	crossing sequences look closed (d2=128); particles in a 1010 sea, counter-like (fixed/sqrt); twin of 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF
+1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=3123, R side d2=255)
+1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=600, R side d2=10794)
+1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=117, R side d2=2196)
+1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=28785, R side d2=33880)
+1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=525, R side d2=29118)
+1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4800, R side d2=4268)
+1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC	candidate	crossing sequences look closed (d2=8); nested two-counter units (walls and gaps), chaotic fractal
+1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=252, R side d2=150)
+1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=269, R side d2=176)
+1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=35377, R side d2=64878)
+1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2478, R side d2=35850)
+1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2984, R side d2=44793)
+1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=5380, R side d2=21917)
+1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2404, R side d2=220)
+1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=19829, R side d2=4313)
+1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_---0LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1200, R side d2=10)
+1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB	candidate	crossing sequences look closed (d2=37); Collatz-like hole map (division by 3) + bouncer
+1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=55, R side d2=30290)
+1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=374, R side d2=470)
+1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=12319, R side d2=12799)
+1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC	candidate	crossing sequences look closed (d2=13); Mod-3 pass counter: a pass ends at the first block of length 0 or 1 mod 3; halting needs a leftmost block of length 3n+3
+1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA	candidate	crossing sequences look closed (d2=8); Block-shifting counter: a pass stops at the first block of length 1; halting needs a leftmost singleton
+1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA	candidate	crossing sequences look closed (d2=8); Counter zone beside a growing block of 111110 words; a halt needs a lone 1 at the left end of the tape
+1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA	candidate	crossing sequences look closed (d2=8); Counter zone beside a growing block of 111110 words; a halt needs a lone 1 at the left end of the tape
+1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=9764, R side d2=4135)
+1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=32614, R side d2=35574)
+1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA	candidate	crossing sequences look closed (d2=8); Counter zone beside a growing block of 111110 words; a halt needs a lone 1 at the left end of the tape
+1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD	candidate	crossing sequences look closed (d2=46); 01-sea with defects, cellular-automaton-like
+1RB0RC_0LC0LE_1RA0RD_1LB1RF_1LC1LB_0RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2570, R side d2=308)
+1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=96, R side d2=97)
+1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=21027, R side d2=84)
+1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---	candidate	crossing sequences look closed (d2=8); block list + bouncer
+1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---	candidate	crossing sequences look closed (d2=8); particles in a 10-background (bouncer with a moving reflector)
+1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---	candidate	crossing sequences look closed (d2=30); particles in a 10-background (bouncer with a moving reflector)
+1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=22935, R side d2=2437)
+1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=468236, R side d2=471864)
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---	candidate	crossing sequences look closed (d2=38); wall counter (base 5, drifting walls)
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---	candidate	crossing sequences look closed (d2=38); base-5 counter with drifting, colliding digits
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---	candidate	crossing sequences look closed (d2=38); wall counter (base 5, drifting walls)
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---	candidate	crossing sequences look closed (d2=38); base-5 counter with drifting, colliding digits
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---	candidate	crossing sequences look closed (d2=40); base-5 counter with drifting, colliding digits
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---	candidate	crossing sequences look closed (d2=41); wall counter (base 5, drifting walls)
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---	candidate	crossing sequences look closed (d2=39); wall counter (base 5, drifting walls)
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---	candidate	crossing sequences look closed (d2=38); nested base-5 odometer on blocks (1RB0RC_1LC0RD_0LD0LC_1RE0LA family)
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---	candidate	crossing sequences look closed (d2=39); nested base-5 odometer on blocks (1RB0RC_1LC0RD_0LD0LC_1RE0LA family)
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---	candidate	crossing sequences look closed (d2=39); nested base-5 odometer on blocks (1RB0RC_1LC0RD_0LD0LC_1RE0LA family)
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---	candidate	crossing sequences look closed (d2=38); nested base-5 odometer on blocks (1RB0RC_1LC0RD_0LD0LC_1RE0LA family)
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---	candidate	crossing sequences look closed (d2=38); wall counter (base 5, drifting walls)
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---	candidate	crossing sequences look closed (d2=38); nested base-5 odometer on blocks (1RB0RC_1LC0RD_0LD0LC_1RE0LA family)
+1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=457, R side d2=275)
+1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=26609, R side d2=1763)
+1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=628, R side d2=666)
+1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=39541, R side d2=90460)
+1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA	candidate	crossing sequences look closed (d2=100); Collatz-like 4/3 block map + bouncer
+1RB0RC_1RC---_1LD1RE_1LE0LD_1RA0LF_0RC0RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=15542, R side d2=4254)
+1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=15138, R side d2=254)
+1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF	candidate	crossing sequences look closed (d2=82); Bouncer with a periodic middle and an irregular right end
+1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF	candidate	crossing sequences look closed (d2=46); Bouncer with drifting defects (gliders)
+1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=123813, R side d2=253352)
+1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA	candidate	crossing sequences look closed (d2=35); Collatz-like map with a draining counter (Antihydra-like)
+1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=9020, R side d2=14122)
+1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---	candidate	crossing sequences look closed (d2=7); sweeping c/a-word counter with multiplying inner phases (1RB0RD_1LC0RA_1LA0LB_1RE0LC_1L?1RF_0RB--- pair)
+1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---	candidate	crossing sequences look closed (d2=7); sweeping c/a-word counter with multiplying inner phases (1RB0RD_1LC0RA_1LA0LB_1RE0LC_1L?1RF_0RB--- pair)
+1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---	candidate	crossing sequences look closed (d2=7); bouncer with a draining block and rebuilds
+1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC	candidate	crossing sequences look closed (d2=12); automaton counter beside a growing wall
+1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=112948, R side d2=2308)
+1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=497, R side d2=512)
+1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=345, R side d2=409)
+1RB0RD_1RC0LF_0LA0RB_1RE---_1LB1RA_0LE0LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=49, R side d2=4227)
+1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=194, R side d2=301)
+1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=6802, R side d2=443)
+1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---	candidate	crossing sequences look closed (d2=58); bouncer over a list of unary numbers
+1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=3119, R side d2=57962)
+1RB0RD_1RC1RB_1LD0LA_1LE0RA_0LF---_0LA0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=65, R side d2=5341)
+1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB	candidate	crossing sequences look closed (d2=57); level machine with a binary counter (nested drain/copy)
+1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---	candidate	crossing sequences look closed (d2=33); Collatz-like map with a stack
+1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=50, R side d2=31278)
+1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=185, R side d2=261)
+1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=21, R side d2=19842)
+1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=219947, R side d2=20711)
+1RB0RE_1LC0LB_1RD0LB_1RF0LA_1RC---_0RA0LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=510, R side d2=580)
+1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=10170, R side d2=19668)
+1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC	candidate	crossing sequences look closed (d2=48); nested counters
+1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---	candidate	crossing sequences look closed (d2=33); Collatz-like map m → 10m/3 (three residues)
+1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---	candidate	crossing sequences look closed (d2=24); bouncer of 8-cell words + separator counter
+1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=44360, R side d2=19522)
+1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---	candidate	crossing sequences look closed (d2=8); Collatz-like map with a stack
+1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=43, R side d2=4087)
+1RB0RE_1LC0RA_1RE1LD_0LB0LF_1RA1RA_0LD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=157, R side d2=279)
+1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=514, R side d2=6169)
+1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---	candidate	crossing sequences look closed (d2=18); block list with carries (unclassified)
+1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---	candidate	crossing sequences look closed (d2=33); base-2 counter on block lengths (block list)
+1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB	candidate	crossing sequences look closed (d2=34); Collatz-like map with fuel (Hydra-like)
+1RB0RE_1LC1LF_1RA0LD_1LB1LA_1RB1RC_---0LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=6202, R side d2=19867)
+1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA	candidate	crossing sequences look closed (d2=30); base-4 counter on block lengths (block list)
+1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=75, R side d2=399)
+1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=454, R side d2=409)
+1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---	candidate	crossing sequences look closed (d2=93); nested counters in words 100/101 (irregular)
+1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4096, R side d2=26157)
+1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF	candidate	crossing sequences look closed (d2=27); Collatz-like (3/2)^k map
+1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1561, R side d2=367)
+1RB0RE_1RC0RA_0LD0LB_0LA1LE_1LC1LF_0LA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=19, R side d2=19534)
+1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF	candidate	crossing sequences look closed (d2=40); running-XOR (Sierpinski) zone in epochs (twin)
+1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=263436, R side d2=38876)
+1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD	candidate	crossing sequences look closed (d2=32); Collatz-like gap map (x3/2) with a growing tail
+1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA	candidate	crossing sequences look closed (d2=14); periodic block plus an odd-runs cellular-automaton zone
+1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=17305, R side d2=60451)
+1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=5659, R side d2=14655)
+1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=17272, R side d2=55250)
+1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA	candidate	crossing sequences look closed (d2=27); Collatz-like phase map (3/2)
+1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA	candidate	crossing sequences look closed (d2=28); Collatz-like x3/2 map with a memory word (probviously halting)
+1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA	candidate	crossing sequences look closed (d2=30); Collatz-like 3n/2 map + parity-driven prefix counter
+1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---	candidate	crossing sequences look closed (d2=22); bouncer over a 10 background with a defect gas
+1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=14572, R side d2=2865)
+1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA	candidate	crossing sequences look closed (d2=33); sweeping transducer on a block word; doubling chain at the left end proved, the rest undecoded
+1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB	candidate	crossing sequences look closed (d2=80); segmented bouncer + counter (unresolved)
+1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=390, R side d2=280)
+1RB0RF_1LC1RA_0RD0LC_1LB1RE_---0RA_1RC1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=3318, R side d2=17982)
+1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=67787, R side d2=41353)
+1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=23206, R side d2=79144)
+1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=84, R side d2=206)
+1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=64, R side d2=151)
+1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=64, R side d2=151)
+1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD	candidate	crossing sequences look closed (d2=48); ternary counter on a gap list (base 3)
+1RB0RF_1RC0LD_1RD0RA_1LB1LE_0LB0RE_0RD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=9163, R side d2=6206)
+1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=48701, R side d2=16408)
+1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=344, R side d2=377)
+1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=24610, R side d2=2287)
+1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=96, R side d2=151)
+1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=182408, R side d2=243508)
+1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=7674, R side d2=5132)
+1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=7851, R side d2=5243)
+1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---	candidate	crossing sequences look closed (d2=30); base-4 wall counter (100 sea)
+1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=51686, R side d2=42153)
+1RB1LA_1LA1RC_1RD0RB_1LE1LD_---1LF_1RA0LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=187, R side d2=254)
+1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=25571, R side d2=28820)
+1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=28159, R side d2=39928)
+1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=28421, R side d2=40205)
+1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4435, R side d2=1448)
+1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA	candidate	crossing sequences look closed (d2=41); nested exponential counter with a residue-class halt (probviously halting)
+1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=90, R side d2=164)
+1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=90, R side d2=164)
+1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=54, R side d2=151)
+1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=255, R side d2=221)
+1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---	candidate	crossing sequences look closed (d2=65); nested multi-level counter (undecoded)
+1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=50452, R side d2=41898)
+1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=31687, R side d2=81373)
+1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---	candidate	crossing sequences look closed (d2=39); nested blocks growing at rates 1 : 4 : 16 : ...
+1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=31293, R side d2=927)
+1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=28415, R side d2=31998)
+1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB	candidate	crossing sequences look closed (d2=15); XOR (rule 102) sweep with walls (unresolved)
+1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=219, R side d2=24675)
+1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD	candidate	crossing sequences look closed (d2=37); 5/2 Collatz-like counter feeding a carry chain
+1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=12, R side d2=76)
+1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---	candidate	crossing sequences look closed (d2=46); Collatz-like 3n/2 map + prefix
+1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=317, R side d2=258)
+1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC	candidate	crossing sequences look closed (d2=24); bouncer with a cascade of counters at rates 2, 4, 8, ...
+1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=244, R side d2=103)
+1RB1LC_0RC0RB_1LD0LA_1LE---_1LF1RA_1LA1LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=183, R side d2=44)
+1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD	candidate	crossing sequences look closed (d2=34); doubling phases on a growing junk tape
+1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---	candidate	crossing sequences look closed (d2=36); Collatz-like 3n/2 map + prefix
+1RB1LC_1LA0RD_1LA0LA_---1RE_1RB0RF_1RC0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=104134, R side d2=9163)
+1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---	candidate	crossing sequences look closed (d2=82); Collatz-like 4n/3 map + prefix
+1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=13545, R side d2=5861)
+1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB	candidate	crossing sequences look closed (d2=30); list of blocks tripled by sweeps
+1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=102, R side d2=10567)
+1RB1LC_1LA1RB_1LD0LA_1RE1RD_---1RF_1LB0RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=197, R side d2=192)
+1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2135, R side d2=548)
+1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=519, R side d2=467)
+1RB1LC_1LA1RF_0RD1RD_0RA0LE_1LA0LE_0RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=13840, R side d2=2337)
+1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=14737, R side d2=9403)
+1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=13990, R side d2=13111)
+1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA	candidate	crossing sequences look closed (d2=36); 3/2 Collatz-like map with a tail of digits
+1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=32336, R side d2=40156)
+1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=3122, R side d2=45694)
+1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=10711, R side d2=20187)
+1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=279, R side d2=177)
+1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA	candidate	crossing sequences look closed (d2=51); two blocks trading words, with resets (nested; a halting class exists on the second level)
+1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB	candidate	crossing sequences look closed (d2=35); irregular region beside a growing block
+1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=371, R side d2=26399)
+1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=422, R side d2=2030)
+1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=28898, R side d2=28124)
+1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=12654, R side d2=23413)
+1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=19195, R side d2=6140)
+1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2717, R side d2=57234)
+1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=6392, R side d2=11101)
+1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1998, R side d2=579)
+1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---	candidate	crossing sequences look closed (d2=20); block-list countdown with base-3 separators
+1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=672, R side d2=154)
+1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LA---_0RA0RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1761, R side d2=72)
+1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=13221, R side d2=64018)
+1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=9406, R side d2=8648)
+1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB	candidate	crossing sequences look closed (d2=12); counter beside a growing block
+1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD	candidate	crossing sequences look closed (d2=7); 
+1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=182, R side d2=110)
+1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=206, R side d2=110)
+1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2926, R side d2=52203)
+1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB	candidate	crossing sequences look closed (d2=8); Counter zone beside a growing block of 111110 words; a halt needs a lone 1 at the left end of the tape
+1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC	candidate	crossing sequences look closed (d2=33); 
+1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB	candidate	crossing sequences look closed (d2=44); 
+1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD	candidate	crossing sequences look closed (d2=46); block-list countdown with base-4 separators
+1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC	candidate	crossing sequences look closed (d2=46); block-list countdown with base-4 separators
+1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE	candidate	crossing sequences look closed (d2=42); Collatz-like epochs (y ↦ ⌈3y/2⌉ countdown)
+1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---	candidate	crossing sequences look closed (d2=62); bouncer over a list of unary numbers
+1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=6066, R side d2=40)
+1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF	candidate	crossing sequences look closed (d2=49); 
+1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=156057, R side d2=170674)
+1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2165, R side d2=6070)
+1RB1LE_0RC1RA_0LD0RB_1LA1LF_0LC1RF_---0LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=859, R side d2=676)
+1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=155, R side d2=3607)
+1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD	candidate	crossing sequences look closed (d2=54); Collatz-like map on block lengths (piecewise linear on 2-adic classes)
+1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=383, R side d2=310)
+1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=18542, R side d2=21806)
+1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---	candidate	crossing sequences look closed (d2=41); 
+1RB1LE_1LC1RE_1LE1LD_1LC0LA_1RF0LA_---0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=58, R side d2=12508)
+1RB1LE_1RC0RB_1LD1RC_1LA1LE_1LF0LA_1LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=161, R side d2=44)
+1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=173, R side d2=111)
+1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=454, R side d2=273)
+1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=317, R side d2=258)
+1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE	candidate	crossing sequences look closed (d2=32); 
+1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=61577, R side d2=53188)
+1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=73, R side d2=19944)
+1RB1LF_0LC0RE_1LA1RD_0LB1LB_1RC1RD_0LD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1362, R side d2=12167)
+1RB1LF_0RC0RB_0LD1RB_1LE0LB_0LA1LC_0LB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2311, R side d2=2214)
+1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD	candidate	crossing sequences look closed (d2=34); 
+1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA	candidate	crossing sequences look closed (d2=38); 
+1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD	candidate	crossing sequences look closed (d2=35); 
+1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=28694, R side d2=139)
+1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---	candidate	crossing sequences look closed (d2=41); 
+1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA	candidate	crossing sequences look closed (d2=45); nested base-4 counter on pairs (word recursion) with fuel, eater and right-end events
+1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=14704, R side d2=11606)
+1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC	candidate	crossing sequences look closed (d2=46); 
+1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD	candidate	crossing sequences look closed (d2=24); 
+1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---	candidate	crossing sequences look closed (d2=102); 
+1RB1LF_1RC1RB_1RD0RB_0LE0LF_---1LD_0LE1LA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4054, R side d2=7824)
+1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1188, R side d2=47350)
+1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=25782, R side d2=193839)
+1RB1RA_0LC0RA_1RC1LD_0LB1LE_1LF0RC_---0LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=536, R side d2=19388)
+1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=3509, R side d2=63959)
+1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=5069, R side d2=30779)
+1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA	candidate	crossing sequences look closed (d2=31); Collatz-like walk (Antihydra)
+1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE	candidate	crossing sequences look closed (d2=6); block list with a 4v+3 carry
+1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC	candidate	crossing sequences look closed (d2=28); Collatz-like epochs (y ↦ ⌈3y/2⌉ countdown)
+1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=96804, R side d2=87529)
+1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=68007, R side d2=46588)
+1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=52127, R side d2=2778)
+1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA	candidate	crossing sequences look closed (d2=35); Collatz-like (3z/2) phases with a growing block stack
+1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE	candidate	crossing sequences look closed (d2=55); nested drain/copy counter
+1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=13000, R side d2=29690)
+1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=8081, R side d2=13253)
+1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=56840, R side d2=17055)
+1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=62405, R side d2=17044)
+1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=13769, R side d2=13789)
+1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=87556, R side d2=51515)
+1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---	candidate	crossing sequences look closed (d2=72); few-block counter with defects
+1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=27708, R side d2=55)
+1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=47486, R side d2=44747)
+1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=24903, R side d2=7222)
+1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=415, R side d2=386)
+1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=30778, R side d2=5070)
+1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=17926, R side d2=81080)
+1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC	candidate	crossing sequences look closed (d2=31); bouncer with binary-carry runs of a periodic word
+1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---	candidate	crossing sequences look closed (d2=56); bouncer over a list of unary numbers
+1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=41, R side d2=38431)
+1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=46, R side d2=240)
+1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1844, R side d2=17808)
+1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=33185, R side d2=3074)
+1RB1RB_0LC0LD_0LE1LD_1LB0RE_1RA0RF_1RD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=940, R side d2=43)
+1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE	candidate	crossing sequences look closed (d2=26); 
+1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RF---_0RA0RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=217, R side d2=39)
+1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=8078, R side d2=13252)
+1RB1RC_1LC0LF_1RF0LD_0RE1LB_1RC---_1LD0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=162, R side d2=8675)
+1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE	candidate	crossing sequences look closed (d2=11); 
+1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC	candidate	crossing sequences look closed (d2=42); chaotic counter eating a reservoir (cryptid-like; events at far-end contacts)
+1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE	candidate	crossing sequences look closed (d2=27); chaotic counter eating a reservoir (cryptid-like; events at far-end contacts)
+1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD	candidate	crossing sequences look closed (d2=26); chain of mod-4 counters in front of a chaotic tail (decoded reservoir counter; cryptid-like)
+1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD	candidate	crossing sequences look closed (d2=28); 
+1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA	candidate	crossing sequences look closed (d2=29); 
+1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---	candidate	crossing sequences look closed (d2=33); binary-ruler counter list
+1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---	candidate	crossing sequences look closed (d2=37); 
+1RB1RD_0LC0LB_0RE0LD_1LB0RB_1RF---_0RA0RC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=33, R side d2=14563)
+1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=53204, R side d2=62217)
+1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=59143, R side d2=52974)
+1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=58208, R side d2=63313)
+1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=28708, R side d2=20317)
+1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4223, R side d2=10471)
+1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC	candidate	crossing sequences look closed (d2=42); 01-sea with defects, cellular-automaton-like
+1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB	candidate	crossing sequences look closed (d2=7); two chaotic counters around a reservoir of five-runs (cryptid-like)
+1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=445, R side d2=25360)
+1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---	candidate	crossing sequences look closed (d2=30); Collatz-like (8/3), nested prefix counter
+1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=20430, R side d2=45739)
+1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF	candidate	crossing sequences look closed (d2=89); bouncer feeding a cascade of unary counters (Collatz-like)
+1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=284, R side d2=1179)
+1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC	candidate	crossing sequences look closed (d2=39); 
+1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=19372, R side d2=64826)
+1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0RD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=17069, R side d2=76593)
+1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=17069, R side d2=76588)
+1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD	candidate	crossing sequences look closed (d2=60); block counter with several separator digits
+1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=11729, R side d2=7090)
+1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=365, R side d2=454)
+1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=291, R side d2=18610)
+1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_---1LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=22, R side d2=65)
+1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=5867, R side d2=22699)
+1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=21321, R side d2=12176)
+1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=15189, R side d2=13135)
+1RB1RE_0RC0RF_1LC1RD_1RA0LE_0RA0LD_0RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=37424, R side d2=1413)
+1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---	candidate	crossing sequences look closed (d2=31); two-representation block list (1^n blocks <-> (10)^k blocks) with an inner bouncer
+1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---	candidate	crossing sequences look closed (d2=12); nested run counter, x10/3 per epoch (mod-3 branching)
+1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2131, R side d2=1059)
+1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE	candidate	crossing sequences look closed (d2=20); 
+1RB1RE_1LC0RA_1LA0LD_1LB0LF_0RB0LE_0LA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=6694, R side d2=8)
+1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=1594, R side d2=37605)
+1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=26779, R side d2=14375)
+1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD	candidate	crossing sequences look closed (d2=46); 
+1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---	candidate	crossing sequences look closed (d2=10); 
+1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC	candidate	crossing sequences look closed (d2=13); counter that overflows at the left end
+1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA	candidate	crossing sequences look closed (d2=30); Collatz-like: 3/2 counter feeding a stack of slower counters (exact visit map on run lists)
+1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=0, R side d2=28)
+1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=124, R side d2=2529)
+1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=325, R side d2=373)
+1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA	candidate	crossing sequences look closed (d2=35); 
+1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=7544, R side d2=38382)
+1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=16743, R side d2=76579)
+1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=88097, R side d2=130988)
+1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF	nothing	crossing sequences keep growing at 1e8 steps (L side d2=3807, R side d2=14835)
+1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=71210, R side d2=3317)
+1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=2959, R side d2=93105)
+1RB1RF_0RC0LB_1LD1RE_1LB1RF_---0RF_1RD0RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=3255, R side d2=20094)
+1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=203196, R side d2=17626)
+1RB1RF_0RC0RE_0RD1RA_1LE0LA_1LB0LD_0RD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=843, R side d2=17)
+1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC	candidate	crossing sequences look closed (d2=74); recursive counter riding a growing wall
+1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB	nothing	crossing sequences keep growing at 1e8 steps (L side d2=11322, R side d2=25728)
+1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=26194, R side d2=8175)
+1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4267, R side d2=4801)
+1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=7389, R side d2=321)
+1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA	candidate	crossing sequences look closed (d2=29); 
+1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=8813, R side d2=24259)
+1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=330, R side d2=875)
+1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=340, R side d2=629)
+1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---	candidate	crossing sequences look closed (d2=23); ternary counter with shrinking blocks (base 3)
+1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA	nothing	crossing sequences keep growing at 1e8 steps (L side d2=6652, R side d2=8998)
+1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC	candidate	crossing sequences look closed (d2=9); nested counters driven by a Collatz-like block map
+1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=11440, R side d2=13740)
+1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD	nothing	crossing sequences keep growing at 1e8 steps (L side d2=46482, R side d2=3083)
+1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE	candidate	crossing sequences look closed (d2=32); Collatz-like 3g/2 map driving a stack
+1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB	candidate	crossing sequences look closed (d2=46); 
+1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=160, R side d2=254)
+1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=49, R side d2=149)
+1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=108, R side d2=232)
+1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=29955, R side d2=1139)
+1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=302, R side d2=370)
+1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---	nothing	crossing sequences keep growing at 1e8 steps (L side d2=4097, R side d2=23869)
+1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC	nothing	crossing sequences keep growing at 1e8 steps (L side d2=61420, R side d2=17108)
+1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---	candidate	crossing sequences look closed (d2=34); block queue with cursors (counter-like), sizes 4^j - 2
+1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=271, R side d2=366)
+1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=270, R side d2=366)
+1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE	nothing	crossing sequences keep growing at 1e8 steps (L side d2=28446, R side d2=31949)
