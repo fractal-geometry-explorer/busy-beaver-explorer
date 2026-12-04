@@ -102,15 +102,73 @@ and 72, 102, 118, 164, 202, 232, 274, 310, 358, 422, 488, 558, 640 tokens at rou
   leave it nearly unchanged. The sibling's rules only double, halve or keep; here a 3/2 appears, so the rule table
   of PR 48 does not carry over and the potentials would not be powers of two alone.
 
-So the method of PR 48 applies in outline (same tokens, same round structure), but the transducer, its automaton
-and the invariant have to be found again for this machine; none of that is done. The Coq file is 2,620 lines; a
+So the method of PR 48 applies in outline (same tokens, same round structure). The Coq file is 2,620 lines; a
 port needs (1) the call types and the token rules of this machine proved for all n, (2) the totality of the rule
 table under an automaton on the words, (3) a round-closed shape with the potentials that keep the call count
-large and fix the top digits.
+large and fix the top digits. Item (1) is now done, and the transducer is decoded exactly (next section). The
+3/2 above was not a rule: it is the sum of two kinds of calls.
+
+**The round map (4 December 2026).** `py/roundmap.py` computes the word of round r+1 from the word of round r,
+with the exact step count, without running the machine through the round. A round is a pass of calls from the
+right end into the word, token by token. There are two kinds of call:
+
+- a *D-unit*: the head enters the token on the left in state D and comes back in state A. If that token is a V, the
+  head bounces off our leftmost cell on the way (D>C, then E>C, then D>A), so our leftmost 1 acts as a reflector;
+- a *C-call*: the head enters in state C and comes back in state A or B.
+
+Every token receives, from its right neighbour, first x D-units and then n C-calls. It passes x' D-units and then
+n' C-calls to its left neighbour, and it answers all C-calls of the round with the same letter, its *mode*. The rules
+(each proved for every x and n in `lean/Counts.lean`):
+
+| token | D-units x → x' | C-calls, left neighbour answers A | C-calls, left neighbour answers B |
+|---|---|---|---|
+| V = 1100 | 2x + 1 (the +1 is sent by the first C-call) | n → 2n, V → 0110 | n → 1 + 2⌊(n−1)/2⌋, V → 0001 or 0101 |
+| K = 00 | ⌊x/2⌋, and K becomes Q if x is odd | n → ⌊n/2⌋, K → 00 or 01 by the parity of n | n → 2n − 2, K → 01 |
+| Q = 10 | ⌈x/2⌉, and Q becomes K if x is odd | n → n, Q stays 10 and answers **B** | n → 2n − 1, Q → 01 |
+
+So K and Q are the binary digits 0 and 1, and the D-units are a number added to the digits between two Vs, each V
+doubling it. The *modes* come from the far end: the blank tape to the left is K, K, K, ..., which answers A, and a
+token answers B exactly when it is a Q (after its D-units) whose left neighbour answers A. Every other token answers
+A. The hub at the right end sends n = 2 C-calls into the first token, takes 19 steps of its own, and leaves `1 1 0`
+in front of the word. The new word is `1 1 0` followed by the new contents of all tokens, decoded again into V, K
+and Q from the head. The C-calls that reach the blank tape are written there in binary, which is how the word grows.
+
+**Where the 3/2 came from.** `py/calls.py` counted all entries of the head into a token. At a K or a Q, the
+D-units are halved while the C-calls are doubled, so their sum grows by about 3/2. For example, K13 of round 3 gets
+128 D-units and 255 C-calls (383) and passes 64 and 508 (572). No single rule has a factor 3/2.
+
+**Checks.** The round map equals the plain run at every round start in the first 5.2·10^8 steps (rounds 0 to 6,
+`roundmap.py direct 7`), and it equals the exact `clock.py` run (`py/rounds.py` with exact step counts, `out/rounds_clock.txt`) at all 28
+rounds to 2.9·10^173 steps, word for word and step for step (`roundmap.py check`). On 512 random words it gives
+the same next word and step count as running the machine on `0 u A>0` directly. The count formulas of the table
+agree with the engine, which runs the transition table on one token at a time and does not use them.
+
+**When the round map stops.** The engine asserts everything it relies on. On 20,000 random words, the round is
+well defined exactly when this *n-condition* holds: every V receives at least one C-call, and so does the right
+neighbour of every Q whose left neighbour answers A. If that neighbour got no C-call, the Q would stay `10` next
+to a cell that does not end in 1, and the new word would not decode. Otherwise the decoding cannot fail, because a Q
+that stays `10` makes its right neighbour answer to a B. As long as the n-condition holds, the machine does not halt
+inside the round: every token rule is proved, and the halting state F is never reached in them. So **the machine
+can halt only after a round in which the C-calls die out before the last V or Q of the word.** In the run they are
+nowhere near dying out. After the first 16 tokens, the C-count never drops below 2^15 (rounds 5 to 30). At the far end of
+the word it is about 2^710 at round 30, and it falls by at most 316 bits along the word.
+
+**The deep run.** `python3 py/roundmap.py run 62` follows the run for 61 rounds in about half an hour. Round 61
+starts after about 10^22,683 steps, so there is no halt in the first 10^22,682 steps. The word of round 61 has
+254,324 tokens. In every round of the run, exactly half of the tokens
+are V. This is not a property of the map on all words.
+
+**The sibling holdouts with this table.** The same table started in state B, C or E is the run of
+`1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---`, `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---` (mirrored) and
+`1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---` (mirrored). Each of them reaches a round word within its first 34 steps,
+and from there the same round map runs it. This was checked against the plain run for 8 rounds each
+(`roundmap.py direct 8 --start B`, C, E).
+The round map follows them with no halt to 10^26,210 steps (started in B, 64 rounds), 10^21,241 steps (C, 62
+rounds) and 10^24,484 steps (E, 62 rounds), each run in about 25 minutes.
 
 **Halting.** The only halting transition is F on 1. F is entered only from E on 1 (0LF), and E only from C on 1 (0LE): the machine halts exactly when C reads a 1 with two 1s to its left, `1 1 C>1`. A normal tick cannot halt (it is proved to reach its end), so a halt can only come
-at a phase end. Open: a closed form for P^(2^k) on the words that occur, what a phase end builds, and whether one
-ever halts.
+at a phase end. In the round view, a halt needs a round whose C-calls die out before the last V or Q of the word
+(above). Open: whether that ever happens.
 
 ## Status
 
@@ -127,20 +185,38 @@ Open.
 - Trusted computation: `holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py` (the tick done at once, P computed by running the machine
   and memoized) gives the same time, block and word as `tools/c/tmrun.c` at every visit of the left end in the
   first 2·10^10 steps (`tmcheck`), and follows the run through 28 phases past 5.792·10^176 steps without a halt.
+- Lean, kernel (`lean/Tokens.lean`, written by `py/gen_tokens.py`): the 13 one-call rules of the round transducer
+  (`tok_*`), for every tape left of the token and right of it; each is cut into pieces checked by `rfl` and joined
+  with `steps_seq`. `lean/Counts.lean`: from them, the count rules for every number of calls (`V_D`, `K_D_even`,
+  `K_D_odd`, `Q_D_even`, `Q_D_odd`, `V_C_A`, `V_C_B_odd`, `V_C_B_even`, `K_C_A_even`, `K_C_A_odd`, `K_C_B`, `Q_C_A`,
+  `Q_C_B`) in the `Seg` form of busycoq PR 48.
+- Trusted computation: `py/roundmap.py`, the exact round map (above): equal to the plain run (rounds 0 to 6), to the
+  clock simulator (rounds 0 to 27) and to the machine on 512 random words; no halt to 10^22,682 steps.
 - ngramcps (widths 2–6), `bbtools.ctl` and `bbtools.invariants` (earlier batch runs): nothing.
 
 ## Scripts
 
 - `py/rounds.py M LOG10STEPS [SECONDS]`: the round words `0 u A>0` over V, K, Q (exact, accelerated by `clock.py`).
 - `py/calls.py M MAXSTEPS`: entries of the head into each token during a round (direct simulation).
+- `py/roundmap.py run N [--start S]`: the exact round map for N rounds (`--start B`, `C` or `E`: the sibling holdouts
+  with this table); `roundmap.py direct N` and `roundmap.py check REF` compare it with the plain run and with a list
+  of exact round words (`rounds.py` with exact step counts).
+- `py/gen_tokens.py > lean/Tokens.lean`: the one-call rules in Lean.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10` — compare with `tmrun` at every visit (a few minutes).
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- run 1000` — the phases up to 10^1000 steps.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/gen_clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` — writes `lean/Rules.lean` and `lean/Clock.lean`.
 
 ## Next steps
 
-Describe P^(2^k) on the words of the run in closed form (the word holds a counter that P counts down), accelerate a
-phase end, and read off the map from one phase to the next.
+The round map is known and its token rules are proved. Left for a proof in the style of busycoq PR 48:
+
+1. In Lean, the round itself: the modes from the far end (`Side` for the blank tape and the induction over the
+   tokens of a word), the hub, and the re-decoding of the new contents. With the count lemmas this gives "the round
+   word u goes to u' whenever the n-condition holds", for every word.
+2. A set of words that the round map keeps, on which the n-condition holds. The C-count doubles at Vs and halves
+   at Ks whose left neighbour answers A. A bound like PR 48's rational potentials has to show that it stays positive
+   up to the last V or Q. In the run the word is half Vs, and the C-count at the far end has hundreds of bits.
+3. The same for the three siblings with this table, which follow the same map from their first round word.
 
 ## Pages
 
@@ -153,6 +229,8 @@ phase end, and read off the map from one phase to the next.
 . /etc/profile.d/lean.sh && holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/check.sh
 ./tmrun 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- 20000000000 at C L 1500
 python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10
+python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 7
+python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 62
 ```
 
 <!-- related machines: written by holdouts/related.py -->

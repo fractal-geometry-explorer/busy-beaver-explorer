@@ -67,6 +67,19 @@ This table is the table of `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` with the 
 - Trusted computation: the exact accelerated simulator (`clock.py` with `R02-clock-word/py/clockx.py`) agrees with `tools/c/tmrun.c` at all 113 visits of the clock end in the first 2·10^9 steps, and follows the run past 2.72·10^177 steps (31 phases) without a halt (`R02-clock-word/out/run_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---.txt`).
 - A halt can only come at a phase end, when a trip does not return.
 
+## The round map (4 December 2026)
+
+This machine is the table of [`1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---`](../1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/README.md) started in state C, in a mirror. That machine's run is now known exactly
+round by round: at each moment the head stands on a new blank cell at the clock's far end, the tape is a word over V = 1100,
+K = 00, Q = 10, and the next such word follows from a transducer whose token rules are proved in Lean for every
+number of calls (`lean/Tokens.lean`, `lean/Counts.lean` there). The same map runs this machine. Its first round word
+is `KVQ` at step 22, and from there `python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 8 --start C` agrees with
+the plain run at the first 8 round starts. Here the rounds are seen in a mirror, with the head at the left end, and our state A is this machine's C.
+
+- Trusted computation: `python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 63 --start C` follows the run for 62 rounds
+  in about 25 minutes. There is no halt in the first 10^21,241 steps, and the word of round 62 has 237,348 tokens.
+- As for that machine, a halt needs a round whose C-calls die out before the last V or Q of the word (see its README).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

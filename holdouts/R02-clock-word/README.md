@@ -43,6 +43,12 @@ renaming of states (and of left and right) and registers them in the exact accel
 - **Runs:** `py/runall.sh M...` (phase lines in `out/run_M.txt`; a run stops at its memory or time limit, no run
   has halted). Each line `phase start T1 L=.. end T2 L=..` is one finished phase.
 
+**T20 round map (4 December 2026).** For table T20 the round view of busycoq PR 48 is now exact. The round map of
+`../1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py` takes the tape at one round start to the next, with
+its step count. Its token rules are proved in Lean for every number of calls. It runs all four T20 machines (the
+others with `--start B`, `C` or `E`) with no halt to 10^22,682, 10^26,210, 10^21,241 and 10^24,484 steps. A halt needs
+a round whose calls die out before the last V or Q of the word. See that machine's README.
+
 ## Why "close the word map alone" does not work as planned
 
 The plan from the regrouping was a regular language of words that P maps into itself, combined with the clock
