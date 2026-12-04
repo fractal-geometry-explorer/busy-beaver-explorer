@@ -202,6 +202,9 @@ started in state C.
   the automaton (4 states) and checks it on 3,000 random 80-digit counters; checks that no counter of up to 16 digits
   makes the machine halt or break the pattern inside the counter; checks the permutation property for lengths up to
   12; and runs the end events above.
+- `c/tailexit.c` (seconds to minutes): for a tail t and n = 0..NMAX, the carry stream after n ones fed into t; prints
+  the kind of the next end event of the counter 1^n t and how many carries the tail absorbs first. Agrees with
+  `Exits().fate` of `py/events.py`.
 - `c/counter.c` (about a minute): the snapshot at step 2·10^7, then the automaton to the first end event; prints
   the wall length and the state.
 
@@ -211,6 +214,11 @@ started in state C.
   states of a prefix, as a sequence in time, are the image of the sequence a, a, a, ... under one two-state
   transducer per digit, so the question is about a product of 8·10^9 transducers of period 3. Kept as a
   straight-line program these sequences stop compressing after about 150 digits (`py/events.py program`).
+  Only a prefix of the stream matters, but here it is long: `c/tailexit.c` feeds the stream after n ones into the
+  real tail (0, the 109 marks, 1; 111 digits), and for n = 0..40 only n = 1 and n = 6 get a carry through within the
+  computed stream (after 1.0·10^9 and 5.9·10^8 carries; computed). The kind of the event is not a function of n modulo
+  a small number (shown for the twin's tail in the README of 1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC), so the tower
+  cannot be carried by residues as in busycoq PRs 64 and 66.
 - Make the certificate kernel-checkable (the string parsing does not reduce in the kernel; it would need the data as
   a balanced tree of literals).
 
