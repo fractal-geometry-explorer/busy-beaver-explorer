@@ -189,6 +189,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/rsim.py</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.25&middot;10<sup>15</sup> steps (accelerated run, blocks of 4)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 876,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.25&middot;10<sup>15</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC--- 4 876800000</code></p>
+      </div>
+      <div class="card">
         <h3>Tapes with the same residues and short runs halt</h3>
         <p>Real trip starts with every long run replaced by the smallest length of the same residue mod 4 halt in 20 of 2,692 cases (threshold 4): <code>6 6 4 6 5 5 5 5 6 7</code> halts at step 5,943 and <code>6 6 2 7 9 6 6 7 7 7 5</code> at step 1,005, both confirmed on a plain cell-by-cell simulator. With every long run cut to its shortest length of 8 or more cells none halted (0 of 9,155 shortened tapes at threshold 8, and none at 10, 12, 16; 3 of 7,119 at threshold 6). One run changed by &plusmn;1 or &plusmn;2 halts in about 4% of the cases; long runs replaced by random lengths of the same residue never did (0 of 3,829). So an invariant must fix the residues and bound lengths from below.</p>
         <p class="where"><code>py/validate.py</code>, <code>py/minimal_test.py</code>, <code>py/small_halts.py</code>, README</p>

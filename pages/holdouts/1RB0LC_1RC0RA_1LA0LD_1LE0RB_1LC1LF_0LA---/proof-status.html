@@ -157,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/longrun.c</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.11&middot;10<sup>11</sup> steps (accelerated run, blocks of 6 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,137,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.11&middot;10<sup>11</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA--- 6b 2137200000</code></p>
+      </div>
+      <div class="card">
         <h3>The phases in the run</h3>
         <p>In the direct run the right phases end (first block 0) at 8.0&middot;10<sup>4</sup>, 1.96&middot;10<sup>7</sup> and 1.234&middot;10<sup>9</sup> steps; the left phases between them last until 8.3&middot;10<sup>6</sup> and 6.5&middot;10<sup>8</sup> steps, and the third lasts past 3&middot;10<sup>9</sup>. From 1.234&middot;10<sup>9</sup> to 2&middot;10<sup>9</sup> steps the head reaches only the left end (47,163 times in state A, 23,587 in C), and the tail of 4655 blocks of three is left as it is.</p>
         <p class="where">README.md</p>

@@ -157,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tmrun 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE 20000000000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 2.83&middot;10<sup>10</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,536,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.83&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE 4b 2536000000</code></p>
+      </div>
+      <div class="card">
         <h3>F reads a 0 only after a 1</h3>
         <p>In the first 10<sup>9</sup> steps of both machines every F0 has a 1 on its left, and every time B reads a 1 the next cell is a 1 too (so F, entered from B, reads a 1). E always reads a 0. Not proved for the whole run: it would need an invariant of the tape (a CTL proof).</p>
         <p class="where"><code>holdouts/1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE/c/ctx.c</code></p>

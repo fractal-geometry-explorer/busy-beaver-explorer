@@ -158,6 +158,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 6.57&middot;10<sup>11</sup> steps (accelerated run, blocks of 5 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 5 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 162,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.57&middot;10<sup>11</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA 5b 162200000</code></p>
+      </div>
+      <div class="card">
         <h3>Where a halt can happen (closed tape language, 5-cell windows)</h3>
         <p>The closure search of <code>bbtools.ctl</code> with windows of 5 cells is closed but allows halts; the halting abstract configurations constrain the neighbourhood of a halt: a halt (F reading 0) needs <code>01110</code> to the left; the right side is unconstrained. A Python check, not a Lean certificate (the Lean library only has the right-edge and no-halt corollaries, which do not apply).</p>
         <p class="where"><code>python3 -m bbtools.ctl 1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA 5</code></p>

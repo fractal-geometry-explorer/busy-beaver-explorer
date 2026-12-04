@@ -152,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 4.14&middot;10<sup>10</sup> steps (accelerated run, blocks of 6 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,630,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 4.14&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB 6b 1630400000</code></p>
+      </div>
+      <div class="card">
         <h3>Both parts grow linearly in the ticks</h3>
         <p>In the first 10<sup>9</sup> steps the left end is last extended at step 43,506. At steps 2.8&middot;10<sup>6</sup>, 2.5&middot;10<sup>7</sup> and 10<sup>8</sup>, the irregular region has 1,528, 4,060 and 7,904 cells and the tail has 374, 1,006 and 1,931 copies of 10. The tape grows by one cell per tick, so both parts grow like the square root of the time.</p>
         <p class="where"><code>holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/c/turns.c</code></p>

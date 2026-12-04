@@ -138,6 +138,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.72&middot;10<sup>10</sup> steps (accelerated run, blocks of 6 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,555,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.72&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA 6b 1555200000</code></p>
+      </div>
+      <div class="card">
         <h3>B never reads 1 with a 1 to its right (so far)</h3>
         <p>The only halting entry is D reading a 1, and D is entered only from <code>B&gt;1</code> (write 1, move right): the machine halts exactly when <code>B&gt;1 1</code> occurs. In the first 10<sup>8</sup> steps D is entered 10,419,815 times, always onto a 0.</p>
         <p class="where"><code>c/haltwatch.c</code>, first 10<sup>8</sup> steps</p>

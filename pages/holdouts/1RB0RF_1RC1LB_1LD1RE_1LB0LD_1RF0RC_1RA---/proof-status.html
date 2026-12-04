@@ -148,6 +148,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 8.14&middot;10<sup>9</sup> steps (accelerated run, blocks of 2 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,208,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 8.14&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA--- 2b 2208000000</code></p>
+      </div>
+      <div class="card">
         <h3>Doubling rounds</h3>
         <p>No halt in 10<sup>9</sup> steps. Between consecutive moments the head is in C at the right end on a pure block tape the last block grows by 5; from step 3·10<sup>5</sup> on each round takes twice the time of the one before plus a small constant c (c = 5 or 9 during a walk, between −55 and 33 when the list is rebuilt).</p>
         <p class="where"><code>tools/c/tmrun.c</code> (<code>at C R</code>)</p>

@@ -178,6 +178,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>clock.py 1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB run …</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 5.59&middot;10<sup>9</sup> steps (accelerated run, blocks of 1 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 1 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,765,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 5.59&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB 1b 2765800000</code></p>
+      </div>
+      <div class="card">
         <h3>Trips cannot be listed</h3>
         <p>Read words cell by cell, stopping a prefix once the trip returns, exits or halts without reading further. The prefixes still undecided grow by about 1.7 per cell: 129, 2,956 and 70,941 at lengths 10, 16 and 22. The decided trips return or leave the region in one of five ways, and none halts.</p>
         <p class="where"><code>holdouts/R02-clock-word/py/trip_tree.py</code></p>

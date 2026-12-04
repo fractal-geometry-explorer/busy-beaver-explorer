@@ -151,6 +151,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 4.31&middot;10<sup>10</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,941,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 4.31&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA 4b 2941200000</code></p>
+      </div>
+      <div class="card">
         <h3>The overflow law</h3>
         <p>At the times E is at the left end with the tape <code>E&gt;0 1 0 1^(4n+1) 0 w</code>, n goes up by one per time within an epoch and the gaps follow D(next) = 2D + 20, except at the times when w changes shape: in the epoch from step 513,974,658, 33 of the 42 gaps up to step 6.4&middot;10<sup>9</sup> follow it exactly; the others have corrections 36, 4, 112, &minus;228, 80, 312, &minus;304 and 4 instead of 20.</p>
         <p class="where"><code>py/overflows.py</code> (<code>tools/c/tmrun.c</code>)</p>
