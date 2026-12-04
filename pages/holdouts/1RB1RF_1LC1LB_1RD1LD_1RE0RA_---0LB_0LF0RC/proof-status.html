@@ -182,8 +182,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>A run-out can halt, and does in a minority of cases</h3>
-        <p>Started from the configuration of step 1.1&middot;10<sup>27</sup> with the first counter replaced by J, the run-list simulator halts for J = 0, 3, 6 and goes on (with two or three new counters of 15 to 28 digits) for J = 1, 2, 4, 5 and 7 to 29. With the number of pairs varied as well (J = 2, 5, 9, twenty values each) 7 of 60 runs halt. So the structure does not exclude a halt: it is one outcome of a run-out, chosen by remainders. If each run-out halted independently with a probability bounded away from 0, the machine would halt eventually, but the next run-out is about 10^(10<sup>11</sup>) steps away.</p>
-        <p class="where"><code>py/runlist.py exhaust 0 30</code>; README</p>
+        <p>Started from the configuration of step 1.1&middot;10<sup>27</sup> with the first counter replaced by J, the run-list simulator halts for J = 0, 3, 6 and goes on (with two or three new counters of 15 to 28 digits) for J = 1, 2, 4, 5 and 7 to 29. With the number of pairs varied as well (J = 2, 5, 9, twenty values each) 7 of 60 runs halt. So the structure does not exclude a halt: it is one outcome of a run-out, chosen by remainders. If each run-out halted independently with a probability bounded away from 0, the machine would halt eventually, but the next run-out is about 10^(10<sup>11</sup>) steps away. In the Lean-proved event map itself (<code>py/halt_iff/orbit.py runout</code>, which reads <code>next</code> off <code>lean/EvState.lean</code>): real orbit states with the first counter set to J halt in 39, 69 and 72 of 681 runs for J = 1, 5, 30, always in the case k7 with b = 0 and n = 1 or 2 mod 4; the outcome depends on about two bits of n and p per event, so no small modulus decides it.</p>
+        <p class="where"><code>py/runlist.py exhaust 0 30</code>; README, <code>py/halt_iff/orbit.py</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 6.44&times;10<sup>2890</sup> steps of an accelerated run</h3>
