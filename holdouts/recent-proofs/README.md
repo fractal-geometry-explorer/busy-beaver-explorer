@@ -139,3 +139,9 @@ of R02, R03, R05, R06, R07, R09, R10, R12 or R14. Leads: the unanalysed block li
 1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD (deepest carries of the sweep), and 1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---,
 whose carry statistics match the binary-odometer list of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---. Decides nothing.
 Data in `holdouts/levgram.json`; tool `tools/py/bbtools/levgram.py`.
+
+**Halt certificates, 4 December 2026:** [`followup/halt-certificates.md`](followup/halt-certificates.md) makes a halt
+found by `rleaccel_rec` a Lean theorem with no hand work. `tools/lean/TM/MacroRun.lean` is the macro run with every
+move proved, and `tools/py/bbtools/rleaccel_halt.py` writes the certificate. All 63 known five- and six-state halters
+that `rleaccel_rec` reaches were certified, up to 10^197282 steps. No holdout was decided: none of the 39 halting
+holdouts is reached by `rleaccel_rec`.
