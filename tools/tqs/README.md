@@ -162,6 +162,48 @@ repeated about 10^420 times, and the least common multiple of those lengths is a
 (`eqv-screen-20261204/followup-pr82-pr93-f10/rp/` in the project files), so neither
 Quick_Sim nor tqs can take over that run.
 
+## Word-run rules (`wordproof.py`)
+
+Where a tape needs runs of whole words of different lengths, `wordproof.py` proves a tape rule X -> Y directly:
+X and Y are written with literal cells and runs `w^c` (any word w, c a polynomial in parameters that range over
+all naturals), and each far end is either arbitrary (`REST`) or blank (`ZERO`). The prover runs the base machine
+symbolically from X until the configuration equals Y on a normal form, using only base steps on known cells, the
+chain lemma (if `q> P u` reaches `u' q> P` without the head leaving the window P+u, then `q> P u^c` reaches
+`u'^c q> P` in c times the steps, for every c >= 0; P is a short literal context carried along, u may be a word
+repeated up to 4 times) and case splits v = 0 / v = v+1 on a parameter when a run that may be empty must be
+opened. A proof fails if the head reads an unknown cell, the machine halts, or a budget runs out. A proved rule
+comes with an exact step count for every case. It uses only the polynomial helpers of `kernel.py`.
+
+`pr82_open_rules.py` applies it to the PR 82 engine's statements for
+`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` (run in its mirrored table `1LB1RD_1LC0RA_0LD1LB_1LE0LF_0RA1RE_---0LA`;
+a source configuration maps to it by a 1 put in front of the right half and states A, B, C renamed E, B, C):
+
+```sh
+python3 tools/tqs/pr82_open_rules.py --sim 30 \
+  --against /mnt/project-files/eqv-screen-20261204/followup-pr82-pr93-f10/pr82-engine/
+```
+
+`--against` checks the statements in the script against the engine's own `rules.py` and `scans.py` at random
+parameter values; `--sim N` runs N direct simulations per rule from random far parts and checks that Y is reached
+in exactly the proved number of steps. Result (4 December 2026): all 21 macro rules and all 6 scans are proved
+for all parameter values (n, m, b >= 0, k >= 1), and every step count agrees with direct simulation:
+
+| rule | steps | rule | steps | rule | steps |
+|---|---|---|---|---|---|
+| right | 10n+5 | turnJ | 10 (b=0), 12b+10 (b>=1) | paired | 10n+6k+5 |
+| left | 2n+7 | finishP | 2b+25 | emptyR | 17 |
+| blank | 17 | defect0 | 12m+67 | collide | 67 |
+| even | 12n+29 | defect1 | 12m+65 | pairR | 24n+116 |
+| restart | 12b+16 | defect2 | 2n+22m+72 | scanR | 10n |
+| overflow2 | 16b+129 | defect_blank0 | 25 | scanB, scanC | 2n |
+| overflow1 | 22n+75 (b=0), 22n+4b+75 (b>=1) | defect_blankS | 2n+27 | scanPair | 6n |
+| collision | 20 | leftJ | 2n+3 | ones, ones2_1 | n, 2n |
+| turnB | 10n+9 | | | | |
+
+Tests: `python3 tools/tests/test_wordproof.py` (5 seconds) checks the normal form against random expansions,
+proves all 27 rules with direct-simulation checks, and makes sure wrong targets (another state, one flipped cell,
+one more copy of a run) and machines with one transition changed are not proved.
+
 ## Long runs
 
 Runs over 30 minutes go through the project's longrun tool (read `/mnt/project-files/notes/long-runs.md`).
