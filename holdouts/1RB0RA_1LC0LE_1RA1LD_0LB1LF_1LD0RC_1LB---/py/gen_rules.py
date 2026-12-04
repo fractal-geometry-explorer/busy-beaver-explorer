@@ -18,6 +18,15 @@ RULES = [
     ("reset0", "A phase ending with no 100 left: the front level is reset and the next level ticks.",
      f"{P} (110)^x+2 11100 (110)^z+2 11100 (100)^w+2 R",
      "0^inf C> 0 1 0 (110)^p+2 1111 11100 (100)^x+2 (110)^z+4 11100 (100)^w R"),
+    ("reset1", "A phase ending with one 100 left (y = 1 mod 3): one pass turns the front's 110s into 100s, the counter "
+     "gains a 110 and a 10, and the next level ticks.",
+     f"{P} (110)^x+2 11100 100 (110)^z+2 11100 (100)^w+4 R",
+     "0^inf C> 0 1 0 1 1 0 (110)^p 1 0 1 1 1 1 1 0 0 (100)^x+1 1 0 0 1 0 0 1 1 0 1 1 (011)^z+1 0 1 1 0 1 1 "
+     "(100)^w+3 R"),
+    ("counter1", "After reset1: two sweeps eat four 100s of the converted front, and the counter (110)^p+1 becomes a "
+     "new front of p + 1 100s with an empty counter.",
+     "0^inf C> 0 1 0 (110)^p+1 1 0 1 1 1 1 (100)^X+6 R",
+     "0^inf C> 0 1 0 1 1 1 1 1 1 1 0 0 1 0 0 (100)^p 1 1 0 1 1 0 1 1 1 1 0 1 1 0 1 1 0 1 1 0 1 1 (100)^X+2 R"),
 ]
 
 if __name__ == "__main__":

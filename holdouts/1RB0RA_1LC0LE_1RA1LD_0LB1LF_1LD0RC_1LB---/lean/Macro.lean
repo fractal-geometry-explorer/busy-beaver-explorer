@@ -144,4 +144,63 @@ theorem cleanB (p k z w : Nat) (R : Tape) :
   rw [show 4 * k + 2 + 4 = 4 * (k + 1) + 2 by omega] at h2
   exact steps_seq trans h1 h2
 
+/-- The configuration right after a phase that ends with one `100` left (`y ≡ 1`): the counter has gained a
+`110` and a `10`, and the front's `110`s have all become `100`s, two more than there were. -/
+def cfgOne (p X : Nat) (T : Tape) : Config :=
+  ⟨blank, cons false (cons true (cons false (rep (p + 1) W (cons true (cons false (cons true (cons true (cons true
+    (cons true (rep X V T)))))))))), .C⟩
+
+/-- Phase end with one `100` left (`reset1` of `Rules.lean`, rebracketed): the start of the `y ≡ 1` regime. -/
+theorem end1 (p x z w : Nat) (R : Tape) :
+    steps (8 * p + 24 * x + 16 * z + 187) (cfg p (lv (x + 2) 1 (lv (z + 2) (w + 4) R))) =
+      some (cfgOne p (x + 4) (lv (z + 4) (w + 2) R)) := by
+  have h := reset1 p w x z R
+  rw [rot (z + 1)] at h
+  have e2 : ∀ S : Tape, cons true (cons false (cons false (rep (x + 1) V (cons true (cons false (cons false
+      (cons true (cons false (cons false S))))))))) = rep (x + 4) V S := by
+    intro S
+    rw [show rep (x + 4) V S = app V (rep (x + 3) V S) from rfl, ← rep_app_comm (x + 2), ← rep_app_comm (x + 1)]
+    rfl
+  have e3 : ∀ T : Tape, cons true (cons true (cons false (rep (z + 1) W (cons true (cons true (cons false
+      (cons true (cons true (cons false T))))))))) = rep (z + 4) W T := by
+    intro T
+    rw [show rep (z + 4) W T = app W (rep (z + 3) W T) from rfl, ← rep_app_comm (z + 2), ← rep_app_comm (z + 1)]
+    rfl
+  simp only [cfg, lv, cfgOne]
+  rw [← e3, ← e2]
+  exact h
+
+/-- The first part of the `y ≡ 1` regime: a phase on a front `y = 3(k + 1) + 1` ends with one `100` left, and one
+pass turns the `4(k + 1)` words `110` of the front into `4k + 6` words `100`. The next level ticks. -/
+theorem cleanC (p k z w : Nat) (R : Tape) :
+    steps (pst p 0 (k + 1) + (8 * p + 24 * (4 * k + 2) + 16 * z + 187))
+      (cfg p (lv 0 (3 * (k + 1) + 1) (lv (z + 2) (w + 4) R))) =
+      some (cfgOne p (4 * k + 6) (lv (z + 4) (w + 2) R)) := by
+  have h1 := phase p 0 (k + 1) 1 (lv (z + 2) (w + 4) R)
+  rw [show 0 + 4 * (k + 1) = 4 * k + 2 + 2 by omega] at h1
+  have h2 := end1 p (4 * k + 2) z w R
+  rw [show 4 * k + 2 + 4 = 4 * k + 6 by omega] at h2
+  exact steps_seq trans h1 h2
+
+/-- What the converted front leaves behind after `counter1`: `(110)^2 11110 (110)^3 11 (100)^(X+2)`. -/
+def twin (X : Nat) (R : Tape) : Tape :=
+  rep 2 W (cons true (cons true (cons true (cons true (cons false (rep 3 W (cons true (cons true
+    (rep (X + 2) V R)))))))))
+
+/-- The second part of the `y ≡ 1` regime (`counter1` of `Rules.lean`): the counter becomes a new front of
+`p + 1` with an empty counter. -/
+theorem oneCounter (p X : Nat) (R : Tape) :
+    steps (24 * p + 215) (cfgOne p (X + 6) R) = some (cfg 0 (lv 0 (p + 1) (twin X R))) := by
+  have h := counter1 X p R
+  simp only [cfgOne, cfg, lv, twin]
+  exact h
+
+/-- A phase on `y = 3(k + 1) + 1` with counter `p`, to the point where the old counter is the new front: the
+front's `4(k + 1)` words `110` have become `4k + 2` words `100` behind it, and the next level has ticked. -/
+theorem cleanC2 (p k z w : Nat) (R : Tape) :
+    steps (pst p 0 (k + 1) + (8 * p + 24 * (4 * k + 2) + 16 * z + 187) + (24 * p + 215))
+      (cfg p (lv 0 (3 * (k + 1) + 1) (lv (z + 2) (w + 4) R))) =
+      some (cfg 0 (lv 0 (p + 1) (twin (4 * k) (lv (z + 4) (w + 2) R)))) :=
+  steps_seq trans (cleanC p k z w R) (oneCounter p (4 * k) (lv (z + 4) (w + 2) R))
+
 end H112769
