@@ -7,20 +7,22 @@
 // This program runs the deficit pass (as c/deficit.c) and, in every round with G, records nX, the earlier round's
 // counts m1 m2 m3 at B1 B2 B3, the gap nX - 2 m1 (lean/Deficit.lean, offset2_gap), and where the round stopped.
 //
-// usage: gcc -O2 -o junkgeom junkgeom.c && ./junkgeom ROUNDS
+// usage: gcc -O2 -o junkgeom junkgeom.c && ./junkgeom ROUNDS [WORDFILE R0]
+// (with WORDFILE: start from a saved word, one line of 0/1 cells as written by piperun, after round R0)
 // output: one line "r... old m=m1,m2,m3 nX=.. gap .." for every round with G and nX < 10; then histograms of m1
 // (with the gap nX - 2 m1 for each m1), of nX - 2 m1, and of nX with the stop position (old end minus stop cell,
 // bins <=-6 .. >=2; junk is 2).
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-static uint8_t *T; static const long N=1L<<27;
+static uint8_t *T; static const long N=1L<<28;
 #define KB 24
 int main(int argc,char**argv){
-  long R=atol(argv[1]); T=calloc(N,1); long F=N/8,E=F+1; T[F]=1;
+  long R=atol(argv[1]); long R0=argc>3?atol(argv[3]):0; T=calloc(N,1); long F=2*R+4096,E=F+1; T[F]=1;
+  if(argc>2){ FILE*f=fopen(argv[2],"r"); long i=F; int ch; while((ch=fgetc(f))=='0'||ch=='1') T[i++]=ch-'0'; fclose(f); E=i; while(E>F&&T[E-1]==0)E--; fprintf(stderr,"loaded %ld cells\n",E-F);} 
   long op[KB]; char ok_[KB]; long onn[KB]; int on=0; long dh[200]={0}; long mh[64]={0}; static long J[64][40];             // old round's last blocks
   long hist[64]={0}; long hgap[64][8]={{0}}; long cond=0;
-  for(long r=1;r<=R;r++){
+  for(long r=R0+1;r<=R0+R;r++){
     F-=2;T[F]=1;T[F+1]=0; long p=F,e=0,c=0,oldE=E;
     long bp[KB]; char bk[KB]; long bn[KB]; int nb=0; long zq=-1; long zn=0;
     for(;;){
