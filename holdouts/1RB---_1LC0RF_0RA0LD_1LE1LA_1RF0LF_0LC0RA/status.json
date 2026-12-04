@@ -53,6 +53,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 8.27&middot;10<sup>9</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 433,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 8.27&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA 6b 433000000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Where it can halt",
    "text": "A closed tape language with windows of 6 cells (closed, found and checked by <code>bbtools.ctl</code>, not yet in Lean) allows a halt only with A reading a 1 and <code>110001</code> from the head on: the first 1 of a word 110 followed by a section break 000 1.",
    "where": "<code>python3 -m bbtools.ctl 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA 6</code>"
@@ -147,6 +153,11 @@
  "explainer": {
   "lede": "Nobody knows whether it halts. Its engine is decoded and proved: a base-3 counter on the left and a chain of binary words on the right tick together; each wrap of a word sends its carry to the next word, multiplied by 3. The open question is what happens when the carry runs off the end of the chain.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "8.27&middot;10<sup>9</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "54 rules",
@@ -326,6 +337,6 @@
    }
   ]
  },
- "summary": "Two-word sweeper: a base-3 counter N and a chain of binary words; each event adds 1 to N and to Z, a wrap of Z sends a unit down the chain, multiplied by 3 at every separator (proved in Lean for every layout). Only the overflows of the last word R are open.",
+ "summary": "Two-word sweeper: a base-3 counter N and a chain of binary words; each event adds 1 to N and to Z, a wrap of Z sends a unit down the chain, multiplied by 3 at every separator (proved in Lean for every layout). Only the overflows of the last word R are open. Accelerated run: no halt in 8.27e9 steps.",
  "family": "two-word sweeper"
 }

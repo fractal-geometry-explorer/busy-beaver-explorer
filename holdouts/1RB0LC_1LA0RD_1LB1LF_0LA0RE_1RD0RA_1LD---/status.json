@@ -40,6 +40,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 8.62&middot;10<sup>11</sup> steps (accelerated run, blocks of 6)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,136,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 8.62&middot;10<sup>11</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD--- 6 2136000000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: power/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.493). Right of the start it grows like a power of the step count other than 1/2 (fitted exponent 0.241).",
@@ -85,6 +91,11 @@
  "explainer": {
   "lede": "Nobody knows. The head runs back and forth over a tape that repeats the three cells 100, but the repetition slips by one cell at walls, and the walls come in a regular staircase of groups. How the staircase evolves has not been worked out.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "8.62&middot;10<sup>11</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -172,7 +183,7 @@
    }
   ]
  },
- "summary": "A bouncer over the period-3 background 100 whose tape is split by walls 000 into groups of three domains (100)^a (010)^b (001)^c with a ≈ b ≈ c; the group sizes form a staircase that shrinks toward one end, and the walls drift: a counter-like shape with no known rule.",
+ "summary": "A bouncer over the period-3 background 100 whose tape is split by walls 000 into groups of three domains (100)^a (010)^b (001)^c with a ≈ b ≈ c; the group sizes form a staircase that shrinks toward one end, and the walls drift: a counter-like shape with no known rule. Accelerated run: no halt in 8.62e11 steps.",
  "family": "period-3 bouncer with walls, staircase of domain groups",
  "decision": "open"
 }

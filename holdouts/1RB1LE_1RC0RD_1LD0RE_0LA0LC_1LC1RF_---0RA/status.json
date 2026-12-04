@@ -62,6 +62,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 9.50&middot;10<sup>9</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,177,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 9.50&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA 2b 2177600000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Frame by frame the twin's run",
    "text": "From step 22.7&middot;10<sup>6</sup> on, each token frame is the frame of <code>1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD</code> with the last two tokens <code>1 0</code> of the right word replaced by <code>0</code>, reached 67 steps earlier, then 77, then 87 after the next resets (each reset here is 10 steps shorter). Checked for 3&middot;10<sup>6</sup> frames across the reset at step 81.58&middot;10<sup>6</sup>, and at every epoch start of the twin's epoch extrapolation.",
    "where": "<code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/py/twin.py</code>, <code>py/epochs.py run N twin</code> there"
@@ -142,6 +148,11 @@
   "lede": "Nobody knows. This machine is a renamed copy of another holdout, and like it runs a binary counter whose every overflow takes twice as long as the last. This page runs the real machine in your browser and lists what is known.",
   "facts": [
    {
+    "level": "trusted",
+    "value": "9.50&middot;10<sup>9</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+   },
+   {
     "level": "native",
     "value": "2&middot;10<sup>9</sup> steps",
     "text": "No halt, proved in Lean with a checked accelerated simulator."
@@ -205,5 +216,5 @@
   ]
  },
  "family": "binary counter with a walking marker, in epochs",
- "summary": "The renamed twin of 1RB0RC_1LC0RE: the same proved token model (Lean rules, checked simulator, halts_iff), and frame by frame the twin's run with a shorter right end; the resets that start each epoch are not proved."
+ "summary": "The renamed twin of 1RB0RC_1LC0RE: the same proved token model (Lean rules, checked simulator, halts_iff), and frame by frame the twin's run with a shorter right end; the resets that start each epoch are not proved. Accelerated run: no halt in 9.50e9 steps."
 }

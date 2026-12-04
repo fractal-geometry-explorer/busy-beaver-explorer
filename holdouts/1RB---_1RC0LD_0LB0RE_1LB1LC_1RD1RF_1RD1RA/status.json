@@ -44,9 +44,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 2.34·10<sup>14</sup> steps (accelerated run)",
-   "text": "<code>tools/c/rleaccel.cpp</code>, the compiled port of the run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (same rules: blocks of 6 cells, runs crossed in one step, cycle jumps only after their one-cycle rule is proved symbolically; tested against the Python program by <code>tools/tests/test_rleaccel_cpp.py</code>), runs from blank tape without a halt to 2.34·10<sup>14</sup> machine steps (exact count; tape spanning 422,058 cells).  It ran about 30 minutes and was resumed from a checkpoint after interruptions, so its macro-step count (9,800,000,000) is not that of an uninterrupted run; the step count it reports is exact either way.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA 6 1000000000000000 run.ck 300</code>"
+   "title": "No halt in the first 6.91&middot;10<sup>21</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,018,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.91&middot;10<sup>21</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA 6b 1018800000</code>"
   },
   {
    "level": "trusted",
@@ -88,6 +88,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine moves numbers between counters written in 10s and 110s, in phases that grow about four-fold each time. This page runs the real machine in your browser and lists what is known.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "6.91&middot;10<sup>21</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -159,5 +164,5 @@
   ]
  },
  "family": "three-counter transfer machine in growing phases",
- "summary": "Tape of 10s and 110s holding three counters; in long phases one counter is drained into the other two at fixed rates (+6, +1, −2 per cycle), and each phase sets up the next about 3.9 times larger."
+ "summary": "Tape of 10s and 110s holding three counters; in long phases one counter is drained into the other two at fixed rates (+6, +1, −2 per cycle), and each phase sets up the next about 3.9 times larger. Accelerated run: no halt in 6.91e21 steps."
 }

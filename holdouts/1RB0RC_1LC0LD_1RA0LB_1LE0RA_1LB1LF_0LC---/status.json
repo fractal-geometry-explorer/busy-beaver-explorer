@@ -59,6 +59,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 2.10&middot;10<sup>11</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,198,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.10&middot;10<sup>11</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC--- 6b 2198200000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "No closed tape language from windows up to 7",
    "text": "<code>bbtools.ctl</code> with K = 2 to 6 closes but allows F to read a 1 (18 to 584 abstract halting configurations); at K = 7 it finds no closed set within its round limit; n-gram CPS (widths 3 to 7, -H, -U) fails.",
    "where": "<code>tools/py/bbtools/ctl.py</code>"
@@ -96,6 +102,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.10&middot;10<sup>11</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -170,7 +181,7 @@
    }
   ]
  },
- "summary": "A list of blocks (10)^n separated by 01100: a bouncer at the left end moves units between the first few blocks and adds 2 cells per round trip, while older blocks further right stay as periodic fossils of earlier phases; the right end is visited only in rare phases.",
+ "summary": "A list of blocks (10)^n separated by 01100: a bouncer at the left end moves units between the first few blocks and adds 2 cells per round trip, while older blocks further right stay as periodic fossils of earlier phases; the right end is visited only in rare phases. Accelerated run: no halt in 2.10e11 steps.",
  "family": "block list + bouncer",
  "decision": "open"
 }

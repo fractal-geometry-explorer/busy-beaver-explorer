@@ -2,7 +2,7 @@
  "generated": false,
  "group": "G09",
  "family": "collect/expand counter with drains; growth cycle",
- "summary": "Two blocks trade places, about 7 times longer each round, until the left one is drained into the block at the right end; from step 1.8&middot;10<sup>15</sup> on the run repeats exactly every 116,320,154 visits of the left end with the right block 321,042,928 words longer, so it never halts. Proved in Lean: a symbolic executor with a soundness proof replays the arrival and one period for every odd length (compiled evaluation, <code>native_decide</code>).",
+ "summary": "Two blocks trade places, about 7 times longer each round, until the left one is drained into the block at the right end; from step 1.8&middot;10<sup>15</sup> on the run repeats exactly every 116,320,154 visits of the left end with the right block 321,042,928 words longer, so it never halts. Proved in Lean: a symbolic executor with a soundness proof replays the arrival and one period for every odd length (compiled evaluation, <code>native_decide</code>). Accelerated run: no halt in 6.53e10 steps.",
  "decision": "nonhalting",
  "title": "What is known about 1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA",
  "description": "Proof status of the six-state BB(6) holdout 1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA.",
@@ -41,6 +41,12 @@
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 43,491 cells have been visited and 26,502 of them hold a 1.",
    "where": "<code>holdouts/triage.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 6.53&middot;10<sup>10</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,323,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.53&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA 6b 2323600000</code>"
   },
   {
    "level": "heuristic",
@@ -143,6 +149,11 @@
  "explainer": {
   "lede": "It never halts, and Lean proves it. Two blocks of the tape trade places, about seven times longer each round; now and then the left block is poured into a third block at the far right. After 1.8&middot;10<sup>15</sup> steps the whole pattern repeats exactly, with only that third block longer each time.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "6.53&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "native",
     "value": "no halt",

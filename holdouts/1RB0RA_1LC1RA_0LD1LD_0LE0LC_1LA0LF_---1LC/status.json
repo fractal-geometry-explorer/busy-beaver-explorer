@@ -70,6 +70,12 @@
    "where": "<code>c/macro.c</code>, <code>py/test_macro.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 3.76&middot;10<sup>39</sup> steps (accelerated run, blocks of 2)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,119,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 3.76&middot;10<sup>39</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC 2 1119600000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "The main phases: y &rarr; 3y + 4, with an exception",
    "text": "The phases at the left end that start with x = 1 have y = 4, 14, 46, 142, 430, &hellip;: from the second on y &rarr; 3y + 4, up to the 37th (y = 567,663,852,794,517,601, step 6.2&middot;10<sup>35</sup>), except from the 17th (y = 229,582,510) to the 18th (y = 488,413,207 = 3y + 4 &minus; 200,334,327). There the unit right of the wall went on against the wall with the slower cycle and took 200,334,327 pairs from it. So y &rarr; 3y + 4 is not a law of the machine.",
@@ -106,6 +112,11 @@
  "explainer": {
   "lede": "Nobody knows. The tape is a row of units, each a pair of counters and a block of 1s. A unit with blank cells to its left pours one counter into the other; when it is done it turns into a wall and hands its block of 1s to the next unit as blank cells, and the same happens there, level below level. Lean proves each of these moves for all sizes. The joints between units come in hundreds of small cases that nobody has written down, and the halting question hides there. No halt in 5.1&middot;10<sup>36</sup> steps.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "3.76&middot;10<sup>39</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
+   },
    {
     "level": "kernel",
     "value": "(x, y+1, w) &rarr; (x+3, y, w+2)",
@@ -215,6 +226,6 @@
   ]
  },
  "family": "nested two-counter units (walls and gaps), chaotic fractal",
- "summary": "The tape is a row of units (10)^x 00 (10)^y 110 0 1^w; a unit with blank cells to its left moves y into x three pairs at a time, then turns into a wall of 1s and hands its w-block to the next unit as blank cells, and so on down the tape (cycle, phase, turn and return proved in Lean for all sizes); the joints between units are not described; no halt in 5.1e36 steps; open.",
+ "summary": "The tape is a row of units (10)^x 00 (10)^y 110 0 1^w; a unit with blank cells to its left moves y into x three pairs at a time, then turns into a wall of 1s and hands its w-block to the next unit as blank cells, and so on down the tape (cycle, phase, turn and return proved in Lean for all sizes); the joints between units are not described; no halt in 5.1e36 steps; open. Accelerated run: no halt in 3.76e39 steps.",
  "decision": "open"
 }

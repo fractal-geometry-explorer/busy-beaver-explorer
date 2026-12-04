@@ -59,6 +59,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 6.28&middot;10<sup>9</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,417,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.28&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA--- 2b 2417200000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The entry D0 is used from the start and keeps being used",
    "text": "In the run from blank tape the entry D0 is first used at step 4; 27 times in the first 10<sup>10</sup> steps (10 in the first 10<sup>3</sup>, 13 in 10<sup>4</sup>, 14 in 10<sup>5</sup>, 15 in 10<sup>6</sup>, 25 in 10<sup>7</sup>, 26 in 10<sup>8</sup>, 27 in 10<sup>10</sup>). The proved neighbours use their version of the entry too (the neighbour with <code>1LB</code> in the first machine's lettering: 11 times in 10<sup>10</sup> steps), so the difference is not an unused entry: it changes the run.",
    "where": "<code>c/transcount.cpp</code> of 1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---: <code>transcount MACHINE 10000000000 D0</code>"
@@ -103,6 +109,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine is a two-level counter: a fast counter at the right end of the tape needs twice as long for each round, and each round makes one small change in a slow list of blocks on its left; rarely the slow list is rebuilt. This page runs the machine and shows the rounds.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "6.28&middot;10<sup>9</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -181,6 +192,6 @@
   ]
  },
  "family": "two-level counter on odd blocks (fast tail, leftward carry, full rewrites)",
- "summary": "Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.43·10<sup>199</sup> steps, no halt. A halt can only come at a phase end.",
+ "summary": "Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.43·10<sup>199</sup> steps, no halt. A halt can only come at a phase end. Accelerated run: no halt in 6.28e9 steps.",
  "decision": "open"
 }

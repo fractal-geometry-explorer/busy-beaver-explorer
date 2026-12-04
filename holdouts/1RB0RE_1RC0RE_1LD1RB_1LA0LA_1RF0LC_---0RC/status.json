@@ -46,6 +46,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 2.83&middot;10<sup>9</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 588,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.83&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC 2b 588200000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: fixed/linear",
    "text": "Left of the start, the visited part of the tape grows in proportion to the step count (the head drifts steadily that way) (fitted exponent 1.248). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).",
@@ -96,6 +102,11 @@
  "explainer": {
   "lede": "Nobody knows yet. The head carries a string of digits across the tape, rewriting it between a short and a long encoding on each sweep, and keeps coming back to the left end, which grows.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.83&middot;10<sup>9</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+   },
    {
     "level": "heuristic",
     "value": "t<sup>0.7</sup>",
@@ -162,5 +173,5 @@
   ]
  },
  "family": "digit string in two encodings, swept from the left end",
- "summary": "The tape is a string of short blocks of 1s whose lengths are digits, written one way (1, 1^2, 1^3) when the head is at the left end and another way (1^3, 1^7, 1^12, ...) when it is at the right end; the head keeps returning to the growing left end."
+ "summary": "The tape is a string of short blocks of 1s whose lengths are digits, written one way (1, 1^2, 1^3) when the head is at the left end and another way (1^3, 1^7, 1^12, ...) when it is at the right end; the head keeps returning to the growing left end. Accelerated run: no halt in 2.83e9 steps."
 }

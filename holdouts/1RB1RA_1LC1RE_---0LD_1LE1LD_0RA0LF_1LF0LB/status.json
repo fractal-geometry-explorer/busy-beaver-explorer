@@ -2,7 +2,7 @@
  "generated": false,
  "group": "G07",
  "family": "unary visit counter fed to an irregular word",
- "summary": "Mirror image of 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD started in another state (tables: exact). It halts iff the chaotic word W eats the whole run of 1s (Lean); no halt in 3&middot;10<sup>9</sup> visits (8.6&middot;10<sup>18</sup> steps), W eats at most 18 cells in a visit.",
+ "summary": "Mirror image of 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD started in another state (tables: exact). It halts iff the chaotic word W eats the whole run of 1s (Lean); no halt in 3&middot;10<sup>9</sup> visits (8.6&middot;10<sup>18</sup> steps), W eats at most 18 cells in a visit. Accelerated run: no halt in 5.15e13 steps.",
  "decision": "open",
  "title": "What is known about 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB",
  "description": "Proof status of the six-state BB(6) holdout 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB.",
@@ -80,6 +80,12 @@
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB 4 3600</code>; <code>holdouts/regaccel.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 5.15&middot;10<sup>13</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 263,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 5.15&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB 6b 263200000</code>"
+  },
+  {
    "level": "kernel",
    "title": "A halt needs blank tape left of the head",
    "text": "A closed tape language from windows of 3 cells covers the run from blank tape; in it the halting transition C0 can fire only with blank tape left of the head. So the machine halts from blank tape iff C reads a 0 with nothing but blank tape on its left, that is, iff W eats the whole run of 1s.",
@@ -113,6 +119,11 @@
  "explainer": {
   "lede": "Nobody knows, but almost certainly not. This machine is the mirror image of another holdout, started in a different state. Next to a long run of 1s that counts its visits sits a small chaotic engine; the machine halts only if the engine eats the whole run in one go. An exact shortcut simulation followed it for 8.6&middot;10<sup>18</sup> steps without a halt.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "5.15&middot;10<sup>13</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "a mirror twin",

@@ -48,6 +48,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 2.16&middot;10<sup>10</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,072,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.16&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB 2b 2072600000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: sqrt/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.5). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.501).",
@@ -100,6 +106,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.16&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -164,7 +175,7 @@
    }
   ]
  },
- "summary": "A unary counter and a chaotic garden: the left half is one block of ones that grows by multiples of 4, the right half blocks of ones of odd length separated by single 0s that keep being rewritten.",
+ "summary": "A unary counter and a chaotic garden: the left half is one block of ones that grows by multiples of 4, the right half blocks of ones of odd length separated by single 0s that keep being rewritten. Accelerated run: no halt in 2.16e10 steps.",
  "family": "unary counter beside a chaotic region of odd blocks",
  "decision": "open",
  "sections": [

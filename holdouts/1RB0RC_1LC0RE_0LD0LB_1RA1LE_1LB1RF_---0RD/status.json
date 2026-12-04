@@ -68,6 +68,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 1.34&middot;10<sup>10</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,326,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.34&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD 2b 2326000000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The overflow law",
    "text": "An overflow is a frame <code>e | 1^n w</code> (left word empty). Within an epoch n goes up by one per overflow and the gaps follow exactly D(n+1) = 2D(n) + 34 for n odd and 2D(n) &minus; 14 for n even: on every overflow of the epoch from 81,579,964 up to n = 27, and of the epoch from 22,706,655 from n = 5 on.",
    "where": "<code>c/toksim.c ... ov</code>"
@@ -165,6 +171,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine runs a binary counter: every overflow takes twice as long as the last. Its counting is proved exactly in Lean as eight rewriting rules on two words; what is not proved is the sweep that restarts it at the end of each epoch.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.34&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+   },
    {
     "level": "native",
     "value": "2&middot;10<sup>9</sup> steps",
@@ -304,5 +315,5 @@
   ]
  },
  "family": "binary counter with a walking marker, in epochs",
- "summary": "A binary counter in the left word of a proved token model (Lean: rules, checked simulator, halts_iff); overflows double exactly, a marker walks a track of 0s, and a reset at the end of each epoch rewrites the tape; the reset is not proved."
+ "summary": "A binary counter in the left word of a proved token model (Lean: rules, checked simulator, halts_iff); overflows double exactly, a marker walks a track of 0s, and a reset at the end of each epoch rewrites the tape; the reset is not proved. Accelerated run: no halt in 1.34e10 steps."
 }

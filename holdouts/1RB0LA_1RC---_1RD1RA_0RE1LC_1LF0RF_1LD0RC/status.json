@@ -59,6 +59,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 5.49&middot;10<sup>11</sup> steps (accelerated run, blocks of 4 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,065,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 5.49&middot;10<sup>11</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC 4b 1065400000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "C never meets an isolated 0",
    "text": "In the first 10<sup>8</sup> steps C reads a 1 about 8.75 million times; each time A then reads a 0 and B a 0 (B reads 1 never), so after a 1, C always sees two 0s. The tape itself has many isolated 0s (at the moments the head reaches a new cell on the right, about one run of 0s in seven has length 1), but C never reaches one from a 1.",
    "where": "<code>c/trfreq.c</code>, <code>c/runhist.c</code>"
@@ -132,6 +138,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine has run 10<sup>11</sup> steps without stopping. Its head zig-zags across the tape, and the tape turns out to be a binary counter: digits separated by spacers, where one sweep adds the spacers to the number and the next one moves the spacers. This page runs the real machine in your browser, explains the counter, and shows the one pattern that would make it stop.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "5.49&middot;10<sup>11</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>11</sup> steps",
@@ -225,6 +236,6 @@
    }
   ]
  },
- "summary": "Two-sided bouncer whose tape is a binary counter: digits 0001111/0111111 separated by runs of 0001; one sweep adds the spacer number to the digit number, the other moves the spacers, an order-6 rotation; it halts only if C, moving right, reads 1 0 1.",
+ "summary": "Two-sided bouncer whose tape is a binary counter: digits 0001111/0111111 separated by runs of 0001; one sweep adds the spacer number to the digit number, the other moves the spacers, an order-6 rotation; it halts only if C, moving right, reads 1 0 1. Accelerated run: no halt in 5.49e11 steps.",
  "family": "binary counter with movable spacers (words 0001 / 0001111 / 0111111)"
 }

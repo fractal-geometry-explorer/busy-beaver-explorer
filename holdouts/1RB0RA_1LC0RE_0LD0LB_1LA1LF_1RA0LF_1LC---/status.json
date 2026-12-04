@@ -2,7 +2,7 @@
  "generated": false,
  "group": "G09",
  "family": "ternary counter on runs of alternating cells",
- "summary": "An exact ternary counter, least significant digit at the left end, whose digits are pairs of long runs of alternating cells read mod 4; the increment is proved in Lean for every carry depth, and so is the shuttle that moves a run to the right end when a shrinking run runs out. Open: the whole transfer (it nests) and an invariant; tapes with the same residues and short runs do halt.",
+ "summary": "An exact ternary counter, least significant digit at the left end, whose digits are pairs of long runs of alternating cells read mod 4; the increment is proved in Lean for every carry depth, and so is the shuttle that moves a run to the right end when a shrinking run runs out. Open: the whole transfer (it nests) and an invariant; tapes with the same residues and short runs do halt. Accelerated run: no halt in 1.25e15 steps.",
  "decision": "open",
  "title": "What is known about 1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---",
  "description": "Proof status of the six-state BB(6) holdout 1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---.",
@@ -84,6 +84,12 @@
    "title": "No halt in the first 10<sup>14</sup> steps",
    "text": "<code>py/rsim.py</code> runs 10<sup>14</sup> steps without a halt (3,153,668 trips).",
    "where": "<code>py/rsim.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 1.25&middot;10<sup>15</sup> steps (accelerated run, blocks of 4)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 876,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.25&middot;10<sup>15</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC--- 4 876800000</code>"
   },
   {
    "level": "heuristic",
@@ -201,6 +207,11 @@
  "explainer": {
   "lede": "Nobody knows yet. This machine counts in base 3, least significant digit at the left end. Its tape is a row of long runs of alternating cells; each pair of neighbouring runs is a digit, valued by the run lengths mod 4, and every trip of the head from the left end and back adds one. The increment is proved, and so is the shuttle that carries a run to the far end when a digit's run is used up; the full transfer and an invariant are not.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.25&middot;10<sup>15</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+   },
    {
     "level": "kernel",
     "value": "every depth",
