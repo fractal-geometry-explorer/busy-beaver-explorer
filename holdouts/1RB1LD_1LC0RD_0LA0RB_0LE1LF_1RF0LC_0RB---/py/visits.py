@@ -6,7 +6,7 @@ steps FROM and TO is printed, with the ratio to the word before.  Between two le
 (to rounding) 3 across each `110` word, 1/2 across each binary pair (`10`, `1000`), and 5/2, 3/10 or 3/5 at the
 junctions: the tape works as a mixed-radix counter whose digits are the words (see README.md).
 
-usage: python3 visits.py FROM TO        e.g. 230340600 249136500 (between the extensions at 230,340,555 and
+usage: python3 visits.py FROM TO [MACHINE]   (MACHINE defaults to this folder's machine)  e.g. 230340600 249136500 (between the extensions at 230,340,555 and
                                          249,136,554; pure Python, about a minute)
 """
 import collections
@@ -25,8 +25,8 @@ def table(m):
     return T
 
 
-def main(a, b):
-    T = table(M)
+def main(a, b, m=M):
+    T = table(m)
     tape, h, q, n, lo, hi = {}, 0, 0, 0, 0, 0
     while n < a:
         w, d, q = T[(q, tape.get(h, 0))]; tape[h] = w; h += d; n += 1
@@ -52,6 +52,6 @@ def main(a, b):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
-    main(int(sys.argv[1]), int(sys.argv[2]))
+    main(int(sys.argv[1]), int(sys.argv[2]), *sys.argv[3:])

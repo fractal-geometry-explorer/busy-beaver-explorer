@@ -120,6 +120,27 @@ can only come from the counter rule, which is unknown for both (`1RB1LD_1LC0RD_.
 profile). A proof would need both counters in closed form, or a simulation of Y by X up to a rewriting of the middle
 words. Level: heuristic (simulation).
 
+**The counter behind it, and why the turn relation is not proved here.** Measured with `visits.py` of
+`1RB1LD_1LC0RD_..._0RB---` (now taking the machine as an argument) and `tools/py/eqvscreen/sections.py`: cut the
+tape into words `1^a 0^b`; the words `110` (and `11000`) are base-3 digits, and the runs of `10` / `1000` words between
+them are sections. Between two turns, the head crosses consecutive base-3 words in the ratio 3, and across a section
+in the ratio 3/2^k with k the section's number of binary digits:
+
+| machine | stretch | ratios across the sections, left to right from the busiest word |
+|---|---|---|
+| `1RB0LD_0RC---_...` | steps 527,886,000 to 545,000,000 | 3/16, 3/16, 3/4, 3/4, 3/16 |
+| `1RB1LD_1LC0RD_...` | steps 230,340,600 to 249,136,500 | 3/16 (left of it), 3/8, 3/8, 3/4, 3/4, 3/64 |
+
+Inside a section the per-word ratios differ between the machines (`1RB0LD_...` splits 3/4 as 3/8 · 2,
+`1RB1LD_...` as 3/10 · 5/2), but the product across each section is 3/2^k in both. So both machines are the same kind
+of counter: base-3 digits linked by sections that pass carries on at the rate 3/2^k, which is not an integer. When the
+next carry reaches a digit depends on a residue that changes with every pass, as in a Collatz-type map, and the
+extensions come at irregular times (factors 1.8, 17, 3.0, 2.8, 2.0, 10, 12 between consecutive right turns of
+`1RB0LD_...`). This explains why the turns agree: each machine's sections have the same rates and so make the same
+carries at the ends. Proving the turn relation would need each section type written as a transducer of carries, and
+a proof that the two machines' transducers for each section type give the same output (their internal states, the
+middle words, differ). Because the map is Collatz-like, this was recorded and not pursued further.
+
 Reproduce:
 
 ```
