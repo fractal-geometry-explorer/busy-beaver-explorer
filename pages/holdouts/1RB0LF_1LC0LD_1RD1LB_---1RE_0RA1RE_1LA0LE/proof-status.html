@@ -176,9 +176,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
       <div class="card">
-        <h3>No halt in the first 1.92&middot;10<sup>1,788</sup> steps (accelerated run, blocks of 2)</h3>
-        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 52,900,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 1.92&middot;10<sup>1,788</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE 2 --macro 52900000</code></p>
+        <h3>No halt in the first 5.14&middot;10<sup>48,250</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 2, drain jumps (many cycles of an order-split rule at once) from the start. It runs 162,000 macro steps from blank tape without a halt, in 120 seconds. That is more than 5.14&middot;10<sup>48,250</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE --replay '2:j@0' --macro 162000</code></p>
       </div>
       <div class="card">
         <h3>The block machine agrees with the machine</h3>
