@@ -281,6 +281,42 @@ theorem scan_reach (ns : List Nat) : ∀ (os r : List Nat), scanC ns os = some r
       obtain ⟨b, rfl⟩ : ∃ b, n = 2 * b := ⟨n / 2, by omega⟩
       exact passC_even b (enc ns) (enc os)
 
+/-- The start of a sweep when the last block z is even and not empty: C on the separator left of z. -/
+theorem start_even (z : Nat) (ns : List Nat) (hz : z ≠ 0) (he : z % 2 = 0) : Reach (V (z :: ns)) (PC ns [z]) := by
+  obtain ⟨b, rfl⟩ : ∃ b, z = 2 * b + 2 := ⟨z / 2 - 1, by omega⟩
+  refine ⟨2 * b + 2, ?_⟩
+  show steps (2 * b + 2 + 1) ⟨ones (2 * b + 2) (cons false (enc ns)), blank, .B⟩ =
+    some ⟨enc ns, cons false (ones (2 * b + 2) (cons false blank)), .C⟩
+  rw [show 2 * b + 2 = 2 * b + 1 + 1 by omega, ones_succ, ones_odd, ones_succ, ones_odd]
+  have h0 : steps 2 ⟨cons true (cons true (rep b [true, true] (cons false (enc ns)))), blank, .B⟩ =
+      some ⟨rep b [true, true] (cons false (enc ns)), cons true (cons true (cons false blank)), .D⟩ := rfl
+  have h1 : steps (b * 2) ⟨rep b [true, true] (cons false (enc ns)), cons true (cons true (cons false blank)), .D⟩ =
+      some ⟨cons false (enc ns), cons true (rep b [true, true] (cons true (cons false blank))), .D⟩ :=
+    cross_l trans cD b (cons false (enc ns)) (cons true (cons false blank))
+  have h2 : steps 1 ⟨cons false (enc ns), cons true (rep b [true, true] (cons true (cons false blank))), .D⟩ =
+      some ⟨enc ns, cons false (cons true (rep b [true, true] (cons true (cons false blank)))), .C⟩ := rfl
+  have e : rep b [true, true] (cons true (cons false blank)) =
+      cons true (rep b [true, true] (cons false blank)) := by
+    rw [rep2, rep2, ones_cons_true]
+  rw [e] at h1 h2
+  exact steps_congr trans (by omega) (steps_seq trans h0 (steps_seq trans h1 h2))
+
+/-- The start of a sweep when the last block z is odd: D on the separator left of z. -/
+theorem start_odd (z : Nat) (ns : List Nat) (he : ¬ z % 2 = 0) : Reach (V (z :: ns)) (PD ns z []) := by
+  obtain ⟨b, rfl⟩ : ∃ b, z = 2 * b + 1 := ⟨z / 2, by omega⟩
+  refine ⟨2 * b + 1, ?_⟩
+  show steps (2 * b + 1 + 1) ⟨ones (2 * b + 1) (cons false (enc ns)), blank, .B⟩ =
+    some ⟨enc ns, cons false (ones (2 * b + 1) (cons false blank)), .D⟩
+  rw [ones_odd, ones_odd]
+  have h0 : steps 1 ⟨cons true (rep b [true, true] (cons false (enc ns))), blank, .B⟩ =
+      some ⟨rep b [true, true] (cons false (enc ns)), cons true (cons false blank), .C⟩ := rfl
+  have h1 : steps (b * 2) ⟨rep b [true, true] (cons false (enc ns)), cons true (cons false blank), .C⟩ =
+      some ⟨cons false (enc ns), cons true (rep b [true, true] (cons false blank)), .C⟩ :=
+    cross_l trans cC b (cons false (enc ns)) (cons false blank)
+  have h2 : steps 1 ⟨cons false (enc ns), cons true (rep b [true, true] (cons false blank)), .C⟩ =
+      some ⟨enc ns, cons false (cons true (rep b [true, true] (cons false blank))), .D⟩ := rfl
+  exact steps_congr trans (by omega) (steps_seq trans h0 (steps_seq trans h1 h2))
+
 /-- **One visit to the next.** For every block list, `sweep` gives the tape at the next visit of the right end. -/
 theorem visit (ns r : List Nat) (h : sweep ns = some r) : Reach (V ns) (V r) := by
   cases ns with
@@ -297,39 +333,9 @@ theorem visit (ns r : List Nat) (h : sweep ns = some r) : Reach (V ns) (V r) := 
     simp only [hz, ↓reduceIte] at h
     by_cases he : z % 2 = 0
     · simp only [he, ↓reduceIte] at h
-      refine reach_trans ?_ (scan_reach ns [z] r h)
-      obtain ⟨b, rfl⟩ : ∃ b, z = 2 * b + 2 := ⟨z / 2 - 1, by omega⟩
-      refine ⟨2 * b + 2, ?_⟩
-      show steps (2 * b + 2 + 1) ⟨ones (2 * b + 2) (cons false (enc ns)), blank, .B⟩ =
-        some ⟨enc ns, cons false (ones (2 * b + 2) (cons false blank)), .C⟩
-      rw [show 2 * b + 2 = 2 * b + 1 + 1 by omega, ones_succ, ones_odd, ones_succ, ones_odd]
-      have h0 : steps 2 ⟨cons true (cons true (rep b [true, true] (cons false (enc ns)))), blank, .B⟩ =
-          some ⟨rep b [true, true] (cons false (enc ns)), cons true (cons true (cons false blank)), .D⟩ := rfl
-      have h1 : steps (b * 2) ⟨rep b [true, true] (cons false (enc ns)), cons true (cons true (cons false blank)), .D⟩ =
-          some ⟨cons false (enc ns), cons true (rep b [true, true] (cons true (cons false blank))), .D⟩ :=
-        cross_l trans cD b (cons false (enc ns)) (cons true (cons false blank))
-      have h2 : steps 1 ⟨cons false (enc ns), cons true (rep b [true, true] (cons true (cons false blank))), .D⟩ =
-          some ⟨enc ns, cons false (cons true (rep b [true, true] (cons true (cons false blank)))), .C⟩ := rfl
-      have e : rep b [true, true] (cons true (cons false blank)) =
-          cons true (rep b [true, true] (cons false blank)) := by
-        rw [rep2, rep2, ones_cons_true]
-      rw [e] at h1 h2
-      exact steps_congr trans (by omega) (steps_seq trans h0 (steps_seq trans h1 h2))
+      exact reach_trans (start_even z ns hz he) (scan_reach ns [z] r h)
     · simp only [he, ↓reduceIte] at h
-      refine reach_trans ?_ (fill_reach ns z [] r h)
-      obtain ⟨b, rfl⟩ : ∃ b, z = 2 * b + 1 := ⟨z / 2, by omega⟩
-      refine ⟨2 * b + 1, ?_⟩
-      show steps (2 * b + 1 + 1) ⟨ones (2 * b + 1) (cons false (enc ns)), blank, .B⟩ =
-        some ⟨enc ns, cons false (ones (2 * b + 1) (cons false blank)), .D⟩
-      rw [ones_odd, ones_odd]
-      have h0 : steps 1 ⟨cons true (rep b [true, true] (cons false (enc ns))), blank, .B⟩ =
-          some ⟨rep b [true, true] (cons false (enc ns)), cons true (cons false blank), .C⟩ := rfl
-      have h1 : steps (b * 2) ⟨rep b [true, true] (cons false (enc ns)), cons true (cons false blank), .C⟩ =
-          some ⟨cons false (enc ns), cons true (rep b [true, true] (cons false blank)), .C⟩ :=
-        cross_l trans cC b (cons false (enc ns)) (cons false blank)
-      have h2 : steps 1 ⟨cons false (enc ns), cons true (rep b [true, true] (cons false blank)), .C⟩ =
-          some ⟨enc ns, cons false (cons true (rep b [true, true] (cons false blank))), .D⟩ := rfl
-      exact steps_congr trans (by omega) (steps_seq trans h0 (steps_seq trans h1 h2))
+      exact reach_trans (start_odd z ns he) (fill_reach ns z [] r h)
 
 /-- The orbit of the block list `[1]` (the tape after the first step) under `sweep`. -/
 def orbit : Nat → Option (List Nat)

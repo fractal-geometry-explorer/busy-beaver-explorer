@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Its tape is a list of blocks of 1s, and Lean now proves that the machine is exactly a simple rule on that list: a carry walks left through the blocks, turning each block of length v into one of length 4v + 3, paid for by the last block, which is refilled from the blocks before it. A halt needs a block of length one in a place the carry skips, and in 10<sup>4000</sup> steps that never happens."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
-  "<b>The question is open, and it is now a question about a list of numbers.</b> Lean proves, for every block list, that one sweep of the machine does what the rule <code>sweep</code> says, and that if the orbit of the list [1] under that rule never fails, the machine never halts. An exact accelerated run of the rule (checked against the machine) reaches 10<sup>4000</sup> steps with no halt. A halt can only happen at a <em>jump</em>, and only if three block lengths satisfy an exact equation (for example x = z0/2 + 2); in the run they never come close, and nothing found so far rules the coincidence out, so the machine is very likely non-halting but a proof looks Collatz-hard."
+  "<b>The question is open, and it is now exactly a question about a list of numbers.</b> Lean proves, for every block list, that one sweep of the machine does what the rule <code>sweep</code> says, and that the machine halts from blank tape <em>if and only if</em> the orbit of the list [1] under that rule fails (<code>halts_iff</code>). An exact accelerated run of the rule (checked against the machine) reaches 10<sup>4000</sup> steps with no halt. A failure can only happen at a <em>jump</em>, and only if three block lengths satisfy an exact equation (for example x = z0/2 + 2); in the run they never come close, and nothing found so far rules the coincidence out, so the machine is very likely non-halting but a proof looks Collatz-hard: a cryptid."
  ],
  "claims": [
   {
@@ -50,6 +50,12 @@
    "title": "The reduction",
    "text": "Theorem <code>nonhalt_of_orbit</code>: if the orbit of the list [1] (the tape after the first step) under <code>sweep</code> is defined for ever, the machine does not halt from blank tape. So the machine halts if and only if the block-list system reaches one of its halting shapes (the converse direction is the machine's own halting case, not stated in Lean).",
    "where": "<code>nonhalt_of_orbit</code>, <code>lean/Macro.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Halts if and only if the block-list rule fails",
+   "text": "The converse of the reduction: on every block list where <code>sweep</code> is undefined, the machine halts from that tape (the head reaches the left end in C, the target is an empty block after an empty block, or the cascade meets a block of length 1; the other undefined shapes cannot arise inside a sweep). Together with <code>nonhalt_of_orbit</code>: the machine halts from blank tape if and only if the orbit of [1] under <code>sweep</code> reaches <code>none</code>.",
+   "where": "<code>sweep_none_halts</code>, <code>halts_iff</code>, <code>lean/HaltIff.lean</code>"
   },
   {
    "level": "kernel",
@@ -234,5 +240,9 @@
  },
  "family": "block list with a 4v+3 carry",
  "decision": "open",
- "summary": "Proved in Lean to be a block-list system: a carry walks left turning each block v into 4v + 3, paid for by the last block; a halt needs an exact coincidence of block lengths at a rare jump (remnant x - z0/2 - 1 = 1), which never comes close in 10^4000 steps."
+ "summary": "Proved in Lean to be a block-list system: a carry walks left turning each block v into 4v + 3, paid for by the last block; a halt needs an exact coincidence of block lengths at a rare jump (remnant x - z0/2 - 1 = 1), which never comes close in 10^4000 steps. Lean: halts if and only if the block-list rule fails from [1] (a cryptid).",
+ "reduced": {
+  "problem": "the block-list rule <code>sweep</code>, iterated from the list [1], ever fails (in the run that means a jump whose remnant block x &minus; z<sub>0</sub>/2 &minus; 1 is 1, or one of two similar coincidences of block lengths)",
+  "where": "<code>halts_iff</code>, <code>lean/HaltIff.lean</code>"
+ }
 }
