@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -199,7 +205,10 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>45,000</sup> steps</b><span class="small">No halt, proved in Lean; the deepest Lean bound in the ledger below.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH.lean">M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a Lean module that classes it as a hard cryptid (<code>IsSegmentedCryptid</code>). It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH.lean">M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a Lean module that classes it as a hard cryptid (<code>IsSegmentedCryptid</code>). It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsClosedSegmentedSystem</code> and <code>IsSegmentedCryptid</code> proofs for <code>1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</code> (<code>target</code>).</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/SegmentedReduction/M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 643 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>On the bbchallenge wiki</strong>The bbchallenge wiki has no page for this machine; it is mentioned on the pages <a href="https://wiki.bbchallenge.org/wiki/BB(6)">BB(6)</a>, <a href="https://wiki.bbchallenge.org/wiki/TMBR%3A_October_2026">TMBR: October 2026</a>. Read from an export of the wiki of 17 November 2026. These are the community's labels, not results.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Bell-like</b>. These are labels read off the run by others, not results.</div>
   </div>

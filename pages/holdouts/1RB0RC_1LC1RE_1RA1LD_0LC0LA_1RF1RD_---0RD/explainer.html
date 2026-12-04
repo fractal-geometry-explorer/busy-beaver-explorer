@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -205,7 +211,44 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>9</sup> steps</b><span class="small">No halt in the C simulator; 4,302 cells visited.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD.lean">M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.</div>
+    <div class="report wide"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD.lean">M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>We define the configuration for p ∈ lbrace 0, 1 rbrace and k, c ≥ 0:</p>
+<pre>S(p, k, c) := 0<sup>∞</sup>  (1110)<sup>p</sup>  1<sup>k</sup>  D&gt;  11  1<sup>c</sup>  0<sup>∞</sup>.</pre>
+<p>Starting from S(0, 2, 0) (reached after 10 steps from the blank tape), the machine follows the map T, writing k = 3q + r with r ∈ lbrace 0, 1, 2 rbrace and d = c - q:</p>
+<ul><li>If c &lt; q: T(S(p, k, c)) = S(p, k - 3c - 2, 4c + 5).</li><li>If c ≥ q and r = 0:</li></ul>
+<pre>T(S(p, 3q, c)) =
+S(0, 2, 3)    if  p = 0, q = 0, and  c = 0,
+S(0, 4, c - 1)    if  p = 0, q = 0, and  c ≥ 1,
+S(1, 4q, 1)    if  p = 0, q ≥ 1, and  d = 0,
+S(1, 4q - 1, d)    if  p = 0, q ≥ 1, and  d ≥ 1,
+S(0, 2, c + 2)    if  p = 1  and  q = 0,
+S(0, 4, 4q + 5)    if  p = 1, q ≥ 1, and  d = 0,
+S(0, 1, 4q + 9)    if  p = 1, q ≥ 1, and  d = 1,
+S(1, 4q + 8, 1)    if  p = 1, q ≥ 1, and  d = 2,
+S(1, 4q + 7, d - 2)    if  p = 1, q ≥ 1, and  d ≥ 3.</pre>
+<ul><li>If c ≥ q and r = 1:</li></ul>
+<pre>T(S(p, 3q + 1, c)) =
+S(0, 0, 4q + 3)    if  p = 0  and  d = 0,
+S(0, 8, 4q + 1)    if  p = 1  and  d = 0,
+S(0, 4q + 3p + 4, 1)    if  d = 1,
+S(0, 4q + 3p + 3, d - 1)    if  d ≥ 2.</pre>
+<ul><li>If c ≥ q and r = 2:</li></ul>
+<pre>T(S(p, 3q + 2, c)) =
+S(p, 0, 4q + 5)    if  d = 0,
+S(0, 0, 4q + 9)    if  p = 1  and  d = 1,
+Halt    if  d = p + 1,
+S(0, 4q + 4p + 6, 0)    if  d = p + 2,
+S(0, 4q + 4p + 6, 3)    if  d = p + 3,
+S(0, 4q + 4p + 8, d - p - 4)    if  d ≥ p + 4.</pre>
+<p><b>Hardness</b></p>
+<p><i>Hardness class:</i> Cascade — trigger <b>EQ</b>, growth exponential (4<sup>n</sup> inner cascades, (4/3)<sup>k</sup> sweeps), shield partial (odd-a invariant kills 2 of 4 halting rules and 12 of 34 rules).</p>
+<p><i>Verdict (heuristic, from exact accelerated simulation of the certified rules):</i> probviously non-halting.</p>
+<p><i>Hazard:</i> P(halt) lesssim 10<sup>-5</sup> per era</p>
+<p><i>Simulated horizon:</i> exact rule simulation</p>
+<p><i>Why it is hard:</i> remaining halts <code>rule_4/12_halt</code> need c<sub>rem</sub>=1: a (4/3)<sup>k</sup> Mahler-type residue problem</p>
+<p>See <code>BusyBeaver.BB6.Hardness</code> for the vocabulary and the full table.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 1,571 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Cubic Mess</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

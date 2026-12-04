@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -200,7 +206,38 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>halving at the wall, sandpile of even blocks</b><span class="small">The behaviour family (see below).</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA.lean">M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Stacked model), with halting left as an open problem. It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA.lean">M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Stacked model), with halting left as an open problem. It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsValidAcceleration</code> proof for the 6-state, 2-symbol Busy Beaver holdout <code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code>.</p>
+<p>Each digit stack S = [s<sub>0</sub>, s<sub>1</sub>, …] encodes unary blocks 1<sup>s<sub>i</sub> + 1</sup> separated by single zeros (<code>encStack</code>), ordered from the tape head outward. Starting from <code>init []</code>, the machine reaches F(1, 0, [], 0, []) in 16 raw steps, where:</p>
+<ul><li>C(a, b, L, r, R) has state <code>C</code> reading <code>0</code> between <code>(a + 1) :: b :: L</code> and <code>1^r 0</code> + <code>R</code>.</li><li>F(a, b, L, r, R) has state <code>F</code> reading <code>0</code> between <code>a :: b :: L</code> and <code>1^r 0</code> + <code>R</code>.</li></ul>
+<p><b>Accelerated Transition Rules</b></p>
+<pre>C(0, 0, L, r, R)                  -&gt; Halt
+C(0, 2k + 1, [], r, R)            -&gt; F(2k + 3, 0, [], r, R)
+C(0, 2k + 1, c :: L, r, R)        -&gt; F(2k + 3, c + 1, L, r, R)
+C(0, 2k + 2, [], r, R)            -&gt; C(2k, 0, [], 0, (r + 1) :: R)
+C(0, 2k + 2, c :: L, r, R)        -&gt; C(2k, c + 1, L, 0, (r + 1) :: R)
+C(a + 1, b, L, r, R)              -&gt; F(a, b, L, 0, r :: R)
+
+a' := a + 2 * (r / 2)
+F(a, b, L, 2m, [])                -&gt; C(a' + 2, b, L, 0, [])
+F(a, b, L, 2m, [0])               -&gt; F(0, b + 1, L, a', [])
+F(a, b, L, 2m, 0 :: e :: R)       -&gt; F(a' + 3, b + 1, L, e, R)           (a' even)
+F(a, b, L, 2m, 0 :: e :: R)       -&gt; C(2 * (a' / 2), b + 1, L, 0, (e + 1) :: R) (a' odd)
+F(a, b, L, 2m, (d + 1) :: R)      -&gt; F(0, b + 1, L, a', d :: R)
+F(a, b, L, 2m + 1, [])            -&gt; C(a', b, L, 0, [0])
+F(a, b, L, 2m + 1, e :: R)        -&gt; F(0, a' + 1, b :: L, e, R)
+
+Start: F(1, 0, [], 0, []), reached after 16 raw TM steps</pre>
+<p>Contracting every intermediate C-chain via structural recursion on L (<code>exitC</code>) eliminates state C completely, yielding a single-constructor high-level transition system F<sub>HL</sub>(a, b, L, r, R) starting at F<sub>HL</sub>(1, 0, [], 0, []).</p>
+<p><b>Hardness</b></p>
+<p><i>Hardness class:</i> Problem S3 — trigger <b>EQ (depth-two gate)</b>, growth —, shield partial (unreachable states include CR [] R and all 0::0::L configurations).</p>
+<p><i>Verdict (heuristic, from exact accelerated simulation of the certified rules):</i> probviously non-halting (weak race).</p>
+<p><i>Hazard:</i> 232 depth-two visits in 10<sup>7</sup> steps, a∈lbrace 3,4,7,9,11,15 rbrace on 8 of them (a=1 halts); ≈2 expected halts, 0 observed</p>
+<p><i>Simulated horizon:</i> 10<sup>7</sup> macro-steps (exact)</p>
+<p><i>Why it is hard:</i> two-mode halving sweeper; halts iff L drains to [1,0] in CR</p>
+<p>See <code>BusyBeaver.BB6.Hardness</code> for the vocabulary and the full table.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/StackReduction/M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 677 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Cubic Mess</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

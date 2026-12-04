@@ -186,6 +186,12 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 :root[data-theme="dark"]{--cited:#6fd0d8;--cited-bg:#11302f}
 .ev.x{color:var(--cited);background:var(--cited-bg)} .ev.x::before{content:"\2261"}
 .claim.x{border-color:var(--cited)}
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -207,7 +213,67 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev k">Kernel</span><b>one orbit</b><span class="small">Every level runs the same orbit 22, 89, 284, ... of f(10a + d) = 31a + K[d/2]; only its budget of words differs.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="proof"><strong>A halts-iff map in DeepMind's Lean, compiled here</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LFHHH_0RA1LA.lean">M_1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LFHHH_0RA1LA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if an explicit map reaches its halting case. The module also proves a coarser higher-level version of the map. We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LFHHH_0RA1LA.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. This repository has no finished halts-iff map for this machine. Halting itself stays open.</div>
+    <div class="proof wide"><strong>A halts-iff map in DeepMind's Lean, compiled here</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LFHHH_0RA1LA.lean">M_1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LFHHH_0RA1LA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if an explicit map reaches its halting case. The module also proves a coarser higher-level version of the map. We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LFHHH_0RA1LA.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. This repository has no finished halts-iff map for this machine. Halting itself stays open.<details class="detail"><summary>Their description of the file</summary>
+<p>We define the configurations for n ≥ 0 (where L(n) := 0<sup>∞</sup>  (1100)<sup>n</sup>):</p>
+<pre>R<sub>1</sub>(n)   := L(n)  100  A&gt;  0<sup>∞</sup>,
+R<sub>2</sub>(n)   := L(n)  100100  A&gt;  0<sup>∞</sup>,
+Q(n)     := L(n)  111100  A&gt;  0<sup>∞</sup>,
+S<sub>4</sub>(n)   := L(n)  111100100100  A&gt;  0<sup>∞</sup>,
+S<sub>6</sub>(n)   := L(n)  11111100100100  A&gt;  0<sup>∞</sup>.</pre>
+<p>Starting from S<sub>6</sub>(1) (reached after 169 steps from the blank tape), the machine follows the map T (with w = ⌊ (n-1)/2 ⌋ = 5q + r for n ≥ 1 and r ∈ lbrace 0, 1, 2, 3, 4 rbrace):</p>
+<pre>T(R<sub>1</sub>(n))   =
+R<sub>1</sub>(4)    if  n = 0,
+R<sub>1</sub>(6)    if  n = 1,
+R<sub>1</sub>(n+5)    if  n ≥ 2,
+T(R<sub>2</sub>(n))   =
+R<sub>1</sub>(4)    if  n = 0,
+R<sub>1</sub>(31q + 8)    if  n ≥ 1  and  r = 0,
+R<sub>2</sub>(31q + 11)    if  n ≥ 1  and  r = 1,
+Q(31q + 19)    if  n ≥ 1  and  r = 2,
+R<sub>2</sub>(31q + 26)    if  n ≥ 1  and  r = 3,
+R<sub>1</sub>(31q + 44)    if  n ≥ 1  and  r = 4,
+T(Q(0))   = R<sub>1</sub>(6),    T(S<sub>4</sub>(0)) = R<sub>1</sub>(10),    T(S<sub>6</sub>(0)) = R<sub>1</sub>(9),
+T(S<sub>6</sub>(1)) = R<sub>2</sub>(23),
+T(Q(b+1))   = Phi<sub>Q</sub>(2, b, 3),    T(S<sub>4</sub>(b+1)) = Phi<sub>S<sub>4</sub></sub>(2, b, 3),
+T(S<sub>6</sub>(b+2)) = Phi<sub>S<sub>6</sub></sub>(2, b, 3),</pre>
+<p>where for each H ∈ lbrace Q, S<sub>4</sub>, S<sub>6</sub> rbrace, the scan transducer Phi<sub>H</sub>(a, b, i) with prefix index i ∈ lbrace 0, 1, 2, 3, 4, 5, 6 rbrace (corresponding to <code>[0]</code>, <code>[0,0,1,0,1,0]</code>, <code>[0,0,1,0]</code>, <code>[0,0,1,0,1,1,0]</code>, <code>[0,0]</code>, <code>[0,1,0]</code>, <code>[]</code>) is defined recursively on b ≥ 0 (writing ⌊ (a + 3)/2 ⌋ = 5q + r with r ∈ lbrace 0, 1, 2, 3, 4 rbrace) by:</p>
+<pre>Phi<sub>H</sub>(a, 0, i)   = bigl(E<sub>H</sub><sup>(0)</sup>(a)bigr)<sub>i</sub>,
+Phi<sub>H</sub>(a, 1, 0)   = E<sub>H</sub><sup>(1)</sup>(a),    Phi<sub>H</sub>(a, 1, 2) = E<sub>H</sub><sup>(2)</sup>(a),
+Phi<sub>H</sub>(a, b+2, 0)   = Phi<sub>H</sub>(31q + c<sub>r</sub>, b, j<sub>r</sub>),
+(c<sub>r</sub>, j<sub>r</sub>) = bigl((4, 0), (7, 5), (16, 4), (22, 2), (28, 1)bigr)<sub>r</sub>,
+Phi<sub>H</sub>(a, b+2, 2)   = Phi<sub>H</sub>(a + 5, b, 3),
+Phi<sub>H</sub>(a, b+1, i)   =
+Phi<sub>H</sub>(a + 6, b, 0)    if  i = 1,
+Phi<sub>H</sub>(a + 9, b, 4)    if  i = 3,
+Phi<sub>H</sub>(a + 3, b, 5)    if  i = 4,
+Phi<sub>H</sub>(a + 4, b, 6)    if  i = 5,
+Phi<sub>H</sub>(a + 3, b, 0)    if  i = 6,</pre>
+<p>with base-case tables E<sub>H</sub><sup>(0)</sup>(a) (for i = 0, …, 6), E<sub>H</sub><sup>(1)</sup>(a), E<sub>H</sub><sup>(2)</sup>(a) and tail maps τ<sub>3</sub>(w), τ<sub>4</sub>(w), τ<sub>5</sub>(w) (writing w = 5q + r with r ∈ lbrace 0, 1, 2, 3, 4 rbrace):</p>
+<pre>E<sub>Q</sub><sup>(0)</sup>(a)   = bigl(R<sub>1</sub>(a+4), S<sub>6</sub>(a+6), R<sub>2</sub>(a+4), S<sub>6</sub>(a+8), R<sub>1</sub>(a+4), S<sub>6</sub>(a+5),
+S<sub>6</sub>(a+3)bigr),
+E<sub>S<sub>4</sub></sub><sup>(0)</sup>(a)   = bigl(R<sub>2</sub>(a+7), R<sub>1</sub>(a+9), R<sub>1</sub>(a+9), S<sub>4</sub>(a+9), R<sub>1</sub>(a+11), Q(a+9),
+R<sub>1</sub>(a+6)bigr),
+E<sub>S<sub>6</sub></sub><sup>(0)</sup>(a)   = bigl(S<sub>4</sub>(a+9), R<sub>1</sub>(a+18), R<sub>1</sub>(a+10), Halt, R<sub>2</sub>(a+11), R<sub>1</sub>(a+14),
+R<sub>1</sub>(a+15)bigr),
+E<sub>Q</sub><sup>(1)</sup>(a)   = S<sub>6</sub>(a+2),    E<sub>Q</sub><sup>(2)</sup>(a) = R<sub>1</sub>(a+9),
+E<sub>S<sub>4</sub></sub><sup>(1)</sup>(a)   = τ<sub>5</sub>(⌊ (a+1)/2 ⌋ + 1),    E<sub>S<sub>4</sub></sub><sup>(2)</sup>(a) = R<sub>1</sub>(a+13),
+E<sub>S<sub>6</sub></sub><sup>(1)</sup>(a)   = τ<sub>4</sub>(⌊ (a+1)/2 ⌋ + 1),
+E<sub>S<sub>6</sub></sub><sup>(2)</sup>(a) = τ<sub>3</sub>(⌊ (a+8)/2 ⌋),
+τ<sub>3</sub>(5q + r)   = bigl(R<sub>1</sub>(31q+10), Q(31q+16), R<sub>2</sub>(31q+23), Halt,
+R<sub>2</sub>(31q+37)bigr)<sub>r</sub>,
+τ<sub>4</sub>(5q + r)   = bigl(R<sub>1</sub>(31q+16), R<sub>2</sub>(31q+15), R<sub>1</sub>(31q+25), S<sub>6</sub>(31q+28),
+R<sub>2</sub>(31q+41)bigr)<sub>r</sub>,
+τ<sub>5</sub>(5q + r)   = bigl(R<sub>1</sub>(31q+12), R<sub>1</sub>(31q+15), R<sub>2</sub>(31q+26), Q(31q+34),
+R<sub>1</sub>(31q+45)bigr)<sub>r</sub>.</pre>
+<p><b>Hardness</b></p>
+<p><i>Hardness class:</i> Problem 1 — trigger <b>RES + competing sinks</b>, growth tetrational (10 uparrowuparrow k, N<sub>7</sub> ≈ 2.86×10<sup>771</sup>), shield none.</p>
+<p><i>Verdict (heuristic, from exact accelerated simulation of the certified rules):</i> undecided type (second known after Racheline's #424).</p>
+<p><i>Hazard:</i> from S<sub>6</sub>(N<sub>7</sub>): P(HALT) = 6.80% vs. P(translated cycler  R<sub>1</sub>(n)↦ R<sub>1</sub>(n+5)) = 93.20%, decided at step sim 10<sup>771</sup></p>
+<p><i>Simulated horizon:</i> exact trajectory to N<sub>7</sub>; the deciding residue is a digit of a 10<sup>771</sup>-digit number</p>
+<p><i>Why it is hard:</i> base-31/10 Erdős–Graham floor recurrence inside a tetration tower; not computable, not provable with current tools</p>
+<p>See <code>BusyBeaver.BB6.Hardness</code> for the vocabulary and the full table.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LFHHH_0RA1LA.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 3,090 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Bell-like</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

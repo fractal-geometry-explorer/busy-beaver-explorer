@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -199,7 +205,30 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>probviously never</b><span class="small">The terms grow by &times;1.92 each; hitting 2<sup>n</sup> exactly is a vanishing coincidence.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.lean">M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.</div>
+    <div class="report wide"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.lean">M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsClosedPatternSet</code>, <code>HasCollatzReduction</code>, and <code>IsValidAcceleration</code> proofs for the 6-state, 2-symbol Busy Beaver holdout <code>1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD</code> (see &lt;<a href="https://wiki.bbchallenge.org/wiki/Space_Needle&gt;">https://wiki.bbchallenge.org/wiki/Space_Needle&gt;</a>) (<b>Space Needle</b> / <b>BMO6</b>, <code>cryptid_10</code>, holdout #486, <code>suspect_94</code>).</p>
+<p>Starting from the blank tape (<code>init []</code>), the trajectory reaches the canonical configuration family</p>
+<pre>C(d, k, a, b) := 0<sup>∞</sup> 1<sup>k</sup> 0 1<sup>d+1</sup> C&gt; 1<sup>a</sup> 0 1<sup>b</sup> 0<sup>∞</sup></pre>
+<p>at C(1, 0, 0, 0) in 7 steps, and every C(d, k, a, b) advances in <code>ReachesPlus</code> either to another C(d', k', a', b') or to a halting configuration (when d = 0, k = 0, and a = 0).</p>
+<p><b>Collatz-like Acceleration Rules</b></p>
+<pre>Consider:
+C(d, k, a, b) = 0^inf 1^k 0 1^{d+1} C&gt; 1^a 0 1^b 0^inf
+
+C(0, 0, 0, b)         -&gt; Halt
+C(0, k+1, 0, b)       -&gt; C(k, 0, 0, b+2)
+C(1, 0, 0, b)         -&gt; C(1, 0, b+1, 0)
+C(1, k+1, 0, b)       -&gt; C(k, 0, 2, b+1)
+C(d+2, k, 0, b)       -&gt; C(d, k+1, 0, b+1)
+C(0, 0, a+1, b)       -&gt; C(a+2, 0, b, 0)
+C(0, k+1, a+1, b)     -&gt; C(k, 0, a+3, b)
+C(d+1, k, a+1, b)     -&gt; C(d, k+1, a+1, b)
+
+Start: C(1, 0, 0, 0), reached after 7 raw TM steps</pre>
+<p><b>High-Level Collatz-like Acceleration</b></p>
+<p>Eliminating the auxiliary counters (k, a, b) reduces the dynamics to a single-counter map on N(d) := C(d, 0, 0, 0) starting at N(1):</p>
+<ul><li>Every configuration with a ≥ 1 collapses in closed form via C(d, k, a + 1, b) →<sup>+</sup> C(a + 2d + 2k + 2, 0, b, 0).</li><li>From N(d) = C(d, 0, 0, 0), <code>scanEven</code> repeatedly halves even d &gt; 0 via (d, b) ↦ (d / 2 - 1, b + d / 2 + 2), halting at d = 0, stepping to N(b + 4) at d = 1, and stepping to N(b + 5(⌊ d / 2 ⌋ - 1) + 9) for odd d ≥ 3.</li></ul>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 617 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>On the bbchallenge wiki</strong>The bbchallenge wiki's page <a href="https://wiki.bbchallenge.org/wiki/Space_Needle">Space Needle</a> (last edited 2026-10-03) lists it as <b>Space Needle</b>: Cryptid, probviously non-halting (mxdys, January 2025). The work on it was first reported on the bbchallenge Discord server. Read from an export of the wiki of 17 November 2026. These are the community's labels, not results.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Cubic Mess</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>

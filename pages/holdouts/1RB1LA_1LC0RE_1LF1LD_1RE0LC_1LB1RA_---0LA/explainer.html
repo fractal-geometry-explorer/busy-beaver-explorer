@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -201,7 +207,44 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>~10<sup>203</sup> steps</b><span class="small">Where phase 3 starts; its end decides the first possible halt.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA.lean">M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.</div>
+    <div class="report wide"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA.lean">M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>We define the configuration for r ∈ lbrace 0, 1 rbrace, b, c ≥ 0, and d ∈ lbrace 3, 6 rbrace:</p>
+<pre>C<sub>d</sub>(r, b, c) := 0<sup>∞</sup>  1<sup>r+1</sup>  C&gt;  00  1<sup>b+4</sup>  (01)<sup>c</sup>  1<sup>d</sup>  011  0<sup>∞</sup>.</pre>
+<p>Starting from C<sub>3</sub>(0, 6, 0) (reached after 200 steps from the blank tape), writing s = b + r and k = ⌊ b / 2 ⌋, the intermediate map T is:</p>
+<pre>T(C<sub>3</sub>(r, b, 0))   =
+C<sub>3</sub>(r, 0, k + 3)    if  b  is even,
+C<sub>3</sub>(0, 12, k)    if  b  is odd and  r = 1,
+Halt    if  b  is odd and  r = 0,
+T(C<sub>3</sub>(r, b, 1))   =
+C<sub>6</sub>(r, 0, k + 3)    if  b  is odd,
+Halt    if  b  is even and  r = 0,
+C<sub>3</sub>(0, 9, 3)    if  b = 0  and  r = 1,
+C<sub>6</sub>(0, 12, k - 1)    if  b ≥ 2  is even and  r = 1,
+T(C<sub>3</sub>(r, b, c + 2))   = C<sub>3</sub>(s  mod  2, 3⌊ s / 2 ⌋ + 9, c),
+T(C<sub>6</sub>(r, b, 0))   =
+C<sub>3</sub>(r, 0, k + 5)    if  b  is odd,
+C<sub>3</sub>(0, 12, k + 1)    if  b  is even and  r = 1,
+Halt    if  b  is even and  r = 0,
+T(C<sub>6</sub>(r, b, 1))   = C<sub>3</sub>(s  mod  2, 3⌊ s / 2 ⌋ + 6, 3),
+T(C<sub>6</sub>(r, b, c + 2))   = C<sub>6</sub>(s  mod  2, 3⌊ s / 2 ⌋ + 9, c).</pre>
+<p>Contracting the ⌊ c / 2 ⌋-step Syracuse scan (r, b) ↦ (s  mod  2, 3⌊ s / 2 ⌋ + 9) via <code>syracuseScan</code> (Sigma(r, b, k)) and resolving the terminal c  mod  2 ∈ 0, 1 step via <code>finishC3</code> (F<sub>3</sub>) and <code>finishC6</code> (F<sub>6</sub>) restricts the dynamics to a single <code>ℕ</code> counter c on the b ∈ 0, 12 Poincaré section (<code>HighLevelState</code>: <code>C3_0 r c</code>, <code>C3_12 c</code>, <code>C6_0 r c</code>, <code>C6_12 c</code>), starting from <code>highLevelStart = .C3_0 false 6</code> (C<sub>3</sub>(0, 0, 6), reached after 322 raw TM steps from the blank tape):</p>
+<pre>F<sub>3</sub>(r, b, 0)   =
+C<sub>3,0</sub>(r, ⌊ b/2 ⌋ + 3)    if  b  is even,
+C<sub>3,12</sub>(⌊ b/2 ⌋)    if  b  is odd and  r = 1,
+Halt    if  b  is odd and  r = 0,
+F<sub>3</sub>(r, b, 1)   =
+C<sub>6,0</sub>(r, ⌊ b/2 ⌋ + 3)    if  b  is odd,
+Halt    if  b  is even and  r = 0,
+C<sub>6,0</sub>(1, 13)    if  b = 0  and  r = 1,
+C<sub>6,12</sub>(⌊ b/2 ⌋ - 1)    if  b ≥ 2  is even and  r = 1,
+F<sub>6</sub>(r, b, 0)   =
+C<sub>3,0</sub>(r, ⌊ b/2 ⌋ + 5)    if  b  is odd,
+C<sub>3,12</sub>(⌊ b/2 ⌋ + 1)    if  b  is even and  r = 1,
+Halt    if  b  is even and  r = 0,
+F<sub>6</sub>(r, b, 1)   = F<sub>3</sub>bigl(s<sub>1</sub>  mod  2, 3⌊ s<sub>1</sub>/2 ⌋ + 9, 1bigr),
+s = b + r, s<sub>1</sub> = 3⌊ s/2 ⌋ + 6 + (s  mod  2).</pre>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 1,551 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>On the bbchallenge wiki</strong>The bbchallenge wiki's page <a href="https://wiki.bbchallenge.org/wiki/1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA">1RB1LA 1LC0RE 1LF1LD 1RE0LC 1LB1RA ---0LA</a> (last edited 2026-10-21) lists it as <b>potential Cryptid</b>: found with Gemini by Marco Dos Santos; behaviour not yet analysed on the wiki. The work on it was first reported in Marco Dos Santos's Gemini paper, <a href="https://arxiv.org/abs/2610.22603">arXiv 2610.22603</a>. Read from an export of the wiki of 17 November 2026. These are the community's labels, not results.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Bell-like</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>

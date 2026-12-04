@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -200,7 +206,12 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <div class="else" aria-label="Other proofs and outside reports">
     <div class="report"><strong>Resolved upstream: it never halts</strong>bbchallenge's newer list of 515 BB(6) holdouts (received 30 November 2026) no longer includes this machine: busycoq pull request 54, merged into the BB6 branch. That agrees with the verdict on this page.</div>
     <div class="proof"><strong>An outside Rocq proof, compiled here: it never halts</strong><a href="https://github.com/ccz181078/busycoq/pull/54">busycoq pull request 54</a> (Alex Havrilla, 2026-11-03) contains a Rocq proof that this machine never halts (<code>verify/M_1RB0LD_0RCHHH_0LD0RF_1LE1LD_0LA0RD_0RB1RA.v</code>). busycoq's maintainer merged it into the BB6 branch on 2026-11-27 (merge commit <code>7e0d441</code>) after rewriting the proof; it now lives in <code>PR54Anchor.v</code> on the BB6 branch (head <code>70a1ffc</code>). We rebuilt the BB6 branch at <code>70a1ffc</code> with Coq 8.20.1 on 2026-11-28 and the rewritten proof compiles: <code>Print Assumptions</code> reports no axioms. We compiled the file on busycoq's BB6 branch (commit <code>33209bc</code>) with Coq 8.20.1 on 21 November 2026, in 78 s: the theorem <code>nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, <code>Print Assumptions</code> reports no axioms, and the file's transition table is this machine. It is their proof, not one written in this repository. The verdict on this page rests on this proof.</div>
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0LD_0RCHHH_0LD0RF_1LE1LD_0LA0RD_0RB1RA.lean">M_1RB0LD_0RCHHH_0LD0RF_1LE1LD_0LA0RD_0RB1RA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a structural reduction of the run to a Transducer machine, proved in Lean (halting itself left open). It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0LD_0RCHHH_0LD0RF_1LE1LD_0LA0RD_0RB1RA.lean">M_1RB0LD_0RCHHH_0LD0RF_1LE1LD_0LA0RD_0RB1RA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a structural reduction of the run to a Transducer machine, proved in Lean (halting itself left open). It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>HasTransducerReduction</code> proof for the 6-state, 2-symbol Busy Beaver machine <code>1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA</code> (macro-equivalent holdout corresponding to <code>1RB0LE_0RC---_1LC0RD_0RB1RA_1LF1LE_0LA1LF</code> on <code>Bell_eats_counter</code>):</p>
+<ul><li>&lt;<a href="https://wiki.bbchallenge.org/wiki/Bell_eats_counter&gt;">https://wiki.bbchallenge.org/wiki/Bell_eats_counter&gt;</a></li></ul>
+<p>The tape evolves as a 4-mode strict-sub-Kraft word-stack transducer (<code>hR</code>, <code>hR1</code>, <code>hR11</code>, <code>hL</code>) between left alphabet <code>TokL = {T1, T000, T100}</code> (<code>kraftSum = 6 &lt; 8</code>) and right alphabet <code>TokR = {U100, U1001, U10011, U10001}</code> (<code>kraftSum = 8 &lt; 32</code>).</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/M_1RB0LD_0RCHHH_0LD0RF_1LE1LD_0LA0RD_0RB1RA.lean</code> (commit <code>3647718</code>, 2026-11-12, 550 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Bell eats counter</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

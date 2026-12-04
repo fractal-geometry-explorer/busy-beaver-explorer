@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -203,7 +209,32 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="report"><strong>Solved by a pending busycoq pull request: it halts</strong><a href="https://github.com/ccz181078/busycoq/pull/60">busycoq pull request 60</a> proves that this machine halts. It is not merged yet, so the machine is still on bbchallenge's list of 515 holdouts.</div>
     <div class="proof"><strong>An outside Rocq proof, compiled here: it halts</strong><a href="https://github.com/ccz181078/busycoq/pull/60">busycoq pull request 60</a> (Yeyito, 2026-11-07) contains a Rocq proof that this machine halts (<code>verify/Halt_1RB0LF_1RC1RA/Rules.v</code>). The pull request is open: not merged and not reviewed by the maintainer. We compiled the file on busycoq's BB6 branch (commit <code>33209bc</code>) with Coq 8.20.1 with native compilation on 22 November 2026, in about 290 core-hours: the theorem <code>bb6_holdout_halts : halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, it rests only on the 41 PrimInt63 / Uint63 / PArray primitive-integer and primitive-array axioms and specifications, and the file's transition table is this machine. Built from 313 native_compute jobs (about 290 core-hours here, split over 8 containers) plus the framework files and Final.v; the jobs use native_cast_no_check, so OCaml&#x27;s native compiler is trusted along with the kernel. It is their proof, not one written in this repository. The verdict on this page rests on this proof.</div>
     <div class="report"><strong>Reported on the wiki: it halts</strong>The bbchallenge wiki lists this machine as proved to halt by Yeyito, in Rocq (7 November 2026). That proof is the one in busycoq pull request 60; it was not compiled here.</div>
-    <div class="report"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB0LF_1RC1RA_0RD0RB_1LEHHH_0LA1LE_1RD1LA.lean">M_1RB0LF_1RC1RA_0RD0RB_1LEHHH_0LA1LE_1RD1LA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.</div>
+    <div class="report wide"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB0LF_1RC1RA_0RD0RB_1LEHHH_0LA1LE_1RD1LA.lean">M_1RB0LF_1RC1RA_0RD0RB_1LEHHH_0LA1LE_1RD1LA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>We define the configuration for u, w ≥ 0:</p>
+<pre>J(u, w) := 0<sup>∞</sup>  1<sup>5</sup>  (10)<sup>u</sup>  1  A&gt;  1<sup>w+2</sup>  01  0<sup>∞</sup>.</pre>
+<p>Starting from J(0, 0) (reached after 35 steps from the blank tape), with m = ⌊ w/2 ⌋ and d = u - m, the machine follows the map T:</p>
+<pre>T(J(u, w)) =
+J(2u+3, w-2u-3)    if  w ≥ 2u+3,
+J(0, 4u+18)    if  w = 2u+2,
+J(11, 4u+2)    if  w = 2u+1,
+J(0, 4u+12)    if  w = 2u,
+J(0, 2w+12)    if  w = 2m &lt; 2u  and  d = 1,
+J(11, 2u+w-2)    if  w = 2m &lt; 2u  and  d ≥ 2  is even,
+J(0, 2u+w+10)    if  w = 2m &lt; 2u  and  d ≥ 3  is odd,
+Halt    if  w = 2m+1 &lt; 2u  and  d = 1,
+J(0, 2w+8)    if  w = 2m+1 &lt; 2u  and  d = 2,
+J(11, 2u+10)    if  w = 1 &lt; 2u  and  d ≥ 4  is even,
+J(d+7, 2w-4)    if  w = 2m+1 ≥ 3, w &lt; 2u, and  d ≥ 4  is even,
+J(d+3, 2w)    if  w = 2m+1 &lt; 2u  and  d ≥ 3  is odd.</pre>
+<p><b>Hardness</b></p>
+<p><i>Hardness class:</i> Problem 3 — trigger <b>EQ, critical</b>, growth linear (2v+w ≈ 43.66 T), shield none (parity flips every step).</p>
+<p><i>Verdict (heuristic, from exact accelerated simulation of the certified rules):</i> probviously halting, but only at sim 10<sup>110</sup> steps.</p>
+<p><i>Hazard:</i> per-turnaround hazard q≈ 2.5×10<sup>-7</sup>, Σ<sub>t</sub> 0.00885/t = ∞ (divergent Borel–Cantelli boundary); ≈ 2% per decade</p>
+<p><i>Simulated horizon:</i> 2.16×10<sup>17</sup> TM steps, no halt</p>
+<p><i>Why it is hard:</i> 1-D harmonic-series shrinking target; halting iff w<sub>t</sub> = 2v<sub>t</sub> + 8 at a turnaround</p>
+<p>See <code>BusyBeaver.BB6.Hardness</code> for the vocabulary and the full table.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB0LF_1RC1RA_0RD0RB_1LEHHH_0LA1LE_1RD1LA.lean</code> (commit <code>84c3ef8</code>, 2026-11-26, 1,673 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>On the bbchallenge wiki</strong>The bbchallenge wiki's page <a href="https://wiki.bbchallenge.org/wiki/1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA">1RB0LF 1RC1RA 0RD0RB 1LE--- 0LA1LE 1RD1LA</a> (last edited 2026-11-07): potential Cryptid first analysed by Big_numbers on Discord, found again with Gemini by Marco Dos Santos; the wiki now lists it as proved to halt (Yeyito, Rocq, November 2026). The work on it was first reported on the bbchallenge Discord server, then found again in Marco Dos Santos's Gemini paper, <a href="https://arxiv.org/abs/2610.22603">arXiv 2610.22603</a>. Read from an export of the wiki of 17 November 2026. These are the community's labels, not results.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Cubic Mess</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>

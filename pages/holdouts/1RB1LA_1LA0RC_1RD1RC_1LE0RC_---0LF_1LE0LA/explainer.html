@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -198,7 +204,36 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>9</sup> steps</b><span class="small">No halt in the C simulator; 5,303 cells visited.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA.lean">M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Stacked model), with halting left as an open problem. It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA.lean">M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Stacked model), with halting left as an open problem. It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsValidAcceleration</code> proof for the 6-state, 2-symbol Busy Beaver holdout <code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code>.</p>
+<p>Each digit stack S = [s<sub>0</sub>, s<sub>1</sub>, …] encodes unary blocks 1<sup>s<sub>i</sub> + 1</sup> separated by single zeros (<code>encStack</code>), ordered from the tape head outward. Starting from <code>init []</code>, the machine reaches D(1, 0, [], []) in 7 raw steps, where:</p>
+<ul><li>D(a, b, L, R) has state <code>D</code> reading <code>0</code> between <code>encStack (a :: b :: L)</code> and <code>encStack R</code>.</li><li>E(a, L, R) has state <code>&lt;E</code> reading <code>10</code> on the left of <code>encStack (a :: L)</code> and <code>encStack R</code>.</li></ul>
+<p><b>Accelerated Transition Rules</b></p>
+<pre>sweepD(a, b, L, [])     = D(a, b, L, [])
+sweepD(a, b, L, d :: R) = sweepD(d, a, b :: L, R)
+
+D(2k, b, L, [])         -&gt; E(b + k, L, [k])
+D(2k, b, L, d :: R)     -&gt; E(b + k, L, (d + k + 1) :: R)
+D(2k + 1, b, L, [])     -&gt; D(k, b + k + 2, bumpHead L, [])
+D(2k + 1, b, L, d :: R) -&gt; sweepD(d + k + 1, b + k + 2, bumpHead L, R)
+E(0, [], R)             -&gt; Halt
+E(0, b :: L, R)         -&gt; E(b, L, 0 :: R)
+E(1, [], R)             -&gt; sweepD(0, 1, [0], R)
+E(1, b :: L, R)         -&gt; sweepD(0, b + 2, bumpHead L, R)
+E(a + 2, [], R)         -&gt; D(a, 0, [], 0 :: R)
+E(a + 2, b :: L, R)     -&gt; D(a, b + 1, L, 0 :: R)
+
+Start: D(1, 0, [], []), reached after 7 raw TM steps</pre>
+<p>Restricting to the R = [] return section and contracting intermediate E and D(…, 0 :: R) chains (<code>runE</code>) eliminates both state E and the right stack R, yielding a single-stack system D<sub>HL</sub>(a, b, L) := D(a, b, L, []) starting at D<sub>HL</sub>(1, 0, []).</p>
+<p><b>Hardness</b></p>
+<p><i>Hardness class:</i> Problem S2 — trigger **POW (bottom funnel x+2 = 2<sup>k</sup>)**, growth power-law regime, shield partial (mode D never halts).</p>
+<p><i>Verdict (heuristic, from exact accelerated simulation of the certified rules):</i> probviously non-halting (clean race).</p>
+<p><i>Hazard:</i> 318 bottom reaches in 10<sup>7</sup> steps (29→73→204 per decade), x spread over 10<sup>3</sup>–10<sup>4</sup>; residual hazard ≈0.2; near-misses 251, 513, 514, 61, 132</p>
+<p><i>Simulated horizon:</i> 10<sup>7</sup> macro-steps (exact); pumping test: 72 perturbed configurations, 0 halts in 10<sup>5</sup> steps</p>
+<p><i>Why it is hard:</i> rung-by-rung halving with carry on List(mathbb N)</p>
+<p>See <code>BusyBeaver.BB6.Hardness</code> for the vocabulary and the full table.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/StackReduction/M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 576 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Cubic Mess</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

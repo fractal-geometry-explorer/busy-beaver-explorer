@@ -186,6 +186,12 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 :root[data-theme="dark"]{--cited:#6fd0d8;--cited-bg:#11302f}
 .ev.x{color:var(--cited);background:var(--cited-bg)} .ev.x::before{content:"\2261"}
 .claim.x{border-color:var(--cited)}
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -204,7 +210,53 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>t<sup>1/3</sup></b><span class="small">Growth of the width (fitted exponent 0.327).</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="proof"><strong>A halts-iff map in DeepMind's Lean, compiled here</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LFHHH_0LA1LA.lean">M_1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LFHHH_0LA1LA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if an explicit map reaches its halting case. We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LFHHH_0LA1LA.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. This repository has no finished halts-iff map for this machine. Halting itself stays open.</div>
+    <div class="proof wide"><strong>A halts-iff map in DeepMind's Lean, compiled here</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LFHHH_0LA1LA.lean">M_1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LFHHH_0LA1LA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if an explicit map reaches its halting case. We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LFHHH_0LA1LA.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. This repository has no finished halts-iff map for this machine. Halting itself stays open.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsClosedPatternSet</code>, <code>HasCollatzReduction</code>, and <code>IsValidAcceleration</code> proofs for the 6-state, 2-symbol Busy Beaver holdout <code>1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA</code> (BMO base-3 holdout (#68, <code>suspect_48</code>), see &lt;<a href="https://wiki.bbchallenge.org/wiki/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA&gt;">https://wiki.bbchallenge.org/wiki/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA&gt;</a>).</p>
+<p>Starting from the blank tape (<code>init []</code>), the trajectory reaches the five-pattern configuration system (<code>P</code>, <code>Q</code>, <code>R</code>, <code>U</code>, <code>T</code>):</p>
+<pre>P(b, k, c)   := 0<sup>∞</sup> 1111 0<sup>b</sup> F&gt; (111)<sup>k</sup> 0 1<sup>c</sup> 011 0<sup>∞</sup>,
+Q(m)   := 0<sup>∞</sup> F&gt; (111)<sup>m</sup> 1<sup>9</sup> 011 0<sup>∞</sup>,
+R(m)   := 0<sup>∞</sup> F&gt; (111)<sup>m</sup> 1<sup>12</sup> 0<sup>∞</sup>,
+U(m)   := 0<sup>∞</sup> 1111 F&gt; (111)<sup>m</sup> 1<sup>9</sup> 011 0<sup>∞</sup>,
+T(m)   := 0<sup>∞</sup> 1111 0<sup>12</sup> (000)<sup>m</sup> F&gt; 01111 0<sup>∞</sup></pre>
+<p>at P(4, 0, 11) in 233 steps, and every member configuration advances in <code>ReachesPlus</code> either to another member configuration or to a halting configuration.</p>
+<p><b>Collatz-like Acceleration Rules</b></p>
+<pre>Consider:
+P(b, k, c) = 0^inf 1111 0^b F&gt; (111)^k 0 1^c 011 0^inf
+Q(m)       = 0^inf F&gt; (111)^m 1^9 011 0^inf
+R(m)       = 0^inf F&gt; (111)^m 1^12 0^inf
+U(m)       = 0^inf 1111 F&gt; (111)^m 1^9 011 0^inf
+T(m)       = 0^inf 1111 0^12 (000)^m F&gt; 01111 0^inf
+
+P(0, k, c)     -&gt; P(3k+3, 0, c+2)
+P(b+1, k, c+2) -&gt; P(b, k+1, c)
+P(b+2, k, 0)   -&gt; P(b, 0, 3k+5)
+P(b+2, k, 1)   -&gt; P(b, 0, 3k+8)
+P(1, k, 0)     -&gt; Q(k)
+P(1, k, 1)     -&gt; Q(k+1)
+
+Q(m)           -&gt; R(m)
+R(m)           -&gt; U(m)
+U(m)           -&gt; T(m)
+T(2)           -&gt; P(7, 2, 18)
+T(m)           -&gt; Halt if m != 2
+
+Start: P(4, 0, 11), reached after 233 raw TM steps</pre>
+<p>Composing transitions through Q(m) → R(m) → U(m) → T(m) collapses the system to the single canonical family P(b, k, c):</p>
+<pre>Consider:
+P(b, k, c) = 0^inf 1111 0^b F&gt; (111)^k 0 1^c 011 0^inf
+
+P(0, k, c)     -&gt; P(3k+3, 0, c+2)
+P(b+1, k, c+2) -&gt; P(b, k+1, c)
+P(b+2, k, 0)   -&gt; P(b, 0, 3k+5)
+P(b+2, k, 1)   -&gt; P(b, 0, 3k+8)
+P(1, 2, 0)     -&gt; P(7, 2, 18)
+P(1, k, 0)     -&gt; Halt if k != 2
+P(1, 1, 1)     -&gt; P(7, 2, 18)
+P(1, k, 1)     -&gt; Halt if k != 1
+
+Start: P(4, 0, 11), reached after 233 raw TM steps</pre>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LFHHH_0LA1LA.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 1,215 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>On the bbchallenge wiki</strong>The bbchallenge wiki's page <a href="https://wiki.bbchallenge.org/wiki/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA">1RB0LD 0RC1RB 0RD0RA 1LE0RD 1LF--- 0LA1LA</a> (last edited 2026-10-18) lists it as <b>BMO8</b>: potential Cryptid, chaotic; Beaver Math Olympiad problem 8, unsolved. The work on it was first reported on the bbchallenge Discord server. Read from an export of the wiki of 17 November 2026. These are the community's labels, not results.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Cubic Mess</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>

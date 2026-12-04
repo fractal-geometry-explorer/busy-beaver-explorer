@@ -87,6 +87,15 @@ LEVELS = [
 ]
 LEVEL = {k: (cls, name) for k, cls, name, _ in LEVELS}
 
+# Added only on pages whose "elsewhere" box quotes an outside file's own description (an entry with "detail").
+CSS_DETAIL = """
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
+"""
+
 CSS = """
 :root{
   --bg:#f5f6f8; --surface:#ffffff; --sunk:#eceef2; --line:#d9dce3; --line-strong:#b9bec9;
@@ -797,7 +806,7 @@ def build(spec, home="../index.html"):
          f'<meta name="description" content="An interactive explainer of the {m.n}-state machine '
          f'{html.escape(m.text)}: the table, where it can halt, the machine running in the browser, a space-time '
          f'diagram, and what is known about it, each result marked by what it rests on.">',
-         FONTS, f"<style>{CSS}{XS_CSS if widgets else ''}{CSS_CITED if any(c['level'] == 'cited' for c in spec.get('claims', [])) else ''}</style>", "</head>", "<body>", '<div class="wrap">', '<header class="hero">',
+         FONTS, f"<style>{CSS}{XS_CSS if widgets else ''}{CSS_CITED if any(c['level'] == 'cited' for c in spec.get('claims', [])) else ''}{CSS_DETAIL if any(e.get('detail') for e in spec.get('elsewhere', [])) else ''}</style>", "</head>", "<body>", '<div class="wrap">', '<header class="hero">',
          f'  <p class="crumb"><a href="{home}">Busy Beaver Explorer</a> / {html.escape(short)} / explained</p>',
          f'  <span class="eyebrow">A {m.n}-state Busy Beaver machine · {spec.get("asof", "")}</span>',
          f"  <h1>{title}</h1>", f'  <p class="machine-id">{html.escape(m.text)}</p>']
@@ -816,7 +825,12 @@ def build(spec, home="../index.html"):
     if spec.get("elsewhere"):
         o.append('  <div class="else" aria-label="Other proofs and outside reports">')
         for e in spec["elsewhere"]:
-            o.append(f'    <div class="{html.escape(e["kind"])}"><strong>{e["title"]}</strong>{e["text"]}</div>')
+            if e.get("detail"):
+                o.append(f'    <div class="{html.escape(e["kind"])} wide"><strong>{e["title"]}</strong>{e["text"]}'
+                         f'<details class="detail"><summary>{e["detail"]["summary"]}</summary>\n{e["detail"]["html"]}\n'
+                         '</details></div>')
+            else:
+                o.append(f'    <div class="{html.escape(e["kind"])}"><strong>{e["title"]}</strong>{e["text"]}</div>')
         o.append("  </div>")
     o.append('  <div class="key" aria-label="Evidence levels used on this page">')
     used = {c["level"] for c in spec.get("claims", []) + ex.get("facts", [])}

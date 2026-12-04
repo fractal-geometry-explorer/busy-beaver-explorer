@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -199,7 +205,42 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev o">Open</span><b>repunits</b><span class="small">A halt needs a base-6 repunit-like number on the orbit: very unlikely, not excluded.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="proof"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_HHH0RC.lean">M_1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_HHH0RC.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026). We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_HHH0RC.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine.</div>
+    <div class="proof wide"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_HHH0RC.lean">M_1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_HHH0RC.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026). We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_HHH0RC.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsClosedPatternSet</code>, <code>HasCollatzReduction</code>, and <code>IsValidAcceleration</code> proofs for the 6-state, 2-symbol Busy Beaver holdout <code>1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC</code> (see &lt;<a href="https://wiki.bbchallenge.org/wiki/User:RobinCodes/Next_Steps&gt;">https://wiki.bbchallenge.org/wiki/User:RobinCodes/Next_Steps&gt;</a>) (holdout #634 (suspect_112, listed on User:RobinCodes/Next_Steps)).</p>
+<p>Starting from the blank tape (<code>init []</code>), the trajectory reaches the canonical configuration family</p>
+<pre>C(k, a, b) := 0<sup>∞</sup> (10101)<sup>k</sup> C&gt; 0 1 0 1<sup>a</sup> 0 1<sup>b</sup> 0<sup>∞</sup></pre>
+<p>at C(0, 2, 0) in 10 steps, and every C(k, a, b) advances in <code>ReachesPlus</code> either to another C(k', a', b') or to a halting configuration.</p>
+<p><b>Collatz-like Acceleration Rules</b></p>
+<pre>Consider:
+C(k, a, b) = 0^inf (10101)^k C&gt; 0 1 0 1^a 0 1^b 0^inf
+
+Helper drainB(b, w):
+  drainB(0, w)        = (w + 1, 0)
+  drainB(2m + 2, w)   = (5m + w + 6, 0)
+  drainB(1, w)        = (w + 1, 0)
+  drainB(3, w)        = (w + 1, 1)
+  drainB(5, w)        = Halt
+  drainB(6q + 7, w)   = (6q + w + 7, 0)
+  drainB(6q + 9, w)   = (5q + w + 6, q + 2)
+  drainB(6q + 11, w)  = drainB(q, 5q + w + 12)
+
+Accelerated transitions:
+  C(k, 0, b)          -&gt; Halt
+  C(k, 1, 0)          -&gt; Halt
+  C(k, 1, 1)          -&gt; Halt
+  C(k, 1, b + 2)      -&gt; C(0, a', b')     if drainB(b, 5k + 7) = (a', b'), else Halt
+  C(k, 2, 0)          -&gt; C(0, 5k + 6, 0)
+  C(k, 2, 2)          -&gt; C(0, 5k + 6, 1)
+  C(k, 2, 2m + 4)     -&gt; C(k + 1, 2m + 1, 1)
+  C(k, 2, 2m + 1)     -&gt; C(k + 1, 2m + 2, 0)
+  C(k, 2n + 4, b)     -&gt; C(k + 1, a', b') if drainB(b, 2n + 1) = (a', b'), else Halt
+  C(k, 3, b)          -&gt; C(0, 5k + b + 6, 0)
+  C(k, 5, b)          -&gt; C(0, 5k + 6, b + 1)
+  C(k, 2n + 7, b)     -&gt; C(k + 1, 2n + 1, b + 1)
+
+Start: C(0, 2, 0), reached after 10 raw TM steps</pre>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_HHH0RC.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 1,075 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Bell-like</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

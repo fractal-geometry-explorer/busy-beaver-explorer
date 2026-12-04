@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -198,7 +204,44 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>power/sqrt</b><span class="small">The growth shape of the two sides of the tape (see below).</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="proof"><strong>A halts-iff map in DeepMind's Lean, compiled here</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_HHH1RC.lean">M_1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_HHH1RC.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if an explicit map reaches its halting case. The module also proves a coarser higher-level version of the map. We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_HHH1RC.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. This repository has no finished halts-iff map for this machine. Halting itself stays open.</div>
+    <div class="proof wide"><strong>A halts-iff map in DeepMind's Lean, compiled here</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_HHH1RC.lean">M_1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_HHH1RC.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if an explicit map reaches its halting case. The module also proves a coarser higher-level version of the map. We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_HHH1RC.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. This repository has no finished halts-iff map for this machine. Halting itself stays open.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsClosedPatternSet</code>, <code>HasCollatzReduction</code>, and <code>IsValidAcceleration</code> proofs for the 6-state, 2-symbol Busy Beaver holdout <code>1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC</code> (see &lt;<a href="https://wiki.bbchallenge.org/wiki/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC&gt;">https://wiki.bbchallenge.org/wiki/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC&gt;</a>) (holdout #528, <code>suspect_25</code>, TMBR August 2025).</p>
+<p>Starting from the blank tape (<code>init []</code>), the trajectory reaches the canonical configuration family</p>
+<pre>A(a, b) := 0<sup>∞</sup> &lt;C (10)<sup>a</sup> 110 (10)<sup>b</sup> 0<sup>∞</sup></pre>
+<p>at A(2, 0) in 15 steps. Together with the auxiliary family</p>
+<pre>B(a, b, c) := 0<sup>∞</sup> &lt;C (10)<sup>a</sup> 110 (10)<sup>b</sup> 110 (1010)<sup>c</sup> 0<sup>∞</sup>,</pre>
+<p>every configuration advances via 7 exact Collatz-like macro-transitions, and every B(a, b, c) collapses back to A(2, b') in finitely many macro-steps.</p>
+<p><b>Collatz-like Acceleration Rules</b></p>
+<pre>Consider:
+A(a, b)    = 0^inf &lt;C (10)^a 110 (10)^b 0^inf
+B(a, b, c) = 0^inf &lt;C (10)^a 110 (10)^b 110 (1010)^c 0^inf
+
+A(a, a+d+1)   -&gt; A(2a+2, d)
+A(a, a)       -&gt; Halt
+A(b+2m+1, b)  -&gt; A(2m+2, 2b+2)
+A(b+2m+2, b)  -&gt; B(2, 2m+1, b+1)
+
+B(a, a+d+1, c) -&gt; B(2a+2, d, c)
+B(a, a, c)     -&gt; A(2, 4a+2c+6)
+B(b+k+1, b, c) -&gt; A(2, 2(b+k+1)+2c+2)
+
+Start: A(2, 0), reached after 15 raw TM steps</pre>
+<p><b>High-Level Collatz-like Acceleration</b></p>
+<p>Writing a = 2k + 2 (k ≥ 0), eliminating the auxiliary family B(a, b, c) via <code>evalB</code>, and contracting the a &lt; b phases of both A and B via <code>drainA</code> yields a single-family, 2-counter map T on A(k, b) := A(2k + 2, b) = 0<sup>∞</sup>  C&gt;  0  (10)<sup>2k+2</sup>  110  (10)<sup>b</sup>  0<sup>∞</sup> starting at A(0, 0):</p>
+<pre>T(A(k, b)) =
+T(A(2k+2, b - 2k - 3))    if  2k + 2 &lt; b,
+Halt    if  2k + 2 = b,
+Abigl(⌊ (2k + 1 - b) / 2 ⌋, 2b + 2bigr)
+if  2k + 2 &gt; b  and  2k + 1 - b  is even,
+Bbigl(2, 2⌊ (2k + 1 - b) / 2 ⌋ + 1, b + 1bigr)
+if  2k + 2 &gt; b  and  2k + 1 - b  is odd,</pre>
+<p>where B(a, b, c) evaluates to A(0, b') via:</p>
+<pre>B(a, b, c) =
+B(2a + 2, b - a - 1, c)    if  a &lt; b,
+A(0, 4a + 2c + 6)    if  a = b,
+A(0, 2a + 2c + 2)    if  a &gt; b.</pre>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_HHH1RC.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 1,456 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>On the bbchallenge wiki</strong>The bbchallenge wiki's page <a href="https://wiki.bbchallenge.org/wiki/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC">1RB1LE 1LC0RA 0RF0LD 1LE1LA 1RC0LB ---1RC</a> (last edited 2026-02-19): pseudorandom spaces on the right, possibly fractal (N1vi; runs by Robin Rovenszky). The work on it was reported on the wiki itself. Read from an export of the wiki of 17 November 2026. These are the community's labels, not results.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Quadratic Mess</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>

@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -197,7 +203,81 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>2<sup>t</sup>&minus;1</b><span class="small">The only way to halt: the wave brings an all-ones binary number to the left end.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.lean">M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a structural reduction of the run to a Stacked machine, proved in Lean (halting itself left open). It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.lean">M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a structural reduction of the run to a Stacked machine, proved in Lean (halting itself left open). It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>HasStackReduction</code> proof for the 6-state, 2-symbol Busy Beaver holdout <code>1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF</code> (Halving Tower family).</p>
+<p>Each half-tape stack encodes unary blocks 1<sup>a + 1</sup> separated by single zeros (<code>encStack</code>), ordered from the tape head outward. Starting from <code>init []</code>, the machine enters a closed 3-mode (<code>C</code>, <code>D</code>, <code>D00</code>) 2nd-order digit-stack system in 5 raw steps, where</p>
+<ul><li><code>C(L, R)</code> has state <code>C</code> reading the <code>0</code> separator between <code>encStack L</code> and <code>encStack R</code>,</li><li><code>D(L, R)</code> has state <code>D</code> reading the <code>0</code> separator between <code>encStack L</code> and <code>encStack R</code>,</li><li><code>D00(L, R)</code> has state <code>D</code> reading <code>0</code> between <code>encStack L</code> and <code>0 · encStack R</code>.</li></ul>
+<p><b>Accelerated Transition Rules</b></p>
+<p>With <code>β = bumpHead</code> (increment the head digit, or push <code>0</code> onto an empty stack):</p>
+<pre>C(L, [])                 -&gt; D(β L, [])
+C(L, [0])                -&gt; C(1 :: β L, [])
+C(L, 0 :: (e + 1) :: R)  -&gt; D00(β (β L), e :: R)
+C(L, 0 :: 0 :: R)        -&gt; D00₀(β (β L), [] | R)      (double-zero sub-system, see below)
+C(L, (d + 1) :: R)       -&gt; C(d :: β L, R)
+
+D([], [])                -&gt; C([0, 0], [])
+D([], d :: R)            -&gt; C([d + 1, 0], R)
+D(0 :: L, R)             -&gt; Halt (state E)
+D(1 :: L, R)             -&gt; D00(β L, β R)
+D(2 :: L, [])            -&gt; C(2 :: β L, [])
+D(2 :: L, d :: R)        -&gt; C((d + 3) :: β L, R)
+D((a + 3) :: L, R)       -&gt; D((a + 1) :: β L, β R)
+
+D00([], R)               -&gt; C([0, 0], R)
+D00(0 :: L, R)           -&gt; Halt (state E)
+D00(1 :: L, R)           -&gt; D00(β L, 0 :: R)
+D00(2 :: L, R)           -&gt; C(2 :: β L, R)
+D00((a + 3) :: L, R)     -&gt; D((a + 1) :: β L, 0 :: R)
+
+Start: D([2], []), reached after 5 raw TM steps</pre>
+<p>The double-zero case <code>C(L, 0 :: 0 :: R)</code> is closed through an inner sub-system <code>C₀</code>, <code>D₀</code>, <code>D00₀</code> whose right half-tape is <code>encRight0 R S</code>: the digit stack <code>S</code> encoded as usual but sealed by <code>0 · encStack R</code> instead of the blank tape. Its rules mirror the <code>C</code>/<code>D</code>/<code>D00</code> rules (<code>C₀(L, [] | R) -&gt; D(β L, R)</code> re-enters the main system, <code>D00₀([1], S | R)</code> halts), and a strong induction on the head digit shows that every inner configuration with all entries of <code>S</code> positive either halts or returns to the main system (<code>rule_C_zero_zero_cons</code>).</p>
+<p><b>Hardness</b></p>
+<p><i>Hardness class:</i> Problem S4 — trigger <b>POW</b>, growth mass-conserving sandpile, shield partial.</p>
+<p><i>Verdict (heuristic, from exact accelerated simulation of the certified rules):</i> probviously non-halting.</p>
+<p><i>Hazard:</i> as #660; E3 macro twin of #659</p>
+<p><i>Simulated horizon:</i> family-level</p>
+<p><i>Why it is hard:</i> see #660</p>
+<p>See <code>BusyBeaver.BB6.Hardness</code> for the vocabulary and the full table.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/StackReduction/M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 866 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
+    <div class="report wide"><strong>Reported: a stack reduction in DeepMind's Lean (halting stays open)</strong><a href="https://github.com/google-deepmind/cryptids/blob/fdfcc90/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.lean">M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/58">google-deepmind/cryptids pull request 58</a> (Tom Zahavy, commit <code>fdfcc90</code>, 3 December 2026; open, not merged into their main branch) proves <code>HasStackReduction target</code>: from blank tape the run enters a family of configurations described by stacks of digit tuples, with bounded-prefix views at both ends, that is closed under the machine's steps up to halting. This turns the question into one about a stack system; it does not say whether the machine halts. It was added to the pull request after our last build of it and has not been compiled here.<details class="detail"><summary>Their description of the reduction</summary>
+<p><b>Their family label:</b> — (Halving Tower family, E3 macro twin of <code>1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF</code>)</p>
+<p>Formal <code>HasStackReduction</code> proof for the 6-state, 2-symbol Busy Beaver holdout <code>1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF</code> (Halving Tower family).</p>
+<p>Each half-tape stack encodes unary blocks 1<sup>a + 1</sup> separated by single zeros (<code>encStack</code>), ordered from the tape head outward. Starting from <code>init []</code>, the machine enters a closed 3-mode (<code>C</code>, <code>D</code>, <code>D00</code>) 2nd-order digit-stack system in 5 raw steps, where</p>
+<ul><li><code>C(L, R)</code> has state <code>C</code> reading the <code>0</code> separator between <code>encStack L</code> and <code>encStack R</code>,</li><li><code>D(L, R)</code> has state <code>D</code> reading the <code>0</code> separator between <code>encStack L</code> and <code>encStack R</code>,</li><li><code>D00(L, R)</code> has state <code>D</code> reading <code>0</code> between <code>encStack L</code> and <code>0 · encStack R</code>.</li></ul>
+<p><b>Accelerated Transition Rules</b></p>
+<p>With <code>β = bumpHead</code> (increment the head digit, or push <code>0</code> onto an empty stack):</p>
+<pre>C(L, [])                 -&gt; D(β L, [])
+C(L, [0])                -&gt; C(1 :: β L, [])
+C(L, 0 :: (e + 1) :: R)  -&gt; D00(β (β L), e :: R)
+C(L, 0 :: 0 :: R)        -&gt; D00₀(β (β L), [] | R)      (double-zero sub-system, see below)
+C(L, (d + 1) :: R)       -&gt; C(d :: β L, R)
+
+D([], [])                -&gt; C([0, 0], [])
+D([], d :: R)            -&gt; C([d + 1, 0], R)
+D(0 :: L, R)             -&gt; Halt (state E)
+D(1 :: L, R)             -&gt; D00(β L, β R)
+D(2 :: L, [])            -&gt; C(2 :: β L, [])
+D(2 :: L, d :: R)        -&gt; C((d + 3) :: β L, R)
+D((a + 3) :: L, R)       -&gt; D((a + 1) :: β L, β R)
+
+D00([], R)               -&gt; C([0, 0], R)
+D00(0 :: L, R)           -&gt; Halt (state E)
+D00(1 :: L, R)           -&gt; D00(β L, 0 :: R)
+D00(2 :: L, R)           -&gt; C(2 :: β L, R)
+D00((a + 3) :: L, R)     -&gt; D((a + 1) :: β L, 0 :: R)
+
+Start: D([2], []), reached after 5 raw TM steps</pre>
+<p>The double-zero case <code>C(L, 0 :: 0 :: R)</code> is closed through an inner sub-system <code>C₀</code>, <code>D₀</code>, <code>D00₀</code> whose right half-tape is <code>encRight0 R S</code>: the digit stack <code>S</code> encoded as usual but sealed by <code>0 · encStack R</code> instead of the blank tape. Its rules mirror the <code>C</code>/<code>D</code>/<code>D00</code> rules (<code>C₀(L, [] | R) -&gt; D(β L, R)</code> re-enters the main system, <code>D00₀([1], S | R)</code> halts), and a strong induction on the head digit shows that every inner configuration with all entries of <code>S</code> positive either halts or returns to the main system (<code>rule_C_zero_zero_cons</code>).</p>
+<p><b>Hardness</b></p>
+<p><i>Hardness class:</i> Problem S4 — trigger <b>POW</b>, growth mass-conserving sandpile, shield partial.</p>
+<p><i>Verdict (heuristic, from exact accelerated simulation of the certified rules):</i> probviously non-halting.</p>
+<p><i>Hazard:</i> as #660; E3 macro twin of #659</p>
+<p><i>Simulated horizon:</i> family-level</p>
+<p><i>Why it is hard:</i> see #660</p>
+<p>See <code>BusyBeaver.BB6.Hardness</code> for the vocabulary and the full table.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/StackReduction/M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 866 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Cubic Mess</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -200,7 +206,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>6.03&times;10<sup>14</sup> steps</b><span class="small">No halt in the accelerated simulator (observed, not proved; checked against direct simulation up to 1.03&times;10<sup>10</sup> steps).</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="proof"><strong>A stack reduction in DeepMind's Lean, compiled here (halting stays open)</strong><a href="https://github.com/google-deepmind/cryptids/blob/84769e6/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LAHHH.lean">M_1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LAHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/58">google-deepmind/cryptids pull request 58</a> (Tom Zahavy, 3 December 2026; open, not merged into their main branch) proves <code>HasStackReduction target</code>: from blank tape the run enters a family of configurations described by stacks of digit tuples, with bounded-prefix views at both ends, that is closed under the machine's steps up to halting. This turns the question into one about a stack system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 3 December 2026 at the head of the stacked pull requests 55 to 58 (commit <code>84769e6</code>): the theorem <code>BusyBeaver.M_1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LAHHH.has_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine.</div>
+    <div class="proof wide"><strong>A stack reduction in DeepMind's Lean, compiled here (halting stays open)</strong><a href="https://github.com/google-deepmind/cryptids/blob/84769e6/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LAHHH.lean">M_1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LAHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/58">google-deepmind/cryptids pull request 58</a> (Tom Zahavy, 3 December 2026; open, not merged into their main branch) proves <code>HasStackReduction target</code>: from blank tape the run enters a family of configurations described by stacks of digit tuples, with bounded-prefix views at both ends, that is closed under the machine's steps up to halting. This turns the question into one about a stack system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 3 December 2026 at the head of the stacked pull requests 55 to 58 (commit <code>84769e6</code>): the theorem <code>BusyBeaver.M_1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LAHHH.has_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine.<details class="detail"><summary>Their description of the reduction</summary>
+<p><b>Their family label:</b> Interleaved Pair-Stack (1-mode <code>mC</code> <code>(3, 3)</code> pair-stack (<code>dSym = 0</code>; <code>Nat.ble</code> lookup trees; 3-machine E1 anchor))</p>
+<p>Formal <code>HasStackReduction</code> proof for <code>1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---</code>, a 1-mode (<code>mC</code>) symmetric <code>(3, 3)</code>-separator zero-digit pair-stack (<code>dSym = 0, sSym = 1</code>) verified via balanced <code>Nat.ble</code> lookup trees. Canonical anchor of the 3-machine E1 cluster with <code>1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---</code> and <code>1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---</code>.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/StackReduction/M_1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LAHHH.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 3,144 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Chaotic Bell Class 3</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

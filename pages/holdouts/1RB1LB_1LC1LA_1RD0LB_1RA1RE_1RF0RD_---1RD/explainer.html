@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -199,7 +205,25 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev k">Kernel</span><b>epoch</b><span class="small">Rounds and epoch proved in Lean for all sizes.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_HHH1RD.lean">M_1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_HHH1RD.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Odometer model), with halting left as an open problem. It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_HHH1RD.lean">M_1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_HHH1RD.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Odometer model), with halting left as an open problem. It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsValidAcceleration</code> proof for the 6-state, 2-symbol Busy Beaver holdout <code>1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD</code>.</p>
+<p>Each digit stack S = [s<sub>0</sub>, s<sub>1</sub>, …] encodes unary blocks 1<sup>s<sub>i</sub> + 1</sup> separated by single zeros (<code>encStack</code>), ordered from the tape head outward. Starting from <code>init []</code>, the machine reaches E(1, [], 0, []) in 6 raw steps, where E(a, L, d, R) has state <code>E</code> reading <code>0</code> between <code>encStack (a :: L)</code> and <code>encStack (d :: R)</code>.</p>
+<p><b>Accelerated Transition Rules</b></p>
+<pre>E(a, L, 0, [])             -&gt; drainLeft(parityMode(a + 3), L, a + 3, [0])
+E(a, L, 0, e :: R)         -&gt; drainLeft(flipParityMode(a), L, a + e + 4, R)
+E(a, L, 2k + 1, [])        -&gt; Halt
+E(a, L, 1, e :: R)         -&gt; E(a + 3, L, e, R)
+E(a, L, 2(k + 1) + 1, e::R)-&gt; E(0, 0^k ++ (a + 3) :: L, e, R)
+E(a, L, 2k + 2, [])        -&gt; drainLeft(A, 0^k ++ (a + 3) :: L, 0, [0])
+E(a, L, 2k + 2, e :: R)    -&gt; drainLeft(A, 0^k ++ (a + 3) :: L, e + 1, R)
+
+drainLeft sweeps L into R and bounces at L = [] via bounceBEmpty, which halts iff R collapses to a
+singleton odd digit [2k + 1].
+
+Start: E(1, [], 0, []), reached after 6 raw TM steps</pre>
+<p>Restricting to the post-bounce return section E(0, 0<sup>k</sup> mathbin++ [1], d, R) eliminates the counter a and collapses the left stack L to a single counter k, yielding a single-stack transition system E<sub>HL</sub>(k, d, R) starting at E<sub>HL</sub>(2, 0, []).</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/OdometerReduction/M_1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_HHH1RD.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 1,035 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Bell-like</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

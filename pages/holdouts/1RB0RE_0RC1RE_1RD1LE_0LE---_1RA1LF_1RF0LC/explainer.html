@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -200,7 +206,25 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>power/sqrt</b><span class="small">The growth shape of the two sides of the tape (see below).</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC.lean">M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Transducer model), with halting left as an open problem. It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC.lean">M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Transducer model), with halting left as an open problem. It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal Collatz-like transducer acceleration (<code>IsValidAcceleration</code>) for the 6-state, 2-symbol Busy Beaver holdout <code>1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC</code>.</p>
+<p>Both half-tapes are represented as <code>(2, 2)</code> zero-stacks <code>List (ℕ × Bool)</code> via <code>encStack</code>, where each entry <code>(a, b)</code> encodes <code>0^{a+1} 1</code> (<code>b = false</code>) or <code>0^{a+1} 11</code> (<code>b = true</code>):</p>
+<pre>E(L, R) := tail(encStack(L)) E&gt; tail(encStack(R)).</pre>
+<p>Starting from the blank tape (<code>init []</code>), the machine reaches <code>start = .E [(1, false)] [(0, false)]</code> after 4 raw Turing machine steps. Halting (<code>D1 -&gt; ---</code>) occurs only during a right-excursion in <code>bounceR</code> when the head encounters <code>(3, b)</code>.</p>
+<p><b>Accelerated Transition Rules</b></p>
+<pre>encStack []              = 0^inf
+encStack ((a, false)::S) = 0^{a+1} 1  ++ encStack S
+encStack ((a, true) ::S) = 0^{a+1} 11 ++ encStack S
+
+E(L, [])             -&gt; closeRet L (r11, [])
+E(L, (0, b) :: R1)   -&gt; stepZero L b R1
+E(L, (d+1, b) :: R1) -&gt; closeRet L &lt;$&gt; bounceR ((d, b) :: R1)
+  where bounceR ((3, _) :: _) = Halt
+
+Start: E([(1, false)], [(0, false)]), reached after 4 raw TM steps</pre>
+<p>Restricting to the Poincaré return section L = [] eliminates the left stack, <code>closeRet</code>, and <code>stepZero</code>, yielding a single-stack transition system E<sub>HL</sub>(R) := E([], R) starting at E<sub>HL</sub>([(0, true)]).</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/TransducerReduction/M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 799 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Skelet 1-like Class 1</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

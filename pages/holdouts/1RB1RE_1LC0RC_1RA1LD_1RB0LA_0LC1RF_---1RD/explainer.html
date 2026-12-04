@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -198,7 +204,31 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>11</sup> steps</b><span class="small">No halt from blank tape in the C simulator.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD.lean">M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Odometer model), with halting left as an open problem. It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD.lean">M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Odometer model), with halting left as an open problem. It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsValidAcceleration</code> proof for the 6-state, 2-symbol Busy Beaver holdout <code>1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD</code>.</p>
+<p>Along the trajectory from step 4 onward, the machine returns to right-moving configurations</p>
+<pre>B(L, E, c) := encStack(L) B&gt; encRight(E, c)</pre>
+<p>where <code>encStack L</code> encodes unary blocks 1<sup>a<sub>i</sub> + 1</sup> 0 outward on the left and <code>encRight E c</code> encodes even-width blocks 1<sup>2 e<sub>j</sub> + 1</sup> 0 followed by a bottom block 1<sup>c + 1</sup> on the right. Starting from <code>init []</code>, the machine reaches B([0], [], 1) in 4 raw steps.</p>
+<p><b>Accelerated Transition Rules</b></p>
+<pre>drainD([], E, c)              = B([0], E, c)
+drainD((2k + 1) :: Lt, E, c)  = B(bumpHead Lt, 0^(k + 1) ++ E, c)
+drainD(2k :: Lt, E, c)        = drainD(Lt, [], c + 2)              if 0^k ++ E = []
+                              = drainD(Lt, (e + 1) :: Et, c)       if 0^k ++ E = e :: Et
+
+B(L, [], c)                   -&gt; drainD(bumpHeadBy c L, [], 3)
+B(L, [e0], 0)                 -&gt; drainD(bumpHeadBy (2 * e0) L, [], 2)
+B(L, [e0], 1)                 -&gt; Halt
+B(L, [e0], 2)                 -&gt; B(bumpHead (bumpHeadBy (2 * e0) L), [0, 0], 1)
+B(L, [e0], 3)                 -&gt; drainD(bumpHeadBy (2 * e0) L, [1], 0)
+B(L, [e0], c + 4)             -&gt; drainD(bumpHeadBy (2 * e0) L, [1, 0], c)
+B(L, e0 :: 0 :: E2, c)        -&gt; drainD(bumpHeadBy (2 * e0) L, 1 :: E2, c)
+B(L, e0 :: 1 :: E2, c)        -&gt; B(4 :: bumpHeadBy (2 * e0) L, E2, c)
+B(L, e0 :: (e1 + 2) :: E2, c) -&gt; drainD(4 :: bumpHeadBy (2 * e0) L, e1 :: E2, c)
+
+Start: B([0], [], 1), reached after 4 raw TM steps</pre>
+<p>Restricting to the Poincaré return section L = [0] eliminates the left stack completely, yielding a single-stack transition system B<sub>HL</sub>(E, c) := B([0], E, c) starting at B<sub>HL</sub>([], 1).</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/OdometerReduction/M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 605 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Skelet 1-like Class 1</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

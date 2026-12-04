@@ -186,6 +186,12 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 :root[data-theme="dark"]{--cited:#6fd0d8;--cited-bg:#11302f}
 .ev.x{color:var(--cited);background:var(--cited-bg)} .ev.x::before{content:"\2261"}
 .claim.x{border-color:var(--cited)}
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -204,7 +210,38 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>&asymp; 2/a</b><span class="small">Chance of a halt from size a; a grows exponentially, so the total is tiny.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="proof"><strong>A halts-iff map in DeepMind's Lean, compiled here</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_HHH1RA.lean">M_1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_HHH1RA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if an explicit map reaches its halting case. The module also proves a coarser higher-level version of the map. We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_HHH1RA.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. The map in this repository needs an assumption that Lean does not check, or proves only the no-halt direction; theirs has no such condition. Halting itself stays open.</div>
+    <div class="proof wide"><strong>A halts-iff map in DeepMind's Lean, compiled here</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_HHH1RA.lean">M_1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_HHH1RA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if an explicit map reaches its halting case. The module also proves a coarser higher-level version of the map. We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_HHH1RA.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. The map in this repository needs an assumption that Lean does not check, or proves only the no-halt direction; theirs has no such condition. Halting itself stays open.<details class="detail"><summary>Their description of the file</summary>
+<p>We define the configuration for p ∈ 0, 1 (representing <code>false</code> and <code>true</code>) and k, c ≥ 0:</p>
+<pre>E(p, k, c) := 0<sup>∞</sup>  1<sup>3 + p</sup>  A&gt;  0  (11)<sup>k</sup>  0  1<sup>c</sup>  0<sup>∞</sup>.</pre>
+<p>Starting from E(0, 0, 2) (i.e., 0<sup>∞</sup>  1<sup>3</sup>  A&gt;  0  0  1<sup>2</sup>  0<sup>∞</sup>, reached after 23 steps from the blank tape), every return to the E-family after draining the intermediate k = 1 / even-c accumulation phases lands back in a ∈ 3, 4 (p ∈ 0, 1), following the closed-form map T:</p>
+<pre>T(E(p, k, c)) =
+E(1 - p, 3⌊ k / 2 ⌋ + 2, c)
+if  c ≡ 1  mod 2, k ≡ 0  mod 2,
+Halt
+if  c = 1, k ≡ 1  mod 2,
+E(0, 0, 6⌊ k / 2 ⌋ + 10 + p)
+if  c = 3, k ≡ 1  mod 2,
+E(p, 3⌊ k / 2 ⌋ + 5 + p, c - 5)
+if  c ≥ 5, c ≡ 1  mod 2, k ≡ 1  mod 2,
+E(0, 0, 6k + 5 + p)
+if  c ≡ 0  mod 2, c = 2k,
+E(0, 0, 6k + 2 + p)
+if  c ≡ 0  mod 2, 2k = c + 2,
+E(1 - p, 3(c / 2) + 3, 2k - c - 3)
+if  c ≡ 0  mod 2, 2k ≥ c + 4,
+E(1 - p, 3, c - 2)
+if  c ≡ 0  mod 2, c ≥ 2, k = 0,
+E(p, 3k + 1 + p, c - 2k - 1)
+if  c ≡ 0  mod 2, c ≥ 2k + 2, k ≥ 1.</pre>
+<p><b>Hardness</b></p>
+<p><i>Hardness class:</i> Problem 5 — trigger <b>EQ (rebound trap)</b>, growth exponential (γ≈1.9538 per era), shield none.</p>
+<p><i>Verdict (heuristic, from exact accelerated simulation of the certified rules):</i> probviously non-halting.</p>
+<p><i>Hazard:</i> P(halt) ≈ 10<sup>-380.6</sup></p>
+<p><i>Simulated horizon:</i> &gt; 3.22×10<sup>762</sup> TM steps</p>
+<p><i>Why it is hard:</i> odd-c Antihydra rounds k↦3/2 k+2 ((3/2)^{\nu_2(k+4)} 2-adic bursts, the expanding dual of Tao's Syracuse step) alternating with even-c subtraction drains; halts iff c<sub>j</sub> - 2k<sub>j</sub> ∈ lbrace -4,+2 rbrace</p>
+<p>See <code>BusyBeaver.BB6.Hardness</code> for the vocabulary and the full table.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_HHH1RA.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 1,499 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>On the bbchallenge wiki</strong>The bbchallenge wiki's page <a href="https://wiki.bbchallenge.org/wiki/1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA">1RB0LC 0LC1RF 1LE1RD 0RC1RC 0LA1LA ---1RA</a> (last edited 2026-11-13) lists it as <b>potential Cryptid</b>: found with Gemini by Marco Dos Santos; behaviour not yet analysed on the wiki. The work on it was first reported in Marco Dos Santos's Gemini paper, <a href="https://arxiv.org/abs/2610.22603">arXiv 2610.22603</a>. Read from an export of the wiki of 17 November 2026. These are the community's labels, not results.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Quadratic Mess</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>

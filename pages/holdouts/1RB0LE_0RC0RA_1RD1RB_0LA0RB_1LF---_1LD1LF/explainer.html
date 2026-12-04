@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -197,7 +203,31 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>3, 12, 21</b><span class="small">The usual lengths of the runs of 01 on the right side.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LFHHH_1LD1LF.lean">M_1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LFHHH_1LD1LF.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Transducer model), with halting left as an open problem. It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LFHHH_1LD1LF.lean">M_1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LFHHH_1LD1LF.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Transducer model), with halting left as an open problem. It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal Collatz-like transducer acceleration (<code>IsValidAcceleration</code>) for the 6-state, 2-symbol Busy Beaver holdout <code>1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF</code>.</p>
+<p>Both half-tapes are represented as zero-run stacks <code>List ℕ</code> via <code>encRun</code>, where each entry <code>k</code> encodes the block <code>0^k 1</code>:</p>
+<pre>E(L, R) := encRun(L) &lt;E  encRun(R).</pre>
+<p>Starting from the blank tape (<code>init []</code>), the machine reaches <code>start = .E [1] []</code> after 5 raw Turing machine steps. Halting (<code>E1 -&gt; ---</code>) occurs immediately when the left zero-run stack begins with <code>0 :: _</code>.</p>
+<p><b>Accelerated Transition Rules</b></p>
+<pre>encRun []        = 0^inf
+encRun (k :: xs) = 0^k 1 ++ encRun xs
+
+incRun []        = []
+incRun (k :: xs) = (k + 1) :: xs
+
+E([], R)          -&gt; sweepFL([], 0 :: R)
+E(0 :: _, _)      -&gt; Halt
+E((a+1) :: Lt, R) -&gt; sweepFL(a :: Lt, 0 :: R)
+
+sweepFL([], R)          = sweepRight(ar, [], 2 :: R)
+sweepFL(0 :: Lt, R)     = sweepFL(Lt, 0 :: R)
+sweepFL(1 :: Lt, R)     = sweepRight(br, incRun Lt, 0 :: R)
+sweepFL(2 :: Lt, R)     = E(Lt, 2 :: R)
+sweepFL((a+3) :: Lt, R) = sweepRight(ar, a :: Lt, 2 :: R)
+
+Start: E([1], []), reached after 5 raw TM steps</pre>
+<p class="src">Quoted from the module docstring of <code>Accelerations/TransducerReduction/M_1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LFHHH_1LD1LF.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 313 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Unknown</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

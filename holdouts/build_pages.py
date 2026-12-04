@@ -201,6 +201,37 @@ def deepmind_entry(M, e, decision):
             "text": f"{link} has {DM_HOW[k].format(how=html.escape(e['how']))}. It was not compiled here."}
 
 
+_DM_DOCS = None
+
+
+def dm_docs():
+    """holdouts/dm_docs.json (written by dm_docs.py): the module docstrings of DeepMind's Lean files, by machine."""
+    global _DM_DOCS
+    if _DM_DOCS is None:
+        p = os.path.join(HERE, "dm_docs.json")
+        _DM_DOCS = {}
+        if os.path.isfile(p):
+            with open(p) as f:
+                _DM_DOCS = json.load(f)["machines"]
+    return _DM_DOCS
+
+
+def dm_detail(entry, M, key):
+    """Add to an "elsewhere" entry the description that DeepMind's file gives of itself (family and docstring), as a
+    folded block: their words, quoted, not checked here."""
+    d = dm_docs().get(M, {}).get(key)
+    if not d:
+        return entry
+    import mdlite
+    fam = (f"<p><b>Their family label:</b> {mdlite._inline(d['family'])}</p>\n" if d.get("family") else "")
+    body = (fam + mdlite.to_html(d["doc"]) +
+            f"\n<p class=\"src\">Quoted from the module docstring of <code>{html.escape(d['path'].split('BB6/')[-1])}</code> "
+            f"(commit <code>{d['commit']}</code>, {d['date']}, {d['lines']:,} lines); math is shown as plain text. "
+            "This is their description, not something checked here.</p>")
+    return dict(entry, detail={"summary": "Their description of the reduction" if key == "dm_stack"
+                               else "Their description of the file", "html": body})
+
+
 def wiki_entry(M):
     """The "elsewhere" label from holdouts/known.json: the machine's wiki page, name and who first reported it."""
     k = known().get(M)
@@ -405,9 +436,22 @@ def elsewhere(M, decision="open"):
                             f"by {html.escape(w['by'])} ({w['date']}). That proof is the one in busycoq pull request 60; "
                             "it was not compiled here."})
     if e.get("deepmind"):
-        out.append(deepmind_entry(M, e["deepmind"], decision))
+        out.append(dm_detail(deepmind_entry(M, e["deepmind"], decision), M, "deepmind"))
     sr = e.get("dm_stack")
-    if sr:
+    if sr and not sr.get("compiled"):
+        dm = external()["deepmind"]
+        link = (f"<a href=\"{dm['repo']}/blob/{sr['commit']}/BusyBeaver/BB6/{sr['path']}\">"
+                f"{html.escape(sr['path'].rsplit('/', 1)[-1])}</a> in "
+                f"<a href=\"{dm['repo']}/pull/{sr['pr']}\">google-deepmind/cryptids pull request {sr['pr']}</a> "
+                f"(Tom Zahavy, commit <code>{sr['commit']}</code>, {sr['date']}; open, not merged into their main branch)")
+        out.append(dm_detail({"kind": "report", "title": "Reported: a stack reduction in DeepMind's Lean (halting stays open)",
+                              "text": f"{link} proves <code>HasStackReduction target</code>: from blank tape the run enters a "
+                                      "family of configurations described by stacks of digit tuples, with bounded-prefix "
+                                      "views at both ends, that is closed under the machine's steps up to halting. This "
+                                      "turns the question into one about a stack system; it does not say whether the "
+                                      "machine halts. It was added to the pull request after our last build of it and has "
+                                      "not been compiled here."}, M, "dm_stack"))
+    elif sr:
         dm = external()["deepmind"]
         c = sr["compiled"]
         link = (f"<a href=\"{dm['repo']}/blob/{sr['commit']}/BusyBeaver/BB6/{sr['path']}\">"
@@ -423,6 +467,7 @@ def elsewhere(M, decision="open"):
                             + f"We built it with Lean {c['lean']} on {c['date']} at the head of the stacked pull requests 55 to 58 "
                             f"(commit <code>{c['at']}</code>): the theorem <code>{html.escape(c['theorem'])}</code> rests only "
                             f"on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine."})
+        out[-1] = dm_detail(out[-1], M, "dm_stack")
     k = wiki_entry(M)
     if k:
         out.append(k)
