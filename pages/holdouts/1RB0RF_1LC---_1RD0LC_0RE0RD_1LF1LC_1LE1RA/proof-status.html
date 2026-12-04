@@ -81,13 +81,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA</p>
     <h1>What is known about 1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA</h1>
     <p class="machine">1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA</p>
-    <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+    <p class="stand computed"><b>Computed, not proved: it halts</b><span>An exact accelerated computation in this repository finds this. It is not a Lean proof of the whole run; the ledger below says what each part rests on.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p class="asof">Status as of 3 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
+      <p><b>Halts, by computation; not yet proved.</b> This machine is on the same orbit of the vampire family map as <a href="../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/explainer.html"><code>1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</code></a>, whose orbit was run exactly to the halting rule <code>1111011</code> (with &lceil;n/2&rceil; odd) at pass 731,899,010,930, matching Thomas Reus's report. Lean proves (kernel only, <code>bb6-vampire-family/lean/Orbits.lean</code>) that the maps of the variants agree after a shift of n, so this machine's orbit meets the same contexts and the same halting entry, at its pass 731,899,010,931; the same holds for <a href="../1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF/explainer.html"><code>1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF</code></a>. So the three machines halt together, at the trust level of that one computation (all 87 contexts it visits are in the proved table). A Lean proof of the halt needs one long run of the proved-sound 2-adic checker, on any of the three.</p>
       <p><b>The question is open.</b> The run is a Collatz-like map on a count m, sampled at K(P, m) = <code>0^∞ P (10)^m C&gt; 11111 0^∞</code>; m goes to about 3m/2 and the short left-end word P moves according to the parity of m. Lean proves the round-trip rule and the four sample-to-sample transitions for P = empty and P = 1. A halt needs P to climb a chain of 41 specific parities; the measured map runs 10,000 samples (m of 1,762 digits) without one. Heuristically it halts with probability 1, but only after an expected 10<sup>12</sup>–10<sup>13</sup> samples, far beyond any simulation.</p>
     </div>
   </section>
@@ -119,6 +120,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The halting configurations</h3>
         <p>The machine stops exactly when it reads the symbol of a halting transition (B1); the generated statement covers every configuration.</p>
         <p class="where"><code>step_none_iff</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Halts together with 1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF and 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- once the orbit is settled</h3>
+        <p>This machine and <a href="../1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF/explainer.html"><code>1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF</code></a> and <a href="../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/explainer.html"><code>1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</code></a> are on orbit O2 of the vampire family: in Lean the E-event maps of the three core variants agree after a shift of n (F0 = 1LA at n + 4 and F0 = 1LC at n + 2 are F0 = 1RB at n, the same context and the same table entry, for every context), so the orbits meet the same contexts, the same halting entries and the same exit from the table, pass for pass (<code>VOrbit.orbit_la_rb</code>, <code>VOrbit.orbit_lc_rb</code>). Hence the machines' halting criteria hold together, and <code>O2.halts_iff</code>: if the orbit either stays in the table forever or meets a halting entry (<code>Settled</code>), the machines all halt or all run forever. The orbit could fail to be settled only by reaching a context missing from the table without a halt. For this orbit the 87 contexts visited up to the halt reported at pass 731,899,010,930 are all in the table (trusted computation, <code>bb6-vampire-family/README.md</code>). Kernel only, no <code>native_decide</code>.</p>
+        <p class="where"><code>O2.halts_iff</code>, <code>bb6-vampire-family/lean/Orbits.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10,000 steps</h3>
@@ -156,6 +162,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
+      <div class="card">
+        <h3>Halts at pass 731,899,010,931 of the E-event map</h3>
+        <p>The orbit of <a href="../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/explainer.html"><code>1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</code></a>, run exactly (<code>c/vstream.c</code>, 4 days), meets the halting entry <code>1111011</code> (&lceil;n/2&rceil; odd) at pass 731,899,010,930, every context on the way in the proved table; Thomas Reus reported the same pass. By <code>O2.check_XZ</code> and <code>O2.check_XY</code> (kernel) the criterion <code>check</code> then holds for this machine too, and <code>halts_of_check</code> makes it a halt from blank tape. The computation itself is not in Lean.</p>
+        <p class="where"><code>O2.halts_of_check_Z</code>, <code>bb6-vampire-family/lean/Orbits.lean</code>; <code>holdouts/1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/c/vstream.c</code></p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 63,224 cells have been visited and 15,738 of them hold a 1.</p>

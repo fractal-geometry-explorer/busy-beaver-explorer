@@ -96,8 +96,32 @@ a disk-streaming version of `c/orbit.c`, runs the orbit of `1RB0LA_0RC0RB_1LD1LA
 and reaches the halting rule `1111011` (n ≡ 1 mod 4) at pass 731,899,010,930, which is Bell 731,899,010,932. The orbit
 visits 87 contexts up to the halt, and all of them are in this folder's table. That orbit is the one
 `1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA` and `1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF` follow too (above), but
-their own runs to the halt have not been made, so only the first machine's halt is reproduced. The details are in that
-machine's README.
+their own runs to the halt have not been made. They do not need to be: `Orbits.lean` (below) proves that the three
+orbits are one, so the same computation gives the halt of all three (at pass 731,899,010,930 of
+`1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF` and 731,899,010,931 of `1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA`).
+The details are in that machine's README.
+
+## Machines on one orbit (`lean/Orbits.lean`)
+
+The three variants differ only in the E-pass: q is the same function of n for F0 = 1RB and 1LA, and m = 6 + 3q
+(1RB), 4 + 3q (1LA), 2 + 3q or 8 + 3q (1LC, with its own q). So F0 = 1LA at n + 4 and F0 = 1LC at n + 2 have the
+parity of q of F0 = 1RB at n, and their next n is larger by exactly 4 (by 2). **Proved in Lean, kernel only**:
+
+- `VOrbit.la_rb`, `VOrbit.lc_rb`: `VLA.nextE c (n + 4)` and `VLC.nextE c (n + 2)` are `VRB.nextE c n` shifted, and
+  `haltE` agrees, for every context c and n >= 6, the contexts outside the table included.
+- `VOrbit.orbit_la_rb`, `VOrbit.orbit_lc_rb`: so `oiter` and `check` agree pass for pass.
+- **Orbit O2**: `1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF` at pass k + 1 is `1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA`
+  at pass k + 2 (n + 4) and `1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---` at pass k + 1 (n + 2). `O2.check_XY`,
+  `O2.check_XZ`, `O2.all_XY`, `O2.all_XZ`: each criterion holds for all three or for none. `O2.halts_iff`: if the orbit
+  is settled (it stays in the table forever or meets a halting entry), the three halt together;
+  `O2.halts_of_check_Z`: a `check` of the third machine proves all three halt.
+- **Orbit O4**: `1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD` at pass k is `1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA`
+  at pass k + 1 (n + 2); `O4.halts_iff` likewise.
+
+An orbit fails to be settled only if it reaches a context missing from the table without a halt. With the O2
+computation above (every context up to the halt in the table), the two other machines of O2 halt at the same trust
+level as `1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---`, and their pages now say so. The reduced-system equivalence screen
+(`holdouts/REDUCED_EQUIVALENCE_SCREEN.md`) found both orbit pairs again from turning points alone.
 
 ## What remains
 

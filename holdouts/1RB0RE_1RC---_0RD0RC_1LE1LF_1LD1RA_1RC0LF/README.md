@@ -72,6 +72,13 @@ machine runs more than 10^45000 steps. Thomas Reus's
 [vampire-family repository](https://github.com/thomasreus-bb/bb6-vampire-family-1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---)
 reports a halt of its orbit O2 near 10^12 passes, found by computation; that is not reproduced or proved here.
 
+**Same orbit as a machine that halts (December 2026).** `bb6-vampire-family/lean/Orbits.lean` proves (kernel only)
+that the E-event maps of the three core variants agree after a shift of n, so this machine's orbit is the orbit of
+`1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---` (and of the third O2 machine), pass for pass: same contexts, same halting
+entries (`O2.check_XY`, `O2.check_XZ`, `O2.halts_iff`). That orbit was run exactly to the halting rule `1111011` at
+pass 731,899,010,930, every context in the table. So this machine **halts by computation** at its pass 731,899,010,930; a
+Lean proof needs one run of the 2-adic checker (`H*.halts_of_seg` or `O2.halts_of_check_Z`).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
