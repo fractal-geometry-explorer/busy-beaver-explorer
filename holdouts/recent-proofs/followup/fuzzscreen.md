@@ -1,0 +1,109 @@
+# Random structured tapes as a screen for candidate invariants (4 December 2026)
+
+Item 6 of `notes/next-30-20261204.md`. The mod-3 lattice of the defect-sea machine
+`1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD` was found by running it on random tapes: defects anywhere halted in
+most trials, defects on one lattice of period 3 never did. This note does the same for every open machine. A family
+of tapes that never halts while a matched family does names a candidate invariant. It is a screen, not a decider:
+nothing here is a proof.
+
+**Result.** 16 open machines show a confirmed residue lattice (defects on a lattice mod Q never halt, the same
+defects with the same spacing at arbitrary residues do). Two of them are the defect-sea pair, found blind. The other
+14 are new candidates, listed below. Other signals (minimum gap between defects, block-language and Markov
+resamples) are common and also show up on halting machines, so they rank weakly.
+
+## Tool
+
+`tools/c/fuzzscreen.c MACHINE [TRIALS] [SEED] [W]`, with the drivers in `tools/py/fuzzscreen/`.
+
+1. Run from blank until the visited tape is W cells wide (or 2·10^8 steps). That tape, with its head and state, is
+   the template.
+2. The bulk is the tape left and right of the head, keeping 10 cells at each end and around the head. Each side is
+   cut into blocks of a period p ≤ 8, aligned from the outer end; p is the smallest period whose most frequent block
+   (the sea) is within 3% of the best. Other blocks are defects.
+3. Families, each run N = 30·W² steps (between 2·10^6 and 3·10^7), counting halts:
+
+| family | bulk |
+|---|---|
+| `real` | the template (control) |
+| `flip1`, `flip3` | one or three random cells flipped |
+| `unif` | uniform random bits |
+| `iid`, `markov` | blocks redrawn i.i.d., or by the first-order Markov chain, from the bulk's own blocks |
+| `latQ` (Q = 1..6) | sea, with defects (types drawn from the bulk's own) only at block indices ≡ r mod Q, each lattice point a defect with probability uniform in [0.1, 0.6] |
+| `ctlQ` (confirm stage only) | sea, with defects at least Q blocks apart and the same mean gap as `latQ`, at any residue |
+
+Confirmed signals (`tools/py/fuzzscreen/score.py`), with 200 trials at W = 650:
+
+- **lattice Q**: `latQ` 0 halts, `ctlQ` at least 10%, `lat1` at least 10%. The residue is what matters.
+- **mingap Q**: `latQ` and `ctlQ` both 0 halts. Only the spacing matters ("no two defects within Q blocks").
+- **iid / markov**: that resample 0 halts while `unif` halts at least 30%.
+
+## A pitfall found on the way
+
+The first pass (50 trials at W = 500) flagged 168 of the 498 open machines with a "lattice" zero. Most were not
+congruences: `latQ` for Q ≥ 2 also forbids adjacent defects, and for many machines it is two defects side by side
+that halt. A first control (defects anywhere at density divided by Q) confirmed lattices on 17 of 44 benchmark
+machines, all with the same pattern of zeros at Q = 2, 3, 5. The control now matches the spacing (gaps of at least
+Q, any residue). With it, the defect-sea machine still shows `lat3` 0/100 against `ctl3` 26/100.
+
+## Calibration on the benchmark (`benchmark/`, 127 decided holdouts)
+
+Run before reading the open results. Confirmed signals by verdict (`fuzzscreen-benchmark.tsv`):
+
+| | machines | any confirmed signal | residue lattice |
+|---|---|---|---|
+| never halts | 76 | 19 (N2: 14, N4: 3, N1: 1, N5: 1) | 0 |
+| halts | 51 | 5 (H1: 4, H2: 1) | 2 (both H1, lat2) |
+
+So a signal is about 2.5 times more frequent on non-halting machines, but it is not evidence of non-halting: a
+halting machine can keep a lattice in the bulk and halt at an end or after a phase change the template never
+reaches. No decided non-halting machine in the benchmark shows a residue lattice; the class (a defect-sea N2 proof)
+has no decided member yet. Its first members would be the defect-sea pair.
+
+## Open machines (`fuzzscreen-sweep.tsv`, `fuzzscreen-confirm.tsv`)
+
+The 498 machines of the 515 list not marked decided here were screened; 259 had a raw signal and went to the confirm stage;
+134 kept one: 71 mingap, 56 markov, 32 iid, 16 lattice (a machine can have several).
+
+### Residue lattices
+
+| machine | sides (p : sea) | lattice | `latQ` | `ctlQ` | `lat1` |
+|---|---|---|---|---|---|
+| `1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD` | 2:10 / 2:10 | mod 3 | 0/200 | 28% | 44% |
+| `1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC` | 2:01 / 2:01 | mod 3 | 0/200 | 22% | 44% |
+| `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` | 1:1 / 8:10010100 | mod 2 | 0/200 | 28% | 42% |
+| `1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---` | 1:1 / 8:10010100 | mod 2 | 0/200 | 22% | 32% |
+| `1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC` | 1:1 / 6:101110 | mod 2 | 0/200 | 38% | 28% |
+| `1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA` | 1:1 / 6:101111 | mod 2 | 0/200 | 12% | 23% |
+| `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA` | 1:1 / 6:110101 | mod 2 | 0/200 | 32% | 56% |
+| `1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA` | 1:1 / 6:101011 | mod 2 | 0/200 | 26% | 68% |
+| `1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB` | 6:101011 / 1:1 | mod 2 | 0/200 | 22% | 56% |
+| `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC` | 2:10 / 1:1 | mod 2 | 0/200 | 32% | 34% |
+| `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE` | 2:10 / 1:1 | mod 2 | 0/200 | 50% | 50% |
+| `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD` | 2:10 / 1:1 | mod 2 | 0/200 | 15% | 14% |
+| `1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB` | 1:1 / 1:1 | mod 2 | 0/200 | 15% | 99% |
+| `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF` | 1:1 / 1:0 | mod 2 | 0/200 | 12% | 28% |
+| `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---` | 1:1 / 1:0 | mod 2 | 0/200 | 10% | 70% |
+| `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF` | 1:1 / 1:1 | mod 6 | 0/200 | 12% | 97% |
+
+Groups worth taking together: the three `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA…` siblings (sea `10` on the left); the four
+machines with a period-6 sea on one side (`1RB0RB_…`, `1RB0LE_0RC0RA_…`, `1RB1RD_1LC0LC_1RD1LB_…`); the two with
+the period-8 sea `10010100` (`1RB---_0RC1RA_…`, `1RB0LD_0RC1RA_…`). The lattice is applied to both sides at once,
+so the next step for each is to find which side carries it (rerun with one side templated), then check the real
+run's defect gaps against it (the `gapdiv` field of the raw output) as was done for the defect sea, and then write
+the sweep's transducer, as in `closedsets/defectsea/NOTES.md`.
+
+### Caveats
+
+- 200 trials of up to 3·10^7 steps: a family that halts rarely, or only late, reads as 0.
+- One template per machine, at width 500 (650 in the confirm stage). Machines whose tape grows logarithmically
+  (counters) reach small widths and give little to randomize; they appear as `tiny` or with no signal.
+- The template's ends are kept as they are, so a signal says nothing about the end zones, which is where the
+  defect-sea machine's remaining difficulty lies.
+
+## Files
+
+- `fuzzscreen-sweep.tsv`: raw stage, 498 machines, halts per family, raw signals.
+- `fuzzscreen-confirm.tsv`: confirm stage, 259 machines, with the `ctlQ` controls and the confirmed signals.
+- `fuzzscreen-benchmark.tsv`: confirm stage on the 50 benchmark machines with raw signals.
+- Full JSON outputs: project folder `fuzz-screen/` (raw stage `W500/`, `bench-W500/`, `bench-confirm2/`) and the
+  longrun jobs `fuzz-screen-confirm-0..3`.

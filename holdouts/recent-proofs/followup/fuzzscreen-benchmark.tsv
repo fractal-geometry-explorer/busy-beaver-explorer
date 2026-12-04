@@ -1,0 +1,51 @@
+machine	verdict	method	confirmed
+1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE	halts	H1	
+1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LD_1RD1RA	halts	H1	mingap: defects at least 6 blocks apart never halt (any residue), lat1 66%
+1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF	nonhalting	N2	
+1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD0LC_0RC---	halts	H1	lattice: lat2 0/200, off-lattice control 12%, lat1 90%
+1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---	halts	H1	
+1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA0RE_1RE---	halts	H1	lattice: lat2 0/200, off-lattice control 20%, lat1 90%
+1RB0LC_1LC0RE_1LA1LD_1LA1LF_0RB1RA_1LC---	nonhalting	E	
+1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA	nonhalting	N2	mingap: defects at least 2 blocks apart never halt (any residue), lat1 99%
+1RB0LC_1LC0RE_1RF1LD_1LA0LB_1RD1RA_1LB---	halts	H1	
+1RB0LC_1RC1RF_1LD0RA_1LE0LD_1RC0LA_0LA---	nonhalting	N1	
+1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA	nonhalting	N2	
+1RB0LD_0RC---_0RD0RF_1LE0LA_1LF1LE_1RA0RD	nonhalting	N2	mingap: defects at least 4 blocks apart never halt (any residue), lat1 12%; markov: markov 0/200, uniform 86%
+1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA	nonhalting	N5	
+1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---	nonhalting	N4	iid: iid 0/200, uniform 100%; markov: markov 0/200, uniform 100%
+1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LD---	nonhalting	N1	
+1RB0LE_0RC---_1RD0LA_1RE0RF_1LC1RD_1RE1RA	halts	E	
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_1LB---	halts	H1	
+1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC	nonhalting	N2	mingap: defects at least 2 blocks apart never halt (any residue), lat1 98%
+1RB0LE_1RC---_0RD0RB_1RE0LA_1RF0LF_1LD1RF	nonhalting	N1	iid: iid 0/200, uniform 100%; markov: markov 0/200, uniform 100%
+1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD	nonhalting	N5	mingap: defects at least 2 blocks apart never halt (any residue), lat1 82%
+1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE	nonhalting	N2	
+1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_0LE1LF	nonhalting	N2	
+1RB0LF_1RC0RB_0RD1LE_0LE0RA_1LC1LA_0LD---	nonhalting	N2	
+1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA	nonhalting	N2	mingap: defects at least 3 blocks apart never halt (any residue), lat1 10%
+1RB0RA_0RC0LE_1LC0LD_1RA1LF_---1LD_1LD1LB	halts	H1	mingap: defects at least 2 blocks apart never halt (any residue), lat1 61%; markov: markov 0/200, uniform 90%
+1RB0RA_0RC1LD_0LD0RE_1LB1LE_1RA0LF_0LC---	nonhalting	N2	
+1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD	nonhalting	N4	mingap: defects at least 5 blocks apart never halt (any residue), lat1 12%
+1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE---	nonhalting	N4	
+1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC	nonhalting	N2	
+1RB0RC_0LC0LE_1RA0RD_1LB1RF_1LC1LB_0RA---	nonhalting	N1	
+1RB0RC_1RC---_1LD1RE_1LE0LD_1RA0LF_0RC0RB	nonhalting	N2	
+1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---	nonhalting	N2	iid: iid 0/200, uniform 64%; markov: markov 0/200, uniform 64%
+1RB0RD_1RC0LF_0LA0RB_1RE---_1LB1RA_0LE0LF	halts	H1	
+1RB0RD_1RC1RB_1LD0LA_1LE0RA_0LF---_0LA0LC	nonhalting	N2	mingap: defects at least 5 blocks apart never halt (any residue), lat1 24%
+1RB0RE_1LC0LB_1RD0LB_1RF0LA_1RC---_0RA0LD	nonhalting	N2	mingap: defects at least 5 blocks apart never halt (any residue), lat1 100%
+1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC	nonhalting	N2	iid: iid 0/200, uniform 100%
+1RB0RE_1LC1LF_1RA0LD_1LB1LA_1RB1RC_---0LA	nonhalting	N2	
+1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF	nonhalting	N2	markov: markov 0/200, uniform 100%
+1RB0RF_1RC0LD_1RD0RA_1LB1LE_0LB0RE_0RD---	nonhalting	N2	
+1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC	halts	H2	iid: iid 0/200, uniform 36%; markov: markov 0/200, uniform 36%
+1RB1LC_1LA1RF_0RD1RD_0RA0LE_1LA0LE_0RC---	nonhalting	N2	
+1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LA---_0RA0RF	halts	H1	
+1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB	nonhalting	N2	mingap: defects at least 2 blocks apart never halt (any residue), lat1 100%
+1RB1LE_0RC1RA_0LD0RB_1LA1LF_0LC1RF_---0LA	nonhalting	N1	
+1RB1LF_0LC0RE_1LA1RD_0LB1LB_1RC1RD_0LD---	nonhalting	N2	
+1RB1LF_1RC1RB_1RD0RB_0LE0LF_---1LD_0LE1LA	nonhalting	N2	markov: markov 0/200, uniform 100%
+1RB1RA_0LC0RA_1RC1LD_0LB1LE_1LF0RC_---0LD	nonhalting	N2	markov: markov 0/200, uniform 52%
+1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF	nonhalting	N2	mingap: defects at least 4 blocks apart never halt (any residue), lat1 10%
+1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---	nonhalting	N1	
+1RB1RE_1LC0RA_1LA0LD_1LB0LF_0RB0LE_0LA---	nonhalting	N2	mingap: defects at least 2 blocks apart never halt (any residue), lat1 26%
