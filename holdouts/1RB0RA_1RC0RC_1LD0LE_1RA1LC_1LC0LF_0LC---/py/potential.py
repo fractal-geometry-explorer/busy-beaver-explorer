@@ -36,7 +36,14 @@ The parities come from the tree of the word (each K or Q closes the V it matches
   gains: 4f + 4 and 4f + 2), and across a subtree V w D it changes by f -> 2^(E_D - E_V) f + gamma, where gamma
   depends only on w, the two modes at D, and (for a bare V Q) the parity of f.
 
-usage: python3 potential.py structure N  check the two subtree laws on rounds 1..N-1
+The inner weight Psi(u) = sum of 2^-h over the K and Q before the last V never grows, except by what the old final
+descent sends into the new word.  This holds because a K-like token answering A moves up by at least one
+(1 + h + 3c), and a Q absorbed by a V answering B is replaced by one new K or Q at a height of at least its own.
+Every other K or Q becomes part of a V or disappears.  With Lambda <= 1 + 3 Psi + 2^-H (balanced word, final
+descent of length H), the calls survive as long as 3 Psi + 2^-H < 1.  `psi` checks the monotonicity.
+
+usage: python3 potential.py psi N        Psi on rounds 1..N-1, with the inflow bound from the old descent
+       python3 potential.py structure N  check the two subtree laws on rounds 1..N-1
        python3 potential.py margin N     the survival sum, sum of 2^-(h+3c) over losing tokens, split into the
                                          inner word and the final descent, with the gains before the descent
        python3 potential.py laws N       check the token law and the height law on rounds 0..N-1
@@ -166,7 +173,40 @@ def check_structure(u, table):
 
 def main():
     cmd, k = sys.argv[1], int(sys.argv[2])
-    if cmd == "structure":
+    if cmd == "psi":
+        def psi(w):
+            last = w.rfind('V')
+            h = 0
+            t = F(0)
+            for i, ch in enumerate(w):
+                if ch != 'V' and i < last:
+                    t += F(1, 2 ** h)
+                h += 1 if ch == 'V' else -1
+            return t
+        u = formulas("VKQ")[3]
+        for r in range(1, k):
+            xs, mode, ns, new = formulas(u)
+            m = mids(u, xs)
+            last = u.rfind('V')
+            h = c = 0
+            inflow = F(0)
+            for j in range(len(u)):
+                left = mode[j + 1]
+                if j >= last and ((m[j] == 'K' and left == 'A') or (m[j] == 'V' and left == 'B')):
+                    inflow += F(1, 2 ** (1 + h + 3 * c)) * (2 if m[j] == 'V' else 1)
+                if m[j] != 'V' and left == 'B':
+                    c += 1
+                h += 1 if u[j] == 'V' else -1
+            p0, p1 = psi(u), psi(new)
+            assert p1 <= p0 + inflow, ("Psi grew", r)
+            H = sum(1 if ch == 'V' else -1 for ch in u[:last]) + 1
+            assert 3 * p0 + F(1, 2 ** H) < 1
+            a = len(u) - len(u.lstrip('V'))
+            print(r, "Psi * 2^a = %.6f" % float(p0 * 2 ** a), "inflow from the descent < 2^-%d" % (
+                (inflow.denominator.bit_length() - inflow.numerator.bit_length()) if inflow else 10 ** 9), "H =", H,
+                flush=True)
+            u = new
+    elif cmd == "structure":
         u = formulas("VKQ")[3]
         table = {}
         for r in range(1, k):

@@ -136,9 +136,15 @@
    "where": "<code>python3 py/potential.py structure 26</code>"
   },
   {
+   "level": "trusted",
+   "title": "The inner weight never grows",
+   "text": "Let Ψ be the sum of 2<sup>−h</sup> over the K and Q before the last V. By the token and height laws, each old K or Q gives at most one new K or Q, never lower. So Ψ(u<sub>r+1</sub>) ≤ Ψ(u<sub>r</sub>) + I<sub>r</sub>, where I<sub>r</sub> comes from the old final descent. Λ ≤ 1 + 3Ψ + 2<sup>−H</sup>, so the calls survive while 3Ψ + 2<sup>−H</sup> &lt; 1. In the run Ψ·2<sup>a</sup> = 1.007843 from round 8 on, and I<sub>r</sub> &lt; 2<sup>−40</sup> from round 9 on. Open: a proof that the inflows stay summable.",
+   "where": "<code>python3 py/potential.py psi 40</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "A normal tick cannot halt (the clock theorem), and by <code>round_step</code> a round cannot halt while its calls reach every V and every token the decoding needs. By the potential σ this holds on every balanced round word with Λ(u) &lt; 2. Open: a set of words that the round map keeps, on which Λ &lt; 2 holds for every round. The plain shape (V<sup>a</sup>, a middle above height a − 1, then a straight descent) is not enough, because random words of that shape leave it.",
+   "text": "A normal tick cannot halt (the clock theorem). By <code>round_step</code>, a round cannot halt while its calls reach every V and every token the decoding needs. By the potential σ this holds on every balanced round word with Λ(u) &lt; 2, and Λ ≤ 1 + 3Ψ + 2<sup>−H</sup>. The inner weight Ψ never grows except by the inflow I<sub>r</sub> from the old final descent. Open: a proof that these inflows stay summable, for example from a lower bound on the descent length H and on the gains inside it.",
    "where": ""
   },
   {

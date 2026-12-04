@@ -312,6 +312,24 @@ runs of closing tokens. It is not a source of fresh randomness. A finite search 
 stay bounded on the words that occur. That means a tree automaton over (g, γ mod a power of 2, modes) whose
 language is kept by the map and keeps the low part of the path frozen. This is the next thing to try.
 
+**The inner weight never grows.** Let Ψ(u) be the sum of 2^(−h) over the K and Q of the word before its last V.
+Under the token and height laws, each K or Q of the old word gives at most one K or Q of the new word, and never a
+lower one:
+
+- a K-like token answering A moves to height 1 + h + 3c, at least one step up;
+- a Q absorbed by a V answering B is replaced by the new K or Q in front of that V, at height h + 3c or more;
+- every other K or Q becomes part of a V or disappears.
+
+So Ψ(u_(r+1)) ≤ Ψ(u_r) + I_r. Here I_r is what the old final descent sends into the new inner word, and the
+descent's heights are raised by 3 at every gain inside it.
+
+On a balanced word with a final descent of length H, Λ ≤ 1 + 3Ψ + 2^(−H). So the calls survive as long as
+3Ψ + 2^(−H) < 1.
+
+`python3 py/potential.py psi 40` checks both points in the run. Ψ·2^a stays at 1.007843 from round 8 on, and I_r
+is below 2^(−40) from round 9 on, below 2^(−1600) by round 36. So a proof now needs only one more fact: the descent
+length H and the gains inside the descent keep the inflows I_r summable, for example I_r ≤ 2^(−H_r) with H_r growing.
+
 **Halting.** The only halting transition is F on 1. F is entered only from E on 1 (0LF), and E only from C on 1 (0LE): the machine halts exactly when C reads a 1 with two 1s to its left, `1 1 C>1`. A normal tick cannot halt (it is proved to reach its end), so a halt can only come
 at a phase end. In the round view, a halt needs a round whose C-calls die out before the last V or Q of the word
 (above). This happens only if Λ(u_r) ≥ 2 for some round word, or if the word stops being balanced. Open: whether that ever happens.
@@ -354,8 +372,8 @@ Open.
   with this table); `roundmap.py direct N` and `roundmap.py check REF` compare it with the plain run and with a list
   of exact round words (`rounds.py` with exact step counts).
 - `py/gen_tokens.py > lean/Tokens.lean`: the one-call rules in Lean.
-- `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N`: the potential σ and the sum Λ on the round words, the claim
-  "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, and the subtree laws of the two registers.
+- `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
+  "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, the subtree laws of the two registers, and the monotonicity of the inner weight Ψ.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10` — compare with `tmrun` at every visit (a few minutes).
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- run 1000` — the phases up to 10^1000 steps.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/gen_clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` — writes `lean/Rules.lean` and `lean/Clock.lean`.
@@ -389,7 +407,7 @@ has Λ(u) < 2. Left:
 python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 7
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 62
-cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py && python3 potential.py rounds 48 && python3 potential.py random 3000 && python3 potential.py laws 30 && python3 potential.py structure 26
+cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py && python3 potential.py rounds 48 && python3 potential.py random 3000 && python3 potential.py laws 30 && python3 potential.py structure 26 && python3 potential.py psi 40
 ```
 
 <!-- related machines: written by holdouts/related.py -->
