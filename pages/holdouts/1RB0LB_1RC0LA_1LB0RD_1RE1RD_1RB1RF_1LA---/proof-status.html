@@ -218,8 +218,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/lean.py run</code>, <code>data/b1_lean5.log</code>, <code>data/b2_lean5.log</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 1.18&times;10<sup>261</sup> (b1) and 8.5&times;10<sup>260</sup> (b2) steps</h3>
-        <p>The lean accelerator runs on from 9.6&times;10<sup>235</sup> steps as restartable jobs (logs <code>data/b1_lean6.log</code>, <code>data/b2_lean6.log</code>). Periods of the low system now take longer to learn than one chunk of a job; a learn in progress is saved every 15 minutes and resumed, and a learn interrupted half way gives the same period, state and step count as one run straight through.</p>
+        <h3>No halt in the first 2.6&times;10<sup>261</sup> (b1) and 2.0&times;10<sup>261</sup> (b2) steps</h3>
+        <p>The lean accelerator runs on from 9.6&times;10<sup>235</sup> steps as restartable jobs (logs <code>data/b1_lean6.log</code>, <code>data/b2_lean6.log</code>). Periods of the low system now take longer to learn than one chunk of a job; a learn in progress is saved every 15 minutes and resumed, and a learn interrupted half way gives the same period, state and step count as one run straight through. The runs were stopped there on 4 December 2026 (the next collapses are far off); their checkpoints are kept.</p>
         <p class="where"><code>py/lean.py run</code>, <code>data/b1_lean6.log</code>, <code>data/b2_lean6.log</code></p>
       </div>
       <div class="card">
@@ -259,6 +259,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The middle collapse in a cut-down window: no halt, not resolved</h3>
         <p>Exact runs of a window around the dying segment (3 or 7 neighbours on the left, 3 on the right, a canonical generator in front, end counter 170) do not halt (the longer one to 1.15&times;10<sup>19</sup> steps) but never come back to the law: the generator region is merged into the collapse, so the left part of the tape cannot be cut off. What the real collapse does, and whether it can halt, is not known. <i>(Resolved by the whole-tape run below.)</i></p>
         <p class="where"><code>python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/midwin.py 7 3 170 3000</code>; output <code>holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/data/b1_midwin_l7q3.txt</code></p>
+      </div>
+      <div class="card">
+        <h3>The twin&rsquo;s next collapse does not halt (tried ahead of time on today&rsquo;s tape)</h3>
+        <p>From the twin&rsquo;s checkpoint at 2.0&times;10<sup>261</sup> steps, the oldest digit set to 2 blocks (same parity) and the middle digits set to T before each carry so that carries reach the far end at once: over 30 carries the oldest digit runs out, is absorbed, the left-over end counter merges, and the far end returns to its usual cycle with the next digit (2,573 blocks) as the oldest. No halt.</p>
+        <p class="where"><code>py/probe_far.py</code>, <code>data/probes/b2_far_collapse_2e261.log</code></p>
       </div>
       <div class="card">
         <h3>The next collapse does not halt (tried ahead of time)</h3>
