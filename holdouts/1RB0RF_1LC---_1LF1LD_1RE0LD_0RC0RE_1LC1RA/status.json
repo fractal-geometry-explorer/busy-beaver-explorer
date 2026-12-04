@@ -118,6 +118,12 @@
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
+   "level": "trusted",
+   "title": "Same orbit as 1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD",
+   "text": "This machine and <a href=\"../1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD/explainer.html\"><code>1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD</code></a> run the same orbit of the same 3/2 map: the word w here equals the word P there at every half-phase, and k = n + 1 (checked for 2,000,000 phases with both trusted maps, <code>tools/py/eqvscreen/jointorbit.py</code>). The two word maps agree on every word state reachable without passing <code>11111</code> or <code>1111011</code>, including the halting entries reached that way, so the two machines halt together unless the orbit reaches one of those words first. Rests on both trusted phase tables; not proved.",
+   "where": "<code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Given the table (sampled, not proved), exactly when the orbit of (w = '', k = 4) meets a halting entry, i.e. a word with four ones in a row and the wrong parity of k. That is a question about the parities of the &times;3/2 sequence k, coupled to the word: Collatz-like.",

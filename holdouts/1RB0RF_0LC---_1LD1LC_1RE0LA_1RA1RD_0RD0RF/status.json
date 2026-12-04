@@ -95,6 +95,12 @@
    "where": "<code>coq/README.md</code>, <code>runz.ml</code> in the start-A folder of the table"
   },
   {
+   "level": "trusted",
+   "title": "Same turning points as 1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC",
+   "text": "For the last 93 left turns of a 3·10<sup>10</sup>-step run, the leftmost cell reached at each turn is that of <a href=\"../1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC/explainer.html\"><code>1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC</code></a> shifted by one cell. Observed, not proved.",
+   "where": "<code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The machine stops only on <code>A&gt; 0 1</code>; inside a run of one level the proved conversions never produce it, so the question is about the boundaries between levels and the right end, where new levels form; their rules were not derived.",

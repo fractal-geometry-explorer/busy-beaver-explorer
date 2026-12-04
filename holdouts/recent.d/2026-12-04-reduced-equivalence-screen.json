@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-04",
+ "prs": [],
+ "kind": "structure",
+ "title": "Equivalence screen at the level of reduced systems: four new relations among open holdouts",
+ "text": "Every holdout's sequence of turning points, compared up to mirroring, index shift and affine change of counts, recovers 194 of the 203 busycoq equivalences it can test and finds four relations no earlier screen had. 1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD and 1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA run the same orbit of the same 3/2 map with the same words (k = n + 1), checked for 2,000,000 phases with both trusted maps, so the first machine's run now reaches about 10<sup>704,000</sup> steps; the maps part only after the word 11111. 1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD and 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- have identical tapes at every left turn to 2·10<sup>11</sup> steps. 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA is 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA with every block of ones doubled, to 1.2·10<sup>11</sup> steps. Three open machines share every left turn with a machine that busycoq PR 82 or 93 proves halts. None is proved yet; see holdouts/REDUCED_EQUIVALENCE_SCREEN.md.",
+ "rests": "trusted",
+ "machines": [
+  "1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD",
+  "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA",
+  "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD",
+  "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---",
+  "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
+  "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA",
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA",
+  "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE",
+  "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC",
+  "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF"
+ ]
+}

@@ -113,6 +113,12 @@
    "where": "README; <code>tmrun</code>, <code>tokrun</code> runs"
   },
   {
+   "level": "trusted",
+   "title": "The run of 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA with every block of ones doubled",
+   "text": "At every right turn, the list of runs of 1s on this tape is exactly twice that of <a href=\"../1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/explainer.html\"><code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code></a> at its corresponding turn (1<sup>234</sup> for 1<sup>117</sup>, 1<sup>2</sup> for 1<sup>1</sup>): 473 of 474 right turns agree, all but the first, through 1.2·10<sup>11</sup> steps here and 2.0·10<sup>10</sup> there (<code>tools/c/evcmp.c</code>). If this holds forever, the two machines are one question. Observed, not proved.",
+   "where": "<code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Halting is (heuristically) equivalent to a chain starting at a power of two. The 5-cell closed language agrees on where: it allows a halt only at the left wall, D reading 0 with one 1 to its left and blank beyond. If the chain starts behave like random numbers of size N, the chance of a power of two is about log₂N/N per chain, and the starts grow, so the expected number of hits converges: probably never halts, but nothing here proves it.",
