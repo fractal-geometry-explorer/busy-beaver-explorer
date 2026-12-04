@@ -208,7 +208,7 @@ answer: nothing proved keeps a drift out of the window. The three machines whose
 the list and over every residue: at list position 3 (a round lowers that block by 450) every even a < 450, at
 position 7 (281,250 per round) every even a < 600, each with every even drift d = b - 5a in [-40, 40], run exactly
 for 12 more left-end events from the list of event 60 (`data/f05_danger_depth_p3.json`, `data/f05_danger_depth_p7.json`;
-21,277 runs). The halting pairs are exactly (a mod 18, d) in {(0, -10), (0, -2), (0, 0), (6, -4), (10, -6), (14, -8)}
+21,425 runs). The halting pairs are exactly (a mod 18, d) in {(0, -10), (0, -2), (0, 0), (6, -4), (10, -6), (14, -8)}
 for every a >= 2, the same six classes as at positions 1 and 2. So the window is absolute: a drift within 10 of 0,
 whatever the depth, while new drifts at block j are spread over about 18·5^(j+1).
 
