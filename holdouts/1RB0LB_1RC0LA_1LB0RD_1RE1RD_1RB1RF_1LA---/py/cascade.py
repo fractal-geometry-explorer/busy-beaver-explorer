@@ -18,8 +18,10 @@ run v0, then two more digits (Z, O, T or the end) with runs v1, v2, until the wa
 
 * if v0, v1 and v2 are large (6 or more), every collapse ends back in Z, O and T digits, after 1 to 13 carries;
 * every halt needs a small run next to the collapse: v0 <= 2, or v0 <= 5 with digit k+1 a T of run 0;
-* the only steps of these collapses missing from the Lean table are the wall b5_3 followed by a Z, a T or the end
-  (the table has b5_3 followed by an O).  There the carry goes on past b5_3: b5_3 then T digits then a stop.
+* for these large runs no step is missing from the Lean table.  The last ones missing (until 4 December 2026) were
+  the wall b5_3 followed by a Z, a T or the end, where the carry goes on past b5_3 into a second chain of T digits;
+  lean/Stops.lean now has them (`b53Gen`, `sweep_b5_3_*`).  The steps still missing are all in starts with 5 or
+  fewer blocks next to the collapse (where halting is possible).
 
 `check` runs the mirror machine directly (no model) from tapes built from the table, with runs of a few hundred in
 place of the large ones: the halting starts must halt, the others must not halt within the step limit.
@@ -148,6 +150,8 @@ def local(which):
             shapes[' '.join(w.split(']')[1] for w in m.split()[:2])] += n
     for s, n in sorted(shapes.items()):
         print('#   %s  (%d times)' % (s, n))
+    if not shapes:
+        print('#   none')
     for k in sorted(res):
         print('%d %s %s %s %s %s %s' % k, res[k][0], res[k][1])
     return res

@@ -69,11 +69,11 @@ def eval_str(s, env):
 
 def chain_pat(txt):
     """'rs ++ [s + 1]' -> list of lin patterns for the top part"""
-    m = re.fullmatch(r'\s*\(?rs\)? \+\+ \[(.*)\]\s*', txt)
+    m = re.fullmatch(r'\s*\(?(rs2?)\)? \+\+ \[(.*)\]\s*', txt)
     if m:
-        return [D.lin_parse(x.replace('(', '').replace(')', '')) for x in m.group(1).split(',')]
-    assert txt.strip() == 'rs', txt
-    return []
+        return m.group(1), [D.lin_parse(x.replace('(', '').replace(')', '')) for x in m.group(2).split(',')]
+    assert txt.strip() in ('rs', 'rs2'), txt
+    return txt.strip(), []
 
 
 def bind(pat, val, env):
@@ -104,7 +104,7 @@ class Rule:
         i = 0
         for tok in self.ind[0]:
             if tok[0] == 'Tc':
-                tops = chain_pat(tok[1])
+                lname, tops = chain_pat(tok[1])
                 j = i
                 while j < len(ds) and ds[j][0] == ('blk', 3, 3):
                     j += 1
@@ -114,7 +114,7 @@ class Rule:
                 for p, r in zip(tops, ch[len(ch) - len(tops):]):
                     if not bind(p, r, env):
                         return None
-                env['rs'] = ch[:len(ch) - len(tops)]
+                env[lname] = ch[:len(ch) - len(tops)]
                 i = j
                 continue
             if i >= len(ds):
@@ -154,7 +154,7 @@ class Rule:
         out = []
         for tok in self.outd[0]:
             if tok[0] == 'Zc':
-                out += [(('blk', 1, 5), r) for r in env['rs']]
+                out += [(('blk', 1, 5), r) for r in env[tok[1].strip('() ')]]
             elif tok[0] == 'Tc':
                 raise AssertionError
             else:
@@ -178,8 +178,8 @@ class Rule:
         return out
 
     def steps(self, env):
-        rs = env.get('rs', [])
-        s = self.count.replace('costE rs', str(sum(10 * r + 14 for r in rs))).replace(
+        rs, rs2 = env.get('rs', []), env.get('rs2', [])
+        s = self.count.replace('cost rs2', str(sum(12 * r + 16 for r in rs2))).replace('costE rs', str(sum(10 * r + 14 for r in rs))).replace(
             'cost rs', str(sum(12 * r + 16 for r in rs)))
         return eval_str(s, env)
 

@@ -92,3 +92,28 @@ theorem sweepGenE0 (z k : Nat) (rs tops : List Nat) (ht : tops ≠ []) (S M : Ta
   rw [hc] at this
   exact this.trans (congrArg (fun r => some (⟨blank, r, .A⟩ : Config)) e5)
 
+
+/-! ## A carry that runs on past b5_3
+
+The wall b5_3 right after the top T digit is crossed like a T digit (`fwdB53`), and the carry goes on into the
+T digits after it.  On the way back the top digit keeps its blocks and b5_3 becomes b1_7 (`retB53`). -/
+
+/-- **Past b5_3, for any second chain and any stop part.**  If, after the carry has crossed the T digits `tops`,
+the machine comes back in `k` steps to the boundary where the way back starts, then the same holds for the top T
+digit (`s + 1` blocks), b5_3 (`w` blocks), any list `rs` of T digits and then `tops`: the digits of `rs` become Z
+digits with the same runs. -/
+theorem b53Gen (s w k : Nat) (rs tops : List Nat) (S N M : Tape)
+    (h : ∀ X, steps k ⟨Hacc tops X, S, .D⟩ = some ⟨app [true, true, true] X, N, .A⟩)
+    (hN : N = app [false, false, false, false, false, false] (app [false, false, true] M)) (X : Tape) :
+    steps (4 * w + 8 + (fcost (rs ++ tops) + (k + (bcost rs + (8 * s + 8 * w + 30)))))
+      ⟨Hacc [s + 1] X, cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep w [false, false, false, true] (Tc (rs ++ tops) S))))))))), .D⟩
+      = some ⟨app [true, true, true] X, app [false, false, false, false, false, false] (app [false, false, true] (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep w [false, false, false, true] (app [false, false, false, false, false, true] (Wacc rs.reverse M))))))))))))), .A⟩ := by
+  subst hN
+  have h1 := fwdB53 w (Hacc [s + 1] X) (Tc (rs ++ tops) S)
+  have h2 := fwdChain (rs ++ tops) (rep w [false, true, true, true] (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (Hacc [s + 1] X)))))))))) S
+  rw [Hacc_append] at h2
+  have h3 := h (Hacc rs (rep w [false, true, true, true] (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (Hacc [s + 1] X)))))))))))
+  have h4 := retChain rs.reverse (rep w [false, true, true, true] (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (Hacc [s + 1] X)))))))))) M
+  rw [← Hacc_eq, bcost_reverse] at h4
+  have h5 := retB53 s w X (Wacc rs.reverse M)
+  exact steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 h5)))

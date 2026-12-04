@@ -59,6 +59,13 @@ SHAPES_E0 = [('b2_3_b1_2', ('b1_2', 'b2_3'), ('v', 0)), ('b2_3_b1_1', ('b1_1', '
 SHAPES_END = [('end', (), ()), ('end_b1_1', ('b1_1',), (0,)), ('end_b1_2', ('b1_2',), (0,)),
               ('end_b2_5', ('b2_5',), (0,)), ('end_b1_1_b2_1', ('b2_1', 'b1_1'), (0, 0))]
 SHAPES_END_E0 = [('end_b2_3', ('b2_3',), (0,)), ('end_b4_3', ('b4_3',), (0,))]
+# b5_3 after the top T digit (4 December 2026): the carry crosses b5_3 like a T digit and goes on.  Stopping right
+# after it (on Z, on a T digit with no block, or at the end of the tape): one symbolic run each, top digit s + 1 only
+SHAPES_B53 = [('b5_3_Z', ('Z', 'b5_3'), ('v', 'w')), ('b5_3_T0_Z', ('Z', 'T', 'b5_3'), ('v', 0, 'w')),
+              ('b5_3_T0_O', ('O', 'T', 'b5_3'), ('v', 0, 'w')), ('end_b5_3', ('b5_3',), ('w',)),
+              ('end_b5_3_T0', ('T', 'b5_3'), (0, 'w'))]
+# ... or after more T digits: the stop parts of the second chain, as `stopW_` / `borrowW_` of the shapes above
+B53_INNER = [('Z', 'v'), ('O', 'v'), ('end', '')]
 
 
 def wall(n):
@@ -114,8 +121,10 @@ def main():
     sample = lambda c: (c.state == A and len(c.left) == 1 and isinstance(c.left[0], Blank) and not c.steps.is_zero()
                         and c.right[:3] == [0, 0, 1])
     pieces, sweeps, e0pieces, e0sweeps = [], [], [], []
+    info = {}
     qa = rel.get('A', 'A')
-    for name, walls, runs in SHAPES + SHAPES_END:
+    for name, walls, runs in SHAPES + SHAPES_END + SHAPES_B53:
+        b53 = (name, walls, runs) in SHAPES_B53
         tail, Lb, La = ('0^inf', '', '') if name.startswith('end') else ('L', ' (L : Tape)', ' L')
         cl = cells(walls, runs)
         vs = sorted({r for r in runs if r != 0 for r in [r.split('+')[0]]})
@@ -124,7 +133,7 @@ def main():
                 ('bottom', '0^inf %s> 0 0 1 (0001)^z %s %s' % (qa, cl, tail),
                  'No T digit: the carry stops on %s at the bottom.' % what),
                 ('bottomT0', '0^inf %s> 0 0 1 (0001)^z 0 0 0 1 1 1 %s %s' % (qa, cl, tail),
-                 'A borrow at the bottom: one T digit with no block, then %s.' % what)]:
+                 'A borrow at the bottom: one T digit with no block, then %s.' % what)][:0 if b53 else 2]:
             fin = run_to(m, start, sample)
             text, _ = symtm.prove(m, '%s_%s' % (kind, name), Config.parse(start), fin, doc=doc, rotate=True,
                                   count_first=True, max_seg=400)
@@ -133,7 +142,7 @@ def main():
                 ('stopW', '(1110)^s+1', '[s + 1]', ['s'],
                  'The carry stops on %s after a top T digit of `s + 1` blocks.' % what),
                 ('borrowW', '(1110)^r 1 1 1 0 1 1', '[r, 0]', ['r'],
-                 'A borrow: the carry stops on %s after a T digit of `r` blocks and one with no block.' % what)]:
+                 'A borrow: the carry stops on %s after a T digit of `r` blocks and one with no block.' % what)][:1 if b53 else 2]:
             start = 'X 1 1 1 0 1 1 %s D> %s %s' % (top, cl, tail)
             fin = run_to(m, start, back)
             text, _ = symtm.prove(m, '%s_%s' % (kind, name), Config.parse(start), fin, doc=doc, rotate=True,
@@ -145,6 +154,7 @@ def main():
             S = symtm.right_term(Config.parse(start).right)
             Mt = symtm.right_term(mt)
             tl = [symtm.parse_lin(x) for x in tops.strip('[]').split(', ')]
+            info[(kind, name)] = (K, S, Mt, hN)
             tot = sum((lin(4) * t + lin(6) for t in tl), lin(0)) + fin.steps + lin(21)
             sname = 'sweep_%s' % name if kind == 'stopW' else 'borrow_%s' % name
             sdoc = ('**The sweep stopping on %s, for every list `rs` of T digits** in front of the top one (%s).  The '
@@ -220,6 +230,59 @@ def main():
                     K, tops, S, Mt, kind, name, ' '.join(allv), La),
                 '  rw [show fcost %s + (%s) + 14 = %s by simp [fcost] <;> omega] at h' % (tops, K, tot.lean()),
                 '  exact h', '']))
+    # ---- past b5_3: the pieces fwdB53 and retB53, then b53Gen (stops_lean.lean.in) with each stop part after it
+    qd = STATES.index('D')
+    fwd_end = lambda c: c.state == qd and len(c.right) == 1 and isinstance(c.right[0], Ctx) and not c.steps.is_zero()
+    b53pieces = []
+    for nm, start, stop, doc in [
+            ('fwdB53', 'X D> 0 0 0 1 1 1 1 1 (0001)^w R', fwd_end,
+             'Crossing the wall b5_3 and its `w` blocks forward, like a T digit.'),
+            ('retB53', 'X 1 1 1 0 1 1 (1110)^s+1 1 1 1 0 1 1 1 1 (1110)^w 1 1 1 %s> 0 0 0 0 0 0 0 0 1 M' % qa, back,
+             'Back over b5_3 (`w` blocks) and the top T digit (`s + 1` blocks): the top digit keeps its blocks, b5_3 '
+             'becomes b1_7.')]:
+        fin = run_to(m, start, stop)
+        text, _ = symtm.prove(m, nm, Config.parse(start), fin, doc=doc, rotate=True, count_first=True, max_seg=400)
+        b53pieces.append(text)
+    import re as _re
+    ren = lambda txt, a, b: _re.sub(r'\b%s\b' % a, b, txt)
+    for iname, ivar in B53_INNER:
+        for kind, tops, tv, tl in [('stopW', '[t + 1]', 't', [lin(1) * symtm.parse_lin('t') + lin(1)]),
+                                   ('borrowW', '[r, 0]', 'r', [symtm.parse_lin('r'), lin(0)])]:
+            K, S2, Mt2, hN2 = info[(kind, iname)]
+            if kind == 'stopW':
+                K, S2, Mt2, hN2 = [ren(x, 's', 't') for x in (K, S2, Mt2, hN2)]
+            hasL = iname != 'end'
+            Lb, La = (' (L : Tape)', ' L') if hasL else ('', '')
+            allv = sorted({'s', 'w', tv} | ({ivar} if ivar else set()))
+            S = ('cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (w) '
+                 '[false, false, false, true] (Tc (rs2 ++ %s) (%s))))))))))' % (tops, S2))
+            Mw = ('rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false '
+                  '(cons false (cons false (cons true (rep (w) [false, false, false, true] (app [false, false, false, false, '
+                  'false, true] (Wacc rs2.reverse (%s))))))))))))' % Mt2)
+            Mz = Mw.replace('app [false, false, false, false, false, true] (Wacc rs2.reverse (%s))' % Mt2,
+                            'Zc rs2 (app [false, false, false, false, false, true] (%s))' % Mt2)
+            Klin = symtm.parse_lin(K.replace('(', '').replace(')', '')) if '(' in K else symtm.parse_lin(K)
+            tot = (lin(4) * symtm.parse_lin('s') + lin(10) + lin(4) * symtm.parse_lin('w') + lin(8)
+                   + sum((lin(4) * t + lin(6) for t in tl), lin(0)) + Klin
+                   + lin(8) * symtm.parse_lin('s') + lin(8) * symtm.parse_lin('w') + lin(30) + lin(21))
+            sname = '%s_b5_3_chain%s_%s' % ('sweep', '' if kind == 'stopW' else 'B', iname)
+            stopdoc = 'the end of the tape' if iname == 'end' else '%s (`v` blocks)' % iname
+            sdoc = ('**The carry runs on past b5_3, for every two lists of T digits.**  T digits `rs`, the top T digit '
+                    '(`s + 1` blocks), b5_3 (`w` blocks), T digits `rs2`, then %s and the stop on %s.  The T digits '
+                    'of `rs` and `rs2` become Z digits with the same runs, the top digit becomes a Z digit with all '
+                    'its blocks, b5_3 becomes b1_7, the end run gains 2 blocks.' % (
+                        'a top T digit of `t + 1` blocks' if kind == 'stopW' else
+                        'a T digit of `r` blocks and one with no block', stopdoc))
+            sweeps.append('\n'.join([
+                '/-- %s -/' % sdoc,
+                'theorem %s (z %s : Nat) (rs rs2 : List Nat)%s :' % (sname, ' '.join(allv), Lb),
+                '    steps (12 * z + cost rs + (cost rs2 + (%s)))' % tot.lean(),
+                '      ⟨blank, app [false, false, true] (rep z [false, false, false, true] (Tc (rs ++ [s + 1]) (%s))), .%s⟩' % (S, qa),
+                '      = some ⟨blank, app [false, false, true] (rep (z + 2) [false, false, false, true] (Zc rs (app [false, false, false, false, false, true] (%s)))), .%s⟩ := by' % (Mz, qa),
+                '  have h := sweepGen z _ rs [s + 1] (by simp) (%s) _ (%s) (b53Gen s w (%s) rs2 %s (%s) _ (%s) (fun X => %s_%s %s X%s) (%s)) rfl' % (
+                    S, Mw, K, tops, S2, Mt2, kind, iname, ' '.join([tv] + ([ivar] if ivar else [])), La, hN2),
+                '  rw [Wacc_eq, Zacc_eq, List.reverse_reverse, show fcost [s + 1] + (4 * w + 8 + (fcost (rs2 ++ %s) + ((%s) + (bcost rs2 + (8 * s + 8 * w + 30))))) + 21 = cost rs2 + (%s) by rw [fcost_append, ← cost_split]; simp only [fcost]; omega] at h' % (tops, K, tot.lean()),
+                '  exact h', '']))
     hand = open(os.path.join(HERE, 'stops_lean.lean.in')).read()
     for q in 'AB':
         hand = hand.replace('.%s⟩' % q, '.@%s⟩' % q)
@@ -232,7 +295,7 @@ def main():
             'edit by hand.' % (M[which], which))
     out = symtm.rules_file('Chain', NS[which], pieces, head)
     end = 'end %s' % NS[which]
-    out = out.rstrip()[:-len(end)] + '\n'.join(e0pieces) + '\n' + hand + '\n' + '\n'.join(sweeps) + '\n'.join(e0sweeps) + end + '\n'
+    out = out.rstrip()[:-len(end)] + '\n'.join(e0pieces) + '\n' + '\n'.join(b53pieces) + '\n' + hand + '\n' + '\n'.join(sweeps) + '\n'.join(e0sweeps) + end + '\n'
     path = os.path.join(ROOT, 'holdouts', M[which], 'lean', 'Stops.lean')
     if '--check' in sys.argv:
         same = os.path.exists(path) and open(path).read() == out

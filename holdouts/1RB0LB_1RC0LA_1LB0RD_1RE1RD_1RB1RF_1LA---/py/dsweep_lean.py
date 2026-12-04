@@ -148,7 +148,7 @@ def parse_term(s):
 
 def theorems(which):
     src = open(os.path.join(ROOT, 'holdouts', M[which], 'lean', 'Stops.lean')).read()
-    pat = re.compile(r'theorem (\w+) \(([^)]*) : Nat\)( \(rs : List Nat\))?( \(L : Tape\))? :\n(.*?) := by', re.S)
+    pat = re.compile(r'theorem (\w+) \(([^)]*) : Nat\)( \(rs(?: rs2)? : List Nat\))?( \(L : Tape\))? :\n(.*?) := by', re.S)
     res = []
     for m in pat.finditer(src):
         name = m.group(1)
@@ -158,7 +158,7 @@ def theorems(which):
         cnt = re.match(r'\s*steps \((.*?)\)\s*⟨', body, re.S).group(1)
         lhs, rhs = body.split('= some')
         tape = lambda s: re.search(r'⟨blank, (.*), \.\w⟩', s, re.S).group(1)
-        res.append(dict(name=name, args=m.group(2).split(), rs=bool(m.group(3)), hasL=bool(m.group(4)), count=cnt,
+        res.append(dict(name=name, args=m.group(2).split(), rs=bool(m.group(3)), rs2='rs2' in (m.group(3) or ''), hasL=bool(m.group(4)), count=cnt,
                         inp=parse_term(tape(lhs)), out=parse_term(tape(rhs))))
     return res
 
@@ -184,6 +184,12 @@ def normalize(items):
     i = 0
     while i < len(out):
         x = out[i]
+        if x[0] == 'rep' and x[2] == '0010' and [y[1] if y[0] == 'b' else None for y in out[i + 1:i + 4]] != [0, 0, 1]:
+            # 0 (0010)^n = (0001)^n 0 (lemma rep_0_0010; after b5_3)
+            assert i and out[i - 1] == ('b', 0), out
+            out[i - 1:i + 1] = [('rep', x[1], '0001'), ('b', 0)]
+            i -= 1
+            continue
         if x[0] == 'rep' and x[2] == '0010':
             nxt = out[i + 1:i + 4]
             assert [y[1] if y[0] == 'b' else None for y in nxt] == [0, 0, 1], out
@@ -480,6 +486,10 @@ theorem rep_0010 (n : Nat) (s : Tape) :
       = cons false (cons false (cons true (rep n [false, false, false, true] s))) :=
   (rep_rotate n [false, false, true] [false, false, false, true] [false, false, true, false] rfl s).symm
 
+theorem rep_0_0010 (n : Nat) (s : Tape) :
+    cons false (rep n [false, false, true, false] s) = rep n [false, false, false, true] (cons false s) :=
+  rep_rotate n [false] [false, false, true, false] [false, false, false, true] rfl s
+
 theorem blank_zeros (k : Nat) : app (List.replicate k false) blank = blank := by
   induction k with
   | zero => rfl
@@ -529,7 +539,7 @@ def main():
     qa = QA[which]
     ths = theorems(which)
     NF = ('cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, '
-          'List.nil_append, app_append\', app_cons, app_nil, rep_add, rep_succ\', rep_zero, rep_0010, rep_shift, Nat.add_zero')
+          'List.nil_append, app_append\', app_cons, app_nil, rep_add, rep_succ\', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero')
     dthms, ctors, rules = [], [], []
     only = os.environ.get('DSW_ONLY')
     for th in ths:
@@ -566,7 +576,7 @@ def main():
             inst = ' '.join(paren(lin_lean(sub[a])) if a in sub else a for a in args)
             hasL = tail not in ('nil',)
             bnd = '(%s : Nat)' % ' '.join(vs) if vs else ''
-            bnd += ' (rs : List Nat)' if th['rs'] else ''
+            bnd += (' (rs rs2 : List Nat)' if th['rs2'] else ' (rs : List Nat)') if th['rs'] else ''
             bnd += ' (L : List (Wall × Nat))' if tail != 'nil' else ''
             intape = items_lean(subst_items(th['inp'], sub), '(%s)' % Lt)
             outtape = items_lean(subst_items(th['out'], sub), '(%s)' % Lt)
@@ -574,7 +584,7 @@ def main():
                 '/-- `%s`%s on digit lists. -/' % (th['name'], (' (case `%s`)' % suf[1:]) if suf else ''),
                 'theorem %s %s :' % (nm, bnd),
                 '    steps (%s) (cfgOf (%s)) = some (cfgOf (%s)) := by' % (cnt, inl, outl),
-                '  have h := %s %s%s%s' % (th['name'], inst, ' rs' if th['rs'] else '', (' (%s)' % Lt) if th['hasL'] else ''),
+                '  have h := %s %s%s%s' % (th['name'], inst, (' rs rs2' if th['rs2'] else ' rs') if th['rs'] else '', (' (%s)' % Lt) if th['hasL'] else ''),
                 '  have e1 : tapeOf (%s) blank = %s := by' % (inl, intape),
                 '    simp only [%s]' % NF,
                 '  have e2 : tapeOf (%s) blank = %s := by' % (outl, outtape),
@@ -582,7 +592,7 @@ def main():
                 '  simp only [cfgOf, e1, e2]',
                 '  exact h', '']))
             ctors.append('  | %s %s : Sw (%s) (%s) (%s)' % (nm[2:], bnd, inl, cnt, outl))
-            names = vs + (['rs'] if th['rs'] else []) + (['L'] if tail != 'nil' else [])
+            names = vs + (['rs'] if th['rs'] else []) + (['rs2'] if th['rs2'] else []) + (['L'] if tail != 'nil' else [])
             rules.append((nm, inl, cnt, outl, names))
     # relation
     rel = ['/-- One sweep on digit lists: a constructor for each case of each sweep theorem. -/',
