@@ -84,14 +84,15 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>The same cascade of counters as its relative 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---: at the left end a base-3 counter N with 3-cell digits, at the right binary counters with 4-cell digits that obey the stream laws of the F02 two-word sweepers, and between them a middle part that is not decoded. The laws of N and of the binary streams are proved in Lean for every size.</p>
-    <p class="asof">Status as of 16 November 2026.</p>
+    <p class="asof">Status as of 4 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> No halt in LONGRUN_STEPS steps of the C simulator; Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and the laws of the outer parts of the tape for every size.</p>
+      <p><b>The question is open.</b> No halt in 10<sup>11</sup> steps of the C simulator, nor in about 10<sup>322</sup> events followed with the stage law (December 2026); Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and the laws of the outer parts of the tape for every size.</p>
       <p><b>Where a halt would come from.</b> Only F1 halts and F is entered only from D reading 1 (<code>1LF</code>): rarely (15 times in 10<sup>8</sup> steps), always with a 0 left of D.</p>
       <p><b>What is missing.</b> The rules of the middle part between N and the binary counters, and of the rare events.</p>
+      <p><b>The middle is decoded (December 2026).</b> It is the stage layout of the sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: base-3 words parted by <code>1010</code> on the left of the event cell, the chain of binary words on its right. That sibling's Lean proof of the stage law (<code>chain_event</code>) checks for this table too (three rows through F are dropped, none used). With it the run was followed through 458 stages, about 10<sup>322</sup> events, with no halt. A halt can only come at a change of stage, whose law is not yet closed.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -142,6 +143,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The stream laws of the F02 sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- hold for this machine: in tokens <code>z = 00</code>, <code>a = 10</code>, <code>c = 01</code>, a visit in state B to an a/z stream is a binary increment, a visit in state A to the counter M (digits <code>z c</code>, <code>c c</code>) adds one and wraps, sending three visits into the stream after it.</p>
         <p class="where"><code>vb_even</code>, <code>vb_odd</code>, <code>ve_odd</code>, <code>m_inc</code>, <code>m_wrap</code>, <code>lean/Stream.lean</code> (26 rows in <code>lean/VisitR.lean</code>)</p>
       </div>
+      <div class="card">
+        <h3>The stage law, for every size</h3>
+        <p>One event of the stage layout: the left base-3 words get one increment (a wrap sends 2 to the next word), the right chain moves by the chain law (Z + 1; with Z empty one unit into the chain), for every list of left words, every chain and any tape beyond either end; also with an open last item and through the half-digit item.</p>
+        <p class="where"><code>lean/Stage.lean</code> (<code>chain_event</code>, <code>chain_event_open</code>), <code>lean/Junction.lean</code> (<code>chain_event_junction</code>), <code>lean/Layers.lean</code>, <code>lean/Visit.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -172,6 +178,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>11</sup> steps</h3>
         <p>The C simulator runs 10<sup>11</sup> steps from blank tape without a halt; at the end cells -202 to 47 (250 cells), 106 ones; F entered 22 times in all.</p>
         <p class="where"><code>c/longrun.c</code></p>
+      </div>
+      <div class="card">
+        <h3>458 stages, about 10^322 events, no halt</h3>
+        <p>From step 10<sup>8</sup> on, the run followed with the ported stage law: 5,572 consecutive pairs of events run cell by cell follow the law and none fail; jumps by the law iterated, 22,318 spot-check events with 0 mismatches; every change of stage run cell by cell; stopped by a time limit.</p>
+        <p class="where"><code>python3 holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/stagerun.py 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA--- 100000000 1000</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

@@ -65,12 +65,6 @@
   },
   {
    "level": "trusted",
-   "title": "Related holdouts",
-   "text": "The same table as 1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
-   "where": "<code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)"
-  },
-  {
-   "level": "trusted",
    "title": "No halt in the first 6.92&middot;10<sup>15</sup> steps (exact macro run, counters-a pass)",
    "text": "The macro simulator <code>msim_ca.c</code> (the exact block simulator <code>msim.c</code> of <code>holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA</code>, blocks of 8 cells, runs of equal blocks crossed in one go when the crossing is a steady state, every macro step a run of the machine counted step for step) gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after about 10<sup>10</sup> steps (<code>check_msim_ca.py check 1e10</code>). From blank tape it ran 6,922,728,149,771,687 steps without a halt (24 minutes, stopped by the time limit; about 11,000 runs on the tape at the end). This is a bounded run and says nothing about later steps.",
    "where": "<code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/msim_ca.c</code>, <code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py</code>; <code>python3 holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py deep 1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC 1e22 33554432</code>"
@@ -80,6 +74,12 @@
    "title": "The one door to the halt is never approached",
    "text": "DeepMind's Lean file (cryptids PR 58) proves an invariant <code>Inv189</code> that holds from blank tape and that every step keeps, except one family that halts: mode C10 with the right stack starting <code>(0, b), p</code> with b &equiv; 0 (mod 3) (<code>mode_C10_zero_s0_cons_halts</code>), on the tape C reading 0 followed by <code>1 0 1</code>. In the first 2&middot;10<sup>9</sup> steps C reads 0 with the next three cells <code>100</code> 43,480,048 times, <code>110</code> 33 times, <code>000</code> 23,370 times, <code>010</code> 23,503 times, and never <code>101</code> (the halt) or <code>111</code>. A proof that the cell after <code>C&gt;0 1 0</code> is always 0 would decide the machine.",
    "where": "<code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/near.c</code> (<code>near MACHINE 2000000000 C 3</code>); README, section &ldquo;Counters-a pass&rdquo;"
+  },
+  {
+   "level": "trusted",
+   "title": "Related holdouts",
+   "text": "The same table as 1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
+   "where": "<code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)"
   }
  ],
  "check": [

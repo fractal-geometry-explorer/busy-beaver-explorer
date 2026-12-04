@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open, partly decoded.</b> At the left end of the tape the machine runs a doubling chain: a block of x ones becomes 2x+12 ones each time an item <code>1^7 0</code> follows it, by a transfer that moves the ones two at a time into copies of <code>10</code> (both proved in Lean). The chains make the giant blocks of ones and take nearly all the running time. What the sweeps do to the rest of the word, and so how long each chain gets, is not decoded; no halt in 7.3&middot;10<sup>12</sup> steps.</p>
+      <p><b>Open, partly decoded.</b> At the left end of the tape the machine runs a doubling chain: a block of x ones becomes 2x+12 ones each time an item <code>1^7 0</code> follows it, by a transfer that moves the ones two at a time into copies of <code>10</code> (both proved in Lean). The chains make the giant blocks of ones and take nearly all the running time. What the sweeps do to the rest of the word, and so how long each chain gets, is not decoded; no halt in 1.92&middot;10<sup>14</sup> steps (run-length accelerator).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -160,6 +160,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 7.3&middot;10<sup>12</sup> steps</h3>
         <p>A C simulator that applies the transfer in closed form and steps the machine cell by cell otherwise reaches step 7,298,767,517,608 (tape 5,146,290 cells) without a halt. Its left-end configurations are checked against the plain machine for the first 3&middot;10<sup>8</sup> steps (122 configurations, all on the plain run). Chains seen: blocks of 181, 373, &hellip;, 24,565 ones (ending at step 2.8&middot;10<sup>9</sup>), then up to 786,429 ones (step 2.9&middot;10<sup>12</sup>) and 786,421 ones (step 5.8&middot;10<sup>12</sup>); every long chain so far passes through 3,061, 6,133, 12,277 ones.</p>
         <p class="where"><code>holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/c/transfer.c</code> with <code>10000000000000 150 1000</code>; <code>holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/py/check_transfer.py</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 1.92&middot;10<sup>14</sup> steps (run-length accelerator)</h3>
+        <p><code>tools/c/rleaccel.cpp</code> (setting chosen by its probe: blocks of 4 with the back symbol; runs of a block crossed in one step, and cycle jumps used only after the one-cycle rule has been proved symbolically) ran 20 minutes on 4 December 2026: 7,232,200,000 macro steps, 192,033,068,474,630 machine steps, no halt; it learned 258 cycle rules and made 442 jumps; the tape is then 17,787,144 cells wide. DeepMind's stack reduction (<code>M_1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RFHHH_1LE1RA.lean</code>, modes A, B, C, E over runs of 1s separated by single 0s) moves one block per step and has no era rules; the doubling chain proved here is the only closed-form era known.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; ./rleaccel 1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA 4b 7232200000</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

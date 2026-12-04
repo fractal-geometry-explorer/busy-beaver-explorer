@@ -84,7 +84,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>The run is a cascade of counters: at the left end a base-3 counter N with 3-cell digits (the wall of <code>101</code>s of the first look is made of its top digits), at the right binary counters with 4-cell digits that obey the stream laws of the F02 two-word sweepers, and between them a middle part that is not decoded and grows about 15 cells per tenfold time. The laws of N and of the binary streams are proved in Lean for every size.</p>
-    <p class="asof">Status as of 16 November 2026.</p>
+    <p class="asof">Status as of 4 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -92,6 +92,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <p><b>The question is open.</b> No halt in 10<sup>11</sup> steps of the C simulator; Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and the laws of the outer parts of the tape for every size.</p>
       <p><b>Where a halt would come from.</b> Only F1 halts and F is entered only from D reading 1 (<code>0LF</code>). That is rare: 82 times in 10<sup>11</sup> steps, in three kinds of events (at the right end, a second series near it, and cascades that walk into N), always with a 0 left of D.</p>
       <p><b>What is missing.</b> The middle part between N and the binary counters: it is where the time goes and where the rare events start. Without its rules there is no macro-level accelerator and no invariant.</p>
+      <p><b>The middle is decoded (December 2026, trusted).</b> It is the stage layout of the family: base-3 words parted by <code>1010</code> left of the event cell, the chain of binary words right of it. With the stage law (proved in Lean for two siblings, ported to Python) the run was followed through 367 stages, about 10<sup>283</sup> events, with no halt; every event run cell by cell (5,709 pairs) follows the law.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -172,6 +173,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>11</sup> steps</h3>
         <p>The C simulator runs 10<sup>11</sup> steps from blank tape without a halt; at the end cells -215 to 53 (269 cells), 116 ones; F entered 82 times in all. Cells visited: 164 (10<sup>6</sup>), 175 (10<sup>7</sup>), 222 (10<sup>8</sup>), 239 (10<sup>9</sup>), 258 (10<sup>10</sup>), 269 (10<sup>11</sup>).</p>
         <p class="where"><code>c/longrun.c</code></p>
+      </div>
+      <div class="card">
+        <h3>367 stages, about 10^283 events, no halt</h3>
+        <p>From step 10<sup>8</sup> on, the run followed with the stage law of the family (left base-3 words + 1 per event with 2 sent at each wrap; right chain by the chain law): 5,709 consecutive pairs of events run cell by cell follow it and none fail; jumps by the law iterated, 24,655 spot-check events with 0 mismatches; every change of stage run cell by cell; stopped by a time limit. The Lean proof of the law is for siblings with E1 = 0RE; for this table its left rows differ (a digit 2 and the top come back out in A).</p>
+        <p class="where"><code>python3 holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/stagerun.py 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- 100000000 1000</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 4 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The run is a bouncer over a list of blocks of 1s, with a list that changes in a chaotic way. Lean proves only the sweep rules; the description of the list comes from simulation.</p>
+      <p><b>The question is open.</b> This is the slow twin of the Pascal table 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF started in F, a run that halts after 17,825,053 steps. This machine survives that halt (it is a break of the twin relation, not a halt here) and afterwards, from step 26,845,278, follows the Pascal machine's list program from a new start (observed for 28,672 list states up to 10<sup>9</sup> steps). That list program ran 5.35&middot;10<sup>6</sup> list steps from there without a failure.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -169,6 +169,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Regular-language deciders tried (F11)</h3>
         <p>None of these closes: each reaches a halting configuration in its abstraction, which says nothing about whether the machine halts. n-gram CPS (<code>tools/c/ngramcps.c</code>), equal widths on both sides: a halting local configuration is reached with plain up to width 18, history 1 up to width 18, history 2 up to width 16, history 3 up to width 16, LRU history up to width 3 (larger widths ran out of the 150 s or 60 million configuration budget). n-gram CPS with every cell tagged by its position mod p: fails for p = 2 up to width 16, p = 3 up to width 16, p = 4 up to width 16, p = 6 up to width 16. n-gram CPS where each side also carries the state of a small automaton that has read that side from the far end (every automaton with up to 3 states on both sides, or 4 states on one side), with position mod 1..4 and widths 4, 6, 8: no closed set without a halt in all 120 parameter sets. Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4). Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..9; n = 10 not finished in 150 s.</p>
         <p class="where">sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet</p>
+      </div>
+      <div class="card">
+        <h3>A Pascal list orbit after the twin's halt (3 December 2026)</h3>
+        <p>Started in F, the Pascal table halts after 17,825,053 steps. This machine is its slow twin; it survives the twin's halt (a break: the twin halts on <code>B&gt; 1</code>, this machine writes 0 and goes on) and at step 26,845,278 stands at a right turn of list shape with a 3,979-letter zone. From there all of the next 28,672 list states of the Pascal machine's list program occur in its run, in order, up to step 10<sup>9</sup>; the list program ran 5,351,133 list steps from there without a failure (zone up to 3,359,151 letters, one crossing turn with blank end and no witness, at list step 4,012).</p>
+        <p class="where"><code>tmfind</code> (with REFIND=1) and <code>lr</code> of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>; start in <code>c/restart_eo.txt</code></p>
+      </div>
+      <div class="card">
+        <h3>The Wiki's start-state cluster is not an equivalence</h3>
+        <p>The machines of the Pascal table and of its slow twin table, started in any state, all follow the same list program, but from six different starts; no two of these list orbits share a state in their first 3&middot;10<sup>5</sup> list steps. So settling one of these holdouts does not settle another, unless the argument is an invariant of the list program containing all six starts.</p>
+        <p class="where"><code>hashes</code> mode of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

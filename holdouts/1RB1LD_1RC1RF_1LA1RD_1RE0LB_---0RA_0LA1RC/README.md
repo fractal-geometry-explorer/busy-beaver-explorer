@@ -117,6 +117,5 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 
 <!-- end of related machines -->
 
-
 Era jumps in closed form (the base-4 digit model, both tick phases) are described in the twin's README
 ([1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD](../1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/README.md), section of 4 December 2026); they were checked on this machine's own transitions too.

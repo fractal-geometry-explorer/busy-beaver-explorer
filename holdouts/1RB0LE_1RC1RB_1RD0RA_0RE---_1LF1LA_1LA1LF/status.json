@@ -125,12 +125,6 @@
   },
   {
    "level": "trusted",
-   "title": "Related holdouts",
-   "text": "The same table as 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same tapes at another pace, whatever the states, as 1 other holdout (listed on the explainer page).",
-   "where": "<code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)"
-  },
-  {
-   "level": "trusted",
    "title": "The list program reproduces the run (3 December 2026)",
    "text": "Started from this machine's first right turn (<code>EO [b, a, b, a, a, a] none 1</code>, step 48), the Pascal machine's list program <code>astep</code> gives configurations that all occur, in order, in the plain run from blank tape: 45,969 list states in 10<sup>9</sup> steps.",
    "where": "<code>tmcheck</code>/<code>tmfind</code> of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>"
@@ -140,6 +134,12 @@
    "title": "The Wiki's start-state cluster is not an equivalence",
    "text": "The machines of the Pascal table and of its slow twin table, started in any state, all follow the same list program, but from six different starts; no two of these list orbits share a state in their first 3&middot;10<sup>5</sup> list steps. So settling one of these holdouts does not settle another, unless the argument is an invariant of the list program containing all six starts.",
    "where": "<code>hashes</code> mode of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Related holdouts",
+   "text": "The same table as 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same tapes at another pace, whatever the states, as 1 other holdout (listed on the explainer page).",
+   "where": "<code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)"
   }
  ],
  "check": [

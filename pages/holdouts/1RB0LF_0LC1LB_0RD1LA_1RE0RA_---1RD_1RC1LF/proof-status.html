@@ -152,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF 6b 3345600000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 5.05&middot;10<sup>12</sup> steps (same accelerator, 20 minutes)</h3>
+        <p>The same run of <code>tools/c/rleaccel.cpp</code> (blocks of 6, back symbol) continued for 20 minutes (4 December 2026): 18,050,000,000 macro steps, 5,053,967,594,713 machine steps, no halt; the tape is then 3,153,720 cells wide. It learned no cycle rule (0 rules, 0 jumps), so it advances only linearly in time; going much further needs a description of the irregular right end. DeepMind's stack reduction of this machine (modes BL, AL, DL, DR over runs of 1s separated by single 0s) moves one block per step; its odd-bottom-sentinel predicate <code>HasOddSentinel</code> is not a closed invariant: the same file proves that from <code>BL [0] [1]</code> the reduced system halts in 3 macro steps (<code>counterexample_BL_0_sentinel_one_halts</code>), so it is no shield for the run from blank tape.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; ./rleaccel 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF 6b 100000000000000 --seconds 1200</code></p>
+      </div>
+      <div class="card">
         <h3>D never reads 0 then 0 (so far)</h3>
         <p>The only halting entry is E reading a 0, and E is entered only from <code>D&gt;0</code> (write 1, move right): the machine halts exactly when D reads a 0 with a 0 to its right. In the first 10<sup>8</sup> steps E is entered 8,152,495 times, always onto a 1.</p>
         <p class="where"><code>c/haltwatch.c</code>, first 10<sup>8</sup> steps</p>

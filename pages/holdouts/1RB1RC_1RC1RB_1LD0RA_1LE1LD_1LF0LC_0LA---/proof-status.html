@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 22 November 2026.</p>
+    <p class="asof">Status as of 4 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -184,6 +184,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>10<sup>6</sup> list steps, no crossing turn with blank end</h3>
         <p>The C++ list machine of the Pascal machine, started here, takes 10<sup>6</sup> list steps without failing (zone up to 623,187 letters). None of its 27 <code>EO</code> turns comes during a crossing, so no crossing turn with blank end occurs at all.</p>
         <p class="where"><code>c/mirror_lm.sh C 1000000</code> in the folder of 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB</p>
+      </div>
+      <div class="card">
+        <h3>The list program reproduces the run (3 December 2026)</h3>
+        <p>Started from this machine's first right turn (<code>EO [b, a, b, a] none 1</code>, step 26), the Pascal machine's list program <code>astep</code> gives configurations that all occur, in order, in the plain run from blank tape: 44,920 list states in 10<sup>9</sup> steps.</p>
+        <p class="where"><code>tmcheck</code>/<code>tmfind</code> of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>The Wiki's start-state cluster is not an equivalence</h3>
+        <p>The machines of the Pascal table and of its slow twin table, started in any state, all follow the same list program, but from six different starts; no two of these list orbits share a state in their first 3&middot;10<sup>5</sup> list steps. So settling one of these holdouts does not settle another, unless the argument is an invariant of the list program containing all six starts.</p>
+        <p class="where"><code>hashes</code> mode of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

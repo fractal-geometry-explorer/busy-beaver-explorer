@@ -187,6 +187,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD 6b 951800000</code></p>
       </div>
       <div class="card">
+        <h3>The countdown in closed form: era jumps</h3>
+        <p>Between events the separators are the digits of a base-4 number (r, q, p, s = 0..3) that every tick increases by one, and the blocks follow the digit transitions (r&rarr;q: next block &minus;1; q&rarr;p: previous block &minus;1; s&rarr;r: previous &minus;1, next +1, borrow passes on). So N ticks have a closed form: the arrivals at each digit, the new digits and blocks, and the exact step count 72(Nn+N(N&minus;1)) + 182N + 6&Sigma;pos + 4&Sigma;B<sub>j</sub> + 10&middot;#(q&rarr;p), where the sum of the stop positions is a finite sum over the digit cycles. The jump also works in the other phase of a tick. Checked against the plain tick map at 5,230 states of the run (word and exact step count) for this machine and its twin, and on 558 jumps of 8 to 2,000 ticks met up to 1.1&middot;10<sup>8</sup> ticks. Compound separators (a block of one or none between digits) are not in the model yet and are now the cost of the run.</p>
+        <p class="where"><code>py/odojump.py</code>, <code>py/odorun.py MACHINE 0 test 200000</code>, <code>py/testjump2.py MACHINE 500 3000</code>; README section of 4 December 2026</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same tape and head as 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC at every one of the first 10<sup>7</sup> steps (the tables differ). The same table as 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>

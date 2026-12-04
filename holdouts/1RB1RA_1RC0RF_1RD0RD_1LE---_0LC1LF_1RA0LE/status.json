@@ -89,12 +89,6 @@
   },
   {
    "level": "trusted",
-   "title": "Related holdouts",
-   "text": "The same table as 1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
-   "where": "<code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)"
-  },
-  {
-   "level": "trusted",
    "title": "A Pascal list orbit after the twin's halt (3 December 2026)",
    "text": "Started in F, the Pascal table halts after 17,825,053 steps. This machine is its slow twin; it survives the twin's halt (a break: the twin halts on <code>B&gt; 1</code>, this machine writes 0 and goes on) and at step 26,845,278 stands at a right turn of list shape with a 3,979-letter zone. From there all of the next 28,672 list states of the Pascal machine's list program occur in its run, in order, up to step 10<sup>9</sup>; the list program ran 5,351,133 list steps from there without a failure (zone up to 3,359,151 letters, one crossing turn with blank end and no witness, at list step 4,012).",
    "where": "<code>tmfind</code> (with REFIND=1) and <code>lr</code> of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>; start in <code>c/restart_eo.txt</code>"
@@ -104,6 +98,12 @@
    "title": "The Wiki's start-state cluster is not an equivalence",
    "text": "The machines of the Pascal table and of its slow twin table, started in any state, all follow the same list program, but from six different starts; no two of these list orbits share a state in their first 3&middot;10<sup>5</sup> list steps. So settling one of these holdouts does not settle another, unless the argument is an invariant of the list program containing all six starts.",
    "where": "<code>hashes</code> mode of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Related holdouts",
+   "text": "The same table as 1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
+   "where": "<code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)"
   }
  ],
  "check": [

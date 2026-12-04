@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head sweeps over the whole tape, which is almost all <code>1010&hellip;</code> broken into domains by small defects that keep changing. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 4 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -155,6 +155,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Regular-language deciders tried (F11)</h3>
         <p>None of these closes: each reaches a halting configuration in its abstraction, which says nothing about whether the machine halts. n-gram CPS (<code>tools/c/ngramcps.c</code>), equal widths on both sides: a halting local configuration is reached with plain up to width 16, history 1 up to width 14, history 2 up to width 13, history 3 up to width 12, LRU history up to width 2 (larger widths ran out of the 150 s or 60 million configuration budget). n-gram CPS with every cell tagged by its position mod p: fails for p = 2 up to width 12, p = 3 up to width 12, p = 4 up to width 12, p = 6 up to width 12. n-gram CPS where each side also carries the state of a small automaton that has read that side from the far end (every automaton with up to 3 states on both sides, or 4 states on one side), with position mod 1..4 and widths 4, 6, 8: no closed set without a halt in all 120 parameter sets. Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4). Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..9; n = 10 not finished in 150 s.</p>
         <p class="where">sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2.40&middot;10<sup>11</sup> steps (memoised chunks)</h3>
+        <p><code>c/chunkrun.c</code> simulates the machine exactly with 16-cell chunks whose transitions (state, entry side, content) are computed once by single steps and memoised, about 1.5&middot;10<sup>9</sup> steps a second. Checked against its own single-step mode (<code>PLAIN=1</code>, same tape hash after 1,234,567,891 steps) for this machine and the seven other sweeping machines of the stack family; agrees with <code>tools/c/tmrun.c</code> on the number of 1s after 10<sup>9</sup> steps. Ran 240,000,000,023 steps from blank tape without a halt: 332,348 ones, 664,176 cells between the outermost nonempty chunks, tape hash f0d8107e72b7d869. A longrun job (<code>1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA-chunkrun-1e13</code>) is registered to continue to 10<sup>13</sup>.</p>
+        <p class="where"><code>gcc -O2 -o chunkrun holdouts/1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA/c/chunkrun.c && ./chunkrun 1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA 240000000023</code></p>
+      </div>
+      <div class="card">
+        <h3>DeepMind&rsquo;s halting doorway is never approached closer than a block of two</h3>
+        <p>DeepMind proves in Lean (their repository, cryptids PR 58, <code>exc2_halts</code>; not rebuilt here) that D on a 0 with <code>0 1 1 1 0</code> to its right halts whatever the rest of the tape (a right block of three 1s next to the head in mode D). <code>py/exc2check.py</code> confirms it on 3,000 random small stacks. In the first 10<sup>10</sup> steps D reads a 0 with <code>0 1 0</code> to its right 828,267,678 times, with <code>0 1 1 0</code> 2,750,029 times, and with <code>0 1<sup>m</sup> 0</code>, m &ge; 3, never.</p>
+        <p class="where"><code>gcc -O2 -o exc2watch holdouts/1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA/c/exc2watch.c && ./exc2watch 1e10</code>; <code>python3 holdouts/1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA/py/exc2check.py 3000 4 1e6</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

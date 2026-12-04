@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 22 November 2026.</p>
+    <p class="asof">Status as of 4 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -199,6 +199,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The list machine has not failed</h3>
         <p>The Python list machine agrees with the real machine at every one of the 17,546 right turns of the first 2&middot;10<sup>8</sup> steps (9,414 ordinary, 8,113 crossing, 19 with A on the last 1). Run on its own from step 48 it takes 40,000 list steps (16,600 ordinary turns, 23,381 crossing turns, 19 with A on the last 1) without failing; the far part is clean at every crossing turn and the zone grows to 22,714 letters. Of its 2,878 crossing turns with blank end, 2,874 have a witness in the frozen word; the other 4 are each the first bounce after A reads the last 1 during a crossing, with frozen word <code>0</code>, and the list machine gets past them.</p>
         <p class="where"><code>py/listrun.py</code> (the other machine's <code>py/listmachine.py</code> and <code>py/race.py</code> from this start)</p>
+      </div>
+      <div class="card">
+        <h3>The list program reproduces the run (3 December 2026)</h3>
+        <p>Started from this machine's first right turn (<code>EO [b, a, b, a, a, a] none 1</code>, step 48), the Pascal machine's list program <code>astep</code> gives configurations that all occur, in order, in the plain run from blank tape: 45,969 list states in 10<sup>9</sup> steps.</p>
+        <p class="where"><code>tmcheck</code>/<code>tmfind</code> of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>The Wiki's start-state cluster is not an equivalence</h3>
+        <p>The machines of the Pascal table and of its slow twin table, started in any state, all follow the same list program, but from six different starts; no two of these list orbits share a state in their first 3&middot;10<sup>5</sup> list steps. So settling one of these holdouts does not settle another, unless the argument is an invariant of the list program containing all six starts.</p>
+        <p class="where"><code>hashes</code> mode of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
