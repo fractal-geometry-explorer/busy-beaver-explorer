@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-04",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA--- and its twin: the margin of a collapse is a conserved pair quantity",
+ "text": "Under the cycle law, D = a<sub>j&minus;1</sub> &minus; a<sub>j</sub>/3 never changes for two neighbouring digits, and when the newer one runs out the older one holds exactly D blocks. Untouched pairs have D = &minus;(3<sup>m</sup> + 18); the only positive ones are about 10<sup>27</sup>. Whether sums of them can ever come within 5 blocks (a halt) is open and looks Collatz-like.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---",
+  "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---"
+ ]
+}

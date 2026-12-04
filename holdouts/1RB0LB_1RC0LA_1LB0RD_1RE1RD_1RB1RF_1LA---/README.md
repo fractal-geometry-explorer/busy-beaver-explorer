@@ -587,6 +587,46 @@ What is left for a proof is the arithmetic: a closed set of digit lists that kee
 every collapse. The steps still missing from the table all come from starts with 5 or fewer blocks next to the
 collapse.
 
+## The margin of a collapse is a conserved quantity (4 December 2026)
+
+Result: **the run next to a collapse is fixed long before the collapse, by one pair of neighbouring digits.** Whether
+it can ever be 5 or fewer is the part of the problem that looks Collatz-like; it is written down as open below.
+
+**The identity.** Under the cycle law, digit j (counted from the far end, the oldest is j = 0) loses 3^(j+1) blocks
+per cycle, and the oldest loses 2. Take two neighbours, a_(j-1) and a_j, and set
+
+    D_j = a_(j-1) - a_j / 3        (j >= 2)        E = a_0 - 2 a_1 / 9        (the oldest pair)
+
+While both drain, D_j does not change (both lose the same amount per cycle once a_j is divided by 3). When an older
+digit runs out, both move one place towards the far end and both drains divide by 3, so D_j still does not change.
+Digit j runs out before its far neighbour exactly when D_j > 0, and at that moment the neighbour holds D_j blocks.
+So **the margin of a middle collapse is D_j**, fixed since the two digits became neighbours. When digit j runs out,
+its two pairs join: the new pair has D_j + D_(j+1), plus the few blocks the collapse itself adds. For the oldest pair
+the same holds with E. This explains the 47 of b1's collapse at 2.2x10^228: E = 241 - 2 x 873 / 9 = 47 at 6.1x10^135
+steps, 10^93 steps earlier.
+
+**What the logged states show** (`python3 py/cascade.py pairs b1|b2 data/b1_lean_last.txt`, the last full state
+line of each machine, near 6.1x10^135 and 5.0x10^137 steps):
+
+* The 24 oldest pairs of T digits that no collapse has touched have exactly D = -(3^m + 18), m going up by one per
+  digit. The same numbers in both machines. These pairs can never collapse in the middle: D is negative, the
+  newer digit outlives the older one.
+* Exactly three pairs have D > 0, the same in both machines: 2.1x10^27 to 9.7x10^27. They are left over from earlier
+  collapses. They will collapse in the middle, with a margin of about 10^27 blocks, nowhere near 5.
+* The oldest pair: E = 47 in b1 (the collapse already passed), E = -76 in the twin (its oldest digit runs out first).
+* Run forward with the law, after those events the oldest pair settles to a_1 / a_0 = 7.5, so E is about -0.67 a_0:
+  from then on the oldest digit always runs out first, and only far-end collapses happen there (the twin's next one
+  was tried ahead of time, previous section).
+
+**What is still open.** A halt needs a margin of 5 or fewer. Every margin is a D, or a sum of neighbouring D's plus
+the few blocks each collapse adds. Fresh pairs come with D = -(3^m + 18), negative and huge; positive D's appear
+only through collapses, and the ones seen are about 10^27. For a margin of 5 or fewer, numbers of that size would
+have to cancel to within 5. Ruling this out for all time needs an exact account of every collapse's added blocks and
+of the order in which digits run out, an itinerary decided by comparing huge numbers, much like the parity sequence
+of a Collatz orbit. No local argument closes it: the cascade rules are all proved, and so is the identity above, but
+the global bound is a statement about this itinerary. Heuristically the chance of a near-cancellation falls like
+5 / 10^27 per collapse and keeps falling, so a halt is very unlikely, but that is not a proof.
+
 ## The twin's next collapse, tried ahead of time; the long runs stopped (4 December 2026)
 
 Result: **the twin's next collapse, the oldest digit running out, passes without a halt** on today's tape. The long
@@ -722,6 +762,7 @@ needs facts about the runs of neighbouring digits, not only about the walls.
 | trusted | **No halt in the first 1.18x10^261 (b1) and 8.5x10^260 (b2) steps.** The lean accelerator runs on from 9.6x10^235 as jobs of the long-run tool; learns of long periods are saved part way and resumed, with the same result as an uninterrupted learn. | `py/lean.py run`, `data/b1_lean6.log`, `data/b2_lean6.log` |
 | heuristic | **The next collapses do not halt (tried ahead of time).** On today's tape with the digit that runs out first set to 0 (b2: the oldest segment, due near 10^192; b1: the second segment, due near 10^228), the exact run passes the collapse without a halt and returns to known patterns. The real tape will have more bottom digits by then. | `py/probe.py`, `data/probes/` |
 | trusted | **The sweep rules form a short table.** Every exact rule of a run over one cycle (about 295) is a stop rule plus a carry chain that does not depend on its length: the generic Z and O stops, 3 borrows that start odd walls, the odd-wall cascades that merge back, and the end rule. | `py/ruletable.py table`, `data/rule_table_b1.txt` |
+| trusted | **The margin of a collapse is a conserved pair quantity (4 December 2026).** Under the cycle law D_j = a_(j-1) - a_j/3 (and E = a_0 - 2a_1/9 for the oldest pair) never changes; digit j runs out before its far neighbour exactly when D_j > 0, leaving D_j blocks beside the collapse. Untouched pairs have D = -(3^m + 18) exactly; the only positive ones are about 10^27. Whether a sum of D's can ever come within 5 is open and looks Collatz-like. | `python3 py/cascade.py pairs b1 data/b1_lean_last.txt` |
 | open | **Does it halt from blank tape?.** Not known. Halting needs the head in state D on a 0 with `1 1` to its right (D0 → 1RE, E1 → 1RF, F1 halts). The law never produces it, and neither did the first collapse, the middle collapses at 2.06x10^35 and 2.58x10^54, or the oldest-segment collapse at 2.8x10^54 to 3.0x10^54 (exact runs). The next oldest segment holds 293 blocks; the run goes on from 3.09x10^54 steps. |  |
 
 ## Lean
