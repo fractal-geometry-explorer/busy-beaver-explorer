@@ -70,6 +70,12 @@
    "where": "<code>c/sstat.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "Same run as 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA, at half the scale",
+   "text": "<a href=\"../1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html\"><code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code></a> runs this machine's run with every block of 1s doubled: at 473 of 474 right turns, through 2.0·10<sup>10</sup> steps here, its list of 1-runs is exactly twice this one's (<code>tools/c/evcmp.c</code>). Observed, not proved.",
+   "where": "<code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known.",
