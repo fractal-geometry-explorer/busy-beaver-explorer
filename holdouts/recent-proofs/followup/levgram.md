@@ -152,3 +152,16 @@ python3 -m bbtools.levgram 1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD --budgets 1
 python3 -m bbtools.levgram --sweep open.txt out.jsonl                                       # a list, resumable
 python3 ../tests/test_levgram.py                                                            # under a minute
 ```
+
+## 6. Follow-up on the two leads (4 December 2026)
+
+* **1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD** is decoded: two carry waves per cycle run right through the digits.
+  A wave on an even value halves it and goes on, and a wave on an odd value stops. The machine halts exactly when
+  a wave leaves the tape carrying 2^t - 2. This is the mirror image of the carry wave of
+  1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF, whose reduction is proved in Lean. The map agrees with all 2,583 cycles
+  of a direct run of 10^9 steps, and it runs 10^7 cycles with no halt (trusted; the machine's README and
+  `py/model.py`).
+* **1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---**: every sweep is one visit of
+  1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- on the mirrored tape (1,200 of 1,200 checked cell by cell). That
+  machine's exact counter rule and accelerator therefore apply. They run it to 10^703 sweeps with no halt (trusted;
+  `py/via_twin.py`).

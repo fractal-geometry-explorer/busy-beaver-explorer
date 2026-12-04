@@ -90,6 +90,23 @@ false (on the item model; not proved in Lean). Details in `holdouts/EQUIVALENCES
 
     gcc -O2 -o items_pair holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/c/items_pair.c && ./items_pair 1e11   # about an hour
 
+## Same sweeps as 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- (4 December 2026)
+
+The carry screen `tools/py/bbtools/levgram.py` gives this machine and
+[`1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---`](../1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/README.md) nearly the same
+carry statistics. Checked cell by cell (`py/via_twin.py check 3e6`): from each of the 1,200 sweep starts of the first
+3·10^6 steps, mirroring the tape and running **one visit** of that machine (A at the right end on blank) gives
+exactly the mirror of this machine's next sweep start, and that machine's complete counter-list rule
+(`py/counters.py` in its folder) predicts all 1,200. The two runs differ only in the far-end leftovers of their first
+steps (here a last item 59, there 35); the near items are equal (`[398]0[48]0[703]0[226]0[351]0[447]0[201]0`).
+
+So this machine's run is the other machine's visit map started from another tape, and that machine's exact
+accelerator applies. `py/via_twin.py far 703 400` runs it from this machine's state at step 3·10^6: **no halt and
+no case outside the rule in 10^703 sweeps** (each sweep is at least one step, so this passes the 2.77·10^177 steps of
+the region-memo run), 6,139 slot rebuilds, the smallest counter next to a slot 103. Trusted (Python), not Lean: the
+other machine's Lean `ordinary_visit` is about that machine; the same statement for this one would need its own
+generated rules.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/explainer.html`](../../pages/holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/explainer.html)
