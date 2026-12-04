@@ -130,3 +130,12 @@ n-gram decider with tape histories, started after 30,000 steps of the history ma
 Re-implemented here, it needs both the histories and the warm start. Screens find no transfer: 90 settings on each of
 the 501 open holdouts, and busycoq's own CPS_LRU and RWL_mod deciders (re-implemented) on the 20 holdouts whose table
 busycoq already decides from another start state. Tools are in [`tools/warm-ngram/`](tools/warm-ngram/).
+
+**Nested counter levels by grammar compression, 4 December 2026:** [`followup/levgram.md`](followup/levgram.md)
+writes each run as the depth of the carry at every arrival of the head at a tape end and compresses that history
+with Re-Pair. Counters with levels at a tape end give ruler-like histories with one rule per level. On the 493 open
+holdouts the screen passes 95, including every machine of the hand-decoded R01 (45) and R11 (7) families and none
+of R02, R03, R05, R06, R07, R09, R10, R12 or R14. Leads: the unanalysed block list
+1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD (deepest carries of the sweep), and 1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---,
+whose carry statistics match the binary-odometer list of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---. Decides nothing.
+Data in `holdouts/levgram.json`; tool `tools/py/bbtools/levgram.py`.
