@@ -337,8 +337,28 @@ length 2 mod 3, the obvious invariant is a closed tape language whose left side 
 side as an exact window of K cells next to the head plus a far part that counts each run of ones exactly up to 6 and
 then mod 3, with run classes allowed by n-grams (n = 3) learned from the run and grown by refinement. With K = 3 or
 4 the refinement admits a left 2-mod-3 run and then reaches a halt; with K = 5 or 6 and such runs forbidden, it
-keeps needing them (25 and 16 refinement rounds, up to 5.6 million abstract configurations, never closed). So the
-invariant needs more than run residues next to a window. Scripts and logs: the project folder
+keeps needing them (25 and 16 refinement rounds, up to 5.6 million abstract configurations, never closed). With
+K = 6 and nothing forbidden, the full search (no cap on abstract configurations) reaches an abstract halt in round 11
+(6.2 million configurations). So the invariant needs more than run residues next to a window.
+
+**What did not work either: grammars of the left-end tapes** (4 December 2026, afternoon). Three more families of
+candidate invariants, all for the tape at a left-end visit (head in state E on the blank cell left of the tape):
+
+- *Counter form* `0((110)*(10|1|101|11))*`, and the coarser "no two 0s in a row": random members built with short
+  runs stay in the form (120,000 visits), but both forms contain tapes that halt, such as `0 1^16 0 11` (digits `1`
+  side by side with empty runs; 30 of 20,000 random no-00 words halted).
+- *Runs of ones capped at k*: not closed for any k tried, because neighbouring runs merge into a run of k + 1.
+- *n-gram languages learned from real visits* (1.1 million visits of the real run and of 300 lists), over run lengths
+  (n = 3) and over digit tokens (a run of ones other than 2, with the number of `110` units before it counted 0, 1,
+  2+; n = 2 to 4): no halt in 1.35 million test rounds from random members, but 0.5 to 2% of rounds leave the
+  language. Widening it by the escapes lets the runs of ones at the left end grow by 2 to 3 per round, and halts
+  appear within 4 rounds.
+
+All four families fail in the same way: no local pattern keeps the runs of ones short. In real runs they stay short
+because of how the counter's digits are timed against each other, the numeric dependence described under "What did
+not work" above. A proof along these lines would need a symbolic induction over a whole cycle for any number of
+timers. Scripts and logs: `99198-residue-contexts/lv-grammar/` and `NOTES.md` in the project folder. Recorded in the
+negative-results matrix as `hand-abstractions`. Scripts and logs: the project folder
 `99198-residue-contexts/` (not in the repository).
 
 **For item 7 of the 4 December plan.** The residue of T1 at its run-out is not what decides a halt: all three

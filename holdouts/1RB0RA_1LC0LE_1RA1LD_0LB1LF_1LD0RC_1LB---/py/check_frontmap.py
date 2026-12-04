@@ -166,9 +166,9 @@ def h2(n):
           f"({exact[2].bit_length() / 1.585:.0f} 3-adic digits)")
 
 
-def levels(n, check=True):
+def levels(n, check=True, rule=None):
     t0, c = time.time(), {}
-    for i, src, ls, tm in F.lhybrid(F.START, n, check=check):
+    for i, src, ls, tm in F.lhybrid(F.START, n, check=check, rule=rule):
         c[src] = c.get(src, 0) + 1
         if src == 'HALT':
             print('HALT', i)
@@ -203,6 +203,66 @@ def lsynth(y0):
     print(f"{n} constructed level states: three phases each follow the level rules")
 
 
+def dcount(n):
+    """The counter D alone: n carries into L2 by the carry rule; every carry that resets L2 is also run exactly
+    (with L1 and the front put back in front), and carries the rule leaves open are run exactly."""
+    import carry as C
+    ls = F.level_state(F.START)
+    E, tail = ls[3][1:], ls[4]
+    t0, nchk, ends = time.time(), 0, []
+    for k in range(n):
+        r = C.rulecarry(E, tail)
+        if r is None or E[0][1] < 2:
+            t = C.tmcarry(E, tail)
+            assert t is not None, ('halt or no phase end', k, E, tail)
+            if r is not None:
+                assert C.lbits(*r) == C.lbits(*t), ('carry rule disagrees', k, E, tail, r, t)
+                nchk += 1
+            else:
+                ends.append(k)
+            r = t
+        E, tail = r
+    print(json.dumps(dict(carries=n, resets_of_L2_checked_exactly=nchk, end_of_tape_events_run_exactly=ends,
+                          levels=len(E), L2=E[0], seconds=round(time.time() - t0))))
+
+
+def ddet(n=400000, picks=40):
+    """D does not depend on the front: states of D met in a run of D alone, each behind 36 fronts, run exactly."""
+    import random
+    import carry as C
+    ls = F.level_state(F.START)
+    E, tail = ls[3][1:], ls[4]
+    random.seed(5)
+    states = []
+    for k in range(n):
+        if E[0][1] < 2 and random.random() < 0.05:
+            states.append((list(E), tail))
+        E, tail = C.rulecarry(E, tail) or C.tmcarry(E, tail)
+    t0, bad = time.time(), 0
+    for E, tail in states[:picks]:
+        res = set()
+        for mode, par in (('N', 2), ('N', 8), ('E', -1), ('E', 3)):
+            for y in (300, 301, 302):
+                for A, b in ((40, 0), (41, 1), (60, 2)):
+                    tm = F.state_of((mode, par, y, [(A, b)] + E, tail))
+                    for _ in range(6):
+                        tm = F.tm_next(tm)[0]
+                        g = F.level_state(tm)
+                        if g is not None and g[3][0][1] >= 10 and g[3][0][0] <= 12:
+                            break
+                    res.add(C.lbits(g[3][1:], g[4]))
+        bad += len(res) > 1
+    print(json.dumps(dict(states=min(picks, len(states)), fronts_each=36, depending_on_the_front=bad,
+                          seconds=round(time.time() - t0))))
+    assert bad == 0
+
+
+def gadget():
+    import carry as C
+    shapes = C.gadget_closure()
+    print(f'{len(shapes)} shapes of the end of the tape, closed under every input sequence')
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'exact'
     arg = int(sys.argv[2]) if len(sys.argv) > 2 else None
@@ -210,4 +270,8 @@ if __name__ == "__main__":
      'deep': lambda: deep(arg or 12000), 'resets': lambda: resets(arg or 12000),
      'h2': lambda: h2(arg or 60),
      'levels': lambda: levels(arg or 20000),
-     'ldeep': lambda: levels(arg or 300000, check=False), 'lsynth': lambda: lsynth(arg or 300)}[cmd]()
+     'ldeep': lambda: levels(arg or 300000, check=False), 'lsynth': lambda: lsynth(arg or 300),
+     'lfull': lambda: levels(arg or 60000, rule=__import__('carry').lstep_full),
+     'lfdeep': lambda: levels(arg or 800000, check=False, rule=__import__('carry').lstep_full),
+     'ddet': lambda: ddet(),
+     'dcount': lambda: dcount(arg or 100000), 'gadget': gadget}[cmd]()

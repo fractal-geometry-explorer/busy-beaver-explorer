@@ -66,6 +66,10 @@ theorem rep_0010 (n : Nat) (s : Tape) :
       = cons false (cons false (cons true (rep n [false, false, false, true] s))) :=
   (rep_rotate n [false, false, true] [false, false, false, true] [false, false, true, false] rfl s).symm
 
+theorem rep_0_0010 (n : Nat) (s : Tape) :
+    cons false (rep n [false, false, true, false] s) = rep n [false, false, false, true] (cons false s) :=
+  rep_rotate n [false] [false, false, true, false] [false, false, false, true] rfl s
+
 theorem blank_zeros (k : Nat) : app (List.replicate k false) blank = blank := by
   induction k with
   | zero => rfl
@@ -76,9 +80,9 @@ theorem d_bottom_Z (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 20) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 1 5, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.O, v) :: L)) := by
   have h := bottom_Z v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 1 5, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.O, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -87,9 +91,9 @@ theorem d_bottomT0_Z (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 36) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 5, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 3) :: (Wall.blk 1 1, v) :: L)) := by
   have h := bottomT0_Z v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 5, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 3) :: (Wall.blk 1 1, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -98,9 +102,9 @@ theorem d_bottom_O_z0 (v : Nat) (L : List (Wall × Nat)) :
     steps (12 * (0) + 18) (cfgOf ((Wall.blk 1 2, 0) :: (Wall.O, v) :: L)) = some (cfgOf ((Wall.blk 1 2, 0) :: (Wall.blk 3 3, v) :: L)) := by
   have h := bottom_O v 0 (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, 0) :: (Wall.O, v) :: L) blank = cons false (cons false (cons true (rep (0) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, 0) :: (Wall.blk 3 3, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (0) [false, false, false, true] (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -109,9 +113,9 @@ theorem d_bottom_O_z1p (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * (z + 1) + 18) (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.O, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 3 3, v) :: L)) := by
   have h := bottom_O v (z + 1) (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.O, v) :: L) blank = cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 3 3, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -120,9 +124,9 @@ theorem d_bottomT0_O (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 34) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.O, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 2 2, v) :: L)) := by
   have h := bottomT0_O v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.O, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 2 2, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -131,9 +135,9 @@ theorem d_bottom_b1_1_z0 (v : Nat) (L : List (Wall × Nat)) :
     steps (12 * (0) + 18) (cfgOf ((Wall.blk 1 2, 0) :: (Wall.blk 1 1, v + 1) :: L)) = some (cfgOf ((Wall.blk 1 2, 0) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 2, v) :: L)) := by
   have h := bottom_b1_1 v 0 (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, 0) :: (Wall.blk 1 1, v + 1) :: L) blank = cons false (cons false (cons true (rep (0) [false, false, false, true] (cons false (cons true (rep (v + 1) [false, false, false, true] ((tapeOf L blank)))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, 0) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 2, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (0) [false, false, false, true] (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -142,9 +146,9 @@ theorem d_bottom_b1_1_z1p (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * (z + 1) + 18) (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, v + 1) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 2, v) :: L)) := by
   have h := bottom_b1_1 v (z + 1) (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, v + 1) :: L) blank = cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (cons false (cons true (rep (v + 1) [false, false, false, true] ((tapeOf L blank)))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 2, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -153,9 +157,9 @@ theorem d_bottomT0_b1_1 (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 34) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 1, v + 1) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L)) := by
   have h := bottomT0_b1_1 v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 1, v + 1) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons true (rep (v + 1) [false, false, false, true] ((tapeOf L blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -164,9 +168,9 @@ theorem d_bottom_b2_2 (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 18) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 2 2, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, v) :: L)) := by
   have h := bottom_b2_2 v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 2 2, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -175,9 +179,9 @@ theorem d_bottomT0_b2_2 (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 34) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 2 2, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + v + 3) :: L)) := by
   have h := bottomT0_b2_2 v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 2 2, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons false (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + v + 3) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -186,9 +190,9 @@ theorem d_bottom_b1_6 (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 20) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 1 6, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L)) := by
   have h := bottom_b1_6 v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 1 6, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -197,9 +201,9 @@ theorem d_bottomT0_b1_6 (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 36) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 6, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 3) :: (Wall.blk 1 2, v) :: L)) := by
   have h := bottomT0_b1_6 v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 6, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 3) :: (Wall.blk 1 2, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -208,9 +212,9 @@ theorem d_bottom_b1_7 (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 20) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 1 7, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, v + 1) :: L)) := by
   have h := bottom_b1_7 v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 1 7, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, v + 1) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons true (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -219,9 +223,9 @@ theorem d_bottomT0_b1_7 (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 36) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 7, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + v + 4) :: L)) := by
   have h := bottomT0_b1_7 v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 7, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + v + 4) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -230,9 +234,9 @@ theorem d_bottom_b3_5 (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 20) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 5, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L)) := by
   have h := bottom_b3_5 v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 5, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons true (cons false (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -241,9 +245,9 @@ theorem d_bottomT0_b3_5 (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 36) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 3 5, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 3) :: (Wall.blk 3 1, v) :: L)) := by
   have h := bottomT0_b3_5 v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 3 5, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons false (cons false (cons false (cons false (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 3) :: (Wall.blk 3 1, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons true (cons false (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -252,9 +256,9 @@ theorem d_bottom_b1_1_b1_2_z0 (v : Nat) (L : List (Wall × Nat)) :
     steps (12 * (0) + 18) (cfgOf ((Wall.blk 1 2, 0) :: (Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L)) = some (cfgOf ((Wall.blk 1 2, 0) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 1, v) :: L)) := by
   have h := bottom_b1_1_b1_2 v 0 (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, 0) :: (Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L) blank = cons false (cons false (cons true (rep (0) [false, false, false, true] (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, 0) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 1, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (0) [false, false, false, true] (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -263,9 +267,9 @@ theorem d_bottom_b1_1_b1_2_z1p (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * (z + 1) + 18) (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 1, v) :: L)) := by
   have h := bottom_b1_1_b1_2 v (z + 1) (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L) blank = cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 1, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -274,9 +278,9 @@ theorem d_bottomT0_b1_1_b1_2 (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 34) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 1, v) :: L)) := by
   have h := bottomT0_b1_1_b1_2 v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 1, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -285,9 +289,9 @@ theorem d_bottom_b1_2_b1_2 (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 18) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + v + 2) :: L)) := by
   have h := bottom_b1_2_b1_2 v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + v + 2) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -296,9 +300,9 @@ theorem d_bottomT0_b1_2_b1_2 (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 34) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 5, v) :: L)) := by
   have h := bottomT0_b1_2_b1_2 v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 5, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -307,9 +311,9 @@ theorem d_bottom_b1_1_b3_1_z0 (v : Nat) (L : List (Wall × Nat)) :
     steps (12 * (0) + 18) (cfgOf ((Wall.blk 1 2, 0) :: (Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L)) = some (cfgOf ((Wall.blk 1 2, 0) :: (Wall.blk 5 3, v) :: L)) := by
   have h := bottom_b1_1_b3_1 v 0 (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, 0) :: (Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L) blank = cons false (cons false (cons true (rep (0) [false, false, false, true] (cons false (cons true (cons false (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, 0) :: (Wall.blk 5 3, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (0) [false, false, false, true] (cons true (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -318,9 +322,9 @@ theorem d_bottom_b1_1_b3_1_z1p (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * (z + 1) + 18) (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 5 3, v) :: L)) := by
   have h := bottom_b1_1_b3_1 v (z + 1) (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L) blank = cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (cons false (cons true (cons false (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 5 3, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (cons true (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -329,9 +333,9 @@ theorem d_bottomT0_b1_1_b3_1 (v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * z + 34) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 4 2, v) :: L)) := by
   have h := bottomT0_b1_1_b3_1 v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons true (cons false (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 4 2, v) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons true (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -340,9 +344,9 @@ theorem d_bottom_b5_3_O_v0 (u z : Nat) (L : List (Wall × Nat)) :
     steps (12 * (0) + 12 * (z) + 38) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 5 3, 0) :: (Wall.O, u) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 2 4, u) :: L)) := by
   have h := bottom_b5_3_O u 0 z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 5 3, 0) :: (Wall.O, u) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (0) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 2 4, u) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (rep (0) [false, false, false, true] (cons true (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -351,9 +355,9 @@ theorem d_bottom_b5_3_O_v1 (u z : Nat) (L : List (Wall × Nat)) :
     steps (12 * (1) + 12 * (z) + 38) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 5 3, 1) :: (Wall.O, u) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 3 7, u) :: L)) := by
   have h := bottom_b5_3_O u 1 z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 5 3, 1) :: (Wall.O, u) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (1) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 3 7, u) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (rep (1) [false, false, false, true] (cons true (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -362,9 +366,9 @@ theorem d_bottom_b5_3_O_v2p (u v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * (v + 2) + 12 * (z) + 38) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 5 3, v + 2) :: (Wall.O, u) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 7, v) :: (Wall.blk 3 3, u) :: L)) := by
   have h := bottom_b5_3_O u (v + 2) z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 5 3, v + 2) :: (Wall.O, u) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (v + 2) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 7, v) :: (Wall.blk 3 3, u) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (rep (v + 2) [false, false, false, true] (cons true (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -373,9 +377,9 @@ theorem d_bottomT0_b5_3_O_v0 (u z : Nat) (L : List (Wall × Nat)) :
     steps (12 * (0) + 12 * (z) + 54) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 5 3, 0) :: (Wall.O, u) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 5, 0) :: (Wall.blk 2 4, u) :: L)) := by
   have h := bottomT0_b5_3_O u 0 z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 5 3, 0) :: (Wall.O, u) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (0) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 5, 0) :: (Wall.blk 2 4, u) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (rep (0) [false, false, false, true] (cons true (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -384,9 +388,9 @@ theorem d_bottomT0_b5_3_O_v1 (u z : Nat) (L : List (Wall × Nat)) :
     steps (12 * (1) + 12 * (z) + 54) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 5 3, 1) :: (Wall.O, u) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 5, 0) :: (Wall.blk 3 7, u) :: L)) := by
   have h := bottomT0_b5_3_O u 1 z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 5 3, 1) :: (Wall.O, u) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (1) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 5, 0) :: (Wall.blk 3 7, u) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (rep (1) [false, false, false, true] (cons true (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -395,9 +399,9 @@ theorem d_bottomT0_b5_3_O_v2p (u v z : Nat) (L : List (Wall × Nat)) :
     steps (12 * (v + 2) + 12 * (z) + 54) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 5 3, v + 2) :: (Wall.O, u) :: L)) = some (cfgOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 5, 0) :: (Wall.blk 1 7, v) :: (Wall.blk 3 3, u) :: L)) := by
   have h := bottomT0_b5_3_O u (v + 2) z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 5 3, v + 2) :: (Wall.O, u) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (v + 2) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 5, 0) :: (Wall.blk 1 7, v) :: (Wall.blk 3 3, u) :: L) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (rep (v + 2) [false, false, false, true] (cons true (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -406,9 +410,9 @@ theorem d_bottom_end (z : Nat) :
     steps (12 * z + 20) (cfgOf ((Wall.blk 1 2, z) :: [])) = some (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: [])) := by
   have h := bottom_end z
   have e1 : tapeOf ((Wall.blk 1 2, z) :: []) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] ((blank))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: []) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons true ((blank))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -417,9 +421,9 @@ theorem d_bottomT0_end (z : Nat) :
     steps (12 * z + 36) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: [])) = some (cfgOf ((Wall.blk 1 2, z + 3) :: [])) := by
   have h := bottomT0_end z
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: []) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true ((blank))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 3) :: []) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons true ((blank))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -428,9 +432,9 @@ theorem d_bottom_end_b1_1_z0  :
     steps (12 * (0) + 18) (cfgOf ((Wall.blk 1 2, 0) :: (Wall.blk 1 1, 0) :: [])) = some (cfgOf ((Wall.blk 1 2, 0) :: (Wall.blk 2 3, 0) :: [])) := by
   have h := bottom_end_b1_1 0
   have e1 : tapeOf ((Wall.blk 1 2, 0) :: (Wall.blk 1 1, 0) :: []) blank = cons false (cons false (cons true (rep (0) [false, false, false, true] (cons false (cons true ((blank))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, 0) :: (Wall.blk 2 3, 0) :: []) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (0) [false, false, false, true] (cons true ((blank)))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -439,9 +443,9 @@ theorem d_bottom_end_b1_1_z1p (z : Nat) :
     steps (12 * (z + 1) + 18) (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: [])) = some (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 2 3, 0) :: [])) := by
   have h := bottom_end_b1_1 (z + 1)
   have e1 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: []) blank = cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (cons false (cons true ((blank))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 2 3, 0) :: []) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (cons true ((blank)))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -450,9 +454,9 @@ theorem d_bottomT0_end_b1_1 (z : Nat) :
     steps (12 * z + 34) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 1, 0) :: [])) = some (cfgOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 2, 0) :: [])) := by
   have h := bottomT0_end_b1_1 z
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 1, 0) :: []) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons true ((blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 1 2, 0) :: []) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons true ((blank)))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -461,9 +465,9 @@ theorem d_bottom_end_b1_2 (z : Nat) :
     steps (12 * z + 18) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 1 2, 0) :: [])) = some (cfgOf ((Wall.blk 1 2, z + 1) :: [])) := by
   have h := bottom_end_b1_2 z
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 1 2, 0) :: []) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons true ((blank)))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 1) :: []) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false ((blank)))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -472,9 +476,9 @@ theorem d_bottomT0_end_b1_2 (z : Nat) :
     steps (12 * z + 34) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 2, 0) :: [])) = some (cfgOf ((Wall.blk 1 2, z + 2) :: [])) := by
   have h := bottomT0_end_b1_2 z
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 2, 0) :: []) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons false (cons true ((blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: []) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false ((blank)))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -483,9 +487,9 @@ theorem d_bottom_end_b2_5 (z : Nat) :
     steps (12 * z + 20) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 2 5, 0) :: [])) = some (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: [])) := by
   have h := bottom_end_b2_5 z
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 2 5, 0) :: []) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons true (cons true ((blank)))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: []) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons true (cons false (cons true (cons true ((blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -494,9 +498,9 @@ theorem d_bottomT0_end_b2_5 (z : Nat) :
     steps (12 * z + 36) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 2 5, 0) :: [])) = some (cfgOf ((Wall.blk 1 2, z + 3) :: (Wall.blk 2 1, 0) :: [])) := by
   have h := bottomT0_end_b2_5 z
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 2 5, 0) :: []) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons false (cons false (cons false (cons false (cons true (cons true ((blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 3) :: (Wall.blk 2 1, 0) :: []) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons true (cons false (cons true (cons true ((blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -505,9 +509,9 @@ theorem d_bottom_end_b1_1_b2_1_z0  :
     steps (12 * (0) + 18) (cfgOf ((Wall.blk 1 2, 0) :: (Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: [])) = some (cfgOf ((Wall.blk 1 2, 0) :: (Wall.blk 4 3, 0) :: [])) := by
   have h := bottom_end_b1_1_b2_1 0
   have e1 : tapeOf ((Wall.blk 1 2, 0) :: (Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: []) blank = cons false (cons false (cons true (rep (0) [false, false, false, true] (cons false (cons true (cons false (cons true (cons true ((blank)))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, 0) :: (Wall.blk 4 3, 0) :: []) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (0) [false, false, false, true] (cons true (cons true (cons true ((blank)))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -516,9 +520,9 @@ theorem d_bottom_end_b1_1_b2_1_z1p (z : Nat) :
     steps (12 * (z + 1) + 18) (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: [])) = some (cfgOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 4 3, 0) :: [])) := by
   have h := bottom_end_b1_1_b2_1 (z + 1)
   have e1 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: []) blank = cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (cons false (cons true (cons false (cons true (cons true ((blank)))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 1) :: (Wall.blk 4 3, 0) :: []) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (cons true (cons true (cons true ((blank)))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -527,9 +531,9 @@ theorem d_bottomT0_end_b1_1_b2_1 (z : Nat) :
     steps (12 * z + 34) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: [])) = some (cfgOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 3 2, 0) :: [])) := by
   have h := bottomT0_end_b1_1_b2_1 z
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: []) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons true (cons false (cons true (cons true ((blank)))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: (Wall.blk 3 2, 0) :: []) blank = cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons true (cons true (cons true ((blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -538,9 +542,9 @@ theorem d_e0toE (z : Nat) (L : List (Wall × Nat)) :
     steps (8) (cfgOf ((Wall.blk 1 4, z) :: L)) = some (cfgOf ((Wall.blk 1 2, 0) :: (Wall.O, z) :: L)) := by
   have h := e0toE z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 4, z) :: L) blank = cons false (cons false (cons false (cons false (cons true (rep (z) [false, false, false, true] ((tapeOf L blank))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, 0) :: (Wall.O, z) :: L) blank = cons false (cons false (cons true (cons false (cons true (cons false (cons true (rep (z) [false, false, false, true] ((tapeOf L blank))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -549,9 +553,9 @@ theorem d_bottomE_b2_3_b1_2_v1p (v z : Nat) (L : List (Wall × Nat)) :
     steps (10 * (z) + 25) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 2, v + 1) :: L)) = some (cfgOf ((Wall.blk 1 4, z + 1) :: (Wall.blk 1 6, v) :: L)) := by
   have h := bottomE_b2_3_b1_2 (v + 1) z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 2, v + 1) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons false (cons false (cons true (rep (v + 1) [false, false, false, true] ((tapeOf L blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: (Wall.blk 1 6, v) :: L) blank = cons false (cons false (cons false (cons false (cons true (cons false (rep (z) [false, false, true, false] (cons false (cons false (cons true (cons false (cons false (cons false (rep (v + 1) [false, false, false, true] ((tapeOf L blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -560,9 +564,9 @@ theorem d_bottomE_b2_3_b1_2_v0_nil (z : Nat) :
     steps (10 * (z) + 25) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: [])) = some (cfgOf ((Wall.blk 1 4, z + 1) :: [])) := by
   have h := bottomE_b2_3_b1_2 0 z (blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: []) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons false (cons false (cons true (rep (0) [false, false, false, true] ((blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: []) blank = cons false (cons false (cons false (cons false (cons true (cons false (rep (z) [false, false, true, false] (cons false (cons false (cons true (cons false (cons false (cons false (rep (0) [false, false, false, true] ((blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -571,9 +575,9 @@ theorem d_bottomE_b2_3_b1_2_v0_blk (z a b q : Nat) (L : List (Wall × Nat)) :
     steps (10 * (z) + 25) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.blk a b, q) :: L)) = some (cfgOf ((Wall.blk 1 4, z + 1) :: (Wall.blk a (b + 3), q) :: L)) := by
   have h := bottomE_b2_3_b1_2 0 z (tapeOf ((Wall.blk a b, q) :: L) blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.blk a b, q) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons false (cons false (cons true (rep (0) [false, false, false, true] ((tapeOf ((Wall.blk a b, q) :: L) blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: (Wall.blk a (b + 3), q) :: L) blank = cons false (cons false (cons false (cons false (cons true (cons false (rep (z) [false, false, true, false] (cons false (cons false (cons true (cons false (cons false (cons false (rep (0) [false, false, false, true] ((tapeOf ((Wall.blk a b, q) :: L) blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -582,9 +586,9 @@ theorem d_bottomE_b2_3_b1_2_v0_O (z q : Nat) (L : List (Wall × Nat)) :
     steps (10 * (z) + 25) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.O, q) :: L)) = some (cfgOf ((Wall.blk 1 4, z + 1) :: (Wall.blk 1 4, 0) :: (Wall.blk 1 1, q) :: L)) := by
   have h := bottomE_b2_3_b1_2 0 z (tapeOf ((Wall.O, q) :: L) blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.O, q) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons false (cons false (cons true (rep (0) [false, false, false, true] ((tapeOf ((Wall.O, q) :: L) blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: (Wall.blk 1 4, 0) :: (Wall.blk 1 1, q) :: L) blank = cons false (cons false (cons false (cons false (cons true (cons false (rep (z) [false, false, true, false] (cons false (cons false (cons true (cons false (cons false (cons false (rep (0) [false, false, false, true] ((tapeOf ((Wall.O, q) :: L) blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -593,9 +597,9 @@ theorem d_bottomE_b2_3_b1_1 (v z : Nat) (L : List (Wall × Nat)) :
     steps (10 * z + 25) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 1, v + 1) :: L)) = some (cfgOf ((Wall.blk 1 4, z + 1) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L)) := by
   have h := bottomE_b2_3_b1_1 v z (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 1, v + 1) :: L) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons false (cons true (rep (v + 1) [false, false, false, true] ((tapeOf L blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L) blank = cons false (cons false (cons false (cons false (cons true (cons false (rep (z) [false, false, true, false] (cons false (cons false (cons true (cons false (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -604,9 +608,9 @@ theorem d_bottomE_end_b2_3 (z : Nat) :
     steps (10 * z + 27) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 2 3, 0) :: [])) = some (cfgOf ((Wall.blk 1 4, z + 2) :: [])) := by
   have h := bottomE_end_b2_3 z
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 2 3, 0) :: []) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true ((blank)))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 2) :: []) blank = cons false (cons false (cons false (cons false (cons true (cons false (rep (z) [false, false, true, false] (cons false (cons false (cons true (cons false (cons false (cons false (cons true ((blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -615,9 +619,9 @@ theorem d_bottomE_end_b4_3 (z : Nat) :
     steps (10 * z + 31) (cfgOf ((Wall.blk 1 2, z) :: (Wall.blk 4 3, 0) :: [])) = some (cfgOf ((Wall.blk 1 4, z + 1) :: (Wall.blk 1 5, 0) :: [])) := by
   have h := bottomE_end_b4_3 z
   have e1 : tapeOf ((Wall.blk 1 2, z) :: (Wall.blk 4 3, 0) :: []) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons true ((blank)))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: (Wall.blk 1 5, 0) :: []) blank = cons false (cons false (cons false (cons false (cons true (cons false (rep (z) [false, false, true, false] (cons false (cons false (cons true (cons false (cons false (cons false (cons false (cons false (cons true ((blank))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -626,9 +630,9 @@ theorem d_sweep_Z (z s v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * z + cost rs + (12 * s + 48)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 1 5, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.O, v) :: L))) := by
   have h := sweep_Z z s v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 1 5, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.O, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -637,9 +641,9 @@ theorem d_borrow_Z (z r v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * z + cost rs + (12 * r + 52)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 5, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r + 1) :: (Wall.blk 1 1, v) :: L))) := by
   have h := borrow_Z z r v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 5, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r + 1) :: (Wall.blk 1 1, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -648,9 +652,9 @@ theorem d_sweep_O_s0 (z v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * (z) + cost rs + (12 * (0) + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(0) + 1]) ++ ((Wall.O, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 3 5, v) :: L))) := by
   have h := sweep_O z 0 v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(0) + 1]) ++ ((Wall.O, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(0) + 1]) (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 3 5, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (0) [false, false, false, true] (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -659,9 +663,9 @@ theorem d_sweep_O_s1p (z s v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * (z) + cost rs + (12 * (s + 1) + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s + 1) + 1]) ++ ((Wall.O, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 3 3, v) :: L))) := by
   have h := sweep_O z (s + 1) v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s + 1) + 1]) ++ ((Wall.O, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s + 1) + 1]) (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 3 3, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -670,9 +674,9 @@ theorem d_borrow_O (z r v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * z + cost rs + (12 * r + 50)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.O, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 2 2, v) :: L))) := by
   have h := borrow_O z r v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.O, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 2 2, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -681,9 +685,9 @@ theorem d_sweep_b1_1_s0 (z v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * (z) + cost rs + (12 * (0) + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(0) + 1]) ++ ((Wall.blk 1 1, v + 1) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 2 5, 0) :: (Wall.blk 1 2, v) :: L))) := by
   have h := sweep_b1_1 z 0 v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(0) + 1]) ++ ((Wall.blk 1 1, v + 1) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(0) + 1]) (cons false (cons true (rep (v + 1) [false, false, false, true] ((tapeOf L blank))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 2 5, 0) :: (Wall.blk 1 2, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (0) [false, false, false, true] (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -692,9 +696,9 @@ theorem d_sweep_b1_1_s1p (z s v : Nat) (rs : List Nat) (L : List (Wall × Nat)) 
     steps (12 * (z) + cost rs + (12 * (s + 1) + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s + 1) + 1]) ++ ((Wall.blk 1 1, v + 1) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 2, v) :: L))) := by
   have h := sweep_b1_1 z (s + 1) v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s + 1) + 1]) ++ ((Wall.blk 1 1, v + 1) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s + 1) + 1]) (cons false (cons true (rep (v + 1) [false, false, false, true] ((tapeOf L blank))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 2, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -703,9 +707,9 @@ theorem d_borrow_b1_1 (z r v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * z + cost rs + (12 * r + 50)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 1, v + 1) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L))) := by
   have h := borrow_b1_1 z r v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 1, v + 1) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) (cons false (cons true (rep (v + 1) [false, false, false, true] ((tapeOf L blank))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -714,9 +718,9 @@ theorem d_sweep_b2_2 (z s v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * z + cost rs + (12 * s + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 2 2, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 1 1, v) :: L))) := by
   have h := sweep_b2_2 z s v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 2 2, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 1 1, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s) [false, false, false, true] (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -725,9 +729,9 @@ theorem d_borrow_b2_2 (z r v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * z + cost rs + (12 * r + 50)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 2 2, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r + v + 1) :: L))) := by
   have h := borrow_b2_2 z r v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 2 2, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) (cons false (cons false (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r + v + 1) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -736,9 +740,9 @@ theorem d_sweep_b1_6 (z s v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * z + cost rs + (12 * s + 48)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 1 6, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L))) := by
   have h := sweep_b1_6 z s v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 1 6, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s) [false, false, false, true] (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -747,9 +751,9 @@ theorem d_borrow_b1_6 (z r v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * z + cost rs + (12 * r + 52)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 6, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r + 1) :: (Wall.blk 1 2, v) :: L))) := by
   have h := borrow_b1_6 z r v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 6, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r + 1) :: (Wall.blk 1 2, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -758,9 +762,9 @@ theorem d_sweep_b1_7 (z s v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * z + cost rs + (12 * s + 48)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 1 7, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 1 1, v + 1) :: L))) := by
   have h := sweep_b1_7 z s v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 1 7, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 1 1, v + 1) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s) [false, false, false, true] (cons false (cons true (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -769,9 +773,9 @@ theorem d_borrow_b1_7 (z r v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * z + cost rs + (12 * r + 52)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 7, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r + v + 2) :: L))) := by
   have h := borrow_b1_7 z r v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 7, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r + v + 2) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -780,9 +784,9 @@ theorem d_sweep_b3_5 (z s v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * z + cost rs + (12 * s + 48)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 3 5, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L))) := by
   have h := sweep_b3_5 z s v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 3 5, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons false (cons false (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s) [false, false, false, true] (cons false (cons true (cons false (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -791,9 +795,9 @@ theorem d_borrow_b3_5 (z r v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
     steps (12 * z + cost rs + (12 * r + 52)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 3 5, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r + 1) :: (Wall.blk 3 1, v) :: L))) := by
   have h := borrow_b3_5 z r v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 3 5, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) (cons false (cons false (cons false (cons false (cons false (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r + 1) :: (Wall.blk 3 1, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -802,9 +806,9 @@ theorem d_sweep_b1_1_b1_2_s0 (z v : Nat) (rs : List Nat) (L : List (Wall × Nat)
     steps (12 * (z) + cost rs + (12 * (0) + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(0) + 1]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 2 5, 0) :: (Wall.blk 1 1, v) :: L))) := by
   have h := sweep_b1_1_b1_2 z 0 v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(0) + 1]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(0) + 1]) (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 2 5, 0) :: (Wall.blk 1 1, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (0) [false, false, false, true] (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -813,9 +817,9 @@ theorem d_sweep_b1_1_b1_2_s1p (z s v : Nat) (rs : List Nat) (L : List (Wall × N
     steps (12 * (z) + cost rs + (12 * (s + 1) + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s + 1) + 1]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 1, v) :: L))) := by
   have h := sweep_b1_1_b1_2 z (s + 1) v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s + 1) + 1]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s + 1) + 1]) (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 2 3, 0) :: (Wall.blk 1 1, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -824,9 +828,9 @@ theorem d_borrow_b1_1_b1_2 (z r v : Nat) (rs : List Nat) (L : List (Wall × Nat)
     steps (12 * z + cost rs + (12 * r + 50)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 1, v) :: L))) := by
   have h := borrow_b1_1_b1_2 z r v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 1 2, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 1, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -835,9 +839,9 @@ theorem d_sweep_b1_2_b1_2 (z s v : Nat) (rs : List Nat) (L : List (Wall × Nat))
     steps (12 * z + cost rs + (12 * s + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + v + 1) :: L))) := by
   have h := sweep_b1_2_b1_2 z s v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + v + 1) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s) [false, false, false, true] (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -846,9 +850,9 @@ theorem d_borrow_b1_2_b1_2 (z r v : Nat) (rs : List Nat) (L : List (Wall × Nat)
     steps (12 * z + cost rs + (12 * r + 50)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 1 5, v) :: L))) := by
   have h := borrow_b1_2_b1_2 z r v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) (cons false (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 1 5, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -857,9 +861,9 @@ theorem d_sweep_b1_1_b3_1_s0 (z v : Nat) (rs : List Nat) (L : List (Wall × Nat)
     steps (12 * (z) + cost rs + (12 * (0) + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(0) + 1]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 5 5, v) :: L))) := by
   have h := sweep_b1_1_b3_1 z 0 v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(0) + 1]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(0) + 1]) (cons false (cons true (cons false (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 5 5, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (0) [false, false, false, true] (cons true (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -868,9 +872,9 @@ theorem d_sweep_b1_1_b3_1_s1p (z s v : Nat) (rs : List Nat) (L : List (Wall × N
     steps (12 * (z) + cost rs + (12 * (s + 1) + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s + 1) + 1]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 5 3, v) :: L))) := by
   have h := sweep_b1_1_b3_1 z (s + 1) v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s + 1) + 1]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s + 1) + 1]) (cons false (cons true (cons false (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 5 3, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons true (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -879,9 +883,9 @@ theorem d_borrow_b1_1_b3_1 (z r v : Nat) (rs : List Nat) (L : List (Wall × Nat)
     steps (12 * z + cost rs + (12 * r + 50)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 4 2, v) :: L))) := by
   have h := borrow_b1_1_b3_1 z r v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 3 1, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) (cons false (cons true (cons false (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 4 2, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons true (cons true (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -890,9 +894,9 @@ theorem d_sweep_b5_3_O_v0 (z s u : Nat) (rs : List Nat) (L : List (Wall × Nat))
     steps (12 * (z) + cost rs + (12 * (s) + 12 * (0) + 66)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, 0) :: (Wall.O, u) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 2 4, u) :: L))) := by
   have h := sweep_b5_3_O z s u 0 rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, 0) :: (Wall.O, u) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s) + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (0) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (u) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 2 4, u) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (rep (0) [false, false, false, true] (cons true (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -901,9 +905,9 @@ theorem d_sweep_b5_3_O_v1 (z s u : Nat) (rs : List Nat) (L : List (Wall × Nat))
     steps (12 * (z) + cost rs + (12 * (s) + 12 * (1) + 66)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, 1) :: (Wall.O, u) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 3 7, u) :: L))) := by
   have h := sweep_b5_3_O z s u 1 rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, 1) :: (Wall.O, u) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s) + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (1) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (u) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 3 7, u) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (rep (1) [false, false, false, true] (cons true (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -912,9 +916,9 @@ theorem d_sweep_b5_3_O_v2p (z s u v : Nat) (rs : List Nat) (L : List (Wall × Na
     steps (12 * (z) + cost rs + (12 * (s) + 12 * (v + 2) + 66)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, v + 2) :: (Wall.O, u) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, v) :: (Wall.blk 3 3, u) :: L))) := by
   have h := sweep_b5_3_O z s u (v + 2) rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, v + 2) :: (Wall.O, u) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s) + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (v + 2) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (u) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, v) :: (Wall.blk 3 3, u) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (rep (v + 2) [false, false, false, true] (cons true (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -923,9 +927,9 @@ theorem d_borrow_b5_3_O_v0 (z r u : Nat) (rs : List Nat) (L : List (Wall × Nat)
     steps (12 * (z) + cost rs + (12 * (r) + 12 * (0) + 70)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(r), 0]) ++ ((Wall.blk 5 3, 0) :: (Wall.O, u) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 1 5, 0) :: (Wall.blk 2 4, u) :: L))) := by
   have h := borrow_b5_3_O z r u 0 rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(r), 0]) ++ ((Wall.blk 5 3, 0) :: (Wall.O, u) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(r), 0]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (0) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (u) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 1 5, 0) :: (Wall.blk 2 4, u) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (rep (0) [false, false, false, true] (cons true (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -934,9 +938,9 @@ theorem d_borrow_b5_3_O_v1 (z r u : Nat) (rs : List Nat) (L : List (Wall × Nat)
     steps (12 * (z) + cost rs + (12 * (r) + 12 * (1) + 70)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(r), 0]) ++ ((Wall.blk 5 3, 1) :: (Wall.O, u) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 1 5, 0) :: (Wall.blk 3 7, u) :: L))) := by
   have h := borrow_b5_3_O z r u 1 rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(r), 0]) ++ ((Wall.blk 5 3, 1) :: (Wall.O, u) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(r), 0]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (1) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (u) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 1 5, 0) :: (Wall.blk 3 7, u) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (rep (1) [false, false, false, true] (cons true (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -945,9 +949,9 @@ theorem d_borrow_b5_3_O_v2p (z r u v : Nat) (rs : List Nat) (L : List (Wall × N
     steps (12 * (z) + cost rs + (12 * (r) + 12 * (v + 2) + 70)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(r), 0]) ++ ((Wall.blk 5 3, v + 2) :: (Wall.O, u) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 1 5, 0) :: (Wall.blk 1 7, v) :: (Wall.blk 3 3, u) :: L))) := by
   have h := borrow_b5_3_O z r u (v + 2) rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(r), 0]) ++ ((Wall.blk 5 3, v + 2) :: (Wall.O, u) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(r), 0]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (v + 2) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (u) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 1 5, 0) :: (Wall.blk 1 7, v) :: (Wall.blk 3 3, u) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (rep (v + 2) [false, false, false, true] (cons true (cons true (rep (u) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -956,9 +960,9 @@ theorem d_sweep_end (z s : Nat) (rs : List Nat) :
     steps (12 * z + cost rs + (12 * s + 48)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ([]))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 1 1, 0) :: []))) := by
   have h := sweep_end z s rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ([])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) ((blank)))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 1 1, 0) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s) [false, false, false, true] (cons false (cons true ((blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -967,9 +971,9 @@ theorem d_borrow_end (z r : Nat) (rs : List Nat) :
     steps (12 * z + cost rs + (12 * r + 52)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ([]))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r + 1) :: []))) := by
   have h := borrow_end z r rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ([])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) ((blank)))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r + 1) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons false (cons true ((blank))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -978,9 +982,9 @@ theorem d_sweep_end_b1_1_s0 (z : Nat) (rs : List Nat) :
     steps (12 * (z) + cost rs + (12 * (0) + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(0) + 1]) ++ ((Wall.blk 1 1, 0) :: []))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 2 5, 0) :: []))) := by
   have h := sweep_end_b1_1 z 0 rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(0) + 1]) ++ ((Wall.blk 1 1, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(0) + 1]) (cons false (cons true ((blank)))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 2 5, 0) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (0) [false, false, false, true] (cons true ((blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -989,9 +993,9 @@ theorem d_sweep_end_b1_1_s1p (z s : Nat) (rs : List Nat) :
     steps (12 * (z) + cost rs + (12 * (s + 1) + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s + 1) + 1]) ++ ((Wall.blk 1 1, 0) :: []))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 2 3, 0) :: []))) := by
   have h := sweep_end_b1_1 z (s + 1) rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s + 1) + 1]) ++ ((Wall.blk 1 1, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s + 1) + 1]) (cons false (cons true ((blank)))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 2 3, 0) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons true ((blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1000,9 +1004,9 @@ theorem d_borrow_end_b1_1 (z r : Nat) (rs : List Nat) :
     steps (12 * z + cost rs + (12 * r + 50)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 1, 0) :: []))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 1 2, 0) :: []))) := by
   have h := borrow_end_b1_1 z r rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 1, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) (cons false (cons true ((blank)))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 1 2, 0) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons true ((blank)))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1011,9 +1015,9 @@ theorem d_sweep_end_b1_2 (z s : Nat) (rs : List Nat) :
     steps (12 * z + cost rs + (12 * s + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 1 2, 0) :: []))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: []))) := by
   have h := sweep_end_b1_2 z s rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 1 2, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons true ((blank))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s) [false, false, false, true] (cons false ((blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1022,9 +1026,9 @@ theorem d_borrow_end_b1_2 (z r : Nat) (rs : List Nat) :
     steps (12 * z + cost rs + (12 * r + 50)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 2, 0) :: []))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: []))) := by
   have h := borrow_end_b1_2 z r rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 2, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) (cons false (cons false (cons true ((blank))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons false ((blank)))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1033,9 +1037,9 @@ theorem d_sweep_end_b2_5 (z s : Nat) (rs : List Nat) :
     steps (12 * z + cost rs + (12 * s + 48)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 2 5, 0) :: []))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: []))) := by
   have h := sweep_end_b2_5 z s rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 2 5, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons false (cons false (cons true (cons true ((blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s) [false, false, false, true] (cons false (cons true (cons false (cons true (cons true ((blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1044,9 +1048,9 @@ theorem d_borrow_end_b2_5 (z r : Nat) (rs : List Nat) :
     steps (12 * z + cost rs + (12 * r + 52)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 2 5, 0) :: []))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r + 1) :: (Wall.blk 2 1, 0) :: []))) := by
   have h := borrow_end_b2_5 z r rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 2 5, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) (cons false (cons false (cons false (cons false (cons false (cons true (cons true ((blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r + 1) :: (Wall.blk 2 1, 0) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons true (cons true ((blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1055,9 +1059,9 @@ theorem d_sweep_end_b1_1_b2_1_s0 (z : Nat) (rs : List Nat) :
     steps (12 * (z) + cost rs + (12 * (0) + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(0) + 1]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: []))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 4 5, 0) :: []))) := by
   have h := sweep_end_b1_1_b2_1 z 0 rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(0) + 1]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(0) + 1]) (cons false (cons true (cons false (cons true (cons true ((blank))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 4 5, 0) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (0) [false, false, false, true] (cons true (cons true (cons true ((blank)))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1066,9 +1070,9 @@ theorem d_sweep_end_b1_1_b2_1_s1p (z s : Nat) (rs : List Nat) :
     steps (12 * (z) + cost rs + (12 * (s + 1) + 46)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s + 1) + 1]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: []))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 4 3, 0) :: []))) := by
   have h := sweep_end_b1_1_b2_1 z (s + 1) rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s + 1) + 1]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s + 1) + 1]) (cons false (cons true (cons false (cons true (cons true ((blank))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 4 3, 0) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons true (cons true (cons true ((blank)))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1077,9 +1081,163 @@ theorem d_borrow_end_b1_1_b2_1 (z r : Nat) (rs : List Nat) :
     steps (12 * z + cost rs + (12 * r + 50)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: []))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 3 2, 0) :: []))) := by
   have h := borrow_end_b1_1_b2_1 z r rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [r, 0]) (cons false (cons true (cons false (cons true (cons true ((blank))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 3 2, 0) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons true (cons true (cons true ((blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+  simp only [cfgOf, e1, e2]
+  exact h
+
+/-- `sweep_b5_3_Z` (case `w0`) on digit lists. -/
+theorem d_sweep_b5_3_Z_w0 (z s v : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
+    steps (12 * (z) + cost rs + (12 * (s) + 12 * (0) + 68)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, 0) :: (Wall.blk 1 5, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 5, 0) :: (Wall.blk 1 1, v) :: L))) := by
+  have h := sweep_b5_3_Z z s v 0 rs (tapeOf L blank)
+  have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, 0) :: (Wall.blk 1 5, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s) + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (0) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 5, 0) :: (Wall.blk 1 1, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (rep (0) [false, false, true, false] (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  simp only [cfgOf, e1, e2]
+  exact h
+
+/-- `sweep_b5_3_Z` (case `w1p`) on digit lists. -/
+theorem d_sweep_b5_3_Z_w1p (z s v w : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
+    steps (12 * (z) + cost rs + (12 * (s) + 12 * (w + 1) + 68)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, w + 1) :: (Wall.blk 1 5, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: (Wall.O, v) :: L))) := by
+  have h := sweep_b5_3_Z z s v (w + 1) rs (tapeOf L blank)
+  have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, w + 1) :: (Wall.blk 1 5, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s) + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (w + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: (Wall.O, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (rep (w + 1) [false, false, true, false] (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  simp only [cfgOf, e1, e2]
+  exact h
+
+/-- `sweep_b5_3_T0_Z` on digit lists. -/
+theorem d_sweep_b5_3_T0_Z (z s v w : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
+    steps (12 * z + cost rs + (12 * s + 12 * w + 84)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 5, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w + 1) :: (Wall.blk 1 1, v) :: L))) := by
+  have h := sweep_b5_3_T0_Z z s v w rs (tapeOf L blank)
+  have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 5, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (w) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w + 1) :: (Wall.blk 1 1, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (w) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  simp only [cfgOf, e1, e2]
+  exact h
+
+/-- `sweep_b5_3_T0_O` on digit lists. -/
+theorem d_sweep_b5_3_T0_O (z s v w : Nat) (rs : List Nat) (L : List (Wall × Nat)) :
+    steps (12 * z + cost rs + (12 * s + 12 * w + 82)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: (Wall.blk 3 3, 0) :: (Wall.O, v) :: L))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: (Wall.blk 2 2, v) :: L))) := by
+  have h := sweep_b5_3_T0_O z s v w rs (tapeOf L blank)
+  have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: (Wall.blk 3 3, 0) :: (Wall.O, v) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (w) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: (Wall.blk 2 2, v) :: L)) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (w) [false, false, false, true] (cons false (cons false (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  simp only [cfgOf, e1, e2]
+  exact h
+
+/-- `sweep_end_b5_3` (case `w0`) on digit lists. -/
+theorem d_sweep_end_b5_3_w0 (z s : Nat) (rs : List Nat) :
+    steps (12 * (z) + cost rs + (12 * (s) + 12 * (0) + 68)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, 0) :: []))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 5, 0) :: []))) := by
+  have h := sweep_end_b5_3 z s 0 rs
+  have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s) + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (0) [false, false, false, true] ((blank))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 5, 0) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (rep (0) [false, false, true, false] (cons true ((blank)))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+  simp only [cfgOf, e1, e2]
+  exact h
+
+/-- `sweep_end_b5_3` (case `w1p`) on digit lists. -/
+theorem d_sweep_end_b5_3_w1p (z s w : Nat) (rs : List Nat) :
+    steps (12 * (z) + cost rs + (12 * (s) + 12 * (w + 1) + 68)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, w + 1) :: []))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: (Wall.blk 1 1, 0) :: []))) := by
+  have h := sweep_end_b5_3 z s (w + 1) rs
+  have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, w + 1) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s) + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (w + 1) [false, false, false, true] ((blank))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: (Wall.blk 1 1, 0) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (rep (w + 1) [false, false, true, false] (cons true ((blank)))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+  simp only [cfgOf, e1, e2]
+  exact h
+
+/-- `sweep_end_b5_3_T0` on digit lists. -/
+theorem d_sweep_end_b5_3_T0 (z s w : Nat) (rs : List Nat) :
+    steps (12 * z + cost rs + (12 * s + 12 * w + 84)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: (Wall.blk 3 3, 0) :: []))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w + 1) :: []))) := by
+  have h := sweep_end_b5_3_T0 z s w rs
+  have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: (Wall.blk 3 3, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (w) [false, false, false, true] (cons false (cons false (cons false (cons true (cons true (cons true ((blank))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w + 1) :: [])) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (w) [false, false, false, true] (cons false (cons false (cons false (cons true ((blank)))))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+  simp only [cfgOf, e1, e2]
+  exact h
+
+/-- `sweep_b5_3_chain_Z` on digit lists. -/
+theorem d_sweep_b5_3_chain_Z (z s t v w : Nat) (rs rs2 : List Nat) (L : List (Wall × Nat)) :
+    steps (12 * z + cost rs + (cost rs2 + (12 * s + 12 * t + 12 * w + 96))) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [t + 1]) ++ ((Wall.blk 1 5, v) :: L)))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, t) :: (Wall.O, v) :: L)))) := by
+  have h := sweep_b5_3_chain_Z z s t v w rs rs2 (tapeOf L blank)
+  have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [t + 1]) ++ ((Wall.blk 1 5, v) :: L))) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (w) [false, false, false, true] (Tc (rs2 ++ [t + 1]) (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, t) :: (Wall.O, v) :: L))) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (w) [false, false, false, true] (Zc (rs2) (cons false (cons false (cons false (cons false (cons false (cons true (rep (t) [false, false, false, true] (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  simp only [cfgOf, e1, e2]
+  exact h
+
+/-- `sweep_b5_3_chainB_Z` on digit lists. -/
+theorem d_sweep_b5_3_chainB_Z (z r s v w : Nat) (rs rs2 : List Nat) (L : List (Wall × Nat)) :
+    steps (12 * z + cost rs + (cost rs2 + (12 * r + 12 * s + 12 * w + 100))) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [r, 0]) ++ ((Wall.blk 1 5, v) :: L)))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, r + 1) :: (Wall.blk 1 1, v) :: L)))) := by
+  have h := sweep_b5_3_chainB_Z z r s v w rs rs2 (tapeOf L blank)
+  have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [r, 0]) ++ ((Wall.blk 1 5, v) :: L))) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (w) [false, false, false, true] (Tc (rs2 ++ [r, 0]) (cons false (cons false (cons false (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, r + 1) :: (Wall.blk 1 1, v) :: L))) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (w) [false, false, false, true] (Zc (rs2) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  simp only [cfgOf, e1, e2]
+  exact h
+
+/-- `sweep_b5_3_chain_O` (case `t0`) on digit lists. -/
+theorem d_sweep_b5_3_chain_O_t0 (z s v w : Nat) (rs rs2 : List Nat) (L : List (Wall × Nat)) :
+    steps (12 * (z) + cost rs + (cost rs2 + (12 * (s) + 12 * (0) + 12 * (w) + 94))) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [(0) + 1]) ++ ((Wall.O, v) :: L)))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 3 5, v) :: L)))) := by
+  have h := sweep_b5_3_chain_O z s 0 v w rs rs2 (tapeOf L blank)
+  have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [(0) + 1]) ++ ((Wall.O, v) :: L))) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s) + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (w) [false, false, false, true] (Tc (rs2 ++ [(0) + 1]) (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 3 5, v) :: L))) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (w) [false, false, false, true] (Zc (rs2) (cons false (cons false (cons false (cons false (cons false (cons true (rep (0) [false, false, false, true] (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  simp only [cfgOf, e1, e2]
+  exact h
+
+/-- `sweep_b5_3_chain_O` (case `t1p`) on digit lists. -/
+theorem d_sweep_b5_3_chain_O_t1p (z s t v w : Nat) (rs rs2 : List Nat) (L : List (Wall × Nat)) :
+    steps (12 * (z) + cost rs + (cost rs2 + (12 * (s) + 12 * (t + 1) + 12 * (w) + 94))) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [(t + 1) + 1]) ++ ((Wall.O, v) :: L)))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, t) :: (Wall.blk 3 3, v) :: L)))) := by
+  have h := sweep_b5_3_chain_O z s (t + 1) v w rs rs2 (tapeOf L blank)
+  have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [(t + 1) + 1]) ++ ((Wall.O, v) :: L))) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s) + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (w) [false, false, false, true] (Tc (rs2 ++ [(t + 1) + 1]) (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, t) :: (Wall.blk 3 3, v) :: L))) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (w) [false, false, false, true] (Zc (rs2) (cons false (cons false (cons false (cons false (cons false (cons true (rep (t + 1) [false, false, false, true] (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  simp only [cfgOf, e1, e2]
+  exact h
+
+/-- `sweep_b5_3_chainB_O` on digit lists. -/
+theorem d_sweep_b5_3_chainB_O (z r s v w : Nat) (rs rs2 : List Nat) (L : List (Wall × Nat)) :
+    steps (12 * z + cost rs + (cost rs2 + (12 * r + 12 * s + 12 * w + 98))) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [r, 0]) ++ ((Wall.O, v) :: L)))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, r) :: (Wall.blk 2 2, v) :: L)))) := by
+  have h := sweep_b5_3_chainB_O z r s v w rs rs2 (tapeOf L blank)
+  have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [r, 0]) ++ ((Wall.O, v) :: L))) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (w) [false, false, false, true] (Tc (rs2 ++ [r, 0]) (cons false (cons true (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, r) :: (Wall.blk 2 2, v) :: L))) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (w) [false, false, false, true] (Zc (rs2) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons true (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  simp only [cfgOf, e1, e2]
+  exact h
+
+/-- `sweep_b5_3_chain_end` on digit lists. -/
+theorem d_sweep_b5_3_chain_end (z s t w : Nat) (rs rs2 : List Nat) :
+    steps (12 * z + cost rs + (cost rs2 + (12 * s + 12 * t + 12 * w + 96))) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [t + 1]) ++ ([])))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, t) :: (Wall.blk 1 1, 0) :: [])))) := by
+  have h := sweep_b5_3_chain_end z s t w rs rs2
+  have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [t + 1]) ++ ([]))) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (w) [false, false, false, true] (Tc (rs2 ++ [t + 1]) ((blank)))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, t) :: (Wall.blk 1 1, 0) :: []))) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (w) [false, false, false, true] (Zc (rs2) (cons false (cons false (cons false (cons false (cons false (cons true (rep (t) [false, false, false, true] (cons false (cons true ((blank)))))))))))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+  simp only [cfgOf, e1, e2]
+  exact h
+
+/-- `sweep_b5_3_chainB_end` on digit lists. -/
+theorem d_sweep_b5_3_chainB_end (z r s w : Nat) (rs rs2 : List Nat) :
+    steps (12 * z + cost rs + (cost rs2 + (12 * r + 12 * s + 12 * w + 100))) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [r, 0]) ++ ([])))) = some (cfgOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, r + 1) :: [])))) := by
+  have h := sweep_b5_3_chainB_end z r s w rs rs2
+  have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [r, 0]) ++ ([]))) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true (cons true (rep (w) [false, false, false, true] (Tc (rs2 ++ [r, 0]) ((blank)))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
+  have e2 : tapeOf ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, r + 1) :: []))) blank = cons false (cons false (cons true (rep (z + 2) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons false (cons false (cons true (rep (w) [false, false, false, true] (Zc (rs2) (cons false (cons false (cons false (cons false (cons false (cons true (rep (r) [false, false, false, true] (cons false (cons false (cons false (cons true ((blank)))))))))))))))))))))))))))))))))) := by
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1088,9 +1246,9 @@ theorem d_sweepE_b2_3_b1_2_v1p (z s v : Nat) (rs : List Nat) (L : List (Wall × 
     steps (10 * (z) + costE rs + (10 * (s) + 49)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, v + 1) :: L))) = some (cfgOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 6, v) :: L))) := by
   have h := sweepE_b2_3_b1_2 z s (v + 1) rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, v + 1) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s) + 1]) (cons false (cons false (cons false (cons true (cons true (cons false (cons false (cons true (rep (v + 1) [false, false, false, true] ((tapeOf L blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 6, v) :: L)) blank = cons false (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (rep (v + 1) [false, false, false, true] ((tapeOf L blank))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1099,9 +1257,9 @@ theorem d_sweepE_b2_3_b1_2_v0_nil (z s : Nat) (rs : List Nat) :
     steps (10 * (z) + costE rs + (10 * (s) + 49)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: []))) = some (cfgOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: []))) := by
   have h := sweepE_b2_3_b1_2 z s 0 rs (blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s) + 1]) (cons false (cons false (cons false (cons true (cons true (cons false (cons false (cons true (rep (0) [false, false, false, true] ((blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: [])) blank = cons false (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (rep (0) [false, false, false, true] ((blank))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1110,9 +1268,9 @@ theorem d_sweepE_b2_3_b1_2_v0_blk (z s a b q : Nat) (rs : List Nat) (L : List (W
     steps (10 * (z) + costE rs + (10 * (s) + 49)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.blk a b, q) :: L))) = some (cfgOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk a (b + 3), q) :: L))) := by
   have h := sweepE_b2_3_b1_2 z s 0 rs (tapeOf ((Wall.blk a b, q) :: L) blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.blk a b, q) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s) + 1]) (cons false (cons false (cons false (cons true (cons true (cons false (cons false (cons true (rep (0) [false, false, false, true] ((tapeOf ((Wall.blk a b, q) :: L) blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk a (b + 3), q) :: L)) blank = cons false (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (rep (0) [false, false, false, true] ((tapeOf ((Wall.blk a b, q) :: L) blank))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1121,9 +1279,9 @@ theorem d_sweepE_b2_3_b1_2_v0_O (z s q : Nat) (rs : List Nat) (L : List (Wall ×
     steps (10 * (z) + costE rs + (10 * (s) + 49)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.O, q) :: L))) = some (cfgOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 4, 0) :: (Wall.blk 1 1, q) :: L))) := by
   have h := sweepE_b2_3_b1_2 z s 0 rs (tapeOf ((Wall.O, q) :: L) blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.O, q) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [(s) + 1]) (cons false (cons false (cons false (cons true (cons true (cons false (cons false (cons true (rep (0) [false, false, false, true] ((tapeOf ((Wall.O, q) :: L) blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 4, 0) :: (Wall.blk 1 1, q) :: L)) blank = cons false (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (rep (0) [false, false, false, true] ((tapeOf ((Wall.O, q) :: L) blank))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1132,9 +1290,9 @@ theorem d_sweepE0top_b2_3_b1_2_v1p (z v : Nat) (rs : List Nat) (L : List (Wall �
     steps (10 * (z) + costE rs + (39)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [0]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, v + 1) :: L))) = some (cfgOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, 0) :: (Wall.blk 1 6, v) :: L))) := by
   have h := sweepE0top_b2_3_b1_2 z (v + 1) rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [0]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, v + 1) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [0]) (cons false (cons false (cons false (cons true (cons true (cons false (cons false (cons true (rep (v + 1) [false, false, false, true] ((tapeOf L blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, 0) :: (Wall.blk 1 6, v) :: L)) blank = cons false (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (cons false (cons false (cons false (rep (v + 1) [false, false, false, true] ((tapeOf L blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1143,9 +1301,9 @@ theorem d_sweepE0top_b2_3_b1_2_v0_nil (z : Nat) (rs : List Nat) :
     steps (10 * (z) + costE rs + (39)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [0]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: []))) = some (cfgOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, 0) :: []))) := by
   have h := sweepE0top_b2_3_b1_2 z 0 rs (blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [0]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [0]) (cons false (cons false (cons false (cons true (cons true (cons false (cons false (cons true (rep (0) [false, false, false, true] ((blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, 0) :: [])) blank = cons false (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (cons false (cons false (cons false (rep (0) [false, false, false, true] ((blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1154,9 +1312,9 @@ theorem d_sweepE0top_b2_3_b1_2_v0_blk (z a b q : Nat) (rs : List Nat) (L : List 
     steps (10 * (z) + costE rs + (39)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [0]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.blk a b, q) :: L))) = some (cfgOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, 0) :: (Wall.blk a (b + 3), q) :: L))) := by
   have h := sweepE0top_b2_3_b1_2 z 0 rs (tapeOf ((Wall.blk a b, q) :: L) blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [0]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.blk a b, q) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [0]) (cons false (cons false (cons false (cons true (cons true (cons false (cons false (cons true (rep (0) [false, false, false, true] ((tapeOf ((Wall.blk a b, q) :: L) blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, 0) :: (Wall.blk a (b + 3), q) :: L)) blank = cons false (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (cons false (cons false (cons false (rep (0) [false, false, false, true] ((tapeOf ((Wall.blk a b, q) :: L) blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1165,9 +1323,9 @@ theorem d_sweepE0top_b2_3_b1_2_v0_O (z q : Nat) (rs : List Nat) (L : List (Wall 
     steps (10 * (z) + costE rs + (39)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [0]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.O, q) :: L))) = some (cfgOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, 0) :: (Wall.blk 1 4, 0) :: (Wall.blk 1 1, q) :: L))) := by
   have h := sweepE0top_b2_3_b1_2 z 0 rs (tapeOf ((Wall.O, q) :: L) blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [0]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.O, q) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [0]) (cons false (cons false (cons false (cons true (cons true (cons false (cons false (cons true (rep (0) [false, false, false, true] ((tapeOf ((Wall.O, q) :: L) blank))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, 0) :: (Wall.blk 1 4, 0) :: (Wall.blk 1 1, q) :: L)) blank = cons false (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (cons false (cons false (cons false (rep (0) [false, false, false, true] ((tapeOf ((Wall.O, q) :: L) blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1176,9 +1334,9 @@ theorem d_sweepE_b2_3_b1_1 (z s v : Nat) (rs : List Nat) (L : List (Wall × Nat)
     steps (10 * z + costE rs + (10 * s + 49)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 1, v + 1) :: L))) = some (cfgOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L))) := by
   have h := sweepE_b2_3_b1_1 z s v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 1, v + 1) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons true (cons true (cons false (cons true (rep (v + 1) [false, false, false, true] ((tapeOf L blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L)) blank = cons false (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank)))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1187,9 +1345,9 @@ theorem d_sweepE0top_b2_3_b1_1 (z v : Nat) (rs : List Nat) (L : List (Wall × Na
     steps (10 * z + costE rs + (39)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [0]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 1, v + 1) :: L))) = some (cfgOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, 0) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L))) := by
   have h := sweepE0top_b2_3_b1_1 z v rs (tapeOf L blank)
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [0]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 1, v + 1) :: L)) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [0]) (cons false (cons false (cons false (cons true (cons true (cons false (cons true (rep (v + 1) [false, false, false, true] ((tapeOf L blank)))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, 0) :: (Wall.blk 1 2, 0) :: (Wall.blk 1 2, v) :: L)) blank = cons false (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (cons false (cons false (cons true (cons false (cons false (cons true (rep (v) [false, false, false, true] ((tapeOf L blank))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1198,9 +1356,9 @@ theorem d_sweepE_end_b2_3 (z s : Nat) (rs : List Nat) :
     steps (10 * z + costE rs + (10 * s + 51)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 2 3, 0) :: []))) = some (cfgOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 2) :: []))) := by
   have h := sweepE_end_b2_3 z s rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 2 3, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons true (cons true ((blank))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 2) :: [])) blank = cons false (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons true ((blank))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1209,9 +1367,9 @@ theorem d_sweepE0top_end_b2_3 (z : Nat) (rs : List Nat) :
     steps (10 * z + costE rs + (41)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [0]) ++ ((Wall.blk 2 3, 0) :: []))) = some (cfgOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, 1) :: []))) := by
   have h := sweepE0top_end_b2_3 z rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [0]) ++ ((Wall.blk 2 3, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [0]) (cons false (cons false (cons false (cons true (cons true ((blank))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, 1) :: [])) blank = cons false (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons true ((blank)))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1220,9 +1378,9 @@ theorem d_sweepE_end_b4_3 (z s : Nat) (rs : List Nat) :
     steps (10 * z + costE rs + (10 * s + 55)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 4 3, 0) :: []))) = some (cfgOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 5, 0) :: []))) := by
   have h := sweepE_end_b4_3 z s rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 4 3, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [s + 1]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true ((blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 5, 0) :: [])) blank = cons false (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (rep (s + 1) [false, false, false, true] (cons false (cons false (cons false (cons false (cons false (cons true ((blank))))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1231,9 +1389,9 @@ theorem d_sweepE0top_end_b4_3 (z : Nat) (rs : List Nat) :
     steps (10 * z + costE rs + (45)) (cfgOf ((Wall.blk 1 2, z) :: Ts (rs ++ [0]) ++ ((Wall.blk 4 3, 0) :: []))) = some (cfgOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, 0) :: (Wall.blk 1 5, 0) :: []))) := by
   have h := sweepE0top_end_b4_3 z rs
   have e1 : tapeOf ((Wall.blk 1 2, z) :: Ts (rs ++ [0]) ++ ((Wall.blk 4 3, 0) :: [])) blank = cons false (cons false (cons true (rep (z) [false, false, false, true] (Tc (rs ++ [0]) (cons false (cons false (cons false (cons true (cons true (cons true (cons true ((blank))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero]
   have e2 : tapeOf ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, 0) :: (Wall.blk 1 5, 0) :: [])) blank = cons false (cons false (cons false (cons false (cons true (rep (z + 1) [false, false, false, true] (Zc (rs) (cons false (cons false (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (cons false (cons true ((blank)))))))))))))))))))) := by
-    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
+    simp only [cfgOf, tapeOf, tapeOf_append, tapeOf_Ts, tapeOf_Zs, Wall.bits, List.replicate, List.cons_append, List.nil_append, app_append', app_cons, app_nil, rep_add, rep_succ', rep_zero, rep_0010, rep_0_0010, rep_shift, Nat.add_zero, blank_zeros, cons_false_blank]
   simp only [cfgOf, e1, e2]
   exact h
 
@@ -1331,6 +1489,20 @@ inductive Sw : List (Wall × Nat) → Nat → List (Wall × Nat) → Prop
   | sweep_end_b1_1_b2_1_s0 (z : Nat) (rs : List Nat) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [(0) + 1]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: [])) (12 * (z) + cost rs + (12 * (0) + 46)) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 4 5, 0) :: []))
   | sweep_end_b1_1_b2_1_s1p (z s : Nat) (rs : List Nat) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [(s + 1) + 1]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: [])) (12 * (z) + cost rs + (12 * (s + 1) + 46)) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s) :: (Wall.blk 4 3, 0) :: []))
   | borrow_end_b1_1_b2_1 (z r : Nat) (rs : List Nat) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [r, 0]) ++ ((Wall.blk 1 1, 0) :: (Wall.blk 2 1, 0) :: [])) (12 * z + cost rs + (12 * r + 50)) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, r) :: (Wall.blk 3 2, 0) :: []))
+  | sweep_b5_3_Z_w0 (z s v : Nat) (rs : List Nat) (L : List (Wall × Nat)) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, 0) :: (Wall.blk 1 5, v) :: L)) (12 * (z) + cost rs + (12 * (s) + 12 * (0) + 68)) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 5, 0) :: (Wall.blk 1 1, v) :: L))
+  | sweep_b5_3_Z_w1p (z s v w : Nat) (rs : List Nat) (L : List (Wall × Nat)) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, w + 1) :: (Wall.blk 1 5, v) :: L)) (12 * (z) + cost rs + (12 * (s) + 12 * (w + 1) + 68)) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: (Wall.O, v) :: L))
+  | sweep_b5_3_T0_Z (z s v w : Nat) (rs : List Nat) (L : List (Wall × Nat)) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: (Wall.blk 3 3, 0) :: (Wall.blk 1 5, v) :: L)) (12 * z + cost rs + (12 * s + 12 * w + 84)) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w + 1) :: (Wall.blk 1 1, v) :: L))
+  | sweep_b5_3_T0_O (z s v w : Nat) (rs : List Nat) (L : List (Wall × Nat)) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: (Wall.blk 3 3, 0) :: (Wall.O, v) :: L)) (12 * z + cost rs + (12 * s + 12 * w + 82)) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: (Wall.blk 2 2, v) :: L))
+  | sweep_end_b5_3_w0 (z s : Nat) (rs : List Nat) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, 0) :: [])) (12 * (z) + cost rs + (12 * (s) + 12 * (0) + 68)) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 5, 0) :: []))
+  | sweep_end_b5_3_w1p (z s w : Nat) (rs : List Nat) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, w + 1) :: [])) (12 * (z) + cost rs + (12 * (s) + 12 * (w + 1) + 68)) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: (Wall.blk 1 1, 0) :: []))
+  | sweep_end_b5_3_T0 (z s w : Nat) (rs : List Nat) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: (Wall.blk 3 3, 0) :: [])) (12 * z + cost rs + (12 * s + 12 * w + 84)) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w + 1) :: []))
+  | sweep_b5_3_chain_Z (z s t v w : Nat) (rs rs2 : List Nat) (L : List (Wall × Nat)) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [t + 1]) ++ ((Wall.blk 1 5, v) :: L))) (12 * z + cost rs + (cost rs2 + (12 * s + 12 * t + 12 * w + 96))) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, t) :: (Wall.O, v) :: L)))
+  | sweep_b5_3_chainB_Z (z r s v w : Nat) (rs rs2 : List Nat) (L : List (Wall × Nat)) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [r, 0]) ++ ((Wall.blk 1 5, v) :: L))) (12 * z + cost rs + (cost rs2 + (12 * r + 12 * s + 12 * w + 100))) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, r + 1) :: (Wall.blk 1 1, v) :: L)))
+  | sweep_b5_3_chain_O_t0 (z s v w : Nat) (rs rs2 : List Nat) (L : List (Wall × Nat)) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [(0) + 1]) ++ ((Wall.O, v) :: L))) (12 * (z) + cost rs + (cost rs2 + (12 * (s) + 12 * (0) + 12 * (w) + 94))) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 3 5, v) :: L)))
+  | sweep_b5_3_chain_O_t1p (z s t v w : Nat) (rs rs2 : List Nat) (L : List (Wall × Nat)) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [(t + 1) + 1]) ++ ((Wall.O, v) :: L))) (12 * (z) + cost rs + (cost rs2 + (12 * (s) + 12 * (t + 1) + 12 * (w) + 94))) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, t) :: (Wall.blk 3 3, v) :: L)))
+  | sweep_b5_3_chainB_O (z r s v w : Nat) (rs rs2 : List Nat) (L : List (Wall × Nat)) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [r, 0]) ++ ((Wall.O, v) :: L))) (12 * z + cost rs + (cost rs2 + (12 * r + 12 * s + 12 * w + 98))) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, r) :: (Wall.blk 2 2, v) :: L)))
+  | sweep_b5_3_chain_end (z s t w : Nat) (rs rs2 : List Nat) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [t + 1]) ++ ([]))) (12 * z + cost rs + (cost rs2 + (12 * s + 12 * t + 12 * w + 96))) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, t) :: (Wall.blk 1 1, 0) :: [])))
+  | sweep_b5_3_chainB_end (z r s w : Nat) (rs rs2 : List Nat) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [s + 1]) ++ ((Wall.blk 5 3, w) :: Ts (rs2 ++ [r, 0]) ++ ([]))) (12 * z + cost rs + (cost rs2 + (12 * r + 12 * s + 12 * w + 100))) ((Wall.blk 1 2, z + 2) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 7, w) :: Zs (rs2) ++ ((Wall.blk 1 5, r + 1) :: [])))
   | sweepE_b2_3_b1_2_v1p (z s v : Nat) (rs : List Nat) (L : List (Wall × Nat)) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, v + 1) :: L)) (10 * (z) + costE rs + (10 * (s) + 49)) ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk 1 6, v) :: L))
   | sweepE_b2_3_b1_2_v0_nil (z s : Nat) (rs : List Nat) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: [])) (10 * (z) + costE rs + (10 * (s) + 49)) ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: []))
   | sweepE_b2_3_b1_2_v0_blk (z s a b q : Nat) (rs : List Nat) (L : List (Wall × Nat)) : Sw ((Wall.blk 1 2, z) :: Ts (rs ++ [(s) + 1]) ++ ((Wall.blk 2 3, 0) :: (Wall.blk 1 2, 0) :: (Wall.blk a b, q) :: L)) (10 * (z) + costE rs + (10 * (s) + 49)) ((Wall.blk 1 4, z + 1) :: Zs (rs) ++ ((Wall.blk 1 5, s + 1) :: (Wall.blk a (b + 3), q) :: L))
@@ -1441,6 +1613,20 @@ theorem Sw.sound {d d' : List (Wall × Nat)} {n : Nat} (h : Sw d n d') : steps n
   | sweep_end_b1_1_b2_1_s0 z rs => exact d_sweep_end_b1_1_b2_1_s0 z rs
   | sweep_end_b1_1_b2_1_s1p z s rs => exact d_sweep_end_b1_1_b2_1_s1p z s rs
   | borrow_end_b1_1_b2_1 z r rs => exact d_borrow_end_b1_1_b2_1 z r rs
+  | sweep_b5_3_Z_w0 z s v rs L => exact d_sweep_b5_3_Z_w0 z s v rs L
+  | sweep_b5_3_Z_w1p z s v w rs L => exact d_sweep_b5_3_Z_w1p z s v w rs L
+  | sweep_b5_3_T0_Z z s v w rs L => exact d_sweep_b5_3_T0_Z z s v w rs L
+  | sweep_b5_3_T0_O z s v w rs L => exact d_sweep_b5_3_T0_O z s v w rs L
+  | sweep_end_b5_3_w0 z s rs => exact d_sweep_end_b5_3_w0 z s rs
+  | sweep_end_b5_3_w1p z s w rs => exact d_sweep_end_b5_3_w1p z s w rs
+  | sweep_end_b5_3_T0 z s w rs => exact d_sweep_end_b5_3_T0 z s w rs
+  | sweep_b5_3_chain_Z z s t v w rs rs2 L => exact d_sweep_b5_3_chain_Z z s t v w rs rs2 L
+  | sweep_b5_3_chainB_Z z r s v w rs rs2 L => exact d_sweep_b5_3_chainB_Z z r s v w rs rs2 L
+  | sweep_b5_3_chain_O_t0 z s v w rs rs2 L => exact d_sweep_b5_3_chain_O_t0 z s v w rs rs2 L
+  | sweep_b5_3_chain_O_t1p z s t v w rs rs2 L => exact d_sweep_b5_3_chain_O_t1p z s t v w rs rs2 L
+  | sweep_b5_3_chainB_O z r s v w rs rs2 L => exact d_sweep_b5_3_chainB_O z r s v w rs rs2 L
+  | sweep_b5_3_chain_end z s t w rs rs2 => exact d_sweep_b5_3_chain_end z s t w rs rs2
+  | sweep_b5_3_chainB_end z r s w rs rs2 => exact d_sweep_b5_3_chainB_end z r s w rs rs2
   | sweepE_b2_3_b1_2_v1p z s v rs L => exact d_sweepE_b2_3_b1_2_v1p z s v rs L
   | sweepE_b2_3_b1_2_v0_nil z s rs => exact d_sweepE_b2_3_b1_2_v0_nil z s rs
   | sweepE_b2_3_b1_2_v0_blk z s a b q rs L => exact d_sweepE_b2_3_b1_2_v0_blk z s a b q rs L

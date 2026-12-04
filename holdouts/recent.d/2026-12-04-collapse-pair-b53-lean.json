@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-04",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA--- and its twin: every collapse step with large runs is now a Lean rule",
+ "text": "The last missing steps were the wall b5_3 followed by a Z, a T digit or the end, where the carry crosses b5_3 like a T digit and runs on into a second chain. Two symbolic pieces and a generic theorem (<code>b53Gen</code>) prove these sweeps for every two lists of carry digits and all run lengths, for both machines: 14 new digit rules, 120 in all. What is left for a proof is the arithmetic that keeps small runs away from collapses.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---",
+  "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---"
+ ]
+}

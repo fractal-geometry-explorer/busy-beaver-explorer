@@ -100,3 +100,35 @@ of: E with 1 two left, 1 left, 0 under the head.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/lean/check.sh
 ```
+
+## The zone and the 303 copy bits (4 December 2026)
+
+**Bulk lemma (proved, `lean/Bulk.lean`).** Away from the ends the tape is a string of 6-cell slots, each empty or
+holding one defect. The slot sweep crosses any slot string carrying one of two patterns, *copy* or *cycle*
+(`slot_rule`: 36 or 8 steps a slot, for any tape around it; `sweep`: any string, by induction). The mode flips exactly
+at a defect, and the slot written behind encodes `mode xor defect`, so the digits are running parities
+(`digits_eq_scan`). As a power series over GF(2) this is V ↦ V/(1+z): the bulk is a Pascal triangle mod 2.
+
+**The zone (computer check, `py/zone.py` in the folder of 1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD; add `sibling` for
+1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC).** Off-lattice defects live only near one end, as a stack of phase domains.
+Each domain is born at the end, lives while the sweep reaches it in copy mode, and is wiped by a cycle of another
+phase. The bulk passes the zone one bit per sweep (copy or cycle on arrival). The explorer keeps the zone cells exactly
+and lets the bit be free. It reproduces every real step to 2·10^7 (`zone.py check`). With at most R copy bits in a row,
+starting at the 200th sweep:
+
+| R | zone states | largest zone | halt reachable |
+|---|---|---|---|
+| 20 | 574 | 232 cells | no |
+| 160 | 34,869 | 1,858 cells | no |
+| 302 | 115,252 | 3,482 cells | no |
+| 303 | | | yes |
+
+So the machine halts only if the bulk sends 303 copy bits in a row. For the main machine a clean lattice bulk that
+does this was solved for over GF(2). With the real zone in front of it the machine halts after 327 sweeps
+(16,660,229 steps; project notes `closedsets/defectsea/zone-counter/`). The two machines have the same macro map and
+the same zone counts at every R tried.
+
+**Cryptid.** In the real run, to 3·10^10 steps, zone domains survive a sweep about half the time; the longest of 27,089
+lasted 17 sweeps. If the copy bits are like coin flips, 303 in a row is expected near 10^200 steps. Deciding it needs
+to know whether a Pascal triangle mod 2, fed by the zone, ever has a column with 303 zeros in a row. Still to do in
+Lean: the zone half (the 115,252-state closed set).

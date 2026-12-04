@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-04",
+ "prs": [],
+ "kind": "structure",
+ "title": "A carry counter and a four-shape tape end: every phase of a Collatz-like holdout is now a decoded rule",
+ "text": "For 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- the levels behind the front form a carry counter. Each reset of the first level sends it one carry, and each level ticks, resets and passes the carry on, or borrows from the next level. The counter does not depend on the front: 40 of its states behind 36 different fronts give one result each. The right end of the tape takes only four shapes, under every sequence of carries. With these rules a run passes 800,000 phases (more than 10<sup>360,000</sup> steps) and needs the exact machine only for the 13 phases of the start. All of this is checked by computation, not proved. A non-halting proof now comes down to proving this finite list of rules for all values. The Collatz-like residues of the front only choose which rule applies.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---"
+ ]
+}

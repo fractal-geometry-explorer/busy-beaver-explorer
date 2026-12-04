@@ -399,13 +399,14 @@ def state_of(ls):
     return [mode, par, y, [L[0][0], L[0][1] - 1], rest.strip()]
 
 
-def lhybrid(st, nphases, ymin=400, check=False):
+def lhybrid(st, nphases, ymin=400, check=False, rule=None):
     """Front map and level resets where they decide the phase, the exact machine otherwise (with check=True also
     on every reset, which must agree).  Yields (n, source, level state or None, machine state or None)."""
     ls, tm = level_state(st), st
     acc = None
+    rule = rule or lstep
     for n in range(1, nphases + 1):
-        pred = lstep(ls) if ls is not None and ls[2] >= ymin else None
+        pred = rule(ls) if ls is not None and ls[2] >= ymin else None
         near = ls is not None and (ls[3][0][1] <= 3)
         if pred is not None and regular(pred) and regular(ls) and not (check and near):
             ls, tm = pred, None
@@ -422,12 +423,20 @@ def lhybrid(st, nphases, ymin=400, check=False):
         tm = res[0]
         got = level_state(tm)
         if pred is not None:
-            same = (pred[:3] == tuple(tm[:3]) and pred[3] == got[3][:len(pred[3])]) if got is not None else \
+            same = (pred[:3] == tuple(tm[:3]) and (pred[3] == got[3][:len(pred[3])] or bits_eq(pred, got))) \
+                if got is not None else \
                 (pred[2] == tm[2] and (tm[1] == 0 or pred[:2] == ('N', tm[1])))
             if not same:
                 raise AssertionError(f'level rule disagrees at phase {n}: {ls[:2]} {ls[3][:3]}')
         ls = got if got is not None else pred
         yield n, ('tm' if pred is None else 'checked'), ls, tm
+
+
+def bits_eq(x, g):
+    """The same tape behind the front, whatever the parse (trailing zeros dropped)."""
+    def b(L, t):
+        return (''.join('110' * a + '11' + '100' * c for a, c in L) + '110' * t[0] + t[1]).rstrip('0')
+    return b(x[3], x[4]) == b(g[3], g[4])
 
 
 START = ['N', 2, 72, [12, 26], 'W10 11 V4 W2 11 V2 W2 11100 W2 1110011']   # the phase start at step 58,427
