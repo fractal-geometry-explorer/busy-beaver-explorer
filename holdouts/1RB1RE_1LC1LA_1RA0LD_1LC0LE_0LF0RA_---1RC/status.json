@@ -284,5 +284,9 @@
  },
  "summary": "The table of 74982 in a mirror: a counter ticked by a carry automaton, where every overflow adds a digit, turns the units into digits, or halts (proved in Lean for every counter). The machine halts exactly when the event system does from a one-digit counter; the eight overflows so far did not halt, the last (step 5.07&middot;10<sup>11</sup>) made a counter of 410,984 digits, and the next is ~2<sup>1.3&middot;10<sup>5</sup></sup> sweeps away. Deepest run so far: no halt in 10<sup>16</sup> steps.",
  "family": "counter that overflows at the left end",
- "decision": "open"
+ "decision": "open",
+ "reduced": {
+  "problem": "the event system <code>evstep</code> of its mirror twin 1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC (a counter of binary digits ticked once per sweep by a three-state carry automaton) reaches a halting end event from a wall of one pair, the single digit 1 and last cell 1",
+  "where": "<code>twin_halts_iff_events</code>, <code>holdouts/1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC/lean/Twin132695.lean</code>"
+ }
 }

@@ -81,7 +81,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA</p>
     <h1>What is known about 1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA</h1>
     <p class="machine">1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA</p>
-    <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
+    <p class="stand cryptid"><b>Open: reduced to a number problem (a cryptid)</b><span>Lean proves that the machine halts from blank tape if and only if the orbit of (x, c, t) = (4, 4, 3) under the phase map <code>next</code> reaches a halt (x becomes &lfloor;3x/2&rfloor;+7 while c counts down by 2; when c runs out, one residue class of x in four halts and the others start a new countdown with c about x) (<code>halts_iff</code>, <code>lean/Reset.lean</code>). Nobody knows how to settle that question. The ledger below says what each part rests on.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p class="asof">Status as of 3 December 2026.</p>
   </header>

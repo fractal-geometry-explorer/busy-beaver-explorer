@@ -1,7 +1,8 @@
 # 1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE
 
 bbchallenge id 41677. A BB(6) holdout whose halting from blank tape is open. Family: **block list with a 4v+3
-carry**. Decision: **open** (reduced, in Lean, to a question about a rule on lists of numbers).
+carry**. Decision: **open** (reduced, in Lean, to a question about a rule on lists of numbers: the machine halts if and only
+if the rule fails; a cryptid).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -32,7 +33,12 @@ as empty blocks). One sweep (the run to the next such visit) is this rule, `swee
 
 Theorem `visit` (Lean, kernel): for **every** block list on which `sweep` is defined, the machine goes from that
 tape to the tape of the result in at least one step. Theorem `nonhalt_of_orbit`: if the orbit of `[1]` (the tape
-after the first step) under `sweep` is defined for ever, the machine never halts from blank tape. The proof is by
+after the first step) under `sweep` is defined for ever, the machine never halts from blank tape. Conversely
+(`sweep_none_halts`, `lean/HaltIff.lean`), on every list where `sweep` is undefined the machine halts from that tape:
+the head reaches the left end in C, the target is an empty block after an empty block, or the cascade back meets a
+block of length 1 (the other undefined shapes, a cascade meeting a block 0 or a non-final 2, cannot arise inside a
+sweep). Hence **`halts_iff`: the machine halts from blank tape if and only if the orbit of `[1]` under `sweep`
+reaches `none`**. The halting question is exactly a question about this list rule, with no machine left in it. The proof is by
 hand from the shift-rule lemmas of the shared library (`cross_l`, `cross_r`) and induction over the list: a lemma for
 passing an odd block leftwards, one for reaching an even block, one per case of the turn, and the cascade back by
 induction over the blocks passed.
@@ -103,6 +109,9 @@ fuel is large whenever the carry is close to the front.
 
 * **Lean (kernel)**: `lean/Macro.lean`: `visit` (the rule is the machine, for every list) and `nonhalt_of_orbit`
   (the reduction).
+* **Lean (kernel)**: `lean/HaltIff.lean`: `sweep_none_halts` (where the rule fails, the machine halts) and `halts_iff`
+  (halts from blank tape if and only if the orbit of `[1]` fails): the machine is a cryptid, its halting is the
+  list problem above.
 * **Lean (kernel)**: `lean/Rules.lean` (from `py/rules.py`): the earlier per-case sweep rules for the last four
   blocks and `halt_case` (the local halting pattern), now special cases of `visit`.
 * **Lean**: `lean/Blank.lean`: the halting configurations; no halt in 10^4 steps (kernel), 10^7 (`native_decide`).
@@ -127,7 +136,8 @@ fuel is large whenever the carry is close to the front.
 * A route that would still help: describe the reachable lists outside the jumps exactly (runs `(4^k − 1)^n`, glue
   blocks, carry, fuel) and prove in Lean that every halt of the orbit happens at a jump with r = 1 or the other two shapes;
   that turns the open question into the single equation above, but it does not settle it.
-* With any invariant, `nonhalt_of_orbit` turns it into the Lean theorem.
+* With any invariant, `nonhalt_of_orbit` turns it into the Lean theorem; with any failing orbit step, `halts_iff`
+  turns it into a halting proof.
 
 ## Accelerated run (13 November 2026)
 
