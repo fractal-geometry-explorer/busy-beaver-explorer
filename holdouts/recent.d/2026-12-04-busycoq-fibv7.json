@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-04",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD never halts: busycoq's merged FIBv7.v, compiled here",
+ "text": "busycoq's maintainer proved in <a href=\"https://github.com/ccz181078/busycoq/blob/69c20cb/verify/FIBv7.v\"><code>FIBv7.v</code></a> (BB6 branch, 3 November 2026) that this fractal-in-bouncer holdout never halts: with the head in state A at the left end of an odd block of ones, every such tape returns to another, by cases modulo 6 and 18. It compiles here in 133 s with Coq 8.20.1 on functional extensionality only. A scan of busycoq's 3,590 halts-iff pairs (BB6 head 69c20cb and every open pull request) found no other holdout equivalent to a decided machine.",
+ "rests": "coq",
+ "machines": [
+  "1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD"
+ ]
+}

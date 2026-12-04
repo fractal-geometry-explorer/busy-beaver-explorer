@@ -541,11 +541,15 @@ def standing_line(M, decision, level="lean"):
                         "not one written in this repository; the ledger below says what this repository checked on its own."}
     if kind == "outside" and outside_by(M, decision) == "busycoq":
         g = e["merged"]
+        axl = g["rechecked"].get("axioms") or []
+        ax = ("with no axioms beyond Coq's own" if not axl else
+              "with no axioms beyond functional extensionality from Coq's standard library"
+              if all("xtensionality" in a for a in axl) else
+              "with no axioms beyond the standard ones for Coq's machine integers and arrays")
         return {"kind": "merged", "label": f"Decided by an outside Rocq proof: it {CLAIM[decision]}",
                 "text": f"busycoq's maintainer proved it in Rocq directly in the BB6 branch (commit {g['commit']}, {g['date']}), "
-                        "and the proof was compiled here on busycoq's own definitions, with no axioms beyond the standard "
-                        "ones for Coq's machine integers and arrays. It is their proof, not one written in this repository; "
-                        "the ledger below says what this repository checked on its own."}
+                        f"and the proof was compiled here on busycoq's own definitions, {ax}. It is their proof, not one "
+                        "written in this repository; the ledger below says what this repository checked on its own."}
     if kind == "outside":
         k = CLAIM[e["deepmind"]["kind"]]
         where = (f"An open pull request ({e['deepmind']['pr']}) to DeepMind's cryptids repository proves it in Lean"

@@ -81,14 +81,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD</p>
     <h1>What is known about 1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD</h1>
     <p class="machine">1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD</p>
-    <p class="stand merged"><b>Proved elsewhere: it never halts</b><span>A Rocq proof is merged in busycoq. It was not compiled here, so this page's own ledger still treats halting as open.</span></p>
+    <p class="stand merged"><b>Decided by an outside Rocq proof: it never halts</b><span>busycoq's maintainer proved it in Rocq directly in the BB6 branch (commit 33209bc, 2026-11-03), and the proof was compiled here on busycoq's own definitions, with no axioms beyond functional extensionality from Coq's standard library. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 4 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The run is the iteration of a map f on the numbers N for which the tape is exactly 1<sup>N</sup> with F on its leftmost cell: 8, 22, 42, 58, 90, 148, 218, ... (the first ones proved in Lean). No starting value N &le; 6,000 makes the machine halt before it returns to an all-ones tape, so the machine halts only if some phase from 1<sup>N</sup> halts; none is known to.</p>
+      <p><b>Decided by an outside Rocq proof: it never halts.</b> busycoq's maintainer added <a href="https://github.com/ccz181078/busycoq/blob/69c20cb/verify/FIBv7.v"><code>verify/FIBv7.v</code></a> to the BB6 branch (<a href="https://github.com/ccz181078/busycoq/commit/33209bc">commit 33209bc</a>, 3 November 2026). Its theorem <code>TM3.nonhalt : ~ halts tm c0</code> is stated for this machine, on busycoq's own definitions. We compiled it on 4 December 2026 with Coq 8.20.1 at BB6 head 69c20cb (133 s): <code>Print Assumptions</code> lists only <code>functional_extensionality_dep</code> from Coq's standard library. The proof samples the run at a different point from the map below: the head in state A at the left end of a block of an odd number a of ones on a blank tape (blank tape reaches a = 9). It shows that every such tape, for every odd a, comes back to another one of the same form, by cases on a modulo 6 and 18 and on a few families of intermediate tapes (columns of 11 and 35 ones, trains of runs), so no phase ever reaches the halting transition. This is the recursion over base-3 digits that the open question below asked for. It is their proof, not one written in this repository; everything else on this page is what this repository found on its own.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -96,11 +96,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="else">
       <div class="card report">
         <h3>Resolved upstream: it never halts</h3>
-        <p>bbchallenge's newer list of 515 BB(6) holdouts (received 30 November 2026) no longer includes this machine: a proof merged in busycoq&#x27;s BB6 branch (commit 33209bc, 2026-11-03). This page's own ledger may still list halting as open.</p>
+        <p>bbchallenge's newer list of 515 BB(6) holdouts (received 30 November 2026) no longer includes this machine: a proof merged in busycoq&#x27;s BB6 branch (commit 33209bc, 2026-11-03). That agrees with the verdict on this page.</p>
       </div>
-      <div class="card report">
-        <h3>Proved outside this repository: it never halts</h3>
-        <p>A Rocq proof that this machine never halts is merged in busycoq, BB6 branch (<a href="https://github.com/ccz181078/busycoq">ccz181078/busycoq</a>, commit <code>33209bc</code>, 2026-11-03), and the community's list of holdouts no longer includes it. It was not compiled here, so the ledger below, which holds only what this repository checked, still lists halting as open.</p>
+      <div class="card proof">
+        <h3>Proved upstream in busycoq, compiled here: it never halts</h3>
+        <p>busycoq's maintainer proved in Rocq that this machine never halts, in <code>verify/FIBv7.v</code> on the BB6 branch (<a href="https://github.com/ccz181078/busycoq/commit/33209bc">commit <code>33209bc</code></a>, 2026-11-03). We compiled it at that commit with Coq 8.20.1 on 2026-12-04: the theorem <code>TM3.nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions, and it rests only on functional_extensionality_dep (Coq standard library). Added by busycoq&#x27;s maintainer in commit 33209bc (&quot;add FIBv7, 23 2x5 proofs&quot;). The proof follows the configurations 0^∞ A&gt; 1^a 0^∞ with a odd (it reaches a = 9 from blank tape) and shows that each returns to another of the same form, by cases on a modulo 6 and 18 and on a few families of intermediate tapes; it does not use a map on all-ones tapes with F at the left end.</p>
       </div>
       <div class="card label">
         <h3>Community label</h3>
@@ -193,7 +193,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. It halts iff some phase of the orbit 8, 22, 42, ... halts. Since no phase from any N &le; 6,000 halts, the most likely answer is that no phase ever halts, which would prove that the machine runs forever; a proof needs the exact description of a phase for every N (a recursion on the base-3 digits).</p>
+        <p>Not proved in this repository: here it was reduced to showing that no phase of the orbit 8, 22, 42, ... halts, and checked for N &le; 6,000. busycoq's <code>verify/FIBv7.v</code> settles it (see the verdict above): it never halts.</p>
       </div>
     </div>
   </section>
