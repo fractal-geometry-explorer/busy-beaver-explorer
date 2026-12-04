@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -199,7 +205,46 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>probably never</b><span class="small">A halt needs an exact fit between numbers that triple at every event.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.lean">M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Odometer model), with halting left as an open problem. It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.lean">M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Odometer model), with halting left as an open problem. It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsValidAcceleration</code> proof for the 6-state, 2-symbol Busy Beaver holdout <code>1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD</code>.</p>
+<p>Each digit stack S = [s<sub>0</sub>, s<sub>1</sub>, …] encodes unary blocks 1<sup>s<sub>i</sub> + 1</sup> 0 outward from the tape head (<code>encStack</code>). Starting from <code>init []</code>, the machine reaches EL(1, [], 1, []) in 5 raw steps, where:</p>
+<ul><li>EL(a, L, d, R) has state <code>&lt;E</code> between <code>encStack (a :: L)</code> and <code>encStack (d :: R)</code>.</li><li>E<sub>0</sub>(L, R) has state <code>E&gt;</code> reading <code>0</code> between <code>encStack L</code> and <code>encStack (0 :: R)</code>.</li></ul>
+<p><b>Accelerated Transition Rules</b></p>
+<pre>peelEL(0, R)           = R
+peelEL(k + 1, R)       = peelEL(k, 0 :: bumpHead (bumpHead R))
+
+runF(L, [])            = EL(a, L1, 0, [])          where (a, L1) = bumpNE L
+runF(L, [0])           = EL(a, L1, 2, [])          where (a, L1) = bumpNE L
+runF(L, 0 :: e :: R)   = EL(a, L1, 0, e :: R)      where (a, L1) = bumpNE L
+runF(L, 1 :: R)        = runF(0 :: bumpHead L, R)
+runF(L, 2 :: R)        = EL(a, L1, d, R1)
+                         where (a, L1) = bumpNE (bumpHead (bumpHead L)),
+                               (d, R1) = bumpNE (bumpHead R)
+runF(L, (d + 3) :: R)  = E0(bumpHead L, d :: R)
+
+runE0([], R)           = runF([0, 0], R)
+runE0([0], R)          = runF([0, 1, 0], R)
+runE0(0 :: a :: L, R)  = EL(a, L, 0, 1 :: R)
+runE0(1 :: L, R)       = runE0(L, 1 :: R)
+runE0((a + 2) :: L, R) = EL(a, L, 0, 1 :: R)
+
+E0(L, R)               -&gt; runE0(L, R)
+EL(4k, [], d, R)       -&gt; Halt
+EL(4k, [0], d, R)      -&gt; EL(1, [], d1 + 2, R2)
+EL(4k, 0 :: b :: L, d, R) -&gt; EL(b, L, d1 + 3, R2)
+EL(4k, [1], d, R)      -&gt; E0([], d1 :: R2)
+EL(4k, 1 :: c :: L, d, R) -&gt; runF(0 :: (c + 1) :: L, d1 :: R2)
+EL(4k, (b + 2) :: L, d, R) -&gt; E0(b :: L, d1 :: R2)
+  (where R1 = peelEL(k, d :: R) and (d1, R2) = bumpNE R1)
+EL(4k + 1, L, d, R)    -&gt; runF(L, bumpHead (bumpHead R1))
+EL(4k + 2, [], d, R)   -&gt; E0([], bumpHead (bumpHead R1))
+EL(4k + 2, b :: L, d, R) -&gt; EL(b, L, 0, bumpHead (bumpHead R1))
+EL(4k + 3, L, d, R)    -&gt; E0(L, bumpHead (bumpHead R1))
+
+Start: EL(1, [], 1, []), reached after 5 raw TM steps</pre>
+<p>Eliminating the auxiliary mode E<sub>0</sub> and contracting the <code>runF</code>/E<sub>0</sub> bounce loop yields a single-mode transition system EL<sub>HL</sub>(a, L, d, R) := EL(a, L, d, R) starting at EL<sub>HL</sub>(1, [], 1, []).</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/OdometerReduction/M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 716 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Quadratic Mess</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

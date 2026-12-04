@@ -113,6 +113,5 @@ bb6-1RB0LF_1RC0LB/lean/check.sh
 python3 bb6-1RB0LF_1RC0LB/tests/test_machine.py
 python3 bb6-1RB0LF_1RC0LB/tests/test_passes.py
 # after editing status.json:
-python3 tools/pages/build_status.py bb6-1RB0LF_1RC0LB/status.json pages/1RB0LF_1RC0LB/proof-status.html
-python3 tools/pages/build_explainer.py bb6-1RB0LF_1RC0LB/status.json pages/1RB0LF_1RC0LB/explainer.html
+python3 holdouts/build_pages.py   # rebuilds this page from bb6-1RB0LF_1RC0LB/status.json, with the standing line and the outside proofs
 ```

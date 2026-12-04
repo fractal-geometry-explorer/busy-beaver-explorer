@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -200,7 +206,27 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev n">native_decide</span><b>10,000 resets</b><span class="small">No halting value among the first 10,000 resets of the orbit (the first 300 by the kernel).</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.lean">M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.</div>
+    <div class="report wide"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.lean">M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>We define the configuration for a ≥ 0, b ≥ 1:</p>
+<pre>C(a, b) := 0<sup>∞</sup>  E&gt;  (10)<sup>a</sup>  1<sup>b</sup>  0<sup>∞</sup>.</pre>
+<p>Starting from C(0, 3) (reached after 7 steps from the blank tape), the machine follows the map T:</p>
+<pre>T(C(a, b)) =
+C(2a+2, b-2a-2)    if  b &gt; 2a+2,
+C(2, 2a+2)    if  b = 1,
+Halt    if  b = 2,
+C(⌊(6a+2k+2)/4⌋, (6a+2k+2)  mod  4 + 1)
+if  a ≥ 1, b = 2k, 2 ≤ k ≤ a+1,
+C(⌊(6a+2k+6)/4⌋, (6a+2k+6)  mod  4 + 1)
+if  a ≥ 1, b = 2k+1, 1 ≤ k ≤ a.</pre>
+<p><b>Hardness</b></p>
+<p><i>Hardness class:</i> Cascade — trigger <b>EQ</b>, growth exponential (2<sup>n</sup> cascade + base-3/2 underflow drain), shield partial (exact even-c invariant).</p>
+<p><i>Verdict (heuristic, from exact accelerated simulation of the certified rules):</i> probviously non-halting.</p>
+<p><i>Hazard:</i> P(halt) ≈ 10<sup>-294</sup> after 1,253 cascades</p>
+<p><i>Simulated horizon:</i> 1,253 cascades (exact)</p>
+<p><i>Why it is hard:</i> halting iff the (3/2)<sup>m</sup> underflow map lands in the target set lbrace 4·2<sup>n</sup> - n - 6 rbrace</p>
+<p>See <code>BusyBeaver.BB6.Hardness</code> for the vocabulary and the full table.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 756 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>On the bbchallenge wiki</strong>The bbchallenge wiki's page <a href="https://wiki.bbchallenge.org/wiki/1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA">1RB0LF 1LC1RA 0RE0RD ---1LE 1LF1RC 1LC1LA</a> (last edited 2026-10-21) lists it as <b>potential Cryptid</b>: found with Gemini by Marco Dos Santos; behaviour not yet analysed on the wiki. The work on it was first reported in Marco Dos Santos's Gemini paper, <a href="https://arxiv.org/abs/2610.22603">arXiv 2610.22603</a>. Read from an export of the wiki of 17 November 2026. These are the community's labels, not results.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Quadratic Mess</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>

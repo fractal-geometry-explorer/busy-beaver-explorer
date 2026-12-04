@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -198,7 +204,29 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>rarer and rarer</b><span class="small">The chance that a round halts falls fast with the size of n.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB.lean">M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Stacked model), with halting left as an open problem. It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB.lean">M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Stacked model), with halting left as an open problem. It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsValidAcceleration</code> proof for the 6-state, 2-symbol Busy Beaver holdout <code>1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB</code>.</p>
+<p>Left-stack digits L = [a<sub>0</sub>, a<sub>1</sub>, …] encode unary blocks 1<sup>a<sub>i</sub> + 1</sup> separated by <code>00</code> (<code>encStack2</code>), and right-stack digits R = [d<sub>0</sub>, d<sub>1</sub>, …] encode unary blocks 1<sup>d<sub>i</sub> + 1</sup> separated by single zeros (<code>encStack</code>), both ordered from the tape head outward. Starting from <code>init []</code>, the machine reaches C(1, [], [0, 0]) in 12 raw steps, where C(a, L, R) has state <code>C</code> reading <code>0</code> between <code>encStack2 (a :: L)</code> and <code>encStack R</code>.</p>
+<p><b>Accelerated Transition Rules</b></p>
+<pre>bump2([])      = (1, [])
+bump2(b :: L)  = (b + 2, L)
+
+d0Out([])           = [0]
+d0Out([d])          = [d + 1]
+d0Out(d :: r :: R)  = (r + d + 2) :: R
+
+scanOnes(a, L, [])           = Halt
+scanOnes(a, L, [0])          = C(b, L', [a + 2, 0])               where (b, L') = bump2(L)
+scanOnes(a, L, 0 :: r :: R)  = C(b, L', (a + r + 3) :: d0Out(R))  where (b, L') = bump2(L)
+scanOnes(a, L, 1 :: R)       = scanOnes(0, a :: L, R)
+scanOnes(a, L, (r + 2) :: R) = C(a + 2, L, r :: d0Out(R))
+
+C(a, L, R) -&gt; scanOnes(a, L, R)
+
+Start: C(1, [], [0, 0]), reached after 12 raw TM steps</pre>
+<p>Contracting full parity peels r<sub>0</sub> = 2k + (r<sub>0</sub>  mod  2) via <code>d0Iter</code> and leading <code>1</code>-peels via <code>scanEpoch</code> yields a single-epoch high-level transition system C<sub>HL</sub>(a, L, R) starting at C<sub>HL</sub>(1, [], [0, 0]).</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/StackReduction/M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 731 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Quadratic Mess</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

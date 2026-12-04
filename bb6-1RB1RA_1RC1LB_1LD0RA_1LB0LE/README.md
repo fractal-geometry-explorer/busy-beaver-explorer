@@ -264,7 +264,7 @@ python3 bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE/tests/test_induction.py
 python3 bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE/tests/test_sentinel.py
 python3 bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE/py/sentinel.py deep 30000 3   # about 1 min
 python3 bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE/py/dynamics.py orbit 300000; python3 bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE/py/dynamics.py tree 72   # 4 min
-python3 tools/pages/build_status.py bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE/status.json pages/1RB1RA_1RC1LB_1LD0RA_1LB0LE/proof-status.html   # after editing status.json
+python3 holdouts/build_pages.py   # rebuilds this page from bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE/status.json, with the standing line and the outside proofs (after editing status.json)
 python3 bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE/py/explainer_status.py                                                                       # the same, for the explainer
 python3 bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE/tests/test_explainer.py
 ```

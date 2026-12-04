@@ -150,5 +150,5 @@ bash scripts/setup-lean.sh && . /etc/profile.d/lean.sh
 bb6-1RB1RA_1LC1LD/lean/check.sh
 python3 bb6-1RB1RA_1LC1LD/tests/test_machine.py
 python3 bb6-1RB1RA_1LC1LD/tests/test_explainer.py
-python3 tools/pages/build_status.py bb6-1RB1RA_1LC1LD/status.json pages/1RB1RA_1LC1LD/proof-status.html   # after editing status.json
+python3 holdouts/build_pages.py   # rebuilds this page from bb6-1RB1RA_1LC1LD/status.json, with the standing line and the outside proofs (after editing status.json)
 ```

@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -206,7 +212,29 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <div class="else" aria-label="Other proofs and outside reports">
     <div class="report"><strong>Solved by a pending busycoq pull request: it halts</strong><a href="https://github.com/ccz181078/busycoq/pull/120">busycoq pull request 120</a> proves that this machine halts. It is not merged yet, so the machine is still on bbchallenge's list of 515 holdouts.</div>
     <div class="report"><strong>An outside proof is waiting for review: it halts</strong><a href="https://github.com/ccz181078/busycoq/pull/120">busycoq pull request 120</a> (fractal-geometry-explorer (this repository), 2026-11-25) contains a Rocq proof that this machine halts (<code>verify/M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC/</code>). As of 3 December 2026 it was open: not merged, not reviewed by the maintainer, and not compiled here unless the ledger below says so. The verdict on this page does not rely on it.</div>
-    <div class="report"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC.lean">M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.</div>
+    <div class="report wide"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC.lean">M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsClosedPatternSet</code>, <code>HasCollatzReduction</code>, and <code>IsValidAcceleration</code> proofs for the 6-state, 2-symbol Busy Beaver holdout <code>1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC</code> (see &lt;<a href="https://wiki.bbchallenge.org/wiki/1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC&gt;">https://wiki.bbchallenge.org/wiki/1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC&gt;</a>) (holdout #39 (<code>suspect_46</code>)).</p>
+<p>Starting from the blank tape (<code>init []</code>), the trajectory reaches the canonical configuration family</p>
+<pre>B(a, k, c) := 0<sup>∞</sup> 1<sup>a</sup> (10)<sup>k</sup> B&gt; 1<sup>c</sup> 0<sup>∞</sup></pre>
+<p>at B(5, 0, 1) in 12 steps, and every B(a, k, c) advances in <code>ReachesPlus</code> either to another B(a', k', c') or to a halting configuration (when c = 2).</p>
+<p><b>Collatz-like Acceleration Rules</b></p>
+<pre>Consider:
+B(a, k, c) = 0^inf 1^a (10)^k B&gt; 1^c 0^inf
+
+B(0, k, 0)         -&gt; B(1, 0, 2k+2)
+B(1, 0, 0)         -&gt; B(5, 0, 1)
+B(1, k+1, 0)       -&gt; B(2, 2, 2k+1)
+B(a+2, k, 0)       -&gt; B(a, 1, 2k+1)
+B(a, k, 1)         -&gt; B(a, k+1, 0)
+B(a, k, 2)         -&gt; Halt
+B(a, k, 3)         -&gt; B(a, k+2, 1)
+B(a+1, k, d+4)     -&gt; B(a, k+1, d+3)
+B(0, 2m, d+4)      -&gt; B(4m+2, 2, d+1)
+B(0, 2m+1, d+4)    -&gt; B(4m+5, 0, d+4)
+
+Start: B(5, 0, 1), reached after 12 raw TM steps</pre>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC.lean</code> (commit <code>84c3ef8</code>, 2026-11-26, 732 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>On the bbchallenge wiki</strong>The bbchallenge wiki's page <a href="https://wiki.bbchallenge.org/wiki/1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC">1RB1LC 1LC1RD 1LA0LB 0RB1RE 1RF0RA ---0RC</a> (last edited 2026-03-31): potentially probviously halting, exponential runtime (Racheline, October 2025). The work on it was first reported on the bbchallenge Discord server. Read from an export of the wiki of 17 November 2026. These are the community's labels, not results.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Cubic Mess</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>

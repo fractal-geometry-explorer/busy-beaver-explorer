@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -199,7 +205,12 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <div class="else" aria-label="Other proofs and outside reports">
     <div class="report"><strong>Resolved upstream: it halts</strong>bbchallenge's newer list of 515 BB(6) holdouts (received 30 November 2026) no longer includes this machine: busycoq pull request 59, merged into the BB6 branch. That agrees with the verdict on this page.</div>
     <div class="proof"><strong>An outside Rocq proof, compiled here: it halts</strong><a href="https://github.com/ccz181078/busycoq/pull/59">busycoq pull request 59</a> (Alk, 2026-11-06) contains a Rocq proof that this machine halts (<code>verify/M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RCHHH.v</code>). busycoq's maintainer merged it into the BB6 branch on 2026-11-26 (commit <code>9c078ca</code>), and the merged file is identical to the one compiled here. We compiled the file on busycoq's BB6 branch (commit <code>33209bc</code>) with Coq 8.20.1 on 21 November 2026, in 1185 s: the theorem <code>halts343 : halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, <code>Print Assumptions</code> reports no axioms, and the file's transition table is this machine. It is their proof, not one written in this repository. The verdict on this page rests on this proof.</div>
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RCHHH.lean">M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RCHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a structural reduction of the run to a Odometer machine, proved in Lean (halting itself left open). It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RCHHH.lean">M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RCHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a structural reduction of the run to a Odometer machine, proved in Lean (halting itself left open). It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>HasOdometerReduction</code> proof for the 6-state, 2-symbol Busy Beaver machine <code>1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---</code> (Beaver Math Olympiad Problem 10):</p>
+<ul><li>&lt;<a href="https://wiki.bbchallenge.org/wiki/1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---&gt;">https://wiki.bbchallenge.org/wiki/1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---&gt;</a></li><li>&lt;<a href="https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad&gt;">https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad&gt;</a></li></ul>
+<p>The left half-tape encodes a mixed-radix odometer stack over <code>L0 = [0, 0, 1, 0]</code> (<code>2c + 1</code>), <code>L1 = [1, 0, 1, 0]</code> (<code>2c</code>), and <code>L2 = [1, 1, 0]</code> (<code>⌊c / 2⌋</code>), while the right half-tape holds the active binary stream scanned from state <code>C</code> (<code>2 : Fin 6</code>).</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RCHHH.lean</code> (commit <code>3647718</code>, 2026-11-12, 537 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>On the bbchallenge wiki</strong>The bbchallenge wiki's page <a href="https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad">Beaver Math Olympiad</a> (last edited 2026-11-12) lists it as <b>BMO10</b>: Beaver Math Olympiad problem 10, unsolved. The work on it was reported on the wiki itself. Read from an export of the wiki of 17 November 2026. These are the community's labels, not results.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Shift-overflow counter</b>. These are labels read off the run by others, not results.</div>
   </div>

@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -198,7 +204,22 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>≈ 10<sup>−10</sup></b><span class="small">Chance of any later halt.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_HHH1LC.lean">M_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_HHH1LC.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.</div>
+    <div class="report wide"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_HHH1LC.lean">M_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_HHH1LC.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>We define the configuration for a, k, d, c ≥ 0:</p>
+<pre>C(a, k, d, c) := 0<sup>∞</sup>  (10)<sup>a</sup>  (11)<sup>k</sup>  C&gt;  (11)<sup>d</sup>  (10)<sup>c</sup>  1111  0<sup>∞</sup>.</pre>
+<p>Starting from C(0, 0, 0, 1) (reached after 27 steps from the blank tape), the machine visits only configurations in which k and d are not both nonzero. Writing D(a, d, c) := C(a, 0, d, c) and K(a, k, c) := C(a, k + 1, 0, c), the intermediate map T is:</p>
+<pre>T(K(a, k, c))   =
+K(a, k - c, 2c + 1)    if  c ≤ k,
+D(a, 2k + 2, c - k - 1)    if  c &gt; k,
+T(D(a, d, c))   =
+K(a - 1, d + 1, 0)    if  a ≥ 1, c = 0,
+K(a - 1, d + 2 - c, 2c - 1)    if  a ≥ 1, 1 ≤ c ≤ d + 2,
+D(a - 1, 2d + 4, c - d - 3)    if  a ≥ 1, c ≥ d + 3,
+D(d + 1, 0, c)    if  a = 0, c ≥ 1,
+Halt    if  a = 0, c = 0.</pre>
+<p>Contracting the terminating K(a, k, c) loop via <code>evalK</code> (which preserves a and returns the resulting (d', c') of D(a, d', c')) and iterating the strictly decreasing a-drain via <code>drainD</code> until a = 0 restricts the dynamics (<code>HighLevelState</code>, <code>highLevelNext</code>) to the two-counter Poincaré section D(a, c) := C(a, 0, 0, c), starting at <code>highLevelStart = .D 0 1</code> with <code>highLevelNext (.D a c) = drainD a 0 c</code>.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_HHH1LC.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 794 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Cubic Mess</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

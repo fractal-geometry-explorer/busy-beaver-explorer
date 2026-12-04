@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -199,7 +205,73 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>~10<sup>&minus;4</sup></b><span class="small">Rough chance of a halt still to come, from the halting rate of even n.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="proof"><strong>A halts-iff map in DeepMind's Lean, compiled here</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1LE_1LB1LC_1RD0LE_HHH0RB_1RF1LA_0RA0RD.lean">M_1RB1LE_1LB1LC_1RD0LE_HHH0RB_1RF1LA_0RA0RD.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if an explicit map reaches its halting case. The module also proves a coarser higher-level version of the map. We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB1LE_1LB1LC_1RD0LE_HHH0RB_1RF1LA_0RA0RD.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. This repository has no finished halts-iff map for this machine. Halting itself stays open.</div>
+    <div class="proof wide"><strong>A halts-iff map in DeepMind's Lean, compiled here</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1LE_1LB1LC_1RD0LE_HHH0RB_1RF1LA_0RA0RD.lean">M_1RB1LE_1LB1LC_1RD0LE_HHH0RB_1RF1LA_0RA0RD.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if an explicit map reaches its halting case. The module also proves a coarser higher-level version of the map. We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB1LE_1LB1LC_1RD0LE_HHH0RB_1RF1LA_0RA0RD.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. This repository has no finished halts-iff map for this machine. Halting itself stays open.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsClosedPatternSet</code>, <code>HasCollatzReduction</code>, and <code>IsValidAcceleration</code> proofs for the 6-state, 2-symbol Busy Beaver holdout <code>1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD</code> (<a href="https://wiki.bbchallenge.org/wiki/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD">bbchallenge Wiki</a>, holdout #130, <code>suspect_122</code>, analyzed by Polygon).</p>
+<p>Starting from the blank tape (<code>init []</code>), the trajectory reaches the canonical configuration family</p>
+<pre>E(q, a, b, c) := 0<sup>∞</sup> E&gt; 0 0<sup>q</sup> 1<sup>a</sup> 0 1<sup>b</sup> 0 1<sup>c</sup> 0<sup>∞</sup>    (q &lt; 2)</pre>
+<p>at E(1, 3, 0, 0) in 12 steps, and every E(q, a, b, c) with q ∈ 0, 1 advances in <code>ReachesPlus</code> either to another E(q', a', b', c') with q' ∈ 0, 1 or to a halting configuration (via the intermediate right-sweep family F(d, a, b, c) := 0<sup>∞</sup> 1<sup>d+1</sup> F&gt; 1<sup>a</sup> 0 1<sup>b</sup> 0 1<sup>c</sup> 0<sup>∞</sup>).</p>
+<p><b>Collatz-like Acceleration Rules</b></p>
+<pre>Consider:
+E(q, a, b, c) = 0^inf E&gt; 0 0^q 1^a 0 1^b 0 1^c 0^inf   (q in {0, 1})
+F(d, a, b, c) = 0^inf 1^(d+1) F&gt; 1^a 0 1^b 0 1^c 0^inf
+
+E(0, a, b, c)         -&gt; F(0, a, b, c)
+E(1, a+1, b, c)       -&gt; F(1, a+1, b, c)
+E(1, 0, b+1, c)       -&gt; F(2, b+1, c, 0)
+E(1, 0, 0, c+1)       -&gt; E((c+2) % 2, c+2, 3, 0)
+E(1, 0, 0, 0)         -&gt; Halt
+
+F(d, 2k+4, b, c)      -&gt; F(d+1, 2k, b+3, c)
+F(d, 0, b+1, c)       -&gt; F(d+1, b+1, c, 0)
+F(d, 0, 0, c+1)       -&gt; F(d+1, 0, c+1, 0)
+F(d, 0, 0, 0)         -&gt; E((d+1) % 2, d+1, 3, 0)
+F(d, 1, b, c)         -&gt; Halt
+F(0, 2, b, c)         -&gt; E((b+2) % 2, b+2, c+3, 0)
+F(1, 2, b, c)         -&gt; E(1, b+4, c, 0)
+F(d+2, 2, b, c)       -&gt; E((d+1) % 2, d+1, b+4, c)
+F(d, 3, b, c)         -&gt; E((d+b+2) % 2, d+b+2, c+3, 0)
+F(0, 2k+5, b, c)      -&gt; Halt
+F(1, 2k+5, b, c)      -&gt; E(1, 2k+3, b+6, c)
+F(d, 2k+5, b, 0)      -&gt; E((d+1) % 2, d+1, 2k+1, b+3)
+
+Start: E(1, 3, 0, 0), reached after 12 raw TM steps</pre>
+<p><b>High-Level Collatz-like Acceleration</b></p>
+<p>Restricting to canonical parity q = a  mod  2 (<code>E(a, b, c) := E(a \bmod 2, a, b, c)</code>), contracting the odd-a drain E(1, 2k + 5, b, c) → E(1, 2k + 3, b + 6, c) in closed form, and eliminating the even-block F-sweeps via <code>evalF0</code>, <code>evalF1</code>, and <code>evalFGe2</code> yields a single-family, 3-counter map T on E(a, b, c) starting at E(3, 0, 0):</p>
+<pre>T(E(a, b, c)) =
+F<sub>0</sub>(⌊ a / 2 ⌋, b, c)    if  a  is even,
+Halt    if  a = 1,
+E(b + 3a - 6, c + 3, 0)    if  a ≥ 3  is odd,</pre>
+<p>where F<sub>0</sub>(k, b, c), F<sub>1</sub>(k, b, c), and F<sub>≥ 2</sub>(d, k, b, c) (<code>evalF0</code>, <code>evalF1</code>, and <code>evalFGe2</code>, corresponding to F(0, 2k, b, c), F(1, 2k, b, c), and F(d + 2, 2k, b, c), with termination measure 5k + 3b + 4c on F<sub>≥ 2</sub>) are defined by:</p>
+<pre>F<sub>0</sub>(k, b, c)   =
+E(1, 3, 0)    if  k = 0, b = 0, and  c = 0,
+F<sub>1</sub>(0, c, 0)    if  k = 0, b = 0, and  c ≥ 1,
+F<sub>1</sub>(b/2, c, 0)    if  k = 0  and  b ≥ 2  is even,
+Halt    if  k = 0  and  b = 1,
+E(c + 3, 3, 0)    if  k = 0  and  b = 3,
+E(2, b - 4, c + 3)    if  k = 0  and  b ≥ 5  is odd,
+E(b + 2, c + 3, 0)    if  k = 1,
+F<sub>1</sub>(k - 2, b + 3, c)    if  k ≥ 2,
+F<sub>1</sub>(k, b, c)   =
+E(2, 3, 0)    if  k = 0, b = 0, and  c = 0,
+F<sub>≥ 2</sub>(0, 0, c, 0)    if  k = 0, b = 0, and  c ≥ 1,
+F<sub>≥ 2</sub>(0, b/2, c, 0)    if  k = 0  and  b ≥ 2  is even,
+Halt    if  k = 0  and  b = 1,
+E(c + 4, 3, 0)    if  k = 0  and  b = 3,
+E(3, b - 4, c + 3)    if  k = 0  and  b ≥ 5  is odd,
+E(b + 4, c, 0)    if  k = 1  and  b  is odd,
+F<sub>≥ 2</sub>(0, b/2, c + 3, 0)    if  k = 1  and  b  is even,
+F<sub>≥ 2</sub>(0, k - 2, b + 3, c)    if  k ≥ 2,
+F<sub>≥ 2</sub>(d, k, b, c)   =
+E(d + 3, 3, 0)    if  k = 0, b = 0, and  c = 0,
+F<sub>≥ 2</sub>(d + 1, 0, c, 0)    if  k = 0, b = 0, and  c ≥ 1,
+F<sub>≥ 2</sub>(d + 1, b/2, c, 0)    if  k = 0  and  b ≥ 2  is even,
+Halt    if  k = 0  and  b = 1,
+E(d + c + 5, 3, 0)    if  k = 0  and  b = 3,
+E(d + 4, b - 4, c + 3)    if  k = 0  and  b ≥ 5  is odd,
+E(d + 1, b + 4, c)    if  k = 1,
+F<sub>≥ 2</sub>(d + 1, k - 2, b + 3, c)    if  k ≥ 2.</pre>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB1LE_1LB1LC_1RD0LE_HHH0RB_1RF1LA_0RA0RD.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 1,384 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>On the bbchallenge wiki</strong>The bbchallenge wiki's page <a href="https://wiki.bbchallenge.org/wiki/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD">1RB1LE 1LB1LC 1RD0LE ---0RB 1RF1LA 0RA0RD</a> (last edited 2026-10-22): holdout simulated past 10^190000 steps without halting; rules by Polygon. The work on it was first reported on the bbchallenge Discord server. Read from an export of the wiki of 17 November 2026. These are the community's labels, not results.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Quadratic Mess</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>

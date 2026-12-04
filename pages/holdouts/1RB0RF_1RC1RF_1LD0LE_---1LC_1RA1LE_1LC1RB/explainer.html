@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -201,7 +207,33 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>~2<sup>&minus;80,000</sup></b><span class="small">Chance that the orbit ever halts, if its low bits are random.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB.lean">M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.</div>
+    <div class="report wide"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB.lean">M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026), and it was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsClosedPatternSet</code>, <code>HasCollatzReduction</code>, and <code>IsValidAcceleration</code> proofs for the 6-state, 2-symbol Busy Beaver holdout <code>1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB</code> (&lt;<a href="https://wiki.bbchallenge.org/wiki/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB&gt;,">https://wiki.bbchallenge.org/wiki/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB&gt;,</a> Parity-Collatz holdout (#668, <code>suspect_34</code>)).</p>
+<p>Starting from the blank tape (<code>init []</code>), the trajectory reaches the canonical configuration family</p>
+<pre>P(a, b, c) := 0<sup>∞</sup> 1<sup>a</sup> E&gt; 0 1<sup>b</sup> 0 1<sup>c</sup> 0<sup>∞</sup></pre>
+<p>at P(0, 0, 2) in 5 steps, and every P(a, b, c) advances in <code>ReachesPlus</code> either to another P(a', b', c') or to a halting configuration (when a = 0 and b = 1).</p>
+<p><b>Collatz-like Acceleration Rules</b></p>
+<pre>Consider:
+P(a, b, c) = 0^inf 1^a E&gt; 0 1^b 0 1^c 0^inf
+
+P(a, 0, 2k)       -&gt; P(0, a+2k+1, 2)
+P(a, 0, 2k+1)     -&gt; P(0, a+2k+2, 1)
+P(0, 1, c)        -&gt; Halt
+P(a+1, 1, c)      -&gt; P(0, a, c+3)
+P(a, 2k+2, 0)     -&gt; P(a+1, 2k, 2)
+P(a, 2k+2, c+1)   -&gt; P(a+1, 2k+2, c)
+P(a, 2k+3, c)     -&gt; P(a+1, 2k+1, c+1)
+
+Start: P(0, 0, 2), reached after 5 raw TM steps</pre>
+<p>Iterating the even-b countdown transitions yields the 6-rule system:</p>
+<pre>P(a, 0, 2k)     -&gt; P(0, a+2k+1, 2)
+P(a, 0, 2k+1)   -&gt; P(0, a+2k+2, 1)
+P(0, 1, c)      -&gt; Halt
+P(a+1, 1, c)    -&gt; P(0, a, c+3)
+P(a, 2k+2, c)   -&gt; P(0, a+c+3k+4, 2)
+P(a, 2k+3, c)   -&gt; P(a+1, 2k+1, c+1)</pre>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 731 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>On the bbchallenge wiki</strong>The bbchallenge wiki's page <a href="https://wiki.bbchallenge.org/wiki/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB">1RB0RF 1RC1RF 1LD0LE ---1LC 1RA1LE 1LC1RB</a> (last edited 2026-09-03) lists it as <b>Space Needle-like</b>: Cryptid, probviously non-halting. The work on it was reported on the wiki itself. Read from an export of the wiki of 17 November 2026. These are the community's labels, not results.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Quadratic Mess</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>

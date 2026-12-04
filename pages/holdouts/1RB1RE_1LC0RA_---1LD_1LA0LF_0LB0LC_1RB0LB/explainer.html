@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -198,7 +204,49 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev k">Kernel</span><b>6 rules</b><span class="small">The sweep rules of <code>lean/Rules.lean</code>, for every repeat count.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.lean">M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Transducer model), with halting left as an open problem. It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.lean">M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Transducer model), with halting left as an open problem. It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsValidAcceleration</code> proof for the 6-state, 2-symbol Busy Beaver holdout <code>1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB</code>.</p>
+<p>Along the trajectory from step 3 onward, the machine returns to separator configurations</p>
+<pre>D(L, R) := encLeft(L) D&gt; 0 encRight(R)</pre>
+<p>where each left entry (a, b) ∈ mathbbN × Bool encodes 1<sup>a + 1</sup> 0 (<code>b = false</code>) or 1<sup>a + 1</sup> 00 (<code>b = true</code>), and each right entry (d, c) ∈ mathbbN × Fin 3 encodes 1<sup>d + 1</sup> 0<sup>c + 1</sup> outward from the head. Starting from <code>init []</code>, the machine reaches D([], [(1, 0)]) in 3 raw steps.</p>
+<p><b>Accelerated Transition Rules</b></p>
+<pre>runB(z, a, b, L', R):       (let R1 = (1, 1) :: R if z else bump2R R)
+  a = 0, L' = []            -&gt; D([], R1)
+  a = 0, b = F, p :: L''    -&gt; D(p :: L'', R1)
+  a = 0, b = T, (a2,b2)::L''-&gt; D((a2 + 1, b2) :: L'', (0, z ? 2 : 0) :: R)
+  a = 1, L' = []            -&gt; D([], bump2R R1)
+  a = 1, b = F, (a2,b2)::L''-&gt; runB(F, a2 + 1, b2, L'', R1)
+  a = 1, b = T, p :: L''    -&gt; D(p :: L'', bump2R R1)
+  a = 2, L' = [] or b = T   -&gt; Halt
+  a = 2, b = F, (a2,b2)::L''-&gt; runB(T, a2, b2, L'', R1)
+  a = 3, L' = []            -&gt; D([], bump2R R1)
+  a = 3, b = F, (a2,b2)::L''-&gt; D((a2 + 1, b2) :: L'', (0, 0) :: R1)
+  a = 3, b = T, p :: L''    -&gt; D((0, F) :: p :: L'', (0, 0) :: R1)
+  a + 4, b, L'              -&gt; D((a, b) :: L', bump2R R1)
+
+runBR(k, Lr, d1, c1, R'):   (let L = prepend00 k (push01 Lr))
+  d1 = 0, R' = []           -&gt; runB(F, 0, F, L, [])
+  d1 = 0, (d2, c2) :: R''   -&gt; runBR(k + 1, Lr, d2, c2, R'')          (c1 = 0)
+                            -&gt; runB(F, 0, F, L, (d2, c2) :: R'')      (c1 = 1)
+                            -&gt; D(L, (1, 0) :: (d2, c2) :: R'')        (c1 = 2)
+  d1 = 1, R' = []           -&gt; runB(F, 0, T, L, [])
+  d1 = 1, (d2, c2) :: R''   -&gt; runBR(0, L, d2, c2, R'')               (c1 = 0)
+                            -&gt; runB(F, 0, T, L, (d2, c2) :: R'')      (c1 = 1)
+                            -&gt; D(bumpHeadL L, (0, 1) :: (d2,c2)::R'') (c1 = 2)
+  d1 = 2, R' = []           -&gt; D(L, [(0, 0)])
+  d1 = 2, (d2, c2) :: R''   -&gt; D(L, (0, 1) :: (d2, c2) :: R'')        (c1 = 0)
+                            -&gt; D(L, (0, 2) :: (d2, c2) :: R'')        (c1 = 1)
+                            -&gt; D(prepend00 k (push01 (bumpHeadL Lr)),
+                                 (1, 1) :: (d2, c2) :: R'')           (c1 = 2)
+  d1 + 3, c1, R'            -&gt; D(L, (0, 0) :: (d1, c1) :: R')
+
+D([], [])                   -&gt; D([(0, F)], [(1, 0)])
+D([], (d1, c1) :: R')       -&gt; runBR(0, [], d1 + 1, c1, R')
+D((4k + r, b) :: L', R)     -&gt; dispatch on r in {0, 1, 2, 3} with R1 = (2, 0)^k ++ R
+
+Start: D([], [(1, 0)]), reached after 3 raw TM steps</pre>
+<p class="src">Quoted from the module docstring of <code>Accelerations/TransducerReduction/M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 775 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Chaotic 1dCA-like in bouncer</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

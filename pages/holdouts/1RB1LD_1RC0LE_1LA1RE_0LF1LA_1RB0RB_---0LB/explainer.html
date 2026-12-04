@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -198,7 +204,31 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>~10<sup>90</sup></b><span class="small">Steps until the counter could use up the reserve, at its present rate.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.lean">M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a structural reduction of the run to a Stacked machine, proved in Lean (halting itself left open). It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.lean">M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a structural reduction of the run to a Stacked machine, proved in Lean (halting itself left open). It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>HasStackReduction</code> proof for the 6-state, 2-symbol Busy Beaver machine <code>1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB</code> (<a href="https://wiki.bbchallenge.org/wiki/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB">https://wiki.bbchallenge.org/wiki/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB</a>).</p>
+<p>Each half-tape stack encodes unary blocks 1<sup>3a + 2</sup> separated by single zeros, ordered from the tape head outward. Starting from <code>init []</code>, the machine enters a closed 2-mode (<code>SweepR</code>, <code>CarryD</code>) 2nd-order digit-stack system in 14 raw steps.</p>
+<p><b>Hardness</b></p>
+<p><i>Hardness class:</i> Wiki stack — trigger <b>era-recursive (3-case bottom-extension recurrence)</b>, growth doubly-exponential era lengths (T<sub>0</sub>..T<sub>3</sub> = 1, 2, 8, 256), shield none closed (all-even R + L.last=0 refuted across eras).</p>
+<p><i>Verdict (heuristic; community analysis, see the wiki page):</i> probviously non-halting (wiki cryptid).</p>
+<p><i>Hazard:</i> not quantified; perturbed all-even seeds halt in Era 2/3 (bottom extension recurrence)</p>
+<p><i>Simulated horizon:</i> pumping test: 46 perturbed configurations, 0 halts in 10<sup>5</sup> steps</p>
+<p><i>Why it is hard:</i> exact 3-case composition theorem verified on all 1,024 stacks of weight ≤10</p>
+<p>See <code>BusyBeaver.BB6.Hardness</code> for the vocabulary and the full table.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/StackReduction/M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 492 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
+    <div class="report wide"><strong>Reported: a stack reduction in DeepMind's Lean (halting stays open)</strong><a href="https://github.com/google-deepmind/cryptids/blob/fdfcc90/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.lean">M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/58">google-deepmind/cryptids pull request 58</a> (Tom Zahavy, commit <code>fdfcc90</code>, 3 December 2026; open, not merged into their main branch) proves <code>HasStackReduction target</code>: from blank tape the run enters a family of configurations described by stacks of digit tuples, with bounded-prefix views at both ends, that is closed under the machine's steps up to halting. This turns the question into one about a stack system; it does not say whether the machine halts. It was added to the pull request after our last build of it and has not been compiled here.<details class="detail"><summary>Their description of the reduction</summary>
+<p><b>Their family label:</b> <a href="https://wiki.bbchallenge.org/wiki/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB">Wiki</a></p>
+<p>Formal <code>HasStackReduction</code> proof for the 6-state, 2-symbol Busy Beaver machine <code>1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB</code> (<a href="https://wiki.bbchallenge.org/wiki/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB">https://wiki.bbchallenge.org/wiki/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB</a>).</p>
+<p>Each half-tape stack encodes unary blocks 1<sup>3a + 2</sup> separated by single zeros, ordered from the tape head outward. Starting from <code>init []</code>, the machine enters a closed 2-mode (<code>SweepR</code>, <code>CarryD</code>) 2nd-order digit-stack system in 14 raw steps.</p>
+<p><b>Hardness</b></p>
+<p><i>Hardness class:</i> Wiki stack — trigger <b>era-recursive (3-case bottom-extension recurrence)</b>, growth doubly-exponential era lengths (T<sub>0</sub>..T<sub>3</sub> = 1, 2, 8, 256), shield none closed (all-even R + L.last=0 refuted across eras).</p>
+<p><i>Verdict (heuristic; community analysis, see the wiki page):</i> probviously non-halting (wiki cryptid).</p>
+<p><i>Hazard:</i> not quantified; perturbed all-even seeds halt in Era 2/3 (bottom extension recurrence)</p>
+<p><i>Simulated horizon:</i> pumping test: 46 perturbed configurations, 0 halts in 10<sup>5</sup> steps</p>
+<p><i>Why it is hard:</i> exact 3-case composition theorem verified on all 1,024 stacks of weight ≤10</p>
+<p>See <code>BusyBeaver.BB6.Hardness</code> for the vocabulary and the full table.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/StackReduction/M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 492 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>On the bbchallenge wiki</strong>The bbchallenge wiki's page <a href="https://wiki.bbchallenge.org/wiki/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB">1RB1LD 1RC0LE 1LA1RE 0LF1LA 1RB0RB ---0LB</a> (last edited 2026-04-30) lists it as <b>probviously halting</b>: Cryptid (Racheline, February 2025). The work on it was first reported on the bbchallenge Discord server. Read from an export of the wiki of 17 November 2026. These are the community's labels, not results.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Shift-overflow bouncer counter</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>

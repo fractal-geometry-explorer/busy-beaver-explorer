@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -199,7 +205,31 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>t<sup>1/3</sup></b><span class="small">Growth of the width (fitted exponent 0.344).</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="proof"><strong>A halts-iff map in DeepMind's Lean, compiled here</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RCHHH.lean">M_1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RCHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if an explicit map reaches its halting case. We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RCHHH.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. This repository has no finished halts-iff map for this machine. Halting itself stays open.</div>
+    <div class="proof wide"><strong>A halts-iff map in DeepMind's Lean, compiled here</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RCHHH.lean">M_1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RCHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if an explicit map reaches its halting case. We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RCHHH.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. This repository has no finished halts-iff map for this machine. Halting itself stays open.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsClosedPatternSet</code>, <code>HasCollatzReduction</code>, and <code>IsValidAcceleration</code> proofs for the 6-state, 2-symbol Busy Beaver holdout #50 (<code>suspect_47</code>, listed on [<code>User:RobinCodes/Next_Steps</code>](<a href="https://wiki.bbchallenge.org/wiki/User:RobinCodes/Next_Steps">https://wiki.bbchallenge.org/wiki/User:RobinCodes/Next_Steps</a>)) <code>1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---</code>.</p>
+<p>Starting from the blank tape (<code>init []</code>), the trajectory reaches the canonical configuration family</p>
+<pre>C(m, k, b) := 0<sup>∞</sup> 1<sup>m</sup> (10)<sup>k</sup> C&gt; 1<sup>b</sup> 0<sup>∞</sup></pre>
+<p>at C(0, 0, 2) in 2 steps, and every C(m, k, b) advances in <code>ReachesPlus</code> either to another C(m', k', b') or to a halting configuration (when m = 2, k = 0, and b ≥ 2).</p>
+<p><b>Collatz-like Acceleration Rules</b></p>
+<pre>Consider:
+C(m, k, b) = 0^inf 1^m (10)^k C&gt; 1^b 0^inf
+
+C(m, k, 0)         -&gt; C(m+1, 0, 2k+2)
+C(0, k, 1)         -&gt; C(2k+3, 0, 2)
+C(0, k, b+2)       -&gt; C(2k+2, 1, b)
+C(1, 0, b+1)       -&gt; C(0, 0, b+3)
+C(1, k+1, 1)       -&gt; C(2k+7, 0, 2)
+C(1, k+1, b+2)     -&gt; C(2k+6, 1, b)
+C(2, 0, 1)         -&gt; C(0, 1, 0)
+C(2, 0, b+2)       -&gt; Halt
+C(2, 1, b+1)       -&gt; C(0, 1, b+1)
+C(2, k+2, 1)       -&gt; C(2k+7, 0, 2)
+C(2, k+2, b+2)     -&gt; C(2k+6, 1, b)
+C(m+3, k, b+1)     -&gt; C(m, k+2, b)
+
+Start: C(0, 0, 2), reached after 2 raw TM steps</pre>
+<p class="src">Quoted from the module docstring of <code>Accelerations/FixedArityReduction/M_1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RCHHH.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 788 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Cubic Mess</b>. Its 3 November 2026 edition lists the machine as a <b>cryptid</b>: its halting is thought to come down to a Collatz-like question that no known method decides. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

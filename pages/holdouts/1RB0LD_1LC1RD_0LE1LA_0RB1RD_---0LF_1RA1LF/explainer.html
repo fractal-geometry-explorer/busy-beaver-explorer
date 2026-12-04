@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -197,7 +203,30 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev c">Computed</span><b>6.35&middot;10<sup>16</sup> steps</b><span class="small">No halt (accelerated run); the deepest run in the ledger below.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="report"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF.lean">M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Stacked model), with halting left as an open problem. It was not compiled here.</div>
+    <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF.lean">M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Stacked model), with halting left as an open problem. It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
+<p>Formal <code>IsValidAcceleration</code> proof for the 6-state, 2-symbol Busy Beaver holdout <code>1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF</code>.</p>
+<p>Each digit stack S = [s<sub>0</sub>, s<sub>1</sub>, …] encodes unary blocks 1<sup>s<sub>i</sub> + 1</sup> separated by single zeros (<code>encStack</code>), ordered from the tape head outward. Starting from <code>init []</code>, the machine reaches C(0, [0], [1]) in 19 raw steps, where C(a, L, R) has state <code>C</code> reading <code>0</code> between <code>encStack (a :: L)</code> and <code>encStack R</code>.</p>
+<p><b>Accelerated Transition Rules</b></p>
+<pre>transferD(a, L, [])     = C(a, L, [0])
+transferD(a, L, d :: R) = transferD(d, a :: L, R)
+
+C(0, [], R)      -&gt; Halt
+C(0, b :: L, R)  -&gt; transferD(b, L, bumpHead (bumpHead R))
+C(1, [], R)      -&gt; C(0, [], 0 :: R)
+C(1, b :: L, R)  -&gt; C(b + 1, L, 0 :: R)
+C(a + 2, L, R)   -&gt; C(a, bumpHead L, bumpHead R)
+
+Start: C(0, [0], [1]), reached after 19 raw TM steps</pre>
+<p>Restricting to the Poincaré return section R = [0] eliminates the right stack completely, yielding a single-stack transition system C<sub>HL</sub>(a, L) := C(a, L, [0]) starting at C<sub>HL</sub>(3, [0]).</p>
+<p><b>Hardness</b></p>
+<p><i>Hardness class:</i> Problem S4 — trigger <b>POW (power-of-two bottom exposure)</b>, growth mass-conserving (Delta M = 0), log-depth tower, shield partial (the empty-left configuration C([],R) is unreachable).</p>
+<p><i>Verdict (heuristic, from exact accelerated simulation of the certified rules):</i> probviously non-halting.</p>
+<p><i>Hazard:</i> 21 exposures in 3×10<sup>6</sup> steps (1292→646→323, 94000→…→5875), odd parts ≥323; negligible residual hazard, no invariant known</p>
+<p><i>Simulated horizon:</i> 3×10<sup>6</sup> macro-steps (exact); pumping test: 13 perturbed configurations, 0 halts</p>
+<p><i>Why it is hard:</i> Single-Pass Drainage Law b<sub>i+1</sub> = a<sub>i+1</sub>+q<sub>i</sub>+1, q<sub>k-1</sub> = 2<sup>m</sup>-1, u = 2<sup>m</sup></p>
+<p>See <code>BusyBeaver.BB6.Hardness</code> for the vocabulary and the full table.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/StackReduction/M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 419 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Cubic Mess</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

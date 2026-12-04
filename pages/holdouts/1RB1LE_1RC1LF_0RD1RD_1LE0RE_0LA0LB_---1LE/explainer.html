@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -197,7 +203,12 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev k">Kernel</span><b>twin</b><span class="small">1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD halts exactly when this machine, started in state B, halts.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="proof"><strong>A stack reduction in DeepMind's Lean, compiled here (halting stays open)</strong><a href="https://github.com/google-deepmind/cryptids/blob/9911f2d/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_HHH1LE.lean">M_1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_HHH1LE.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/56">google-deepmind/cryptids pull request 56</a> (Tom Zahavy, 2 December 2026; open, not merged into their main branch) proves <code>HasStackReduction target</code>: from blank tape the run enters a family of configurations described by stacks of digit tuples, with bounded-prefix views at both ends, that is closed under the machine's steps up to halting. This turns the question into one about a stack system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 3 December 2026 at the head of the stacked pull requests 55 to 58 (commit <code>84769e6</code>): the theorem <code>BusyBeaver.M_1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_HHH1LE.has_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine.</div>
+    <div class="proof wide"><strong>A stack reduction in DeepMind's Lean, compiled here (halting stays open)</strong><a href="https://github.com/google-deepmind/cryptids/blob/9911f2d/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_HHH1LE.lean">M_1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_HHH1LE.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/56">google-deepmind/cryptids pull request 56</a> (Tom Zahavy, 2 December 2026; open, not merged into their main branch) proves <code>HasStackReduction target</code>: from blank tape the run enters a family of configurations described by stacks of digit tuples, with bounded-prefix views at both ends, that is closed under the machine's steps up to halting. This turns the question into one about a stack system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 3 December 2026 at the head of the stacked pull requests 55 to 58 (commit <code>84769e6</code>): the theorem <code>BusyBeaver.M_1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_HHH1LE.has_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine.<details class="detail"><summary>Their description of the reduction</summary>
+<p><b>Their family label:</b> Base-4 Separator Odometer (Mirror of <code>1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD</code>; 4^(m+1)-sweep buffered carry <code>odom_full_cycle_buffered</code>)</p>
+<p>Formal <code>HasStackReduction</code> proof for the 6-state, 2-symbol Busy Beaver holdout <code>1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE</code>.</p>
+<p>Mirrored twin of <code>1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD</code> in the <b>Unary-Binary Bounded Stack Counter</b> family: a <b>Base-4 Separator Odometer</b> with 4^(m+1)-sweep era transitions certified via <code>b_sweep_buffered_carry_chain</code> and <code>odom_full_cycle_buffered</code>.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/StackReduction/M_1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_HHH1LE.lean</code> (commit <code>fdfcc90</code>, 2026-12-03, 1,110 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Skelet 1-like Class 1</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

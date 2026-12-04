@@ -52,6 +52,15 @@ class TestHoldouts(unittest.TestCase):
             with open(os.path.join(HERE, name, "lean", "Blank.lean")) as f:
                 self.assertEqual(f.read(), gen.blank_lean(by[name], m), name)
 
+    def test_studied_pages_current(self):
+        for folder, d, spec in build_pages.studied_specs():
+            with open(os.path.join(d, "proof-status.html")) as f:
+                self.assertEqual(f.read(), build_pages.build_status.build(spec, spec.get("home", "../index.html")), folder)
+            if "explainer" in spec:
+                with open(os.path.join(d, "explainer.html")) as f:
+                    self.assertEqual(f.read(), build_pages.build_explainer.build(spec, spec.get("home", "../index.html")),
+                                     folder)
+
     def test_pages_current(self):
         for name, spec in build_pages.specs():
             spec = build_pages.page_spec(spec)

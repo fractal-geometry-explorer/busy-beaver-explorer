@@ -189,6 +189,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 6 November 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA</p>
+  <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this Turing machine has run for ten billion steps without stopping, and in that time it has visited only 642 cells. This page runs the real machine in your browser and lists what is known, each result marked by what it rests on. It grows as the work does.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>8</sup> steps</b><span class="small">No halt, proved in Lean through the macro machine; the first 20,000 steps by the kernel alone.</span></div>
@@ -199,6 +200,9 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev c">Computed</span><b>No odd runs</b><span class="small">At every pass start in 10<sup>10</sup> steps, runs of length 3 or more are even, so no gap of 3.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>A macro machine</b><span class="small">Pass to pass, the run is a map on a stack and a list of lengths; it halts only if that map gets stuck.</span></div>
   </div>
+  <div class="else" aria-label="Other proofs and outside reports">
+    <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Counter Class 2</b>. These are labels read off the run by others, not results.</div>
+  </div>
   <div class="key" aria-label="Evidence levels used on this page">
     <div><span class="ev k">Kernel</span> proved in Lean, checked by the kernel only</div>
     <div><span class="ev n">native_decide</span> proved in Lean, one evaluation trusts the compiler</div>
@@ -206,7 +210,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#passes">Passes, and the one way to halt</a><a href="#macro">From pass to pass: a machine on lists of numbers</a><a href="#luck">Safe by design, or lucky so far?</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#passes">Passes, and the one way to halt</a><a href="#macro">From pass to pass: a machine on lists of numbers</a><a href="#luck">Safe by design, or lucky so far?</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -311,6 +315,26 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <p>In a hundred billion steps of this two-stack form the run has made 1,181 flips and has twice left a frame at 0, both times on a frame with no turns left, so nothing happened. To test whether something deeper protects it, take snapshots of the run, change one to three even numbers by 2 (every parity stays the same), and let each copy run. About one copy in seventy-five gets stuck within 10<sup>8</sup> to 10<sup>9</sup> steps, always in the same way: a value-2 frame near the bottom of the call stack is flipped twice and then hit once more.</p>
 <p>Measured per flip, the run is indistinguishable from these copies. The same share of flips land on value-2 frames, second flips are as common, and the copies' stuck rate predicts a 17 % chance that the run would already have got stuck. The copies also stay risky for as long as they run, and the run keeps making about 200 flips per decade of steps. So there is no sign yet of the exact-value invariant a proof of non-halting would need. If the run behaves like its copies, it gets stuck with chance 2 to 3 % per decade: a halt that is likely but astronomically far away, perhaps around 10<sup>35</sup> steps. That is a statistical model, not a proof, and a steady decline in the risk over time, which the copies hint at but do not show clearly, would change it.</p>
 </section>
+<section id="compare">
+  <span class="eyebrow">Side by side</span>
+  <h2>This run next to a related machine</h2>
+  <div class="col"><p>The two machines run for the same number of steps and are drawn the same way, a row each time the head reaches a new cell. Where the relation involves a mirror image, the second diagram is flipped left to right so that the two can be compared directly. Look for where the pictures agree and where they part: the text under each relation in the section on related machines says which of it is proved and which is only observed.</p></div>
+  <div class="panel">
+    <div class="controls">
+      <label class="small" for="cmpM">Compare with</label>
+      <select id="cmpM" style="max-width:100%"><option value="0">1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF (the same table, another start)</option></select>
+      <label class="small" for="cmpSteps">up to step</label>
+      <select id="cmpSteps"><option value="200">200</option><option value="1000">1,000</option><option value="2000">2,000</option><option value="10000" selected>10,000</option><option value="100000">100,000</option><option value="1000000">1,000,000</option><option value="10000000">10,000,000</option></select>
+      <label class="small"><input type="checkbox" id="cmpMirror"> mirror the second</label>
+      <button id="cmpGo" class="primary" type="button">Draw</button>
+    </div>
+    <div class="cmp">
+      <div><h3>1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA (this machine)</h3><div class="stwrap"><canvas id="cmpA"></canvas></div><div class="cap" id="cmpCapA"></div></div>
+      <div><h3 id="cmpName"></h3><div class="stwrap"><canvas id="cmpB"></canvas></div><div class="cap" id="cmpCapB"></div></div>
+    </div>
+    <div class="cap" id="cmpCap"></div>
+  </div>
+</section>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
@@ -377,7 +401,7 @@ gcc -O3 -o fastrun bb6-1RB0LF_1RC0LB/c/fastrun.c &amp;&amp; ./fastrun run 1e12 -
   <p>Source: <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer">github.com/fractal-geometry-explorer/busy-beaver-explorer</a></p>
 </footer>
 </div>
-<script type="application/json" id="spec">{"machine": "1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA"}</script>
+<script type="application/json" id="spec">{"machine": "1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA", "compare": [{"machine": "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF", "relation": "the same table, another start", "mirror": false}]}</script>
 <script id="engine">
 var BB = (function () {
   "use strict";

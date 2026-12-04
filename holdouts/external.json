@@ -526,6 +526,12 @@
     "kind": "reduction",
     "path": "Accelerations/M_1RBHHH_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA.lean",
     "how": "Stacked"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "fdfcc90",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RBHHH_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA.lean"
    }
   },
   "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE": {
@@ -551,6 +557,12 @@
     "kind": "reduction",
     "path": "Accelerations/M_1RBHHH_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD.lean",
     "how": "Stacked"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "fdfcc90",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RBHHH_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD.lean"
    }
   },
   "1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC": {
@@ -1876,6 +1888,12 @@
     "kind": "reduction",
     "path": "Accelerations/M_1RB0LC_1LC0RE_1LD1LC_1LA1RD_HHH0RF_0LB0RD.lean",
     "how": "Stacked"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "fdfcc90",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LC_1LC0RE_1LD1LC_1LA1RD_HHH0RF_0LB0RD.lean"
    }
   },
   "1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB": {
@@ -2257,6 +2275,12 @@
     "kind": "reduction",
     "path": "Accelerations/M_1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RDHHH.lean",
     "how": "Stacked"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "fdfcc90",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RDHHH.lean"
    }
   },
   "1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---": {
@@ -4577,6 +4601,12 @@
   "1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA": {
    "tracker": {
     "class": "Sync bouncer counter"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "fdfcc90",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LDHHH_0LB1LA.lean"
    }
   },
   "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---": {
@@ -6331,6 +6361,12 @@
     "kind": "reduction",
     "path": "Accelerations/M_1RB0RE_0RCHHH_1LD1LE_1LE1LD_1RF0LC_1RA1RF.lean",
     "how": "Stacked"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "fdfcc90",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RE_0RCHHH_1LD1LE_1LE1LD_1RF0LC_1RA1RF.lean"
    }
   },
   "1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---": {
@@ -6445,6 +6481,12 @@
     "kind": "reduction",
     "path": "Accelerations/M_1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LEHHH.lean",
     "how": "Stacked"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "fdfcc90",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LEHHH.lean"
    }
   },
   "1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---": {
@@ -7362,6 +7404,12 @@
     "kind": "reduction",
     "path": "Accelerations/M_1RB1LA_1RC0RF_1RDHHH_0LE1RB_HHH0LA_1LD1RF.lean",
     "how": "Stacked"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "fdfcc90",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LA_1RC0RF_1RDHHH_0LE1RB_HHH0LA_1LD1RF.lean"
    }
   },
   "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA": {
@@ -8203,6 +8251,12 @@
     "kind": "reduction",
     "path": "Accelerations/M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.lean",
     "how": "Stacked"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "fdfcc90",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.lean"
    }
   },
   "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD": {
@@ -9353,6 +9407,12 @@
     "kind": "reduction",
     "path": "Accelerations/M_1RB1RA_1LC0RC_HHH0LD_0LE0RF_1RE0RA_0LF1LB.lean",
     "how": "Stacked"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "fdfcc90",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RA_1LC0RC_HHH0LD_0LE0RF_1RE0RA_0LF1LB.lean"
    }
   },
   "1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF": {
@@ -9363,6 +9423,12 @@
     "kind": "reduction",
     "path": "Accelerations/M_1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RAHHH_1RB1LF.lean",
     "how": "Stacked"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "fdfcc90",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RAHHH_1RB1LF.lean"
    }
   },
   "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE": {
@@ -9774,6 +9840,12 @@
     "kind": "reduction",
     "path": "Accelerations/M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.lean",
     "how": "Stacked"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "fdfcc90",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.lean"
    }
   },
   "1RB1RC_1LC0LF_1RF0LD_0RE1LB_1RC---_1LD0RA": {
@@ -10181,6 +10253,12 @@
     "kind": "reduction",
     "path": "Accelerations/M_1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1REHHH.lean",
     "how": "Stacked"
+   },
+   "dm_stack": {
+    "pr": 58,
+    "commit": "fdfcc90",
+    "date": "3 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1REHHH.lean"
    }
   },
   "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE": {
