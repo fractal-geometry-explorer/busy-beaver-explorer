@@ -10,9 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> At a left turn the tape is <code>0 1 x<sub>1</sub> 1 x<sub>2</sub> 1 &hellip;</code>: a sea of <code>01</code> in which some 0s (the defects x<sub>i</sub> = 1) are 1s. The rightward sweep complements every defect bit (pair <code>01</code> to <code>10</code>, <code>11</code> to <code>00</code>); the leftward sweep carries the word <code>110110</code> across the sea, 12 steps a pair, and the defects it meets change it. A round trip is thus a finite-state transducer on the defect string, a step of a cellular-automaton-like rule; the defects form triangles and drift. Both sweep rules over the sea are proved in Lean.",
+  "<b>The question is open, and it reduces to one condition: the machine can halt only if the bulk of the tape sends the left zone 303 or more <em>copy</em> bits in a row.</b> Away from the ends the tape is a string of slots (6 cells each, empty or holding a defect). One leftward sweep divides the slot series by 1+z over GF(2), so the bulk is a Pascal triangle mod 2 (proved in Lean for slot strings of any length). The bulk talks to the left end through one bit per sweep (copy or cycle mode). With at most 302 copy bits in a row, the zone states form a closed set of 115,252 states with no halt. With 303, a halt is reachable, and a real tape that does it was constructed.",
+  "Whether the Pascal bulk ever produces 303 copy bits in a row is a question of the Collatz kind: the machine is a <em>cryptid</em>. In the real run the bits look like coin flips (the longest-lived zone domain lasted 17 sweeps in 3&middot;10<sup>10</sup> steps), which puts a halt, if it comes, near 10<sup>200</sup> steps.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (10,000 by the kernel alone); the C simulator finds none in 10<sup>9</sup>."
  ],
  "claims": [
@@ -83,9 +84,39 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "kernel",
+   "title": "The bulk lemma: one sweep divides the slot series by 1+z",
+   "text": "Cut the tape away from the ends into slots of 6 cells, each empty or holding one defect. The leftward sweep crosses any string of slots carrying one of two patterns, <em>copy</em> or <em>cycle</em>, for any tape around it (36 or 8 steps a slot). The mode flips exactly at a defect, and the slot left behind holds the digit mode xor defect. So the digits written are running parities, y<sub>k</sub> = m xor s<sub>0</sub> xor &hellip; xor s<sub>k</sub>. As a power series over GF(2), starting in cycle mode after the end defect, that is V &#8614; V/(1+z): the bulk is a Pascal triangle mod 2.",
+   "where": "<code>slot_rule</code>, <code>sweep</code>, <code>digits_eq_scan</code>, <code>modeAfter_eq</code>, <code>lean/Bulk.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The left zone is a stack of phase domains fed one bit per sweep",
+   "text": "Defects off the bulk lattice appear only near the left end. They form domains, each a small Pascal counter on its own lattice phase. A domain is born at the end, lives while the sweep reaches it in copy mode, and is wiped by a cycle of another phase. The bulk reaches the zone only through the mode on arrival. An explorer that keeps the zone cells exactly and lets that bit be anything reproduces every real step to 2&middot;10<sup>7</sup> (about 1,200 sweeps).",
+   "where": "<code>py/py/zone.py check</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt while copy bits come at most 302 in a row",
+   "text": "From the configuration at the 200th sweep, the zone states reachable when at most R copy bits come in a row form a finite closed set with no halt for every R up to 302 (R = 20: 574 states; 160: 34,869; 302: 115,252, zones up to 3,482 cells). With R = 303 a halt is reachable. So the machine halts only if, at some point, the bulk sends 303 or more copy bits in a row. This rests on the explorer, which assumes the bulk lemma above and treats the zone exactly.",
+   "where": "<code>py/py/zone.py bfs 302</code> and <code>bfs 303</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A clean tape that halts",
+   "text": "Solving 328 parity conditions over GF(2) gives a bulk (3,603 pairs, all on one lattice) that delivers the halting bit sequence. With the real zone in front of it, the real machine halts after 327 sweeps (16,660,229 steps). So no argument that treats the bulk as an arbitrary lattice can prove non-halting.",
+   "where": "project notes <code>closedsets/defectsea/zone-counter/realize.py</code>, <code>witness.txt</code> (main machine)"
+  },
+  {
+   "level": "heuristic",
+   "title": "The bits look like coin flips: a cryptid",
+   "text": "In 3&middot;10<sup>10</sup> steps (47,133 sweeps) 27,089 off-phase domains appeared. The chance one survives another sweep is about one half, the longest lived 17 sweeps, and long lives do not cluster at powers of 2. Flipping one bulk digit of the tape at 3&middot;10<sup>8</sup> steps (201 positions, 10<sup>9</sup> steps each) gave no halt. If the bits are like coin flips, 303 in a row is expected after about 2<sup>300</sup> sweeps, near 10<sup>200</sup> steps. On that model the machine halts eventually, far beyond any simulation, and deciding it means knowing whether one column of a Pascal triangle mod 2 (with the digits the zone feeds in) ever holds 303 zeros in a row.",
+   "where": "project notes <code>closedsets/defectsea/NOTES.md</code> (measured on the main machine; the sibling has the same macro map and the same zone counts)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The defect dynamics is a deterministic rule on bit strings, but neither linear nor obviously simple; a proof would need the full transducer of the leftward sweep (it has a few states: the carried word changes at defects) and an invariant of the defect strings that excludes the halting patterns.",
+   "text": "Not known. It halts if and only if the run reaches a halting zone state, and that needs 303 or more copy bits in a row from the Pascal bulk (above). Whether that ever happens is a Collatz-type question about running parities of a Pascal triangle mod 2 fed by the zone. Still to do in Lean: the zone half of the conditional result (the 115,252-state closed set).",
    "where": ""
   }
  ],
@@ -94,10 +125,12 @@
   "python3 holdouts/1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/py/rules.py > holdouts/1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/lean/Rules.lean   # regenerate the sweep rules",
   "holdouts/1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD 1000000000",
-  "python3 holdouts/1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/py/route.py        # rewrites lean/Route.lean"
+  "python3 holdouts/1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/py/route.py        # rewrites lean/Route.lean",
+  "python3 holdouts/1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/py/zone.py check        # the zone explorer reproduces the real run",
+  "python3 holdouts/1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/py/zone.py bfs 302      # closed, no halt (about 5 minutes); bfs 303 reaches a halt"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "Nobody knows, and the answer comes down to one condition: it can halt only if its Pascal-triangle bulk ever sends the left end 303 copy bits in a row. In the real run those bits look like coin flips, so a halt, if it comes, would be near 10<sup>200</sup> steps. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
     "level": "trusted",
@@ -137,6 +170,16 @@
     ]
    },
    {
+    "id": "zone",
+    "eyebrow": "Where a halt could come from",
+    "heading": "The bulk is a Pascal triangle; the left zone needs 303 copy bits",
+    "html": [
+     "<p>Away from the ends the tape is a string of 6-cell slots, empty or holding a defect. One leftward sweep turns the slot digits s<sub>k</sub> into running parities, y<sub>k</sub> = 1 xor s<sub>0</sub> xor &hellip; xor s<sub>k</sub>, which divides the slot series by 1+z over GF(2) (proved in Lean, <code>Bulk.lean</code>). Drawn sweep after sweep, that is the Sierpinski pattern of a Pascal triangle mod 2.</p>",
+     "<p>All the irregular behaviour sits at the left end, in a zone of defects on other lattice phases. The bulk passes it one bit per sweep: does the sweep arrive in <em>copy</em> mode or in <em>cycle</em> mode? A computer search over every bit sequence finds that the zone stays in a closed set of 115,252 states with no halt as long as copy bits come at most 302 in a row. With 303 in a row a halt is reachable, and a real tape that halts that way was built.</p>",
+     "<p>In the real run the bits behave like coin flips: zone domains survive a sweep about half the time, and the longest-lived of 27,089 lasted 17 sweeps. If that holds, 303 in a row would take about 10<sup>200</sup> steps. Nobody knows how to decide whether a Pascal triangle mod 2, fed by the zone, ever gives such a run, so the machine is a <em>cryptid</em>.</p>"
+    ]
+   },
+   {
     "id": "structure",
     "eyebrow": "What it does",
     "heading": "A sea with defects",
@@ -165,7 +208,7 @@
    }
   ]
  },
- "summary": "A sea of 01 pairs carrying a string of defects; each round trip is a finite-state transducer on the defect string, like one step of a cellular automaton, and the defects form Sierpinski-like triangles.",
+ "summary": "Sibling of 1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC. Defect sea whose bulk is a Pascal triangle mod 2 (proved in Lean); halts only if the bulk sends the left zone 303 copy bits in a row. A cryptid.",
  "family": "01-sea with defects, cellular-automaton-like",
  "decision": "open",
  "sections": [
