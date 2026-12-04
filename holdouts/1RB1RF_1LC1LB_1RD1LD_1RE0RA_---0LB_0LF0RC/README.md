@@ -149,6 +149,39 @@ So this machine is a *cryptid*: it is open, but reduced in Lean to a question ab
 whose orbit runs a countdown on one parameter while two others grow, and stops only when the remainders at a run-out
 let the marker reach the end of the list.
 
+### What a run-out does, in the proved map
+
+`py/halt_iff/orbit.py` runs `next` exactly: it reads the map off `lean/EvState.lean`, so it runs the object of
+`halts_iff` itself. From `s0` it reproduces the first run-out (events 52 to 62: the counter 22 reaches 0 in shape k4
+at event 59, and the counters 131,245,843,096 and 103,352,228,709 appear). After that the first counter loses 1 about
+every 2.93 events, while n and p gain about 0.162 decimal digits per event. So the next run-out is about
+3.8·10^11 events away, when n has about 6·10^10 digits.
+
+What happens at a run-out, all in the proved map (`orbit.py runout J`): take real orbit states of shape k4 (events
+100 to 3,100), set the first counter to J, and run each one until it halts or 3J + 400 events pass:
+
+| J | halt |
+|---|---|
+| 1 | 39 of 681 (5.7%) |
+| 5 | 69 of 681 (10.1%) |
+| 30 | 72 of 681 (10.6%) |
+
+With random 80- to 250-digit n and p instead, 10% to 13% of run-outs halt (J = 30, 100, 300; 2,000 runs each). The
+states that do not halt go on with new counters about as large as n.
+
+- **Every halt is in k7.** Every halt seen is the case k7 with b = 0 and n = 1 or 2 mod 4. The counter reaches 0
+  first in k4 (59% of runs), k6 (25%), k3 (8%) or k7 (8%). When it reaches 0 in k7, about half of the runs halt at
+  once. The others can still reach the halting case of k7 a few dozen events later.
+- **No shortcut through low bits.** The outcome is not a function of a few low bits. Two states that agree mod 2^16
+  end differently in 24 of 200 pairs (J = 5); mod 2^64 they never differed. Each event costs about two bits, because
+  the map divides by 4. So the outcome of the next run-out depends on about 10^12 bits of the current numbers.
+- **No modular obstruction.** Along the orbit, n takes every value mod 4 in shape k7. So nothing mod 4 keeps the
+  orbit out of the halting case.
+
+The picture: each run-out is a fresh draw that halts with probability about 1/10, and each run-out that survives
+makes the next one exponentially further away. This is evidence, not proof. The machine probably halts, but only
+after a few more run-outs, far beyond any computation.
+
 ## Where it can halt
 
 The machine halts only on E reading 0, entered from D reading 0: D must read a 0 with another 0 right of it. The CTL
@@ -212,6 +245,8 @@ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB
 . /etc/profile.d/lean.sh && holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/lean/check.sh   # about 3 min
 cd holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/py
 python3 halt_iff/gen.py && git diff --stat ../lean     # regenerates the Ev*.lean files (5 s); no change expected
+python3 halt_iff/orbit.py orbit 62                     # the proved map from s0 through the first run-out
+python3 halt_iff/orbit.py runout 30                    # run-outs of real orbit states with the counter set to 30
 python3 rules.py | diff - ../lean/Rules.lean && python3 halt_rule.py | diff - ../lean/HaltRule.lean
 python3 runlist.py check 3e9           # run lists against the plain machine, every visit (30 s)
 python3 accel.py check 1e12            # accelerated macro run against the plain macro run
