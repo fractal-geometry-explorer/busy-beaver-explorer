@@ -5,6 +5,8 @@
 //   simulated exactly, and must not halt), instead of from the blank tape.
 //   ZONEWORDS (optional, comma-separated, all of one length, each ending in 1): the right end zone is exactly one of
 //   these words (read left to right, followed by the blank tape) instead of any word of up to M cells.
+// Env RSINGLE=1: on the right of the window every 0-run outside the zone is a single 0 (a stronger language).
+//   ZONEWORDS = "nd": the zone is any word of up to M cells with no two adjacent 0s (single 0s only).
 //
 // Abstract configuration: (state, exact window of 2K+1 cells with the head in the middle, sL, sR).
 // sL is the state of a DFA reading the cells left of the window from the far left towards the head; sR the same for
@@ -42,7 +44,15 @@ static int NZ, NSTATE;
 static vector<string> ZW; static int TR[4096][2], TLEAF[4096], TDEPTH[4096], NT = 0, TBASE = 0;  // trie over reversed zone words
 static int zone(int k, int b) { return 1 + 2 * (k - 1) + b; }
 static int pst(int b, int par, int ex) { return NZ + (b * 2 + par) * 2 + ex; }
+static bool NODOUBLE = false;
+static bool RSINGLE = getenv("RSINGLE") != nullptr;  // right side: every 0-run outside the zone has length 1
 static int delta(int s, int c, int mzone) {
+  if (mzone > 0 && NODOUBLE && s > 0 && s < NZ) {
+    int k = (s - 1) / 2 + 1, b = (s - 1) % 2;
+    if (b == 0 && c == 0) return -1;
+    if (k + 1 < mzone) return zone(k + 1, c);
+    return pst(c, 0, 1);
+  }
   if (mzone > 0 && !ZW.empty()) {
     if (s == 0) { if (c == 0) return 0; int n = TR[0][1]; return n < 0 ? -1 : TBASE + n; }
     if (s >= TBASE && s < NZ) {
@@ -62,6 +72,7 @@ static int delta(int s, int c, int mzone) {
     return pst(c, 0, 1);  // run starting at or straddling the zone boundary is exempt
   }
   int r = s - NZ; int ex = r & 1; int par = (r >> 1) & 1; int b = r >> 2;
+  if (RSINGLE && mzone > 0 && b == 0 && c == 0 && !ex) return -1;
   if (c == b) return pst(b, par ^ 1, ex);
   if (!ex && par == 1) return -1;  // completed run of even length
   return pst(c, 0, 0);
@@ -80,7 +91,8 @@ int main(int argc, char **argv) {
   K = atoi(argv[2]); M = atoi(argv[3]); long long maxcfg = argc > 4 ? atoll(argv[4]) : 50000000;
   W = 2 * K + 1; if (W > 23) { fprintf(stderr, "K too big\n"); return 1; }
   NZ = 1 + 2 * (M > 0 ? M : 1);
-  if (argc > 5) {
+  if (argc > 5 && string(argv[5]) == "nd") NODOUBLE = true;
+  else if (argc > 5) {
     string a = argv[5]; size_t i = 0;
     while (i < a.size()) { size_t j = a.find(',', i); if (j == string::npos) j = a.size(); ZW.push_back(a.substr(i, j - i)); i = j + 1; }
     memset(TR, -1, sizeof TR); memset(TLEAF, -1, sizeof TLEAF); NT = 1;
