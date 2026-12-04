@@ -291,3 +291,12 @@ rewriting system on (tail, length of the `(01)ⁿ` stretch in front of it) and n
 `c/ctl_observe.cpp` replays the real run and reports which configurations on an abstract violation path ever occur.
 It helps find where a model first goes wrong, but only roughly: harmless guesses made while popping also count as
 "unseen". No verdict changes.
+
+## Sixth follow-up (4 December, afternoon): parked
+
+- **Per-tail caps.** For each tail, the number of 1-runs of length 1 right in front of it was capped at its measured maximum, plus up to 3 extra (`CAPS`, `CAPMARGIN` in `sidelangs.py`). The search then fails at K = 6 within about 2·10⁶ configurations. The abstraction builds the stretch by bounces next to the tail, and in the real run it keeps growing: 17 in front of `01111011` after 1.5·10⁹ steps.
+- **An exact end tail inside the search.** Exact end tails were also tried directly in the search, with R-form starting at a listed junction. That version is unsound when the tail/R-form split is ambiguous, so it was dropped and not committed.
+- **Near misses.** Over 10⁹ steps, F never reads `0` with `00` and then a `1` further right inside the tape (that would be the halt `F> 0001`). The pattern `F> 001` occurs 778 times, always within 21 cells of the right end.
+- **Why it is parked.** The abstract failures build tails the real run has not shown, so a measured tail list cannot be closed. A proof needs a regular description of the tails together with the stretches in front of them.
+
+No verdict changes.

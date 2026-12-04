@@ -46,6 +46,14 @@ def add(nfa, s, c, t):
 M = int(os.environ.get("M", "24"))
 RIGHTWORDS = os.environ.get("RIGHTWORDS")
 RCONT = os.environ.get("RCONT") == "1"
+CAPS = None
+CAPDEF = 0
+if os.environ.get("CAPS"):
+    CAPS = {}
+    for l in open(os.environ["CAPS"]):
+        p = l.split()
+        if len(p) == 2: CAPS[p[0]] = int(p[1]) + int(os.environ.get("CAPMARGIN", "0"))
+    CAPDEF = max(CAPS.values())
 
 
 def right_nfa(tails):
@@ -57,9 +65,14 @@ def right_nfa(tails):
         r = tail[::-1]
         if tail == '':
             # the end run itself: 11 or 1 (then a single 0 and R-form)
-            add(nfa, 'Z', 1, ('e', 1)); add(nfa, ('e', 1), 0, 'Z1'); add(nfa, ('e', 1), 1, ('e', 2)); add(nfa, ('e', 2), 0, 'Z1')
+            z = 'Z1' if CAPS is None else ('PZ', CAPDEF)
+            add(nfa, 'Z', 1, ('e', 1)); add(nfa, ('e', 1), 0, z); add(nfa, ('e', 1), 1, ('e', 2)); add(nfa, ('e', 2), 0, z)
             continue
-        after = 'Z1' if tail.startswith('00') else 'V0'
+        cap = CAPS.get(tail, CAPDEF) if CAPS is not None else None
+        after = ('Z1' if tail.startswith('00') else 'V0') if cap is None else (('PZ', cap) if tail.startswith('00') else ('PV0', cap))
+        if cap is not None and tail.startswith('01'):
+            add(nfa, ('PV0', cap), 1, ('PV1', cap)); add(nfa, ('PV1', cap), 1, ('PV2', cap)); add(nfa, ('PV2', cap), 1, ('PV1', cap))
+            add(nfa, ('PV2', cap), 0, ('PZ', cap))
         prev = 'Z'
         for j, ch in enumerate(r):
             nxt = after if j == len(r) - 1 else ('w', i, j)
@@ -70,6 +83,12 @@ def right_nfa(tails):
     # R-form: Z1 just read a single 0; then a 1-run counted exactly up to M (saturating with parity); it may end
     # (with a single 0) only at odd length
     run(nfa, 'Z1', 'Z1', 'R', M, odd=True, minlen=1)
+    if CAPS is not None:
+        # right after the tail: at most `cap` 1-runs of length 1 in a row, then ordinary R-form
+        for k in range(0, CAPDEF + 1):
+            add(nfa, ('PZ', k), 1, ('P1', k))
+            if k >= 1: add(nfa, ('P1', k), 0, ('PZ', k - 1))
+            add(nfa, ('P1', k), 1, ('R', 2))
     if RIGHTWORDS:
         # end-zone words: measured right sides (read from the far right) that leave tail+R-form while the head works
         # near the right end. Any prefix may be followed by R-form; after a 1 the current run may have any length.
@@ -142,7 +161,7 @@ def counted(nfa, start, region, mc):
 
 
 def rregion(s):
-    return s in ('Z1', 'V0', 'V1', 'V2', 'RA') or (isinstance(s, tuple) and s[0] == 'R')
+    return s in ('Z1', 'V0', 'V1', 'V2', 'RA') or (isinstance(s, tuple) and s[0] in ('R', 'PZ', 'P1', 'PV0', 'PV1', 'PV2'))
 
 
 def lregion(s):
