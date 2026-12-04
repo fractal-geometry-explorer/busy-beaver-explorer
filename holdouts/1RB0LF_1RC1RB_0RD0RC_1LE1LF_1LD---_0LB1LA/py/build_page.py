@@ -20,7 +20,7 @@ def main():
     N, T = sm["phases"], sm["log10_t"]
     ev = ", ".join(str(e) for e in sm["events"] if e > 6)
     steps = f"10<sup>{T}</sup>"
-    st["asof"] = "Status as of 24 November 2026."
+    st["asof"] = "Status as of 4 December 2026."
     st["verdict"] = [
         f"<b>The question is open.</b> Lean proves the sweeps' shift rules, the head's whole trip through the long "
         f"block for every length, and the only halting shape (<code>1 D&gt; 0</code>). The phase map, run exactly "
@@ -47,16 +47,23 @@ def main():
                 f"(checked linear in Z). It reached the start of phase {N}, step {sm['t_text']}, with no halt. "
                 f"Check: the starts of phases 1 to 13 (to step 2,411,853,311) agree, tape and step, with the same "
                 f"sweeps run on the whole tape without the cut or the cache; block cuts of 32, 40 and 48 give the "
-                f"same first 60 phases. A bounded run: it says nothing about later phases.",
-        "where": f"<code>py/phasemap.py</code>, <code>c/sweep.c</code>, <code>results/phases.tsv</code>"})
+                f"same first 60 phases. From phase 800 on it was run by <code>py/phasefast.py</code> (the same cache, peeling "
+                f"whole runs of the word instead of single cells, sweeps in C with Lean's shift rules), which agrees "
+                f"with <code>py/phasemap.py</code> on phases 1 to 300 and 801 to 802. A bounded run: it says nothing "
+                f"about later phases.",
+        "where": f"<code>py/phasemap.py</code>, <code>py/phasefast.py</code>, <code>c/sweep_fast.c</code>, "
+                 f"<code>results/phases.tsv</code>"})
     claims.append({
         "level": "heuristic", "title": f"The law of the phases (phases 1 to {N})",
         "text": f"Phase n starts with <code>w 1^K 0^1</code> (phase 1 at step 13 with K = 6). Then K<sub>n+1</sub> = "
                 f"2K<sub>n</sub> + c<sub>n</sub> with c = 2 except at phases 3 to 6 and {ev} (c = 10), so from phase "
                 f"11 on K<sub>n</sub> + 2 = 13448&middot;2<sup>n&minus;11</sup> + 8&Sigma;2<sup>n&minus;m</sup> over "
-                f"those m &le; n; t<sub>n</sub>/K<sub>n</sub><sup>2</sup> &rarr; 5/6. An event follows exactly the "
+                f"those m with 11 &lt; m &le; n; t<sub>n</sub>/K<sub>n</sub><sup>2</sup> &rarr; 5/6. An event follows exactly the "
                 f"phases whose counter ends in <code>1^2 0^2</code>; the counter's last block <code>1^b 0^3</code> "
-                f"loses one 1 a phase, so events are about a block length apart.",
+                f"loses one 1 a phase, so events are about a block length apart. The block of 2,522 at phase 801 ran out "
+                f"at phase 3,321 and the event came at 3,324, as predicted; the next is due near phase 4,870. One "
+                f"phase start (1,787) has a zero run of length 1 mod 4, a single 0 at the counter's left edge, with no "
+                f"halt.",
         "where": f"<code>results/phases.tsv</code>; README, <i>The phase map</i>"})
     claims.append({
         "level": "open", "title": "Does it halt from blank tape?",
@@ -93,20 +100,22 @@ def main():
         f"starts with <code>w 1^K 0^1</code>. Phase 1 starts at step 13 with K = 6, then K = 14, 38, 94, 198, 418, "
         f"838, 1678, &hellip; In every phase so far</p>",
         "<pre class=\"config\">K(n+1) = 2 K(n) + 2      except at events, where it is 2 K(n) + 10\n"
-        "K(n) + 2 = 13448 &middot; 2^(n-11) + 8 &middot; &Sigma; 2^(n-m)   (n &ge; 11, sum over the events m &le; n)\n"
+        "K(n) + 2 = 13448 &middot; 2^(n-11) + 8 &middot; &Sigma; 2^(n-m)   (n &ge; 11, sum over the events 11 &lt; m &le; n)\n"
         "t(n) / K(n)^2 &rarr; 5/6       (a phase lasts about 5K^2/2 steps)</pre>",
         f"<p>The events after phase 6 are phases {ev}. An event follows exactly the phases whose counter ends in "
         "<code>1^2 0^2</code>. Read from its right end the counter is a list of blocks <code>1^b 0^3</code> that "
         "change slowly, and the last block loses one 1 every phase: when it is gone, an event follows, the block "
         "before it becomes the last and merges with its neighbours, and the next event is about that many phases "
         "away. Read off phase 218 (last block 269 cells), this predicted an event at phase 490, and the run found it "
-        "there; after it the last blocks merged into one of 2,581 cells, so the next is not due before about phase "
-        f"3,080. The exact run reached phase {N} (step {sm['t_text']}) without a halt.</p>",
+        "there. At phase 801 the last block had 2,522 ones; it reached 2 at phase 3,321, and the event came at phase "
+        "3,324, as the rule says. Then the blocks merged again into a last block of 1,542 cells, so the next event is "
+        f"due near phase 4,870. The exact run reached phase {N} (step {sm['t_text']}) without a halt.</p>",
         viewer]})
     ex["sections"] = secs
     st["check"] = [c for c in st["check"] if "phasemap" not in c] + [
         f"python3 holdouts/{M}/py/phasemap.py --check",
-        f"python3 holdouts/{M}/py/phasemap.py 300"]
+        f"python3 holdouts/{M}/py/phasemap.py 300",
+        f"python3 holdouts/{M}/py/phasefast.py --compare 300"]
     st["summary"] = ("A bouncer that rewrites the long block on every sweep while a counter on the left ticks like an "
                      "odometer; when the block is used up the zeros become the next block, so K doubles each phase "
                      "(K' = 2K + 2, plus 8 at rare events) and each phase lasts about 4 times longer.")
