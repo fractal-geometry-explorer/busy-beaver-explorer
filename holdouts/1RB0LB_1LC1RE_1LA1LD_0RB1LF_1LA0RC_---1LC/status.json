@@ -12,7 +12,7 @@
  ],
  "asof": "4 December 2026",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps."
+  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. A run-out of the last timer halts when the next timer is left with exactly 4 words; every run-out reached so far left it with a huge number of words, and no remainder rules the value 4 out (4 December 2026)."
  ],
  "claims": [
   {
@@ -68,6 +68,18 @@
    "title": "Level tower: no halt past 2<sup>2.6&middot;10<sup>45</sup></sup> right-end visits (period skips with residues)",
    "text": "The mirrored table has the arrival structure of its E1 sibling 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB: timers losing 2&middot;4<sup>k&minus;1</sup> words per visit, a 15-visit front cycle, a front block growing as F &rarr; 9F + c. <code>py/pskip.py</code> (exact regaccel plus extrapolated cycle jumps, huge counts held by residues) ran 600 s and passed timer run-outs up to about 2<sup>2.6&middot;10<sup>45</sup></sup> words without a halt, to more than 2<sup>2.6&middot;10<sup>45</sup></sup> visits. Checks: identical tape to plain regaccel at visit 14,619 (3 jumps); residue run equal to the exact skip-run at visit 152,233. Heuristic because each jump extrapolates the observed cycle law.",
    "where": "<code>py/pskip.py</code>, <code>py/res.py</code>, <code>py/pval.py</code>, <code>py/pval2.py</code>; log <code>/mnt/project-files/stackfam/stride-base4/logs/sib1.log</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Where a halt can come from: a timer born with 4 words",
+   "text": "Same table and same rule as 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB: on real arrival tapes of the mirrored run with T<sub>1</sub> := a, T<sub>2</sub> := b blocks (a = 1..6, b = 1..29), exactly the tapes with b = 4a + 1 halt, i.e. when the next timer is left with 4 words as T<sub>1</sub> runs out. No remainder excludes it.",
+   "where": "<code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/py/haltscreen.py ... mirror</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "No run-out so far could halt: every new last timer is huge",
+   "text": "Along the period-skip run with residues, every new last timer was logged: 25, 929, 31,253, 5,642,099 words, then 2<sup>35</sup> to 2<sup>2943</sup> bits, then about 2<sup>47,847,965</sup> up to 2<sup>1.5&middot;10<sup>17</sup></sup> bits. None is near 4.",
+   "where": "<code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/py/births.py ... mirror</code>"
   },
   {
    "level": "open",

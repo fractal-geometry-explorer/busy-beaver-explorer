@@ -146,6 +146,52 @@ the run-out map have to be proved symbolically for all values (symtm/Lean), then
 residues has to rule out the halting doorway (DeepMind: BR on a right digit 1); the data so far say the doorway is
 never met at run-outs.
 
+## Where a halt can come from: a timer born with 4 words (4 December 2026, level-tower thread)
+
+**A run-out of the last timer halts when the timer next to it is left with 4 words, and in no tested case where the
+next timer is left with more than a few words** (trusted computation on perturbed tapes; tapes of other shapes were
+not tested). DeepMind's reduction says the machine halts
+only when B, moving right, enters a block of 1s whose length is 2 mod 3. In the timer picture of the section above
+(T_1 the last timer, losing 2 words per arrival; T_2 next to it, losing 8), `py/haltscreen.py` takes a real arrival
+tape of the exact run, overwrites timer counts, and runs on exactly with regaccel. About 1,300 such tapes:
+
+- At arrival 44 (timers 9, 913, 36,139, ... words), T_1 := a and T_2 := b blocks for a = 1..16, b = 1..40 (640
+  tapes, 25 arrivals each): the 9 tapes with b = 4a + 1 halt, 0 to 6 arrivals later, and no other. (A block count is
+  the word count plus one here, so in words this is T_2 = 4·T_1 + 4; for a ≥ 10 that b lies outside the grid.)
+- One level up, T_2 := a and T_3 := 4a + o for o = −3..5: only o = 1 halts, and only when T_2 has become the last
+  timer (a = 47, 64, 81). When T_2 runs out while T_1 is still there (a = 30), no variant halts. Pairs higher in the
+  list that run out together (positions 5 and 6, 6 and 7, at arrival 1,330; 45 tapes): no halt.
+- T_1 alone, a = 2..73 (every parity and every phase of the 15-arrival front cycle): no halt. Random values 1..60
+  for the lowest 7 timers, or 1..20 for the lowest 3 (300 tapes): one halt, at T_1, T_2, T_3 = 3, 4, 19 blocks, a
+  tape on which all three run out within the first arrival. So when several timers run out at once the diagonal is
+  not the only halting case; but every halting tape found has the timer that is next in line nearly used up (a few
+  words) when T_1 runs out.
+- The mirror sibling 1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC (same table): at its arrival 12, a = 1..6,
+  b = 1..29, exactly the tapes with b = 4a + 1 halt.
+
+T_2 − 4·T_1 does not change while both count down, so it is the number of words T_2 has left when T_1 runs out,
+that is, the size of the next last timer at its birth. With two timers in play a halt needs it to be exactly 4; with
+more, it needs at least a timer that is nearly used up at that moment.
+
+**No remainder decides this.** The timer in second place is 0 mod 4 at many arrivals, and newborn last timers can
+be 0 mod 4 and even 4 mod 64 (the one born at about 2^393 arrivals, of 881 bits). So the halt is an exact
+equality, which is the case where the residue technique of busycoq PRs 64, 66 and 75 (`tools/py/bbtools/towerres.py`)
+fails (see the H2 note, feature 3). What rules a halt out at a run-out is the size of the new timer.
+
+**Every birth of a last timer along the deep run** (`py/births.py`, the period-skip run of the section above with
+residues; heuristic in the same way): new last timers of 16, 59, 870, 32,481, 139,257 words, then 2^31, 2^119,
+2^215, 2^394, 2^881, 2^1307, 2^4468, 2^8532 bits, then (held by residues) about 2^200,856,788,
+2^6,640,363,924,521 and 2^(4.7·10^34), in 20 minutes. None is near 4, so none of these run-outs could halt. A new
+last timer is what is left of an older, much larger timer, so a halt needs a coincidence between numbers that are
+towers at the second level. A proof of non-halting would have to rule that coincidence out exactly, from the exact
+level map. Residues alone cannot do it.
+
+```sh
+python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/py/haltscreen.py 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB grid 44 25 1:17 1:41
+python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/py/haltscreen.py 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB pair 44 30 2 30,47,64,81 -3,-2,-1,0,1,2,3,4,5
+python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/py/births.py 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB 1300 /tmp/births.txt
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/explainer.html`](../../pages/holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/explainer.html)
