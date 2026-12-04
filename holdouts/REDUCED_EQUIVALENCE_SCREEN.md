@@ -188,6 +188,53 @@ python3 tools/py/eqvscreen/perturb_pair.py 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0L
 Files: `eqv-screen-20261204/followup-pr82-pr93-f10/pr82-engine/` (PR 82 pair: `OD2.v`, `PD.v`, queries, `rules.py`,
 `scans.py`, `verify_dump.py`) and `pr93-open/` (PR 93 pair) in the project folder.
 
+## Second pass: deeper signatures for the untested holdouts
+
+The first pass could not test 290 open holdouts (fewer than 32 turns on a side in 10^9 steps; mostly counters whose
+record grows geometrically on one side). Their signatures were recomputed from accelerated runs:
+
+- `tools/py/eqvscreen/recsig.py` runs `rleaccel_rec.RecSim` (Ligocki-style rules, levels 2+) and records the same
+  events as `recseq.c`. The blank tape beyond the visited part is its own symbol and the partly visited outermost
+  block is tagged, so no rule may read either: every record cell is made by a plain macro step, where the depth
+  reached into the block is computed cell by cell. The extents are therefore exact at any block size.
+  `tools/c/recsigc.cpp` is the same change to `rleaccel.cpp` (faster, level-1 rules, counts below 2^100).
+- Checks: on 24 holdouts both programs agree with `recseq.c` on every event past the first block window (with a back
+  block, the K cells left of the origin are carried from the start, so events with an extent of at most 2K + 1 are
+  dropped), and with each other on every common event.
+- Runs: all 290 for 90 s each with `recsig.py` (block size from the `rleaccel.cpp` sweep), then the 81 that reached
+  20 to 31 turns per side for 80 s each with `recsigc`. They reach 10^8 to 10^17 steps. Turns come about once per
+  factor of 1.5 to 3 in the record, so deeper runs add few: **56 of the 290 now make at least 32 turns per side**,
+  116 at least 20 and 178 at least 14. The rest need an event other than a new record.
+- Screen: the 10^9 signatures with the deep ones substituted (`tools/py/eqvscreen/merge_deep.py`), then `match.py`,
+  `verify.py` and `report.py` as before, over the 457 candidate pairs that involve one of the 290.
+
+**Result: one new relation**, between two open Bell-like (3/2) machines:
+
+| Pair | Relation found | Evidence | Level |
+|---|---|---|---|
+| `1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF` (X) and `1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA` (Y) | At every left record of X (state F), Y is at a left record in state C with the same tape followed by `1111` (or by `1` at X's short double turns, where Y has one turn for X's two). The turning points agree up to constants: R(Y) = R(X) + 5, L(Y) = L(X) - 1. | Turning points: 35 turns per side, through 10^16.9 steps of each (`recsigc`, 6b). Whole tapes (`tools/c/prefixeq.c`): 21 of 23 left records through 2.1·10^10 steps, all but the first two. | heuristic (simulation) |
+
+X has the same table as `1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD` (the R15 machine above) started elsewhere, and Y has
+the same table as `1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---` and `1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE`
+(`related.json`), so the pair is the R15 relation's counterpart on the other start states. Both halt only by reading a
+1 in state B. X's own page decodes a phase map run for 63 phases; Y's runs its map for 10,000 samples (m of 1,762
+digits). If the prefix relation is proved (a round trip of X followed by its suffix `1111` behaves like a round trip
+of Y), Y's deeper run would say whether X can halt there; nothing is proved yet.
+
+Also found again at this depth (positive controls): the R04 pair above, now 34 turns per side (strict threshold),
+the R15 pair, and the F05 family (`1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---` and its relatives, listed in
+EQUIVALENCES.md). No match with a decided machine.
+
+Reproduce (the runs and their outputs are in the project folder `eqv-screen-20261204/deep-20261204/`):
+
+```
+python3 tools/py/eqvscreen/recsig.py MACHINE 6b 90 800        # one line per machine, recseq format
+g++ -O2 -o recsigc tools/c/recsigc.cpp && ./recsigc MACHINE 6b 1e18 --seconds 80 --maxev 1000
+python3 tools/py/eqvscreen/merge_deep.py rec_1e9.txt sig_py_90s.txt sig_cpp_80s.txt > merged.txt
+python3 tools/py/eqvscreen/match.py merged.txt; python3 tools/py/eqvscreen/verify.py merged.txt pairs.json 100000
+gcc -O2 -o prefixeq tools/c/prefixeq.c && ./prefixeq 1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF 1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA 30000000000
+```
+
 ## Method
 
 **Signature.** Run every machine from blank tape for 10^9 steps (`tools/c/recseq.c`). Each time the head sets a new
