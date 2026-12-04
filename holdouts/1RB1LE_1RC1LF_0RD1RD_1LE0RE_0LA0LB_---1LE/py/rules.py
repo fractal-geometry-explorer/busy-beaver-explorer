@@ -50,6 +50,8 @@ RULES = [
      'Digit 3 wraps to 0 and the next digit, 1, becomes 2.'),
     ('carry2', '0^inf E> 0 (110)^n+3 1 1 (110)^m+3 1 0 1 (110)^p+3 R',
      'Digit 3 wraps to 0 and the next digit, 2, becomes 3.'),
+    ('bounce', '0^inf E> 0 (110)^n+1 1 0^inf',
+     'The bouncer: a tape that is only `(110)^(n+1) 1` gains one pair per round, forever (no halt).'),
 ]
 
 
