@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What has been tried on each holdout: the negative-results matrix</title>
+<meta name="description" content="Machine x technique x outcome for every BB(6) holdout: which sweeps ran on which machine, with what parameters, and what they found.">
+<style>
+:root {
+  --paper:#EEF1F5; --surface:#FFFFFF; --ink:#142033; --muted:#5A6679; --rule:#D0D8E2; --link:#2B59CF;
+  --c-closed:#0aac23; --c-nothing:#dc3c3d; --c-halt:#f18a59; --c-limit:#fbb315; --c-depth:#c9d1db; --c-candidate:#6a4ce2; --c-none:transparent;
+  --t-closed:#fff; --t-nothing:#fff; --t-halt:#0b0b0b; --t-limit:#0b0b0b; --t-depth:#142033; --t-candidate:#fff;
+  --font-body: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --font-mono: ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper:#0E131A; --surface:#161E29; --ink:#E5EBF3; --muted:#95A2B4; --rule:#2B3644; --link:#7C9DFF;
+    --c-depth:#3a4554; --c-candidate:#9887ef; --t-depth:#E5EBF3; --t-candidate:#0b0b0b; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 var(--font-body); }
+main { max-width: 1400px; margin: 0 auto; padding: 24px 20px 60px; }
+a { color: var(--link); }
+h1 { font-size: 1.6rem; margin: .2em 0 .3em; }
+h2 { font-size: 1.15rem; margin: 1.6em 0 .5em; }
+.crumb { color: var(--muted); font-size: .9rem; }
+.lede { max-width: 860px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; }
+code, .mono { font-family: var(--font-mono); font-size: .85em; }
+.legend { display:flex; flex-wrap:wrap; gap: 6px 18px; margin: 10px 0; font-size: .9rem; }
+.legend span { display:inline-flex; align-items:center; gap:6px; }
+.sw { display:inline-flex; width:18px; height:18px; border-radius:3px; align-items:center; justify-content:center; font: 700 11px var(--font-mono); border:1px solid var(--rule); }
+.filters { display:flex; flex-wrap:wrap; gap: 10px 16px; align-items:center; margin: 12px 0; }
+.filters label { font-size:.9rem; color: var(--muted); }
+.filters input, .filters select { font: inherit; padding: 4px 8px; border:1px solid var(--rule); border-radius:4px; background: var(--surface); color: var(--ink); }
+.scroll { overflow: auto; max-height: 75vh; border:1px solid var(--rule); border-radius:6px; background: var(--surface); }
+table.mx { border-collapse: separate; border-spacing: 2px; font-size: 12px; }
+table.mx th, table.mx td { padding: 0; }
+table.mx thead th { position: sticky; top: 0; background: var(--surface); z-index: 2; vertical-align: bottom; }
+table.mx thead th.tech { height: 190px; width: 22px; }
+table.mx thead th.tech div { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-weight: 500; padding: 4px 0; cursor: help; }
+table.mx thead tr.fam th { height:auto; font-size:11px; color:var(--muted); font-weight:500; text-align:left; border-bottom:2px solid var(--rule); white-space:nowrap; overflow:hidden; }
+table.mx tbody th { position: sticky; left: 0; background: var(--surface); z-index: 1; text-align: left; font: 400 11px var(--font-mono); padding-right: 8px; white-space: nowrap; cursor: pointer; }
+table.mx tbody th:hover { color: var(--link); }
+table.mx td.c { width: 22px; height: 18px; border-radius: 3px; text-align:center; font: 700 10px var(--font-mono); cursor: default; }
+table.mx td.st { font-size: 11px; color: var(--muted); padding: 0 6px; white-space:nowrap; }
+#tip { position: fixed; pointer-events: none; z-index: 10; max-width: 420px; background: var(--surface); color: var(--ink); border:1px solid var(--rule); border-radius:6px; padding: 8px 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.18); display:none; }
+#tip b { display:block; }
+table.list { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+table.list th, table.list td { border-bottom: 1px solid var(--rule); padding: 6px 8px; text-align: left; vertical-align: top; }
+table.list th { color: var(--muted); font-weight: 600; }
+.count { font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+#detail { margin-top: 14px; }
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<div class="crumb"><a href="index.html">holdouts</a> / negative-results matrix</div>
+<h1>What has been tried on each holdout</h1>
+<p class="lede">One row per machine of the 608 list, one column per sweep. Each cell says what that sweep found on that
+machine, and hovering shows the details (parameters, depth, budget). Use it before starting a new sweep: a technique
+that has already been run past the size you plan to try is a known negative. Click a machine to see its whole row as
+a table. The data is <a href="negative-results.json">negative-results.json</a>, built by
+<code>holdouts/negative_results/build.py</code> from the sweep logs.</p>
+
+<div class="legend" id="legend"></div>
+
+<div class="filters">
+  <label>Machine <input id="q" placeholder="part of a name, e.g. 1RB0LC" size="26"></label>
+  <label>Status <select id="fs"><option value="open">open here</option><option value="all">all 608</option><option value="decided">decided here</option></select></label>
+  <label>Show only machines where <select id="ft"><option value="">any technique</option></select></label>
+  <label>has <select id="fc"><option value="">any outcome</option></select></label>
+  <span class="muted" id="n"></span>
+</div>
+
+<div class="scroll"><table class="mx" id="mx"></table></div>
+<div id="detail"></div>
+
+<h2>The techniques</h2>
+<div class="card"><table class="list" id="techs"></table></div>
+<p class="muted" id="about"></p>
+</main>
+<div id="tip"></div>
+<script>
+const CLS = {
+  closed:   ["✓", "closed: the technique decided the machine"],
+  nothing:  ["N", "nothing: searched its whole stated space, no proof"],
+  halt:     ["H", "halt: its abstraction reaches a halt at every setting tried"],
+  limit:    ["L", "limit: stopped at a time or size budget (inconclusive)"],
+  depth:    ["D", "depth only: no halt up to the stated number of steps"],
+  candidate:["C", "candidate: a screen flagged it for a closer look"],
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sw = c => `<span class="sw" style="background:var(--c-${c});color:var(--t-${c})">${CLS[c][0]}</span>`;
+const tip = document.getElementById("tip");
+fetch("negative-results.json").then(r => r.json()).then(D => {
+  const T = D.techniques, M = D.machines, names = Object.keys(M).sort();
+  document.getElementById("legend").innerHTML = Object.keys(CLS).map(c => `<span>${sw(c)} ${CLS[c][1]}</span>`).join("")
+    + `<span><span class="sw"></span> blank: not run on this machine</span><span>* after the status: on the 608 list but not the 515 list</span>`;
+  const ft = document.getElementById("ft"), fc = document.getElementById("fc");
+  T.forEach(t => ft.insertAdjacentHTML("beforeend", `<option value="${t.id}">${esc(t.name)}</option>`));
+  Object.keys(CLS).concat(["not run"]).forEach(c => fc.insertAdjacentHTML("beforeend", `<option>${c}</option>`));
+  // technique table
+  document.getElementById("techs").innerHTML = "<tr><th>Technique</th><th>Family</th><th>Date</th><th>Scope</th><th>Parameters</th><th>Outcomes over the 608</th></tr>" +
+    T.map(t => `<tr><td>${t.doc_url ? `<a href="${t.doc_url}">${esc(t.name)}</a>` : esc(t.name) + `<br><span class="muted mono">${esc(t.doc)}</span>`}</td><td>${esc(t.family)}</td><td class="count">${t.date}</td><td>${esc(t.scope)}</td><td>${esc(t.params)}</td><td class="count">${
+      Object.entries(t.counts).sort((a,b)=>b[1]-a[1]).map(([c,n]) => (CLS[c] ? sw(c) : "") + " " + c + " " + n).join("<br>")}</td></tr>`).join("");
+  document.getElementById("about").textContent = "A technique with no entry for a machine was not run on it. Logs that live in the project's shared folder are summarised in holdouts/negative_results/extracts/ by extract.py.";
+  // header with family groups
+  let fam = "", famRow = "<tr class='fam'><th></th><th></th>", span = 0, groups = [];
+  T.forEach(t => { if (t.family !== fam) { groups.push([t.family, 0]); fam = t.family; } groups[groups.length-1][1]++; });
+  famRow += groups.map(([f, n]) => `<th colspan="${n}" title="${esc(f)}">${esc(f)}</th>`).join("") + "</tr>";
+  const head = famRow + "<tr><th></th><th></th>" + T.map((t,i) => `<th class="tech" data-t="${i}"><div>${esc(t.name)}</div></th>`).join("") + "</tr>";
+  const decided = s => s === "nonhalting" || s === "halts";
+  function render() {
+    const q = document.getElementById("q").value.trim().toUpperCase(), fs = document.getElementById("fs").value;
+    const tv = ft.value, cv = fc.value;
+    const rows = names.filter(m => {
+      const s = M[m].status;
+      if (fs === "open" && decided(s)) return false;
+      if (fs === "decided" && !decided(s)) return false;
+      if (q && !m.toUpperCase().includes(q)) return false;
+      if (cv) {
+        const ids = tv ? [tv] : T.map(t => t.id);
+        if (!ids.some(id => ((M[m].r[id] || ["not run"])[0]) === cv)) return false;
+      }
+      return true;
+    });
+    document.getElementById("n").textContent = rows.length + " machines";
+    document.getElementById("mx").innerHTML = "<thead>" + head + "</thead><tbody>" + rows.map(m =>
+      `<tr><th data-m="${m}">${m}</th><td class="st">${M[m].status}${M[m].in515 ? "" : "*"}</td>` + T.map(t => {
+        const r = M[m].r[t.id];
+        return r ? `<td class="c" data-m="${m}" data-id="${t.id}" style="background:var(--c-${r[0]});color:var(--t-${r[0]})">${CLS[r[0]][0]}</td>` : `<td class="c"></td>`;
+      }).join("") + "</tr>").join("") + "</tbody>";
+  }
+  function show(m) {
+    document.getElementById("detail").innerHTML = `<div class="card"><h2 style="margin-top:0" class="mono">${m}</h2><p class="muted">Status here: ${M[m].status}${M[m].in515 ? "; on the bbchallenge 515 list" : "; on the 608 list only"}. <a href="${m}/proof-status.html">proof status</a></p><table class="list"><tr><th>Technique</th><th>Outcome</th><th>Details</th></tr>` +
+      T.map(t => { const r = M[m].r[t.id]; return `<tr><td>${esc(t.name)}</td><td>${r ? sw(r[0]) + " " + r[0] : '<span class="muted">not run</span>'}</td><td>${r ? esc(r[1]) : ""}</td></tr>`; }).join("") + "</table></div>";
+    document.getElementById("detail").scrollIntoView({behavior: "smooth"});
+  }
+  const mx = document.getElementById("mx");
+  mx.addEventListener("mousemove", e => {
+    const td = e.target.closest("td.c[data-id], th.tech");
+    if (!td) { tip.style.display = "none"; return; }
+    let html;
+    if (td.dataset.id) { const t = T.find(x => x.id === td.dataset.id), r = M[td.dataset.m].r[td.dataset.id];
+      html = `<b class="mono">${td.dataset.m}</b><b>${esc(t.name)}: ${r[0]}</b>${esc(r[1])}`; }
+    else { const t = T[+td.dataset.t]; html = `<b>${esc(t.name)}</b>${esc(t.date)} · ${esc(t.scope)}<br>${esc(t.params)}`; }
+    tip.innerHTML = html; tip.style.display = "block";
+    const x = Math.min(e.clientX + 14, innerWidth - 440); tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px";
+  });
+  mx.addEventListener("mouseleave", () => tip.style.display = "none");
+  mx.addEventListener("click", e => { const th = e.target.closest("tbody th, td.c[data-m]"); if (th) show(th.dataset.m); });
+  ["q","fs","ft","fc"].forEach(id => document.getElementById(id).addEventListener("input", render));
+  render();
+});
+</script>
+</body>
+</html>

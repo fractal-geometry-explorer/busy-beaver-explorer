@@ -1006,7 +1006,8 @@ td.fm{white-space:nowrap;font-family:var(--mono);font-size:.75rem}
  pull requests that are not merged yet. The <i>Lean results</i> chips filter both.</p>
  <p><b>New:</b> the <a href="recent.html">latest results</a>, newest first, and the
  <a href="families.html">families of the undecided machines</a>, each family with its mechanism, what is known and the
- technique that could settle it, and the <a href="ranking.html">machines closest to being solved</a>.</p>
+ technique that could settle it, the <a href="ranking.html">machines closest to being solved</a>, and
+ <a href="negative-results.html">what has been tried on each machine</a> (every sweep, its parameters and outcome).</p>
 </header>
 
 <section class="panel">
