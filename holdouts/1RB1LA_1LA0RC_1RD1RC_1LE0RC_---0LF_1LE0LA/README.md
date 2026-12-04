@@ -35,6 +35,12 @@ E0 halts; E is entered from D0 and F0 (`1LE`). In the first 10^8 steps E was ent
 
 Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C: no halt in 10^9 steps (`tools/c/triage.c`) and in 10^15 steps (`c/mrun.c`, exact macro simulation). The structure described here is observed, not proved.
 
+Proved since (`../F10-doubling/lean/Doubling.lean`, kernel only): this machine halts from blank tape if and only if
+`1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA` does (`F10.halts_iff`). Both follow one map on lists of block lengths (`F10.nxt`), the other machine with every
+block of ones doubled, and each halts exactly when that map, iterated from the record list `[3, 1]`, reaches a frame
+where it is undefined (`haltsY_iff`). So the chain-of-blocks structure described above is now a theorem, and the two
+holdouts are one open question. See [`../F10-doubling/README.md`](../F10-doubling/README.md).
+
 ## First look
 
 Growth class **power/power** (left: power, exponent 0.286; right: power,

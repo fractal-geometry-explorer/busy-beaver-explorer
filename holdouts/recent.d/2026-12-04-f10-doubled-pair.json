@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-04",
+ "prs": [],
+ "kind": "reduction",
+ "title": "F10: the doubled pair halts together, proved in Lean",
+ "text": "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA halts from blank tape if and only if 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA does (<code>F10.halts_iff</code>, kernel only, <code>holdouts/F10-doubling</code>). The first runs the second's run with every block of ones doubled. There is no step-level simulation between them, so the proof gives both round trips as one map on lists of block lengths: each step of the map is proved to be a run of each machine, and each machine halts exactly when the map, iterated from [3, 1], gets stuck. The two holdouts are now one open question.",
+ "rests": "lean",
+ "machines": [
+  "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
+  "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA"
+ ]
+}

@@ -11,7 +11,7 @@ four new relations among open holdouts. None decides a machine. One of them tran
 |---|---|---|---|---|
 | `1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD` and `1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA` | R15 (3/2 map with a word) | The same orbit of the same map: at every phase the word is the same and the counters differ by exactly one (k = n + 1). The two word maps agree on every word state reachable without passing `11111` or `1111011`, including the halting entries reached that way; they part only after those words. | Joint run of both trusted phase maps for 2,000,000 phases with exact integers: the correspondence holds at every phase, 42 joint word states, no halt. Joint breadth-first search over all parity sequences: no disagreement before the word `11111`. | trusted |
 | `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD` and `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` | R04 (base-4 counters with timers) | Identical tapes at every left turn. The tables are the same up to the renaming A→F, B→A, C→B, D→C, E→D, F→E except in two transitions (X's C1 and E1); both halt only on reading a 1 in the renamed state. The right-going sweeps differ (X writes long runs of 1s that Y does not), and the left sweeps restore the same tape. | Whole-tape comparison at every left turn: equal at 29 of 30 (all but the first), through 2·10^11 steps of each machine. | heuristic (simulation) |
-| `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA` and `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA` | F10 (block-splitting mess) | X is Y with every block of ones doubled: at every right turn, X's list of 1-runs is exactly twice Y's (1^2 for 1^1, 1^234 for 1^117, ...). X takes about 6 times as many steps. | List of 1-runs compared at every right turn: 473 of 474 agree (all but the first), through 1.2·10^11 steps of X and 2.0·10^10 of Y. | heuristic (simulation) |
+| `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA` and `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA` | F10 (block-splitting mess) | X is Y with every block of ones doubled: at every right turn, X's list of 1-runs is exactly twice Y's (1^2 for 1^1, 1^234 for 1^117, ...). X takes about 6 times as many steps. | List of 1-runs compared at every right turn: 473 of 474 agree (all but the first), through 1.2·10^11 steps of X and 2.0·10^10 of Y. Now proved: `F10.halts_iff` in `F10-doubling/lean/Doubling.lean` (kernel). | **proved (Lean, kernel)** |
 | `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`, `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`, `1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC` (F07) with `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF`, `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` (R06) and the halting `1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---`, `1RB0LE_1RC1RB_1LD0RE_1LA1LC_1RB0LF_0LC---`, `1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---` | the PR 93 chaotic-bell cluster | Three groups with identical left turning points: (a) open `1RB1LD_1RC0LA_...` with halting `1RB0LE_1RC1RA_1LD0RE_...`; (b) open `1RB0LE_0RC1RA_...` and `1RB1RE_1RC0RF_...` with halting `1RB1RD_1LC0RE_1LD1LC_1RA0LE_...`; (c) open `1RB0RF_0LC1LB_...` with open `1RB0RF_0LC---_...` (offset by one cell). Three open machines are, at this resolution, on the same run as a machine known to halt. | Left extents equal at the last 90 to 94 turns of 3·10^10-step runs. | heuristic (simulation) |
 
 What follows from each:
@@ -30,7 +30,7 @@ What follows from each:
   same effect on the tape as Y's.
 - **F10 pair.** One question instead of two, if the doubling holds: X's run is Y's with each 1 replaced by 11 away
   from the head. The obvious proof is a simulation relation up to the homomorphism 1 → 11, 0 → 0 with a bounded
-  defect near the head. Nothing about either machine is proved yet beyond its Lean blank-tape prefix.
+  defect near the head. Proved since: the two halt together (`F10.halts_iff`, see the follow-up below).
 - **PR 93 cluster.** Following the same turning points as a halting machine means the open machine reaches the
   configurations where the halting one stops; whether it stops there depends on the transitions in which they differ.
   `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` was already known to be "PR 93's table with its halt moved". New:
@@ -65,6 +65,8 @@ What follows from each:
   doesn't make, and X's tape near the head is not an image of Y's for thousands of steps. A simulation up to
   1 → 11 with a bounded defect near the head therefore doesn't exist. A proof has to give both round trips in closed
   form and compare them.
+  **Done:** [`F10-doubling/`](F10-doubling/README.md) gives both round trips as one map on lists of block lengths
+  and proves in Lean, by the kernel alone, that X halts from blank tape if and only if Y does (`F10.halts_iff`).
 
 Pairs found among machines that are all decided already (busycoq PRs 115 to 119: `1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA`,
 `1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC`, `1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE`,
