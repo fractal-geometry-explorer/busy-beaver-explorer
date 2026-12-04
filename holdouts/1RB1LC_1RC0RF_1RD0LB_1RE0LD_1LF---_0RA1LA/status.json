@@ -40,12 +40,6 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 7.07&middot;10<sup>19,058</sup> steps (accelerated run, Quick_Sim)",
-   "text": "Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611) with recursive rules (<code>-r</code>: a macro machine with a block size it picks itself and a back symbol, rules proved symbolically from repeated tape shapes, and rules whose proofs use earlier rules) runs 3,923,081 loops from blank tape without a halt, in 121 seconds of a 2-minute screen. That is more than 7.07&middot;10<sup>19,058</sup> machine steps. It is an outside program, run here without changes; it reported no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 Code/Quick_Sim.py -r --max-loops=3923081 1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA</code>"
-  },
-  {
    "level": "kernel",
    "title": "The turns at the left end, for every block length",
    "text": "<code>0^inf (1100)^(n+1) C&gt; 11 R</code> and <code>0^inf 1 (1001)^(n+1) A&gt; 1 R</code> both reach <code>0^inf 1 (1001)^(n+1) 1001 B&gt; R</code> (16n+32 and 16n+33 steps): the head crosses the c block leftwards, bounces and crosses it back. From <code>0^inf A&gt; 0 (1100)^(n+1) R</code> it reaches <code>0^inf (1100)^(n+1) 1 B&gt; R</code> in 6n+7 steps. For all n and every tape R.",
@@ -143,6 +137,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 4.29&middot;10<sup>41,883</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with a back symbol, order splits (a run that drains by a varying amount, e.g. while another doubles) from the start. It runs 6,806,000 macro steps from blank tape without a halt, in 120 seconds. That is more than 4.29&middot;10<sup>41,883</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA --replay '8b:g@0' --macro 6806000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The orbit of 22 followed exactly for 10<sup>8</sup> steps",
    "text": "A divide-and-conquer run (GMP) follows the digit map for 10<sup>8</sup> steps in 6 minutes; the last state has 49,136,172 digits. All 5<sup>L</sup> blocks of r values occur for L &le; 9, chi-square against uniform has |z| &le; 2.03 at every block length, and the words used stay within 1.6 standard deviations of a random walk. Ending a level at 440,229 sampled steps, level 2 halts 5.44% of the time and a halt from the start of level 2 comes out at 6.2% when chained over levels: the 40,000-step figures stand. No structure that a closed form could use shows up.",
    "where": "<code>python3 py/orbitfast.py 1e8 OUT</code>, <code>python3 py/orbitstats.py OUT 9</code>, <code>runs/orbit22_1e8_stats.txt</code>"
@@ -188,6 +188,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine keeps two blocks of words side by side: one grows while the other shrinks, and when the second is used up the first is turned into it, about three times larger than last time.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "4.29&middot;10<sup>41,883</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>186,095</sup> steps",
@@ -295,5 +300,5 @@
   ]
  },
  "family": "two blocks trading words, with resets (nested; a halting class exists on the second level)",
- "summary": "Two blocks trade words (31 for 5, proved in Lean) with resets that depend on a remainder mod 5; the run from blank tape is proved through the whole first level (10^1543 steps) to the start of the second, and every reset at a short tail is proved, in a table that closes after a third level: two classes halt, 29 loop forever, the rest start new levels or phases, so the outcome turns on a Collatz-like question after about 10^771 phases. Accelerated run: no halt in 10^186095 steps (region-memo engine with 8-cell blocks)."
+ "summary": "Two blocks trade words (31 for 5, proved in Lean) with resets that depend on a remainder mod 5; the run from blank tape is proved through the whole first level (10^1543 steps) to the start of the second, and every reset at a short tail is proved, in a table that closes after a third level: two classes halt, 29 loop forever, the rest start new levels or phases, so the outcome turns on a Collatz-like question after about 10^771 phases. Accelerated run: no halt in 10^186095 steps (region-memo engine with 8-cell blocks). Accelerated run: no halt in 4.29e41883 steps."
 }

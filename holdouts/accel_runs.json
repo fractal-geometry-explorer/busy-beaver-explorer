@@ -20,11 +20,11 @@
   {
    "machine": "1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA",
    "tool": "rleaccel_auto.py",
-   "K": 8,
-   "macro": 2234000,
-   "log10": 1385.246,
-   "seconds": 54,
-   "schedule": "8:c@0"
+   "K": 2,
+   "macro": 13772000,
+   "log10": 11595.321,
+   "seconds": 120,
+   "schedule": "2@0"
   },
   {
    "machine": "1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE",
@@ -334,10 +334,10 @@
    "machine": "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE",
    "tool": "rleaccel_auto.py",
    "K": 2,
-   "macro": 30704000,
-   "log10": 1117.089,
-   "seconds": 91,
-   "schedule": "2:c@0"
+   "macro": 6052000,
+   "log10": 1700.561,
+   "seconds": 120,
+   "schedule": "2:g@0"
   },
   {
    "machine": "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE",
@@ -695,20 +695,20 @@
   {
    "machine": "1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC",
    "tool": "rleaccel_auto.py",
-   "K": 4,
-   "macro": 4826000,
-   "log10": 6474.595,
-   "seconds": 83,
-   "schedule": "6b2:c@0,4b2:c@4283000"
+   "K": 2,
+   "macro": 4462000,
+   "log10": 23003.106,
+   "seconds": 120,
+   "schedule": "2:g@0"
   },
   {
    "machine": "1RB0RC_0LC0LE_1RA0RD_1LB1RF_1LC1LB_0RA---",
-   "tool": "rleaccel.cpp",
-   "K": 4,
-   "back": true,
-   "macro": 1551600000,
-   "log10": 16.301,
-   "seconds": 241
+   "tool": "rleaccel_auto.py",
+   "K": 8,
+   "macro": 6848000,
+   "log10": 18.793,
+   "seconds": 120,
+   "schedule": "8b3:g@0"
   },
   {
    "machine": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---",
@@ -792,12 +792,12 @@
   },
   {
    "machine": "1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---",
-   "tool": "rleaccel.cpp",
-   "K": 4,
-   "back": true,
-   "macro": 2852800000,
-   "log10": 15.235,
-   "seconds": 240
+   "tool": "rleaccel_auto.py",
+   "K": 8,
+   "macro": 8988000,
+   "log10": 18.134,
+   "seconds": 120,
+   "schedule": "8b3:g@0"
   },
   {
    "machine": "1RB0RD_1RC1RB_1LD0LA_1LE0RA_0LF---_0LA0LC",
@@ -1104,11 +1104,12 @@
   },
   {
    "machine": "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA",
-   "tool": "Quick_Sim",
-   "K": 0,
-   "macro": 3923081,
-   "log10": 19058.85,
-   "seconds": 121
+   "tool": "rleaccel_auto.py",
+   "K": 8,
+   "macro": 6806000,
+   "log10": 41883.633,
+   "seconds": 120,
+   "schedule": "8b:g@0"
   },
   {
    "machine": "1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA",
@@ -1447,12 +1448,12 @@
   },
   {
    "machine": "1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---",
-   "tool": "rleaccel.cpp",
-   "K": 4,
-   "back": true,
-   "macro": 1501400000,
-   "log10": 17.172,
-   "seconds": 240
+   "tool": "rleaccel_auto.py",
+   "K": 8,
+   "macro": 10648000,
+   "log10": 17.462,
+   "seconds": 120,
+   "schedule": "8b3:g@0"
   },
   {
    "machine": "1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---",

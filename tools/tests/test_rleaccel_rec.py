@@ -62,6 +62,12 @@ COLLATZ = [("1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA", 4, 56000),
            ("1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA", 4, 87000)]
 
 
+# holdouts whose run proves order-split rules early (K = 2): a run drains while another doubles, or two runs drain
+# together and the shorter one decides the end (ordsplit=True)
+ORDER = ["1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---", "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---",
+         "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE"]
+
+
 class T(unittest.TestCase):
     def check(self, m, k, target):
         s = RecSim(m, k)
@@ -90,6 +96,29 @@ class T(unittest.TestCase):
             self.assertGreater(s.nsplits, 0)
             self.assertGreater(s.ncondjumps, 5)
             self.assertEqual(accel_full(s), direct_full(SPLIT, s.steps), back)
+
+    def test_order_split_against_direct(self):
+        """order-split rules (conditions decided by the concrete run) against direct runs, after each of the first
+        order-rule applications and at the end"""
+        total = 0
+        for m in ORDER:
+            s = RecSim(m, 2, ordsplit=True)
+            last = 0
+            while s.steps < 300000:
+                s.run(s.nmacro + 1)
+                self.assertIsNone(s.halted)
+                if s.ordjumps != last and s.ordjumps <= 6:
+                    last = s.ordjumps
+                    self.assertEqual(accel_full(s), direct_full(m, s.steps), (m, s.nmacro))
+            self.assertEqual(accel_full(s), direct_full(m, s.steps), m)
+            self.assertGreater(s.nord, 0, m)
+            total += s.ordjumps
+        self.assertGreater(total, 10)
+
+    def test_order_split_off_by_default(self):
+        s = RecSim(ORDER[0], 2)
+        s.run(20000)
+        self.assertEqual(s.nord, 0)
 
     def test_residue_conditions(self):
         cond = ((1, 0), (2, 1), (3, 0))

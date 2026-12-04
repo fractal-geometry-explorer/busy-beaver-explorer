@@ -160,9 +160,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 1.48&middot;10<sup>17</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
-        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,501,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.48&middot;10<sup>17</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC--- 4b 1501400000</code></p>
+        <h3>No halt in the first 2.89&middot;10<sup>17</sup> steps (accelerated run, best mode)</h3>
+        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with 3 blocks carried behind, order splits (a run that drains by a varying amount, e.g. while another doubles) from the start. It runs 10,648,000 macro steps from blank tape without a halt, in 120 seconds. That is more than 2.89&middot;10<sup>17</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC--- --replay '8b3:g@0' --macro 10648000</code></p>
       </div>
       <div class="card">
         <h3>Phase ends</h3>

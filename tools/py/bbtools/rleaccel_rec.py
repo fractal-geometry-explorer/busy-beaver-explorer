@@ -39,8 +39,16 @@ Here:
     the constant and the coefficients of the w's), only on lengths in its residue class, with its exact step
     polynomial; the residue of the result is not known in advance, so the next cycle matches the rules again.
     It is not used inside other proofs, and a recorded run proves none (`collatz=False` turns them off).
+  * order splits (`ordsplit=True`, setting option `g`; off by default so that recorded schedules replay unchanged):
+    when a proof fails, it is redone with every comparison the minimums cannot settle decided by the current concrete
+    lengths, and each decision kept as a linear condition of the rule (sum a_u w_u + c >= 0): which of two runs an
+    inner rule drains first (k = the smaller of two symbolic lengths), whether a length like x - y - 6 is still
+    positive, whether an inner rule's minimums hold.  Lengths may then end with negative coefficients (x -> x - y - 6,
+    y -> 2y + 7: one run pays for another that doubles, a "geometric drain").  Such a rule holds on the polyhedron its
+    conditions cut out, is taken one cycle at a time (a cycle of many macro steps and inner jumps becomes one step),
+    and is not used inside other proofs.
 
-usage: python3 tools/py/bbtools/rleaccel_rec.py MACHINE [K] [SECONDS] [--affine=exp|all|off] [--no-collatz]
+usage: python3 tools/py/bbtools/rleaccel_rec.py MACHINE [K] [SECONDS] [--affine=exp|all|off] [--no-collatz] [--order]
        (or --macro N for a fixed macro count)
        K with a trailing b (e.g. 2b) runs on the back-symbol macro machine (`rleaccel.BackMacro`, after Quick_Sim);
        bW (e.g. 2b2) carries W blocks behind the head instead of one, so a turn reaching W blocks back is one step;
@@ -92,6 +100,23 @@ def cond_ok(cond, xs):
             if md > 1 and xs[v] % md != r:
                 return False
     return True
+
+
+def poly_at(P, xs):
+    """P at the concrete lengths xs (an int or a Fraction)"""
+    st = 0
+    for key, c in P.t.items():
+        for v in key:
+            c = c * xs[v]
+        st += c
+    return st
+
+
+def same_rule(a, b):
+    """the same rule proved twice (constants compared only where the spec has no variable)"""
+    if a[0] != b[0] or a[2:4] != b[2:4] or a[7:8] != b[7:8] or a[9:] != b[9:]:
+        return False
+    return all(ca == cb for sp, xa, xb in zip(a[0], a[1], b[1]) for v, ca, cb in zip(sp, xa, xb) if v is None)
 
 
 def once_only(cond, deltas):
@@ -360,7 +385,8 @@ class RecSim(Sim):
 
     fold_tapes = None   # optional hook fold_tapes(L, R), run after each macro step in proofs (rleaccel_motif.py)
 
-    def __init__(self, m, k=1, max_level=3, record=False, bitcap=1 << 20, affine="exp", collatz=True, **kw):
+    def __init__(self, m, k=1, max_level=3, record=False, bitcap=1 << 20, affine="exp", collatz=True,
+                 ordsplit=False, **kw):
         super().__init__(m, k, **kw)
         # which affine rules to prove: "all", "exp" (only those with exponential growth), "off".  rleaccel_lean writes
         # an affine rule's cycle and its k cycles, but not its use inside a later rule's proof.
@@ -379,6 +405,13 @@ class RecSim(Sim):
         self.nrec = 0           # rules whose proof used another rule
         self.collatz = collatz and not record   # one-cycle Collatz rules (rleaccel_lean does not write them)
         self.ncoll = 0          # Collatz rules proved
+        # order splits: when a proof fails, it is redone with every undecided comparison of symbolic lengths (which
+        # of two runs drains first, whether a length with a negative coefficient stays positive, whether an inner
+        # rule applies) decided by the current concrete lengths and kept as a linear condition of the rule.  Such a
+        # rule is taken one cycle at a time, like a Collatz rule (`ordsplit=False` turns them off)
+        self.ordsplit = ordsplit and not record
+        self.nord = 0           # rules with order conditions proved
+        self.ordjumps = 0       # and applied
         self.colljumps = 0      # and applied
         self.nsplits = 0        # proofs redone with a residue split
         self.ncondjumps = 0     # applications of rules with a residue condition
@@ -414,10 +447,13 @@ class RecSim(Sim):
         if not cond_ok(cond, xs):
             return False
         ws = [(x - r) // md for x, (md, r) in zip(xs, cond)]
+        oc = rule[10] if len(rule) > 10 else None
+        if oc and any(cc + sum(a * ws[u] for u, a in ca.items()) < 0 for cc, ca in oc):
+            return False
         new = [cc + sum(a * ws[u] for u, a in ca.items()) for cc, ca in crow]
         if any(x < 1 for x in new):
             return False
-        st = P.subst({v: Poly.of(x) for v, x in enumerate(xs)}).const()
+        st = poly_at(P, xs)
         if isinstance(st, Fraction):
             assert st.denominator == 1, st
             st = st.numerator
@@ -427,7 +463,10 @@ class RecSim(Sim):
             (L if side == 0 else R)[i][1] = x
         self.steps += int(st)
         self.njumps += 1
-        self.colljumps += 1
+        if oc:
+            self.ordjumps += 1
+        else:
+            self.colljumps += 1
         return True
 
     # ---- concrete application ----
@@ -513,6 +552,8 @@ class RecSim(Sim):
                         self.proofcost += nl
                         try:
                             r = self.prove_split(sig, old, nl)
+                            if self.ordsplit and any(same_rule(x, r) for x in rules.get(sig, ())):
+                                raise ProofFail("proved again")     # it did not apply here: count a failure
                             rules.setdefault(sig, []).append(r)
                             self.nrules += 1
                             if self.apply_rule(r):
@@ -535,9 +576,16 @@ class RecSim(Sim):
         """try_prove, redone with a residue split each time the proof asks for one; the residue is that of the
         current concrete length, so the rule fits the run where it was found"""
         split = {}
+        order = False
         while True:
             try:
-                return self.try_prove(sig, old, nloops, split)
+                return self.try_prove(sig, old, nloops, split, order)
+            except ProofFail:
+                if order or not self.ordsplit:
+                    raise
+                order = True
+                split = {}
+                self.proofcost += nloops
             except NeedSplit as e:
                 # rleaccel_lean has no residue conditions yet: a recorded run proves only unsplit rules
                 if self.record or e.mod > self.maxmod or len(split) >= 3 or split.get(e.v, (1, 0))[0] >= e.mod:
@@ -561,7 +609,7 @@ class RecSim(Sim):
         raise ProofFail("no such variable")
 
     # ---- symbolic proof of one cycle (macro steps and earlier rules) ----
-    def try_prove(self, sig, old, nloops, split=None):
+    def try_prove(self, sig, old, nloops, split=None, order=False):
         """split: var -> (mod, r): that length is mod * w + r, and the proof variable stands for w"""
         oq, od, oL, oR = old[:4]
         split = split or {}
@@ -586,6 +634,12 @@ class RecSim(Sim):
                     dst.append([s, c])
         q, d = oq, od
         rec = [] if self.record else None
+        # concrete values of the proof variables (w for a split length), for order splits
+        conc = {}
+        for v, (side, i) in enumerate(home):
+            md, r = split.get(v, (1, 0))
+            conc[v] = ((curL, curR)[side][i][1] - r) // md
+        conds = []      # order conditions: Lin e with e >= 0
 
         def snap():
             return (q, d, [p[:] for p in L], [p[:] for p in R])
@@ -595,6 +649,24 @@ class RecSim(Sim):
         W = self.W
         level = 1
         fold = self.fold_tapes
+
+        def decide_ge(e, t):
+            """e >= t for e int or Lin: by the minimums when they settle it, else (order splits) by the concrete
+            lengths, kept as a condition of the rule"""
+            if isinstance(e, int):
+                return e >= t
+            if all(a >= 0 for a in e.a.values()) and lower(e) >= t:
+                return True
+            if not order:
+                raise ProofFail("order")
+            if len(conds) >= 8:
+                raise ProofFail("too many order conditions")
+            val = e.c + sum(a * conc[v] for v, a in e.a.items())
+            if val >= t:
+                conds.append(e.add(-t))
+                return True
+            conds.append(Lin(t - 1 - e.c, {v: -a for v, a in e.a.items()}))
+            return False
 
         def lower(e):
             """the least value of e under the current minimums (e int or Lin with nonnegative coefficients)"""
@@ -610,6 +682,10 @@ class RecSim(Sim):
         def need_pos(e, extra):
             if isinstance(e, int):
                 return e >= 1 + extra
+            if any(a < 0 for a in e.a.values()):
+                if order and decide_ge(e, 1 + extra):
+                    return True
+                raise ProofFail("cannot bound")
             if lower(e) >= 1 + extra:
                 return True
             if len(e.a) == 1:
@@ -617,6 +693,8 @@ class RecSim(Sim):
                 if a >= 1:
                     mins[v] = -((e.c - 1 - extra) // a)      # least w with a*w + c >= 1 + extra
                     return True
+            if order and decide_ge(e, 1 + extra):
+                return True
             raise ProofFail("cannot bound")
 
         def residue(e, md):
@@ -701,6 +779,9 @@ class RecSim(Sim):
                         if isinstance(c, int):
                             if c < rmins[v]:
                                 return None
+                        elif order and (any(a < 0 for a in c.a.values()) or lower(c) < rmins[v]):
+                            if not decide_ge(c, rmins[v]):
+                                return None
                         elif lower(c) < rmins[v]:
                             return None     # not sure it applies: take plain macro steps instead
                         xs.append(c)
@@ -725,7 +806,16 @@ class RecSim(Sim):
                 k = min((xs[v] - rmins[v]) // (-rdeltas[v]) + 1 for v in dec)
             else:
                 if len(dec) != 1:
-                    return None
+                    if not order or any(rdeltas[v] != -1 for v in dec):
+                        return None
+                    # which run drains first: decided by the concrete lengths, kept as order conditions
+                    ks = [(Lin(xs[v]) if isinstance(xs[v], int) else xs[v]).add(1 - rmins[v]) for v in dec]
+                    vals = [e.c + sum(a * conc[u] for u, a in e.a.items()) for e in ks]
+                    j = vals.index(min(vals))
+                    for i2, e in enumerate(ks):
+                        if i2 != j:
+                            decide_ge(e.add(ks[j], -1), 0)
+                    dec = [dec[j]]
                 md = -rdeltas[dec[0]]
                 xb = xs[dec[0]]
                 if md > 1 and self.record:
@@ -830,10 +920,10 @@ class RecSim(Sim):
                         if c == INF:
                             raise ProofFail("inf")
                         cc, ca = (c, {}) if isinstance(c, int) else (c.c, dict(c.a))
-                        if any(a < 0 for a in ca.values()):
+                        if any(a < 0 for a in ca.values()) and not conds:
                             raise ProofFail("negative coefficient")
                         crow.append((cc, ca))
-                        if ca != {vi: md}:
+                        if ca != {vi: md} and not conds:
                             if not self.collatz:
                                 raise ProofFail("not own var")
                             coll = True
@@ -844,11 +934,13 @@ class RecSim(Sim):
                     elif isinstance(c, int):
                         rows.append({})
                         deltas[vi] = c
+                        crow.append((c, {}))
                     else:
-                        if any(a < 0 for a in c.a.values()):
+                        if any(a < 0 for a in c.a.values()) and not conds:
                             raise ProofFail("negative coefficient")
                         rows.append(dict(c.a))
                         deltas[vi] = c.c
+                        crow.append((c.c, dict(c.a)))
                     spec[side].append(vi)
                     vi += 1
                 else:
@@ -856,6 +948,23 @@ class RecSim(Sim):
                         raise ProofFail("const changed")
                     spec[side].append(None)
         consts = ([c for _, c in oL], [c for _, c in oR])
+        if conds:
+            # an order-split rule: one cycle at a time, on lengths in its residue classes that meet its conditions
+            # (rule[10]: each a constant and coefficients of the w's, >= 0); each length ends as c + sum a_u w_u
+            # (any signs, rule[9]).  Minimums and steps are stated in x, as for split rules below.
+            cond = []
+            sub = {}
+            for v in range(nv):
+                md, r = split.get(v, (1, 0))
+                cond.append((md, r))
+                if md > 1:
+                    mins[v] = md * mins[v] + r
+                    sub[v] = Poly({(v,): Fraction(1, md), (): Fraction(-r, md)})
+            self.nord += 1
+            self.levels[level] = self.levels.get(level, 0) + 1
+            oc = tuple((e.c, dict(e.a)) for e in conds)
+            return (spec, consts, mins, deltas, steps.subst(sub) if sub else steps, home, level, tuple(cond), None,
+                    tuple(crow), oc)
         aff = None
         if any(rows[v] != {v: 1} for v in range(nv)):
             # an affine (multiplying) rule: every length must stay at or above its minimum in every cycle.  A counter
@@ -919,13 +1028,13 @@ def probe(m, budget, ks=(1, 2, 3, 4, 5, 6), chunk=5000, affine="exp", backs=(0, 
 def label(s):
     """'2', '2b', '2b3' (block size, back width); a motif tape adds 'm' (or 'mW' for words up to W cells other than 12),
     and options other than the default add ':' and letters: a = affine 'all', o = affine 'off', s = no residue splits,
-    c = no Collatz rules"""
+    c = no Collatz rules, g = order splits (geometric drains)"""
     t = "%d%s" % (s.k, "" if not s.back else "b" if s.back == 1 else "b%d" % s.back)
     mw = getattr(s, "maxw", None)
     if mw:
         t += "m" if mw == 12 else "m%d" % mw
     o = {"all": "a", "off": "o"}.get(getattr(s, "affine", "exp"), "") + ("s" if getattr(s, "maxmod", MAXMOD) == 1 else "") \
-        + ("c" if not getattr(s, "collatz", True) else "")
+        + ("c" if not getattr(s, "collatz", True) else "") + ("g" if getattr(s, "ordsplit", False) else "")
     o = "".join(sorted(o))
     return t + (":" + o if o else "")
 
@@ -948,6 +1057,9 @@ if __name__ == "__main__":
     coll = "--no-collatz" not in sys.argv
     if not coll:
         sys.argv.remove("--no-collatz")
+    order = "--order" in sys.argv
+    if order:
+        sys.argv.remove("--order")
     m = sys.argv[1]
     ka = sys.argv[2] if len(sys.argv) > 2 else "2"
     t0 = time.time()
@@ -966,7 +1078,7 @@ if __name__ == "__main__":
         s = ranked[0]
     else:
         k, w = parse_k(ka)
-        s = RecSim(m, k, back=w, affine=aff_mode, collatz=coll)
+        s = RecSim(m, k, back=w, affine=aff_mode, collatz=coll, ordsplit=order)
     if len(sys.argv) > 4 and sys.argv[3] == "--macro":
         s.run(int(float(sys.argv[4])))
     else:
@@ -974,5 +1086,6 @@ if __name__ == "__main__":
         while s.halted is None and s.nonhalt is None and s.overflow is None and time.time() - t0 < budget:
             s.run(s.nmacro + 20000)
     print("K", label(s), "macro", s.nmacro, "log10steps %.2f" % math.log10(max(s.steps, 1)), "rules", s.nrules,
-          "levels", s.levels, "jumps", s.njumps, "affine", "%d/%d" % (s.naff, s.affjumps), "collatz", "%d/%d" % (s.ncoll, s.colljumps), "%.0fs" % (time.time() - t0),
+          "levels", s.levels, "jumps", s.njumps, "affine", "%d/%d" % (s.naff, s.affjumps), "collatz", "%d/%d" % (s.ncoll, s.colljumps),
+          "order", "%d/%d" % (s.nord, s.ordjumps), "%.0fs" % (time.time() - t0),
           "HALT" if s.halted else (s.nonhalt or s.overflow or "open"))

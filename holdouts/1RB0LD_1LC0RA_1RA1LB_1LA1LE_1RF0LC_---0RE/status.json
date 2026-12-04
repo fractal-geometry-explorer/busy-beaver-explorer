@@ -65,9 +65,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 1.22&middot;10<sup>1,117</sup> steps (accelerated run, best mode)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 2, no Collatz rules from the start. It runs 30,704,000 macro steps from blank tape without a halt, in 91 seconds. That is more than 1.22&middot;10<sup>1,117</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE --replay '2:c@0' --macro 30704000</code>"
+   "title": "No halt in the first 3.63&middot;10<sup>1,700</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 2, order splits (a run that drains by a varying amount, e.g. while another doubles) from the start. It runs 6,052,000 macro steps from blank tape without a halt, in 120 seconds. That is more than 3.63&middot;10<sup>1,700</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE --replay '2:g@0' --macro 6052000</code>"
   },
   {
    "level": "trusted",
@@ -138,7 +138,7 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "1.22&middot;10<sup>1,117</sup> steps",
+    "value": "3.63&middot;10<sup>1,700</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
    },
    {
@@ -235,5 +235,5 @@
   ]
  },
  "family": "Collatz-like n &rarr; 3n &minus; 10&middot;2<sup>k</sup> + 3k + 14 with a doubling counter (level k)",
- "summary": "Provably the orbit of a Collatz-like map on P(n) = (10)<sup>n</sup> A&gt;: at level k (h<sub>k</sub> &lt; n &lt; h<sub>k+1</sub>, h<sub>k</sub> = 5&middot;2<sup>k</sup> &minus; k &minus; 6) n &rarr; 3n &minus; 10&middot;2<sup>k</sup> + 3k + 14, and it halts exactly when n = h<sub>k</sub>; Lean checks no halt for 2,000 map steps (10<sup>798</sup> machine steps). Accelerated run: no halt in 1.22e1117 steps."
+ "summary": "Provably the orbit of a Collatz-like map on P(n) = (10)<sup>n</sup> A&gt;: at level k (h<sub>k</sub> &lt; n &lt; h<sub>k+1</sub>, h<sub>k</sub> = 5&middot;2<sup>k</sup> &minus; k &minus; 6) n &rarr; 3n &minus; 10&middot;2<sup>k</sup> + 3k + 14, and it halts exactly when n = h<sub>k</sub>; Lean checks no halt for 2,000 map steps (10<sup>798</sup> machine steps). Accelerated run: no halt in 3.63e1700 steps."
 }
