@@ -9,6 +9,8 @@
 //   K: the exact window is 2K+1 cells; k <= 12; LEARN_STEPS: steps of the real run from blank used to learn the
 //   k-grams (beyond the window on each side: next to the window at every step, whole sides every 4096 steps); T: start from the real configuration after T steps
 //   (default 0: blank tape).
+// Env RSINGLE=1: on the right, no two adjacent 0s after the blank (end zone included). LMIN3=1: on the left, every
+// completed run of 1s outside exempt runs has length >= 3.
 // Prints CLOSED and "result NONHALT" only if the reachable abstract set has no halting configuration and no push
 // breaks the language. Soundness rests on: the start configuration is in the set; every step from a configuration in
 // the set leads to configurations in the set (pops range over all DFA predecessors that are reachable from the start
@@ -28,30 +30,35 @@ using namespace std;
 static int NS[6][2], WR[6][2], MV[6][2];
 static int K, W, k;
 
+static int lastwhy = 0; static uint32_t lastgram = 0;
+static const char *WHY[] = {"", "k-gram not seen", "two adjacent 0s", "even run", "1-run shorter than 3"};
 struct Side {
   int M; bool exfirst;
   vector<char> gram;  // allowed k-grams (bit j = j-th cell read, oldest first)
   // abstract DFA state: blank flag, z (cells since first 1, capped at M+1), hist (last k-1 cells), b, par, ex
-  struct S { uint8_t blank, z; uint16_t hist; uint8_t b, par, ex; bool operator<(const S &o) const { return memcmp(this, &o, sizeof(S)) < 0; } };
+  bool single0 = false, min3 = false;  // single 0s only (outside the blank); completed 1-runs of length >= 3 (outside exempt runs)
+  struct S { uint8_t blank, z; uint16_t hist; uint8_t b, par, ex, sh; bool operator<(const S &o) const { return memcmp(this, &o, sizeof(S)) < 0; } };
   vector<S> st; map<S, int> id; vector<array<int, 2>> d; vector<vector<pair<int, int>>> pre;
   int get(const S &s) { auto it = id.find(s); if (it != id.end()) return it->second; int n = st.size(); st.push_back(s); id[s] = n; d.push_back({-2, -2}); return n; }
   int step(const S &s, int c, S &o) {
     uint16_t mask = (1u << (k - 1)) - 1;
     uint32_t g = ((uint32_t)s.hist << 1 | c) & ((1u << k) - 1);
-    if (!gram[g]) return -1;
+    if (!gram[g]) { lastwhy = 1; lastgram = g; return -1; }
     o = s; o.hist = g & mask;
     if (s.blank) {
       if (c == 0) return 0;
-      o.blank = 0; o.z = 1; o.b = 1; o.par = 0; o.ex = (M > 0) || exfirst; return 0;
+      o.blank = 0; o.z = 1; o.b = 1; o.par = 0; o.sh = 1; o.ex = (M > 0) || exfirst; return 0;
     }
     if (o.z <= M) o.z++;
-    if (c == s.b) { o.par ^= 1; return 0; }
-    if (!s.ex && s.par == 1) return -1;
-    o.b = c; o.par = 0; o.ex = (o.z <= M);
+    if (single0 && c == 0 && s.b == 0) { lastwhy = 2; return -1; }
+    if (c == s.b) { o.sh = (s.sh && s.par == 0) ? 1 : 0; o.par ^= 1; return 0; }
+    if (!s.ex && s.par == 1) { lastwhy = 3; return -1; }
+    if (min3 && !s.ex && s.b == 1 && s.sh) { lastwhy = 4; return -1; }
+    o.b = c; o.par = 0; o.sh = 1; o.ex = (o.z <= M);
     return 0;
   }
   void build() {
-    S s0{1, 0, 0, 0, 0, 0}; get(s0);
+    S s0{1, 0, 0, 0, 0, 0, 0}; get(s0);
     for (size_t i = 0; i < st.size(); i++) for (int c = 0; c < 2; c++) { S o; int r = step(st[i], c, o); d[i][c] = r < 0 ? -1 : get(o); }
     pre.assign(st.size(), {});
     for (size_t i = 0; i < st.size(); i++) for (int c = 0; c < 2; c++) if (d[i][c] >= 0) pre[d[i][c]].push_back({(int)i, c});
@@ -68,7 +75,8 @@ int main(int argc, char **argv) {
   K = atoi(argv[2]); k = atoi(argv[3]); int ML = atoi(argv[4]), MR = atoi(argv[5]); long long LEARN = atoll(argv[6]);
   long long T = argc > 7 ? atoll(argv[7]) : 0; long long maxcfg = argc > 8 ? atoll(argv[8]) : 100000000;
   W = 2 * K + 1;
-  Side L, R; L.M = ML; R.M = MR; L.exfirst = getenv("EXEMPT_FIRST_LEFT") != nullptr; R.exfirst = false;
+  Side L, R; L.M = ML; R.M = MR;
+  R.single0 = getenv("RSINGLE") != nullptr; L.min3 = getenv("LMIN3") != nullptr; L.exfirst = getenv("EXEMPT_FIRST_LEFT") != nullptr; R.exfirst = false;
   L.gram.assign(1 << k, 0); R.gram.assign(1 << k, 0);
   // learn k-grams from the real run, beyond the window on each side
   {
@@ -128,10 +136,10 @@ int main(int argc, char **argv) {
     uint32_t w = (c.win & ~(1u << K)) | ((uint32_t)WR[c.q][y] << K);
     vector<Cfg> nx;
     if (MV[c.q][y] > 0) {
-      int a = L.d[c.sl][w & 1]; if (a < 0) { report(c, "VIOLATION: left side leaves the language"); return 2; }
+      int a = L.d[c.sl][w & 1]; if (a < 0) { Side::S o; L.step(L.st[c.sl], w & 1, o); report(c, "VIOLATION: left side leaves the language"); printf("reason: %s", WHY[lastwhy]); if (lastwhy == 1) { printf(" (k-gram, oldest cell first: "); for (int j = k - 1; j >= 0; j--) putchar(48 + ((lastgram >> j) & 1)); printf(")"); } printf("\n"); return 2; }
       for (auto [st, cc] : R.pre[c.sr]) nx.push_back(Cfg{(uint8_t)ns, (w >> 1) | ((uint32_t)cc << (W - 1)), a, st});
     } else {
-      int a = R.d[c.sr][(w >> (W - 1)) & 1]; if (a < 0) { report(c, "VIOLATION: right side leaves the language"); return 2; }
+      int a = R.d[c.sr][(w >> (W - 1)) & 1]; if (a < 0) { Side::S o; R.step(R.st[c.sr], (w >> (W - 1)) & 1, o); report(c, "VIOLATION: right side leaves the language"); printf("reason: %s", WHY[lastwhy]); if (lastwhy == 1) { printf(" (k-gram, oldest cell first: "); for (int j = k - 1; j >= 0; j--) putchar(48 + ((lastgram >> j) & 1)); printf(")"); } printf("\n"); return 2; }
       for (auto [st, cc] : L.pre[c.sl]) nx.push_back(Cfg{(uint8_t)ns, ((w << 1) & ((1u << W) - 1)) | (uint32_t)cc, st, a});
     }
     for (auto &d : nx) { auto kk = A(d); if (!par.count(kk)) { par[kk] = A(c); Q.push_back(d); } }
