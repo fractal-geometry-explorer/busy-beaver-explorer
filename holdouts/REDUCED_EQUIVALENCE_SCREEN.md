@@ -208,7 +208,10 @@ record grows geometrically on one side). Their signatures were recomputed from a
 - Screen: the 10^9 signatures with the deep ones substituted (`tools/py/eqvscreen/merge_deep.py`), then `match.py`,
   `verify.py` and `report.py` as before, over the 457 candidate pairs that involve one of the 290.
 
-**Result: one new relation**, between two open Bell-like (3/2) machines:
+**Result: one relation new to the screen's list of known ones**, between two Bell-like (3/2) machines. It was already noted in
+[`bb6-vampire-family/README.md`](../bb6-vampire-family/README.md) (orbit O2, n differing by a constant), which `known.py`
+does not read; the R15 pair above is that family's orbit O4. Both are now proved at the level of the family's map
+(`bb6-vampire-family/lean/Orbits.lean`, see the follow-up below):
 
 | Pair | Relation found | Evidence | Level |
 |---|---|---|---|
@@ -234,6 +237,14 @@ python3 tools/py/eqvscreen/merge_deep.py rec_1e9.txt sig_py_90s.txt sig_cpp_80s.
 python3 tools/py/eqvscreen/match.py merged.txt; python3 tools/py/eqvscreen/verify.py merged.txt pairs.json 100000
 gcc -O2 -o prefixeq tools/c/prefixeq.c && ./prefixeq 1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF 1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA 30000000000
 ```
+
+**Follow-up (Lean).** In the vampire family's terms, `1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF` runs the core with
+F0 = 1RB and `1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA` the core with F0 = 1LA. Their E-event maps agree exactly after a
+shift of the block by 4 (`VOrbit.orbit_la_rb`), and with the F0 = 1LC machine `1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---` by 2.
+`O2.halts_iff`: the three halt together once the orbit is settled (stays in the table, or meets a halting entry). The
+exact run of the third machine's orbit meets a halting entry at pass 731,899,010,930 with every context in the table,
+so all three halt by that computation (trusted; a Lean proof needs the 2-adic checker run). The R15 pair is orbit O4:
+`O4.halts_iff`.
 
 ## Method
 

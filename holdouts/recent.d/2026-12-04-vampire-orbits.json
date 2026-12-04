@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-04",
+ "prs": [],
+ "kind": "halts",
+ "title": "Two more vampire-family machines halt (by computation), on one orbit proved in Lean",
+ "text": "The E-event maps of the vampire family's three variants agree after a shift of the block length (Lean, kernel only), so 1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF and 1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA follow the orbit of 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---, whose exact run reaches a halting rule at pass 731,899,010,930. All three halt by that computation; the R15 pair (orbit O4) halts or runs together once its orbit is settled.",
+ "rests": "trusted computation (the orbit run) plus a kernel-checked transfer",
+ "machines": [
+  "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+  "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+  "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---",
+  "1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD",
+  "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA"
+ ]
+}

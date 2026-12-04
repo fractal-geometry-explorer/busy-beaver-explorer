@@ -12,6 +12,7 @@
  ],
  "asof": "Status as of 3 December 2026.",
  "verdict": [
+  "<b>Halts, by computation; not yet proved.</b> This machine is on the same orbit of the vampire family map as <a href=\"../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/explainer.html\"><code>1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</code></a>, whose orbit was run exactly to the halting rule <code>1111011</code> (with &lceil;n/2&rceil; odd) at pass 731,899,010,930, matching Thomas Reus's report. Lean proves (kernel only, <code>bb6-vampire-family/lean/Orbits.lean</code>) that the maps of the variants agree after a shift of n, so this machine's orbit meets the same contexts and the same halting entry, at its pass 731,899,010,930; the same holds for <a href=\"../1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA/explainer.html\"><code>1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA</code></a>. So the three machines halt together, at the trust level of that one computation (all 87 contexts it visits are in the proved table). A Lean proof of the halt needs one long run of the proved-sound 2-adic checker, on any of the three.",
   "<b>The question is open.</b> The run is a sequence of phases; in each, rounds (proved in Lean) move two <code>10</code>s from a stack into a growing gap of 0s, and at the end the gap is turned back into a stack about 3/2 times as large. The phase map, checked by simulation for every x ≤ 120 in the decoded cases, takes the blank-tape orbit through 63 phases, to P(1, 2,162,240,868,156,300); the next phase is in the case x ≡ 4 (mod 8) with the leading 1, which splits further by higher powers of 2 (e.g. 32i + 20 → 243i + 202) and was not decoded."
  ],
  "claims": [
@@ -20,6 +21,18 @@
    "title": "The halting configurations",
    "text": "The machine stops exactly when it reads the symbol of a halting transition (B1); the generated statement covers every configuration.",
    "where": "<code>step_none_iff</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Halts together with 1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA and 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- once the orbit is settled",
+   "text": "This machine and <a href=\"../1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA/explainer.html\"><code>1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA</code></a> and <a href=\"../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/explainer.html\"><code>1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</code></a> are on orbit O2 of the vampire family: in Lean the E-event maps of the three core variants agree after a shift of n (F0 = 1LA at n + 4 and F0 = 1LC at n + 2 are F0 = 1RB at n, the same context and the same table entry, for every context), so the orbits meet the same contexts, the same halting entries and the same exit from the table, pass for pass (<code>VOrbit.orbit_la_rb</code>, <code>VOrbit.orbit_lc_rb</code>). Hence the machines' halting criteria hold together, and <code>O2.halts_iff</code>: if the orbit either stays in the table forever or meets a halting entry (<code>Settled</code>), the machines all halt or all run forever. The orbit could fail to be settled only by reaching a context missing from the table without a halt. For this orbit the 87 contexts visited up to the halt reported at pass 731,899,010,930 are all in the table (trusted computation, <code>bb6-vampire-family/README.md</code>). Kernel only, no <code>native_decide</code>.",
+   "where": "<code>O2.halts_iff</code>, <code>bb6-vampire-family/lean/Orbits.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Halts at pass 731,899,010,930 of the E-event map",
+   "text": "The orbit of <a href=\"../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/explainer.html\"><code>1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</code></a>, run exactly (<code>c/vstream.c</code>, 4 days), meets the halting entry <code>1111011</code> (&lceil;n/2&rceil; odd) at pass 731,899,010,930, every context on the way in the proved table; Thomas Reus reported the same pass. By <code>O2.check_XZ</code> and <code>O2.check_XY</code> (kernel) the criterion <code>check</code> then holds for this machine too, and <code>halts_of_check</code> makes it a halt from blank tape. The computation itself is not in Lean.",
+   "where": "<code>O2.halts_of_check_Z</code>, <code>bb6-vampire-family/lean/Orbits.lean</code>; <code>holdouts/1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/c/vstream.c</code>"
   },
   {
    "level": "kernel",
@@ -147,7 +160,7 @@
   "holdouts/1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF/lean/check_big.sh"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "It halts, astronomically late, by computation: it follows the same orbit as <a href=\"../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/explainer.html\"><code>1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</code></a> (proved in Lean), whose exact run reaches a halting rule 731,899,010,930 passes in. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
     "level": "trusted",
@@ -245,7 +258,8 @@
    }
   ]
  },
- "summary": "A Collatz-like map that multiplies by powers of 3/2: phase starts [1] (10)^x 1110 go to x' ≈ (3/2)^k·x, with k set by the low binary digits of x; the orbit from blank tape stays in the decoded cases for 63 phases, up to x ≈ 2.2·10^15. Deepest run so far: no halt in 5.07&middot;10<sup>208,047</sup> steps (region-memo accelerator).",
+ "summary": "Halts by computation: same orbit as 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- (shift of n proved in Lean, Orbits.lean), whose exact run reaches the halting rule 1111011 at pass 731,899,010,930. A Collatz-like map that multiplies by powers of 3/2: phase starts [1] (10)^x 1110 go to x' ≈ (3/2)^k·x, with k set by the low binary digits of x; the orbit from blank tape stays in the decoded cases for 63 phases, up to x ≈ 2.2·10^15. Deepest run so far: no halt in 5.07&middot;10<sup>208,047</sup> steps (region-memo accelerator).",
  "family": "Collatz-like (3/2)^k map",
- "decision": "open"
+ "decision": "halts",
+ "decision_level": "trusted"
 }
