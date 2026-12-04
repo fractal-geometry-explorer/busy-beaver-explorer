@@ -287,10 +287,30 @@ a V whose left neighbour answers B. Measured in the run (`python3 py/potential.p
 The lowest down steps of the inner word sit at the same heights above a in every second round:
 0, 7, 15, 28 or 29, 29, 30 or 31, …. So the low part of the path is frozen, and everything else rises.
 
-What a proof still needs is control of the middle of the word, where the parities of x and n behave like
-pseudo-random bits. Adversarial parities can grow the inner weight by 6/5 a round, and they can leave the descent
+What a proof still needs is control of the middle of the word, where the parities of x and n look like
+pseudo-random bits (but see the next paragraph: they are determined by the tree of the word). Adversarial parities can grow the inner weight by 6/5 a round, and they can leave the descent
 without gains. So no bound that ignores the parities can close. A finite search over word shapes would have to
 include those parities; none has been found.
+
+**The parities are not random: they come from the tree of the word.** In a balanced word, each K or Q closes the V
+it matches, so the word is a tree. Both counts carry a register whose low bits decide the parities, and both
+registers move across a subtree in a way fixed by that subtree alone.
+
+- **D-units.** Write x + 1 = 2^h + e. Then V: e → 2e, K: e → ⌈e/2⌉ and Q: e → ⌊e/2⌋ + 1. Across a balanced
+  subword w, e becomes e + g(w) for every e. Here g(empty) = 0, g(V w K w′) = ⌈g(w)/2⌉ + g(w′) and
+  g(V w Q w′) = ⌊g(w)/2⌋ + 1 + g(w′). So a token that closes V w becomes Q-like exactly when it is a Q with g(w) odd,
+  or a K with g(w) even. Its D-unit parity depends on nothing outside its subtree. In the run, g stays between 0 and 6.
+- **C-calls.** f = 2^E − m·n, with E = h + 1 + 3c, is the deficit of the potential. It moves the same way: doubling
+  at a V, ⌈f/2⌉ at a K-like token answering A, 4f + 4 or 4f + 2 at a gain. Across a subtree V w D, f becomes
+  2^(E_D − E_V)·f + γ. Here γ depends only on w, the two modes at D, and, for a bare V Q, the parity of f.
+
+`python3 py/potential.py structure 26` checks both laws. The γ values of 441 subtrees agree exactly wherever they
+repeat.
+
+So the round map is a bottom-up computation on the tree with small integer attributes, plus modes read along the
+runs of closing tokens. It is not a source of fresh randomness. A finite search becomes possible if the attributes
+stay bounded on the words that occur. That means a tree automaton over (g, γ mod a power of 2, modes) whose
+language is kept by the map and keeps the low part of the path frozen. This is the next thing to try.
 
 **Halting.** The only halting transition is F on 1. F is entered only from E on 1 (0LF), and E only from C on 1 (0LE): the machine halts exactly when C reads a 1 with two 1s to its left, `1 1 C>1`. A normal tick cannot halt (it is proved to reach its end), so a halt can only come
 at a phase end. In the round view, a halt needs a round whose C-calls die out before the last V or Q of the word
@@ -334,8 +354,8 @@ Open.
   with this table); `roundmap.py direct N` and `roundmap.py check REF` compare it with the plain run and with a list
   of exact round words (`rounds.py` with exact step counts).
 - `py/gen_tokens.py > lean/Tokens.lean`: the one-call rules in Lean.
-- `py/potential.py rounds N` / `random N` / `laws N` / `margin N`: the potential σ and the sum Λ on the round words, the claim
-  "Λ < 2 gives a next round" on random words, the token and height laws of the map, and the survival margin.
+- `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N`: the potential σ and the sum Λ on the round words, the claim
+  "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, and the subtree laws of the two registers.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10` — compare with `tmrun` at every visit (a few minutes).
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- run 1000` — the phases up to 10^1000 steps.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/gen_clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` — writes `lean/Rules.lean` and `lean/Clock.lean`.
@@ -369,7 +389,7 @@ has Λ(u) < 2. Left:
 python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 7
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 62
-cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py && python3 potential.py rounds 48 && python3 potential.py random 3000 && python3 potential.py laws 30
+cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py && python3 potential.py rounds 48 && python3 potential.py random 3000 && python3 potential.py laws 30 && python3 potential.py structure 26
 ```
 
 <!-- related machines: written by holdouts/related.py -->
