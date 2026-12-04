@@ -26,7 +26,9 @@ Token by token, with n the C-calls in:
 This is the decoding of the final cells read in pairs: the cells of a round are pairs 00, 01, 10, and the hub's
 three cells shift the reading by one, so a new V is a 01 pair followed by a 10 pair.
 
-usage: python3 potential.py laws N       check the token law and the height law on rounds 0..N-1
+usage: python3 potential.py margin N     the survival sum, sum of 2^-(h+3c) over losing tokens, split into the
+                                         inner word and the final descent, with the gains before the descent
+       python3 potential.py laws N       check the token law and the height law on rounds 0..N-1
        python3 potential.py rounds N     check sigma_i >= 2 - Lambda_i on rounds 0..N-1 and Lambda < 2, h_L = 0,
                                          x_L <= 3 on rounds 1..N-1; print Lambda - 1 and 2^-a (a = leading Vs)
        python3 potential.py random N     N random balanced words starting with V and Lambda < 2: the round is
@@ -112,7 +114,35 @@ def check_laws(u):
 
 def main():
     cmd, k = sys.argv[1], int(sys.argv[2])
-    if cmd == "laws":
+    if cmd == "margin":
+        u = "VKQ"
+        for r in range(k):
+            xs, mode, ns, new = formulas(u)
+            m = mids(u, xs)
+            last = u.rfind('V')
+            h = c = 0
+            w_in = w_desc = F(0)
+            cdesc = 0
+            for j in range(len(u)):
+                left = mode[j + 1]
+                if j == last + 1:
+                    cdesc = c
+                if (m[j] == 'V' and left == 'B') or (m[j] == 'K' and left == 'A'):
+                    w = F(1, 2 ** (h + 3 * c)) if h + 3 * c >= 0 else F(2 ** -(h + 3 * c))
+                    if j > last:
+                        w_desc += w
+                    else:
+                        w_in += w
+                if m[j] != 'V' and left == 'B':
+                    c += 1
+                h += 1 if u[j] == 'V' else -1
+            assert w_in + w_desc < 2
+            a = len(u) - len(u.lstrip('V'))
+            print(r, "inner * 2^a = %.4f" % float(w_in * 2 ** a), "descent: 2^%d" % (
+                -(w_desc.denominator.bit_length() - w_desc.numerator.bit_length()) if w_desc else -10 ** 9),
+                "gains before descent", cdesc, flush=True)
+            u = new
+    elif cmd == "laws":
         u = "VKQ"
         for r in range(k):
             u = check_laws(u)
