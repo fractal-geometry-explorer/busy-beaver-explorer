@@ -141,6 +141,15 @@
     "family": "Halving Tower (2-Adic Stack: dual-polarity `{1,2,3}`/`{1,2}` `0`-run stack `MA`, `MF`, `MD`)"
    }
   },
+  "1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RBHHH_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA.lean",
+    "lines": 7186
+   }
+  },
   "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA": {
    "dm_stack": {
     "doc": "Formal `HasStackReduction` proof for `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA`,\na 6-mode (`B0`, `C0`, `D0`, `BL`, `CL`, `CR`) symmetric `(2, 2)`-separator pair-stack\n(`dSym = 1, sSym = 0`) with bounded `CR` lookahead.",
@@ -152,6 +161,13 @@
    }
   },
   "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA": {
+   "dm_odometer": {
+    "doc": "Formal `HasOdometerReduction` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA`.",
+    "commit": "eae1520",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/OdometerReduction/M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.lean",
+    "lines": 3130
+   },
    "deepmind": {
     "doc": "Formal `IsOdometerCryptid` proof for `1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA` (`target`).",
     "commit": "fdfcc90",
@@ -168,6 +184,15 @@
     "path": "BusyBeaver/BB6/Accelerations/StackReduction/M_1RBHHH_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB.lean",
     "lines": 1152,
     "family": "Interleaved Pair-Stack (2-mode `(1, 2)` pair-stack (`dSym = 1`; twin of `1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---`))"
+   }
+  },
+  "1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RBHHH_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD.lean",
+    "lines": 6206
    }
   },
   "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD": {
@@ -224,6 +249,24 @@
     "date": "2026-11-12",
     "path": "BusyBeaver/BB6/Accelerations/M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RCHHH.lean",
     "lines": 537
+   }
+  },
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---": {
+   "dm_odometer": {
+    "doc": "Formal `HasOdometerReduction` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---`.",
+    "commit": "eae1520",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/OdometerReduction/M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RBHHH.lean",
+    "lines": 1997
+   }
+  },
+  "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---": {
+   "dm_odometer": {
+    "doc": "Formal `HasOdometerReduction` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---`.",
+    "commit": "eae1520",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/OdometerReduction/M_1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LAHHH.lean",
+    "lines": 580
    }
   },
   "1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB": {
@@ -407,6 +450,13 @@
    }
   },
   "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---": {
+   "dm_odometer": {
+    "doc": "Formal `HasOdometerReduction` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---`.",
+    "commit": "eae1520",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/OdometerReduction/M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH.lean",
+    "lines": 3161
+   },
    "deepmind": {
     "doc": "Formal `IsOdometerCryptid` proof for `1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---` (`target`).",
     "commit": "fdfcc90",
@@ -847,6 +897,15 @@
     "lines": 733
    }
   },
+  "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LAHHH.lean",
+    "lines": 809
+   }
+  },
   "1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA": {
    "dm_stack": {
     "doc": "Formal `HasStackReduction` proof for `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA`,\na 6-mode asymmetric `(3, 2)`-separator zero-digit pair-stack (`dSym = 0, sSym = 1`),\nmirrored E1 sibling of `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA`.",
@@ -896,6 +955,15 @@
     "family": "2nd-Order Stride-k Digit-Stack (`A`, `B`, `CR`, `F`)"
    }
   },
+  "1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_HHH1LA.lean",
+    "lines": 1043
+   }
+  },
   "1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC": {
    "deepmind": {
     "doc": "Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` proofs for the\n6-state, 2-symbol Busy Beaver holdout `1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC`\n(`cryptid_20`, holdout #268, `suspect_93`, belonging to the **Space Needle** family; see\n<https://wiki.bbchallenge.org/wiki/1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC>).\n\nStarting from the blank tape (`init []`), the trajectory reaches the canonical configuration family\n$$P(a, b, c) := 0^\\infty\\,1^a\\,\\mathrm{D}{>}\\,0\\,1^b\\,0\\,1^c\\,0^\\infty$$\nat $P(0, 0, 1)$ in 3 steps, and every $P(a, b, c)$ advances in `ReachesPlus` either to another\n$P(a', b', c')$ or to a halting configuration (when $a = 0$ and $b = 1$).\n\n## Collatz-like Acceleration Rules\n\n```text\nConsider:\nP(a, b, c) = 0^inf 1^a D> 0 1^b 0 1^c 0^inf\n\nP(a, 0, 2k)      -> P(0, a+2k+1, 1)\nP(a, 0, 2k+1)    -> P(0, a+2k+2, 2)\nP(0, 1, c)       -> Halt\nP(a+1, 1, c)     -> P(0, a, c+3)\nP(a, 2k+2, 0)    -> P(a+1, 2k, 2)\nP(a, 2k+2, c+1)  -> P(a+1, 2k+2, c)\nP(a, 2k+3, c)    -> P(a+1, 2k+1, c+1)\n\nStart: P(0, 0, 1), reached after 3 raw TM steps\n```",
@@ -912,6 +980,15 @@
     "date": "2026-12-03",
     "path": "BusyBeaver/BB6/Accelerations/StackReduction/M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA.lean",
     "lines": 677
+   }
+  },
+  "1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_HHH1LA.lean",
+    "lines": 1178
    }
   },
   "1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD": {
@@ -962,6 +1039,15 @@
     "path": "BusyBeaver/BB6/Accelerations/StackReduction/M_1RB0RC_1LC0RB_1RE1LD_0LB0LF_HHH0RA_1LB1LD.lean",
     "lines": 2360,
     "family": "Bounded-Digit Counter (5-mode `d <= 3` token sweeps `tok_ER_ones_sweep`, `tok_DL_peel2_loop`, `bl_peel_step`)"
+   }
+  },
+  "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_HHH0RD.lean",
+    "lines": 1491
    }
   },
   "1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---": {
@@ -1077,6 +1163,15 @@
     "date": "2026-12-03",
     "path": "BusyBeaver/BB6/Accelerations/StackReduction/M_1RB0RE_0RCHHH_1LD1LE_1LE1LD_1RF0LC_1RA1RF.lean",
     "lines": 1705
+   }
+  },
+  "1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LEHHH.lean",
+    "lines": 5669
    }
   },
   "1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC": {
@@ -1211,6 +1306,15 @@
     "lines": 564
    }
   },
+  "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_HHH0RC.lean",
+    "lines": 1831
+   }
+  },
   "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA": {
    "dm_stack": {
     "doc": "Formal `HasStackReduction` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA`.\n\nMixed-separator `(2, 3)` bounded-digit (`d <= 3`) pair-stack counter closed under 2-step\npeel contractions (`ar_peel_step`, `ar_peel_two_steps`, `el_zero_two_steps`). Sibling of\n`1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA`.",
@@ -1259,6 +1363,42 @@
     "family": "Bounded-Digit Counter (Mirror of `1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC`; 1-step `Inv419` & mod-4 right drain `br0_mod4_step`)"
    }
   },
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LCHHH.lean",
+    "lines": 6079
+   }
+  },
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RBHHH.lean",
+    "lines": 6934
+   }
+  },
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RCHHH.lean",
+    "lines": 6934
+   }
+  },
+  "1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RAHHH.lean",
+    "lines": 3953
+   }
+  },
   "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB": {
    "deepmind": {
     "doc": "Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` proofs for the\n6-state, 2-symbol Busy Beaver holdout `1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB`\n(<https://wiki.bbchallenge.org/wiki/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB>,\nParity-Collatz holdout (#668, `suspect_34`)).\n\nStarting from the blank tape (`init []`), the trajectory reaches the canonical configuration family\n$$P(a, b, c) := 0^\\infty\\,1^a\\,\\mathrm{E}{>}\\,0\\,1^b\\,0\\,1^c\\,0^\\infty$$\nat $P(0, 0, 2)$ in 5 steps, and every $P(a, b, c)$ advances in `ReachesPlus` either to another\n$P(a', b', c')$ or to a halting configuration (when $a = 0$ and $b = 1$).\n\n## Collatz-like Acceleration Rules\n\n```text\nConsider:\nP(a, b, c) = 0^inf 1^a E> 0 1^b 0 1^c 0^inf\n\nP(a, 0, 2k)       -> P(0, a+2k+1, 2)\nP(a, 0, 2k+1)     -> P(0, a+2k+2, 1)\nP(0, 1, c)        -> Halt\nP(a+1, 1, c)      -> P(0, a, c+3)\nP(a, 2k+2, 0)     -> P(a+1, 2k, 2)\nP(a, 2k+2, c+1)   -> P(a+1, 2k+2, c)\nP(a, 2k+3, c)     -> P(a+1, 2k+1, c+1)\n\nStart: P(0, 0, 2), reached after 5 raw TM steps\n```\n\nIterating the even-$b$ countdown transitions yields the 6-rule system:\n\n```text\nP(a, 0, 2k)     -> P(0, a+2k+1, 2)\nP(a, 0, 2k+1)   -> P(0, a+2k+2, 1)\nP(0, 1, c)      -> Halt\nP(a+1, 1, c)    -> P(0, a, c+3)\nP(a, 2k+2, c)   -> P(0, a+c+3k+4, 2)\nP(a, 2k+3, c)   -> P(a+1, 2k+1, c+1)\n```",
@@ -1294,6 +1434,15 @@
     "date": "2026-12-03",
     "path": "BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA.lean",
     "lines": 576
+   }
+  },
+  "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_HHH0LC.lean",
+    "lines": 3613
    }
   },
   "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB": {
@@ -1398,6 +1547,15 @@
     "family": "Interleaved Pair-Stack (`(2, 2)` zero-digit pair-stack (`dSym = 0`; E1 sibling of `TransducerReduction/` `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC`))"
    }
   },
+  "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB1LC_0RC0RB_1LD0LA_1LEHHH_1LF0LA_1LA0LB.lean",
+    "lines": 3683
+   }
+  },
   "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD": {
    "dm_stack": {
     "doc": "Formal `HasStackReduction` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD`.\n\nE1 sibling of `1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA` in the Stack-Ladder family\n(`B`/`C`/`D`/`E`).",
@@ -1416,6 +1574,15 @@
     "path": "BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1LC_1LA0RE_0LDHHH_1RE0LF_1RF0RD_1LD0LB.lean",
     "lines": 3230,
     "family": "Interleaved Pair-Stack (2-mode `mC, mD` `(3, 3)` pair-stack (`dSym = 0`; E1 sibling of `1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---`))"
+   }
+  },
+  "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RCHHH.lean",
+    "lines": 669
    }
   },
   "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC": {
@@ -1540,6 +1707,15 @@
     "lines": 1598
    }
   },
+  "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LBHHH.lean",
+    "lines": 153
+   }
+  },
   "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC": {
    "dm_stack": {
     "doc": "Formal `HasStackReduction` proof for `1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC`,\na 6-mode asymmetric `(3, 2)`-separator pair-stack (`dSym = 1, sSym = 0`) with mod-3\nseparator sweeps.",
@@ -1626,6 +1802,24 @@
     "lines": 1456
    }
   },
+  "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_HHH0RE.lean",
+    "lines": 153
+   }
+  },
+  "1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_HHH0RA.lean",
+    "lines": 1495
+   }
+  },
   "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE": {
    "dm_stack": {
     "doc": "Formal `HasStackReduction` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE`.\n\nMirrored twin of `1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD` in the **Unary-Binary\nBounded Stack Counter** family: a **Base-4 Separator Odometer** with 4^(m+1)-sweep era\ntransitions certified via `b_sweep_buffered_carry_chain` and `odom_full_cycle_buffered`.",
@@ -1682,6 +1876,15 @@
     "path": "BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LAHHH_1RF0LD.lean",
     "lines": 1677,
     "family": "Interleaved Pair-Stack (`(2, 2)` zero-digit pair-stack (`dSym = 0`; E1 sibling of `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC`))"
+   }
+  },
+  "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RDHHH.lean",
+    "lines": 669
    }
   },
   "1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE": {
@@ -1802,6 +2005,15 @@
     "path": "BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1RA_1LC1LB_1RE0LD_1RA0LB_HHH0RF_1RC0RA.lean",
     "lines": 656,
     "family": "Halving Tower (2-Adic Stack: 2-mode asymmetric `(1, 2)` stack `BR`, `C`)"
+   }
+  },
+  "1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB1RA_1LC1LD_1LD0LB_1RE0RF_HHH1RD_1RA1RB.lean",
+    "lines": 1365
    }
   },
   "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB": {
@@ -2021,6 +2233,15 @@
     "family": "Interleaved Pair-Stack (5-mode `(1, 4)` pair-stack (`dSym = 1`; E1 sibling of `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---`))"
    }
   },
+  "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": {
+   "dm_odometer": {
+    "doc": "Formal `HasOdometerReduction` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---`.",
+    "commit": "eae1520",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/OdometerReduction/M_1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.lean",
+    "lines": 1836
+   }
+  },
   "1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC": {
    "deepmind": {
     "doc": "Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` proofs for the\n6-state, 2-symbol Busy Beaver holdout\n`1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC`\n(see <https://wiki.bbchallenge.org/wiki/User:RobinCodes/Next_Steps>)\n(holdout #634 (suspect_112, listed on User:RobinCodes/Next_Steps)).\n\nStarting from the blank tape (`init []`), the trajectory reaches the canonical configuration family\n$$C(k, a, b) := 0^\\infty\\,(10101)^k\\,\\mathrm{C}{>}\\,0\\,1\\,0\\,1^a\\,0\\,1^b\\,0^\\infty$$\nat $C(0, 2, 0)$ in 10 steps, and every $C(k, a, b)$ advances in `ReachesPlus` either to another\n$C(k', a', b')$ or to a halting configuration.\n\n## Collatz-like Acceleration Rules\n\n```text\nConsider:\nC(k, a, b) = 0^inf (10101)^k C> 0 1 0 1^a 0 1^b 0^inf\n\nHelper drainB(b, w):\n  drainB(0, w)        = (w + 1, 0)\n  drainB(2m + 2, w)   = (5m + w + 6, 0)\n  drainB(1, w)        = (w + 1, 0)\n  drainB(3, w)        = (w + 1, 1)\n  drainB(5, w)        = Halt\n  drainB(6q + 7, w)   = (6q + w + 7, 0)\n  drainB(6q + 9, w)   = (5q + w + 6, q + 2)\n  drainB(6q + 11, w)  = drainB(q, 5q + w + 12)\n\nAccelerated transitions:\n  C(k, 0, b)          -> Halt\n  C(k, 1, 0)          -> Halt\n  C(k, 1, 1)          -> Halt\n  C(k, 1, b + 2)      -> C(0, a', b')     if drainB(b, 5k + 7) = (a', b'), else Halt\n  C(k, 2, 0)          -> C(0, 5k + 6, 0)\n  C(k, 2, 2)          -> C(0, 5k + 6, 1)\n  C(k, 2, 2m + 4)     -> C(k + 1, 2m + 1, 1)\n  C(k, 2, 2m + 1)     -> C(k + 1, 2m + 2, 0)\n  C(k, 2n + 4, b)     -> C(k + 1, a', b') if drainB(b, 2n + 1) = (a', b'), else Halt\n  C(k, 3, b)          -> C(0, 5k + b + 6, 0)\n  C(k, 5, b)          -> C(0, 5k + 6, b + 1)\n  C(k, 2n + 7, b)     -> C(k + 1, 2n + 1, b + 1)\n\nStart: C(0, 2, 0), reached after 10 raw TM steps\n```",
@@ -2162,6 +2383,15 @@
     "lines": 1012
    }
   },
+  "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": {
+   "dm_odometer": {
+    "doc": "Formal `HasOdometerReduction` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---`.",
+    "commit": "eae1520",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/OdometerReduction/M_1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.lean",
+    "lines": 1345
+   }
+  },
   "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---": {
    "dm_stack": {
     "doc": "Formal `HasStackReduction` proof for `1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---`,\na compact 2-mode asymmetric `(1, 2)`-separator pair-stack (`dSym = 1, sSym = 0`).\nPaired with `1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB`.",
@@ -2207,6 +2437,33 @@
     "path": "BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1RF_1LC1RD_1RA1LD_1RE0LA_HHH0RC_0LC1RB.lean",
     "lines": 1298,
     "family": "Bounded-Digit Counter (2-mode `d <= 5` stack odometer `peel_D_even`, `drain_D_zeros`, `drain_D_aux_zeros`)"
+   }
+  },
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RAHHH.lean",
+    "lines": 156
+   }
+  },
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RCHHH.lean",
+    "lines": 6087
+   }
+  },
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---": {
+   "dm_wordrun": {
+    "doc": "Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout\n`1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---`.",
+    "commit": "309a855",
+    "date": "2026-12-03",
+    "path": "BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1REHHH.lean",
+    "lines": 6199
    }
   },
   "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---": {

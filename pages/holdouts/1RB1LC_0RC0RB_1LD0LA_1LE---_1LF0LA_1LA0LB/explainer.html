@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -199,6 +205,10 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev k">Kernel</span><b>every k</b><span class="small">One Lean theorem for an infinite family of rebuilds.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
+    <div class="proof wide"><strong>A word-run reduction in DeepMind's Lean, compiled here (halting stays open)</strong><a href="https://github.com/google-deepmind/cryptids/blob/309a855/BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB1LC_0RC0RB_1LD0LA_1LEHHH_1LF0LA_1LA0LB.lean">M_1RB1LC_0RC0RB_1LD0LA_1LEHHH_1LF0LA_1LA0LB.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/61">google-deepmind/cryptids pull request 61</a> (Tom Zahavy, commit <code>309a855</code>, 3 December 2026; open, not merged into their main branch) proves <code>IsWordRunCryptid target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is a stack of runs of short words (with at most two counters at the bottom and at most eight modes); each macro step either stays in the family and makes strict progress or reaches a halt within 32 steps, and the family reaches every stack depth. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 4 December 2026 at the pull request's head (commit <code>309a855</code>): the theorem <code>BusyBeaver.M_1RB1LC_0RC0RB_1LD0LA_1LEHHH_1LF0LA_1LA0LB.is_word_run_cryptid</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine.<details class="detail"><summary>Their description of the reduction</summary>
+<p>Formal <code>IsWordRunCryptid</code> proof for the 6-state, 2-symbol Busy Beaver holdout <code>1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB</code>.</p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/WordRunReduction/M_1RB1LC_0RC0RB_1LD0LA_1LEHHH_1LF0LA_1LA0LB.lean</code> (commit <code>309a855</code>, 2026-12-03, 3,683 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Shift-overflow counter</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">
