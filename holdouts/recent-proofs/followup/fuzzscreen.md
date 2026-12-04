@@ -147,3 +147,74 @@ Every halting path ends at the right end: the window holds the right-end words (
 `1001`) next to a long run of 1s, a pairing the fixed-length word list does not exclude. So the bulk part of the
 language looks right, and the right end has to be modelled better: the end words together with what is next to
 them, or the end's own rebuild rule. That is the next step for this machine. No verdict changes.
+
+## Second follow-up (4 December, evening): the right end of `1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB`
+
+**The end does not have a finite list of words.** Distinct right-end words (last L cells before the blank, head far
+away; `c/rightend_words.c`): L = 14: 87, 97, 102 after 5·10^7, 2·10^8, 8·10^8 steps; L = 30: 1,243 and 1,966 after
+5·10^7 and 2·10^8. The end zone carries garden content that keeps changing, so a fixed-length list cannot close.
+
+**What the end looks like** (`c/endtail.c`, 15 million samples): the shortest tail beyond which all runs are odd
+is up to about 40 cells. In it the 0s are still single (with rare exceptions `00`), but they fall into a few
+stretches shifted by one cell against each other, so some 1-runs are even (typical tails, as run lengths from left to
+right with a = 1s and b = 0s: `a2`; `a2 b1 a2`; `a6 b1 a1`; `a10 b1 a1 b1 a1 b1 a6 b1 a2`).
+
+**A second exact fact: right of the head every 0 is single.** Sampled in every state (`c/zeroruns_by_side.c`,
+10^8 steps, more than 8 million 0-runs right of the head, away from the head by 8 cells and from the ends): no 0-run
+of length 2 or more. Left of the head about half of the 0-runs are long (odd lengths 3, 5, ...: the F sweep erases
+the 1s of `(01)^n`). So the language depends on the side: right of the head, odd runs of 1s between single 0s; left
+of it, odd runs of both symbols.
+
+**Closed-set searches, none closes** (all from the real configuration after 10^6 steps unless said):
+
+| language | outcome |
+|---|---|
+| odd runs on both sides, right end any word of up to 20-60 cells with single 0s (`oddruns_ctl … nd`) | halt reachable |
+| the same, plus single 0s everywhere right of the window (`RSINGLE=1`) | halt reachable: an F sweep erases a stretch `(01)^n` taken from the end zone, then `B>0 1` |
+| learned k-grams (k = 6, 8, 10) plus odd runs, right end zone of 30 cells (`tools/c/kgram_parity_ctl.cpp`) | the set leaves its own language within 0.5 to 6 million abstract configurations |
+
+So the bulk is understood (odd runs; single 0s on the right) and every failure comes from the right end, where the
+sweeps turn and rebuild a stretch of up to about 40 cells. Closing it needs the end's own rule: what a turn at the
+right end does to the tail, as a map on run-length words (a macro step), not more cells of window. No verdict
+changes.
+
+## Third follow-up (4 December, night): two tape forms, and where the abstraction loses
+
+**The head is not a plain bouncer.** Most turns are zigzags of 10 to 40 cells inside the
+garden; a visit to the right end takes 350 to 1,400 steps. Ahead of a head moving right the garden is in the form
+seen above (odd 1-runs, single 0s: call it R-form); behind it the garden has odd runs of both symbols, with long
+0-runs (L-form). A head moving left turns L-form back into R-form.
+
+**Synthetic tapes say the R-form is the right invariant, ends included** (`c/synth_garden.c`; big block, a random
+R-form garden of 400 cells, a tail, head at the left end in state D as at a real left turn, 5·10^6 steps):
+
+| garden | tail | halts |
+|---|---|---|
+| odd 1-runs, single 0s | `(10)^m 1` with m up to 11 | 0 / 200 |
+| odd 1-runs, single 0s | `11` | 0 / 200 |
+| odd 1-runs, single 0s | `1^L`, L = 1..8 (even L included) | 0 / 200 |
+| 1-runs of any length 1-8 | `11` | 8 / 200 |
+| odd 1-runs, an occasional `00` | `11` | 14 / 200 |
+
+So the tail at the right end does not need its own rule: random tails never lead to a halt when the garden is
+R-form, and breaking R-form does. The earlier closed-set failures at the right end are a precision problem, not a
+missing end rule.
+
+**But L-form is narrower than "odd runs".** With the head at the boundary of a random L-form stretch (odd runs of both
+symbols, up to 9) and a random R-form stretch (`c/synth_twoform.c`, head in state D, 3·10^6 steps), 6 of 1,200 trials halt (seeds 1, 3, 4, 5), all
+late (4·10^5 to 6·10^5 steps) and at the right end after the tape has grown. So not every odd-run word can stand
+behind a rightward head: L-form is the image of R-form under the rightward zigzags, a narrower language. That is
+what the closed-set searches lose. When they pop cells from the left side they may produce any odd-run word.
+
+**L-form, measured** (`c/lform_pairs.c`, 2·10^8 steps, about 36 million pairs left of the head): every 0-run
+has odd length, and every 1-run after a 0-run has odd length **at least 3** (two exceptions, next to the head).
+With that narrower left form the synthetic tapes still halt at the junction in 5 of 1,800 trials
+(`c/synth_twoform2.c`, `ONE3=1`), but a garden entirely in L-form with the head in state D at its right end gives
+0 of 1,200: the conversion of L-form back to R-form is safe, and what is left is how the two forms meet at the head.
+`oddruns_ctl` with `LMIN3=1 RSINGLE=1 … nd` (left 1-runs at least 3, single 0s on the right) still reaches a halt for
+K = 8 to 16: the path keeps a `000` a few cells right of the head, produced by an earlier zigzag inside the window,
+and then erases a stretch `(10)^n` up to it.
+
+**What would close it.** The rightward pass, as a map from R-form to L-form on run lengths: which L-form words occur.
+With that image language on the left, and R-form on the right, the search above (`oddruns_ctl` with a third DFA)
+is the natural next attempt (`oddruns_ctl` now takes windows up to 63 cells; K = 10 to 24 with `RSINGLE=1 … nd` still reach a halt, up to 39 million configurations). No verdict changes.
