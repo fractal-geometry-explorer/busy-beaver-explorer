@@ -558,6 +558,32 @@ law. The rule shapes alone cannot give it.
 The runs go on: b1 at 1.18x10^261 and the twin at 8.5x10^260 steps, no halt (`data/b1_lean6.log`,
 `data/b2_lean6.log`, with the chunks of 2 and 3 December added).
 
+## The twin's next collapse, tried ahead of time; the long runs stopped (4 December 2026)
+
+Result: **the twin's next collapse, the oldest digit running out, passes without a halt** on today's tape. The long
+runs stopped at 2.6x10^261 (b1) and 2.0x10^261 (twin) steps, with no halt. Their checkpoints are kept, and `retry`
+resumes them.
+
+**Why stop.** The machine can halt only at a collapse (previous section). Both runs advance about one decade of steps
+per 60 hours of one core, so reaching the next forecast collapse would take months (twin, near 10^350) or years
+(b1, near 10^1315).
+
+**The twin's collapse, fast.** `py/probe_far.py` takes the job's checkpoint at 2.0x10^261 steps (far end
+`[0]b1_1 [188]O [2585]Z ...`) and sets the oldest digit to 2 blocks. That keeps its parity, so it runs out at the
+same phase as on the real tape. Before each carry to the far end, the probe sets the digits between the oldest one and
+the low system to T. Then the next carry out of the low system reaches the far end within minutes. The far end
+sees the same arrivals as it would after a full counter cycle; only the middle digits lose blocks sooner. The log is
+`data/probes/b2_far_collapse_2e261.log`. In 30 carries to the far end:
+
+1. The oldest digit becomes `[2]T`, then `[0]b2_3 [0]Z`, then `[0]b2_3 [0]T`, and is absorbed: `[1]Z [2580]Z ...`.
+2. The left-over end counter goes round once more (`[1]O`, `[1]T`, `[0]b1_1 [0]Z`, `[0]O [0]b1_1`,
+   `[0]b1_1 [0]T`, `[0]b1_2`) and merges. The far end is then plain: `[2573]Z [14354]Z ...`, one digit fewer.
+3. The new oldest digit goes `[2573]Z -> O -> T` with 1 or 2 blocks taken from the next one each time: the usual
+   far-end cycle.
+
+No step came near a halt. The twin passed this kind of collapse at about 10^192 too (an earlier probe, then the
+run). The next one is the new oldest digit, 2,573 blocks, which by the cycle law runs out about 1,290 cycles later.
+
 ## The other stop rules, in Lean for every carry length (25 November 2026)
 
 `lean/Chain.lean` covered the sweeps whose carry stops on a Z or an O digit after a top T digit with at least one
