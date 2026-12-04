@@ -22,6 +22,7 @@
 //    gaps divisible by Q (a lattice invariant shows as a fraction near 1).
 // Env FAMS=i,j,... runs only those families (indices into the list; 12+Q-1 = ctlQ: defects anywhere at
 // gaps of at least Q blocks but any residue, with the mean gap of latQ: the control for latQ).
+// Env SIDES=1 (left only) or 2 (right only) randomizes one side and keeps the other as in the template.
 // Output: one JSON line.
 #include <stdio.h>
 #include <stdlib.h>
@@ -190,6 +191,7 @@ int main(int argc, char **argv) {
   printf("],\"fam\":{");
   int fl[NF], nfl = 0;
   const char *fe = getenv("FAMS");
+  int sides = getenv("SIDES") ? atoi(getenv("SIDES")) : 3;  // 1: left only, 2: right only
   if (fe) { for (const char *c = fe; *c;) { fl[nfl++] = atoi(c); while (*c && *c != ',') c++; if (*c) c++; } }
   else for (int f = 0; f < 12; f++) fl[nfl++] = f;
   for (int fi = 0; fi < nfl; fi++) {
@@ -208,7 +210,7 @@ int main(int argc, char **argv) {
           long long c = x < len0 ? S[0].a + x : S[1].a + (x - len0);
           tape[c] ^= 1;
         }
-      } else if (f >= 3) { fill(f, &S[0]); fill(f, &S[1]); }
+      } else if (f >= 3) { if (sides & 1) fill(f, &S[0]); if (sides & 2) fill(f, &S[1]); }
       long long hp = 0; long long r = run(tape, h, q, N, &hp);
       if (r == -2) off++;
       if (r >= 0) {

@@ -107,3 +107,43 @@ the sweep's transducer, as in `closedsets/defectsea/NOTES.md`.
 - `fuzzscreen-benchmark.tsv`: confirm stage on the 50 benchmark machines with raw signals.
 - Full JSON outputs: project folder `fuzz-screen/` (raw stage `W500/`, `bench-W500/`, `bench-confirm2/`) and the
   longrun jobs `fuzz-screen-confirm-0..3`.
+
+## Follow-up (4 December, afternoon): which side, and one closed-set attempt
+
+**Which side carries the lattice.** `fuzzscreen` now takes `SIDES=1` or `SIDES=2` (randomize the left or the right bulk
+only). For 12 of the 14 new candidates, the lattice is on one side made of single 0s between runs of 1s of odd length
+(read with period 1: every gap between 0s is even, in 100% of the template's gaps), that is, aligned pairs `10`/`11`.
+Randomizing the other side gives no halt at all, lattice or not. Every off-lattice halt in the confirm stage is in
+the bulk (`mid`), not at the kept ends.
+
+**What is already known.** For 11 of the 14 the machine's own page already places the halt at an end zone or at a
+far-end contact (the three `1RB1RC_1LC0RE_…` siblings, the three `1RB0RB_…`, `1RB1RD_1LC0LC_1RD1LB_…`,
+`1RB0LE_0RC0RA_…`, `1RB0LD_0RC1RA_…`, `1RB---_0RC1RA_…`, `1RB1RF_1LC1RE_…`). There the lattice is the known block
+structure of the bulk, and proving it would not touch the open part. The candidate where the bulk itself is the open
+part is `1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB`, whose page says the odd blocks of its right half are "rewritten
+every round trip, without visible order", and that the halt needs `B>0 1` somewhere in them.
+
+**An exact candidate invariant for `1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB`.** Sampled 1,800 times over
+2·10^9 steps (`c/oddruns_sample.c` in its folder), every maximal run of equal cells (0s or 1s) has odd length,
+except the left block `1^n`, runs within 8 cells of the head, and runs within 30 cells of the right end: 16,437,778
+runs, no exception. With the head window at 0 cells there are 169 exceptions in 10^8 steps, all next to the head.
+So the garden is odd runs of 1s separated by odd runs of 0s, at all times, not only at left turns; the sweeps
+change it only near the head.
+
+**Closed-set search: does not close yet.** `tools/c/oddruns_ctl.cpp MACHINE K M [MAXCFG] [ZONEWORDS] [T]`: an exact
+window of 2K+1 cells, and on each side a DFA that accepts the blank tape followed by runs of odd length (the run at
+the window boundary is free); on the right, the last cells before the blank are either any word of up to M cells
+or exactly one of a list of observed end words (`c/rightend_words.c`). It can start from the real configuration
+after T steps. A halt reachable in the abstraction or an even run pushed out of the window means the set is not
+closed; otherwise it prints `result NONHALT`. Results for this machine:
+
+| right end | K | start | outcome |
+|---|---|---|---|
+| any word of up to 10 or 30 cells | 4-8 | blank | halt reachable (the free end zone builds a `B>0 1`) |
+| observed end words, 10-14 cells | 6-10 | blank | even run pushed out within 124 configurations: the early tape is too short for the end-word list |
+| observed end words, 10-14 cells | 6-11 | step 10^6 | halt reachable (up to 1.5 million configurations) |
+
+Every halting path ends at the right end: the window holds the right-end words (which do contain even runs, such as
+`1001`) next to a long run of 1s, a pairing the fixed-length word list does not exclude. So the bulk part of the
+language looks right, and the right end has to be modelled better: the end words together with what is next to
+them, or the end's own rebuild rule. That is the next step for this machine. No verdict changes.
