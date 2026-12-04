@@ -109,9 +109,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 4.85&middot;10<sup>1,214</sup> steps (accelerated run, blocks of 2 and a back symbol)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 38,255,000 macro steps from blank tape without a halt, in 156 seconds. That is more than 4.85&middot;10<sup>1,214</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD 2b --macro 38255000</code>"
+   "title": "No halt in the first 1.75&middot;10<sup>22,434</sup> steps (accelerated run, best mode)",
+   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 2 with a back symbol, drain jumps (many cycles of an order-split rule at once) from the start. It runs 4,565,000 macro steps from blank tape without a halt, in 120 seconds. That is more than 1.75&middot;10<sup>22,434</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD --replay '2b:j@0' --macro 4565000</code>"
   },
   {
    "level": "trusted",
@@ -165,8 +165,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "4.85&middot;10<sup>1,214</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, back symbol)."
+    "value": "1.75&middot;10<sup>22,434</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
    },
    {
     "level": "native",
@@ -274,5 +274,5 @@
   ]
  },
  "family": "Collatz-like map on two counters (halts iff an orbit hits a near-power of 2)",
- "summary": "A six-case map on two counters, (10)^x and 1^m, proved in Lean to describe the run exactly; the machine halts iff a doubling chain of the map lands on x = (m+7)(2^(k+1)-1)/2 - k - 1, a Collatz-like condition (proved in Lean); the first 200 rounds are checked exactly in Lean's kernel, with no hit. Accelerated run: no halt in 4.85e1214 steps."
+ "summary": "A six-case map on two counters, (10)^x and 1^m, proved in Lean to describe the run exactly; the machine halts iff a doubling chain of the map lands on x = (m+7)(2^(k+1)-1)/2 - k - 1, a Collatz-like condition (proved in Lean); the first 200 rounds are checked exactly in Lean's kernel, with no hit. Accelerated run: no halt in 1.75e22434 steps."
 }
