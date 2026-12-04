@@ -293,6 +293,143 @@ def hybrid(st, nphases, ymin=400, out=None, every=1):
         yield n, src, st
 
 
+# ---------------------------------------------------------------- level resets
+# The levels after the front, as pairs (a, b) for (110)^a 11 (100)^b (so b counts every 100, unlike lv(a, b) of the
+# README, which is (a, b + 1) here).  L1 is the first pair.  A phase with L1's b >= 2 follows the front map and ticks
+# L1 (b may end at 0 or 1 for an N result, or at -2 ... 1 for an E result: an E start whose L1 is "virtually" negative,
+# where the tape shows one of the transient '?' forms).  A phase with L1's b <= 1 resets L1:
+#
+#   * the front map runs on a shifted count: N(p, y) uses 4y - s, E(k, y) uses 8y + 64k + 156 - s, with s = 2 when
+#     b is 0 or 1 and s = 0 when b is -2 or -1 (an E start only), then
+#         X = 4y - s:              X = 0 mod 3 -> N(p + 2, X/3),  X = 2 -> N(p + 2, (X - 2)/3),
+#                                  X = 1 -> E(p/2 - 1, (X - 18p - 52)/3)
+#         X = 8y + 64k + 156 - s: X = 0 -> N(2, X/3),  X = 2 -> N(2, (X - 2)/3),  X = 1 -> E(-1, (X - 52)/3);
+#   * L1 = (A, b) becomes (c, A + b + 1 - c) with c = 6, 2, 8, 4 for b = 0, 1, -2, -1 when the result is N, and
+#     c + 2 when it is E;
+#   * L2 ticks, (a, b) -> (a + 2, b - 2), if its b >= 2.
+# If L2 has b <= 1 too, the reset reaches L2 (a two-level cascade): everything above holds with L1's b read as b + 1
+# (so L1 resets one phase later, at b <= 0) and L1's new sum one less, A + b - c; L2 = (a2, b2) becomes
+# (c2, a2 + b2 + 1 - c2) with c2 = 6 for b2 = 0 and 2 for b2 = 1, and L3 ticks (it needs b >= 2).  Deeper cascades
+# (L3 out of room as well) are not decoded: `lstep` returns None and the hybrid runs the exact machine.
+#
+# The N rows with b = 0 or 1 are Lean theorems (lean/Reset.lean: resetA0 ... resetD1, the phase up to the start of
+# the y = 1 regime for X = 1); the rest is checked by computation (check_frontmap.py levels, lsynth).
+LEVEL_C = {('N', 0): 6, ('N', 1): 2, ('N', -2): 8, ('N', -1): 4}
+
+
+def front_shift(mode, par, y, s):
+    """The front map on the count shifted by s: (mode', par', y')."""
+    if mode == 'N':
+        X = 4 * y - s
+        r = X % 3
+        if r == 1:
+            return ('E', par // 2 - 1, (X - 18 * par - 52) // 3)
+        return ('N', par + 2, (X - r) // 3)
+    X = 8 * y + 64 * par + 156 - s
+    r = X % 3
+    if r == 1:
+        return ('E', -1, (X - 52) // 3)
+    return ('N', 2, (X - r) // 3)
+
+
+def lstep(ls):
+    """One phase on a level state (mode, par, y, levels, tail); None where the rules do not decide it."""
+    mode, par, y, L, tail = ls
+    A, b = L[0]
+    if b >= 3:
+        m1, p1, y1, t = step(mode, par, y)
+        return (m1, p1, y1, [(A + 2 * t, b - 2 * t)] + L[1:], tail)
+    k = 1                                        # the reset reaches L1 .. Lk; L(k+1) ticks
+    while k < len(L) and L[k][1] <= 1:
+        k += 1
+    if k > 2 or k >= len(L):
+        return None
+    sh = k - 1                                   # with L2 out of room too, L1 resets one 100 later
+    if b + sh >= 2:
+        m1, p1, y1, t = step(mode, par, y)
+        return (m1, p1, y1, [(A + 2 * t, b - 2 * t)] + L[1:], tail)
+    be = b + sh
+    if be < -2 or (mode == 'N' and be < -1):
+        return None
+    m1, p1, y1 = front_shift(mode, par, y, 2 if be >= 0 else 0)
+    c = LEVEL_C[('N', be)] + (2 if m1 == 'E' else 0)
+    out = [(c, A + b + 1 - sh - c)]
+    if k == 2:
+        a2, b2 = L[1]
+        c2 = 6 if b2 == 0 else 2
+        out.append((c2, a2 + b2 + 1 - c2))
+    ak, bk = L[k]
+    return (m1, p1, y1, out + [(ak + 2, bk - 2)] + L[k + 1:], tail)
+
+
+def parse_levels(rest):
+    """Levels (a, b) of a rest text, and the tail (trailing 110 count, bits) that is not a level."""
+    bits = ''.join('110' * int(t[1:]) if t[0] == 'W' else '100' * int(t[1:]) if t[0] == 'V' else t
+                   for t in rest.split())
+    i, L = 0, []
+    while True:
+        a = 0
+        while bits.startswith('110', i):
+            a, i = a + 1, i + 3
+        if not bits.startswith('11', i):
+            return L, (a, bits[i:])
+        i, b = i + 2, 0
+        while bits.startswith('100', i):
+            b, i = b + 1, i + 3
+        L.append((a, b))
+
+
+def level_state(st):
+    """The level state of a classified phase start (None for the transient '?' forms)."""
+    mode, par, y, L1, rest = st
+    if mode == '?':
+        return None
+    L, tail = parse_levels(rest)
+    return (mode, par, y, [(L1[0], L1[1] + 1)] + L, tail)
+
+
+def regular(ls):
+    return ls[3][0][1] >= 0
+
+
+def state_of(ls):
+    """Back to a classified phase start (only for regular level states)."""
+    mode, par, y, L, (ta, tb) = ls
+    rest = ' '.join(f'W{a} 11 V{b}' for a, b in L[1:]) + f' W{ta} {tb}'
+    return [mode, par, y, [L[0][0], L[0][1] - 1], rest.strip()]
+
+
+def lhybrid(st, nphases, ymin=400, check=False):
+    """Front map and level resets where they decide the phase, the exact machine otherwise (with check=True also
+    on every reset, which must agree).  Yields (n, source, level state or None, machine state or None)."""
+    ls, tm = level_state(st), st
+    acc = None
+    for n in range(1, nphases + 1):
+        pred = lstep(ls) if ls is not None and ls[2] >= ymin else None
+        near = ls is not None and (ls[3][0][1] <= 3)
+        if pred is not None and regular(pred) and regular(ls) and not (check and near):
+            ls, tm = pred, None
+            yield n, 'map', ls, None
+            continue
+        if tm is None:
+            tm = state_of(ls)
+        if acc is None:
+            acc = Accelerator(build(tm))
+        res = tm_next(tm, acc)
+        if res[0] == 'HALT':
+            yield n, 'HALT', ls, tm
+            return
+        tm = res[0]
+        got = level_state(tm)
+        if pred is not None:
+            same = (pred[:3] == tuple(tm[:3]) and pred[3] == got[3][:len(pred[3])]) if got is not None else \
+                (pred[2] == tm[2] and (tm[1] == 0 or pred[:2] == ('N', tm[1])))
+            if not same:
+                raise AssertionError(f'level rule disagrees at phase {n}: {ls[:2]} {ls[3][:3]}')
+        ls = got if got is not None else pred
+        yield n, ('tm' if pred is None else 'checked'), ls, tm
+
+
 START = ['N', 2, 72, [12, 26], 'W10 11 V4 W2 11 V2 W2 11100 W2 1110011']   # the phase start at step 58,427
 
 
