@@ -167,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In the stretch from step 3,083,613 to 3,258,424 the head turns at cells 5, 8, 11, 14, 17, 20 (from the left end) 25, 75, 225, 675, 2,025, 6,075 times: exactly three times as often per three cells.</p>
         <p class="where">turn histogram (<code>bbtools.explore turns</code>)</p>
       </div>
+      <div class="card">
+        <h3>Same turns as 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB, different middle</h3>
+        <p>Every record turn of this machine from the third on has the same side and the same width as the corresponding turn of <a href="../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/explainer.html"><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></a>, shifted one cell to the right (52 of 52 shared turns, the last two predicted from the other machine and then found at 3.45&middot;10<sup>11</sup> and 3.51&middot;10<sup>11</sup> steps; the last at width 264). Renaming this machine's states E, F, B, C, A, D to A, B, C, D, E, F makes the tables equal except in two transitions (this machine's C1 and A0); both halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code> in the first machine's names. The tapes at the turns agree on the right 65&ndash;88 cells and on the left 8&ndash;54 cells, but differ in the middle by up to 80 cells, and the step counts are in ratio 0.82 to 3.5 with no trend, so this is not a cell-level simulation. On 400 perturbed turn tapes the two halt differently in 5 (all off the reachable set), so nothing local ties their halting. If the turn relation were proved, one question would decide both. Observed, not proved.</p>
+        <p class="where"><code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>, section on the F02/F03 pair</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
