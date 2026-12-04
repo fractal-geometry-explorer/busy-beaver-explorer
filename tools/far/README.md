@@ -16,6 +16,7 @@ abstraction that decides which tapes to sample is still machine-specific, so **n
 | `hfar.cpp` | learner 2: Hennie's crossing-sequence construction. Labels are (tape window at the epoch start, side, crossing sequence), and every locally consistent edge is added (`FULL=1`: whole-epoch sequences with a progress index). Also pairs the DFA with the exact far-end prefixes of the first `T0` steps, as upstream does |
 | `sigfar.cpp` | learner 3: classes of right-hand words by their behavioural signature to depth d (exit state and, recursively, the signature of the rewritten word, for every entry state) |
 | `ktfar.cpp` | learner 4: k-tails state merging on the prefix tree of all right-hand tapes of the run |
+| `tokfar.cpp` | token front end: the DFA is a fixed tokenizer (cells, zero runs, one runs or run-length tokens with a cap) times a small token DFA, found by lazy depth-first search or taken as a window of the last k tokens with a count mod m. Swept over all open holdouts on 4 December 2026 without a closure (60/60 random non-halting controls close); notes in `/mnt/project-files/notes/tokfar-20261204.md` |
 | `gfar.cpp` | learner 5, the generic upstream scheme: automatic tags (an exact far-end prefix in which a block repeated `RCOP` times becomes a cycle, then the near end's distance mod P, and a positional cap), crossing histories, the real run's epochs, and an exploration of abstract far parts on synthetic tapes (`Y`: near parts taken from the run) |
 
 ## Validation
