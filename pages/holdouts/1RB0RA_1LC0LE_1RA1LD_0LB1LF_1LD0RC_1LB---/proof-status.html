@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 4 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The sweep, the phase and the two clean phase ends are proved in Lean for all values (kernel); blank tape reaches the clean regime at step 58,429 (<code>native_decide</code>) and four clean phases follow by the kernel. The exact cycle accelerator runs 10<sup>1000</sup> steps without a halt. The phase end for <i>y</i> ≡ 1 (mod 3) and the resets of deeper levels are not yet closed rules.</p>
+      <p><b>The question is open.</b> The sweep, the phase and the two clean phase ends are proved in Lean for all values (kernel); blank tape reaches the clean regime at step 58,429 (<code>native_decide</code>) and four clean phases follow by the kernel. The exact cycle accelerator runs 10<sup>1000</sup> steps without a halt. The <i>y</i> ≡ 1 regime is now decoded as a second family of phases with closed formulas (an 8/3 map), checked by computation on every phase of the exact run but not yet proved; with it, a hybrid run passes 10<sup>27,000</sup> steps without a halt. The resets of the levels are not yet closed rules.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -136,6 +136,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>When y comes down to 0 or 2 the front level is reset to (0, x) or (0, x + 2), the counter p gains 2 and the next level (z, w) becomes (z + 2, w − 2). Together: on an empty front level y ↦ 4y/3 (y ≡ 0) and y ↦ 4(y − 2)/3 + 2 (y ≡ 2).</p>
         <p class="where"><code>end0</code>, <code>end2</code>, <code>cleanA</code>, <code>cleanB</code>, <code>lean/Macro.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The start of the y ≡ 1 regime, for all values</h3>
+        <p>A phase on a front y = 3(k + 1) + 1 ends with one <code>100</code> left; one pass then turns the front's <code>110</code>s into <code>100</code>s and the next level ticks (<code>end1</code>, 8p + 24x + 16z + 187 steps), and the counter (110)<sup>p</sup> becomes a new front of p + 1 with an empty counter (<code>oneCounter</code>): <code>cleanC2</code> takes <code>cfg p (lv 0 (3(k+1)+1) (lv (z+2) (w+4) R))</code> to <code>cfg 0 (lv 0 (p+1) (twin (4k) (lv (z+4) (w+2) R)))</code>.</p>
+        <p class="where"><code>end1</code>, <code>oneCounter</code>, <code>cleanC2</code>, <code>lean/Macro.lean</code> (from <code>reset1</code>, <code>counter1</code> of <code>lean/Rules.lean</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -163,6 +168,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- --replay '3b:c@0' --macro 2983000</code></p>
       </div>
       <div class="card">
+        <h3>The y ≡ 1 regime follows a closed front map</h3>
+        <p>Read at the left end, every phase start is N(p, y) (counter p, front y) or E(k, y) (no counter; the front followed by a short level of 4k words and a long one of y + 12k + 22). A phase with y ≡ 1 goes N(p, y) → E(p/2 − 1, (4y − 18p − 52)/3); an E phase goes to N(2, (8y + 64k + 156)/3), N(2, (8y + 64k + 154)/3) or E(−1, (8y + 64k + 104)/3) as y − k ≡ 0, 1, 2 (mod 3). All 1,983 phases of the exact run to 10<sup>1000</sup> steps that are not level resets follow these formulas and the two proved ones exactly, and so do 1,107 phase starts built by hand (p up to 40, k up to 19, every residue).</p>
+        <p class="where"><code>py/frontmap.py</code>, <code>python3 py/check_frontmap.py exact</code> and <code>synth</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -172,15 +182,25 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card">
         <h3>A Collatz-like counter</h3>
-        <p>The residue of y mod 3 at the end of each phase looks irregular; y ≡ 1 starts a secondary bouncer that rebuilds the left part, and the run returns to the clean form with p = 0. Levels further right are reset in turn, each a bit longer than before.</p>
+        <p>The residue of y mod 3 at the end of each phase looks irregular. It chooses between a 4/3 step (counter p grows by 2) and the y ≡ 1 regime, which multiplies the front by 8/3 over two phases and resets the counter. Levels further right are reset in turn, each a bit longer than before.</p>
         <p class="where">README</p>
+      </div>
+      <div class="card">
+        <h3>No halt in 60,000 phases (more than 10<sup>27,000</sup> steps)</h3>
+        <p>A hybrid run uses the front map while the first level has room and the exact accelerated machine for each of the 1,139 level resets. It reproduces all 2,151 phase starts of the exact run to 10<sup>1000</sup> steps, then goes on to 60,000 phases, where the front has 13,566 digits, without a halt. It rests on the front map, which is checked but not proved.</p>
+        <p class="where"><code>python3 py/check_frontmap.py deep 60000</code> (about 25 minutes)</p>
+      </div>
+      <div class="card">
+        <h3>Not a tower: the H2 residue method does not apply</h3>
+        <p>The levels stay small (hundreds of words) and the only large number, the front y, is cheap to keep exactly. Every phase divides y by 3 and branches on y mod 3, so a residue-only run needs one more 3-adic digit per phase (200 phases needed y mod 3<sup>256</sup> in <code>bbtools.towerres</code>, while y has 95 3-adic digits).</p>
+        <p class="where"><code>python3 py/check_frontmap.py h2 200</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. It halts exactly when D reads a 1 with a 1 to its left (C at <code>1 1 C&gt;1</code> or E at <code>1 1 E&gt;0</code>); the proved rules never do that, but the y ≡ 1 regime and the deep resets are not closed rules yet.</p>
+        <p>Not known. It halts exactly when D reads a 1 with a 1 to its left (C at <code>1 1 C&gt;1</code> or E at <code>1 1 E&gt;0</code>); the proved rules and the decoded front map never do that. The level resets are the only transitions not yet written as rules, so a halt would have to come from one of them.</p>
       </div>
     </div>
   </section>
@@ -189,7 +209,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/lean/check.sh
 python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/gen_rules.py
-python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/run_accel.py 1000</code></pre>
+python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/run_accel.py 1000
+python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py exact   # the front map on every phase to 10^1000 (3 min)</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

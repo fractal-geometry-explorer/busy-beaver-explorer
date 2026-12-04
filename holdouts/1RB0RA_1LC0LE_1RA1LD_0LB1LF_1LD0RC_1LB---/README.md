@@ -54,6 +54,72 @@ neighbour ticks, so the levels form a mixed-radix counter whose digits get longe
 (each reset makes the level a little longer). The time to the next carry grows
 geometrically (each phase multiplies `y` by about 4/3 and costs about `y²` steps), hence the square-root growth.
 
+**The y ≡ 1 regime, decoded (4 December 2026).** Read the tape whenever the head is back at the left end in state
+D (two steps before `cfg`). There are exactly two forms, besides the transients of a level reset:
+
+    N(p, y):   (110)^p 1111 lv(0, y) L1 L2 ...                                         counter p ≥ 2, even
+    E(k, y):   1111 lv(0, y) 1011 (110)^10 11 (100)^4k 1011 (110)^10 11 (100)^(y+12k+22) L1 L2 ...     k ≥ 0
+    E(−1, y):  1111 lv(0, y) 1011 (110)^24 11 (100)^(y+4) L1 L2 ...
+
+and one phase takes one form to the next by the **front map** (L1 = lv(a, b) ticks to lv(a + 2, b − 2) once or twice):
+
+| from | condition | to | L1 ticks |
+|---|---|---|---|
+| N(p, y) | y ≡ 0 (mod 3) | N(p + 2, 4y/3) | 1 |
+| N(p, y) | y ≡ 2 | N(p + 2, (4y − 2)/3) | 1 |
+| N(p, y) | y ≡ 1 | **E(p/2 − 1, (4y − 18p − 52)/3)** | 2 |
+| E(k, y) | y − k ≡ 0 | N(2, (8y + 64k + 156)/3) | 1 |
+| E(k, y) | y − k ≡ 1 | N(2, (8y + 64k + 154)/3) | 1 |
+| E(k, y) | y − k ≡ 2 | E(−1, (8y + 64k + 104)/3) | 2 |
+
+The first two rows are `cleanA`/`cleanB`. In words, a y ≡ 1 phase ends with one `100` left; the head then turns
+every `110` of the front into a `100` (one long pass), turns the counter `(110)^p` into a small front of p + 1 that
+runs a short phase of its own, and a secondary bouncer and a long copying phase (two `100`s per round) rebuild the
+left part: a new front of about 4y/3, followed by a short level of 4k = 2p − 4 words and a long level of the same
+length as the front plus 12k + 22. The next phase then works through both long runs, so an E phase multiplies y by
+8/3 instead of 4/3. Where the counter p mattered before, now only k = p/2 − 1 does, and k = −1 (the form called D in
+the notes) is what an E phase with y − k ≡ 2 produces. The inner path depends on p mod 3 (the small front p + 1 can
+itself be 0, 1 or 2 mod 3), but the end result is the single formula above.
+
+**In Lean (kernel)**, the first part of the y ≡ 1 regime, for all values (`lean/Macro.lean`, from `reset1` and
+`counter1` of `lean/Rules.lean`): `end1`, the phase end with one `100` left, turns the front's `110`s into `100`s
+in 8p + 24x + 16z + 187 steps; `oneCounter` then turns the counter into a new front; together with `phase`:
+
+    cleanC2:  cfg p (lv 0 (3(k+1)+1) (lv (z+2) (w+4) R))  →  cfg 0 (lv 0 (p+1) (twin (4k) (lv (z+4) (w+2) R)))
+              twin X R = (110)^2 11110 (110)^3 11 (100)^(X+2) R
+
+so the old counter becomes a front of p + 1 with an empty counter, in front of the converted old front. The rest of
+the regime (the small front's phase, which splits by p mod 3, the secondary bouncer and the copying phase) is not yet
+in Lean.
+
+How the whole table was checked (`py/frontmap.py`, `py/check_frontmap.py`; computation):
+
+- `check_frontmap.py exact`: every phase start of the exact accelerated run to 10^1000 steps is read off the tape
+  (2,156 of them). All 1,983 transitions that are not level resets follow the table exactly (y, p or k, and L1):
+  854 N → N, 441 N → E, 449 E → N, 239 E → E. The remaining 172 are level resets.
+- `check_frontmap.py synth`: 1,107 phase starts built by hand (p = 2..40, k = −1..19, y = 300..326) and run exactly
+  to the next phase start: all follow the table.
+- `frontmap.hybrid`: the table while L1 has room, the exact accelerated machine for every level reset. It reproduces
+  all 2,151 phase starts of the exact run after step 58,427, and then runs on: **60,000 phases** (1,139 resets run
+  exactly) end with a front of **13,566 digits**, so more than 10^27,000 steps, **without a halt**. The levels then
+  read L1 = lv(198, 352), L2 = lv(30, 12), then lv(10, 0), lv(6, 0) and the fixed right end: L1 grows like the
+  square root of the number of phases, and deeper levels reset rarely.
+
+**No reset halts for any residue of y.** A level reset sees the front only through its residues. Every distinct
+state just before a reset in the first 12,000 hybrid phases (238 of them: mode, p or k, L1 and the levels behind
+it) was rerun exactly with y replaced by each of 1000, ..., 1026 (all residues mod 27) until the run was back in a
+phase with room: 14,187 exact runs, **no halt** and no run that failed to come back (`check_frontmap.py resets`).
+So in every reset context met so far, no residue of the front leads to the halting transition: a halt would need a
+reset context that has not occurred yet (a deeper level running out in a new combination).
+
+**H2 (tower counts by remainders): does not apply.** Nothing here is a tower: the levels stay small (hundreds of
+words) and the only large number is the front y, which grows by 4/3 or 8/3 per phase and is cheap to keep exactly (a
+phase costs about y² machine steps but one big-integer operation). Every phase divides y by 3 and branches on y mod 3,
+so a residue-only run (`check_frontmap.py h2`, with `bbtools.towerres.levels`) needs one more 3-adic digit per phase:
+200 phases needed y mod 3^256 while y itself has 95 3-adic digits. This is condition (2) of the H2 note failing, and
+the machine is in exact-computation (H1) territory: whether it halts is decided by the level resets, which see y only
+through y mod 3 at the phase where they happen.
+
 **Where it could halt.** Only F reading 1 halts; F comes from D reading 1 (`1LF`), so the machine halts exactly
 when D reads a 1 whose left neighbour is a 1, i.e. when C reads 1 at `1 1 C>1`, or E reads 0 at `1 1 E>0`. The
 sweep and the clean phase ends never do this (they are proved for all values). Whether the `y ≡ 1` regime, or the
@@ -88,6 +154,9 @@ that the resulting level machine never makes `1 1 C>1` or `1 1 E>0`.
 . /etc/profile.d/lean.sh && holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/lean/check.sh   # under a minute
 python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/gen_rules.py      # rewrites lean/Rules.lean
 python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/run_accel.py 1000  # no halt in 10^1000 steps (7 min)
+python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py exact   # front map vs exact run (3 min)
+python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py synth   # 1,107 built starts (1 min)
+python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py deep 60000   # hybrid, 25 min
 ```
 
 ## Layout
@@ -95,12 +164,14 @@ python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/run_accel.py 1000 
 | path | what it is |
 |---|---|
 | `lean/Machine.lean`, `lean/Blank.lean` | the machine and bounded runs (generated) |
-| `lean/Rules.lean` | sweep and clean phase-end rules (generated by `py/gen_rules.py`) |
-| `lean/Macro.lean` | the encoding, `sweep`, `phase`, `end0`, `end2`, `cleanA`, `cleanB` |
+| `lean/Rules.lean` | sweep and phase-end rules, and the first two stages of the y ≡ 1 regime (`reset1`, `counter1`), generated by `py/gen_rules.py` |
+| `lean/Macro.lean` | the encoding, `sweep`, `phase`, `end0`, `end2`, `cleanA`, `cleanB`; the start of the y ≡ 1 regime: `end1`, `oneCounter`, `cleanC2` |
 | `lean/Start.lean` | from blank tape to the first clean phase, and four clean phases |
 | `lean/Axioms.lean` | axioms of the main theorems |
 | `py/gen_rules.py` | writes `lean/Rules.lean` |
 | `py/run_accel.py` | the accelerated run |
+| `py/frontmap.py` | the decoded front map (N and E phases), the tape reader, and the hybrid run |
+| `py/check_frontmap.py` | checks of the front map: `exact`, `synth`, `deep`, `resets`, `h2` |
 
 ## Pages
 
@@ -109,10 +180,13 @@ python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/run_accel.py 1000 
 
 ## For later
 
-The next step is the `y ≡ 1` regime: write the secondary bouncer (`Q a_k Q a_m … b2 a_n M b_v`, seen between steps
-685,710 and 1,326,447) as a rule for all values, and the reset of a level whose `100`s run out (step 1.5·10^16 for
-the third level). With those, the level machine would be closed, and a halts-iff reduction (or a non-halting proof,
-if no rule can produce `1 1 C>1`) would follow the pattern of `cleanA`/`cleanB`.
+1. Finish the four new rows of the front map in Lean. `cleanC2` covers the start; still to do are the phase of the
+   small front p + 1 against `twin` (three cases by p mod 3), the secondary bouncer (p/2 rounds, an induction like
+   `phase`), the copying phase (two `100`s per round, about y/2 rounds) and the end, then the same for E phases.
+2. Decode the level resets (L1 runs out with b = 1..4, in N or E mode); the transient forms are listed by
+   `frontmap.classify` as mode `?`. With those the level machine is closed.
+3. A closed-set proof: since no reset context halts for any residue of y (above), try to show that the set of
+   level configurations (y abstracted to "large, any residue") is closed under the phase and reset rules.
 
 <!-- related machines: written by holdouts/related.py -->
 
