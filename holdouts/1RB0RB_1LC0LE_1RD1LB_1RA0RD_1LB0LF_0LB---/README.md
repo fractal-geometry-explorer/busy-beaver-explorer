@@ -104,6 +104,19 @@ phase end, and read off the map from one phase to the next.
 python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB--- tmcheck 2e10
 ```
 
+## The round map (4 December 2026)
+
+This machine is the table of [`1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---`](../1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/README.md) started in state B. That machine's run is now known exactly
+round by round: at each moment the head stands on a new blank cell at the clock's far end, the tape is a word over V = 1100,
+K = 00, Q = 10, and the next such word follows from a transducer whose token rules are proved in Lean for every
+number of calls (`lean/Tokens.lean`, `lean/Counts.lean` there). The same map runs this machine. Its first round word
+is `KQ` at step 8, and from there `python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 8 --start B` agrees with
+the plain run at the first 8 round starts. Our state A is this machine's D.
+
+- Trusted computation: `python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 65 --start B` follows the run for 64 rounds
+  in about 25 minutes. There is no halt in the first 10^26,210 steps, and the word of round 64 has 295,996 tokens.
+- As for that machine, a halt needs a round whose C-calls die out before the last V or Q of the word (see its README).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

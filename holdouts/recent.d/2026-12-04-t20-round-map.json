@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-04",
+ "prs": [],
+ "kind": "structure",
+ "title": "The clock-and-word table T20: an exact round map, with its token rules proved in Lean",
+ "text": "For 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- the round view of busycoq PR 48 is now exact. At each round start the tape is a word over V = 1100, K = 00, Q = 10. Every token gets x D-units and then n C-calls. V doubles both, K and Q are binary digits that the D-units are added to, and the C-calls halve, double or pass through according to one letter of mode read from the far end. The 3/2 seen in the call counts was the sum of the two kinds of call. Lean proves every token rule for every number of calls (<code>lean/Counts.lean</code>). The map (<code>py/roundmap.py</code>) equals the plain run and the clock simulator. It runs all four machines with this table, with no halt to 10<sup>21,241</sup> to 10<sup>26,210</sup> steps. A halt needs a round whose calls die out before the end of the word.",
+ "rests": "lean",
+ "machines": [
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+  "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+  "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+  "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---"
+ ]
+}

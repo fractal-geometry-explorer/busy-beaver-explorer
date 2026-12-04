@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 21 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Same table as 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 2.72·10<sup>177</sup> steps, no halt. A halt can only come at a phase end."
  ],
@@ -68,6 +68,18 @@
    "title": "Clock run: no halt to 2.72·10<sup>177</sup> steps",
    "text": "The exact accelerated clock simulator agrees with tools/c/tmrun.c at all 113 visits of the clock end in the first 2&middot;10<sup>9</sup> steps and follows the run past 2.72·10<sup>177</sup> steps (31 phases) without a halt. A halt can only come at a phase end, when a trip does not return.",
    "where": "<code>holdouts/R02-clock-word/py/runx.py</code>, <code>out/run_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---.txt</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The round map of the same table runs this machine",
+   "text": "This is the table of 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- started in state C, in a mirror. The exact round map found for that machine (token rules proved in Lean for every number of calls there) runs this one from its first round word <code>KVQ</code> at step 22. It agrees with the plain run at the first 8 round starts. A halt needs a round whose calls die out before the last V or Q of the word.",
+   "where": "<code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 8 --start C</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>21,241</sup> steps (round map, 62 rounds)",
+   "text": "The round map follows the run for 62 rounds; the word of round 62 has 237,348 tokens. Every assumption of the map is asserted at every token.",
+   "where": "<code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 63 --start C</code>"
   },
   {
    "level": "open",

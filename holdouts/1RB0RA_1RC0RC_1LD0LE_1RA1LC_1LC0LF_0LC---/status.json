@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its run is a <em>clock</em>: a block of 1s at the left end grows by two cells per tick, and tick k rewrites the word to the right of the block by applying one fixed map P to it exactly 2<sup>k</sup> times. P is a single trip of the head into the word and back. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 12 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The clock is proved in Lean for every k and every word: if P takes the word through 2<sup>k</sup> trips, the tick happens, in an exactly known number of steps. What P does to the word over many trips, and what happens when a trip does not come back (the end of a phase), is not proved. An exact accelerated simulator, checked against the direct one at every visit of the left end in the first 2·10<sup>10</sup> steps, follows the run through 28 phases past 5.792·10<sup>176</sup> steps without a halt."
+  "<b>The question is open.</b> The clock is proved in Lean for every k and every word, and so is every rule of the round map: at each moment the head stands on a new blank cell at the right end, the tape is a word over three tokens, and the next such word follows from it by a transducer whose token rules are proved for every number of calls. That map runs the machine exactly (checked against the plain run and the clock simulator) with no halt to 10<sup>22,682</sup> steps. It stays defined, and the machine cannot halt, as long as the calls of each round reach the last V or Q of the word; in the run they reach it with hundreds of bits to spare. Proving that they always do is open."
  ],
  "claims": [
   {
@@ -82,15 +82,33 @@
    "where": "<code>py/rounds.py</code> (exact, on the accelerated simulator)"
   },
   {
-   "level": "heuristic",
-   "title": "The round is a transducer with a call count, but not the sibling's",
-   "text": "In directly simulated rounds 1 to 5 the head enters the leading V tokens 2, 7, 17, 37, 77, 157, 317, 637 times (n → 2n + 3); further in, K halves the count and some tokens turn n into about 3n/2. The sibling's rules only double, halve or keep, its word head is constant, and here the head grows and its separators alternate between K and Q with period 2. So the invariant of PR 48 does not carry over as it is; the transducer, its automaton and the potentials would have to be found for this machine.",
-   "where": "<code>py/calls.py</code>, <code>py/rounds.py</code>; README"
+   "level": "kernel",
+   "title": "The round transducer, for every number of calls",
+   "text": "<code>lean/Tokens.lean</code> proves from the table every one-call rule of the round (13 rules, each for every tape left of the token and every tape right of it), and <code>lean/Counts.lean</code> proves from them the rules for any number of calls. A token gets x D-units and then n C-calls. V: x → 2x + 1; n → 2n if its left neighbour answers A, n → 1 + 2⌊(n−1)/2⌋ if it answers B. K and Q are the binary digits 0 and 1, and the D-units are added to them. Under C-calls, K: n → ⌊n/2⌋ (left A) or 2n − 2 (left B); Q: n → n and it answers B (left A), or n → 2n − 1 (left B). The sum x + n grows by about 3/2 at a K or Q because the D-units halve while the C-calls double; there is no rule with a factor 3/2.",
+   "where": "<code>lean/Tokens.lean</code> (written by <code>py/gen_tokens.py</code>), <code>lean/Counts.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The round map is exact",
+   "text": "<code>py/roundmap.py</code> computes the next round word and the exact step count from the word alone. A token answers B to C-calls exactly when it is a Q whose left neighbour answers A, counting from the blank far end. The hub adds 19 steps and the cells <code>1 1 0</code>, and the new contents are decoded again. It agrees with the plain run at every round start to 5.2·10<sup>8</sup> steps. It agrees with the exact clock simulator at all 28 rounds to 2.9·10<sup>173</sup> steps, word for word and step for step. On 512 random words it gives what the machine does from <code>0 u A&gt;0</code>.",
+   "where": "<code>py/roundmap.py direct</code>, <code>check</code>; README"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10^22,682 steps (round map, 61 rounds)",
+   "text": "The round map follows the run for 61 rounds, about half an hour in Python; the word of round 61 has 254,324 tokens. Every assumption of the map is asserted at every token, so a halt, or anything else the map does not cover, would have stopped the run.",
+   "where": "<code>python3 py/roundmap.py run 62</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "When the machine can halt: the calls must die out",
+   "text": "On 20,000 random words, a round is defined exactly when every V gets at least one C-call, and so does the right neighbour of every Q (after its D-units) whose left neighbour answers A. Inside a defined round the machine cannot halt. So a halt needs a round whose C-calls die out before the last V or Q of the word. In the run the C-count stays above 2<sup>15</sup> after the first 16 tokens (rounds 5 to 30), and it is about 2<sup>710</sup> at the far end of the word in round 30.",
+   "where": "README, <code>py/roundmap.py</code>"
   },
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "A normal tick cannot halt (the clock theorem). Halting needs a P-step that does not come back — that happens only at the end of a phase — followed by C on a 1 with two 1s to its left (<code>1 1 C&gt;1</code>). Open: what P does over 2<sup>k</sup> trips (a counter in the word), what a phase end builds, and whether one ever reaches the halting configuration.",
+   "text": "A normal tick cannot halt (the clock theorem), and a round cannot halt while its calls reach the last V or Q of the word (the round map). Open: whether the C-calls of some round ever die out early. A proof in the style of busycoq PR 48 needs an invariant set of words, closed under the round map, on which the C-count stays positive. PR 48 kept its count large with rational potentials.",
    "where": ""
   },
   {
@@ -105,25 +123,27 @@
   "holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- 1000000000",
   "./tmrun 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- 20000000000 at C L 1500     # the visits of the left end",
-  "python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/sweeps.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+  "python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/sweeps.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+  "python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 7      # round map = plain run, rounds 0-6",
+  "python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 62      # the deep run (about half an hour)"
  ],
  "explainer": {
-  "lede": "Nobody knows whether it halts. Started on a blank tape, this machine runs a clock: a block of 1s at the left end grows by two cells per tick, and tick k applies one map P to the word beside the block 2<sup>k</sup> times. The clock is proved in Lean for every tick whose 2<sup>k</sup> trips all return; an exact accelerated run follows it through 28 phases past 5.792·10<sup>176</sup> steps.",
+  "lede": "Nobody knows whether it halts. Started on a blank tape, this machine runs a clock: a block of 1s at the left end grows by two cells per tick, and tick k applies one map P to the word beside the block 2<sup>k</sup> times. Seen from the right end it is simpler. Each round, calls run from the head through a word of three tokens, doubling at one token and halving at another. The next word follows exactly from the counts, and every token rule is proved in Lean. That map follows the run past 10<sup>22,682</sup> steps.",
   "facts": [
    {
     "level": "kernel",
-    "value": "every k",
-    "text": "Whenever its 2<sup>k</sup> trips all return, tick k = 2<sup>k</sup> trips P of the head into the word, in E + 12·2<sup>k</sup> − 2 steps."
+    "value": "every n",
+    "text": "Every token rule of the round, for any number of calls, is proved in Lean."
    },
    {
     "level": "trusted",
-    "value": "10<sup>176</sup> steps",
-    "text": "No halt, in an exact accelerated run through 28 phases."
+    "value": "10<sup>22,682</sup> steps",
+    "text": "No halt, in 61 rounds of the exact round map."
    },
    {
     "level": "open",
-    "value": "phase ends",
-    "text": "Halting needs a trip that does not come back and then C on a 1 with two 1s to its left (<code>1 1 C&gt;1</code>)."
+    "value": "calls die out?",
+    "text": "A halt needs a round whose calls die out before the last V or Q of the word."
    }
   ],
   "presets": [
@@ -170,12 +190,107 @@
    {
     "id": "rounds",
     "eyebrow": "Another view",
-    "heading": "Rounds, and a proved sibling",
+    "heading": "Rounds: a transducer of calls",
     "html": [
-     "<p>An outside Coq proof (busycoq pull request 48, not merged, not checked here) shows that the sibling <code>1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE---</code> never halts. It looks at the machine once per <em>round</em>: when A stands on a new blank cell at the right end, the whole tape, read from the head outwards, is a word over three tokens, V = <code>1100</code>, K = <code>00</code>, Q = <code>10</code>. During a round the head enters the first token a few times; each token passes on a number of entries to the next one, doubling or halving it; the entries that reach the far end are counted there in binary, and those digits are the clock of this page.</p>",
-     "<p>This machine has rounds of the same form (exact accelerated run, 20 rounds to step 6.28·10<sup>63</sup>):</p>",
-     "<table><tr><th>round</th><th>step</th><th>word</th></tr><tr><td>0</td><td>29</td><td><code>VKQ</code></td></tr><tr><td>1</td><td>188</td><td><code>VVVQQQ</code></td></tr><tr><td>2</td><td>1,731</td><td><code>VVVVVVQQKQQQ</code></td></tr><tr><td>3</td><td>18,336</td><td><code>VVVVVVVVKVVQKKQQQQQQ</code></td></tr><tr><td>4</td><td>152,357</td><td><code>VVVVVVVVQVVVKKVVVVQKKQQKQQQQQQ</code></td></tr><tr><td>5</td><td>7,944,074</td><td><code>VVVVVVVVVKVVVVVVVVKKKVVVVVQKKKKQKQQQQQQQQQQQ</code></td></tr></table>",
-     "<p>But its word map is different. Counting the entries into each token in rounds run directly: on the leading Vs they go 2, 7, 17, 37, 77, … (n → 2n + 3), a K halves them, and some tokens multiply them by about 3/2, which the sibling never does. The head of the word grows and its separators alternate between K and Q from round to round, where the sibling's head is constant. So the sibling's proof is a plan, not a proof, for this machine: its rule table and its invariant would have to be found again.</p>"
+     "<p>An outside Coq proof (busycoq pull request 48, not checked here) shows that the sibling <code>1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE---</code> never halts. It looks at the machine once per <em>round</em>: when A stands on a new blank cell at the right end, the whole tape, read from the head outwards, is a word over three tokens, V = <code>1100</code>, K = <code>00</code>, Q = <code>10</code>. This machine has rounds of the same form, and their word map is now known exactly.</p>",
+     "<p>During a round the head makes <em>calls</em> into the word. A call is an excursion that enters a token from the right and comes back. There are two kinds. A <b>D-unit</b> enters in state D and comes back in state A. A <b>C-call</b> enters in state C and comes back in A or B. Each token gets x D-units and then n C-calls from its right neighbour, and passes x′ D-units and then n′ C-calls to its left neighbour:</p>",
+     "<table><tr><th>token</th><th>D-units</th><th>C-calls, left answers A</th><th>C-calls, left answers B</th></tr><tr><td>V <code>1100</code></td><td>x → 2x + 1</td><td>n → 2n</td><td>n → 1 + 2⌊(n−1)/2⌋</td></tr><tr><td>K <code>00</code></td><td>x → ⌊x/2⌋ (digit 0 + x)</td><td>n → ⌊n/2⌋</td><td>n → 2n − 2</td></tr><tr><td>Q <code>10</code></td><td>x → ⌈x/2⌉ (digit 1 + x)</td><td>n → n, answers B</td><td>n → 2n − 1</td></tr></table>",
+     "<p>A token answers B only if it is a Q whose left neighbour answers A. Starting from the blank far end, which answers A, this fixes every answer. The hub at the right end sends 2 C-calls and appends <code>1 1 0</code>. The new word is the new contents of the tokens, decoded again. The C-calls that reach the blank tape are written there in binary, which is how the word grows.</p>",
+     "<p>The factor 3/2 seen earlier in the counts was the sum of the two kinds. At a K or a Q the D-units are halved and the C-calls doubled. For example, 128 + 255 = 383 entries become 64 + 508 = 572. Every rule in the table is proved in Lean for any number of calls.</p>",
+     "<p>Try it: the panel runs these rules (the count rules of the table, with BigInt arithmetic) from round 0. The chart shows, for every token of the word, how many binary digits its C-count n has (the D-count x in grey). A halt would need n to fall to 0 before the last V or Q. Watch the far end of the word: the count there has more digits every round.</p>",
+     "<div class=\"panel\" id=\"rm\">",
+     "  <div class=\"controls\">",
+     "    <button id=\"rmNext\" class=\"primary\" type=\"button\">Next round</button>",
+     "    <button id=\"rmTen\" type=\"button\">10 rounds</button>",
+     "    <button id=\"rmReset\" type=\"button\">Back to round 0</button>",
+     "  </div>",
+     "  <canvas id=\"rmChart\" width=\"1000\" height=\"220\" style=\"width:100%;height:auto;border:1px solid var(--line);background:var(--surface)\" aria-label=\"Binary digits of the call counts along the word\"></canvas>",
+     "  <div class=\"cap\">Horizontal: the tokens of the word, from the head (left) to the far end (right). Vertical: binary digits of the C-count n (blue V, orange K, green Q) and of the D-count x (grey).</div>",
+     "  <div class=\"log\" id=\"rmLog\" style=\"font-family:var(--mono);font-size:.82rem;white-space:pre;overflow-x:auto\"></div>",
+     "</div>",
+     "<script>",
+     "(function () {",
+     "  \"use strict\";",
+     "  var $ = function (id) { return document.getElementById(id); };",
+     "  var TOK = { V: [1, 1, 0, 0], K: [0, 0], Q: [1, 0] };",
+     "  function decode(c) {",
+     "    var n = c.length; while (n && c[n - 1] === 0) n--;",
+     "    var out = \"\", i = 0, g = function (k) { return k < n ? c[k] : 0; };",
+     "    while (i < n) {",
+     "      var a = g(i), b = g(i + 1);",
+     "      if (a === 1 && b === 1) { if (g(i + 2) || g(i + 3)) return null; out += \"V\"; i += 4; }",
+     "      else if (a === 1) { out += \"Q\"; i += 2; }",
+     "      else if (b === 0) { out += \"K\"; i += 2; }",
+     "      else return null;",
+     "    }",
+     "    return out;",
+     "  }",
+     "  function bits(v) { return v === 0n ? 0 : v.toString(2).length; }",
+     "  function round(u) {",
+     "    var toks = (u + \"K\".repeat(8 + 2 * u.length)).split(\"\"), N = toks.length;",
+     "    var x = 0n, xs = [], mid = [];",
+     "    for (var i = 0; i < N; i++) {",
+     "      xs.push(x); var t = toks[i], odd = (x & 1n) === 1n;",
+     "      if (t === \"V\") { mid.push(\"V\"); x = 2n * x + 1n; }",
+     "      else if (t === \"K\") { mid.push(odd ? \"Q\" : \"K\"); x = x >> 1n; }",
+     "      else { mid.push(odd ? \"K\" : \"Q\"); x = (x + 1n) >> 1n; }",
+     "    }",
+     "    var mode = new Array(N), m = \"A\";",
+     "    for (i = N - 1; i >= 0; i--) { m = (mid[i] === \"Q\" && m === \"A\") ? \"B\" : \"A\"; mode[i] = m; }",
+     "    var n = 2n, ns = [], cells = [1, 1, 0], ok = true, lastQV = -1;",
+     "    for (i = 0; i < u.length; i++) if (mid[i] !== \"K\") lastQV = i;",
+     "    for (i = 0; i < N; i++) {",
+     "      ns.push(n); var left = i + 1 < N ? mode[i + 1] : \"A\", t2 = mid[i];",
+     "      if (t2 === \"V\") {",
+     "        if (n === 0n) ok = false;",
+     "        if (left === \"A\") { cells.push(0, 1, 1, 0); n = 2n * n; }",
+     "        else { cells.push.apply(cells, (n & 1n) ? [0, 0, 0, 1] : [0, 1, 0, 1]); n = 1n + 2n * ((n - 1n) >> 1n); }",
+     "      } else if (t2 === \"K\") {",
+     "        if (left === \"A\") { cells.push(0, (n & 1n) ? 1 : 0); n = n >> 1n; }",
+     "        else { cells.push(0, n ? 1 : 0); n = n ? 2n * n - 2n : 0n; }",
+     "      } else {",
+     "        if (left === \"A\") { cells.push(1, 0); if (i > 0 && mid[i - 1] !== \"V\" && ns[i - 1] === 0n) ok = false; }",
+     "        else { cells.push.apply(cells, n ? [0, 1] : [1, 0]); n = n ? 2n * n - 1n : 0n; }",
+     "      }",
+     "    }",
+     "    var nu = decode(cells);",
+     "    return { xs: xs, ns: ns, mode: mode, mid: mid, next: ok ? nu : null, lastQV: lastQV };",
+     "  }",
+     "  var r = 0, u = \"VKQ\", R = null;",
+     "  var COL = { V: \"#2f6fd6\", K: \"#e08a1e\", Q: \"#2e9b57\" };",
+     "  function draw() {",
+     "    R = round(u);",
+     "    var cv = $(\"rmChart\"), ctx = cv.getContext(\"2d\"), W = cv.width, H = cv.height, k = u.length;",
+     "    ctx.clearRect(0, 0, W, H);",
+     "    var nb = [], xb = [], mx = 1;",
+     "    for (var i = 0; i < k; i++) { nb.push(bits(R.ns[i])); xb.push(bits(R.xs[i])); mx = Math.max(mx, nb[i], xb[i]); }",
+     "    var px = function (i) { return 30 + (W - 40) * (i + 0.5) / k; }, py = function (b) { return H - 20 - (H - 40) * b / mx; };",
+     "    ctx.fillStyle = \"#888\"; ctx.font = \"12px sans-serif\"; ctx.fillText(mx + \" bits\", 2, 14); ctx.fillText(\"0\", 2, H - 20);",
+     "    ctx.strokeStyle = \"#ccc\"; ctx.beginPath(); ctx.moveTo(30, H - 20); ctx.lineTo(W - 10, H - 20); ctx.stroke();",
+     "    var w = Math.max(1, (W - 40) / k);",
+     "    for (i = 0; i < k; i++) { ctx.fillStyle = \"#bbb\"; ctx.fillRect(px(i) - w / 2, py(xb[i]), Math.max(1, w * 0.9), 1.5); }",
+     "    for (i = 0; i < k; i++) { ctx.fillStyle = COL[u[i]]; ctx.fillRect(px(i) - w / 2, py(nb[i]) - 1, Math.max(1, w * 0.9), 2.5); }",
+     "    var head = u.length > 90 ? u.slice(0, 60) + \" … \" + u.slice(-25) : u;",
+     "    var s = \"round \" + r + \": \" + u.length + \" tokens (V \" + (u.split(\"V\").length - 1) + \", K \" + (u.split(\"K\").length - 1) +",
+     "      \", Q \" + (u.split(\"Q\").length - 1) + \")\\nword  \" + head +",
+     "      \"\\nC-calls at the last V or Q: about 2^\" + (bits(R.ns[R.lastQV]) - 1) + \"\\n\\n i  token  D-units x   answers  C-calls n\\n\";",
+     "    for (i = 0; i < Math.min(k, 14); i++) {",
+     "      var xs = R.xs[i].toString(), nsx = R.ns[i].toString();",
+     "      if (xs.length > 12) xs = \"2^\" + (bits(R.xs[i]) - 1) + \"…\"; if (nsx.length > 12) nsx = \"2^\" + (bits(R.ns[i]) - 1) + \"…\";",
+     "      s += (\" \" + i).slice(-2) + \"  \" + u[i] + \"      \" + (xs + \"           \").slice(0, 12) + R.mode[i] + \"        \" + nsx + \"\\n\";",
+     "    }",
+     "    if (k > 14) s += \" …\\n\";",
+     "    if (!R.next) s += \"\\nThe map stops here: some C-calls died out.\";",
+     "    $(\"rmLog\").textContent = s;",
+     "  }",
+     "  function step(t) { for (var j = 0; j < t && R.next && u.length < 40000; j++) { u = R.next; r++; R = round(u); } draw(); }",
+     "  $(\"rmNext\").addEventListener(\"click\", function () { step(1); });",
+     "  $(\"rmTen\").addEventListener(\"click\", function () { step(10); });",
+     "  $(\"rmReset\").addEventListener(\"click\", function () { r = 0; u = \"VKQ\"; draw(); });",
+     "  draw();",
+     "})();",
+     "</script>",
+     "<table><tr><th>round</th><th>step</th><th>tokens</th><th>word</th></tr><tr><td>0</td><td>29</td><td>3</td><td><code>VKQ</code></td></tr><tr><td>1</td><td>188</td><td>6</td><td><code>VVVQQQ</code></td></tr><tr><td>2</td><td>1,731</td><td>12</td><td><code>VVVVVVQQKQQQ</code></td></tr><tr><td>3</td><td>18,336</td><td>20</td><td><code>VVVVVVVVKVVQKKQQQQQQ</code></td></tr><tr><td>4</td><td>152,357</td><td>30</td><td><code>VVVVVVVVQVVVKKVVVVQKKQQKQQQQQQ</code></td></tr><tr><td>5</td><td>7,944,074</td><td>44</td><td><code>VVVVVVVVVKVVVVVVVVKKKVVVVVQKKKKQKQQQQQQQQQQQ</code></td></tr><tr><td>27</td><td>2.9·10<sup>173</sup></td><td>1,958</td><td>(checked against the clock simulator)</td></tr><tr><td>40</td><td>10<sup>1,180</sup></td><td>12,772</td><td></td></tr><tr><td>61</td><td>10<sup>22,683</sup></td><td>254,324</td><td>exactly half of the tokens are V</td></tr></table>"
     ]
    },
    {
@@ -184,7 +299,8 @@
     "heading": "What halting would take",
     "html": [
      "<p>The only halting transition is F on 1. F is entered only from E on 1 (0LF), and E only from C on 1 (0LE): the machine halts exactly when C reads a 1 with two 1s to its left, <code>1 1 C&gt;1</code>.</p>",
-     "<p>A normal tick never halts: the Lean theorem says it reaches its end. So a halt can only come at the end of a phase, in the trip that does not come back or in what follows it before the next visit of the left end. The accelerated run simulates exactly those parts cell by cell, and none of the 43 phase ends halted. Whether a later one does depends on the word the earlier phases built, which looks irregular: the question is open.</p>"
+     "<p>No token rule of the round reaches that configuration. So a round can only go wrong where its calls run out. If a V gets no C-call, or the right neighbour of a Q that stays <code>10</code> gets none, the new tape no longer decodes into tokens, and the map stops. Tests on 20,000 random words found that this is exactly when the map fails. A halt therefore needs a round whose C-calls die out before the last V or Q of the word.</p>",
+     "<p>In the run the calls never come close to dying out. The C-count roughly doubles along the many Vs and halves only at a K whose left neighbour answers A. At the far end of the word it is still about 2<sup>710</sup> in round 30, and the margin grows from round to round. Whether it always stays positive is the open question. A proof like the sibling's would need a set of words, closed under the round map, that keeps the count positive.</p>"
     ]
    },
    {

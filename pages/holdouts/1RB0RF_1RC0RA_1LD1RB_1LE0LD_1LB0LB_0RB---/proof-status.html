@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 21 November 2026.</p>
+    <p class="asof">Status as of 4 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -156,6 +156,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Clock run: no halt to 3.91·10<sup>162</sup> steps</h3>
         <p>The exact accelerated clock simulator agrees with tools/c/tmrun.c at all 90 visits of the clock end in the first 2&middot;10<sup>9</sup> steps and follows the run past 3.91·10<sup>162</sup> steps (28 phases) without a halt. A halt can only come at a phase end, when a trip does not return.</p>
         <p class="where"><code>holdouts/R02-clock-word/py/runx.py</code>, <code>out/run_1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---.txt</code></p>
+      </div>
+      <div class="card">
+        <h3>The round map of the same table runs this machine</h3>
+        <p>This is the table of 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- started in state E, in a mirror. The exact round map found for that machine (token rules proved in Lean for every number of calls there) runs this one from its first round word <code>VQQ</code> at step 34. It agrees with the plain run at the first 8 round starts. A halt needs a round whose calls die out before the last V or Q of the word.</p>
+        <p class="where"><code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 8 --start E</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>24,484</sup> steps (round map, 62 rounds)</h3>
+        <p>The round map follows the run for 62 rounds; the word of round 62 has 275,750 tokens. Every assumption of the map is asserted at every token.</p>
+        <p class="where"><code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 63 --start E</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

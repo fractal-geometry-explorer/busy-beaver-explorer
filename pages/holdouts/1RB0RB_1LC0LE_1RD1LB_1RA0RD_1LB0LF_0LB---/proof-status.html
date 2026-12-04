@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its run is a <em>clock</em>: a block of 1s at the left end grows by two cells per tick, and tick k rewrites the word to the right of the block by applying one fixed map P to it exactly 2<sup>k</sup> times. P is a single trip of the head into the word and back. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 1 December 2026.</p>
+    <p class="asof">Status as of 4 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -166,6 +166,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Cycles done by doubling: no halt in 2.260·10<sup>98</sup> steps</h3>
         <p><code>cycles.py</code> treats the run from one tick with k = 0 to the next as a cycle, and memoizes 2<sup>j</sup> cycles on the cells they read, in the outer run and inside the P-steps. It follows the run into the 26th phase, which starts at step 2.260·10<sup>98</sup>, without a halt. Up to step 10<sup>17</sup> it gives the same 221 visits as <code>clock.py</code>, and the same whole tape after each of its 151 jumps.</p>
         <p class="where"><code>python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/cycles.py 1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB--- 0 100</code>; <code>0 check 1e17</code></p>
+      </div>
+      <div class="card">
+        <h3>The round map of the same table runs this machine</h3>
+        <p>This is the table of 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- started in state B. The exact round map found for that machine (token rules proved in Lean for every number of calls there) runs this one from its first round word <code>KQ</code> at step 8. It agrees with the plain run at the first 8 round starts. A halt needs a round whose calls die out before the last V or Q of the word.</p>
+        <p class="where"><code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 8 --start B</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>26,210</sup> steps (round map, 64 rounds)</h3>
+        <p>The round map follows the run for 64 rounds; the word of round 64 has 295,996 tokens. Every assumption of the map is asserted at every token.</p>
+        <p class="where"><code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 65 --start B</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

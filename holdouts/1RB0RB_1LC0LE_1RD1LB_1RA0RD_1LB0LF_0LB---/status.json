@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its run is a <em>clock</em>: a block of 1s at the left end grows by two cells per tick, and tick k rewrites the word to the right of the block by applying one fixed map P to it exactly 2<sup>k</sup> times. P is a single trip of the head into the word and back. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 1 December 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The clock is proved in Lean for every k and every word: if P takes the word through 2<sup>k</sup> trips, the tick happens, in an exactly known number of steps. What P does to the word over many trips, and what happens when a trip does not come back (the end of a phase), is not proved. An exact accelerated simulator, checked against the direct one at every visit of the left end in the first 2·10<sup>10</sup> steps, follows the run through 14 phases to 3.634·10<sup>18</sup> steps. Doing the repeated rounds of ticks by doubling, it follows the run into the 26th phase, past 2.260·10<sup>98</sup> steps, without a halt."
  ],
@@ -80,6 +80,18 @@
    "title": "What the word does",
    "text": "The word mixes blocks 1, 1^3, 1^5, 1^7, … with double 0s; P is irregular (trip costs 36, 1010, 36, 46, …), and some trips rewrite a long stretch. Not identified.",
    "where": "the accelerated run"
+  },
+  {
+   "level": "trusted",
+   "title": "The round map of the same table runs this machine",
+   "text": "This is the table of 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- started in state B. The exact round map found for that machine (token rules proved in Lean for every number of calls there) runs this one from its first round word <code>KQ</code> at step 8. It agrees with the plain run at the first 8 round starts. A halt needs a round whose calls die out before the last V or Q of the word.",
+   "where": "<code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 8 --start B</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>26,210</sup> steps (round map, 64 rounds)",
+   "text": "The round map follows the run for 64 rounds; the word of round 64 has 295,996 tokens. Every assumption of the map is asserted at every token.",
+   "where": "<code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 65 --start B</code>"
   },
   {
    "level": "open",
