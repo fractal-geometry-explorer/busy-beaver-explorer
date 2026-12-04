@@ -122,10 +122,8 @@ mode `?`. The next phase resets L1:
 
 If L2 has b ≤ 1 as well, the reset reaches L2 (a two-level cascade): L1 behaves as if b were one larger (it resets
 one phase later, at b ≤ 0) and its new sum is A + b − c instead of A + b + 1 − c; L2 = (a, b2) becomes
-(c2, a + b2 + 1 − c2) with c2 = 6 for b2 = 0 and 2 for b2 = 1; L3 ticks. Deeper cascades (L3 out of room too) are
-partly decoded only: with L2 = (a, 0) the pattern goes on (L2 becomes (2, a − 2), the deepest level reset gets the
-+1, the next ticks), but with L2 = (a, 1) the run keeps L2 at (a, 0) and turns all of L3 into `100`s, and the
-right end of the tape has its own forms. Those phases are left to the exact machine.
+(c2, a + b2 + 1 − c2) with c2 = 6 for b2 = 0 and 2 for b2 = 1; L3 ticks. Deeper cascades follow one general
+carry rule, below.
 
 Checks: all 503 first-level resets of the 60,000-phase run match; 1,404 constructed two-level cascades match; the
 constructed starts of `check_frontmap.py lsynth` (3,240 level states, three phases each by the rules and exactly)
@@ -140,14 +138,60 @@ With the rules the hybrid needs the exact machine only for deep cascades, and it
 minutes** (`check_frontmap.py ldeep 800000`), front y with **180,297 digits** (more than 10^360,000 steps), **no
 halt**; 55 phases were run exactly (the small-y start and the three-level cascades, one about every 100,000
 phases). L1 then has about 1,800 words and resets about every 900 phases; L2 has about 80 and resets about every
-40 resets of L1. The levels behind them are still the handful seen at 60,000 phases.
+40 resets of L1. The levels behind them are still the handful seen at 60,000 phases. With the carry rule below (`check_frontmap.py
+lfdeep 800000`, seven minutes) the same run needs the exact machine only for the 13 phases of the small-y start.
+
+**The carry counter** (`py/carry.py`). Each reset of L1 sends one carry into L2, and the levels L2, L3, ... handle
+it as a counter D of their own. A carry into a level (a, b):
+
+- b ≥ 2: it ticks to (a + 2, b − 2) and the carry stops (the level *absorbs* it);
+- b = 0: the level resets to (6, a − 5) if the next level absorbs the carry and to (2, a − 2) if not, and the carry
+  goes on to the next level;
+- b = 1 and the next level absorbs: the level resets to (2, a) and the carry goes on;
+- b = 1 and the next level does not absorb (a *borrow*): the level drops to (a, 0) and stops resetting; the next
+  level (c, d) becomes (0, c + d) if the level after it does not absorb either, else (0, c + 2) if d = 1, else
+  `11 11 11 11 (100)^(c−1)`, which is the level (4, c − 3) spelled differently; the carry goes on after it.
+
+So "absorbs" is: b ≥ 2, or b = 1 and the next level does not absorb. L1 sees D only through one bit, whether L2
+resets: if it does, L1 resets one phase later (b + 1 in place of b) and its new sum is A + b in place of A + b + 1;
+with that, `carry.lstep_full` decides every phase except the 13 of the small-y start and those in which the carry
+reaches the right end of the tape. Two facts make this a reduction:
+
+- **D does not depend on the front.** The phases that carry into D see y only through its residue and the mode,
+  and D's result never depends on them: 40 states of D met in the run, each put behind 36 fronts (N and E, four
+  values of p or k, three residues, three L1 values) and run exactly, give one result each (`check_frontmap.py ddet`,
+  a few minutes). So the machine is the front map plus L1, driven by y, and a carry counter
+  D that ticks once per L1 reset whatever the front does.
+- **The right end of the tape has four shapes.** Read the last four levels and the tail. Whatever sequence of
+  carries and borrows arrives from the left, the rule decides every input until one reaches the end of the tape;
+  that input is run exactly (with the level before it set to 6, 7, ..., 13, 21, 22 or 60, all with one result) and
+  leaves the end in one of the same four shapes: `(0,6),(2,2),(2,2)` + `110110110 10111111`,
+  `(4,0),(0,4),(2,1),(2,1)` + `110 0`, `(2,4),(2,2),(2,2)` + `110110110 10111111` and `(0,6),(4,0),(2,1),(2,1)` +
+  `110 000`, 22 states in all and 10 exact end events (`check_frontmap.py gadget`, under a second).
+
+Checks: the rule against the exact machine on 2,364 built three- and four-level cascades, on every carry that resets
+L2 in a run of D alone (1,000,000 carries, 2,108 resets of L2 run exactly, 15 s, `check_frontmap.py dcount`), and
+in the hybrid (`check_frontmap.py lfull 60000`: 983 resets checked exactly, all equal; the same check over 400,000
+phases ran 2,587 resets exactly, all equal, and left only the 13 phases of the small-y start to the machine). D alone was run for
+200,000,000 carries without a halt; the end of the tape was reached 11 times.
+
+**What a non-halting proof now needs.** Every phase is one of: a normal phase (the front map), an L1 reset (the
+shifted front map, L1's new value, one carry into D), a carry inside D (the rule above), or one of the 10 end
+events. L1's b at a reset is always in the range the rules cover (−2 ... 1 after an E phase, 0 or 1 after an N
+phase, since a normal phase takes 2 or 4 from b only while b + shift ≥ 2). None of these rules halts in any of the
+checks above. So the machine runs forever if each of these finitely many rules holds for all values of its
+parameters. That is a list of symbolic theorems like `lean/Reset.lean`: the four
+remaining front-map rows, the L1 reset for E phases and with L2 resetting, the carry cases (tick, two resets,
+borrow with three outcomes) behind an arbitrary front, and the 10 end events with the level before them as a
+parameter. Nothing in it depends on the Collatz-like residues: they only choose which rule applies, and every
+choice is covered.
 
 **No reset halts for any residue of y.** A level reset sees the front only through its residues. Every distinct
 state just before a reset in the first 12,000 hybrid phases (238 of them: mode, p or k, L1 and the levels behind
 it) was rerun exactly with y replaced by each of 1000, ..., 1026 (all residues mod 27) until the run was back in a
 phase with room: 14,187 exact runs, **no halt** and no run that failed to come back (`check_frontmap.py resets`).
-So in every reset context met so far, no residue of the front leads to the halting transition: a halt would need a
-reset context that has not occurred yet (a deeper level running out in a new combination).
+So in every reset context met so far, no residue of the front leads to the halting transition; with the carry
+counter above, the reset contexts are all of the same few kinds.
 
 **H2 (tower counts by remainders): does not apply.** Nothing here is a tower: the levels stay small (hundreds of
 words) and the only large number is the front y, which grows by 4/3 or 8/3 per phase and is cheap to keep exactly (a
@@ -204,6 +248,9 @@ python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py 
 python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py levels 60000 # level rules vs exact, 70 s
 python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py ldeep 800000 # level rules, 6 min
 python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py lsynth       # 3,240 built level states (15 min)
+python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py gadget       # the four end-of-tape shapes (1 s)
+python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py dcount 1000000 # carry rule vs exact (15 s)
+python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py lfull 60000  # all rules vs exact (70 s)
 ```
 
 ## Layout
@@ -219,7 +266,8 @@ python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py 
 | `py/gen_rules.py` | writes `lean/Rules.lean` |
 | `py/run_accel.py` | the accelerated run |
 | `py/frontmap.py` | the decoded front map (N and E phases), the level-reset rules (`lstep`), the tape reader, and the hybrid runs (`hybrid`, `lhybrid`) |
-| `py/check_frontmap.py` | checks of the front map and the level rules: `exact`, `synth`, `deep`, `resets`, `h2`, `levels`, `ldeep`, `lsynth` |
+| `py/carry.py` | the carry counter: `carry`, `absorbs`, `lstep_full` (the phase rule with every cascade), the end of the tape (`gadget_closure`) |
+| `py/check_frontmap.py` | checks of the front map and the level rules: `exact`, `synth`, `deep`, `resets`, `h2`, `levels`, `ldeep`, `lsynth`, `gadget`, `dcount`, `lfull`, `lfdeep`, `ddet` |
 
 ## Pages
 
@@ -231,11 +279,10 @@ python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py 
 1. Finish the four new rows of the front map in Lean. `cleanC2` covers the start; still to do are the phase of the
    small front p + 1 against `twin` (three cases by p mod 3), the secondary bouncer (p/2 rounds, an induction like
    `phase`), the copying phase (two `100`s per round, about y/2 rounds) and the end, then the same for E phases.
-2. Decode the deeper cascades (L3 and beyond out of room, L2 = (a, 1) with the all-`100` L3, and the right end of
-   the tape); the first- and second-level resets are done (`frontmap.lstep`). With those the level machine is closed.
-   Then prove the E-mode resets and the two-level cascade in Lean like `lean/Reset.lean`.
-3. A closed-set proof: since no reset context halts for any residue of y (above), try to show that the set of
-   level configurations (y abstracted to "large, any residue") is closed under the phase and reset rules.
+2. Prove the carry rule (`py/carry.py`) in Lean like `lean/Reset.lean`: the six carry cases behind a symbolic
+   front, the E-mode L1 resets, and the 10 end events with the level before them as a parameter.
+3. Put the pieces together as a closed-set proof (see "What a non-halting proof now needs"): an invariant on the
+   level list (every level of D has a + b ≥ 6, the end in one of the four shapes) preserved by every rule.
 
 <!-- related machines: written by holdouts/related.py -->
 
