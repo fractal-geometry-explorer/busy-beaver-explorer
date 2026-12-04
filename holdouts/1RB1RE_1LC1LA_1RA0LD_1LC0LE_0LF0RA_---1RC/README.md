@@ -166,6 +166,17 @@ from 5,000 nodes at 100 digits to 7.3·10^6 at 200; `py/events.py program` in th
 Observed on other counters (not proved, and no guide to this one): of 300 random counters of 30 to 60 digits
 followed to their first halt or conversion, 170 end in a halt.
 
+**Only the first ~10^6 carries into the tail matter, and the outcome is not a remainder of n** (4 December,
+`c/tailexit.c` in the folder of 74982; computed). Write the counter as 1^n t with t = 0, the 60 marks, 1 (62 digits).
+Digit by digit, the carries that pass the ones form a stream of states a, b, c, and each digit is a two-state
+transducer on that stream. With the real tail and n = 0..43 ones in place of 410,922, the tail absorbs between
+7·10^4 and 9·10^5 carries of the stream before one passes, and the event is a conversion 36 times, an extension
+5 times (n = 12, 25, 27, 30, 37) and a halt 3 times (n = 6, 13, 19); for no m = 2..12 is the outcome a function of
+n mod m (these agree with `Exits().fate` of `py/events.py` for n = 0..13). So the next event is the image under the
+62 tail digits of the first ~10^6 carries that pass 410,922 ones; the description of that stream grows like 2^(0.1 n)
+(above), and a remainder of n does not decide it, which rules out carrying the tower by residues as in busycoq PRs
+64 and 66 (`/mnt/project-files/notes/tower-residues/H2_APPLICABILITY.md`).
+
 ## Status
 
 - **Kernel:** `step_none_iff`, `blank_runs_kernel` (`lean/Blank.lean`); `halts_iff_edge` (`lean/Edge.lean`).
