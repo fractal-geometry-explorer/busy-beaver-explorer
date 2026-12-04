@@ -132,6 +132,41 @@ python3 tools/py/eqvscreen/perturb_pair.py 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0L
     1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- EFBCAD x.txt 20 39 400 1
 ```
 
+## Follow-up: both open machines run past their partners' halts
+
+- **One more table identity.** The two open machines are one table too: `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` is
+  `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` under A→B, B→C, C→D, D→E, E→A. Mirrored, both are
+  `o_tm = 1LB1RD_1LC0RA_0LD1LB_1LE0LF_0RA1RE_---0LA`, started in A (PR 82's open partner) or in B (PR 93's), just as
+  the halting partners are `src_tm` started in B or C.
+- **The open table carries the partner's tape with one extra 1 next to the head.** In the mirrored frame the open
+  machine's forms are `CfgR = l {E}> 10100 r`, `CfgL = l <{B} 11 r` and `CfgJ = l <{C} 1100 r`, against PR 82's
+  `l {A}> 0100 r`, `l <{B} 1 r` and `l <{C} 100 r`. With these forms all 21 macro rules of busycoq PR 82 and its 6
+  scan lemmas hold for `o_tm` (raw states A,R / B,L / C,L of `src_tm` become E,R / B,L / C,L of `o_tm` with a 1 put
+  in front of `r`). They passed 200 random tests each (random far tape, parameters up to 6), and the thread
+  "Build a trusted Quick_Sim-style simulator" proved each of them for all parameters by symbolic simulation, independently
+  of the engine (PR 813, `tools/tqs/pr82_open_rules.py`). All 18 tape rules of PR 93 check with the same forms.
+- **Engines for the open table.** `OD2.v` is PR 82's file reduced to its definitions, with raw steps on `o_tm` and three
+  extra modes for the mapped raw states; the macro steps are PR 82's, unchanged. `OD3.v` is the same change to PR 93's
+  file. All 7,139 `OD2` states with tapes up to 3,000 cells occur, in order, in the first 9.2 million steps of direct
+  simulation of `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`; `OD3`'s first states also occur exactly.
+- **PR 82 pair.** PR 82's own engine (Coq 8.20.1, `vm_compute`) halts `1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---`
+  at fast step 2,160,350, on a tape of about 5.4·10^72 cells. The halt comes at the end of a round trip over the whole
+  tape: the last right record is about 4,770 fast steps before the halt, the head reaches the far end about 1,440 fast
+  steps before it, and the machine stops (state F reading 1) 1,264 cells from the frontier. `OD2` runs
+  `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` for 33,554,432 fast steps without halting, to a tape of about 2^872
+  (≈ 10^262) cells.
+- **PR 93 pair** (thread "Find equivalent reduced machine models", `pr93-open/RESULT.md`). Side by side, log2 of the
+  tape length is the same for both machines up to 2^20 fast steps (990 at 1,048,576). The partner
+  `1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---` halts at 2,452,241 (about 2^1400 cells), while
+  `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` is still running at 4,194,304 fast steps on about 2^1839 ≈ 10^553 cells.
+- **Verdict.** Neither open machine halts where its partner does; both run on far past it. Neither pair gives a
+  halting lead, and both machines stay open. What is still missing for a rigorous statement: the soundness of the
+  composed engine for `o_tm` (PR 82's call and digit lemmas are proved from the 21 rules with arbitrary far tape, so
+  porting their proofs should be mechanical), and anything about what happens after the runs end.
+
+Files: `eqv-screen-20261204/followup-pr82-pr93-f10/pr82-engine/` (PR 82 pair: `OD2.v`, `PD.v`, queries, `rules.py`,
+`scans.py`, `verify_dump.py`) and `pr93-open/` (PR 93 pair) in the project folder.
+
 ## Method
 
 **Signature.** Run every machine from blank tape for 10^9 steps (`tools/c/recseq.c`). Each time the head sets a new
