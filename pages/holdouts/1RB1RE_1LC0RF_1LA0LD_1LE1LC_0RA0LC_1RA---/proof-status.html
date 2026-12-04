@@ -176,6 +176,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>All tapes with one or two digits, blocks 1..4 and n0 = 2..12: 136 halt within 10<sup>7</sup> steps. 300 random tapes with 2..7 digits and the block after digit i up to 4<sup>i+2</sup>: 22 halt within 10<sup>150</sup> steps, 20 of them at steps of 6 to 25 digits, one near 10<sup>52</sup> and one near 10<sup>89</sup>.</p>
         <p class="where"><code>py/perturb.py</code></p>
       </div>
+      <div class="card">
+        <h3>Same tapes as 1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD at every left turn</h3>
+        <p>At every left turn of the head the whole tape equals that of <a href="../1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/explainer.html"><code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code></a> at its corresponding turn (29 of 30 left turns, all but the first, through 2·10<sup>11</sup> steps of each machine; <code>tools/c/tapeeq.c</code>), although the right sweeps of the two machines write different tapes. Observed, not proved.</p>
+        <p class="where"><code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

@@ -1,0 +1,110 @@
+# Equivalence screen at the level of reduced systems (4 December 2026)
+
+Item 1 of `notes/next-30-20261204.md`: look for holdouts that follow the same reduced system as another holdout or as
+a decided machine, up to renaming of modes, mirroring and affine changes of the counts. The cell-level re-sync screen
+of [EQUIVALENCES.md](EQUIVALENCES.md) only finds pairs whose tapes agree cell by cell; this one does not need that.
+
+**Result.** The screen recovers the known relations (96% of busycoq's equivalence classes that it can test) and finds
+four new relations among open holdouts. None decides a machine. One of them transfers a much deeper run:
+
+| Pair | Family | Relation found | Evidence | Level |
+|---|---|---|---|---|
+| `1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD` and `1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA` | R15 (3/2 map with a word) | The same orbit of the same map: at every phase the word is the same and the counters differ by exactly one (k = n + 1). The two word maps agree on every word state reachable without passing `11111` or `1111011`, including the halting entries reached that way; they part only after those words. | Joint run of both trusted phase maps for 2,000,000 phases with exact integers: the correspondence holds at every phase, 42 joint word states, no halt. Joint breadth-first search over all parity sequences: no disagreement before the word `11111`. | trusted |
+| `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD` and `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` | R04 (base-4 counters with timers) | Identical tapes at every left turn. The tables are the same up to the renaming A→F, B→A, C→B, D→C, E→D, F→E except in two transitions (X's C1 and E1); both halt only on reading a 1 in the renamed state. The right-going sweeps differ (X writes long runs of 1s that Y does not), and the left sweeps restore the same tape. | Whole-tape comparison at every left turn: equal at 29 of 30 (all but the first), through 2·10^11 steps of each machine. | heuristic (simulation) |
+| `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA` and `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA` | F10 (block-splitting mess) | X is Y with every block of ones doubled: at every right turn, X's list of 1-runs is exactly twice Y's (1^2 for 1^1, 1^234 for 1^117, ...). X takes about 6 times as many steps. | List of 1-runs compared at every right turn: 473 of 474 agree (all but the first), through 1.2·10^11 steps of X and 2.0·10^10 of Y. | heuristic (simulation) |
+| `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`, `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`, `1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC` (F07) with `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF`, `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` (R06) and the halting `1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---`, `1RB0LE_1RC1RB_1LD0RE_1LA1LC_1RB0LF_0LC---`, `1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---` | the PR 93 chaotic-bell cluster | Three groups with identical left turning points: (a) open `1RB1LD_1RC0LA_...` with halting `1RB0LE_1RC1RA_1LD0RE_...`; (b) open `1RB0LE_0RC1RA_...` and `1RB1RE_1RC0RF_...` with halting `1RB1RD_1LC0RE_1LD1LC_1RA0LE_...`; (c) open `1RB0RF_0LC1LB_...` with open `1RB0RF_0LC---_...` (offset by one cell). Three open machines are, at this resolution, on the same run as a machine known to halt. | Left extents equal at the last 90 to 94 turns of 3·10^10-step runs. | heuristic (simulation) |
+
+What follows from each:
+
+- **R15 pair.** The 2,000,000-phase run of `1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA` (no halt, k with 1.17 million
+  bits, about 10^704,000 steps) is also a run of `1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD`, whose own deepest run was
+  20,000 phases of its map (3.08·10^210,185 steps with the region-memo accelerator). Both rest on trusted phase
+  tables read off simulation. The two machines halt together as long as the orbit never reaches the word `11111` (or
+  `1111011`); the 42-phase route to a halt that both pages describe is the same route. A proof would need both
+  phase maps in Lean (only the zigzag rounds are proved today) and then a statement about the joint word graph.
+- **R04 pair.** If the left-turn tapes agree forever, the halts agree as well (both machines halt on the same read in
+  corresponding states, and the halting read happens on a left sweep in both runs). `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---`
+  has been run to 10^70,169 steps with an accelerator; `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD` only to 3.19·10^314.
+  The left-turn relation is not yet proved, so the deeper run does not transfer yet. A proof could go through the
+  sweep rule that is proved in Lean for `1RB1RE_...`: show that X's right sweep followed by its left sweep has the
+  same effect on the tape as Y's.
+- **F10 pair.** One question instead of two, if the doubling holds: X's run is Y's with each 1 replaced by 11 away
+  from the head. The obvious proof is a simulation relation up to the homomorphism 1 → 11, 0 → 0 with a bounded
+  defect near the head. Nothing about either machine is proved yet beyond its Lean blank-tape prefix.
+- **PR 93 cluster.** Following the same turning points as a halting machine means the open machine reaches the
+  configurations where the halting one stops; whether it stops there depends on the transitions in which they differ.
+  `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` was already known to be "PR 93's table with its halt moved". New:
+  `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` follows the same run (PR 93's), and
+  `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`, whose counter rule was not decoded, follows the run of
+  `1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---`, proved to halt by busycoq PR 82. So PR 82's and PR 93's Rocq engines
+  are the natural tools for these two: drive them to their partner's halting configuration and see what they do
+  there.
+
+Pairs found among machines that are all decided already (busycoq PRs 115 to 119: `1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA`,
+`1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC`, `1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE`,
+`1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA`; and the non-halting `1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA`,
+`1RB0LF_1LC0RD_1LA1LC_---0RE_0RB1RA_1LC1LF`, `1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_0LE1LF`,
+`1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_1LC1LF`) confirm that the screen finds reduced-level relations: the first four
+share DeepMind's pair-stack classes (`PR115_119Dispatch.v`), which the cell-level screen never linked.
+
+Weak matches, not followed up: `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` (F02) with
+`1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` (F03): turning points agree for 21 turns, but they grow almost linearly,
+so the signal is weak, and the tapes look alike without being equal.
+
+## Method
+
+**Signature.** Run every machine from blank tape for 10^9 steps (`tools/c/recseq.c`). Each time the head sets a new
+record on the side opposite to the previous record, write down the side and both extents. This gives two sequences per
+machine, R_i (how far right the head got before turning back the i-th time) and L_i. They depend only on the run, not
+on the names of states or symbols, and they are mirrored by swapping R and L.
+
+**Canonical form.** If two machines follow the same reduced system with counts related affinely (count' = a·count +
+b, the turn index shifted, and a drift linear in i), their second differences satisfy Δ²R' = a·Δ²R. So each window
+of 12 consecutive second differences is divided by its gcd and its sign is normalised; windows that are nearly
+constant or geometric are dropped (every counter would match every other). Windows are hashed (`match.py`); two
+machines sharing windows are candidates. `verify.py` then aligns the whole sequences (shift −60 to 60, same or
+mirrored sides) and measures the longest run up to the end of the data over which Δ² of one is a fixed multiple of
+the other. A pair is reported when both sides agree on at least 95% of at least 30 turns.
+
+**Known relations.** `known.py` joins `related.json` (same table, same run, slowed, same tapes), the `together` list
+of `reductions.json`, busycoq's equivalence classes (`notes/busycoq-eqv-scan-20261204/res.json`) and the sibling
+notes of DeepMind's stack-reduction table. A pair is new when it joins two classes of that union.
+
+**Checks for the candidates.**
+- `tools/c/evcmp.c`: runs two machines turn by turn and compares their lists of 1-runs with a scale factor.
+- `tools/c/tapeeq.c`: compares whole tapes at every left (or right) turn.
+- `couple.py`, `jointorbit.py`, `jointbfs.py` (in `tools/py/eqvscreen/`): couple the two R15 machines' own trusted
+  phase maps (`py/phases.py` of the first, `py/wordmap.py` of the second).
+
+## Positive control and coverage
+
+Signatures were computed for all 608 holdouts and 559 of the 688 busycoq partners of their equivalence classes (the
+last 129 partners were cut off by the time limit; they matter only for the control). Recall on relations where both
+machines make at least 32 turns in 10^9 steps:
+
+| known relation | testable pairs | found |
+|---|---|---|
+| busycoq equivalence classes | 203 | 194 |
+| same tapes (`related.json`) | 26 | 25 |
+| proved together (`reductions.json`) | 2 | 2 |
+| same run (`related.json`) | 2 | 2 |
+| same table, other start (`related.json`) | 61 | 9 (expected: different runs) |
+| DeepMind sibling notes | 28 | 2 (expected: siblings, not equivalences) |
+
+**Coverage.** 197 of the 493 open holdouts make at least 32 turns on each side in 10^9 steps, and 342 make at least
+14. The others (mostly exponential counters, whose tape grows slowly) give sequences too short to compare. For them
+the same idea needs a deeper accelerated run, or an event other than a new record.
+
+## Reproduce
+
+```
+gcc -O2 -o recseq tools/c/recseq.c
+./recseq 1000000000 20000 < machines.txt > rec.txt          # one line per machine (about 1 h on 4 cores for 1,296)
+python3 tools/py/eqvscreen/match.py rec.txt                 # pairs.json
+python3 tools/py/eqvscreen/verify.py rec.txt pairs.json 100000   # verified.json
+python3 tools/py/eqvscreen/report.py 0.95 30 verified.json  # new components with standings
+python3 tools/py/eqvscreen/jointorbit.py 2000000            # the R15 pair, 2,000,000 joint phases (about 4 min)
+```
+
+The raw signatures, `pairs.json` and `verified.json` of this run are in the project folder
+`eqv-screen-20261204/`.

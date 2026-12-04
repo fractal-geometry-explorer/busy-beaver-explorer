@@ -166,9 +166,84 @@ and from there the same round map runs it. This was checked against the plain ru
 The round map follows them with no halt to 10^26,210 steps (started in B, 64 rounds), 10^21,241 steps (C, 62
 rounds) and 10^24,484 steps (E, 62 rounds), each run in about 25 minutes.
 
+**The whole round in Lean (4 December 2026).** `lean/Round.lean` puts the token rules together into whole rounds.
+For any word u, it defines the round from the word alone:
+
+- the D-units (`xnext`);
+- the modes, counted from the far end (`modeW`);
+- the C-calls (`nnext`);
+- the new contents (`finW`).
+
+`round_step` proves that the machine goes from `0 u A>0` to `0 1 1 0 u'' A>0` whenever these conditions hold:
+
+- every V gets a C-call;
+- the first token answers A;
+- the D-units and C-calls die out inside the word padded with Ks.
+
+Here u'' is the new contents. The proof composes the `Seg` rules of `Counts.lean` token by token. The hub takes three
+pieces of 6, 7 and 6 steps, each checked by `rfl`.
+
+`next` is the round map on words. It returns `none` when a condition fails or the new cells do not decode, and
+`next_sound` proves that it follows the machine. With `frames_no_halt` of the shared library this gives:
+
+- **`nonhalt_of_rounds`**: if `next` is defined on every round word, starting from VKQ at step 29, the machine
+  never halts from blank tape.
+- **`reaches_round61`**: by evaluation (`native_decide`), `next` runs 61 rounds from VKQ and ends in a word of
+  254,324 tokens. So the machine reaches the configuration of round 61 without halting. About 10^22,683 steps
+  have passed by then, by the step count of `roundmap.py`.
+
+The Lean map gives the same words as `roundmap.py`; rounds 0 to 7 were compared, as well as the lengths at rounds
+20, 34, 50 and 61.
+
+**What keeps the calls alive.** Read the word as a path: each V is a step up and each K or Q a step down. h_i is the
+height before token i, with h_0 = 0. Every round word of the run is a balanced path (a Dyck word) of a special
+shape:
+
+- it starts with V^a;
+- it never comes back below height a − 1 until its last V;
+- after the last V it goes straight down to 0.
+
+Now let n_i be the number of C-calls into token i, and let m_i be 2 if token i answers B and 1 otherwise. Define the
+potential
+
+  σ_i = m_i · n_i / 2^(h_i).
+
+Here is what each kind of token does to σ. "Q-like" and "K-like" mean the token after its D-units.
+
+| token | left neighbour answers A | left neighbour answers B |
+|---|---|---|
+| V | n → 2n: σ is unchanged | n → n or n − 1: σ loses at most 2^(−h). The next token is a Q-like token that answers B. |
+| K-like | n → ⌊n/2⌋: σ loses at most 2^(−h) | n → 2n − 2: σ becomes 8σ − 8·2^(−h), so it does not fall by more than 2^(−h) while n ≥ 1 |
+| Q-like | n → n: σ is unchanged, because the token answers B and its left neighbour A | n → 2n − 1: σ becomes 8σ − 4·2^(−h), so it does not fall while n ≥ 1 |
+
+A V followed by a V never loses, and Q-like tokens never lose. So **σ_i ≥ 2 − Λ_i**, where Λ_i is the sum of 2^(−h_j)
+over the tokens j < i that are a K or a Q, or a V followed by a K or a Q. Write Λ(u) for the sum over the whole word.
+
+If Λ(u) < 2, every token of the word gets at least one C-call, including the last one. The D-units satisfy the same
+kind of bound: (x_i + 1)/2^(h_i) grows by at most 2^(1−h) at each K or Q. On a balanced word with Λ(u) < 2 this leaves
+x_L ≤ 3 D-units for the blank tape, which can turn at most two tail cells into a Q. The C-calls reach those cells,
+so the n-condition holds and the new word decodes.
+
+In short: **a balanced word that starts with V and has Λ(u) < 2 always has a next round.** `py/potential.py random 3000`
+checks this on 3,000 random words of that kind.
+
+In the run, Λ(u) is just above 1:
+
+- the final descent contributes 1 − 2^(−H);
+- the leading V^a and the token after it contribute 3·2^(−a);
+- everything else is far higher up the path.
+
+`python3 py/potential.py rounds 48` checks σ_i ≥ 2 − Λ_i at every token of rounds 0 to 47. It also checks Λ < 2,
+balance and x_L ≤ 3 in rounds 1 to 47. (Λ(u) − 1)·2^a settles at 3.0235 from about round 20 on, and a grows by 1
+every two rounds. So no halt only needs **Λ(u_r) < 2 for every round r**. That is a statement about the shape of the
+path alone, with no counts in it.
+
+Λ < 2 is not kept by the map on all words: random words with Λ < 2 often map to words with Λ ≥ 2. A proof has to
+describe the words further. The frozen head `V^a s V^8 s V^9 s V^15 ...` and its heights are the place to start.
+
 **Halting.** The only halting transition is F on 1. F is entered only from E on 1 (0LF), and E only from C on 1 (0LE): the machine halts exactly when C reads a 1 with two 1s to its left, `1 1 C>1`. A normal tick cannot halt (it is proved to reach its end), so a halt can only come
 at a phase end. In the round view, a halt needs a round whose C-calls die out before the last V or Q of the word
-(above). Open: whether that ever happens.
+(above). This happens only if Λ(u_r) ≥ 2 for some round word, or if the word stops being balanced. Open: whether that ever happens.
 
 ## Status
 
@@ -192,6 +267,12 @@ Open.
   `Q_C_B`) in the `Seg` form of busycoq PR 48.
 - Trusted computation: `py/roundmap.py`, the exact round map (above): equal to the plain run (rounds 0 to 6), to the
   clock simulator (rounds 0 to 27) and to the machine on 512 random words; no halt to 10^22,682 steps.
+- Lean, kernel (`lean/Round.lean`): `round_step` (the machine follows the round map on every word that meets its
+  conditions), `next_sound`, `blank_to_round0`, `nonhalt_of_rounds` (the round map defined on every round word
+  implies no halt from blank tape). Lean, `native_decide`: `reaches_round61` (the machine reaches round 61, a word of
+  254,324 tokens, without halting).
+- Trusted computation: `py/potential.py`, the potential σ ≥ 2 − Λ at every token of rounds 0 to 47, Λ < 2 on each
+  round word, and the round defined on 3,000 random balanced words with Λ < 2.
 - ngramcps (widths 2–6), `bbtools.ctl` and `bbtools.invariants` (earlier batch runs): nothing.
 
 ## Scripts
@@ -202,20 +283,24 @@ Open.
   with this table); `roundmap.py direct N` and `roundmap.py check REF` compare it with the plain run and with a list
   of exact round words (`rounds.py` with exact step counts).
 - `py/gen_tokens.py > lean/Tokens.lean`: the one-call rules in Lean.
+- `py/potential.py rounds N` / `random N`: the potential σ and the sum Λ on the round words, and the claim "Λ < 2 gives
+  a next round" on random words.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10` — compare with `tmrun` at every visit (a few minutes).
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- run 1000` — the phases up to 10^1000 steps.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/gen_clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` — writes `lean/Rules.lean` and `lean/Clock.lean`.
 
 ## Next steps
 
-The round map is known and its token rules are proved. Left for a proof in the style of busycoq PR 48:
+The round is proved in Lean for every word (`round_step`), so non-halting is now `∀ k, iterF next k VKQ ≠ none`
+(`nonhalt_of_rounds`). By the potential above, it is enough that every round word is balanced, starts with V and
+has Λ(u) < 2. Left:
 
-1. In Lean, the round itself: the modes from the far end (`Side` for the blank tape and the induction over the
-   tokens of a word), the hub, and the re-decoding of the new contents. With the count lemmas this gives "the round
-   word u goes to u' whenever the n-condition holds", for every word.
-2. A set of words that the round map keeps, on which the n-condition holds. The C-count doubles at Vs and halves
-   at Ks whose left neighbour answers A. A bound like PR 48's rational potentials has to show that it stays positive
-   up to the last V or Q. In the run the word is half Vs, and the C-count at the far end has hundreds of bits.
+1. A set of words that the round map keeps, inside {balanced, starts with V, Λ < 2}. The run suggests a frozen head
+   `V^a s V^8 s V^9 s V^15 ...` (s alternating K and Q, a growing by one every two rounds), with the rest of the
+   path far above height a and a straight final descent. Random words of the plain shape are not kept, so the set
+   has to say more about the middle.
+2. The potential lemma in Lean: Λ(u) < 2 and balance give `okW`, the conditions of `next` and decoding.
+   Decoding follows because a final `10` is always preceded by a final ending in `01`.
 3. The same for the three siblings with this table, which follow the same map from their first round word.
 
 ## Pages
@@ -231,6 +316,7 @@ The round map is known and its token rules are proved. Left for a proof in the s
 python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 7
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 62
+cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py && python3 potential.py rounds 48 && python3 potential.py random 3000
 ```
 
 <!-- related machines: written by holdouts/related.py -->

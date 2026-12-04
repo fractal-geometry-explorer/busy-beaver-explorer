@@ -181,6 +181,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran with blocks of 3 cells, from blank tape for 1201 seconds and reached step 3.19&times;10<sup>314</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 23 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD 3 1201</code>; <code>holdouts/regaccel.json</code></p>
       </div>
+      <div class="card">
+        <h3>Same tapes as 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- at every left turn</h3>
+        <p>At every left turn of the head (a new leftmost cell after a new rightmost one) the whole tape equals that of <a href="../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> at its corresponding turn (29 of 30 left turns, all but the first, through 2·10<sup>11</sup> steps of each machine; <code>tools/c/tapeeq.c</code>). The tables agree up to the renaming A→F, B→A, C→B, D→C, E→D, F→E except in C1 and E1, and both halt only on reading a 1 in corresponding states. If the relation holds forever, the two machines halt together and the 10<sup>70,169</sup>-step run of the other machine applies here. Observed, not proved.</p>
+        <p class="where"><code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

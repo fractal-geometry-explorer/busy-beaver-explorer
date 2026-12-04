@@ -124,6 +124,12 @@
    "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD --replay '2b:c@0' --macro 2634000</code>"
   },
   {
+   "level": "trusted",
+   "title": "Same orbit as 1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA: 2,000,000 phases without a halt",
+   "text": "This machine and <a href=\"../1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA/explainer.html\"><code>1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA</code></a> run the same orbit of the same 3/2 map: at every phase the word P here equals the word w there, and k = n + 1. Running both trusted phase maps together with exact integers (<code>tools/py/eqvscreen/jointorbit.py</code>) keeps this correspondence for 2,000,000 phases (n reaches 1.17 million bits, about 10<sup>704,000</sup> machine steps) without a halt. Over every parity sequence the two word maps agree until the word <code>11111</code> or <code>1111011</code> is reached (<code>jointbfs.py</code>), so the two machines halt together unless the orbit reaches one of those words first. Rests on both trusted phase tables; not proved.",
+   "where": "<code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "It halts if and only if the parities of the 3/2 counter ever spell out one of the halting runs of the word dynamics: a Collatz-type question.",

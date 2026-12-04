@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-04",
+ "prs": [],
+ "kind": "structure",
+ "title": "T20: the whole round in Lean, and a potential that keeps the calls alive",
+ "text": "For 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---, <code>lean/Round.lean</code> proves that the machine follows the round map on every token word whose calls reach every V. Its consequence <code>nonhalt_of_rounds</code> says that the machine never halts if the round map is defined on every round word. Lean evaluates the map for 61 rounds. Reading the word as a path (V up, K or Q down) gives a potential σ = m·n/2<sup>height</sup>, which never falls except by 2<sup>−height</sup> at a step down. So the calls cannot die while Λ, the sum of those losses, stays below 2. In the run Λ = 1 + 3.02·2<sup>−a</sup>, where a is the number of leading Vs. What is left is a set of words that the map keeps and on which Λ &lt; 2.",
+ "rests": "lean",
+ "machines": [
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+ ]
+}

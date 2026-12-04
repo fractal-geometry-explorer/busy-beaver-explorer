@@ -187,6 +187,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The closure search of <code>bbtools.ctl</code> with windows of 5 cells is closed but allows halts; the halting abstract configurations constrain the neighbourhood of a halt: a halt (D reading 0) needs the head at the left wall: one 1 to its left and blank tape beyond, <code>01010</code>/<code>01011</code> to the right (only 2 of the abstract configurations can halt). This is the halt at x = 2 of the halving chains. A Python check, not a Lean certificate (the Lean library only has the right-edge and no-halt corollaries, which do not apply).</p>
         <p class="where"><code>python3 -m bbtools.ctl 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA 5</code></p>
       </div>
+      <div class="card">
+        <h3>The run of 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA with every block of ones doubled</h3>
+        <p>At every right turn, the list of runs of 1s on this tape is exactly twice that of <a href="../1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/explainer.html"><code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code></a> at its corresponding turn (1<sup>234</sup> for 1<sup>117</sup>, 1<sup>2</sup> for 1<sup>1</sup>): 473 of 474 right turns agree, all but the first, through 1.2·10<sup>11</sup> steps here and 2.0·10<sup>10</sup> there (<code>tools/c/evcmp.c</code>). If this holds forever, the two machines are one question. Observed, not proved.</p>
+        <p class="where"><code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

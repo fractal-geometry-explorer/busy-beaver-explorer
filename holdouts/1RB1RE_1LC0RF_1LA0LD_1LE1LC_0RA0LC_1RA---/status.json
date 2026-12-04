@@ -100,6 +100,12 @@
    "where": "<code>py/perturb.py</code>, README"
   },
   {
+   "level": "trusted",
+   "title": "Same tapes as 1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD at every left turn",
+   "text": "At every left turn of the head the whole tape equals that of <a href=\"../1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/explainer.html\"><code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code></a> at its corresponding turn (29 of 30 left turns, all but the first, through 2·10<sup>11</sup> steps of each machine; <code>tools/c/tapeeq.c</code>), although the right sweeps of the two machines write different tapes. Observed, not proved.",
+   "where": "<code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The only halting transition is F1; normal sweeps never reach it (proved). A halt needs several timers to run out close together, as in the short-timer tapes above; whether the run from blank tape ever produces such a coincidence is an open arithmetic question about its timers.",
