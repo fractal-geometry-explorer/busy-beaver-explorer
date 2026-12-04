@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-04",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC: no halt in 7.497&middot;10<sup>13</sup> steps (fixed accelerator); plain check final at 7.22&middot;10<sup>13</sup>",
+ "text": "The fixed accelerator has reached 7.497&middot;10<sup>13</sup> steps with no halt and will stop at 10<sup>14</sup>. The plain check, in 307 checked pieces, was stopped at 7.22&middot;10<sup>13</sup> to free cores. The seventh hand-over ended at about 7.26&middot;10<sup>13</sup>; since then the left end is fixed and the left zone feeds a new 5-word block.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC"
+ ]
+}
