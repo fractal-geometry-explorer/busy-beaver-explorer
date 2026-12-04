@@ -274,6 +274,24 @@ A closed bound needs these two things:
 In the run the inner part times 2^a is exactly 3.02353 from round 10 on: only the frozen head contributes, and
 everything else rises out of the way.
 
+**How much room there is.** With the height law, the exact survival condition of round r becomes
+Σ 2^(−(h_j + 3c_j)) < 2. The sum runs over the tokens that lose: a K-like token whose left neighbour answers A, and
+a V whose left neighbour answers B. Measured in the run (`python3 py/potential.py margin 40`):
+
+- the sum is 2^(1−a) times 1.0078 or 2.0157, alternating, from round 10 on;
+- the old final descent contributes below 10^(−90) from round 25 on, because hundreds of gains come before it
+  (c = 64 at round 25 and 538 at round 39);
+- the descent starts with a long run of Q-like tokens, as it must: n at the end of the word is 2^(3c+1) times
+  (1 − a tiny loss), so its binary digits begin with a long run of 1s. Every second token of such a run is a gain.
+
+The lowest down steps of the inner word sit at the same heights above a in every second round:
+0, 7, 15, 28 or 29, 29, 30 or 31, …. So the low part of the path is frozen, and everything else rises.
+
+What a proof still needs is control of the middle of the word, where the parities of x and n behave like
+pseudo-random bits. Adversarial parities can grow the inner weight by 6/5 a round, and they can leave the descent
+without gains. So no bound that ignores the parities can close. A finite search over word shapes would have to
+include those parities; none has been found.
+
 **Halting.** The only halting transition is F on 1. F is entered only from E on 1 (0LF), and E only from C on 1 (0LE): the machine halts exactly when C reads a 1 with two 1s to its left, `1 1 C>1`. A normal tick cannot halt (it is proved to reach its end), so a halt can only come
 at a phase end. In the round view, a halt needs a round whose C-calls die out before the last V or Q of the word
 (above). This happens only if Λ(u_r) ≥ 2 for some round word, or if the word stops being balanced. Open: whether that ever happens.
@@ -316,8 +334,8 @@ Open.
   with this table); `roundmap.py direct N` and `roundmap.py check REF` compare it with the plain run and with a list
   of exact round words (`rounds.py` with exact step counts).
 - `py/gen_tokens.py > lean/Tokens.lean`: the one-call rules in Lean.
-- `py/potential.py rounds N` / `random N` / `laws N`: the potential σ and the sum Λ on the round words, the claim
-  "Λ < 2 gives a next round" on random words, and the token and height laws of the map.
+- `py/potential.py rounds N` / `random N` / `laws N` / `margin N`: the potential σ and the sum Λ on the round words, the claim
+  "Λ < 2 gives a next round" on random words, the token and height laws of the map, and the survival margin.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10` — compare with `tmrun` at every visit (a few minutes).
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- run 1000` — the phases up to 10^1000 steps.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/gen_clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` — writes `lean/Rules.lean` and `lean/Clock.lean`.
