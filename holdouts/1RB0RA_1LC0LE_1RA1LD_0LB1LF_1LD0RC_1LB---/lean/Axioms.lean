@@ -3,6 +3,7 @@ import Macro
 import Start
 import Reset
 import Carry
+import Deep
 
 /-! The axioms the main theorems rest on (`#print axioms`). -/
 
@@ -21,5 +22,7 @@ namespace H112769
 #print axioms resetD0
 #print axioms resetD1
 #print axioms carry_run
+#print axioms tail_step
+#print axioms deep
 
 end H112769
