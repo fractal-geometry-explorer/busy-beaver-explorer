@@ -5,7 +5,7 @@ import Macro
 # From blank tape into the clean regime
 
 `start`: after 58,429 steps from blank tape the machine is at the sweep configuration
-`(p, y) = (2, 72)` with the levels `(12, 26) (10, 3) (2, 1) (2, 0) (2, 0)` and `11` behind it (`native_decide`, by the
+`(p, y) = (2, 72)` with the levels `(12, 26) (10, 3) (2, 1) (2, 0) (2, 0)` and `11` behind it (`decide +kernel`, by the
 list simulator of `TM/Fin.lean`).  `clean_chain` then runs four clean phases by the kernel-checked rules of
 `Macro.lean`: `y = 72 → 96 → 128 → 170 → 226`, the counter `p = 2 → 10` and the second level `(12, 26) → (20, 18)`,
 reaching step 399,523 — the step at which the C simulator sees that configuration too.  There `y = 226 ≡ 1 (mod 3)`,
@@ -72,7 +72,7 @@ def r0 : List Bool :=
 def R3 : Tape := lv 10 3 (lv 2 1 (lv 2 0 (lv 2 0 (cons true (cons true blank)))))
 
 theorem start_list : (fsteps 58429 (FCfg.blank .A)).map (fun c => (trim c.l, trim c.r, c.st)) =
-    some ([], r0, .C) := by native_decide
+    some ([], r0, .C) := by decide +kernel
 
 theorem start : steps 58429 init = some (cfg 2 (lv 0 72 (lv 12 26 R3))) := by
   have hS := start_list

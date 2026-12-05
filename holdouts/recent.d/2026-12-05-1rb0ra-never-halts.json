@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- never halts, proved in Lean",
+ "text": "A Collatz-like stack of counters: the front level maps y to about 4y/3, or by about 8/3 over the y ≡ 1 regime. Lean now proves every kind of phase for all values (the sweeps, the clean phase ends, the first-level resets, the carry counter with its 32 end words, the y ≡ 1 regime with its copy stage, blocks and E phases) and a closed family of phase starts that blank tape enters at step 58,429. Theorem never_halts, kernel only, standard axioms.",
+ "rests": "Lean kernel (propext, Classical.choice, Quot.sound; no native_decide)",
+ "machines": [
+  "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---"
+ ]
+}
