@@ -54,6 +54,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 1.03&middot;10<sup>10</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,052,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.03&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE--- 2b 2052200000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Between rebuilds: a binary counter that applies one list operation per tick",
    "text": "At the moments the head is in C on a 0 just right of a 1, the tape is a list of blocks of 1s separated by single 0s (the interior), a last block l, and to the right of the head a zone of single 1s. Call it regular if the first block is a multiple of 3, the other interior blocks are 2 mod 3, l is 1 mod 4, and the gaps of the zone are 0 mod 4 (the first, counted from the head) and 3 mod 4 (the others). From one such moment to the next (a sub-round) a regular configuration changes in two independent ways. The interior takes one step W: (..., x, 3a + 2) becomes (..., x + 3, 2, ..., 2) with a blocks of 2. The last block and the zone are a binary counter: with segments s<sub>1</sub> = g<sub>1</sub>, s<sub>i</sub> = g<sub>i</sub> + 1, a last block l &ge; 5 becomes a new first segment l &minus; 1 and l = 1; with l = 1 the n leading segments equal to 4 are removed, the next segment loses 4 cells (blank tape supplies them if there is none) and l = 4n + 5. So l plus the segments is 4m + 1 for 2<sup>m</sup> sub-rounds (one round, what earlier notes called the fast counter), then m grows by 1. Checked against the machine one sub-round at a time: of the 300,000 sub-rounds after step 2,918 (12.6 million steps) the 299,954 regular ones all follow this; the other 46 are the transients of the first two rebuilds. The rules are now proved in Lean for all sizes (the claims below); this check of the machine stays as a test.",
    "where": "<code>holdouts/1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---/py/model.py</code> (<code>check 300000</code>)"
@@ -179,6 +185,11 @@
   "lede": "Nobody knows. Between its rebuilds this machine is a binary counter that applies one small operation to a list of blocks at every tick, and the list is, read in binary, the time left until the next rebuild. Every step of this, the irregular sub-rounds after each rebuild included, is one simple sweep machine, now proved in Lean for every size. This page runs the machine, lets you step the list, the counter and the sweep machine, and lists what is known.",
   "facts": [
    {
+    "level": "trusted",
+    "value": "1.03&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+   },
+   {
     "level": "kernel",
     "value": "every sub-round",
     "text": "One pass machine, proved in Lean for all sizes, small gaps included."
@@ -278,5 +289,5 @@
   ]
  },
  "family": "two-level block counter (fast tail, walker in a list of 2s, rebuilds)",
- "summary": "Binary counter applying one list operation W per tick; every sub-round (small gaps included) is one pass machine proved in Lean for all sizes, whose only halting move is the carry meeting 011; a rebuild is a map on three numbers (the small gaps follow a 7-state automaton on the counter's low bits), checked in Lean rebuild by rebuild to rebuild 200 (more than 10^5,425 steps) and for every word by a symbolic case analysis in Python, in which no transient halts (every frontier case proved in Lean; the start and the end not yet); the map run to rebuild 6,000 never comes near the top of its counter after rebuild 987; no halt in 986 rebuilds (more than 10^31,896 steps); tapes of the same shape halt; open."
+ "summary": "Binary counter applying one list operation W per tick; every sub-round (small gaps included) is one pass machine proved in Lean for all sizes, whose only halting move is the carry meeting 011; a rebuild is a map on three numbers (the small gaps follow a 7-state automaton on the counter's low bits), checked in Lean rebuild by rebuild to rebuild 200 (more than 10^5,425 steps) and for every word by a symbolic case analysis in Python, in which no transient halts (every frontier case proved in Lean; the start and the end not yet); the map run to rebuild 6,000 never comes near the top of its counter after rebuild 987; no halt in 986 rebuilds (more than 10^31,896 steps); tapes of the same shape halt; open. Accelerated run: no halt in 1.03e10 steps."
 }

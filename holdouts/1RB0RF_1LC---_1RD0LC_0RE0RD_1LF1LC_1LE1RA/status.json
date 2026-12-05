@@ -12,6 +12,7 @@
  ],
  "asof": "Status as of 3 December 2026.",
  "verdict": [
+  "<b>Halts, by computation; not yet proved.</b> This machine is on the same orbit of the vampire family map as <a href=\"../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/explainer.html\"><code>1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</code></a>, whose orbit was run exactly to the halting rule <code>1111011</code> (with &lceil;n/2&rceil; odd) at pass 731,899,010,930, matching Thomas Reus's report. Lean proves (kernel only, <code>bb6-vampire-family/lean/Orbits.lean</code>) that the maps of the variants agree after a shift of n, so this machine's orbit meets the same contexts and the same halting entry, at its pass 731,899,010,931; the same holds for <a href=\"../1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF/explainer.html\"><code>1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF</code></a>. So the three machines halt together, at the trust level of that one computation (all 87 contexts it visits are in the proved table). A Lean proof of the halt needs one long run of the proved-sound 2-adic checker, on any of the three.",
   "<b>The question is open.</b> The run is a Collatz-like map on a count m, sampled at K(P, m) = <code>0^∞ P (10)^m C&gt; 11111 0^∞</code>; m goes to about 3m/2 and the short left-end word P moves according to the parity of m. Lean proves the round-trip rule and the four sample-to-sample transitions for P = empty and P = 1. A halt needs P to climb a chain of 41 specific parities; the measured map runs 10,000 samples (m of 1,762 digits) without one. Heuristically it halts with probability 1, but only after an expected 10<sup>12</sup>–10<sup>13</sup> samples, far beyond any simulation."
  ],
  "claims": [
@@ -20,6 +21,18 @@
    "title": "The halting configurations",
    "text": "The machine stops exactly when it reads the symbol of a halting transition (B1); the generated statement covers every configuration.",
    "where": "<code>step_none_iff</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Halts together with 1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF and 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- once the orbit is settled",
+   "text": "This machine and <a href=\"../1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF/explainer.html\"><code>1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF</code></a> and <a href=\"../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/explainer.html\"><code>1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</code></a> are on orbit O2 of the vampire family: in Lean the E-event maps of the three core variants agree after a shift of n (F0 = 1LA at n + 4 and F0 = 1LC at n + 2 are F0 = 1RB at n, the same context and the same table entry, for every context), so the orbits meet the same contexts, the same halting entries and the same exit from the table, pass for pass (<code>VOrbit.orbit_la_rb</code>, <code>VOrbit.orbit_lc_rb</code>). Hence the machines' halting criteria hold together, and <code>O2.halts_iff</code>: if the orbit either stays in the table forever or meets a halting entry (<code>Settled</code>), the machines all halt or all run forever. The orbit could fail to be settled only by reaching a context missing from the table without a halt. For this orbit the 87 contexts visited up to the halt reported at pass 731,899,010,930 are all in the table (trusted computation, <code>bb6-vampire-family/README.md</code>). Kernel only, no <code>native_decide</code>.",
+   "where": "<code>O2.halts_iff</code>, <code>bb6-vampire-family/lean/Orbits.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Halts at pass 731,899,010,931 of the E-event map",
+   "text": "The orbit of <a href=\"../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/explainer.html\"><code>1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</code></a>, run exactly (<code>c/vstream.c</code>, 4 days), meets the halting entry <code>1111011</code> (&lceil;n/2&rceil; odd) at pass 731,899,010,930, every context on the way in the proved table; Thomas Reus reported the same pass. By <code>O2.check_XZ</code> and <code>O2.check_XY</code> (kernel) the criterion <code>check</code> then holds for this machine too, and <code>halts_of_check</code> makes it a halt from blank tape. The computation itself is not in Lean.",
+   "where": "<code>O2.halts_of_check_Z</code>, <code>bb6-vampire-family/lean/Orbits.lean</code>; <code>holdouts/1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/c/vstream.c</code>"
   },
   {
    "level": "kernel",
@@ -140,7 +153,7 @@
   "holdouts/1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA/lean/check_big.sh"
  ],
  "explainer": {
-  "lede": "Nobody knows, and the honest guess is: yes, but unimaginably late. The machine runs a Collatz-like map m → about 3m/2, and a tiny counter at the left end of the tape listens to the parity of m. Only a very long lucky streak of parities pushes the counter over the edge into the halting state.",
+  "lede": "It halts, astronomically late, by computation: it follows the same orbit as <a href=\"../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/explainer.html\"><code>1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</code></a> (proved in Lean), whose exact run reaches a halting rule 731,899,010,930 passes in. Nobody knows, and the honest guess is: yes, but unimaginably late. The machine runs a Collatz-like map m → about 3m/2, and a tiny counter at the left end of the tape listens to the parity of m. Only a very long lucky streak of parities pushes the counter over the edge into the halting state.",
   "facts": [
    {
     "level": "trusted",
@@ -240,7 +253,8 @@
    }
   ]
  },
- "summary": "A Collatz-like map m → 3⌊m/2⌋ + 4 + (0, 1 or 3) on a run of m words 10, sampled once per pass; a short word at the left end acts like a counter fed by the parities of m, and the machine halts only if that counter climbs about 41 rungs in a row (heuristically certain, but after roughly 10^(10^12) steps). Deepest run so far: no halt in 2.38&middot;10<sup>205,469</sup> steps (region-memo accelerator).",
+ "summary": "Halts by computation: same orbit as 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- (shift of n proved in Lean, Orbits.lean), whose exact run reaches the halting rule 1111011 at pass 731,899,010,930. A Collatz-like map m → 3⌊m/2⌋ + 4 + (0, 1 or 3) on a run of m words 10, sampled once per pass; a short word at the left end acts like a counter fed by the parities of m, and the machine halts only if that counter climbs about 41 rungs in a row (heuristically certain, but after roughly 10^(10^12) steps). Deepest run so far: no halt in 2.38&middot;10<sup>205,469</sup> steps (region-memo accelerator).",
  "family": "Collatz-like 3n/2 map + parity-driven prefix counter",
- "decision": "open"
+ "decision": "halts",
+ "decision_level": "trusted"
 }

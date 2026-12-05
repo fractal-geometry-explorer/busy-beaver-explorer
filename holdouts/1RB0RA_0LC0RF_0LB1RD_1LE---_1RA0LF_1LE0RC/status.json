@@ -46,6 +46,12 @@
    "where": "README"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 4.94&middot;10<sup>13</sup> steps (accelerated run, blocks of 5 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 5 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 487,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 4.94&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC 5b 487800000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "One word per excursion, a counter on the left",
    "text": "Each excursion lengthens the <code>11010</code> block by one word (961, 962, … at 3·10<sup>7</sup> steps, 6,038 at 10<sup>9</sup>). The head turns inside the counter at depths in classes 25 cells apart, each class about 2.6 times rarer than the one before, the signature of a counter with 25-cell digits. Every digit has the form <code>11a0 11b0 1100 110c 0 11d0 11e0</code>: five bits, 28 of the 32 patterns seen. The first 1,260 cells of the tape are the same at steps 3·10<sup>7</sup> and 10<sup>9</sup>.",
@@ -116,6 +122,11 @@
  "explainer": {
   "lede": "Nobody knows yet. This machine keeps a counter near the left of its tape and a long, growing block of <code>11010</code> words to its right. Each visit to the counter ticks it and adds one word to the block. It has run 10<sup>11</sup> steps without stopping. It is proved to halt exactly when <code>1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE</code> does: the two runs are one run, seen in a mirror.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "4.94&middot;10<sup>13</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 5, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "halts &hArr; halts",
@@ -263,6 +274,6 @@
   ]
  },
  "family": "counter beside a growing 11010 block",
- "summary": "A counter of about 1,500 cells sits at the left while a block of 11010 words grows on its right, one word per excursion; each excursion crosses the block, works on the low digits of the counter and crosses back. The two passes are proved in Lean.",
+ "summary": "A counter of about 1,500 cells sits at the left while a block of 11010 words grows on its right, one word per excursion; each excursion crosses the block, works on the low digits of the counter and crosses back. The two passes are proved in Lean. Accelerated run: no halt in 4.94e13 steps.",
  "decision": "open"
 }

@@ -70,6 +70,12 @@
    "where": "<code>c/mrun.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 2.71&middot;10<sup>15</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 575,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.71&middot;10<sup>15</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC 2b 575000000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Halting needs the left end",
    "text": "At every excursion start in the first 3·10<sup>6</sup> steps the 0s inside the tape are single, so the halting patterns can only form at the leftmost block.",
@@ -90,6 +96,11 @@
  "explainer": {
   "lede": "Nobody knows. Each time the head comes back from the right end it walks left rewriting the 1s three at a time, and stops at the first block whose length is not 2 more than a multiple of 3. The machine halts only if it stops on the very first block of the tape and that block's length is a multiple of 3.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.71&middot;10<sup>15</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "0 C&gt; 0",
@@ -166,6 +177,6 @@
   ]
  },
  "family": "Mod-3 pass counter: a pass ends at the first block of length 0 or 1 mod 3; halting needs a leftmost block of length 3n+3",
- "summary": "Every excursion sends a pass left that rewrites 1s three at a time and ends at the first block of length ≡ 0 or 1 (mod 3); the machine halts only if a pass ends on the leftmost block when its length is a multiple of 3. The deepest passes creep towards the left end like a counter; no halt in 10^16 steps.",
+ "summary": "Every excursion sends a pass left that rewrites 1s three at a time and ends at the first block of length ≡ 0 or 1 (mod 3); the machine halts only if a pass ends on the leftmost block when its length is a multiple of 3. The deepest passes creep towards the left end like a counter; no halt in 10^16 steps. Accelerated run: no halt in 2.71e15 steps.",
  "decision": "open"
 }

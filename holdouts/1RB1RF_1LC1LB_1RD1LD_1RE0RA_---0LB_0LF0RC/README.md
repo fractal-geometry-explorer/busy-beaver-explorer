@@ -99,6 +99,102 @@ first counter. Experiment (`py/runlist.py exhaust`, run-list simulator, see belo
 2·10^11 visits later); J = 1, 2, 4, 5 and 7 to 29 do not: they end with two or three new counters of 15 to 28 digits and go
 on. Varying the front as well (J = 2, 5, 9 with 20 different numbers of pairs each): 7 of the 60 runs halt. So a halt is not excluded by the structure; it is one of the outcomes of a run-out, chosen by remainders.
 
+## Halts if and only if an event map stops (Lean)
+
+`lean/EvIff.lean` proves, kernel only:
+
+    halts_iff : HaltsFromBlank ↔ ∃ n, orbit next s0 n = none
+
+`next : S → Option S` is an explicit map on 13 shapes of *events* with natural-number parameters (`lean/EvState.lean`,
+107 cases), and `s0` is the event at step 1,096, the runs `3 2^3 3^6 2 3^2 0 4 3 1`. So whether the machine halts is
+exactly whether this orbit ever reaches `none`. The learned rules of the table above are not used.
+
+An *event* is a visit of the left end (state D on the 0 left of the first run, blank tape to the left) whose run
+list, after its first run (3 or 4) and the 2s and 3s behind it, does not start with something a visit eats: a run of
+4 or more (it loses 4 and the blocks grow), or a run 1 followed by a run of at least 1 (the two merge into one run).
+The eating visits are proved once, for all counts, in `lean/EvBase.lean` (`grow3`, `grow4`, `mark3`, `mark4`, and
+their iterations `grows`, `eats`, `pairs`). From an event, the machine runs symbolically to the next visit (one long
+excursion, `lean/EvEvents.lean`, 58 symbolic runs proved by `bbtools.symtm`), then a fixed chain of eating
+visits leads to the next event, or the list runs out and the machine halts (`halt3`). Each of the 107 cases is one
+theorem in `lean/EvLeaves.lean`; `hstep` puts them together.
+
+The shapes (parameters are any natural numbers; `2^(n+3)` is a block of n+3 runs of 2):
+
+| shape | runs | cases |
+|---|---|---|
+| k0 n p b c d | `3 2^(n+3) 3^(p+6) 2 3^(b+2) 0 3^c 4 3^(d+1) 1` | 24 |
+| k1 n p b | `3 2^(n+12) 3^(p+10) 1 0 3^b 1` | 13 |
+| k2 n p a | `3 2^(n+1) 3^(p+3) 0 3^a 1` | 10 |
+| k3 n p a b | `3 2^(n+1) 3^(p+3) 0 3^a 4 3^(b+1) 1` | 24 |
+| k4 n p a b | `3 2^(n+5) 3^(p+5) 0 3^(a+1) 0 3^(b+1) 1` | 1 |
+| k5 n a b c | `3 2^(n+4) 3^3 0 3^(a+4) 4 3^b 4 3^(c+1) 1` | 5 |
+| k6 n p b c | `3 2^(n+2) 3^(p+6) 2 3^(b+1) 0 3^(c+1) 1` | 6 |
+| k7 n p b c | `3 2^(n+12) 3^(p+10) 1 0 3^b 4 3^(c+1) 1` | 16 |
+| k8 n p a b c | `3 2^(n+8) 3^(p+9) 0 3^(a+4) 0 3^b 4 3^(c+1) 1` | 4 |
+| k9 n p | `3 2^(n+29) 3^(p+24) 1` | 1 |
+| k10 p a | `3 3^3 0 3^(p+2) 4 3^(a+1) 1` | 1 |
+| k11 p | `3 3^3 0 3^(p+5) 1` | 1 |
+| k12 a | `4 3^2 0 3^2 4 3^(a+5) 1` | 1 |
+
+A case is a residue class of the parameters (cases on n mod 2 or 4, on whether a count is 0, and so on); the
+next event's parameters are affine in the parameters (for example k0 with c = 0 and n = 4m + 6 goes to
+k2 (3m + 8) (3m + p + 12) (b + d + 5)). Four cases end in a halt: k1 with b = 0 and k2 with a = 0 (the excursion itself
+halts), and k7 with b = 0 and n = 1 or 2 mod 4 (the eating visits clear the whole list, `halt3`). The shapes and cases
+come from `py/halt_iff/`: `evmap.py` computes the symbolic run of a shape and the eating visits after it,
+`shapes.py` searches for the shapes reached from `s0` (a parameter is a constant or "at least L", widened until
+closed), and `gen.py` writes the Lean files. Before the proof, the map was checked against the plain machine: from
+`s0` its orbit gives the same 22 events as a direct run of 3·10^9 steps.
+
+So this machine is a *cryptid*: it is open, but reduced in Lean to a question about an explicit arithmetic map,
+whose orbit runs a countdown on one parameter while two others grow, and stops only when the remainders at a run-out
+let the marker reach the end of the list.
+
+### What a run-out does, in the proved map
+
+`py/halt_iff/orbit.py` runs `next` exactly: it reads the map off `lean/EvState.lean`, so it runs the object of
+`halts_iff` itself. From `s0` it reproduces the first run-out (events 52 to 62: the counter 22 reaches 0 in shape k4
+at event 59, and the counters 131,245,843,096 and 103,352,228,709 appear). After that the first counter loses 1 about
+every 2.93 events, while n and p gain about 0.162 decimal digits per event. So the next run-out is about
+3.8·10^11 events away, when n has about 6·10^10 digits.
+
+What happens at a run-out, all in the proved map (`orbit.py runout J`): take real orbit states of shape k4 (events
+100 to 3,100), set the first counter to J, and run each one until it halts or 3J + 400 events pass:
+
+| J | halt |
+|---|---|
+| 1 | 39 of 681 (5.7%) |
+| 5 | 69 of 681 (10.1%) |
+| 30 | 72 of 681 (10.6%) |
+
+With random 80- to 250-digit n and p instead, 10% to 13% of run-outs halt (J = 30, 100, 300; 2,000 runs each). The
+states that do not halt go on with new counters about as large as n.
+
+- **Every halt is in k7.** Every halt seen is the case k7 with b = 0 and n = 1 or 2 mod 4. The counter reaches 0
+  first in k4 (59% of runs), k6 (25%), k3 (8%) or k7 (8%). When it reaches 0 in k7, about half of the runs halt at
+  once. The others can still reach the halting case of k7 a few dozen events later.
+- **No shortcut through low bits.** The outcome is not a function of a few low bits. Two states that agree mod 2^16
+  end differently in 24 of 200 pairs (J = 5); mod 2^64 they never differed. Each event costs about two bits, because
+  the map divides by 4. So the outcome of the next run-out depends on about 10^12 bits of the current numbers.
+- **No modular obstruction.** Along the orbit, n takes every value mod 4 in shape k7. So nothing mod 4 keeps the
+  orbit out of the halting case.
+
+**How likely is a halt, more precisely.** `orbit.py sample J N` runs N run-outs from random 400-bit n, p and last
+counter. With 200,000 runs for each J:
+
+| J | 1 | 2 | 3 | 5 | 10 | 20 | 40 | 100 |
+|---|---|---|---|---|---|---|---|---|
+| halt | 5.48% | 8.39% | 9.62% | 10.73% | 11.16% | 11.06% | 11.07% | 11.17% |
+
+The sampling error is ±0.14% (two standard deviations). From J = 10 on, the fraction no longer depends on J.
+Together those runs give 0.1111 ± 0.0007, the same as 1/9 (a guess, not derived). An exact 2-adic computation
+(splitting on residues, with n and p as variables over the 2-adic integers) gives only bounds: for J = 1 it puts the
+halting measure between 4.2% and 11.1%, consistent with the 5.48% above. It cannot close, because the map ties n and p
+together (one becomes an affine function of the other with ever new slopes), so the residue cases never merge.
+
+The picture: each run-out is a fresh draw that halts with probability about 1/9, and each run-out that survives
+makes the next one exponentially further away. This is evidence, not proof. The machine probably halts, but only
+after a few more run-outs, far beyond any computation.
+
 ## Where it can halt
 
 The machine halts only on E reading 0, entered from D reading 0: D must read a 0 with another 0 right of it. The CTL
@@ -120,26 +216,28 @@ is the marker walk above.
 
 ## Status
 
-Open.
+Open, and reduced in Lean to a number problem (a cryptid).
 
-- **Kernel:** `step_none_iff`, `blank_runs_kernel` (`lean/Blank.lean`); the local rules `grow`, `eat` and their
-  iterations (`lean/Rules.lean`, `lean/Phase.lean`); `tail`, `tail2`, `marker1` (`lean/HaltRule.lean`); the halting
-  criterion `halts_marker5`, `halts_marker1` (`lean/Halt.lean`). **native_decide:** `blank_runs_native` (10^7 steps).
+- **Kernel:** `halts_iff` (`lean/EvIff.lean`): the machine halts from blank tape if and only if the orbit of `s0`
+  under the event map `next` reaches `none` (13 shapes, 107 cases; `lean/EvState.lean`, `EvEvents.lean`,
+  `EvLeaves.lean`, `EvBase.lean`, `EvRules.lean`). Also `step_none_iff`, `blank_runs_kernel` (`lean/Blank.lean`); the
+  local rules `grow`, `eat` and their iterations (`lean/Rules.lean`, `lean/Phase.lean`); `tail`, `tail2`, `marker1`
+  (`lean/HaltRule.lean`); the halting criterion `halts_marker5`, `halts_marker1` (`lean/Halt.lean`).
+  **native_decide:** `blank_runs_native` (10^7 steps).
 - **Trusted computation:** no halt in 10^210 steps (`py/accel.py run 210`, exact macro run with proved jumps); the
   run-out of the first counter at step 2.995·10^23 and the counters after it.
 - **Computed with learned rules (validated as above):** the rule table, the event list, the run-out experiments.
+  The Lean event map now covers the same ground with proofs; the learned simulator remains the fast way to run it.
 - **Heuristic:** the next run-out at about 10^(10^11) steps; that each run-out halts with a probability
   bounded away from 0 (so that the machine would halt eventually, but not within any reachable time).
-- **Open:** whether it halts. A proof of non-halting would have to show that no run-out ever lets a marker
-  through, against the experiments above; a proof of halting needs the remainders at a run-out that far away.
+- **Open:** whether the orbit of `s0` under `next` reaches `none`.
 
 ### Next steps
 
-- Prove the rule table (each row is a single excursion with all counts symbolic; `bbtools.symtm` proves the local
-  rules, the rebuild of `2^n` needs an induction on n) to make the run-list system a Lean object.
 - Decide whether the choice at a run-out can be read off small remainders of the counters (it depends on which
   of the events `1 0`, `0`, `2` arrive while the first counter is 2, 1, 0): then the next run-out might be decidable
-  with modular arithmetic alone, without the 10^11-digit numbers.
+  with modular arithmetic alone, without the 10^11-digit numbers. The Lean map `next` is now the exact object to
+  study.
 
 ## Accelerated run (13 November 2026)
 
@@ -157,8 +255,12 @@ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB
 ## Check
 
 ```sh
-. /etc/profile.d/lean.sh && holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/lean/check.sh
+. /etc/profile.d/lean.sh && holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/lean/check.sh   # about 3 min
 cd holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/py
+python3 halt_iff/gen.py && git diff --stat ../lean     # regenerates the Ev*.lean files (5 s); no change expected
+python3 halt_iff/orbit.py orbit 62                     # the proved map from s0 through the first run-out
+python3 halt_iff/orbit.py runout 30                    # run-outs of real orbit states with the counter set to 30
+python3 halt_iff/orbit.py sample 40 200000             # 200,000 random run-outs (about 30 s on 4 cores)
 python3 rules.py | diff - ../lean/Rules.lean && python3 halt_rule.py | diff - ../lean/HaltRule.lean
 python3 runlist.py check 3e9           # run lists against the plain machine, every visit (30 s)
 python3 accel.py check 1e12            # accelerated macro run against the plain macro run

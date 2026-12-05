@@ -76,6 +76,12 @@
    "where": "<code>python3 py/accel3.py run 1e70169 CKPT</code>, <code>py/accel3.py compare 1e3000</code>, <code>py/accel3.py randcheck 300 150</code>, <code>py/accel3.py halttest</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 2.97&middot;10<sup>15</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 438,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.97&middot;10<sup>15</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- 6b 438800000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Only a small set of irregular patterns",
    "text": "Up to 10<sup>300</sup> steps only about twenty different irregular separator patterns appear after the simulated sweeps (two separators touching when a timer has run out, and the end <code>01</code> during overflow), each recurring many times, and there is never more than one irregular pattern inside the counter at a time (3,008 simulated sweeps with one, 2,405 with none).",
@@ -125,6 +131,11 @@
  "explainer": {
   "lede": "Nobody knows yet. Started on a blank tape, this machine counts in base 4: every sweep of its head adds one to a number written as separators between blocks of <code>001</code>, and every digit carries a countdown timer. Lean proves the counting rule, and also that the same kind of tape halts when its timers are short; an accelerated simulation has followed the real run for 10<sup>70169</sup> steps without a halt.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.97&middot;10<sup>15</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "+1 per sweep",
@@ -208,5 +219,5 @@
    }
   ]
  },
- "summary": "A base-4 counter (one digit per separator) whose digits carry countdown timers; timers that run out fuse digits. Sweep rule proved in Lean; the same tape shape halts with short timers (Lean); no halt in 10^70169 steps (accelerated simulation)."
+ "summary": "A base-4 counter (one digit per separator) whose digits carry countdown timers; timers that run out fuse digits. Sweep rule proved in Lean; the same tape shape halts with short timers (Lean); no halt in 10^70169 steps (accelerated simulation). Accelerated run: no halt in 2.97e15 steps."
 }

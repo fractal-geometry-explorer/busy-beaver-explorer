@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-04",
+ "prs": [],
+ "kind": "structure",
+ "title": "Defect-sea pair: a Pascal-triangle bulk, and a halt only after 303 copy bits in a row",
+ "text": "For 1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD and its sibling 1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC, <code>lean/Bulk.lean</code> proves that one sweep over any string of 6-cell slots writes running parities, which divides the slot series by 1+z over GF(2): the bulk is a Pascal triangle mod 2. The bulk reaches the end zone through one bit per sweep. A computer search shows that the zone stays in a closed set of 115,252 states with no halt while copy bits come at most 302 in a row; 303 in a row reaches a halt, and a real tape that halts this way was built. In the real run the bits look like coin flips, so both machines are cryptids, with an expected halt near 10<sup>200</sup> steps.",
+ "rests": "lean",
+ "machines": [
+  "1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD",
+  "1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC"
+ ]
+}

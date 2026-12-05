@@ -53,9 +53,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 4.07&middot;10<sup>16</sup> steps (accelerated run, best mode)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 2 with a back symbol, no Collatz rules from the start; blocks of 2 with a back symbol, no Collatz rules, no affine rules from macro step 5,792,000; blocks of 2 with a back symbol, no Collatz rules, no affine rules, no residue splits from macro step 7,659,000. It runs 10,725,000 macro steps from blank tape without a halt, in 71 seconds. That is more than 4.07&middot;10<sup>16</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA --replay '2b:c@0,2b:co@5792000,2b:cos@7659000' --macro 10725000</code>"
+   "title": "No halt in the first 3.94&middot;10<sup>21</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 515,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 3.94&middot;10<sup>21</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 2b 515800000</code>"
   },
   {
    "level": "trusted",
@@ -127,8 +127,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "4.07&middot;10<sup>16</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+    "value": "3.94&middot;10<sup>21</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
    },
    {
     "level": "kernel",
@@ -210,5 +210,5 @@
   ]
  },
  "family": "hole-wandering solid block",
- "summary": "A nearly solid block of 1s with one or two single-cell holes; each round turns the first block into 0 1 pairs, which come back as gliders that push the hole 3 cells left apiece, so the hole jumps around and the width grows like t^(1/3). Accelerated run: no halt in 4.07e16 steps."
+ "summary": "A nearly solid block of 1s with one or two single-cell holes; each round turns the first block into 0 1 pairs, which come back as gliders that push the hole 3 cells left apiece, so the hole jumps around and the width grows like t^(1/3). Accelerated run: no halt in 3.94e21 steps."
 }

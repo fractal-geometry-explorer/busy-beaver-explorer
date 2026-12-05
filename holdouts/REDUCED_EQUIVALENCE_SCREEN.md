@@ -5,13 +5,13 @@ a decided machine, up to renaming of modes, mirroring and affine changes of the 
 of [EQUIVALENCES.md](EQUIVALENCES.md) only finds pairs whose tapes agree cell by cell; this one does not need that.
 
 **Result.** The screen recovers the known relations (96% of busycoq's equivalence classes that it can test) and finds
-four new relations among open holdouts. None decides a machine. One of them transfers a much deeper run:
+four new relations among open holdouts. None decides a machine. A fifth, first rated weak (`1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` with `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`), turned out to hold at every turn on follow-up (section below). One of them transfers a much deeper run:
 
 | Pair | Family | Relation found | Evidence | Level |
 |---|---|---|---|---|
 | `1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD` and `1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA` | R15 (3/2 map with a word) | The same orbit of the same map: at every phase the word is the same and the counters differ by exactly one (k = n + 1). The two word maps agree on every word state reachable without passing `11111` or `1111011`, including the halting entries reached that way; they part only after those words. | Joint run of both trusted phase maps for 2,000,000 phases with exact integers: the correspondence holds at every phase, 42 joint word states, no halt. Joint breadth-first search over all parity sequences: no disagreement before the word `11111`. | trusted |
 | `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD` and `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` | R04 (base-4 counters with timers) | Identical tapes at every left turn. The tables are the same up to the renaming A→F, B→A, C→B, D→C, E→D, F→E except in two transitions (X's C1 and E1); both halt only on reading a 1 in the renamed state. The right-going sweeps differ (X writes long runs of 1s that Y does not), and the left sweeps restore the same tape. | Whole-tape comparison at every left turn: equal at 29 of 30 (all but the first), through 2·10^11 steps of each machine. | heuristic (simulation) |
-| `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA` and `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA` | F10 (block-splitting mess) | X is Y with every block of ones doubled: at every right turn, X's list of 1-runs is exactly twice Y's (1^2 for 1^1, 1^234 for 1^117, ...). X takes about 6 times as many steps. | List of 1-runs compared at every right turn: 473 of 474 agree (all but the first), through 1.2·10^11 steps of X and 2.0·10^10 of Y. | heuristic (simulation) |
+| `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA` and `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA` | F10 (block-splitting mess) | X is Y with every block of ones doubled: at every right turn, X's list of 1-runs is exactly twice Y's (1^2 for 1^1, 1^234 for 1^117, ...). X takes about 6 times as many steps. | List of 1-runs compared at every right turn: 473 of 474 agree (all but the first), through 1.2·10^11 steps of X and 2.0·10^10 of Y. Now proved: `F10.halts_iff` in `F10-doubling/lean/Doubling.lean` (kernel). | **proved (Lean, kernel)** |
 | `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`, `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`, `1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC` (F07) with `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF`, `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` (R06) and the halting `1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---`, `1RB0LE_1RC1RB_1LD0RE_1LA1LC_1RB0LF_0LC---`, `1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---` | the PR 93 chaotic-bell cluster | Three groups with identical left turning points: (a) open `1RB1LD_1RC0LA_...` with halting `1RB0LE_1RC1RA_1LD0RE_...`; (b) open `1RB0LE_0RC1RA_...` and `1RB1RE_1RC0RF_...` with halting `1RB1RD_1LC0RE_1LD1LC_1RA0LE_...`; (c) open `1RB0RF_0LC1LB_...` with open `1RB0RF_0LC---_...` (offset by one cell). Three open machines are, at this resolution, on the same run as a machine known to halt. | Left extents equal at the last 90 to 94 turns of 3·10^10-step runs. | heuristic (simulation) |
 
 What follows from each:
@@ -30,7 +30,7 @@ What follows from each:
   same effect on the tape as Y's.
 - **F10 pair.** One question instead of two, if the doubling holds: X's run is Y's with each 1 replaced by 11 away
   from the head. The obvious proof is a simulation relation up to the homomorphism 1 → 11, 0 → 0 with a bounded
-  defect near the head. Nothing about either machine is proved yet beyond its Lean blank-tape prefix.
+  defect near the head. Proved since: the two halt together (`F10.halts_iff`, see the follow-up below).
 - **PR 93 cluster.** Following the same turning points as a halting machine means the open machine reaches the
   configurations where the halting one stops; whether it stops there depends on the transitions in which they differ.
   `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` was already known to be "PR 93's table with its halt moved". New:
@@ -40,6 +40,34 @@ What follows from each:
   are the natural tools for these two: drive them to their partner's halting configuration and see what they do
   there.
 
+## Follow-up: the PR 82 and PR 93 partners at their halts, and the F10 doubling
+
+- **The two halting partners are one table.** Busycoq PR 82 (`1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---`) and PR 93
+  (`1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---`) both prove their halt by running the same source table,
+  `1RB1RA_1LC0RE_1LD1LB_1RA0LE_1RA0LF_0LB---` mirrored, started in state B (PR 82) or C (PR 93), with the same fast
+  engine. Driving the engines to the end: PR 82's halts after 2,160,350 fast steps, on a tape of about 10^72 cells;
+  PR 93's halts after 2,452,241 fast steps. In PR 93's last states the right side holds the word `100` repeated about
+  3.1·10^420 times, and the final round trip crosses all of it (between 30 and 10 fast steps before the halt).
+- **The exact relation for group (b).** At every right record of `1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---` where it
+  enters the new cell in state D (or A), `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` is in state B (or C) with the same
+  tape followed by `11` (or `10`), two cells further right. This holds at 75 of the 76 right records in 3·10^9 steps (all but the first). It is
+  the same shape as group (a), where `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` carries `11` or `10` after the tape
+  of `1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---`.
+- **The relation depends on the tapes the run reaches.** Started from 300 right-record tapes of the halting machine,
+  both machines of group (b) reach matching right records after one round trip, 300 of 300. With one random cell
+  flipped first: 267 still match, 9 diverge without halting, in 21 only the open machine halts, and in 3 only the
+  halting one does. Group (a) behaves the same way. So nothing local forces the open machine to halt where its
+  partner does, or to run on. Whether `1RB0LE_0RC1RA_...` stops at PR 93's halting configuration is decided by a
+  round trip over about 10^420 words. That needs an accelerated engine for the open machine itself (the 21 macro rules
+  of PR 93 restated for its table). Neither pair gives a halting lead or a proof yet.
+- **F10 doubling: no step-level simulation.** Exact re-synchronisation under 1 → 11 happens only around right turns
+  (Y's C, D and E states against X's E, A and E). Between turns, X makes many short back-and-forth trips that Y
+  doesn't make, and X's tape near the head is not an image of Y's for thousands of steps. A simulation up to
+  1 → 11 with a bounded defect near the head therefore doesn't exist. A proof has to give both round trips in closed
+  form and compare them.
+  **Done:** [`F10-doubling/`](F10-doubling/README.md) gives both round trips as one map on lists of block lengths
+  and proves in Lean, by the kernel alone, that X halts from blank tape if and only if Y does (`F10.halts_iff`).
+
 Pairs found among machines that are all decided already (busycoq PRs 115 to 119: `1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA`,
 `1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC`, `1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE`,
 `1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA`; and the non-halting `1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA`,
@@ -47,9 +75,176 @@ Pairs found among machines that are all decided already (busycoq PRs 115 to 119:
 `1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_1LC1LF`) confirm that the screen finds reduced-level relations: the first four
 share DeepMind's pair-stack classes (`PR115_119Dispatch.v`), which the cell-level screen never linked.
 
-Weak matches, not followed up: `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` (F02) with
-`1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` (F03): turning points agree for 21 turns, but they grow almost linearly,
-so the signal is weak, and the tapes look alike without being equal.
+The weak match `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` (F02) with `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`
+(F03), flagged here at first because its turning points agreed for only 21 turns, is a real relation of the same kind
+as the R04 pair; see the next section.
+
+## Follow-up: the F02/F03 pair (same turns, different middles)
+
+`X = 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` and `Y = 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`.
+
+- **The tables.** Renaming Y's states E, F, B, C, A, D to A, B, C, D, E, F turns Y into
+  `1RB0LD_0RC---_1LD0RF_0LE0RC_1RC1LF_0LA1LB`, which is X except in two transitions: X's D1 is `0RA` where Y's is
+  `0RC`, and X's E0 is `0RA` where Y's is `1RC`. Both halt only in X's B reading a 1, and B is entered the same way in
+  both (A0 `1RB`, F1 `1LB`), so the halting contexts are the same: `A> 0 1` and `1 F> 1`.
+- **The turns agree at every turn, not 21.** From the third turn on, every record turn of Y is X's turn shifted by
+  one cell (Y's left extent one less, its right extent one more, same side): 50 of 50 shared turns through 10^11 steps
+  of each (X's 52nd turn at step 38,261,399,676, Y's at 35,830,421,385, both at width 253). The left end grows by 2 to
+  12 cells per turn in an irregular pattern, so this is not just two linear growths agreeing. As a forward test, Y's turns 53
+  and 54 (steps 98,632,219,788 and 100,166,594,422) predicted X's: X made them at steps 345,032,753,515 (right, left
+  extent 204, right extent 57, state F) and 351,027,356,421 (left, 205 and 58, state D), exactly as predicted
+  (project job `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB-turn53`). So 52 of 52 turns now agree. Started from the tape
+  of either machine at any of its turns 31 to 47, the other machine reaches the same next two turns.
+- **The time does not agree.** The step counts at corresponding turns are in ratio X/Y between 0.82 (early turns; 0.86 at turn 51:
+  29,258,603,277 against 33,987,424,100) and 3.5 (turn 53), with no trend. So
+  this is not a slowdown of one machine by the other.
+- **The tapes agree at both ends and differ in the middle.** At the turns after step 10^6 the tapes agree on the
+  right 65 to 88 cells and the left 8 to 54 cells (the base-3 `110` block); in between, up to 80 cells differ. The
+  difference grows with the run. Between corresponding left turns (X: steps 527,885,991 to 1,435,170,377; Y:
+  230,340,544 to 441,608,368) the head crosses each of the right 50 cells exactly as often in both runs except at three
+  spots, and crosses the left block with the same ×3 profile per `110` word; the middle profiles differ.
+- **Where the runs part.** Where X takes D1 then A0, B0 (`D> 1 0 0` becomes `0 1 0` with C one cell further), Y makes
+  an 8-step detour `C0 D0 E0 C0 D1 C1 F1 B0` (in X's names) and comes out in the same state on the same tape, after
+  which both runs make the same steps again. In the right part of the tape these detours always re-synchronise;
+  in the middle they do not, which is why the middles drift apart while the ends stay equal.
+- **Not a local halting equivalence.** Started from 400 perturbed turn tapes (1 to 3 random cells flipped,
+  `perturb_pair.py`): 313 give the same outcome and turns in both (44 halt in both), 81 differ only in how far each
+  got in 2·10^8 steps, 16 give different turns, and in 5 only one machine halts. Four of those 5 are the flip of the
+  cell next to the head at the left end, where X's E0 = `0RA` reaches `A> 0 1` in 3 steps and Y's `1RC` does not; in
+  the fifth, Y halts after 418 steps and X runs on. On the blank-tape run the context `A> 0 1` never occurs in X (the
+  cell right of A is always 0), so these tapes are off the reachable set. Nothing local makes the two halt together.
+
+**What this gives.** One open question would cover both machines if the turn relation were proved, because the turn
+sequence is what both runs are made of; but the relation is not a cell-level simulation (the middles differ), so it
+can only come from the counter rule, which is unknown for both (`1RB1LD_1LC0RD_...` has a measured mixed-radix visit
+profile). A proof would need both counters in closed form, or a simulation of Y by X up to a rewriting of the middle
+words. Level: heuristic (simulation).
+
+**The counter behind it, and why the turn relation is not proved here.** Measured with `visits.py` of
+`1RB1LD_1LC0RD_..._0RB---` (now taking the machine as an argument) and `tools/py/eqvscreen/sections.py`: cut the
+tape into words `1^a 0^b`; the words `110` (and `11000`) are base-3 digits, and the runs of `10` / `1000` words between
+them are sections. Between two turns, the head crosses consecutive base-3 words in the ratio 3, and across a section
+in the ratio 3/2^k with k the section's number of binary digits:
+
+| machine | stretch | ratios across the sections, left to right from the busiest word |
+|---|---|---|
+| `1RB0LD_0RC---_...` | steps 527,886,000 to 545,000,000 | 3/16, 3/16, 3/4, 3/4, 3/16 |
+| `1RB1LD_1LC0RD_...` | steps 230,340,600 to 249,136,500 | 3/16 (left of it), 3/8, 3/8, 3/4, 3/4, 3/64 |
+
+Inside a section the per-word ratios differ between the machines (`1RB0LD_...` splits 3/4 as 3/8 · 2,
+`1RB1LD_...` as 3/10 · 5/2), but the product across each section is 3/2^k in both. So both machines are the same kind
+of counter: base-3 digits linked by sections that pass carries on at the rate 3/2^k, which is not an integer. When the
+next carry reaches a digit depends on a residue that changes with every pass, as in a Collatz-type map, and the
+extensions come at irregular times (factors 1.8, 17, 3.0, 2.8, 2.0, 10, 12 between consecutive right turns of
+`1RB0LD_...`). This explains why the turns agree: each machine's sections have the same rates and so make the same
+carries at the ends. Proving the turn relation would need each section type written as a transducer of carries, and
+a proof that the two machines' transducers for each section type give the same output (their internal states, the
+middle words, differ). Because the map is Collatz-like, this was recorded and not pursued further.
+
+Reproduce:
+
+```
+gcc -O2 -o turnsnap tools/c/turnsnap.c; gcc -O2 -o runfrom tools/c/runfrom.c; gcc -O2 -o crossprof tools/c/crossprof.c
+./turnsnap 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB 100000000000 > x.txt     # about 8 min each
+./turnsnap 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- 100000000000 > y.txt
+./crossprof 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB 527885991 1435170377 > cx.txt
+./crossprof 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- 230340544 441608368 > cy.txt
+python3 tools/py/eqvscreen/perturb_pair.py 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB \
+    1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- EFBCAD x.txt 20 39 400 1
+```
+
+## Follow-up: both open machines run past their partners' halts
+
+- **One more table identity.** The two open machines are one table too: `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` is
+  `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` under A→B, B→C, C→D, D→E, E→A. Mirrored, both are
+  `o_tm = 1LB1RD_1LC0RA_0LD1LB_1LE0LF_0RA1RE_---0LA`, started in A (PR 82's open partner) or in B (PR 93's), just as
+  the halting partners are `src_tm` started in B or C.
+- **The open table carries the partner's tape with one extra 1 next to the head.** In the mirrored frame the open
+  machine's forms are `CfgR = l {E}> 10100 r`, `CfgL = l <{B} 11 r` and `CfgJ = l <{C} 1100 r`, against PR 82's
+  `l {A}> 0100 r`, `l <{B} 1 r` and `l <{C} 100 r`. With these forms all 21 macro rules of busycoq PR 82 and its 6
+  scan lemmas hold for `o_tm` (raw states A,R / B,L / C,L of `src_tm` become E,R / B,L / C,L of `o_tm` with a 1 put
+  in front of `r`). They passed 200 random tests each (random far tape, parameters up to 6), and the thread
+  "Build a trusted Quick_Sim-style simulator" proved each of them for all parameters by symbolic simulation, independently
+  of the engine (PR 813, `tools/tqs/pr82_open_rules.py`). All 18 tape rules of PR 93 check with the same forms.
+- **Engines for the open table.** `OD2.v` is PR 82's file reduced to its definitions, with raw steps on `o_tm` and three
+  extra modes for the mapped raw states; the macro steps are PR 82's, unchanged. `OD3.v` is the same change to PR 93's
+  file. All 7,139 `OD2` states with tapes up to 3,000 cells occur, in order, in the first 9.2 million steps of direct
+  simulation of `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`; `OD3`'s first states also occur exactly.
+- **PR 82 pair.** PR 82's own engine (Coq 8.20.1, `vm_compute`) halts `1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---`
+  at fast step 2,160,350, on a tape of about 5.4·10^72 cells. The halt comes at the end of a round trip over the whole
+  tape: the last right record is about 4,770 fast steps before the halt, the head reaches the far end about 1,440 fast
+  steps before it, and the machine stops (state F reading 1) 1,264 cells from the frontier. `OD2` runs
+  `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` for 33,554,432 fast steps without halting, to a tape of about 2^872
+  (≈ 10^262) cells.
+- **PR 93 pair** (thread "Find equivalent reduced machine models", `pr93-open/RESULT.md`). Side by side, log2 of the
+  tape length is the same for both machines up to 2^20 fast steps (990 at 1,048,576). The partner
+  `1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---` halts at 2,452,241 (about 2^1400 cells), while
+  `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` is still running at 4,194,304 fast steps on about 2^1839 ≈ 10^553 cells.
+- **Verdict.** Neither open machine halts where its partner does; both run on far past it. Neither pair gives a
+  halting lead, and both machines stay open. What is still missing for a rigorous statement: the soundness of the
+  composed engine for `o_tm` (PR 82's call and digit lemmas are proved from the 21 rules with arbitrary far tape, so
+  porting their proofs should be mechanical), and anything about what happens after the runs end.
+
+Files: `eqv-screen-20261204/followup-pr82-pr93-f10/pr82-engine/` (PR 82 pair: `OD2.v`, `PD.v`, queries, `rules.py`,
+`scans.py`, `verify_dump.py`) and `pr93-open/` (PR 93 pair) in the project folder.
+
+## Second pass: deeper signatures for the untested holdouts
+
+The first pass could not test 290 open holdouts (fewer than 32 turns on a side in 10^9 steps; mostly counters whose
+record grows geometrically on one side). Their signatures were recomputed from accelerated runs:
+
+- `tools/py/eqvscreen/recsig.py` runs `rleaccel_rec.RecSim` (Ligocki-style rules, levels 2+) and records the same
+  events as `recseq.c`. The blank tape beyond the visited part is its own symbol and the partly visited outermost
+  block is tagged, so no rule may read either: every record cell is made by a plain macro step, where the depth
+  reached into the block is computed cell by cell. The extents are therefore exact at any block size.
+  `tools/c/recsigc.cpp` is the same change to `rleaccel.cpp` (faster, level-1 rules, counts below 2^100).
+- Checks: on 24 holdouts both programs agree with `recseq.c` on every event past the first block window (with a back
+  block, the K cells left of the origin are carried from the start, so events with an extent of at most 2K + 1 are
+  dropped), and with each other on every common event.
+- Runs: all 290 for 90 s each with `recsig.py` (block size from the `rleaccel.cpp` sweep), then the 81 that reached
+  20 to 31 turns per side for 80 s each with `recsigc`. They reach 10^8 to 10^17 steps. Turns come about once per
+  factor of 1.5 to 3 in the record, so deeper runs add few: **56 of the 290 now make at least 32 turns per side**,
+  116 at least 20 and 178 at least 14. The rest need an event other than a new record.
+- Screen: the 10^9 signatures with the deep ones substituted (`tools/py/eqvscreen/merge_deep.py`), then `match.py`,
+  `verify.py` and `report.py` as before, over the 457 candidate pairs that involve one of the 290.
+
+**Result: one relation new to the screen's list of known ones**, between two Bell-like (3/2) machines. It was already noted in
+[`bb6-vampire-family/README.md`](../bb6-vampire-family/README.md) (orbit O2, n differing by a constant), which `known.py`
+does not read; the R15 pair above is that family's orbit O4. Both are now proved at the level of the family's map
+(`bb6-vampire-family/lean/Orbits.lean`, see the follow-up below):
+
+| Pair | Relation found | Evidence | Level |
+|---|---|---|---|
+| `1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF` (X) and `1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA` (Y) | At every left record of X (state F), Y is at a left record in state C with the same tape followed by `1111` (or by `1` at X's short double turns, where Y has one turn for X's two). The turning points agree up to constants: R(Y) = R(X) + 5, L(Y) = L(X) - 1. | Turning points: 35 turns per side, through 10^16.9 steps of each (`recsigc`, 6b). Whole tapes (`tools/c/prefixeq.c`): 21 of 23 left records through 2.1·10^10 steps, all but the first two. | heuristic (simulation) |
+
+X has the same table as `1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD` (the R15 machine above) started elsewhere, and Y has
+the same table as `1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---` and `1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE`
+(`related.json`), so the pair is the R15 relation's counterpart on the other start states. Both halt only by reading a
+1 in state B. X's own page decodes a phase map run for 63 phases; Y's runs its map for 10,000 samples (m of 1,762
+digits). If the prefix relation is proved (a round trip of X followed by its suffix `1111` behaves like a round trip
+of Y), Y's deeper run would say whether X can halt there; nothing is proved yet.
+
+Also found again at this depth (positive controls): the R04 pair above, now 34 turns per side (strict threshold),
+the R15 pair, and the F05 family (`1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---` and its relatives, listed in
+EQUIVALENCES.md). No match with a decided machine.
+
+Reproduce (the runs and their outputs are in the project folder `eqv-screen-20261204/deep-20261204/`):
+
+```
+python3 tools/py/eqvscreen/recsig.py MACHINE 6b 90 800        # one line per machine, recseq format
+g++ -O2 -o recsigc tools/c/recsigc.cpp && ./recsigc MACHINE 6b 1e18 --seconds 80 --maxev 1000
+python3 tools/py/eqvscreen/merge_deep.py rec_1e9.txt sig_py_90s.txt sig_cpp_80s.txt > merged.txt
+python3 tools/py/eqvscreen/match.py merged.txt; python3 tools/py/eqvscreen/verify.py merged.txt pairs.json 100000
+gcc -O2 -o prefixeq tools/c/prefixeq.c && ./prefixeq 1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF 1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA 30000000000
+```
+
+**Follow-up (Lean).** In the vampire family's terms, `1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF` runs the core with
+F0 = 1RB and `1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA` the core with F0 = 1LA. Their E-event maps agree exactly after a
+shift of the block by 4 (`VOrbit.orbit_la_rb`), and with the F0 = 1LC machine `1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---` by 2.
+`O2.halts_iff`: the three halt together once the orbit is settled (stays in the table, or meets a halting entry). The
+exact run of the third machine's orbit meets a halting entry at pass 731,899,010,930 with every context in the table,
+so all three halt by that computation (trusted; a Lean proof needs the 2-adic checker run). The R15 pair is orbit O4:
+`O4.halts_iff`.
 
 ## Method
 
@@ -107,4 +302,4 @@ python3 tools/py/eqvscreen/jointorbit.py 2000000            # the R15 pair, 2,00
 ```
 
 The raw signatures, `pairs.json` and `verified.json` of this run are in the project folder
-`eqv-screen-20261204/`.
+`eqv-screen-20261204/`; the follow-up scripts and the PR 93 dumps are in its `followup-pr82-pr93-f10/`.

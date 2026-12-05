@@ -58,6 +58,12 @@
    "where": "<code>tmrun</code> run, see README"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.54&middot;10<sup>13</sup> steps (accelerated run, blocks of 4)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 400,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.54&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB 4 400400000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Regime 1: a Collatz-like phase map",
    "text": "Each phase starts with <code>G (10)^X 111 0 (10)^Y 0 (10)^t</code> and X even. The cycles take X down to its remainder r = X mod 12; then the head reorganizes the right part and a new phase starts with X' = Y + 15&lfloor;X/12&rfloor; + a(r, t), so X grows by about 5/4 per phase. Observed phase starts (step: X, Y, t): 16,718: 64, 15, 4; 33,824: 90, 8, 3; 61,598: 118, 5, 2; 102,230: 152, 0, 5; 169,786: 190, 2, 4; 283,966: 230, 14, 3. With r = 2 (X = 230) the phase ends differently and regime 1 stops.",
@@ -92,6 +98,11 @@
  "explainer": {
   "lede": "Nobody knows. A fixed gadget at the left end of the tape pumps a marker through a long block of 10s, and Lean proves that pump exactly. The pump runs in phases whose lengths follow a Collatz-like map, growing by about 5/4 each time, until a remainder case breaks it after about 435,000 steps. After that the tape is a row of about fifteen units that change irregularly. No halt in 10<sup>11</sup> steps.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.54&middot;10<sup>13</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+   },
    {
     "level": "kernel",
     "value": "120x + 878 steps",
@@ -176,6 +187,6 @@
   ]
  },
  "family": "marker transfer at a fixed left gadget, then a growing row of chaotic units",
- "summary": "A fixed gadget at the left end sends a marker 111 left through a block of 10s, 12 pairs per trip, leaving 15 pairs behind each time; the phase map grows the block by about 5/4 per phase until a remainder case breaks the pattern at step about 4.4e5, after which the tape is a row of a dozen or so units (10)^a 1110 (10)^b that change in an irregular way; open.",
+ "summary": "A fixed gadget at the left end sends a marker 111 left through a block of 10s, 12 pairs per trip, leaving 15 pairs behind each time; the phase map grows the block by about 5/4 per phase until a remainder case breaks the pattern at step about 4.4e5, after which the tape is a row of a dozen or so units (10)^a 1110 (10)^b that change in an irregular way; open. Accelerated run: no halt in 1.54e13 steps.",
  "decision": "open"
 }

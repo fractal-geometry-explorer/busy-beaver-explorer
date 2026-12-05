@@ -83,6 +83,12 @@
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB 4 3600</code>; <code>holdouts/regaccel.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 5.75&middot;10<sup>13</sup> steps (accelerated run, blocks of 4 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,284,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 5.75&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB 4b 1284600000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Macro structure: bouncer over a 10 background with a defect gas",
    "text": "Same architecture as the other <code>10</code>-background machines of this batch: a bouncer whose passes shift the background by one cell (proved shift rules), with the left end growing like √t.",
@@ -103,6 +109,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "5.75&middot;10<sup>13</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -181,7 +192,7 @@
    }
   ]
  },
- "summary": "A bouncer over a 1010… background growing to the left, with defects (000, 00, 11, 111) collecting at the slow right end; chaotic, open.",
+ "summary": "A bouncer over a 1010… background growing to the left, with defects (000, 00, 11, 111) collecting at the slow right end; chaotic, open. Accelerated run: no halt in 5.75e13 steps.",
  "family": "bouncer over a 10 background with a defect gas",
  "decision": "open"
 }

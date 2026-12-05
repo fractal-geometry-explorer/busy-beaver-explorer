@@ -10,10 +10,11 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 4 December 2026.",
  "verdict": [
   "<b>The question is open.</b> At a left turn the tape is <code>0 1^n 0</code> followed by blocks of ones of odd length (1, 3, 5, &hellip;) separated by single 0s. The block <code>1^n</code> is always 3 mod 4 and grows by multiples of 4; it is half of the tape (1,231 of 2,299 cells at 2.9&middot;10<sup>6</sup> steps). The odd blocks on the right are rewritten every round trip, without visible order. Five shift rules of the sweeps are proved in Lean.",
-  "Lean proves no halt in the first 10<sup>7</sup> steps (10,000 by the kernel alone); the C simulator finds none in 10<sup>9</sup>."
+  "Lean proves no halt in the first 10<sup>7</sup> steps (10,000 by the kernel alone); the C simulator finds none in 10<sup>9</sup>.",
+  "December 2026: a closed-set search over explicit side automata handles the bulk of the tape but does not close. It fails at the right end, where the run builds unbounded stretches of single 1s in front of the tail. Over 10<sup>9</sup> steps, no <code>000</code> ever appears to the right of F inside the tape, and every <code>00</code> there lies within 21 cells of the right end. The work is parked; see the machine notes."
  ],
  "claims": [
   {
@@ -45,6 +46,12 @@
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 43,516 cells have been visited and 38,421 of them hold a 1.",
    "where": "<code>holdouts/triage.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 2.16&middot;10<sup>10</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,072,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.16&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB 2b 2072600000</code>"
   },
   {
    "level": "heuristic",
@@ -99,6 +106,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.16&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -163,7 +175,7 @@
    }
   ]
  },
- "summary": "A unary counter and a chaotic garden: the left half is one block of ones that grows by multiples of 4, the right half blocks of ones of odd length separated by single 0s that keep being rewritten.",
+ "summary": "A unary counter and a chaotic garden: the left half is one block of ones that grows by multiples of 4, the right half blocks of ones of odd length separated by single 0s that keep being rewritten. Accelerated run: no halt in 2.16e10 steps.",
  "family": "unary counter beside a chaotic region of odd blocks",
  "decision": "open",
  "sections": [

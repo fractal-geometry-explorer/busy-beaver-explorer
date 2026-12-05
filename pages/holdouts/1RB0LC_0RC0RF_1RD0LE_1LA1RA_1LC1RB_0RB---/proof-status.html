@@ -95,6 +95,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card proof">
+        <h3>A one-sided word-stack reduction in DeepMind's Lean, compiled here (halting stays open)</h3>
+        <p><a href="https://github.com/google-deepmind/cryptids/blob/32b72d0/BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RBHHH.lean">M_1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RBHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/68">google-deepmind/cryptids pull request 68</a> (Tom Zahavy, commit <code>32b72d0</code>, 5 December 2026; open, not merged into their main branch) proves <code>HasOneSidedWordStackReduction target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is a stack of runs of short words, the valid states are fixed by finite local checks and at most one small automaton (48 states or fewer) on one side, that side's stack keeps growing, and a state with no next macro step halts within 64 steps. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 5 December 2026 at the pull request's head (commit <code>32b72d0</code>): the theorem <code>BusyBeaver.M_1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RBHHH.has_one_sided_word_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. </p>
+      </div>
       <div class="card label">
         <h3>Community label</h3>
         <p>In the community's BB(6) tracker the machine's class is <b>Unknown</b>. These are labels read off the run by others, not results.</p>
@@ -142,6 +146,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>18</sup> steps</h3>
         <p>A macro simulator (blocks of 4 cells, whole runs of equal blocks crossed at once, exact step counts) runs 10<sup>18</sup> steps from blank tape without a halt. The block of 40,230 copies of the first analysis froze at 40,231 and a new level grows behind it.</p>
         <p class="where"><code>holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/py/check_msim.py run 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- 1e18</code> (macro simulator <code>c/msim.c</code> there, checked against the direct simulator at 10<sup>9</sup> steps by <code>check_msim.py check</code>)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 6.93&middot;10<sup>22</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,525,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.93&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- 4b 1525400000</code></p>
       </div>
       <div class="card">
         <h3>No pushdown certificate with a DFA of at most 6 states</h3>

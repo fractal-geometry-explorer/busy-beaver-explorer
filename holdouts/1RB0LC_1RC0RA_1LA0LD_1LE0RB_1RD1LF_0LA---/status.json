@@ -58,6 +58,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.03&middot;10<sup>12</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,002,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.03&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA--- 6b 2002400000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: sqrt/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.534). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.413).",
@@ -131,6 +137,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine writes a list of numbers, each a run of 01s or 10s. In one regime, each sweep of the head takes one unit from the first number and adds a word at the right end. In the other, each sweep takes one unit from the first number and rewrites a few cells at the first place where the list is not regular. Both are proved in Lean for every size. What is not proved is the handful of special sweeps between them, and which tapes arise in the long run.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.03&middot;10<sup>12</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "2 regimes",
@@ -219,7 +230,7 @@
    }
   ]
  },
- "summary": "Counter list with two regimes. Lean proves the right-end regime's round trip for every list of blocks, and the left-end phase as a local rewriting system: one round trip rewrites only the first unit and a short frontier word, for every size, every list of units and every rest (41 rules). The boundary trips between these and the map from one regime to the next are observed only.",
+ "summary": "Counter list with two regimes. Lean proves the right-end regime's round trip for every list of blocks, and the left-end phase as a local rewriting system: one round trip rewrites only the first unit and a short frontier word, for every size, every list of units and every rest (41 rules). The boundary trips between these and the map from one regime to the next are observed only. Accelerated run: no halt in 1.03e12 steps.",
  "family": "counter list with a right-end regime and a left-end rewriting phase",
  "decision": "open"
 }

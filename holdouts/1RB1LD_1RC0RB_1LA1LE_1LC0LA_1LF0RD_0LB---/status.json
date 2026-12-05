@@ -44,6 +44,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 1.16&middot;10<sup>10</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,021,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.16&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB--- 2b 2021200000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The overflow law",
    "text": "At the times A is at the left end with the tape <code>A&gt;0 1^n 0 w</code>, n goes up by 6 per time within an epoch and the gaps follow D(next) = 4D + 36, except where w changes shape (corrections 72, &minus;108, 48 and &minus;12 in the epoch from step 488,707): 3,670,004, 14,680,052, 58,720,256, ..., 3,758,096,372 steps.",
    "where": "<code>py/overflows.py</code> (<code>tools/c/tmrun.c</code>)"
@@ -111,6 +117,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine runs a counter whose overflows come four times further apart each time. This page runs the real machine in your browser and lists what is known.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.16&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "2&middot;10<sup>10</sup> steps",
@@ -229,5 +240,5 @@
   ]
  },
  "family": "base-4 counter with epochs",
- "summary": "A counter whose overflows at the left end grow a block by 6 cells and come exactly 4D + 36 steps apart, while a marker walks through a run of single 1s; epochs end at 2.5·10^4, 4.9·10^5 and 7.8·10^9 without the block falling back."
+ "summary": "A counter whose overflows at the left end grow a block by 6 cells and come exactly 4D + 36 steps apart, while a marker walks through a run of single 1s; epochs end at 2.5·10^4, 4.9·10^5 and 7.8·10^9 without the block falling back. Accelerated run: no halt in 1.16e10 steps."
 }

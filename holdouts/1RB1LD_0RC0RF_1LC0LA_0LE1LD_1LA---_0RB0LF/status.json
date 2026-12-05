@@ -96,9 +96,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 2.63&middot;10<sup>16</sup> steps (accelerated run, best mode)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 1 with a back symbol, no Collatz rules from the start. It runs 14,295,000 macro steps from blank tape without a halt, in 74 seconds. That is more than 2.63&middot;10<sup>16</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF --replay '1b:c@0' --macro 14295000</code>"
+   "title": "No halt in the first 7.43&middot;10<sup>20</sup> steps (accelerated run, blocks of 1 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 1 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 474,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 7.43&middot;10<sup>20</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF 1b 474800000</code>"
   },
   {
    "level": "heuristic",
@@ -124,8 +124,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "2.63&middot;10<sup>16</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+    "value": "7.43&middot;10<sup>20</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 1, a back symbol)."
    },
    {
     "level": "kernel",
@@ -203,7 +203,7 @@
    }
   ]
  },
- "summary": "Abacus of 1-blocks with a base-3 dealing cascade. The event map is proved in Lean: the first block is divided by 3 at each left-end visit, and the machine halts when the dealing meets a block of value 5 (two small blocks at the left end). 1.1·10^12 events without a halt; near misses at a steady rate, so a halt far beyond any run looks likely. Accelerated run: no halt in 2.63e16 steps.",
+ "summary": "Abacus of 1-blocks with a base-3 dealing cascade. The event map is proved in Lean: the first block is divided by 3 at each left-end visit, and the machine halts when the dealing meets a block of value 5 (two small blocks at the left end). 1.1·10^12 events without a halt; near misses at a steady rate, so a halt far beyond any run looks likely. Accelerated run: no halt in 7.43e20 steps.",
  "family": "abacus of 1-blocks with a base-3 dealing cascade (chaotic)",
  "decision": "open"
 }

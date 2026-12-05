@@ -53,9 +53,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 3.73&middot;10<sup>16</sup> steps (accelerated run, best mode)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 1 with a back symbol, no Collatz rules from the start. It runs 19,499,000 macro steps from blank tape without a halt, in 74 seconds. That is more than 3.73&middot;10<sup>16</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC --replay '1b:c@0' --macro 19499000</code>"
+   "title": "No halt in the first 6.56&middot;10<sup>20</sup> steps (accelerated run, blocks of 1 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 1 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 549,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.56&middot;10<sup>20</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC 1b 549600000</code>"
   },
   {
    "level": "heuristic",
@@ -88,8 +88,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "3.73&middot;10<sup>16</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+    "value": "6.56&middot;10<sup>20</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 1, a back symbol)."
    },
    {
     "level": "trusted",
@@ -156,5 +156,5 @@
   ]
  },
  "family": "chain of solid blocks, the last one halved again and again",
- "summary": "The tape is a chain of long solid blocks separated by single 0s; the last block is halved over and over, each half moving into the block before it, and the chain is rebuilt, sometimes as a ladder of doubling lengths. Accelerated run: no halt in 3.73e16 steps."
+ "summary": "The tape is a chain of long solid blocks separated by single 0s; the last block is halved over and over, each half moving into the block before it, and the chain is rebuilt, sometimes as a ladder of doubling lengths. Accelerated run: no halt in 6.56e20 steps."
 }

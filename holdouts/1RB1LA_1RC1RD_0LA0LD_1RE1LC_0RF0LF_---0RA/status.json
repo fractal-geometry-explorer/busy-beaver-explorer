@@ -47,6 +47,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 6.57&middot;10<sup>11</sup> steps (accelerated run, blocks of 5 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 5 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 162,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.57&middot;10<sup>11</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA 5b 162200000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: power/sqrt",
    "text": "Left of the start, the visited part of the tape grows like a power of the step count other than 1/2 (fitted exponent 0.163). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.572).",
@@ -110,6 +116,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "6.57&middot;10<sup>11</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 5, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -188,7 +199,7 @@
    }
   ]
  },
- "summary": "A bouncer over the 5-cell word 11100 grows to the right; the slow left side is a dense irregular mixture of runs of 1 to 6 ones; chaotic, open.",
+ "summary": "A bouncer over the 5-cell word 11100 grows to the right; the slow left side is a dense irregular mixture of runs of 1 to 6 ones; chaotic, open. Accelerated run: no halt in 6.57e11 steps.",
  "family": "bouncer over a 11100 background, chaotic slow side",
  "decision": "open"
 }

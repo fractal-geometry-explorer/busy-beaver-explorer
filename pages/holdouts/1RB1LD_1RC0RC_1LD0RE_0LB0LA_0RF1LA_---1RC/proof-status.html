@@ -147,6 +147,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 6.77&middot;10<sup>9</sup> steps (accelerated run, blocks of 6 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 330,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.77&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 6b 330600000</code></p>
+      </div>
+      <div class="card">
         <h3>The stream is translated rigidly</h3>
         <p>Between consecutive arrivals of the head at the right end, the tape right of a boundary cell is exactly the previous tape shifted right by 2 cells. This held for 436 of 436 round trips between steps 10<sup>8</sup> and 1.2&middot;10<sup>8</sup>, with the boundary between cells 3,446 and 3,817 of a tape of 9,467 to 10,339 cells.</p>
         <p class="where"><code>c/arrivals.c</code>, <code>py/check_translation.py</code></p>

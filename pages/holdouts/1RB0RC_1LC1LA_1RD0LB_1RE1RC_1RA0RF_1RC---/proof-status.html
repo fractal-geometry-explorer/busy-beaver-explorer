@@ -148,6 +148,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/c/tmrun.c</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 4.39&middot;10<sup>10</sup> steps (accelerated run, blocks of 6 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,060,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 4.39&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC--- 6b 1060800000</code></p>
+      </div>
+      <div class="card">
         <h3>The halting state is never close</h3>
         <p>F1 is the only halting transition and F is entered only by E1 (0RF), so a halt needs E on a 1 with another 1 right after it. In the first 10<sup>9</sup> steps F is entered 53,310,917 times and reads 0 every time.</p>
         <p class="where">direct simulation</p>

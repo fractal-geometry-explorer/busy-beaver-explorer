@@ -195,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Both ends grow logarithmically; the visits to the left end come at exponentially spaced times.</p>
         <p class="where">records of <code>tools/c/tmrun.c</code></p>
       </div>
+      <div class="card">
+        <h3>Same turns as 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---, different middle</h3>
+        <p>Every record turn of this machine from the third on has the same side and the same width as the corresponding turn of <a href="../1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/explainer.html"><code>1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---</code></a>, shifted one cell to the left (52 of 52 shared turns, the last two predicted from the other machine and then found at 3.45&middot;10<sup>11</sup> and 3.51&middot;10<sup>11</sup> steps; the last at width 264). Renaming the other machine's states E, F, B, C, A, D to A, B, C, D, E, F makes the tables equal except in two transitions (this machine's D1 and E0); both halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code> in the first machine's names. The tapes at the turns agree on the right 65&ndash;88 cells and on the left 8&ndash;54 cells, but differ in the middle by up to 80 cells, and the step counts are in ratio 0.82 to 3.5 with no trend, so this is not a cell-level simulation. On 400 perturbed turn tapes the two halt differently in 5 (all off the reachable set), so nothing local ties their halting. Both are counters of the same Collatz-like kind: base-3 digits (<code>110</code> words) linked by sections of binary words that pass carries on at the rate 3/2<sup>k</sup> (k = 2, 3, 4, 6 measured), with the same rate per section in both machines but different words inside. If the turn relation were proved, one question would decide both; a proof would have to show that each section type gives the same carries in both machines. Observed, not proved.</p>
+        <p class="where"><code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>, section on the F02/F03 pair</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

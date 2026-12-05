@@ -53,7 +53,7 @@ static int delta(int s, int c, int mzone) {
     int k = (s - 1) / 2 + 1, b = (s - 1) % 2;
     if (b == 0 && c == 0) return -1;
     if (k + 1 < mzone) return zone(k + 1, c);
-    return pst(c, 0, 1);
+    return pst(c, 0, 1, c == b);
   }
   if (mzone > 0 && !ZW.empty()) {
     if (s == 0) { if (c == 0) return 0; int n = TR[0][1]; return n < 0 ? -1 : TBASE + n; }
@@ -74,7 +74,7 @@ static int delta(int s, int c, int mzone) {
     return pst(c, 0, 1);  // run starting at or straddling the zone boundary is exempt
   }
   int r = s - NZ; int sh = r & 1; int ex = (r >> 1) & 1; int par = (r >> 2) & 1; int b = r >> 3;
-  if (RSINGLE && mzone > 0 && b == 0 && c == 0 && !ex) return -1;
+  if (RSINGLE && mzone > 0 && b == 0 && c == 0) return -1;  // also inside exempt runs
   if (c == b) return pst(b, par ^ 1, ex, (sh && par == 0) ? 1 : 0);  // len 1 -> 2 keeps sh; len 2 -> 3 clears it
   if (!ex && par == 1) return -1;  // completed run of even length
   if (LMIN3 && mzone == 0 && !ex && b == 1 && sh) return -1;  // completed run of 1s shorter than 3 on the left

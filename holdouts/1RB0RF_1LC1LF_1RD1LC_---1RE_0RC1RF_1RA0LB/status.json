@@ -48,6 +48,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 2.97&middot;10<sup>10</sup> steps (accelerated run, blocks of 4 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,392,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.97&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 4b 2392800000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Where a halt can be",
    "text": "A closed tape language of windows of 5 cells (<code>tools/py/bbtools/ctl.py</code>, closure checked by the script, not by Lean) contains every configuration reachable from blank tape, and its only halting configurations have D reading a 0 with <code>1 1 0 1 D&gt;0</code>.",
    "where": "<code>python3 -m bbtools.ctl 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 5</code>"
@@ -118,6 +124,11 @@
  "explainer": {
   "lede": "Nobody knows whether this machine halts. Underneath, it is a binary counter: the number is written twice, mirrored about one cell, and every increment is one trip of the head. The counter runs in rounds that double in length, and slower counters to its left are driven by its carries. It has run 10<sup>10</sup> steps without halting.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.97&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "n &rarr; n + 1",
@@ -210,6 +221,6 @@
   ]
  },
  "family": "Binary counter with rounds of growing width, nested in slower counters (exp/exp)",
- "summary": "A binary counter written twice, mirrored about a fixed cell, counts from 1 to 2^w - 1, then the right end block grows by 4 and it restarts one bit wider; slower counters on the left are driven by its carries. Increment rules proved in Lean; halting open.",
+ "summary": "A binary counter written twice, mirrored about a fixed cell, counts from 1 to 2^w - 1, then the right end block grows by 4 and it restarts one bit wider; slower counters on the left are driven by its carries. Increment rules proved in Lean; halting open. Accelerated run: no halt in 2.97e10 steps.",
  "decision": "open"
 }

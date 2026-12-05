@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps.</p>
+      <p>Lean proves that this machine halts from blank tape if and only if <a href="../1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html"><code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code></a> does (<code>F10.halts_iff</code>): both reduce to the same map on lists of block lengths, so the two holdouts are one open question, and halting of both is reduced in Lean to a question about that map.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -125,6 +126,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Halts if and only if 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA halts</h3>
+        <p><a href="../1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html"><code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code></a> and this machine follow one map on lists of block lengths (<code>F10.nxt</code>): <a href="../1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html"><code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code></a> writes every block of 1s twice as long (1 &#8614; 11). Every step of the map is proved to be a run of each machine, for every list, and each machine halts from blank tape exactly when the map, iterated from the record list [3, 1], reaches a frame where it is undefined (<code>haltsX_iff</code>, <code>haltsY_iff</code>). So the two holdouts are one question. Kernel only, no <code>native_decide</code>.</p>
+        <p class="where"><code>F10.halts_iff</code>, <code>holdouts/F10-doubling/lean/Doubling.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -156,11 +162,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In the first 10<sup>8</sup> steps state E was entered 273,805 times, always reading a 1 (E0 halts).</p>
         <p class="where"><code>c/sstat.c</code></p>
       </div>
-      <div class="card">
-        <h3>Same run as 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA, at half the scale</h3>
-        <p><a href="../1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html"><code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code></a> runs this machine's run with every block of 1s doubled: at 473 of 474 right turns, through 2.0·10<sup>10</sup> steps here, its list of 1-runs is exactly twice this one's (<code>tools/c/evcmp.c</code>). Observed, not proved.</p>
-        <p class="where"><code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code></p>
-      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -189,7 +190,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA 1000000000
 gcc -O2 -o mrun holdouts/1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/c/mrun.c &amp;&amp; ./mrun 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA 2 1000000000000000
-g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA 2 1000000000000000 run.ck 300    # 30 minutes</code></pre>
+g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA 2 1000000000000000 run.ck 300    # 30 minutes
+holdouts/F10-doubling/lean/check.sh    # F10.halts_iff, the doubled pair halts together</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

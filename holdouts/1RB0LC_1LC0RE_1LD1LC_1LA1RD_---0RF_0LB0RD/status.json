@@ -64,6 +64,12 @@
    "where": "<code>halts_iff</code>, <code>lean/Wave.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The same carry wave as 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF, shifted by one",
+   "text": "<code>wave_conj</code>: the wave map of <code>lean/Wave.lean</code> on a wave of value a equals the wave map of 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF (restated word for word from its <code>lean/Wave.lean</code>) on the value a + 1: the same digits, and a halt exactly when the other halts. The cycles around the wave differ (two waves per cycle here, of values x + 4 and the new first digit; one of value x + 61 behind four fixed digits there), and so do the starting digits, so the two machines' halting problems are not shown equivalent.",
+   "where": "<code>wave_conj</code>, <code>lean/WaveTwin.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in 10<sup>7</sup> cycles of the map",
    "text": "Iterating the digit map from the cycle start of step 544: 10<sup>7</sup> cycles without a halt; 12 waves left the tape, the last with a 26-bit value; none had a + 2 a power of two (the most trailing zero bits of a + 2 seen was 5). 25 digits at the end, the largest of 26 bits.",

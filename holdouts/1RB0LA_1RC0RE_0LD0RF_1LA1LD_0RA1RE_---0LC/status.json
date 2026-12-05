@@ -52,6 +52,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 5.52&middot;10<sup>10</sup> steps (accelerated run, blocks of 5 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 5 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,251,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 5.52&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC 5b 2251800000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: sqrt/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.538). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.385).",
@@ -133,6 +139,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine builds its tape out of 5-cell and 3-cell blocks, in epochs that each begin with one long reservoir and a short tail. For seven of the eight tails seen so far the next epoch is known for every size. The eighth makes the machine count in binary, and what it does with the number afterwards is the open part.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "5.52&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 5, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "2 regimes",
@@ -238,7 +249,7 @@
    }
   ]
  },
- "summary": "Bouncer in epochs A> (01111)^n S. For seven of eight tails the next epoch is known for every n (28 classes mod 4, n' = 8n + c or 9n/2 + c, none halts; symbolic run, not Lean). The tail S1 starts an epoch with a binary counter of about log n digits whose outcome depends on the digits: open.",
+ "summary": "Bouncer in epochs A> (01111)^n S. For seven of eight tails the next epoch is known for every n (28 classes mod 4, n' = 8n + c or 9n/2 + c, none halts; symbolic run, not Lean). The tail S1 starts an epoch with a binary counter of about log n digits whose outcome depends on the digits: open. Accelerated run: no halt in 5.52e10 steps.",
  "family": "epochs with a reservoir; seven tails settled by classes mod 4, the eighth (S1) runs a binary counter",
  "decision": "open"
 }

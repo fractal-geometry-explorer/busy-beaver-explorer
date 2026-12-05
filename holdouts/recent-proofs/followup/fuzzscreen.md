@@ -218,3 +218,85 @@ and then erases a stretch `(10)^n` up to it.
 **What would close it.** The rightward pass, as a map from R-form to L-form on run lengths: which L-form words occur.
 With that image language on the left, and R-form on the right, the search above (`oddruns_ctl` with a third DFA)
 is the natural next attempt (`oddruns_ctl` now takes windows up to 63 cells; K = 10 to 24 with `RSINGLE=1 … nd` still reach a halt, up to 39 million configurations). No verdict changes.
+
+## Fourth follow-up (4 December, night): the back-and-forth moves, by hand
+
+The table is A: `1RB 0RF`, B: `1RC 1RE`, C: `0LD ---`, D: `1LE 1LD`, E: `1RF 0RF`, F: `0RA 0LB`. Followed step by step:
+
+- **Leftward pass (D).** D crosses 1s. At a 0 whose left neighbour is 1, it goes D, E, F, B, C, D and leaves every
+  cell as it was: D crosses single 0s too. At the first `00` (reading leftwards) it writes `11` and turns: F starts
+  right of them. So a 0-run of length L becomes L - 2, and its parity is kept.
+- **Rightward pass (F).** F crosses a 1 whose left neighbour is 1 (F, B, E, F; nothing changes). At a 0, F goes to
+  A on the next cell; A erases a 1 there and F goes on (this is "F erases the 1s of `(01)^n`"). F on a 1 whose left
+  neighbour is 0 bounces: `0 1` becomes `1 0`, and D runs back left. So `F> 0 1^a` with a ≥ 2 becomes
+  `0 1 0 1^(a-2)` and the head goes back left to the nearest `00`.
+- **The halt.** C reads a 1 only after A reads 0 and B reads 0, with A entered from F reading 0: the halt is exactly
+  `F> 0 0 0 1`. So a halt needs a `00` followed by a 1 to the right of the head.
+- **Where a `00` right of the head comes from.** Zeros are written to the right of the head only by C (`0LD`) and
+  by F (`0LB`). The F case is the bounce. It leaves a lasting `00` (then a 1) only if it bounces on a 1-run of
+  **even** length (`0 11 0 1` becomes `0 1 0 0 1`). With odd 1-runs and single 0s right of the head (the R-form), a
+  bounce cannot make one, and the D pass keeps it (it crosses only single 0s). This is why the R-form is the invariant
+  and why even runs halt in the synthetic tapes.
+
+**The closed-set search, corrected.** `oddruns_ctl` treated the run that straddles the end zone's inner boundary as
+exempt, and that exemption also switched off the single-0 rule of `RSINGLE`. So a long run of 0s could be popped from
+there, which is how every earlier abstract halt got its `000` right of the head. With that fixed (the single-0 rule
+now holds in exempt runs too), `LMIN3=1 RSINGLE=1 … nd` reaches **no halt** for K = 8 to 16 and end zones of 2 to 40
+cells. It stops instead because the language is broken: a 1-run of even length is pushed out of the window on the
+right (end zones of 2 to 10 cells), or a 0-run of even length on the left (larger zones, where the abstraction
+erases a `(10)^n` stretch that holds an even 1-run).
+
+**What is left.** Real tapes do have even 1-runs right of the head, but only near the right end (end tails such as
+`a10 b1 a1 b1 a1 b1 a6 b1 a2`, up to about 40 cells; see above). There, bounces on even runs make `00`s, and the D
+passes turn them back into `11`s in a carry-like ripple, without reaching `F> 0001` in the real run. The proof
+needs that end zone as an exact finite system (which even-run tails occur and how a visit of the head rewrites them),
+in place of the free zone of `nd`. With the bulk now closed in the abstraction, that is the one remaining piece.
+No verdict changes.
+
+## Fifth follow-up (5 December): explicit side automata for `1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB`
+
+**Tool.** `tools/c/dfa_ctl.cpp` is a closed-set search in which each side of the window is an explicit DFA, read from
+the far end towards the head. The search starts from the real configuration at step T, a push into a dead state is a
+violation, and a pop ranges over all predecessors. If the set closes, it writes the whole set as a certificate. The
+side automata come from `holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/py/sidelangs.py`, which builds them
+from the facts measured so far:
+
+- **Right side:** blank, then one of the 36 stable end tails (`data/rightend_endings.txt`), then the R-form.
+- **Left side:** blank, then the big block, then the L-form.
+- **Exact run lengths:** every run is counted exactly up to M = 24 cells, and after that by parity only.
+- **Block length:** the block is at least 24 cells long and even.
+- **A coupled length counter (MC = 40):** each side counts its middle region (R-form or L-form), so a pop lowers one
+  counter by exactly one while the push raises the other. This stops the abstraction from bringing the block and the
+  end tail next to the head at the same time.
+- **Measured end-zone words:** when the head works at the right end, the end tail lies partly left of the head and
+  the right side leaves the R-form. These words were collected from 10⁹ steps of the real run (151 left words, 640
+  right words; `c/endzone_*_words.c`, `data/endzone_*_words.txt`) and added as tries.
+
+**What each refinement fixed.**
+
+| Version | K | Result |
+|---|---|---|
+| R-form and L-form only | 6 to 12 | violations: the big block shrinks to a few cells (left end) and the end tail leaks left of the head (right end) |
+| plus run counters and the block minimum | 6, 8 | the block is kept; the abstraction still brings the end tail next to the block |
+| plus the coupled length counter | 6 to 10 | the block-to-tail leak is gone; what remains are violations at the right end |
+| plus the measured end-zone words (with R-form allowed after them) | 6 | **abstract halt**: a stable-looking tail followed by free R-form lets an F pass end on `F> 0 0 1` |
+| plus the words, nothing after them | 6 | violation: an F pass erases a long `(01)ⁿ` stretch next to end tail 30, then a D pass writes a `00` in front of that tail |
+
+**Where it stands.** The bulk of the tape is now handled exactly. Every remaining failure happens when the head
+reaches the right end after erasing a long `(01)ⁿ` stretch. Such stretches are real: right of the head there are up
+to 19 consecutive 1-runs of length 1 in 5·10⁸ steps, and the number seems to grow. Next to the end tail they produce
+tail shapes that the finite word lists do not cover. To close the proof, the end zone has to be modelled as a
+rewriting system on (tail, length of the `(01)ⁿ` stretch in front of it) and not as a finite list. That is the next step.
+
+`c/ctl_observe.cpp` replays the real run and reports which configurations on an abstract violation path ever occur.
+It helps find where a model first goes wrong, but only roughly: harmless guesses made while popping also count as
+"unseen". No verdict changes.
+
+## Sixth follow-up (4 December, afternoon): parked
+
+- **Per-tail caps.** For each tail, the number of 1-runs of length 1 right in front of it was capped at its measured maximum, plus up to 3 extra (`CAPS`, `CAPMARGIN` in `sidelangs.py`). The search then fails at K = 6 within about 2·10⁶ configurations. The abstraction builds the stretch by bounces next to the tail, and in the real run it keeps growing: 17 in front of `01111011` after 1.5·10⁹ steps.
+- **An exact end tail inside the search.** Exact end tails were also tried directly in the search, with R-form starting at a listed junction. That version is unsound when the tail/R-form split is ambiguous, so it was dropped and not committed.
+- **Near misses.** Over 10⁹ steps, F never reads `0` with `00` and then a `1` further right inside the tape (that would be the halt `F> 0001`). The pattern `F> 001` occurs 778 times, always within 21 cells of the right end.
+- **Why it is parked.** The abstract failures build tails the real run has not shown, so a measured tail list cannot be closed. A proof needs a regular description of the tails together with the stretches in front of them.
+
+No verdict changes.

@@ -52,6 +52,12 @@
    "where": "<code>tools/c/tmrun.c</code> (<code>at A R</code>)"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.27&middot;10<sup>10</sup> steps (accelerated run, blocks of 3 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 3 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,994,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.27&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD--- 3b 1994200000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Two-level counter",
    "text": "Left of it the slow list is made of blocks of length 2 mod 3 (5, 8, 11, 17, …) behind a fixed head <code>6 2 6</code>. In each round one walker, an 11, moves one block to the left through the 5s (<code>5 11 → 11 5</code>), sometimes merging (<code>8 11 → … 14</code>); when it reaches the head of the list the list is rebuilt: the 2s of the fast counter are absorbed into new 5s and a new walk starts with more blocks to cross. Not shown for all sizes.",
@@ -78,6 +84,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine is a two-level counter: a fast counter at the right end of the tape needs twice as long for each round, and each round makes one small change in a slow list of blocks on its left; rarely the slow list is rebuilt. This page runs the machine and shows the rounds.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.27&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 3, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -145,5 +156,5 @@
   ]
  },
  "family": "two-level block counter (fast tail of 2s, walker in a list of 5s, rebuilds)",
- "summary": "A two-level counter: blocks of 2 at the right end grow by one per round in doubling time while an 11 walks left through a list of 5s; rebuilt at 2e5, 1.1e7, 1.8e8 steps; open."
+ "summary": "A two-level counter: blocks of 2 at the right end grow by one per round in doubling time while an 11 walks left through a list of 5s; rebuilt at 2e5, 1.1e7, 1.8e8 steps; open. Accelerated run: no halt in 1.27e10 steps."
 }

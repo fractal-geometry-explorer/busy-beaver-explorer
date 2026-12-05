@@ -13,9 +13,7 @@
 #   t=1 O v0=5: 1 of 121
 #   with v0 >= 3 only when digit k+1 is a T of run 0: True
 # steps missing from the Lean table, starts with v0 >= 6 and v1, v2 large (first digits of M shown):
-#   b5_3  (2 times)
-#   b5_3 T  (8 times)
-#   b5_3 Z  (8 times)
+#   none
 0 O 0 END 0 END 0 ok 4
 0 O 0 O 0 END 0 passes 3
 0 O 0 O 0 O 0 passes 3

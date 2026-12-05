@@ -40,6 +40,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 6.77&middot;10<sup>9</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 330,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.77&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 6b 330600000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: fixed/sqrt",
    "text": "Left of the start, the visited part of the tape stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.514).",
@@ -90,6 +96,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine only ever rewrites a few dozen cells at a time, at one wandering spot; left of it the tape lies untouched, right of it everything slides two cells per round trip. This page runs it in your browser.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "6.77&middot;10<sup>9</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "~30 cells",
@@ -175,6 +186,6 @@
    }
   ]
  },
- "summary": "The head bounces between a turning point and the right end; each round trip rewrites only a small window (median about 30 cells) at the turning point, leaves everything to its left untouched and carries everything to its right two cells further, unchanged. Open.",
+ "summary": "The head bounces between a turning point and the right end; each round trip rewrites only a small window (median about 30 cells) at the turning point, leaves everything to its left untouched and carries everything to its right two cells further, unchanged. Open. Accelerated run: no halt in 6.77e9 steps.",
  "family": "small active window between an untouched archive and a rigidly translated stream (F08)"
 }

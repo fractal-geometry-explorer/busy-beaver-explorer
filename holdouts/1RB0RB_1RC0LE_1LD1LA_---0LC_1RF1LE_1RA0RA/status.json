@@ -13,7 +13,8 @@
  "asof": "Status as of 8 November 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a list of even blocks of 1s; at the left wall the leftmost block is halved again and again (the machine halts if it ever reaches 2, i.e. if a chain starts from a power of two), then a long sweep redistributes the blocks; open, number-theoretic.",
-  "Lean proves the halving at the wall for every block size and every tape (<code>halve_W</code>), that a chain starting from a power of two halts (<code>W_pow_halts</code>), that a chain from 2<sup>j</sup>·q stops at q, and that the blank tape reaches the wall shape; also no halt in the first 10<sup>7</sup> steps. The long sweep from an odd block back to the wall (the sandpile part) is observation only, so halting is not reduced to a number question in Lean."
+  "Lean proves the halving at the wall for every block size and every tape (<code>halve_W</code>), that a chain starting from a power of two halts (<code>W_pow_halts</code>), that a chain from 2<sup>j</sup>·q stops at q, and that the blank tape reaches the wall shape; also no halt in the first 10<sup>7</sup> steps. The long sweep from an odd block back to the wall (the sandpile part) is observation only, so halting is not reduced to a number question in Lean.",
+  "Lean proves that this machine halts from blank tape if and only if <a href=\"../1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/explainer.html\"><code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code></a> does (<code>F10.halts_iff</code>): both reduce to the same map on lists of block lengths, so the two holdouts are one open question, and halting of both is reduced in Lean to a question about that map."
  ],
  "claims": [
   {
@@ -42,9 +43,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 3.50·10<sup>14</sup> steps (accelerated run)",
-   "text": "<code>tools/c/rleaccel.cpp</code>, the compiled port of the run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (same rules: blocks of 6 cells, runs crossed in one step, cycle jumps only after their one-cycle rule is proved symbolically; tested against the Python program by <code>tools/tests/test_rleaccel_cpp.py</code>), runs from blank tape without a halt to 3.50·10<sup>14</sup> machine steps (exact count; tape spanning 424,284 cells).  It ran about 30 minutes and was resumed from a checkpoint after interruptions, so its macro-step count (23,065,000,000) is not that of an uninterrupted run; the step count it reports is exact either way.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA 6 1000000000000000 run.ck 300</code>"
+   "title": "No halt in the first 3.95&middot;10<sup>18</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 315,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 3.95&middot;10<sup>18</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA 6b 315400000</code>"
   },
   {
    "level": "heuristic",
@@ -113,10 +114,10 @@
    "where": "README; <code>tmrun</code>, <code>tokrun</code> runs"
   },
   {
-   "level": "trusted",
-   "title": "The run of 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA with every block of ones doubled",
-   "text": "At every right turn, the list of runs of 1s on this tape is exactly twice that of <a href=\"../1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/explainer.html\"><code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code></a> at its corresponding turn (1<sup>234</sup> for 1<sup>117</sup>, 1<sup>2</sup> for 1<sup>1</sup>): 473 of 474 right turns agree, all but the first, through 1.2·10<sup>11</sup> steps here and 2.0·10<sup>10</sup> there (<code>tools/c/evcmp.c</code>). If this holds forever, the two machines are one question. Observed, not proved.",
-   "where": "<code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>"
+   "level": "kernel",
+   "title": "Halts if and only if 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA halts",
+   "text": "<a href=\"../1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/explainer.html\"><code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code></a> and this machine follow one map on lists of block lengths (<code>F10.nxt</code>): <a href=\"../1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html\"><code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code></a> writes every block of 1s twice as long (1 &#8614; 11). Every step of the map is proved to be a run of each machine, for every list, and each machine halts from blank tape exactly when the map, iterated from the record list [3, 1], reaches a frame where it is undefined (<code>haltsX_iff</code>, <code>haltsY_iff</code>). So the two holdouts are one question. Kernel only, no <code>native_decide</code>.",
+   "where": "<code>F10.halts_iff</code>, <code>holdouts/F10-doubling/lean/Doubling.lean</code>"
   },
   {
    "level": "open",
@@ -131,11 +132,17 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA 1000000000",
   "python3 holdouts/1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/py/halving.py",
   "python3 holdouts/1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/py/rules.py  # regenerates lean/HalvingRules.lean",
-  "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA 6 1000000000000000 run.ck 300    # 30 minutes"
+  "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA 6 1000000000000000 run.ck 300    # 30 minutes",
+  "holdouts/F10-doubling/lean/check.sh    # F10.halts_iff, the doubled pair halts together"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "3.95&middot;10<sup>18</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
@@ -222,7 +229,7 @@
    }
   ]
  },
- "summary": "The tape is a list of even blocks of 1s; at the left wall the leftmost block is halved again and again (the machine halts if it ever reaches 2, i.e. if a chain starts from a power of two), then a long sweep redistributes the blocks; open, number-theoretic.",
+ "summary": "The tape is a list of even blocks of 1s; at the left wall the leftmost block is halved again and again (the machine halts if it ever reaches 2, i.e. if a chain starts from a power of two), then a long sweep redistributes the blocks; open, number-theoretic. Accelerated run: no halt in 3.95e18 steps.",
  "family": "halving at the wall, sandpile of even blocks",
  "decision": "open"
 }

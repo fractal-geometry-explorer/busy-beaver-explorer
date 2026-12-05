@@ -144,7 +144,7 @@
   {
    "level": "heuristic",
    "title": "The top timer's residue does not decide a halt",
-   "text": "The plan to enumerate (residue of the top timer at its run-out, context) pairs and test each for a halt finds nothing to enumerate: all three residues, in every context tried, give an ordinary list or the bouncer. A proof has to show the one-cycle property for every list, a statement about the counter, not about the arithmetic of the top timer. A closed tape language that counts runs of ones mod 3 next to a window of up to 6 cells did not close.",
+   "text": "The plan to enumerate (residue of the top timer at its run-out, context) pairs and test each for a halt finds nothing to enumerate: all three residues, in every context tried, give an ordinary list or the bouncer. A proof has to show the one-cycle property for every list, a statement about the counter, not about the arithmetic of the top timer. Four families of regular invariants failed: a closed tape language counting runs of ones mod 3 next to a window of up to 6 cells (reaches an abstract halt), the counter form and no-00 words at left-end visits (contain halting tapes), runs capped at any k (not closed), and n-gram languages of runs or digit tokens learned from 1.1 million real visits (widening them grows the runs until a halt).",
    "where": "README, section of 4 December 2026"
   },
   {

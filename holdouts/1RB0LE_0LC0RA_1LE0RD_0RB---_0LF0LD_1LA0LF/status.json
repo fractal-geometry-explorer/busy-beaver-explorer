@@ -129,6 +129,12 @@
    "where": "<code>c/zvis.cpp</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.03&middot;10<sup>10</sup> steps (accelerated run, blocks of 3 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 3 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,006,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.03&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF 3b 2006200000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "A counter with doublers and one travelling defect",
    "text": "In the words L = 1010, O = 000, I = 100 the function A is a binary counter (O, I the digits) in which every carry crossing an L becomes two. Each round adds one defect (a <code>10</code>, <code>1</code> or <code>0</code> that does not fit the words), which travels through the counter, rewrites it, and disappears where it turns <code>1 I O</code> into <code>O L</code>. A tape with at most one defect cannot halt (now proved in Lean, <code>lean/Total.lean</code>); a halt needs two defects side by side. The token rules reproduce the exact tape cell for cell (rounds 5 to 24), and in every round from 13 to 4,500 the defect disappeared about 40% of the way into the tape, long before the round ended.",
@@ -278,6 +284,11 @@
   "lede": "Nobody knows whether it halts. Read in the words <code>1010</code>, <code>000</code> and <code>100</code>, its tape is a binary counter with doublers, and each round sends one defect through it. Lean proves that a tape with at most one defect never halts within a round, and that from round 9 on the machine never halts if each round's defect needs at most one visit, a number read off the round's starting tape. In the run the defect needs 3 or 4 visits and gets 2<sup>k/2</sup>.",
   "facts": [
    {
+    "level": "trusted",
+    "value": "1.03&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 3, a back symbol)."
+   },
+   {
     "level": "kernel",
     "value": "&le; 1 defect",
     "text": "A tape with at most one defect never halts within a round (<code>lean/Total.lean</code>)."
@@ -420,6 +431,6 @@
    }
   ]
  },
- "summary": "Binary counter with doublers (words 1010, 000, 100) and one travelling defect per round; Lean: the visit functions are the machine, a tape with at most one defect cannot halt, and from round 9 on (reached at step 5,848) the machine never halts if each round's defect needs at most one visit (a recursion over the round tape); the old reduction from blank tape was vacuous; the defect needs 3 or 4 visits and gets 2^(k/2); open: that margin in every round.",
+ "summary": "Binary counter with doublers (words 1010, 000, 100) and one travelling defect per round; Lean: the visit functions are the machine, a tape with at most one defect cannot halt, and from round 9 on (reached at step 5,848) the machine never halts if each round's defect needs at most one visit (a recursion over the round tape); the old reduction from blank tape was vacuous; the defect needs 3 or 4 visits and gets 2^(k/2); open: that margin in every round. Accelerated run: no halt in 1.03e10 steps.",
  "family": "gap counter"
 }

@@ -160,6 +160,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.29&middot;10<sup>10</sup> steps (accelerated run, blocks of 2 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,734,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.29&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD 2b 2734600000</code></p>
+      </div>
+      <div class="card">
         <h3>No 00 inside the tape</h3>
         <p>At all 25,729 visits of the head to the right end in state B up to 3&middot;10<sup>8</sup> steps, the tape has no two adjacent 0s outside its last three cells: it is a word over <code>1</code> and <code>10</code>.</p>
         <p class="where">snapshots, <code>py/sweeps.py</code></p>

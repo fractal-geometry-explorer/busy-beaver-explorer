@@ -64,6 +64,12 @@
    "where": "<code>c/laps.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 2.05&middot;10<sup>10</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 714,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.05&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE 6b 714800000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Each lap copies the tape",
    "text": "Read from its own left end, the tape after a lap equals the tape before it except within the last 5 to 469 cells before the turning point (median 32, over 2,614 laps to 2&middot;10<sup>8</sup> steps). The left end moves 5 cells left per lap; the turning point stays between cells -659 and +228 of the start (2&middot;10<sup>9</sup> steps), so the body left of it is an inert record and all change happens in the zone at the right end.",
@@ -96,6 +102,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine sweeps back and forth, and each lap copies the whole tape five cells further left, unchanged. Everything that happens, happens in a small irregular zone at the right end, where the lap turns. Both sweeps are proved in Lean as simple transducers; the zone is the open part.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "2.05&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "trusted",
     "value": "2&middot;10<sup>9</sup> steps",
@@ -184,6 +195,6 @@
   ]
  },
  "family": "conveyor: each lap copies the tape 5 cells left; an irregular zone at the right end",
- "summary": "Each lap copies the tape 5 cells further left; the change happens in an irregular zone at the right end, where nested left excursions decide the turn. Right and left sweeps proved as transducers in Lean; open.",
+ "summary": "Each lap copies the tape 5 cells further left; the change happens in an irregular zone at the right end, where nested left excursions decide the turn. Right and left sweeps proved as transducers in Lean; open. Accelerated run: no halt in 2.05e10 steps.",
  "decision": "open"
 }

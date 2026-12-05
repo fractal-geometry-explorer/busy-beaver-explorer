@@ -40,6 +40,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.72&middot;10<sup>10</sup> steps (accelerated run, blocks of 6 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,555,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.72&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA 6b 1555200000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: sqrt/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.502). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.515).",
@@ -80,6 +86,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine writes 0101&hellip; in runs separated by single 0s, and sweeps back and forth over them. At the left end a long repeated word builds up and is eaten away again, over and over; the rest of the tape is rewritten with no pattern found so far.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.72&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "10<sup>4</sup> steps",
@@ -147,7 +158,7 @@
    }
   ]
  },
- "summary": "Bouncer over runs of 01 separated by single 0s (run lengths mostly 3, 5, 8, 11); at the left end an 11-cell word 01010010101 repeats up to a few hundred times, grows, and is then eaten back, again and again, while the rest of the tape changes irregularly. No regime proved.",
+ "summary": "Bouncer over runs of 01 separated by single 0s (run lengths mostly 3, 5, 8, 11); at the left end an 11-cell word 01010010101 repeats up to a few hundred times, grows, and is then eaten back, again and again, while the rest of the tape changes irregularly. No regime proved. Accelerated run: no halt in 1.72e10 steps.",
  "family": "bouncer over runs of 01 with a growing and shrinking end block",
  "decision": "open"
 }

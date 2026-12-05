@@ -176,6 +176,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.04&middot;10<sup>10</sup> steps (accelerated run, blocks of 4)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,798,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.04&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF 4 1798400000</code></p>
+      </div>
+      <div class="card">
         <h3>No double zero inside the tape so far</h3>
         <p>In the first 10<sup>9</sup> steps B reads a 0 about 6.2&middot;10<sup>7</sup> times; the next cell is a 0 only 42 times, all at the blank right end (then D reads a blank 0 and moves on). C reads a 0 only those 42 times. The closest calls: <code>B&gt; 0 1 0 0</code>, 6 times.</p>
         <p class="where"><code>c/nbhd.c</code> (<code>./nbhd M 1000000000 B 0</code>)</p>

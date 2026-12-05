@@ -202,6 +202,50 @@ about 350 digits. So small drifts do come up deep in the list; none has come wit
 answer: nothing proved keeps a drift out of the window. The three machines whose run needs the raw simulator
 (`hybrid2.py`) are not in these runs.
 
+### Deeper drift hunt (fourth pass, 4 December 2026)
+
+**The window does not widen with depth.** `py/f05_danger_depth.py` repeats the halt scan of `f05_danger.py` deeper in
+the list and over every residue: at list position 3 (a round lowers that block by 450) every even a < 450, at
+position 7 (281,250 per round) every even a < 600, each with every even drift d = b - 5a in [-40, 40], run exactly
+for 12 more left-end events from the list of event 60 (`data/f05_danger_depth_p3.json`, `data/f05_danger_depth_p7.json`;
+21,425 runs). The halting pairs are exactly (a mod 18, d) in {(0, -10), (0, -2), (0, 0), (6, -4), (10, -6), (14, -8)}
+for every a >= 2, the same six classes as at positions 1 and 2. So the window is absolute: a drift within 10 of 0,
+whatever the depth, while new drifts at block j are spread over about 18·5^(j+1).
+
+**A faster exact map.** In a left-end round the blocks are handled from the last to the first, each level one visit
+and three CARRYs. When those four visits are clean the level is an exact affine map (the block loses 18, block i of
+the rest loses 72·5^i, the last block gains 48·5^(n-1)), so a stretch of such levels sums in closed form.
+`py/fastdeep.py` decides for each stretch exactly when every visit in it is clean (every middle block stays at least 2
+after each visit, all even) and folds it in O(k); the other levels (merges, the tail, births) run through `fast.py`
+unchanged. It reproduces the 10^1000-step run of `f05_timing.py` exactly (2,555 left-end events, 6,494 new drifts,
+smallest 2,031,272 at event 31, smallest relative 0.00379 at event 2,134, 1,440 F-events) in 6 minutes instead of 45,
+and agrees with `fast.py` list for list (`python3 fastdeep.py check 1200 nosteps`). It does not count steps;
+`deepjob.py` reports log10(sum 5^(i+1) b_i), within 2 of the true number of digits.
+
+**The run.** `py/deepjob.py` (a checkpointed job of the project's long-run tool) ran it to 7,953 left-end events, about
+10^3127 steps, with 2,237 blocks at the end (`data/f05_deep.json`): no halt, 4,413 F-events all of the proved kind and
+reading 0, 20,518 new drifts and none in the danger set. Among the 14,905 new drifts at conserved positions (neither block
+the last one) the smallest relative size |d|/(18·5^(j+1)) is 1.4·10^-4 (event 2,795, block 781, |d| about 10^544),
+apart from one case described below; no new drift after event 30 is below 2,031,272 in absolute value. Their relative sizes have a flat density near 0
+(about 0.11 per unit: 12, 17, 17, 50, 81, 134, 160 per quarter decade from 10^-2 to 10^-0.5, a factor 10^0.25 per
+step), as for uniformly spread values. The one exception is structured: at event 6,022 the
+last two blocks (about 1,170 digits each) differed from the 5:1 ratio by only 4,255,656,916, and after the next birth
+that pair became a conserved middle pair (relative size about 10^-1162) until a later merge removed it. So the tail,
+where blocks are born with near-geometric values (296, 37496, 12·5^n - 4, ...), does make small drifts; this one was
+still 4·10^8 times too large for the window, and no drift of any pair, tail pairs included, fell below 2,031,272 after
+event 30. That tail mechanism, not the bulk, is where a small enough drift would most plausibly come from.
+
+**What the run says about later merges.** Most blocks are frozen for a long time: at event 2,555 the first 24 blocks
+have 4·10^4 to 6·10^8 rounds left before they run out (block 0 at about event 628,655, block 2 at 43,894), and their
+drifts are fixed until then (the smallest |d| anywhere in that list is 11,397,318, block 0). All the activity is near
+the tail and at rare merges. On the uniform model the chance that a new drift at block j lands in the window is about
+6·0.11/(9·18·5^(j+1)); summed over the drifts of this run after event 30 it is about 0.005, almost all from the first
+few hundred events, since almost every later new drift sits hundreds of blocks deep. So the run does not change the
+assessment (Collatz-type, low odds). What is left as a source of a halt is (a) small drifts made at the tail by births,
+as the one at event 6,022, and (b) the merges of the shallow, frozen blocks, the first of them around event 4·10^4,
+far beyond any simulation (about 10^17000 steps). A next step for (a) is to study the birth values: which differences
+from the 5:1 ratio the last two blocks can have when a birth freezes them.
+
 ## What is established
 
 | level | claim | where |
@@ -224,6 +268,7 @@ answer: nothing proved keeps a drift out of the window. The three machines whose
 | kernel | **Merges and the left end, for any inner visits.** For every list and every left context, given only that the nested visits end as clean ones do: SPREAD, CARRY (a visit to [1, c, ...]), the merge of a used-up block (a visit to [3, c, ...] exits in C, the next block 3 longer), the left-end SWEEP (a visit to even blocks) and the round from one left-end event to the next. No state F is used, so they hold for the core of all 40 machines. Not yet: visits to [5, ...] and [0, ...], C exits nested in a parent. | `spread_gen`, `carry`, `merge3`, `sweep`, `run_gap`, `run_end`, `left_end`, `lean/Visits.lean` |
 | trusted | **A merge-level accelerator.** `fast.py` runs these rules on lists with no tape and only about 1 visit in 40 on the run-length simulator; the same left-end events and F-events as `hybrid.py` on all 37 list machines to 10^100 steps; 10^200 steps in 6 s. | `holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/fast.py` |
 | trusted | **No halt in the first 10^1000 steps; no drift near the danger window.** 2,555 left-end events, 1,440 F-events, all reading 0. A halt needs a block to run out while its drift is within about 10 of 0 (exact halt scans); the smallest new drift after the 30th event is 2,031,272, and 1,048 over the 37 list machines to 10^300. | `data/f05_danger.json`, `data/f05_timing.json` |
+| trusted | **No halt in about the first 10^3127 steps; the window is the same at every depth.** `fastdeep.py` (clean stretches of each left-end round folded in closed form; reproduces the 10^1000 run exactly) runs 7,953 left-end events: 4,413 F-events all reading 0, 20,518 new drifts, none in the danger set, none below 2,031,272. Halt scans at list positions 3 (every residue) and 7 give the same six classes (a mod 18, d) with d in [-10, 0]. | `py/fastdeep.py`, `py/deepjob.py`, `py/f05_danger_depth.py`, `data/f05_deep.json`, `data/f05_danger_depth_p3.json`, `data/f05_danger_depth_p7.json` |
 | heuristic | **Where a halt would have to come from.** F is entered only by D1 (D reads a 1 during the left sweep, where a spread block is turned back), and halts only when it then reads a 1. In this run every F-event has the same clean context (`010001000100[F]0010101` (13×)). Random block lists do reach a halting F-event (about 1 in 150 F-entries; e.g. `[15, 31, 17, 59, 31]` halts after 63,153 steps), so the halt is reachable in principle; whether the blank-tape run ever produces such a list is the open part. F-events get rarer as the blocks grow (the top-level round time grows about fivefold per block). | `holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/random_lists.py` |
 | open | **Does it halt from blank tape?.** Not known. The visit rule is proved for every depth, its closed form, births and the F-event too; what is missing is a proof that the unclean visits of the blank-tape run (merges, small first blocks, the left end) always end in a C exit of the proved kind and never in an F exit onto a 1, that is an invariant on the block lists reached from blank tape. | README.md, Further work |
 | heuristic | **Growth shape: exp/sqrt.** Left of the start, the visited part of the tape grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a *counter* or of a Collatz-like map whose values are written on the tape (fitted exponent 0.051). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a *bouncer*-like shape) (fitted exponent 0.471). | `tools/py/bbtools/triage.py` |
@@ -243,6 +288,9 @@ python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_visits_lean.py
 cd holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py && python3 fast.py check 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA--- 1e100; cd -   # rule-level map vs hybrid.py
 cd holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py && python3 f05_danger.py 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA--- 60 1 40 400 out.json; cd -
 cd holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py && python3 f05_timing.py 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA--- 1e1000 out.json; cd -
+cd holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py && python3 fastdeep.py check 1200 nosteps; cd -   # folded rounds vs fast.py
+cd holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py && python3 f05_danger_depth.py 60 3 450 40 12 out.json; cd -   # the window at position 3
+cd holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py && LR_CKPT=/tmp/ck python3 deepjob.py 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA--- 7953; cd -   # the deep run (hours; resumable)
 cc -O2 -o family holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/c/family.c
 ./family events 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---:A 1e8 > ev.txt && python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/check_rounds.py ev.txt
 ./family enter 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA--- 1e9 F                                 # the F-events, with the cells around them

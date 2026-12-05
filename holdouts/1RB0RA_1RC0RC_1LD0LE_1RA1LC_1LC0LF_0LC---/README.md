@@ -287,10 +287,67 @@ a V whose left neighbour answers B. Measured in the run (`python3 py/potential.p
 The lowest down steps of the inner word sit at the same heights above a in every second round:
 0, 7, 15, 28 or 29, 29, 30 or 31, …. So the low part of the path is frozen, and everything else rises.
 
-What a proof still needs is control of the middle of the word, where the parities of x and n behave like
-pseudo-random bits. Adversarial parities can grow the inner weight by 6/5 a round, and they can leave the descent
+What a proof still needs is control of the middle of the word, where the parities of x and n look like
+pseudo-random bits (but see the next paragraph: they are determined by the tree of the word). Adversarial parities can grow the inner weight by 6/5 a round, and they can leave the descent
 without gains. So no bound that ignores the parities can close. A finite search over word shapes would have to
 include those parities; none has been found.
+
+**The parities are not random: they come from the tree of the word.** In a balanced word, each K or Q closes the V
+it matches, so the word is a tree. Both counts carry a register whose low bits decide the parities, and both
+registers move across a subtree in a way fixed by that subtree alone.
+
+- **D-units.** Write x + 1 = 2^h + e. Then V: e → 2e, K: e → ⌈e/2⌉ and Q: e → ⌊e/2⌋ + 1. Across a balanced
+  subword w, e becomes e + g(w) for every e. Here g(empty) = 0, g(V w K w′) = ⌈g(w)/2⌉ + g(w′) and
+  g(V w Q w′) = ⌊g(w)/2⌋ + 1 + g(w′). So a token that closes V w becomes Q-like exactly when it is a Q with g(w) odd,
+  or a K with g(w) even. Its D-unit parity depends on nothing outside its subtree. In the run, g stays between 0 and 6.
+- **C-calls.** f = 2^E − m·n, with E = h + 1 + 3c, is the deficit of the potential. It moves the same way: doubling
+  at a V, ⌈f/2⌉ at a K-like token answering A, 4f + 4 or 4f + 2 at a gain. Across a subtree V w D, f becomes
+  2^(E_D − E_V)·f + γ. Here γ depends only on w, the two modes at D, and, for a bare V Q, the parity of f.
+
+`python3 py/potential.py structure 26` checks both laws. The γ values of 441 subtrees agree exactly wherever they
+repeat.
+
+So the round map is a bottom-up computation on the tree with small integer attributes, plus modes read along the
+runs of closing tokens. It is not a source of fresh randomness. A finite search becomes possible if the attributes
+stay bounded on the words that occur. That means a tree automaton over (g, γ mod a power of 2, modes) whose
+language is kept by the map and keeps the low part of the path frozen. This is the next thing to try.
+
+**The inner weight never grows.** Let Ψ(u) be the sum of 2^(−h) over the K and Q of the word before its last V.
+Under the token and height laws, each K or Q of the old word gives at most one K or Q of the new word, and never a
+lower one:
+
+- a K-like token answering A moves to height 1 + h + 3c, at least one step up;
+- a Q absorbed by a V answering B is replaced by the new K or Q in front of that V, at height h + 3c or more;
+- every other K or Q becomes part of a V or disappears.
+
+So Ψ(u_(r+1)) ≤ Ψ(u_r) + I_r. Here I_r is what the old final descent sends into the new inner word, and the
+descent's heights are raised by 3 at every gain inside it.
+
+On a balanced word with a final descent of length H, Λ ≤ 1 + 3Ψ + 2^(−H). So the calls survive as long as
+3Ψ + 2^(−H) < 1.
+
+`python3 py/potential.py psi 40` checks both points in the run. Ψ·2^a stays at 1.007843 from round 8 on, and I_r
+is below 2^(−40) from round 9 on, below 2^(−1600) by round 36. So a proof now needs only one more fact: the descent
+length H and the gains inside the descent keep the inflows I_r summable, for example I_r ≤ 2^(−H_r) with H_r growing.
+
+**What the open point comes down to.** Ψ can stay put for many rounds, so it does not have to shrink.
+
+- A peak V K followed by a V answers B, so its V stays where it is. Its K is replaced by a new K or Q in front of
+  it.
+- A sawtooth (V K)^k keeps its teeth at fixed heights and loses one tooth per round from its left end. For example,
+  `'V'*20 + 'VK'*32 + 'Q'*20` still has 5 teeth after 27 rounds.
+- Such structures are harmless: Ψ never grows, so they only keep weight that was already there.
+
+So the only way Λ can reach 2 is through the inflows I_r. Each descent token is raised by 3 at every gain before
+it, so I_r ≤ 8^(−c_desc)·(1/2 + 2^(1−H)), where c_desc is the number of gains before the final descent of u_r. c_desc is 64 at
+round 25 and 538 at round 39.
+
+**The proof therefore needs exactly one more fact: c_desc grows without bound,** or at least Σ_r 8^(−c_desc(r)) stays
+below the slack 1/3 − Ψ.
+
+A gain is the token in front of a Q-like token that answers B. Every maximal run of Q-like tokens has such a token.
+And by the subtree law, Q-like or K-like is decided by the subtree each token closes. So the question is how many
+runs of Q-like tokens the inner word must contain. This is now a question about the tree of the word alone.
 
 **Halting.** The only halting transition is F on 1. F is entered only from E on 1 (0LF), and E only from C on 1 (0LE): the machine halts exactly when C reads a 1 with two 1s to its left, `1 1 C>1`. A normal tick cannot halt (it is proved to reach its end), so a halt can only come
 at a phase end. In the round view, a halt needs a round whose C-calls die out before the last V or Q of the word
@@ -334,8 +391,8 @@ Open.
   with this table); `roundmap.py direct N` and `roundmap.py check REF` compare it with the plain run and with a list
   of exact round words (`rounds.py` with exact step counts).
 - `py/gen_tokens.py > lean/Tokens.lean`: the one-call rules in Lean.
-- `py/potential.py rounds N` / `random N` / `laws N` / `margin N`: the potential σ and the sum Λ on the round words, the claim
-  "Λ < 2 gives a next round" on random words, the token and height laws of the map, and the survival margin.
+- `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
+  "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, the subtree laws of the two registers, and the monotonicity of the inner weight Ψ.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10` — compare with `tmrun` at every visit (a few minutes).
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- run 1000` — the phases up to 10^1000 steps.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/gen_clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` — writes `lean/Rules.lean` and `lean/Clock.lean`.
@@ -369,7 +426,7 @@ has Λ(u) < 2. Left:
 python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 7
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 62
-cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py && python3 potential.py rounds 48 && python3 potential.py random 3000 && python3 potential.py laws 30
+cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py && python3 potential.py rounds 48 && python3 potential.py random 3000 && python3 potential.py laws 30 && python3 potential.py structure 26 && python3 potential.py psi 40
 ```
 
 <!-- related machines: written by holdouts/related.py -->

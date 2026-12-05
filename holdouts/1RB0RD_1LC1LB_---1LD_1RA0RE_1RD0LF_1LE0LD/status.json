@@ -40,6 +40,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 4.60&middot;10<sup>9</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 500,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 4.60&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD 2b 500000000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: fixed/linear",
    "text": "Left of the start, the visited part of the tape stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half). Right of the start it grows in proportion to the step count (the head drifts steadily that way) (fitted exponent 0.92).",
@@ -97,6 +103,11 @@
  "explainer": {
   "lede": "Nobody knows yet. The tape is a row of counters made of 10 pairs, separated by two kinds of markers, behind a long run of pairs that keeps growing.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "4.60&middot;10<sup>9</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+   },
    {
     "level": "heuristic",
     "value": "N, K",
@@ -177,5 +188,5 @@
   ]
  },
  "family": "array of (10)-counters behind a growing (10) run",
- "summary": "A long run of 10 pairs on the left grows steadily; behind it the tape is a word of 10-pair counters separated by two kinds of markers, 1^2 0 and 1 0^2, rewritten by sweeps."
+ "summary": "A long run of 10 pairs on the left grows steadily; behind it the tape is a word of 10-pair counters separated by two kinds of markers, 1^2 0 and 1 0^2, rewritten by sweeps. Accelerated run: no halt in 4.60e9 steps."
 }

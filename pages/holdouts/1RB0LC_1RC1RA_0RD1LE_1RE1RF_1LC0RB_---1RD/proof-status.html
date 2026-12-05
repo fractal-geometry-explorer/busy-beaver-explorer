@@ -148,6 +148,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 3.42&middot;10<sup>10</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
+        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,710,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 3.42&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD 4b 2710000000</code></p>
+      </div>
+      <div class="card">
         <h3>A unary counter at the left end</h3>
         <p>Each time the left end grows (steps 3929, 5610, 11471, 15584, 50005, 101010, 405859, 851096, 2437041, 6477694, 16747343, 27831296, 79148713, 162337150, 471362435, 980924104, 2265696633) it grows by exactly one cell, and the tape there reads <code>0111 01 (0111)^n 0101&hellip;</code> with n one more than at the previous event (n = 6 at 3929, 22 at 2265696633).</p>
         <p class="where"><code>py/analyse.py records</code></p>

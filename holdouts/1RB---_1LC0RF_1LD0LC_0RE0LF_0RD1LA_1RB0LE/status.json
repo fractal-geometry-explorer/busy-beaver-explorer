@@ -40,6 +40,12 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 9.52&middot;10<sup>13</sup> steps (accelerated run, blocks of 5 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 5 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 685,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 9.52&middot;10<sup>13</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE 5b 685200000</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: fixed/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.494). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).",
@@ -138,6 +144,11 @@
  "explainer": {
   "lede": "Nobody knows. The head bounces between a block that grows at the left end and a wall of exactly 1,573 cells at the right end. The wall is a counter, now decoded: 46 digits of 25 cells, 15 trips of the head per sweep and a carry table of 73 entries, which reproduces every sweep to 2&middot;10<sup>10</sup> steps. The carries reach the end of the wall only near 10<sup>38</sup> steps; what happens then is the question. It is proved to share that question with <code>1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC</code>: one halts exactly when the other does.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "9.52&middot;10<sup>13</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 5, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "halts &hArr; halts",
@@ -251,6 +262,6 @@
    }
   ]
  },
- "summary": "A bouncer between a growing block and a wall of exactly 1,573 cells that is a counter of 46 digits, decoded: 15 trips per sweep and a carry table of 73 entries (checked to 2&middot;10<sup>10</sup> steps, never stuck by a Lean proof about the table); the carries reach the end of the wall near 10<sup>38</sup> steps and what happens then is unknown.",
+ "summary": "A bouncer between a growing block and a wall of exactly 1,573 cells that is a counter of 46 digits, decoded: 15 trips per sweep and a carry table of 73 entries (checked to 2&middot;10<sup>10</sup> steps, never stuck by a Lean proof about the table); the carries reach the end of the wall near 10<sup>38</sup> steps and what happens then is unknown. Accelerated run: no halt in 9.52e13 steps.",
  "decision": "open"
 }

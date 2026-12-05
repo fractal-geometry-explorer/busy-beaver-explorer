@@ -71,6 +71,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 1.06&middot;10<sup>10</sup> steps (accelerated run, blocks of 2 and a back symbol)",
+   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,256,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.06&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA 2b 2256600000</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The exact run to the third overflow (step 1.649·10<sup>12</sup>)",
    "text": "<code>py/accel.py</code> follows the run from P configuration to P configuration with the proved rules (jumps whose endpoints are proved; the step count of each phase is a closed form in the carry lengths, read off the lemmas' proofs since the Lean statements give no step counts, and is checked against a direct run on every phase to 3·10<sup>6</sup> steps), and simulates only the overflows cell by cell (<code>c/transient.c</code>). It reproduces the two overflows of the direct run (P configurations at steps 1,308 and 1,491,493) and finds the third: at step 1,649,096,662,853 the string <code>100000000000011011011000011010110001</code> (d = 34) overflows, and 1,347,301 steps later the run is at P(28, <code>00000000000000000000000000000011100111110110110</code>) (47 bits), step 1,649,098,010,154, without a halt. The next overflow is near d = 46, about 10<sup>15</sup> steps.",
    "where": "<code>1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/accel.py</code>, <code>1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/c/transient.c</code>"
@@ -98,6 +104,11 @@
  "explainer": {
   "lede": "Nobody knows whether it halts. It counts in binary twice at once: a counter at the right end, three cells a digit, and a bit string in the single 0s between the blocks on its left. That part is proved in Lean for every size, so it can only halt when the bit string overflows; how an overflow rebuilds the tape is the missing piece.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "1.06&middot;10<sup>10</sup> steps",
+    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+   },
    {
     "level": "kernel",
     "value": "event rule",
@@ -174,6 +185,6 @@
    }
   ]
  },
- "summary": "A separator counter like its relative 1RB---_1RC0RD_... (one transition differs): two binary counters, event rule proved in Lean for every size, so it can only halt at an overflow; overflow rule unknown, exact accelerated run through the third overflow (step 1.649·10^12) without a halt.",
+ "summary": "A separator counter like its relative 1RB---_1RC0RD_... (one transition differs): two binary counters, event rule proved in Lean for every size, so it can only halt at an overflow; overflow rule unknown, exact accelerated run through the third overflow (step 1.649·10^12) without a halt. Accelerated run: no halt in 1.06e10 steps.",
  "family": "separator counter"
 }
