@@ -36,6 +36,14 @@ RULES = [
     ("outer_step", "The same with a countdown one level up to the left: its (10) run loses two copies, its run of "
      "1s gains two 1s, and the head enters the gap of 0s in D.",
      "L 0 1 1 0 0 1 (10)^c+2 0 (11)^j+3 0 0 1 1 (10)^b+1 1 E> 0^inf", "gap"),
+    # one round of a countdown, with the least context: the same round runs on three kinds of fuel
+    ("blank_round", "One round (two visits) at the blank right end, seen from the marker `0 0 1` on: the middle run "
+     "loses one 10, the right run gains three, the marker moves two cells right.",
+     "L 0 0 1 (10)^a+1 0 0 (10)^b 1 E> 0^inf", "=L 1 1 0 0 1 (10)^a 0 0 (10)^b+3 1 E> 0^inf"),
+    ("gap_round", "The same round inside a gap of 0s (the refill): six 0s of the gap become three copies of 10.",
+     "L 0 0 1 (10)^a+1 0 0 (10)^b A> 1 1 (000000)^g+1 R", "=L 1 1 0 0 1 (10)^a 0 0 (10)^b+3 A> 1 1 (000000)^g R"),
+    ("ones_round", "The same round against a solid run of 1s (the refill): two 1s become one copy of 10.",
+     "L 0 0 1 (10)^a+1 0 0 (10)^b+1 E> 1 0 1 (11)^m+1 R", "=L 1 1 0 0 1 (10)^a 0 0 (10)^b+2 E> 1 0 1 (11)^m R"),
 ]
 
 
@@ -60,7 +68,7 @@ def end_of(start, kind="visit"):
 def main(show=False):
     thms = []
     for name, doc, start, kind in RULES:
-        fin = end_of(start, kind)
+        fin = Config.parse(kind[1:]) if kind.startswith("=") else end_of(start, kind)
         if show:
             print(name, start, '->', fin, file=sys.stderr)
             continue

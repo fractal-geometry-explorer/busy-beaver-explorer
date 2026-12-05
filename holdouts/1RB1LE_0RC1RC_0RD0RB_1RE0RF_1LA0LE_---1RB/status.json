@@ -8,11 +8,11 @@
  "home": "../index.html",
  "source": "holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Near the right end of the tape it runs a simple countdown that turns one block into another; each time the countdown ends, a long sweep sets up a new one about three times as long."
+  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Near the right end of the tape it runs a simple countdown that turns one block into another; each time the countdown ends, the counters to its left run the same countdown inside the space it erased (the refill), and a new countdown about three times as long comes out."
  ],
  "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The visit-to-visit rule at the right end is proved in Lean for all counts (two theorems), and the epochs it builds are seen in an exact accelerated simulation, but what a long sweep at the end of an epoch does to the left part of the tape is not decoded, and the closed tape language of windows of 6 still allows 970 halting configurations, so the halt is not confined."
+  "<b>The question is open.</b> The countdown is one round rule that runs on three kinds of fuel (blank tape, a gap of 0s, a run of 1s); the round and any number of rounds at once are proved in Lean for every count. With it the refill is decoded: the next countdown has A' = 3A + 2 &minus; d, where d is what the sub-run in the erased gap, the same run every time, takes from the erased block. What is not yet written as rules are the short stretches where the fuel changes, and the closed tape language of windows of 6 still allows 970 halting configurations, so the halt is not confined."
  ],
  "claims": [
   {
@@ -100,9 +100,39 @@
    "where": "<code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>runcount.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "One round on three kinds of fuel, and k rounds at once",
+   "text": "From <code>L 0 0 1 (10)<sup>a+1</sup> 0 0 (10)<sup>b</sup></code> one round of the countdown takes 4a + 8b + 34 steps and gives <code>L 1 1 0 0 1 (10)<sup>a</sup> 0 0 (10)<sup>b+r</sup></code>: at the blank right end (r = 3), inside a gap of 0s (r = 3, six 0s used) and against a solid run of 1s (r = 1, two 1s used). By induction, k rounds at once, for every k, a, b and all tapes L, R; the steps are k(4a + 8b + 30) + 14k<sup>2</sup> &minus; 10k (blank, gap) and k(4a + 8b + 30) + 6k<sup>2</sup> &minus; 2k (1s).",
+   "where": "<code>blank_round</code>, <code>gap_round</code>, <code>ones_round</code> (<code>lean/Rules.lean</code>); <code>blank_jump</code>, <code>gap_jump</code>, <code>ones_jump</code> (<code>lean/Refill.lean</code>)"
+  },
+  {
+   "level": "trusted",
+   "title": "The refill is the same countdown, run by the units to the left",
+   "text": "After the erase sweep the unit to the left takes its step and the head enters the gap; then the tape right of it is a stack of countdown units, and only the last one uses fuel: the gap (six 0s a round), then the erased block (two 1s a round). A unit that runs out dies like the top one (exit, erase) and its parent takes a half step; a fresh unit at a block <code>1 0 1<sup>2m+3</sup></code> turns the block into a new unit with middle run m + 1. So each unit counts the deaths of its child.",
+   "where": "README, section The refill; <code>py/msim.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The sub-run in the gap is the same every time",
+   "text": "The refills after visits 106, 259 and 712 agree cell for cell, at every right turn of the head, in the first 60 cells of the gap until the head reaches cell 60; those after visits 712 and 5638 agree in the first 450 cells until the head reaches cell 448. The length of the gap only decides where this fixed run is cut off.",
+   "where": "<code>python3 py/epochmap.py replay</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The epoch map A&prime; = 3A + 2 &minus; d",
+   "text": "A top countdown with middle run A ends with right run 3A; the next one starts with 3A + 2 &minus; d, where d is the number of rounds the sub-run's leaf takes from the erased block. In the run: A = 2, 3, 11, 30, 75, 225, 677, 1783, 5351, 13413, 40241, 120725, 362177, 1086533, 3259601 (step 2.04&middot;10<sup>13</sup>), with d = 5, 0, 5, 17, 2, 0, 250, 0, 2642 and then 0. For the usual parent <code>0 1 1 0 0 1 (10)<sup>c</sup> 0</code>, d depends on A only: d > 0 only on windows 10..25, 30..78, 83..221, 226..646, 651..1917, ... (one residue mod 3 each, d falling by 1 per step of 3 from 6, 17, 47, 141, 423, 1269) and at the values just after a window (6, 26, 79, 222, 647, 1918) the structure is rebuilt.",
+   "where": "<code>python3 py/msim.py epochs 3e13</code>, <code>python3 py/epochmap.py windows 2000</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "An exact accelerated simulator with the Lean jumps",
+   "text": "<code>py/msim.py</code> crosses runs of <code>10</code>, <code>11</code>, <code>00</code> by shift rules and jumps countdowns with the three Lean jumps. It agrees with <code>tools/c/tmrun.c</code> at every visit of the right end it stops at up to 3&middot;10<sup>7</sup> steps, and has the same number of 1s (229,144) at step 25,902,095,093.",
+   "where": "<code>TMRUN=./tmrun python3 py/msim.py check 3e7</code>, <code>python3 py/msim.py ones 1e10</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The countdown is exact; what the sweep at the end of an epoch does to the left part, and so the epoch-to-epoch map, is not yet written down.",
+   "text": "Not known. Inside a gap and inside a block everything is the proved round; a halt (C reading 0 with 1 0 to its right) could only come from the short stretches where the fuel changes (the end of a gap in each of its phases, the start of a block, an erase next to a block, the rebuilds after a window). These are not yet written as rules.",
    "where": ""
   },
   {
@@ -126,6 +156,7 @@
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
+  "cd holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/py && python3 msim.py epochs 3e13 && python3 epochmap.py replay && python3 epochmap.py windows 700",
   "holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/lean/check.sh",
   "cd holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/py && python3 rules.py > ../lean/Rules.lean",
   "gcc -O2 -o tmrun ../../../tools/c/tmrun.c && TMRUN=./tmrun python3 bscheck.py 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB 10 E R 30000000",
@@ -134,7 +165,7 @@
   "python3 holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/py/deep.py verify && python3 holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/py/deep.py run 240"
  ],
  "explainer": {
-  "lede": "Nobody knows whether it halts. Near the right end of its tape it runs a countdown: every second visit one block of 1s and 0s shrinks by one copy while another grows by three. When the countdown runs out, a long sweep sets up a new one, about three times as long.",
+  "lede": "Nobody knows whether it halts. Near the right end of its tape it runs a countdown: every second visit one block of 1s and 0s shrinks by one copy while another grows by three. When the countdown runs out it erases itself, and the counters to its left run the same countdown inside the erased space; what is left gives a new countdown, 3A + 2 long minus a small deficit.",
   "facts": [
    {
     "level": "trusted",
@@ -204,6 +235,150 @@
     ]
    },
    {
+    "id": "refill",
+    "eyebrow": "Decoded",
+    "heading": "The refill: the same round on three kinds of fuel",
+    "html": [
+     "<p>One round of the countdown reads only the marker <code>0 0 1</code>, the middle run <code>(10)<sup>a</sup></code>, the right run <code>(10)<sup>b</sup></code> and a few cells of <em>fuel</em> beyond them. The fuel can be the blank tape at the right end, a gap of 0s, or a solid run of 1s: the same round uses six 0s of a gap, or two 1s of a run, and turns them into new copies of <code>10</code>. Lean proves the round and any number k of rounds at once on each fuel.</p>",
+     "<p>After an erase sweep, the unit to the left takes one step and walks into the gap. From then on the tape right of it is a stack of countdown units; only the last uses fuel, and each unit counts the deaths of the unit after it. The run inside the gap is the same every time: the refills after visits 106, 259 and 712 are identical cell for cell until the shortest gap runs out. The gap's length only decides where it is cut off.</p>",
+     "<p>So a top countdown of length A leaves a gap of 2A + 2 zeros and a block of 6A + 1 ones, and the next top countdown has length <b>3A + 2 &minus; d</b>, where d is what the sub-run in the gap takes from the block. In the run so far: 2, 3, 11, 30, 75, 225, 677, 1783, 5351, 13413, 40241, 120725, 362177, 1086533, 3259601, with d = 5, 0, 5, 17, 2, 0, 250, 0, 2642, then 0.</p>",
+     "<table class=\"tbl\"><thead><tr><th>A (usual parent)</th><th>d</th></tr></thead><tbody><tr><td>10, 13, &hellip;, 25</td><td>6, 5, &hellip;, 1</td></tr><tr><td>30, 33, &hellip;, 78</td><td>17, &hellip;, 1</td></tr><tr><td>83, 86, &hellip;, 221</td><td>47, &hellip;, 1</td></tr><tr><td>226, 229, &hellip;, 646</td><td>141, &hellip;, 1</td></tr><tr><td>651, 654, &hellip;, 1917</td><td>423, &hellip;, 1</td></tr><tr><td>every other A</td><td>0</td></tr></tbody></table>",
+     "<p>A halt would need C to read a 0 with <code>1 0</code> to its right. Inside a gap or a block that never happens (it is the proved round); what is left to check are the short stretches where the fuel changes.</p>"
+    ],
+    "stepper": {
+     "tape": "L 0 0 1 (10)^{a} 0 0 (10)^{b} | gap 0^{gap} | block 1^{ones}",
+     "vars": [
+      {
+       "name": "a",
+       "label": "middle run a",
+       "start": "30"
+      },
+      {
+       "name": "b",
+       "label": "right run b",
+       "start": "0"
+      },
+      {
+       "name": "gap",
+       "label": "0s in the gap",
+       "start": "62"
+      },
+      {
+       "name": "ones",
+       "label": "1s in the block",
+       "start": "185"
+      }
+     ],
+     "counters": [
+      {
+       "name": "steps",
+       "label": "steps",
+       "start": "0"
+      }
+     ],
+     "rules": [
+      {
+       "name": "round in the gap",
+       "text": "<code>gap_round</code>: six 0s become three copies of 10",
+       "level": "kernel",
+       "guard": [
+        {
+         "form": {
+          "a": 1,
+          "_": -1
+         },
+         "text": "a &ge; 1"
+        },
+        {
+         "form": {
+          "gap": 1,
+          "_": -6
+         },
+         "text": "at least six 0s"
+        }
+       ],
+       "set": {
+        "a": {
+         "a": 1,
+         "_": -1
+        },
+        "b": {
+         "b": 1,
+         "_": 3
+        },
+        "gap": {
+         "gap": 1,
+         "_": -6
+        }
+       },
+       "add": {
+        "steps": {
+         "a": 4,
+         "b": 8,
+         "_": 30
+        }
+       }
+      },
+      {
+       "name": "round on the 1s",
+       "text": "<code>ones_round</code>: two 1s become one copy of 10 (the gap must be used up)",
+       "level": "kernel",
+       "guard": [
+        {
+         "form": {
+          "a": 1,
+          "_": -1
+         },
+         "text": "a &ge; 1"
+        },
+        {
+         "form": {
+          "b": 1,
+          "_": -1
+         },
+         "text": "b &ge; 1"
+        },
+        {
+         "form": {
+          "ones": 1,
+          "_": -5
+         },
+         "text": "at least five 1s"
+        },
+        {
+         "form": {
+          "gap": -1
+         },
+         "text": "no 0s left"
+        }
+       ],
+       "set": {
+        "a": {
+         "a": 1,
+         "_": -1
+        },
+        "b": {
+         "b": 1,
+         "_": 1
+        },
+        "ones": {
+         "ones": 1,
+         "_": -2
+        }
+       },
+       "add": {
+        "steps": {
+         "a": 4,
+         "b": 8,
+         "_": 22
+        }
+       }
+      }
+     ],
+     "note": "The steps of the 1s round, 4a + 8b + 22, are those of <code>ones_round</code> with the right run b counted before the round. What happens when the gap ends in the middle of a round, and when a unit dies, is not in this panel."
+    }
+   },
+   {
     "id": "related-machines",
     "eyebrow": "Family",
     "heading": "Related machines",
@@ -217,5 +392,5 @@
  },
  "family": "nested countdowns with erase sweeps",
  "decision": "open",
- "summary": "A bouncer at the right end running a countdown (j+1, a-1, b+3 every two visits, in Lean); when a runs out an erase sweep (in Lean) wipes the run of 1s into a gap of 0s and the head refills the gap, starting a countdown about three times longer; the refilling is not decoded; no halt in 1.09·10^19 steps (exact macro run). Accelerated run: no halt in 8.07e41 steps."
+ "summary": "A bouncer at the right end running a countdown (j+1, a-1, b+3 every two visits, in Lean); when a runs out an erase sweep (in Lean) turns it into a gap of 0s and a block of 1s, and the units to the left run the same countdown round inside them (the round on blank tape, in a gap and on a run of 1s, and k rounds at once, in Lean). Epoch map A' = 3A + 2 - d, d what the fixed sub-run in the gap takes from the block (exact accelerated run with the Lean jumps); the boundary events where the fuel changes are not yet rules. No halt in 1.09·10^19 steps (exact macro run). Accelerated run: no halt in 8.07e41 steps."
 }
