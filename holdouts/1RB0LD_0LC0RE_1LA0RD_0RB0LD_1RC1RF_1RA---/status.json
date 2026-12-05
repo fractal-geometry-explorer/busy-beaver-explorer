@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> In its first regime the machine is exactly two counters fed by one engine: per pair of visits the left side gets 3 (binary) and the right side gets 1 (base 3); these event rules are proved in Lean for every size (kernel), and a simulator built on them reproduces the run step for step through the first regime (computed, <code>py/phase1.py</code>). Each overflow of the left counter changes the layout and writes junk into the base-3 side; halting needs one of the sweeps after an overflow to find three 1s, which has not happened in 2&middot;10<sup>11</sup> steps (24 close calls)."
+  "<b>The question is open.</b> In its first regime the machine is exactly two counters fed by one engine: per pair of visits the left side gets 3 (binary) and the right side gets 1 (base 3); these event rules are proved in Lean for every size (kernel), and a simulator built on them reproduces the run step for step through the first regime (computed, <code>py/phase1.py</code>). Each overflow of the left counter changes the layout and writes junk into the base-3 side; halting needs one of the sweeps after an overflow to find three 1s, which has not happened in 3.02&middot;10<sup>119</sup> steps (an exact accelerator that jumps from overflow to overflow, checked against direct simulation; 704 close calls, every one <code>1 1 0</code>)."
  ],
  "claims": [
   {
@@ -118,9 +118,21 @@
    "where": "<code>README.md</code> (the new epoch)"
   },
   {
+   "level": "trusted",
+   "title": "No halt in 3.02&middot;10<sup>119</sup> steps",
+   "text": "An exact accelerator that needs no digit words: hub plus blocks on each side, each block's run under its periodic stream of visits computed until it repeats, every assumed return state checked one level further out, a jump stopped before the first visit where one fails. It agrees with plain C simulation (tape, head, state, E1 count) at every point compared up to step 1.06&middot;10<sup>11</sup>, and runs from blank tape through 209 left-end visits to step 302,088,428,777,956,&hellip;,157,307 (3.02&middot;10<sup>119</sup>) without a halt.",
+   "where": "<code>py/blockjump/</code> (longrun job <code>1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA----blockjump</code>), <code>py/blockjump/results/</code>, <code>c/tapeat.c</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "704 close calls, all 1 1 0",
+   "text": "E1 fires 704 times in that run, never inside a jump: always in the direct stretch after a left-end visit. Each of the 701 with a logged context has B on a 1, E on the next 1 and then a 0. Per visit their number grows slowly (302 in the first 100 visits, 412 in the last 100).",
+   "where": "<code>py/blockjump/results/nearmiss.txt</code>, <code>py/blockjump/nearmiss.py</code>"
+  },
+  {
    "level": "open",
    "title": "Can a reset sweep find 1 1 1?",
-   "text": "The machine halts exactly when B meets 1 1 1. The event rules never do; the open question is what the sweeps after left-end visits find in the junk of R, in the later periods and epochs, whose rules are not yet written as one family.",
+   "text": "The machine halts exactly when B meets 1 1 1. The event rules never do; every one of the 704 close calls up to 3.02&middot;10<sup>119</sup> steps is in a sweep after a left-end visit and reads 1 1 0. What decides it is what those sweeps find in the junk of the base-3 side, and no rule for it is known.",
    "where": "README, Next steps"
   },
   {
@@ -136,12 +148,12 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this machine feeds two counters from one engine: per pair of visits, 3 is added to a binary number on the left and 1 to a base-3 number on the right. Each time the left one overflows the layout shifts and junk piles up on the right. It halts only if a sweep after an overflow finds three 1s in a row; 24 close calls in 2&middot;10<sup>11</sup> steps, all misses.",
+  "lede": "Nobody knows. Started on a blank tape, this machine feeds two counters from one engine: per pair of visits, 3 is added to a binary number on the left and 1 to a base-3 number on the right. Each time the left one overflows the layout shifts and junk piles up on the right. It halts only if a sweep after an overflow finds three 1s in a row; 704 close calls in 3&middot;10<sup>119</sup> steps, all misses, each one two 1s followed by a 0.",
   "facts": [
    {
     "level": "trusted",
-    "value": "2&middot;10<sup>11</sup> steps",
-    "text": "No halt in a direct run."
+    "value": "3&middot;10<sup>119</sup> steps",
+    "text": "No halt: an exact accelerator that jumps from overflow to overflow (checked against a direct run to 10<sup>11</sup>)."
    },
    {
     "level": "kernel",
@@ -155,8 +167,8 @@
    },
    {
     "level": "trusted",
-    "value": "24 in 2&middot;10<sup>11</sup>",
-    "text": "Close calls: uses of E1, the only way into F."
+    "value": "704 in 3&middot;10<sup>119</sup>",
+    "text": "Close calls: uses of E1, the only way into F; every one is followed by a 0."
    }
   ],
   "presets": [
@@ -201,11 +213,22 @@
     ]
    },
    {
+    "id": "overflows",
+    "eyebrow": "Far out",
+    "heading": "Overflow after overflow",
+    "html": [
+     "<p>A closed form for each overflow would need the digit words, and they keep changing: 4-cell binary digits, 3-cell and later 7-cell base-3 digits, junk digits, markers between sub-counters, and the engine itself moves right at each change of epoch (cell 65, then 138, 188, 288, &hellip;, 1259). So the run past 10<sup>11</sup> steps uses a simulator that needs no words at all.</p>",
+     "<p>It cuts the tape into a small <em>hub</em> around the engine and, on each side, <em>blocks</em> going outwards. A block sees a stream of visits from the block inside it and makes visits into the block outside it. Under a periodic stream a block is a finite system, so it repeats; from one cycle, the number of visits it passes on, the steps it spends and its content after any number of visits are arithmetic. The block outside is assumed to send the head back in the state a real excursion did, and that is checked one level further out: a jump stops just before the first visit where any assumption fails. Every step of a jump is a step of the machine, and a jump cannot skip a halt.</p>",
+     "<p>Compared with a plain run, the tape, head, state and close-call count agree at every point checked up to 10<sup>11</sup> steps. From blank tape it reaches 3.02&middot;10<sup>119</sup> steps in about 25 minutes, through 209 overflows of the left side, each about 2<sup>1.9</sup> times later than the one before. No halt.</p>",
+     "<p>The 704 close calls (E1, the only way into F) all happen in the sweep right after an overflow, none during the counting, and all look the same: B reads a 1, E the next 1, F a <b>0</b>. On this tape <code>1 1</code> is the base-3 digit <code>011</code> or junk, and base-3 digits all begin with 0. Their number per overflow grows slowly (302 in the first 100 overflows, 412 in the last 100), and they happen deeper and deeper in the tape (up to 1,700 cells from the left end).</p>"
+    ]
+   },
+   {
     "id": "open",
     "eyebrow": "Next",
     "heading": "What would settle it",
     "html": [
-     "<p>Write the rules of all periods as one family (the boundary moves one symbol per visit, so the period number should be a parameter), decode what each reset sweep writes into <code>R</code>, and decode the change of epoch at step 1.064&middot;10<sup>11</sup>. Then the close calls become a statement about the junk, and halting asks whether a sweep ever lines up with <code>1 1 1</code>.</p>"
+     "<p>A rule for what the sweep after an overflow reads: which pairs of a base-3 <code>011</code> and a junk digit it can meet, and with which alignment. The 701 logged close calls are the test set. If the alignment can be shown never to put B on the first cell of a <code>1 1 1</code>, the machine never halts; if the junk can line up, the accelerator finds where.</p>"
     ]
    },
    {
@@ -239,6 +262,6 @@
    }
   ]
  },
- "summary": "Counts n twice, as 3n in binary on the left and n in base 3 on the right (proved event rules for all sizes); each left overflow shifts the layout and piles junk into the base-3 side, and it halts only if a reset sweep finds 111 (24 close calls in 2e11 steps).",
+ "summary": "Counts n twice, as 3n in binary on the left and n in base 3 on the right (proved event rules for all sizes); each left overflow shifts the layout and piles junk into the base-3 side, and it halts only if a reset sweep finds 111. An exact overflow-to-overflow accelerator finds no halt in 3.02e119 steps (704 close calls, all 1 1 0).",
  "family": "G11-T base 2 and base 3 (1RB0LD_0LC0RE)"
 }

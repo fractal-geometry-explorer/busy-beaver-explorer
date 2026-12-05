@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "progress",
+ "title": "Translated-counter holdout: Coq counting lemma for D1 tops, epochs 115 and 238",
+ "text": "busycoq's counting lemma count_maxQ also holds, for 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA, for counters whose top digit is D1 (Coq, closed). With D1 tops jumped, the epoch simulation passes the old stall after 52 digits: main epochs at 7, 22, 52, 115 and 238 digits (n → 2n+8 except 52 → 115). Each restart leaves markers that pile up like the digits of a slower counter, so the structure grows deeper; a whole proof needs the rules of that hierarchy.",
+ "rests": "Coq (HoldCount.v, closed under the global context); epochs by simulation with jumps by that lemma",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+ ]
+}

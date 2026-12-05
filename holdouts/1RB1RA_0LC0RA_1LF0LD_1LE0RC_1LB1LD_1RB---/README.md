@@ -171,6 +171,20 @@ of: B with 1 two left, 0 left, 0 under the head.
 . /etc/profile.d/lean.sh && holdouts/1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---/lean/check.sh
 ```
 
+## Particle model, run to 10^15 steps (5 December 2026)
+
+A cycle-level particle model of the table this machine shares with two other holdouts
+([`particle-model`](../1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/particle-model/README.md)): each cluster of non-background blocks is updated by a local rule found once by running the machine on
+it (about 900 rules in all), and the walls left of the first runner move as one rigid row (every cluster the head
+passes through is a period-2 translator). It gives the same tape and step count as the machine at every sweep start
+to 10^8 steps and at sampled ones to 10^11. Run to **10^15 steps** for all three starts (longrun jobs
+`<machine>-particle-model`): no halt, and the rightward state never reads three 0s with a 1 to their right. Runners
+never pile up (at most a dozen at once), so the frozen stretch is almost all walls.
+
+The three runs (this table from A, from F, and mirrored from D) never share a configuration in their first 10^11
+steps (translation-invariant hash at every sweep start, about 35 million in all): they are three halting questions
+with one mechanism, not one.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "evidence",
+ "title": "Particle model of the three-holdout table: no halt to 10^15 steps, and the three runs never meet",
+ "text": "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE, 1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC and (mirrored) 1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB--- run one table from different states. A translation-invariant tape hash at all ~35 million sweep starts of the three runs (10^11 steps each) has no common value, so they are three questions. A cycle-level particle model (about 900 memoized local cluster rules, walls left of the runner moved as one rigid row of period-2 translators), exact against the machine at every sweep start to 10^8 and at samples to 10^11, runs all three to 10^15 steps: no halt, the rightward state never reads three 0s with a 1 to their right, and at most a dozen runners exist at once.",
+ "rests": "computation (particle-model/pmc.cpp, longrun jobs <machine>-particle-model; eqhash.c)",
+ "machines": [
+  "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE",
+  "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC",
+  "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---"
+ ]
+}

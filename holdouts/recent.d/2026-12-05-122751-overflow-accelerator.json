@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0LD_0LC0RE: an exact overflow-to-overflow accelerator, no halt in 3·10<sup>119</sup> steps",
+ "text": "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- changes its digit words at every epoch (4-cell binary, 3- and 7-cell base 3, junk, markers, the engine moving from cell 65 to 1259), so a closed form per overflow was not the way. A new simulator (<code>py/blockjump/</code>) needs no words: hub plus blocks, each block's run under its periodic stream of visits computed until it repeats, every assumed return state checked one level out, a jump stopped before the first visit where one fails. It agrees with plain C simulation at every point compared up to 10<sup>11</sup> steps and runs from blank tape through 209 overflows to 3.02&middot;10<sup>119</sup> steps (previous bound 2&middot;10<sup>11</sup>) with no halt. All 704 close calls (E1) come right after an overflow and read <code>1 1 0</code>.",
+ "rests": "trusted computation",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+ ]
+}

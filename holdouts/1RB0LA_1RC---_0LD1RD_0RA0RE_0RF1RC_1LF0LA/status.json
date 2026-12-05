@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. It is one of three G13 holdouts with the same behaviour (the others are <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code> and <code>1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC</code>): a solid wall of 1s that grows to the right by 3 cells every time the head comes back to it, and in front of it a short list of blocks of 1s that the head rewrites on every pass, following a recursive rule found from the simulation and checked on more than a million passes. This page says what that rule is, what is checked, and what is still open."
  ],
- "asof": "Status as of 12 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The run is understood at the level of passes: between two visits of the head to the wall the list of blocks changes by a short recursive rule, and every one of the 1,311,505 wall visits in the first 10<sup>9</sup> steps follows it (C simulator plus <code>py/passmap.py</code>, not a proof). The rule itself never halts; what is not understood is the rare pass in which the list reaches the wall, where in the sibling machine <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code> the whole structure collapses and restarts. Lean proves the bounded runs, that the machine halts if and only if the run reaches <code>D&gt;0 0 1</code>, and the pass rule itself for every list in the cases that do not involve the wall or the shape <code>2 0 1 Y</code> (96.9% of the passes of the first 10<sup>9</sup> steps)."
  ],
@@ -135,10 +135,16 @@
    "where": "<code>holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/TCNeighbour.v</code> (needs busycoq BB6 69c20cb)"
   },
   {
+   "level": "kernel",
+   "title": "busycoq's counting lemma also holds for counters with a D1 top",
+   "text": "From a counter <code>RecT</code> whose top digit is D2, the lone top or D1, with 2k blank cells on its right and k exactly the number of increments to its maximum, the machine reaches the counter at its maximum <code>D2^(n-1) D1</code> and adds a computed number of 1s to the wall. busycoq proves this (<code>count_maxQ</code>) for tops D2 and lone only; widening the condition to D1 leaves every proof unchanged except one case split. The tape rules the lemma needs are proved for this machine by busycoq's own tactic. Closed under the global context.",
+   "where": "<code>H7846.count_max</code>, <code>holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/HoldCount.v</code> (<code>check_count.sh</code>, needs busycoq BB6 69c20cb)"
+  },
+  {
    "level": "trusted",
-   "title": "Main counter epochs at 7, 22 and 52 digits (n &rarr; 2n+8)",
-   "text": "A run-length simulation that jumps whole counting phases with busycoq's proved lemma <code>count_maxQ</code> reaches main-counter epochs with 7, 22 and 52 digits and no halt, while busycoq's machine goes 7, 16, 34, 70, 142. Each epoch leaves part of a trail of <code>1^(k+2) 0 1 1 0</code> blocks left of the wall, which busycoq's invariant does not allow.",
-   "where": "<code>holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/jumpsim.py</code>, <code>jumpcheck.py</code>"
+   "title": "Main counter epochs at 7, 22, 52, 115 and 238 digits",
+   "text": "A run-length simulation that jumps whole counting phases by the Coq-proved counting lemma (busycoq's <code>count_maxQ</code>, here also for counters whose top digit is D1) reaches main-counter epochs with 7, 22, 52, 115 and 238 digits in 1.7&middot;10<sup>9</sup> macro steps, with no halt. That is n &rarr; 2n+8 except 52 &rarr; 115 (2n+11). busycoq's machine goes 7, 16, 34, 70, 142. Between main epochs the run restarts right of a fixed prefix and replays its history; the markers each restart leaves on the right pile up like the digits of a slower counter, so the structure keeps getting deeper.",
+   "where": "<code>holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/epochsim.cpp</code>, <code>epochs_1.7e9.txt</code>, <code>restart_objects.py</code>"
   },
   {
    "level": "open",
@@ -154,7 +160,9 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 1000000000",
   "python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passmap.py 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 1000000000",
   "gcc -O2 -o /tmp/crit holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/c/crit.c && /tmp/crit 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 1000000000 D",
-  "python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passrel.py 1000000000"
+  "python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passrel.py 1000000000",
+  "sh holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/check_count.sh /path/to/busycoq   # BB6 69c20cb, Coq 8.20.1",
+  "g++ -O2 -o epochsim holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/epochsim.cpp && ./epochsim 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 1700000000 m   # main epochs, about 7 min"
  ],
  "explainer": {
   "lede": "Nobody knows yet. The machine builds a solid wall of 1s that grows by 3 cells per pass, and in front of it the head shuttles over a short list of blocks that changes like a counter whose digits are counters. This page shows the rule and how far it has been checked.",

@@ -151,6 +151,20 @@ beside a write-only bulk, the structure of DeepMind's proof of 1RB0LD_1LC0RE_---
 test (10^9 steps; a trip leaves a 24-cell window at the end and goes more than 1,000 cells further): **fails**.
 Computed, not proved: of 9,700 deep trips from the right end, 6,445 have an end word with more than one return state (C, E, F); 64 more cells of context still leave 6,405. The head brings back a bit that is the content of the bulk. Trips take 6.6 steps per cell of depth: these are sweeps. Details and the other 11 candidates: [`recent-proofs/followup/write-only-test.md`](../recent-proofs/followup/write-only-test.md).
 
+## Particle model, run to 10^15 steps (5 December 2026)
+
+A cycle-level particle model of the table this machine shares with two other holdouts
+([`particle-model`](particle-model/README.md)): each cluster of non-background blocks is updated by a local rule found once by running the machine on
+it (about 900 rules in all), and the walls left of the first runner move as one rigid row (every cluster the head
+passes through is a period-2 translator). It gives the same tape and step count as the machine at every sweep start
+to 10^8 steps and at sampled ones to 10^11. Run to **10^15 steps** for all three starts (longrun jobs
+`<machine>-particle-model`): no halt, and the rightward state never reads three 0s with a 1 to their right. Runners
+never pile up (at most a dozen at once), so the frozen stretch is almost all walls.
+
+The three runs (this table from A, from F, and mirrored from D) never share a configuration in their first 10^11
+steps (translation-invariant hash at every sweep start, about 35 million in all): they are three halting questions
+with one mechanism, not one.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
