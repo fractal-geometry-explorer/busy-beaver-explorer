@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "proof",
+ "title": "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD: the round trip is a running XOR, proved in Lean",
+ "text": "Read as 4-cell letters 1110/1111, the list of 4k+3 blocks of this bouncer is replaced on every round trip by its running XOR (rule 102 backwards in time), the same map as in the rule-102 bouncers on a different table. Lean now proves it for any list of blocks away from the ends: two block rules for the rightward sweep, one rule per pair of blocks for the zigzagging leftward sweep, and the letter-word identity outWord ++ [c] = c :: runningXor(inWord). Halting is still decided at the ends, which are not covered.",
+ "rests": "kernel (lean/Sweep.lean, lean/Bulk.lean)",
+ "machines": [
+  "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD"
+ ]
+}

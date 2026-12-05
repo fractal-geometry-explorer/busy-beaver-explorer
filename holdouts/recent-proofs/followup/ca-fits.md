@@ -25,9 +25,10 @@ is the running XOR on the letters s = `1110`, c = `1111` (a block `1^(4k+3) 0` i
 for "the map that one sweep pair applies to the list of block lengths k". It is the same as for the rule-102
 bouncers: with s = 1, c = 0, the letter word before a round trip is the XOR of neighbouring letters after it.
 Checked on the run letter by letter (`py/xor_check.py`): 4,608 round trips in 2·10^8 steps, 9,272,527 letters,
-6 mismatches, all in the first eight letters next to the left-end layer. The rightward sweep's two macro rules are
-found by `symtm` (in the README); the leftward sweep zigzags and its rules are not written yet, so this is not in
-Lean.
+6 mismatches, all in the first eight letters next to the left-end layer. **Proved in Lean** (kernel,
+`lean/Sweep.lean` and `lean/Bulk.lean` in its folder): two block rules for the rightward sweep, one pair rule for the
+zigzagging leftward sweep, and `outWord ps ++ [false] = false :: pxor false (inWord ps)` for any list of blocks; the
+ends are not covered.
 
 Already known, recovered blind by the fitter (a check on the fitter, not new): the six rule-102 bouncers, the defect
 sea pair, `1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB`, and the nine bells, which are all the Pascal table
@@ -42,8 +43,8 @@ The linear part is the bulk, and in every one of these machines the bulk is alre
 the inner wall and frozen blocks of the Pascal bells. A "Pascal/FIB-style proof" of the bulk does not by itself
 decide any of them; it turns each into a question about a finite-state end driven by the bits that a known linear
 map delivers. For the bells that question is the list program from six starts (the Pascal thread). For 174142 the
-next step is the same as was done for `1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---`: prove the bulk in Lean
-(`Bulk.lean` there is the template) and decode the right-end layer as a small machine fed one parity bit per trip.
+bulk is now in Lean; the next step is the same as was done for `1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---`: decode
+the end layers as small machines fed one parity bit per trip.
 
 ## The three with no local rule (parked)
 

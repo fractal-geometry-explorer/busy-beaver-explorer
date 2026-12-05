@@ -33,6 +33,8 @@ F0 is the only halting transition. F is entered only from B1 (`enter_F`). B is e
 - **Kernel** (`lean/Halt.lean`): `halt_F`, `halt_B`, `halt_A`, `enter_F`, `enter_B`, `enter_E`, `enter_A`,
   `via_E_safe`, `achain`, `halt_chain`.
 - **Kernel** (`lean/Rules.lean`): `cright`, `cleft`, `dright`, `eright`.
+- **Kernel** (`lean/Sweep.lean`, `lean/Bulk.lean`): the round trip is a running XOR on 4-cell letters, away from the
+  ends (`block_C`, `block_D`, `pair_D`, `right_sweep`, `left_sweep`, `outR_eq_LT`, `outWord_running_xor`, `round_trip`).
 - **Kernel / native** (`lean/Blank.lean`): the halting configurations; no halt in 10^4 / 10^7 steps.
 - **Trusted** (C): no halt in 10^11 steps (`c/longrun.c`); what A sees when it reads 0 (`c/evt.c`); the round trip is
   a running XOR on 4-cell letters (`py/xor_check.py`, 2·10^8 steps).
@@ -54,19 +56,26 @@ evolves by the XOR cellular automaton (rule 102). This is the same map as in the
 * Checked letter by letter (`py/xor_check.py`): 4,608 round trips in 2·10^8 steps, 9,272,527 letters, one shift d
   per stretch between defect blocks (length not 3 mod 4; rare, seen coming from the left end), 6
   mismatches, all within eight letters of the left-end layer.
-* Rightward sweep (symbolic runs, `tools/py/bbtools/symtm.py`; not yet in Lean): the head alternates between C and
-  D from block to block, `C> 1^(4n+3) 0 -> 1^(4n+2) 0 1 D>` (4n+6 steps) and `D> 1^(4n+3) 0 -> (0101)^n 0 1 1 1 C>`
-  (4n+8 steps), so the output records the parity of the blocks read so far. The leftward sweep zigzags (cycles
-  `C0L D1R E1R D0L A1L` and `C0L D0L A1L`, two cells per cycle) and rebuilds the blocks.
+* **Proved in Lean** (kernel, `lean/Sweep.lean` written by `py/ca.py`, and `lean/Bulk.lean`). Rightward sweep: the
+  head alternates between C and D from block to block, `C> 1^(4n+3) 0 -> 1^(4n+2) 0 1 D>` (`block_C`, 4n+6 steps)
+  and `D> 1^(4n+3) 0 -> (0101)^n 0 1 1 1 C>` (`block_D`, 4n+8 steps), so the output records the parity of the
+  blocks read so far (`right_sweep`, any list of blocks). Leftward sweep: one rule per pair of blocks,
+  `0 1 1 1 1^(4a+2) 0 1 (0101)^b 0 1 1 D> 1 1 0` to `0 1 1 D> 1 1 0 1 1 (1111)^a 1 1 0 1 (1101)^b 1 1`
+  (`pair_D`, 20a+8b+28 steps; inside the pair the head zigzags), and the pair comes back as
+  `(1111)^(a+1) (0111)^(b+1)` (`left_sweep`, `DO_eq`). The rightward sweep leaves exactly what the leftward one
+  reads (`outR_eq_LT`). As letter words, blocks `0^a 1 0^b 1 ...` (s = `1110` = 1) come back as
+  `0^(a+1) 1^(b+1) ...` (t = `0111` = 1, on a grid one cell over), and `outWord ps ++ [0] = 0 :: pxor 0 (inWord ps)`
+  (`outWord_running_xor`). `round_trip` puts it together: given the turn at the right end (a hypothesis), the
+  round trip maps any list of blocks to the running XOR of its letter word. The two ends are not covered.
 
 So the bulk is understood; halting is decided at the ends (A reads 0 only at the left end, in front of `1 1 1` or
 `1 1 0 1 1`; a halt needs `A>0 1 (10)^n 0`).
 
 ## Open, and next steps
 
-Open. The map of one round trip on the list of blocks is found (the running XOR above). Next: prove it in Lean
-(the leftward sweep's macro rules, then a `Bulk.lean` as for `1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---`), decode
-the left-end layer as a small machine fed by the bulk, and see whether the walk `A>0 1 (10)^n` can only end in `1 1`.
+Open. The map of one round trip on the list of blocks is proved (the running XOR above, `lean/Bulk.lean`). Next:
+decode the two end layers as small machines fed by the bulk (as was done for the right end of
+`1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---`), and see whether the walk `A>0 1 (10)^n` can only end in `1 1`.
 
 ## Files
 
@@ -79,6 +88,8 @@ the left-end layer as a small machine fed by the bulk, and see whether the walk 
 | `c/runhist.c` | the run lengths of the tape at every moment the head reaches a new cell |
 | `c/trfreq.c` | how often each transition is used |
 | `c/evt.c` | the tape around the head each time a given state reads a given symbol |
+| `lean/Sweep.lean`, `py/ca.py` | the three macro rules of the round trip (kernel), generated |
+| `lean/Bulk.lean` | the round trip on any list of blocks is a running XOR (kernel) |
 | `py/xor_check.py` | the running-XOR rule checked letter by letter on the run (uses `tools/cafit/snapturn.c`) |
 
 ## Deciders tried (F11, 13 November 2026)
