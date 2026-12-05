@@ -76,6 +76,10 @@ gcc -O2 -I tools/c -o sstat holdouts/1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB/c
 
 - Decode the left counter exactly and compare with `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---`.
 - Accelerate the sweeps of a round to run far beyond 10^15.
+- BECv1 and IndBEC (5 December 2026): BECv1 fails at its binary carry rules (`HL2`, `HL4`, `HE0`) for this table, and no
+  binary counter of that shape exists here. The time limit was its start goal simulating forever. The counter is ternary
+  and matches the four digit rules of IndBEC's `side_3ary_Pos_inc_rule`, but it wraps from `T d2^k` to `T d0^(k+1)`, so the
+  rule's top-end clauses fail. See [`tools/busycoq_templates/bec/`](../../tools/busycoq_templates/bec/README.md).
 
 <!-- related machines: written by holdouts/related.py -->
 

@@ -82,6 +82,10 @@ gcc -O2 -I tools/c -o sstat holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/c
 - Decode the tail exactly: which words are the base-3 digits, and the rule for a carry.
 - From that, the marker's start position after each reset, and whether E can ever meet `1 1` (the F1 halt).
 - The twin `1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---` probably has the same proof.
+- BECv1 and IndBEC (5 December 2026): BECv1 fails at its binary carry rules (`HL2`, `HL4`, `HE0`) for this table, and no
+  binary counter of that shape exists here. The time limit was its start goal simulating forever. The counter is ternary
+  and matches the four digit rules of IndBEC's `side_3ary_Pos_inc_rule`, but it wraps from `T d2^k` to `T d0^(k+1)`, so the
+  rule's top-end clauses fail. See [`tools/busycoq_templates/bec/`](../../tools/busycoq_templates/bec/README.md).
 
 <!-- related machines: written by holdouts/related.py -->
 

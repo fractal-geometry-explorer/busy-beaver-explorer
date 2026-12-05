@@ -94,7 +94,7 @@ against the branch's `verify/`. A file that compiled would be a proof, but none 
 | SBCv7 | 1 | 2 | a rule fails | `LIncs` |
 | SBCv8 | 3 | 3 | a rule fails | `Incs_w` |
 | SBCv1 (6x2 list) | 1 | 2 | stopped at the time limit | |
-| BECv1 (6x2 list) | 4 | 6 | stopped at the time limit | |
+| BECv1 (6x2 list) | 4 | 6 | stopped at the time limit | `HL2`, `HL4`, `HE0` for the Bell-eats-counter table (rerun 5 Dec, [bec/](../tools/busycoq_templates/bec/README.md)) |
 | IndBECv1, IndSBCv1 | 4 | 5 | a rule fails | |
 | Sk1like_TC_v1 | 6 | 6 | a rule fails | `RInc_spec` |
 | Sk1like_TC_v2 | 10 | 10 | a rule fails | `RInc_spec` |
@@ -104,7 +104,10 @@ against the branch's `verify/`. A file that compiled would be a proof, but none 
 | BMO7, CSv1, PR_TranslatedCounter | 4 | 4 | a rule fails | `RInc`, `Inc1_0`, `nonhalt` |
 
 "Stopped at the time limit" means the tactic ran past 30 minutes (6.7 minutes for the last few halting copies)
-without finishing, so these tries are undecided rather than failed. Each try, with its neighbour, is in
+without finishing, so these tries are undecided rather than failed. Exception (5 December): for BECv1 the time is spent in the start goal, whose `steps` runs the machine from blank
+tape and never meets the certificate's start tape. Rule by rule, the binary carry rules fail on
+1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA--- and its two same-table siblings, whose counter is ternary and wraps around
+(`tools/busycoq_templates/bec/`). Each try, with its neighbour, is in
 `busycoq_templates.json` (`transplants`).
 
 ## 3. The closest: shift-overflow siblings
