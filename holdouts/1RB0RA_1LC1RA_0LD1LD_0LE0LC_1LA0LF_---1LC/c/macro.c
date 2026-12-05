@@ -10,7 +10,7 @@
    in k(8x+4y+26) + 10k(k-1) steps, and the same phase against a wall of 1s (the head on the last 1):
        1^2k <A (10)^x 00 (10)^y 110 0 1^w 0  ->  <A (10)^(x+k) 00 (10)^(y-k) 110 0 1^(w+2k) 0      (k <= y, x >= 1)
    in k(8x+4y+18) + 2k(k-1) steps.
-   usage: macro LOG10_STEPS|=STEPS [nojump] [bits|runs]
+   usage: macro LOG10_STEPS|=STEPS [nojump] [bits|runs] [emit] [sig FILE]
    Runs until at least that many steps are done (a macro move is not cut), prints a line at each main phase start
    (the tape `A>0 10 00 (10)^y ...` at the left end: step, y, cells and ones right of the head, a fingerprint of
    the tape) and the final count; `nojump` turns the phase jumps off, `bits`/`runs` print the final tape.
@@ -114,6 +114,75 @@ static void report_main(void){ /* at the left end, A facing left: is the tape 0 
     printf("main phase: step %s y %lld cells %s ones %s fp %llu %llu runs %ld msteps %lld jumps %lld\n",
            dec(steps),y,dec(l),dec(o),h1,h2,rn,msteps,jumps); fflush(stdout); } }
 
+static int emitf=0;
+static void emitframe(int j){
+  int K=16; printf("F %s %d L %s", dec(steps), j, ln>K ? "..." : "|");
+  for(long i=(ln>K?ln-K:0);i<ln;i++) printf(" %c%lld", Ls[i].t, Ls[i].n);
+  printf(" R"); for(long i=rn-1;i>=0 && i>=rn-K;i--) printf(" %c%lld", Rs[i].t, Rs[i].n);
+  printf(" %s\n", rn>K ? "..." : "|"); }
+
+/* signatures: with `sig FILE`, a frame is printed only if its signature is not in FILE (nor printed before).  The
+   signature is the canonical form (py/meet.py canon) of the 10 runs nearest the head on each side, each run as its
+   kind and length class (1, 2, 3; >= 4 even `e` or odd `o` for 0s and 1s, >= 4 `L` for 10s), `|` if the side ends
+   there.  Which rule of the table matches a frame depends only on its signature. */
+typedef struct { int k; i64 n; } Tk;     /* k: 0 single cell (n = bit), 1 barrier of 0s, 2 barrier of 1s, 3 T block */
+static int canon_runs(Run*in,int nin,Run*out){ /* in: runs left to right (t 'Z','O','T'); returns count */
+  static Tk tk[4096]; int nt=0;
+  for(int i=0;i<nin;i++){ Run r=in[i]; if(r.n<=0) continue;
+    if(r.t=='T'){ if(r.n<=2){ for(int j=0;j<r.n;j++){ tk[nt++]=(Tk){0,1}; tk[nt++]=(Tk){0,0}; } } else tk[nt++]=(Tk){3,r.n}; }
+    else { int b=r.t=='O'; if(r.n<=2){ for(int j=0;j<r.n;j++) tk[nt++]=(Tk){0,b}; }
+      else { tk[nt++]=(Tk){0,b}; tk[nt++]=(Tk){b?2:1,r.n-2}; tk[nt++]=(Tk){0,b}; } } }
+  static Tk o[4096]; int no=0; int rs=0, rn2=0; /* region: tk[rs..rs+rn2) */
+  #define FIRST(t) ((t).k==3?1:(int)(t).n)
+  #define LAST(t) ((t).k==3?0:(int)(t).n)
+  #define FLUSH() do{ if(rn2){ i64 nb=0; for(int q=rs;q<rs+rn2;q++) nb+= tk[q].k==0?1:2*tk[q].n; \
+      int f=FIRST(tk[rs]), l=LAST(tk[rs+rn2-1]); int s0= f==1?0:1; i64 kk=((l==0?nb:nb-1)-s0)/2; \
+      if(kk>=2){ if(s0) o[no++]=(Tk){0,0}; o[no++]=(Tk){3,kk}; if(l==1) o[no++]=(Tk){0,1}; } \
+      else for(int q=rs;q<rs+rn2;q++){ if(tk[q].k==0) o[no++]=tk[q]; else for(i64 z=0;z<tk[q].n;z++){ o[no++]=(Tk){0,1}; o[no++]=(Tk){0,0}; } } \
+      rn2=0; } }while(0)
+  for(int i=0;i<nt;i++){ Tk t=tk[i];
+    if(t.k==1||t.k==2){ FLUSH(); o[no++]=t; continue; }
+    if(rn2 && LAST(tk[rs+rn2-1])==FIRST(t)) FLUSH();
+    if(!rn2) rs=i;
+    rn2++; }
+  FLUSH();
+  int c=0;
+  for(int i=0;i<no;i++){ Tk t=o[i]; char kd; i64 n;
+    if(t.k==3){ out[c].t='T'; out[c].n=t.n; c++; continue; }
+    if(t.k==0){ kd=t.n?'O':'Z'; n=1; } else { kd=t.k==2?'O':'Z'; n=t.n; }
+    if(c && out[c-1].t==kd) out[c-1].n+=n; else { out[c].t=kd; out[c].n=n; c++; } }
+  return c; }
+static char sigbuf[256];
+static void signature(void){ /* the frame's signature into sigbuf */
+  int K=16; Run a[20], b[20], ca[300], cb[300]; int na=0, nb=0; int hb=0;
+  long l0 = ln>K ? ln-K : 0;
+  for(long i=l0;i<ln;i++) a[na++]=Ls[i];
+  if(na){ Run*t=&a[na-1]; if(t->t=='T'){ t->n--; if(t->n==0) na--; a[na].t='O'; a[na].n=1; na++; hb=0; }
+    else { hb = t->t=='O'; t->n--; if(t->n==0) na--; } }
+  b[nb].t = hb?'O':'Z'; b[nb].n=1; nb++;
+  for(long i=rn-1;i>=0 && i>=rn-K;i--) b[nb++]=Rs[i];
+  int lend = ln<=K, rend = rn<=K;
+  int ka=canon_runs(a,na,ca), kb=canon_runs(b,nb,cb);
+  int s0=0; if(lend) while(s0<ka && ca[s0].t=='Z') s0++;
+  if(rend) while(kb>1 && cb[kb-1].t=='Z') kb--;
+  char*p=sigbuf; *p++='L';
+  for(int i=ka-1, c=0; i>=s0 && c<10; i--, c++){ Run r=ca[i]; *p++=r.t;
+    *p++ = r.n<4 ? '0'+(char)r.n : (r.t=='T' ? 'L' : (r.n%2?'o':'e')); }
+  if(lend && ka-s0<=10) *p++='|';
+  *p++='R';
+  for(int i=0;i<kb && i<10;i++){ Run r=cb[i]; *p++=r.t;
+    *p++ = r.n<4 ? '0'+(char)r.n : (r.t=='T' ? 'L' : (r.n%2?'o':'e')); }
+  if(rend && kb<=10) *p++='|';
+  *p=0; }
+/* a small open-addressing hash set of signatures */
+#define HS (1<<20)
+static char* hset[HS]; static long hcnt[HS]; static long hcount=0, nframes=0, nnew=0;
+static unsigned long hstr(const char*s){ unsigned long h=1469598103934665603UL; while(*s){ h^=(unsigned char)*s++; h*=1099511628211UL; } return h; }
+static int hadd(const char*s){ unsigned long h=hstr(s)&(HS-1); while(hset[h]){ if(!strcmp(hset[h],s)){ hcnt[h]++; return 0; } h=(h+1)&(HS-1); }
+  if(hcount>HS/2) die("signature table full");
+  hset[h]=strdup(s); hcnt[h]=1; hcount++; return 1; }
+static int sigmode=0;
+
 static void step(void){ msteps++;
   if(face==1){
     if(st==0){
@@ -123,9 +192,12 @@ static void step(void){ msteps++;
     } else if(st==1){
       if(rn>0 && Rs[rn-1].t=='T'){ i64 n=Rs[rn-1].n; rn--; pushrun(Ls,&ln,'O',2*n); steps+=2*n; return; } }
   } else {
-    if(st==0 && (ln==0 || Ls[ln-1].t!='T')){
-      if(ln==0) report_main();
-      if(!nojump && rn>0 && tryjump()) return; }
+    if(st==0){   /* a frame: right after E0 -> 1LA or after a phase jump */
+      int j=0;
+      if(ln==0 || Ls[ln-1].t!='T'){ if(ln==0) report_main(); j = !nojump && rn>0 && tryjump(); }
+      if(sigmode){ if(!j){ nframes++; signature(); if(hadd(sigbuf)){ nnew++; printf("S %s ", sigbuf); emitframe(j); } } }
+      else if(emitf) emitframe(j);
+      if(j) return; }
     if(st==2 && ln>0){
       if(Ls[ln-1].t=='O' && Ls[ln-1].n>=2){ i64 n=Ls[ln-1].n/2; Ls[ln-1].n-=2*n; if(Ls[ln-1].n==0) ln--;
         pushbit(Rs,&rn,1,1); pushrun(Rs,&rn,'T',n-1); pushbit(Rs,&rn,1,0); steps+=2*n; return; }
@@ -153,8 +225,13 @@ static void printruns(void){
 int main(int c,char**v){ if(c<2){ fprintf(stderr,"usage: macro LOG10_STEPS|=STEPS [nojump] [bits|runs]\n"); return 1; }
   i128 max=1; if(v[1][0]=='='){ max=0; for(char*p=v[1]+1;*p;p++) max=max*10+(*p-'0'); }
   else { double e=atof(v[1]); int ie=(int)e; for(int i=0;i<ie;i++) max*=10; }
-  int bits=0, runs=0; for(int i=2;i<c;i++){ if(!strcmp(v[i],"nojump")) nojump=1; if(!strcmp(v[i],"bits")) bits=1; if(!strcmp(v[i],"runs")) runs=1; }
+  int bits=0, runs=0; for(int i=2;i<c;i++){ if(!strcmp(v[i],"nojump")) nojump=1; if(!strcmp(v[i],"bits")) bits=1; if(!strcmp(v[i],"runs")) runs=1; if(!strcmp(v[i],"emit")) emitf=1;
+    if(!strcmp(v[i],"sig") && i+1<c){ sigmode=1; FILE*f=fopen(v[++i],"r"); char line[512];
+      if(f){ while(fgets(line,sizeof line,f)){ line[strcspn(line,"\n")]=0; if(*line) hadd(line); } fclose(f); }
+      for(long h=0;h<HS;h++) hcnt[h]=0; } }
   while(steps<max && !halted) step();
+  if(sigmode){ for(long h=0;h<HS;h++) if(hset[h] && hcnt[h]) printf("C %s %ld\n", hset[h], hcnt[h]);
+    printf("frames %ld (without a jump), new signatures %ld\n", nframes, nnew); }
   printf("%s %s steps, %lld macro steps, %lld jumps, runs L %ld R %ld\n", halted?"HALT at":"no halt in", dec(steps), msteps, jumps, ln, rn);
   if(bits) printbits();
   if(runs) printruns();
