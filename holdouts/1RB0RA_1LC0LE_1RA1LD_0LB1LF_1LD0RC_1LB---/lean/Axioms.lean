@@ -4,6 +4,7 @@ import Start
 import Reset
 import Carry
 import Deep
+import Front
 
 /-! The axioms the main theorems rest on (`#print axioms`). -/
 
@@ -24,5 +25,8 @@ namespace H112769
 #print axioms carry_run
 #print axioms tail_step
 #print axioms deep
+#print axioms nEnd
+#print axioms nPhase
+#print axioms start_deep
 
 end H112769

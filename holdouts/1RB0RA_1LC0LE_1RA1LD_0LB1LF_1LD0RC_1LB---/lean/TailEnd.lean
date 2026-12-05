@@ -472,6 +472,9 @@ theorem e_tl31_1 (c : Nat) (X : Tape) :
   simp only [tl, t31, t30, enc, encs, Sig.tape, Sig.st, W, V, app_cons, app_nil, nf_succ, nf_app3, nf_zero, nf_W, nf_V, rot, rotV] at h ⊢
   exact ⟨_, h⟩
 
+/-- The tape ends that a carry can come back into with signal `C` and no finished level. -/
+def CEnd (j : Nat) : Prop := j = 27 ∨ j = 28
+
 
 /-! The cut: a level is *big* if `a + b - b % 2 ≥ 8`; the word `11 11 11 11 (100)^m` (four levels `(0,0)^3 (0,m)`)
 counts as one big group if `m ≥ 6`. -/
@@ -489,205 +492,206 @@ def Strong : Sig → Prop
   | .Bv n => 7 ≤ n
   | .Bz n => 7 ≤ n
 
-/-- The result of a carry that turned back at the tape end: signal, finished levels, new tape end. -/
+/-- The result of a carry that turned back at the tape end: signal, finished levels, new tape end.  It comes back
+with signal `C` and no finished level only into the tape ends `CEnd`. -/
 def TailRes (i : Nat) (z : Bool × Nat) : Prop :=
-  ∃ (σ : Sig) (Fs : List (Nat × Nat)) (j : Nat), j < 32 ∧ Strong σ ∧ BigL Fs ∧
+  ∃ (σ : Sig) (Fs : List (Nat × Nat)) (j : Nat), j < 32 ∧ Strong σ ∧ BigL Fs ∧ (Fs = [] → σ = .C → CEnd j) ∧
     ∀ X, ∃ k, steps k ⟨X, enc (zlev z).1 (zlev z).2 (tl i), .A⟩ = some ⟨X, σ.tape (encs Fs (tl j)), σ.st⟩
 
 theorem ts_0_0 (c : Nat) : TailRes 0 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 1, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl0_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 1, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl0_0 c X⟩
 
 theorem ts_0_1 (c : Nat) : TailRes 0 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 1, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl0_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 1, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl0_1 c X⟩
 
 theorem ts_1_0 (c : Nat) : TailRes 1 (false, c + 2) := by
-  exact ⟨.Bv (c + 7), [], 3, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl1_0 c X⟩
+  exact ⟨.Bv (c + 7), [], 3, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl1_0 c X⟩
 
 theorem ts_1_1 (c : Nat) : TailRes 1 (true, c + 2) := by
-  exact ⟨.C, [((c + 8), 0)], 2, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun X => e_tl1_1 c X⟩
+  exact ⟨.C, [((c + 8), 0)], 2, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl1_1 c X⟩
 
 theorem ts_2_0 (c : Nat) : TailRes 2 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 3, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl2_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 3, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl2_0 c X⟩
 
 theorem ts_2_1 (c : Nat) : TailRes 2 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 3, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl2_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 3, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl2_1 c X⟩
 
 theorem ts_3_0 (c : Nat) : TailRes 3 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 4, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl3_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 4, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl3_0 c X⟩
 
 theorem ts_3_1 (c : Nat) : TailRes 3 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 4, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl3_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 4, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl3_1 c X⟩
 
 theorem ts_4_0 (c : Nat) : TailRes 4 (false, c + 2) := by
-  exact ⟨.Bv (c + 7), [], 5, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl4_0 c X⟩
+  exact ⟨.Bv (c + 7), [], 5, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl4_0 c X⟩
 
 theorem ts_4_1 (c : Nat) : TailRes 4 (true, c + 2) := by
-  exact ⟨.C, [((c + 8), 0)], 26, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun X => e_tl4_1 c X⟩
+  exact ⟨.C, [((c + 8), 0)], 26, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl4_1 c X⟩
 
 theorem ts_5_0 (c : Nat) : TailRes 5 (false, c + 2) := by
   match c with
-  | 0 => exact ⟨.C, [], 27, by decide, trivial, BigL.nil, fun X => e_tl5_0_2 X⟩
-  | 1 => exact ⟨.C, [], 28, by decide, trivial, BigL.nil, fun X => e_tl5_0_3 X⟩
-  | c + 2 => exact ⟨.C, [((c + 8), 0)], 6, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun X => e_tl5_0_4 c X⟩
+  | 0 => exact ⟨.C, [], 27, by decide, trivial, BigL.nil, fun _ _ => by unfold CEnd; omega, fun X => e_tl5_0_2 X⟩
+  | 1 => exact ⟨.C, [], 28, by decide, trivial, BigL.nil, fun _ _ => by unfold CEnd; omega, fun X => e_tl5_0_3 X⟩
+  | c + 2 => exact ⟨.C, [((c + 8), 0)], 6, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl5_0_4 c X⟩
 
 theorem ts_5_1 (c : Nat) : TailRes 5 (true, c + 2) := by
-  exact ⟨.C, [((c + 8), 0)], 29, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun X => e_tl5_1 c X⟩
+  exact ⟨.C, [((c + 8), 0)], 29, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl5_1 c X⟩
 
 theorem ts_6_0 (c : Nat) : TailRes 6 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 7, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl6_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 7, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl6_0 c X⟩
 
 theorem ts_6_1 (c : Nat) : TailRes 6 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 7, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl6_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 7, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl6_1 c X⟩
 
 theorem ts_7_0 (c : Nat) : TailRes 7 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 8, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl7_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 8, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl7_0 c X⟩
 
 theorem ts_7_1 (c : Nat) : TailRes 7 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 8, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl7_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 8, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl7_1 c X⟩
 
 theorem ts_8_0 (c : Nat) : TailRes 8 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 9, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl8_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 9, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl8_0 c X⟩
 
 theorem ts_8_1 (c : Nat) : TailRes 8 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 9, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl8_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 9, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl8_1 c X⟩
 
 theorem ts_9_0 (c : Nat) : TailRes 9 (false, c + 2) := by
-  exact ⟨.Bv (c + 7), [], 11, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl9_0 c X⟩
+  exact ⟨.Bv (c + 7), [], 11, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl9_0 c X⟩
 
 theorem ts_9_1 (c : Nat) : TailRes 9 (true, c + 2) := by
-  exact ⟨.C, [((c + 8), 0)], 10, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun X => e_tl9_1 c X⟩
+  exact ⟨.C, [((c + 8), 0)], 10, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl9_1 c X⟩
 
 theorem ts_10_0 (c : Nat) : TailRes 10 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 11, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl10_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 11, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl10_0 c X⟩
 
 theorem ts_10_1 (c : Nat) : TailRes 10 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 11, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl10_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 11, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl10_1 c X⟩
 
 theorem ts_11_0 (c : Nat) : TailRes 11 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 12, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl11_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 12, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl11_0 c X⟩
 
 theorem ts_11_1 (c : Nat) : TailRes 11 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 12, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl11_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 12, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl11_1 c X⟩
 
 theorem ts_12_0 (c : Nat) : TailRes 12 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 13, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl12_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 13, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl12_0 c X⟩
 
 theorem ts_12_1 (c : Nat) : TailRes 12 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 13, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl12_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 13, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl12_1 c X⟩
 
 theorem ts_13_0 (c : Nat) : TailRes 13 (false, c + 2) := by
-  exact ⟨.Bv (c + 7), [], 15, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl13_0 c X⟩
+  exact ⟨.Bv (c + 7), [], 15, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl13_0 c X⟩
 
 theorem ts_13_1 (c : Nat) : TailRes 13 (true, c + 2) := by
-  exact ⟨.C, [((c + 8), 0)], 14, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun X => e_tl13_1 c X⟩
+  exact ⟨.C, [((c + 8), 0)], 14, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl13_1 c X⟩
 
 theorem ts_14_0 (c : Nat) : TailRes 14 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 15, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl14_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 15, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl14_0 c X⟩
 
 theorem ts_14_1 (c : Nat) : TailRes 14 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 15, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl14_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 15, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl14_1 c X⟩
 
 theorem ts_15_0 (c : Nat) : TailRes 15 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 16, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl15_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 16, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl15_0 c X⟩
 
 theorem ts_15_1 (c : Nat) : TailRes 15 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 16, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl15_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 16, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl15_1 c X⟩
 
 theorem ts_16_0 (c : Nat) : TailRes 16 (false, c + 2) := by
-  exact ⟨.Bv (c + 7), [], 17, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl16_0 c X⟩
+  exact ⟨.Bv (c + 7), [], 17, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl16_0 c X⟩
 
 theorem ts_16_1 (c : Nat) : TailRes 16 (true, c + 2) := by
-  exact ⟨.C, [((c + 8), 0)], 25, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun X => e_tl16_1 c X⟩
+  exact ⟨.C, [((c + 8), 0)], 25, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl16_1 c X⟩
 
 theorem ts_17_0 (c : Nat) : TailRes 17 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 18, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl17_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 18, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl17_0 c X⟩
 
 theorem ts_17_1 (c : Nat) : TailRes 17 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 18, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl17_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 18, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl17_1 c X⟩
 
 theorem ts_18_0 (c : Nat) : TailRes 18 (false, c + 2) := by
-  exact ⟨.Bv (c + 7), [], 20, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl18_0 c X⟩
+  exact ⟨.Bv (c + 7), [], 20, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl18_0 c X⟩
 
 theorem ts_18_1 (c : Nat) : TailRes 18 (true, c + 2) := by
-  exact ⟨.C, [((c + 8), 0)], 19, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun X => e_tl18_1 c X⟩
+  exact ⟨.C, [((c + 8), 0)], 19, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl18_1 c X⟩
 
 theorem ts_19_0 (c : Nat) : TailRes 19 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 20, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl19_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 20, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl19_0 c X⟩
 
 theorem ts_19_1 (c : Nat) : TailRes 19 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 20, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl19_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 20, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl19_1 c X⟩
 
 theorem ts_20_0 (c : Nat) : TailRes 20 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 21, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl20_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 21, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl20_0 c X⟩
 
 theorem ts_20_1 (c : Nat) : TailRes 20 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 21, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl20_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 21, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl20_1 c X⟩
 
 theorem ts_21_0 (c : Nat) : TailRes 21 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 22, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl21_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 22, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl21_0 c X⟩
 
 theorem ts_21_1 (c : Nat) : TailRes 21 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 22, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl21_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 22, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl21_1 c X⟩
 
 theorem ts_22_0 (c : Nat) : TailRes 22 (false, c + 2) := by
-  exact ⟨.Bv (c + 7), [], 24, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl22_0 c X⟩
+  exact ⟨.Bv (c + 7), [], 24, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl22_0 c X⟩
 
 theorem ts_22_1 (c : Nat) : TailRes 22 (true, c + 2) := by
-  exact ⟨.C, [((c + 8), 0)], 23, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun X => e_tl22_1 c X⟩
+  exact ⟨.C, [((c + 8), 0)], 23, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl22_1 c X⟩
 
 theorem ts_23_0 (c : Nat) : TailRes 23 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 24, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl23_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 24, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl23_0 c X⟩
 
 theorem ts_23_1 (c : Nat) : TailRes 23 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 24, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl23_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 24, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl23_1 c X⟩
 
 theorem ts_24_0 (c : Nat) : TailRes 24 (false, c + 2) := by
-  exact ⟨.Bv (c + 7), [(2, 6)], 9, by decide, by simp only [Strong]; omega, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun X => e_tl24_0 c X⟩
+  exact ⟨.Bv (c + 7), [(2, 6)], 9, by decide, by simp only [Strong]; omega, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl24_0 c X⟩
 
 theorem ts_24_1 (c : Nat) : TailRes 24 (true, c + 2) := by
-  exact ⟨.C, [((c + 8), 0), (0, 8)], 9, by decide, trivial, (BigL.lv (by unfold BigLv; omega) (BigL.lv (by unfold BigLv; omega) BigL.nil)), fun X => e_tl24_1 c X⟩
+  exact ⟨.C, [((c + 8), 0), (0, 8)], 9, by decide, trivial, (BigL.lv (by unfold BigLv; omega) (BigL.lv (by unfold BigLv; omega) BigL.nil)), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl24_1 c X⟩
 
 theorem ts_25_0 (c : Nat) : TailRes 25 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 17, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl25_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 17, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl25_0 c X⟩
 
 theorem ts_25_1 (c : Nat) : TailRes 25 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 17, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl25_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 17, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl25_1 c X⟩
 
 theorem ts_26_0 (c : Nat) : TailRes 26 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 5, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl26_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 5, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl26_0 c X⟩
 
 theorem ts_26_1 (c : Nat) : TailRes 26 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 5, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl26_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 5, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl26_1 c X⟩
 
 theorem ts_27_0 (c : Nat) : TailRes 27 (false, c + 2) := by
-  exact ⟨.Bv (c + 7), [], 30, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl27_0 c X⟩
+  exact ⟨.Bv (c + 7), [], 30, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl27_0 c X⟩
 
 theorem ts_27_1 (c : Nat) : TailRes 27 (true, c + 2) := by
-  exact ⟨.C, [((c + 8), 0)], 31, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun X => e_tl27_1 c X⟩
+  exact ⟨.C, [((c + 8), 0)], 31, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl27_1 c X⟩
 
 theorem ts_28_0 (c : Nat) : TailRes 28 (false, c + 2) := by
-  exact ⟨.Bv (c + 7), [(6, 2)], 7, by decide, by simp only [Strong]; omega, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun X => e_tl28_0 c X⟩
+  exact ⟨.Bv (c + 7), [(6, 2)], 7, by decide, by simp only [Strong]; omega, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl28_0 c X⟩
 
 theorem ts_28_1 (c : Nat) : TailRes 28 (true, c + 2) := by
-  exact ⟨.C, [((c + 8), 0), (0, 0), (0, 0), (0, 0), (0, 6)], 7, by decide, trivial, (BigL.lv (by unfold BigLv; omega) (BigL.q (by omega) BigL.nil)), fun X => e_tl28_1 c X⟩
+  exact ⟨.C, [((c + 8), 0), (0, 0), (0, 0), (0, 0), (0, 6)], 7, by decide, trivial, (BigL.lv (by unfold BigLv; omega) (BigL.q (by omega) BigL.nil)), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl28_1 c X⟩
 
 theorem ts_29_0 (c : Nat) : TailRes 29 (false, c + 2) := by
-  exact ⟨.Bv (c + 7), [], 7, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl29_0 c X⟩
+  exact ⟨.Bv (c + 7), [], 7, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl29_0 c X⟩
 
 theorem ts_29_1 (c : Nat) : TailRes 29 (true, c + 2) := by
-  exact ⟨.C, [((c + 8), 0)], 6, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun X => e_tl29_1 c X⟩
+  exact ⟨.C, [((c + 8), 0)], 6, by decide, trivial, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl29_1 c X⟩
 
 theorem ts_30_0 (c : Nat) : TailRes 30 (false, c + 2) := by
-  exact ⟨.Bv (c + 7), [(2, 6)], 8, by decide, by simp only [Strong]; omega, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun X => e_tl30_0 c X⟩
+  exact ⟨.Bv (c + 7), [(2, 6)], 8, by decide, by simp only [Strong]; omega, (BigL.lv (by unfold BigLv; omega) BigL.nil), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl30_0 c X⟩
 
 theorem ts_30_1 (c : Nat) : TailRes 30 (true, c + 2) := by
-  exact ⟨.C, [((c + 8), 0), (0, 8)], 8, by decide, trivial, (BigL.lv (by unfold BigLv; omega) (BigL.lv (by unfold BigLv; omega) BigL.nil)), fun X => e_tl30_1 c X⟩
+  exact ⟨.C, [((c + 8), 0), (0, 8)], 8, by decide, trivial, (BigL.lv (by unfold BigLv; omega) (BigL.lv (by unfold BigLv; omega) BigL.nil)), fun h => absurd h (List.cons_ne_nil _ _), fun X => e_tl30_1 c X⟩
 
 theorem ts_31_0 (c : Nat) : TailRes 31 (false, c + 2) := by
-  exact ⟨.Bz (c + 8), [], 30, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl31_0 c X⟩
+  exact ⟨.Bz (c + 8), [], 30, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl31_0 c X⟩
 
 theorem ts_31_1 (c : Nat) : TailRes 31 (true, c + 2) := by
-  exact ⟨.Bv (c + 9), [], 30, by decide, by simp only [Strong]; omega, BigL.nil, fun X => e_tl31_1 c X⟩
+  exact ⟨.Bv (c + 9), [], 30, by decide, by simp only [Strong]; omega, BigL.nil, fun _ h => Sig.noConfusion h, fun X => e_tl31_1 c X⟩
 
 /-- The tape end closes: a carry that crosses the last big level `(b, c)` (`a = c + 6 ≥ 8`) into one of the 32 tape
 ends comes back with a strong signal, big finished levels and again one of the 32 tape ends. -/

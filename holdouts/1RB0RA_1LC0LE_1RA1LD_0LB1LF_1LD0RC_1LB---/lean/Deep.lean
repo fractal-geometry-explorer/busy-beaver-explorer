@@ -49,9 +49,28 @@ theorem big_lstep (b : Bool) (c : Nat) (hc : 2 ≤ c) (σ : Sig) (Fs : List (Nat
     | (obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
        exact ⟨trivial, BigL.lv (by unfold BigLv; omega) (BigL.q (by omega) hF)⟩)
 
+/-- A left step over a crossed level with a strong signal never comes back as `C` without a finished level. -/
+theorem lstep_C (b : Bool) (c : Nat) (σ : Sig) (Fs : List (Nat × Nat)) (hs : Strong σ) :
+    (lstep (b, c) (σ, Fs)).2 = [] → (lstep (b, c) (σ, Fs)).1 = .C → False := by
+  intro h1 h2
+  cases b <;> cases σ with
+  | C => simp only [lstep] at h2; exact Sig.noConfusion h2
+  | Bv n =>
+    simp only [Strong] at hs
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    simp only [lstep] at h1 h2
+    first | exact Sig.noConfusion h2 | exact absurd h1 (List.cons_ne_nil _ _)
+  | Bz n =>
+    simp only [Strong] at hs
+    first
+    | (obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
+       simp only [lstep] at h1 h2; exact Sig.noConfusion h2)
+    | (obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+       simp only [lstep] at h1 h2; exact absurd h1 (List.cons_ne_nil _ _))
+
 /-- The carry into big levels in front of one of the 32 tape ends. -/
 theorem deep (Ls : List (Nat × Nat)) (hL : BigL Ls) (hne : Ls ≠ []) (i : Nat) (hi : i < 32) (X : Tape) :
-    ∃ (σ : Sig) (Fs : List (Nat × Nat)) (j : Nat), j < 32 ∧ Strong σ ∧ BigL Fs ∧
+    ∃ (σ : Sig) (Fs : List (Nat × Nat)) (j : Nat), j < 32 ∧ Strong σ ∧ BigL Fs ∧ (Fs = [] → σ = .C → CEnd j) ∧
       ∃ k, steps k ⟨X, encs Ls (tl i), .A⟩ = some ⟨X, σ.tape (encs Fs (tl j)), σ.st⟩ := by
   induction hL generalizing X with
   | nil => exact absurd rfl hne
@@ -67,30 +86,30 @@ theorem deep (Ls : List (Nat × Nat)) (hL : BigL Ls) (hne : Ls ≠ []) (i : Nat)
       obtain ⟨⟨zb, zc⟩, hz, hzc⟩ := hz
       cases L with
       | nil =>
-        obtain ⟨σ, Fs, j, hj, hs, hF, h⟩ := tail_step i hi zb zc hzc
+        obtain ⟨σ, Fs, j, hj, hs, hF, hc, h⟩ := tail_step i hi zb zc hzc
         obtain ⟨k, hk⟩ := h X
         rw [hz] at hk
-        exact ⟨σ, Fs, j, hj, hs, hF, k, hk⟩
+        exact ⟨σ, Fs, j, hj, hs, hF, hc, k, hk⟩
       | cons l L =>
-        obtain ⟨σ, Fs, j, hj, hs, hF, k₂, h₂⟩ := ih (by simp) (Zl (zb, zc) X)
+        obtain ⟨σ, Fs, j, hj, hs, hF, -, k₂, h₂⟩ := ih (by simp) (Zl (zb, zc) X)
         obtain ⟨k₁, h₁⟩ := rpass (zb, zc) X (encs (l :: L) (tl i))
         obtain ⟨k₃, h₃⟩ := lpass (zb, zc) (σ, Fs) X (tl j) (good_of_strong σ Fs j hj hs)
         obtain ⟨hs', hF'⟩ := big_lstep zb zc hzc σ Fs hs hF
-        refine ⟨_, _, j, hj, hs', hF', k₁ + (k₂ + k₃), ?_⟩
+        refine ⟨_, _, j, hj, hs', hF', fun h1 h2 => (lstep_C zb zc σ Fs hs h1 h2).elim, k₁ + (k₂ + k₃), ?_⟩
         rw [hz] at h₁
         exact steps_seq trans h₁ (steps_seq trans h₂ h₃)
     · -- tick
       obtain ⟨b, rfl⟩ : ∃ b', b = b' + 2 := ⟨b - 2, by omega⟩
       cases a with
       | zero =>
-        refine ⟨.C, (2, b) :: L, i, hi, trivial, BigL.lv (by unfold BigLv; omega) hL, 24, ?_⟩
+        refine ⟨.C, (2, b) :: L, i, hi, trivial, BigL.lv (by unfold BigLv; omega) hL, fun h => absurd h (List.cons_ne_nil _ _), 24, ?_⟩
         exact tickO b X (encs L (tl i))
       | succ a =>
-        refine ⟨.C, (a + 3, b) :: L, i, hi, trivial, BigL.lv (by unfold BigLv; omega) hL, 16 * a + 40, ?_⟩
+        refine ⟨.C, (a + 3, b) :: L, i, hi, trivial, BigL.lv (by unfold BigLv; omega) hL, fun h => absurd h (List.cons_ne_nil _ _), 16 * a + 40, ?_⟩
         exact tickG a b X (encs L (tl i))
   | @q m L hm hL ih =>
     obtain ⟨m, rfl⟩ : ∃ m', m = m' + 4 := ⟨m - 4, by omega⟩
-    refine ⟨.C, (6, m) :: L, i, hi, trivial, BigL.lv (by unfold BigLv; omega) hL, 116, ?_⟩
+    refine ⟨.C, (6, m) :: L, i, hi, trivial, BigL.lv (by unfold BigLv; omega) hL, fun h => absurd h (List.cons_ne_nil _ _), 116, ?_⟩
     exact tickQ m X (encs L (tl i))
 
 end H112769

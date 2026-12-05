@@ -125,6 +125,10 @@ def main():
         L.append(f"  simp only [tl, t{i}, t{j}, enc, encs, Sig.tape, Sig.st, W, V, app_cons, app_nil, nf_succ, nf_app3, nf_zero, nf_W, nf_V, rot, rotV] at h ⊢")
         L.append("  exact ⟨_, h⟩")
         L.append("")
+    cend = sorted({r['j'] for r in runs if r['sig'] == 'C' and not r['Fs']})
+    L.append("/-- The tape ends that a carry can come back into with signal `C` and no finished level. -/")
+    L.append("def CEnd (j : Nat) : Prop := " + " ∨ ".join(f"j = {j}" for j in cend))
+    L.append("")
     s = "\n".join(L) + "\n" + """
 /-! The cut: a level is *big* if `a + b - b % 2 ≥ 8`; the word `11 11 11 11 (100)^m` (four levels `(0,0)^3 (0,m)`)
 counts as one big group if `m ≥ 6`. -/
@@ -142,9 +146,10 @@ def Strong : Sig → Prop
   | .Bv n => 7 ≤ n
   | .Bz n => 7 ≤ n
 
-/-- The result of a carry that turned back at the tape end: signal, finished levels, new tape end. -/
+/-- The result of a carry that turned back at the tape end: signal, finished levels, new tape end.  It comes back
+with signal `C` and no finished level only into the tape ends `CEnd`. -/
 def TailRes (i : Nat) (z : Bool × Nat) : Prop :=
-  ∃ (σ : Sig) (Fs : List (Nat × Nat)) (j : Nat), j < 32 ∧ Strong σ ∧ BigL Fs ∧
+  ∃ (σ : Sig) (Fs : List (Nat × Nat)) (j : Nat), j < 32 ∧ Strong σ ∧ BigL Fs ∧ (Fs = [] → σ = .C → CEnd j) ∧
     ∀ X, ∃ k, steps k ⟨X, enc (zlev z).1 (zlev z).2 (tl i), .A⟩ = some ⟨X, σ.tape (encs Fs (tl j)), σ.st⟩
 
 """
@@ -153,7 +158,13 @@ def TailRes (i : Nat) (z : Bool × Nat) : Prop :=
         by_ib.setdefault((r['i'], r['b']), []).append(r)
     def one(r, arg):
         st = "trivial" if r['sig'] == 'C' else "by simp only [Strong]; omega"
-        return (f"⟨{sigt(r['sig'], r['n'])}, {fst(r['Fs'])}, {r['j']}, by decide, {st}, {bigl(r['Fs'])}, "
+        if r['Fs']:
+            ce = "fun h => absurd h (List.cons_ne_nil _ _)"
+        elif r['sig'] == 'C':
+            ce = "fun _ _ => by unfold CEnd; omega"
+        else:
+            ce = "fun _ h => Sig.noConfusion h"
+        return (f"⟨{sigt(r['sig'], r['n'])}, {fst(r['Fs'])}, {r['j']}, by decide, {st}, {bigl(r['Fs'])}, {ce}, "
                 f"fun X => e_{rname(r)} {arg}X⟩")
     for (i, b), ents in sorted(by_ib.items()):
         s += f"theorem ts_{i}_{b} (c : Nat) : TailRes {i} ({'true' if b else 'false'}, c + 2) := by\n"
