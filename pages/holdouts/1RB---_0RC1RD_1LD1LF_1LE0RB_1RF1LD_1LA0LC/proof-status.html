@@ -176,6 +176,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>c/chunkrun.c</code> simulates the machine exactly with 16-cell chunks whose transitions (state, entry side, content) are computed once by single steps and memoised, about 1.5&middot;10<sup>9</sup> steps a second. Checked against its own single-step mode (<code>PLAIN=1</code>, same tape hash after 1,234,567,891 steps) for this machine and the seven other sweeping machines of the stack family; agrees with <code>tools/c/tmrun.c</code> on the number of 1s after 10<sup>9</sup> steps. Ran 160,000,000,013 steps from blank tape without a halt: 370,179 ones, 574,912 cells between the outermost nonempty chunks, tape hash 8791eb6ade1b0172. A longrun job (<code>1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC-chunkrun-1e13</code>) is registered to continue to 10<sup>13</sup>.</p>
         <p class="where"><code>gcc -O2 -o chunkrun holdouts/1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC/c/chunkrun.c && ./chunkrun 1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC 160000000013</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>13</sup> steps (memoised chunks)</h3>
+        <p>The same exact simulator <code>c/chunkrun.c</code> (16-cell memoised chunks, checked against its single-step mode), continued under the checkpointed long-run job <code>1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC-chunkrun-1e13</code>, ran 10,000,000,000,000 steps from blank tape without a halt (4 December 2026); 4,544,240 cells between the outermost nonempty chunks at the end.</p>
+        <p class="where">longrun job <code>1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC-chunkrun-1e13</code> (final checkpoint 00000014-697d9891)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

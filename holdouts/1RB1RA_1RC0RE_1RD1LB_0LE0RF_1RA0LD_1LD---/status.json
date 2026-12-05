@@ -89,6 +89,12 @@
    "where": "<code>gcc -O2 -o chunkrun holdouts/1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---/c/chunkrun.c && ./chunkrun 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- 200000000052</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>13</sup> steps (memoised chunks)",
+   "text": "The same exact simulator <code>c/chunkrun.c</code> (16-cell memoised chunks, checked against its single-step mode), continued under the checkpointed long-run job <code>1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD----chunkrun-1e13</code>, ran 10,000,000,000,000 steps from blank tape without a halt (4 December 2026); 3,661,296 cells between the outermost nonempty chunks at the end.",
+   "where": "longrun job <code>1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD----chunkrun-1e13</code> (final checkpoint 00000012-efcd031d)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The list of numbers is rewritten each round trip by a sequential process with a finite carry (the zigzag of the rightward sweep), but how the list evolves is not understood; a proof would need an invariant of the list (a closed language of lists) that keeps D away from two adjacent 1s.",

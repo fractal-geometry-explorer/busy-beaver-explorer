@@ -171,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>DeepMind proves in Lean (their repository, cryptids PR 58, <code>exc2_halts</code>; not rebuilt here) that D on a 0 with <code>0 1 1 1 0</code> to its right halts whatever the rest of the tape (a right block of three 1s next to the head in mode D). <code>py/exc2check.py</code> confirms it on 3,000 random small stacks. In the first 10<sup>10</sup> steps D reads a 0 with <code>0 1 0</code> to its right 828,267,678 times, with <code>0 1 1 0</code> 2,750,029 times, and with <code>0 1<sup>m</sup> 0</code>, m &ge; 3, never.</p>
         <p class="where"><code>gcc -O2 -o exc2watch holdouts/1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA/c/exc2watch.c && ./exc2watch 1e10</code>; <code>python3 holdouts/1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA/py/exc2check.py 3000 4 1e6</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>13</sup> steps (memoised chunks)</h3>
+        <p>The same exact simulator <code>c/chunkrun.c</code> (16-cell memoised chunks, checked against its single-step mode), continued under the checkpointed long-run job <code>1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA-chunkrun-1e13</code>, ran 10,000,000,000,000 steps from blank tape without a halt (4 December 2026); 4,287,040 cells between the outermost nonempty chunks at the end.</p>
+        <p class="where">longrun job <code>1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA-chunkrun-1e13</code> (final checkpoint 00000009-ad6389a0)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
