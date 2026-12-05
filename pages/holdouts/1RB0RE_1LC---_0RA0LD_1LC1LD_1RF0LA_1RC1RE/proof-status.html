@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> A particle system on the background <code>(1110)<sup>n</sup></code>: walls drift left and become runners at the left end, the head shuttles between the left end and the first runner, runners pass walls and merge in pairs into new walls; a halt needs three 0s in a row inside the tape, never seen in 1.2·10<sup>11</sup> steps. Lean proves the sweep rules, the eleven one-cycle particle rules (for every gap size and every frozen tape to the right) and the only local pattern that leads to a halt; the missing piece is a closed list of the forms the frozen part of the tape can take.</p>
+      <p><b>The question is open.</b> A particle system on the background <code>(1110)<sup>n</sup></code>: walls drift left and become runners at the left end, the head shuttles between the left end and the first runner, runners pass walls and merge in pairs into new walls; a halt needs three 0s in a row inside the tape, never seen in 1.2·10<sup>11</sup> steps. Lean proves the sweep rules, the eleven one-cycle particle rules (for every gap size and every frozen tape to the right) and the only local pattern that leads to a halt; the missing piece is a closed list of the forms the frozen part of the tape can take. A cycle-level particle model of the table (exact against the machine wherever compared) runs it to 10<sup>15</sup> steps with no halt and no inside-000 near miss; it shares its table with two other holdouts, and no two of the three runs meet in 10<sup>11</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -180,6 +180,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.1&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 3, 5 never halt (off the lattice 92% halt); Markov resamples of its blocks never halt, i.i.d. ones do (92%), so the order of the blocks matters; 99% of the 114 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 58).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the particle model to 10<sup>15</sup> steps</h3>
+        <p>The cycle-level particle model of this table (each cluster of non-background blocks updated by a local rule found once by running the machine on it, walls left of the runner moved as one rigid row) runs this start to 10<sup>15</sup> steps with no halt, and the rightward state never reads three 0s with a 1 to their right (the step before any halt). At the end the tape is 13,659,852 cells long and holds 1,269,375 walls and 11 runners. The model reproduces the machine's tape and step count at every sweep start to 10<sup>8</sup> and at sampled sweep starts to 10<sup>11</sup> steps; beyond that it is trusted, not checked.</p>
+        <p class="where"><code>holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/particle-model/</code> (README, <code>pmc.cpp</code>), longrun job <code>1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE-particle-model</code></p>
+      </div>
+      <div class="card">
+        <h3>Never meets its two relatives in 10<sup>11</sup> steps</h3>
+        <p>This table started in A, in F and (mirrored) in D gives the three holdouts 1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE, 1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC and 1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---. A translation-invariant hash of the whole tape at every sweep start of each run (about 35 million in all, 10<sup>11</sup> steps each) has no value in common between any two runs, so no two of them reach a common configuration in that time: they stay three halting questions with one mechanism.</p>
+        <p class="where"><code>holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/particle-model/eqhash.c</code></p>
       </div>
       <div class="card">
         <h3>No three 0s in a row where the rightward state reads</h3>
