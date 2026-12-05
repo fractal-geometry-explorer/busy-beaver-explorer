@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The countdown is one round rule that runs on three kinds of fuel (blank tape, a gap of 0s, a run of 1s); the round and any number of rounds at once are proved in Lean for every count. With it the refill is decoded: the next countdown has A' = 3A + 2 &minus; d, where d is what the sub-run in the erased gap, the same run every time, takes from the erased block. What is not yet written as rules are the short stretches where the fuel changes, and the closed tape language of windows of 6 still allows 970 halting configurations, so the halt is not confined."
+  "<b>The question is open.</b> The countdown is one round rule that runs on three kinds of fuel (blank tape, a gap of 0s, a run of 1s); the round and any number of rounds at once are proved in Lean for every count. With it the refill is decoded: the next countdown has A' = 3A + 2 &minus; d, where d is what the sub-run in the erased gap, the same run every time, takes from the erased block. The short stretches between the jumps are 180 rules, also proved in Lean, that cover the run to 1.37&middot;10<sup>16</sup> steps; what is missing is a closed set of configurations showing that it goes on that way, and the closed tape language of windows of 6 still allows 970 halting configurations, so the halt is not confined."
  ],
  "claims": [
   {
@@ -130,9 +130,21 @@
    "where": "<code>TMRUN=./tmrun python3 py/msim.py check 3e7</code>, <code>python3 py/msim.py ones 1e10</code>"
   },
   {
+   "level": "kernel",
+   "title": "The 180 rules between the jumps",
+   "text": "Between two countdown jumps the run makes a short stretch (the end of a gap, the start of a block, a death and the parent's step, a spawn). Cut at three checkpoints (E on blank tape at the right end, A on <code>1 1 0 0</code>, E on <code>1 0 1</code>), every stretch is generalised to symbolic counts; 180 distinct rules result, each proved for all values of its counts and every tape beyond its window.",
+   "where": "<code>lean/Glue.lean</code> (from <code>py/glue.py</code>)"
+  },
+  {
+   "level": "trusted",
+   "title": "They cover the run to 1.37&middot;10<sup>16</sup> steps",
+   "text": "All 14,566 stretches of the run up to step 1.37&middot;10<sup>16</sup> are instances of the 180 rules; the list stopped growing (175 rules by 10<sup>9</sup> steps, 179 by 10<sup>11</sup>, 180 by 10<sup>13</sup>, none new after). So up to there the run is the three jumps and these rules, and none of them halts.",
+   "where": "<code>python3 py/glue.py collect 1e16</code>, <code>py/glue_rules.txt</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Inside a gap and inside a block everything is the proved round; a halt (C reading 0 with 1 0 to its right) could only come from the short stretches where the fuel changes (the end of a gap in each of its phases, the start of a block, an erase next to a block, the rebuilds after a window). These are not yet written as rules.",
+   "text": "Not known. Up to 1.37&middot;10<sup>16</sup> steps the run is made of the three proved jumps and 180 proved rules. What is missing is a set of configurations at the checkpoints that contains the run's, is mapped into itself by the jumps and rules, and has a jump or rule at every member; a halt (C reading 0 with 1 0 to its right) could only come from a configuration with none.",
    "where": ""
   },
   {
@@ -157,6 +169,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "cd holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/py && python3 msim.py epochs 3e13 && python3 epochmap.py replay && python3 epochmap.py windows 700",
+  "cd holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/py && python3 glue.py collect 1e16 > glue_rules.txt && python3 glue.py lean glue_rules.txt > ../lean/Glue.lean",
   "holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/lean/check.sh",
   "cd holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/py && python3 rules.py > ../lean/Rules.lean",
   "gcc -O2 -o tmrun ../../../tools/c/tmrun.c && TMRUN=./tmrun python3 bscheck.py 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB 10 E R 30000000",
@@ -392,5 +405,5 @@
  },
  "family": "nested countdowns with erase sweeps",
  "decision": "open",
- "summary": "A bouncer at the right end running a countdown (j+1, a-1, b+3 every two visits, in Lean); when a runs out an erase sweep (in Lean) turns it into a gap of 0s and a block of 1s, and the units to the left run the same countdown round inside them (the round on blank tape, in a gap and on a run of 1s, and k rounds at once, in Lean). Epoch map A' = 3A + 2 - d, d what the fixed sub-run in the gap takes from the block (exact accelerated run with the Lean jumps); the boundary events where the fuel changes are not yet rules. No halt in 1.09·10^19 steps (exact macro run). Accelerated run: no halt in 8.07e41 steps."
+ "summary": "A bouncer at the right end running a countdown (j+1, a-1, b+3 every two visits, in Lean); when a runs out an erase sweep (in Lean) turns it into a gap of 0s and a block of 1s, and the units to the left run the same countdown round inside them (the round on blank tape, in a gap and on a run of 1s, and k rounds at once, in Lean). Epoch map A' = 3A + 2 - d, d what the fixed sub-run in the gap takes from the block (exact accelerated run with the Lean jumps); the stretches between the jumps are 180 Lean rules covering the run to 1.37·10^16 steps; closure open. No halt in 1.09·10^19 steps (exact macro run). Accelerated run: no halt in 8.07e41 steps."
 }

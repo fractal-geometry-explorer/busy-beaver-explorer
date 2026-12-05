@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "structure",
+ "title": "The refill of 1RB1LE_0RC1RC is the same countdown on other fuel; 180 proved rules cover the run to 1.37·10^16 steps",
+ "text": "The countdown is one round that runs on three kinds of fuel: blank tape, a gap of 0s (six a round) and a run of 1s (two a round); the round and k rounds at once are proved in Lean. After an erase sweep the units to the left run it with the erased gap and block as fuel, and the run inside the gap is the same every time. So the next top countdown is 3A + 2 - d, d what that fixed sub-run takes from the block (A = 2, 3, 11, 30, 75, 225, 677, 1783, 5351, 13413, then exactly 3A + 2 to 3259601). The short stretches between countdown jumps are 180 rules, each proved for all counts; they cover every stretch of the run to 1.37·10^16 steps and stopped growing after 10^13. Open: a closed set of configurations for these rules.",
+ "rests": "Lean (rounds, jumps, 180 rules); computation (exact accelerated run py/msim.py checked against the C simulator; coverage py/glue.py)",
+ "machines": [
+  "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB"
+ ]
+}
