@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> In its first regime the machine is exactly two counters fed by one engine: per pair of visits the left side gets 3 (binary) and the right side gets 1 (base 3); these event rules are proved in Lean for every size (kernel), and a simulator built on them reproduces the run step for step through the first regime (computed, <code>py/phase1.py</code>). Each overflow of the left counter changes the layout and writes junk into the base-3 side; halting needs one of the sweeps after an overflow to find three 1s, which has not happened in 2&middot;10<sup>11</sup> steps (24 close calls).</p>
+      <p><b>The question is open.</b> In its first regime the machine is exactly two counters fed by one engine: per pair of visits the left side gets 3 (binary) and the right side gets 1 (base 3); these event rules are proved in Lean for every size (kernel), and a simulator built on them reproduces the run step for step through the first regime (computed, <code>py/phase1.py</code>). Each overflow of the left counter changes the layout and writes junk into the base-3 side; halting needs one of the sweeps after an overflow to find three 1s, which has not happened in 3.02&middot;10<sup>119</sup> steps (an exact accelerator that jumps from overflow to overflow, checked against direct simulation; 704 close calls, every one <code>1 1 0</code>).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -196,6 +196,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>README.md</code> (the new epoch)</p>
       </div>
       <div class="card">
+        <h3>No halt in 3.02&middot;10<sup>119</sup> steps</h3>
+        <p>An exact accelerator that needs no digit words: hub plus blocks on each side, each block's run under its periodic stream of visits computed until it repeats, every assumed return state checked one level further out, a jump stopped before the first visit where one fails. It agrees with plain C simulation (tape, head, state, E1 count) at every point compared up to step 1.06&middot;10<sup>11</sup>, and runs from blank tape through 209 left-end visits to step 302,088,428,777,956,&hellip;,157,307 (3.02&middot;10<sup>119</sup>) without a halt.</p>
+        <p class="where"><code>py/blockjump/</code> (longrun job <code>1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA----blockjump</code>), <code>py/blockjump/results/</code>, <code>c/tapeat.c</code></p>
+      </div>
+      <div class="card">
+        <h3>704 close calls, all 1 1 0</h3>
+        <p>E1 fires 704 times in that run, never inside a jump: always in the direct stretch after a left-end visit. Each of the 701 with a logged context has B on a 1, E on the next 1 and then a 0. Per visit their number grows slowly (302 in the first 100 visits, 412 in the last 100).</p>
+        <p class="where"><code>py/blockjump/results/nearmiss.txt</code>, <code>py/blockjump/nearmiss.py</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -222,7 +232,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card open">
         <h3>Can a reset sweep find 1 1 1?</h3>
-        <p>The machine halts exactly when B meets 1 1 1. The event rules never do; the open question is what the sweeps after left-end visits find in the junk of R, in the later periods and epochs, whose rules are not yet written as one family.</p>
+        <p>The machine halts exactly when B meets 1 1 1. The event rules never do; every one of the 704 close calls up to 3.02&middot;10<sup>119</sup> steps is in a sweep after a left-end visit and reads 1 1 0. What decides it is what those sweeps find in the junk of the base-3 side, and no rule for it is known.</p>
         <p class="where">README, Next steps</p>
       </div>
     </div>

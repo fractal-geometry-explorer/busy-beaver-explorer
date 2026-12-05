@@ -1,0 +1,56 @@
+# Block-cycle accelerator: from one left-end visit to the next
+
+An exact simulator for this machine that jumps over the counting between two overflows of the left counter. It
+needs no decoding of the digit words, which change from epoch to epoch here (4-cell binary digits, 3-cell and 7-cell
+base-3 digits, junk digits, markers between sub-counters); it finds the counters from the run itself.
+
+## How it works
+
+At a jump the tape is cut into a **hub** `W` (a few cells around the busiest cell of the last 200,000 steps) and two
+**sides**, each cut into **blocks** from the hub outwards.
+
+- A *visit* to a side starts when the head leaves `W` into it and ends when it comes back. A block sees a stream of
+  visits from the block inside it (entry states), and makes visits into the block outside it.
+- The hub is finite, so with the returns of each side fixed (one return state per entry state, learnt from a real
+  excursion on the current tape) its run is eventually periodic: it sends each side an eventually periodic stream of
+  entry states.
+- A block under an eventually periodic stream is a finite system too (its cells and the position in the stream), so
+  it is simulated input by input until a (content, stream position) pair repeats. Its calls outwards form the next
+  block's stream, again eventually periodic. With prefix sums over one cycle, the number of calls made, the steps
+  spent and the content after any number `N` of inputs are arithmetic in `N` (Python integers, no size limit).
+- **Every assumption is checked**: a block's return states are the ones the block inside it assumed, or the input
+  is marked bad. A bad input deep in a side is mapped back, level by level, to the first hub call that depends on it,
+  and the jump stops just before it. So every step of a jump is a step of the machine, simulated exactly in some block
+  (a halting transition inside a block is a bad input too: a jump can never pass a halt).
+- After a jump the machine runs directly for 200,000 steps (the overflow sweep happens there), a new hub is chosen
+  and the next jump is tried with several hub widths and block cuttings. Block boundaries are put where excursions
+  were seen to return in a state that depends only on the entry state (`make_cuts`), extrapolated periodically past the
+  cells the window reached; where a block's returns still fail, the block's width is re-chosen (6 to 48 cells).
+
+`sideacc.py` (blocks, levels, sides), `driver.py` (hub, one jump, block cutting), `run.py` (the loop),
+`lrjob.py` (the same as a `longrun` job, every E1 logged with its tape context).
+
+## Checked against direct simulation
+
+The tape (cells, head, state) and the number of E1 transitions after each jump were compared with `../../c/tapeat.c`
+(plain C simulation) at every jump end below 4·10^11 steps: the final version, 13 of 13 identical up to step
+106,434,757,175; the version before it (no work budget, larger caps), 12 of 12 up to step 292,731,167,026 (and an
+earlier one at 1,069,367, 9,327,410,887 and 106,434,756,855). A jump that runs out of its work budget only stops
+earlier; it cannot change what a jump computes.
+
+```sh
+python3 run.py 4e11 val.txt                      # from blank tape, a T line after every jump
+gcc -O3 -o tapeat ../../c/tapeat.c
+./tapeat $(awk '/^T /{print $2}' val.txt) > ref.txt   # t lo pos state e1 tape, the same format
+```
+
+## Results
+
+`results/`: the log of the run from blank tape to 3.02·10^119 steps (`run_1e119.log`: a `J` line per jump, an `E1` line
+per near-miss with 12 cells before and 13 from the E cell, `JE1` the E1s inside the jump, always 0), the final tape
+(`tape_3.02e119.txt`, a `T` line: step, leftmost cell, head cell, state, E1 count, cells) and `nearmiss.txt`
+(`nearmiss.py run_1e119.log`). See the README of the machine (section "Overflow after overflow").
+
+```sh
+python3 run.py 1e300 log.txt results/tape_3.02e119.txt     # continue from the end of that run
+```

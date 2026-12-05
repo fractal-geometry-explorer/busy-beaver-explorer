@@ -85,15 +85,49 @@ event on the left counter, one on both) one engine further right, but not with t
 recoding of the old ones (so that the epoch repeats the first at a larger scale) is the next thing to check: find the
 digit words of the new right part from the change counts per cell, then run `py/events.py`'s rule shapes with them.
 
+## Overflow after overflow (block-cycle accelerator, 5 December)
+
+The idea of computing each overflow in closed form (left side 3n in binary, right side n in base 3, so overflow k at
+n ≈ 2^k/3) does not survive past the first epoch: the digit words change (2-cell symbols, 4-cell digits, 3-cell and
+then 7-cell base-3 digits, junk digits, markers between sub-counters), the engine moves right at the epoch changes
+(cell 65, then 138, 188, 288, 366, ..., 1259 at the end of the run below), and from step 8.26·10^18 on there are at
+times two engines. So `py/blockjump/` jumps from overflow to overflow **without decoding the words**: the tape is cut
+into a hub and blocks, each block's run under the stream of visits it receives is computed until it repeats, the
+counts are arithmetic in the number of visits, and every assumption (each block returns the head in the state the
+block inside it expected) is checked, so a jump stops before the first visit where one fails. Every step of a jump
+is a step of the machine, simulated in some block; a jump cannot pass a halt. Details in
+[`py/blockjump/README.md`](py/blockjump/README.md).
+
+- **Checked against plain C simulation** (`c/tapeat.c`): tape, head, state and E1 count identical at every jump end
+  compared, 13 of 13 for the final version up to step 106,434,757,175 (and the same for the version before it at
+  12 points up to 292,731,167,026).
+- **No halt in 3.02·10^119 steps** (`py/blockjump/results/`, longrun job `1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA----blockjump`,
+  about 25 minutes from blank tape). The final tape has 2,441 cells (cells −418..2022); the left end grows by 2 cells
+  per left-end visit, 209 visits in all; each overflow comes about 2^1.9 times later than the one before.
+  A plain C run (`c/visits.c` style, `run4e11` in the thread) found no halt in 4·10^11 steps either.
+- **All 704 near-misses look the same.** E1 (the only way into F) fires 704 times; each of the 701 logged with its
+  context is B reading 1, E reading the next 1, then F reading **0** (`1 1 0`, never `1 1 1`). None is inside a jump:
+  every one happens in the direct stretch right after a left-end visit, in the sweep that follows it, at a depth that
+  grows with the tape (10 cells from the left end at the start, up to 1,700 at the end). Their number per visit
+  grows slowly: 302 in the first 100 visits, 412 in the last 100 (`py/blockjump/results/nearmiss.txt`).
+- Why the third cell is a 0 (observation, not proved): `1 1` on this tape is the base-3 digit `011` or the junk digit
+  `110`; every base-3 digit begins with 0, so `011` is followed by 0 unless the next digit is junk (`110`, `101`,
+  `100`, `111`). Windows `1 1 1` do exist on the tape at times, also far from the head (73 cells away by step
+  10^9, `c/far111.c`), but not at any of the 200 jump ends, and no sweep has met one with B on its first cell.
+
 ## Status
 
 Open. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
 (`lean/Rules.lean`), the event rules of the first regime for all sizes (`lean/Events.lean`), and where it can halt: exactly from `B> 1 1 1`, two steps before (`lean/HaltPred.lean`). `native_decide`: 10^7
-steps. C: no halt in 2·10^11 steps (`c/visits.c`).
+steps. C: no halt in 4·10^11 steps. Exact block-cycle accelerator (checked against C): no halt in 3.02·10^119 steps,
+704 near-misses, all `1 1 0` (`py/blockjump/`).
 
 ## Next steps
 
-Write the rules of the later periods as one family with the period as a parameter (the boundary moves one symbol per
+The near-misses are now a list of 701 contexts over 209 overflows; the next thing is a rule for what the sweep after an
+overflow reads (which digit pairs `011` + junk it can meet, and with which alignment), checked against that list. The
+accelerator can go much further if a bound beyond 10^119 is wanted (each overflow costs a few seconds; the run is a
+`longrun` job with `TMAXEXP`). Earlier plan: write the rules of the later periods as one family with the period as a parameter (the boundary moves one symbol per
 visit); decode what each left-end sweep writes into `R`; decode the epoch change at step 1.064·10^11 (where the
 engine goes, and whether the new epoch repeats the old one at a larger scale). Then the E1 moments become a
 statement about the junk, and halting asks whether a sweep ever finds `1 1 1`.
@@ -107,6 +141,10 @@ statement about the junk, and halting asks whether a sweep ever finds `1 1 1`.
   `c/events.c` (`gcc -O2 -o events c/events.c && ./events M 31100000 65 A > EVENTS`).
 - `c/visits.c M STEPS`: the events around each left-end visit and every E1, with the tape (`py/view.py` prints them
   in the 2-cell / 3-cell notation used above: `pairs`, `rtrip`).
+- `py/blockjump/run.py TMAX LOG [START]`: the block-cycle accelerator (a `J` line per jump, a `T` line with the
+  whole tape, an `E1` line per near-miss with its context); `py/blockjump/lrjob.py` is the same as a `longrun` job;
+  `py/blockjump/nearmiss.py LOG` sorts the near-misses by visit. `c/tapeat.c M T1 T2 ...` prints the tape at given
+  steps (plain C), for the comparison; `c/far111.c STEPS` the largest distance between the head and a `1 1 1` window.
 - C tools of the batch: `../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/`.
 
 ## First look
