@@ -44,9 +44,9 @@ machine's name, the F0 transition, and one step count inside one soundness case 
 types, both stack specifications, `ValidState`, `evalCfg`, `stepMacro` and `s0` are the same text. Both machines
 therefore halt exactly when the same orbit reaches `none`, so **one halts if and only if the other does**. This is the
 F03 pair of [`holdouts/EQUIVALENCES.md`](../../../holdouts/EQUIVALENCES.md), where a local re-sync could not be found:
-DeepMind's invariant supplies the context in which F0 is read. The combining argument is not yet a single Lean
-theorem (the two files keep their definitions private); a proof would put both soundness sections over one copy of
-the definitions.
+DeepMind's invariant supplies the context in which F0 is read. **Lean proves it**: [`f03/`](f03/README.md) puts the
+1RC machine's soundness lemmas over the 0RB file's definitions and proves `IsHalt A ↔ IsHalt B` (kernel, standard
+axioms).
 
 The two orbits also agree state for state for the first 3,000 macro steps here (checked), as they must.
 
@@ -108,5 +108,3 @@ The leads list asked for a translation into `tools/rsys`. That format needs rule
 zero), with up to 7,000 lines of definitions. Using the compiled definitions as an oracle gives exact runs and the
 screens above without a hand translation; `absint`-style closed-set screens would still need the translation.
 
-The equivalence of finding 1 deserves a Lean proof (both soundness sections over one copy of the definitions, plus the
-general "valid orbit ⇒ halts iff it reaches `none`" lemma), which needs Mathlib.
