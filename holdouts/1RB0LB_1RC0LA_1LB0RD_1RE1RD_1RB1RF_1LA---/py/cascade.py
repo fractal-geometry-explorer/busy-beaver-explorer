@@ -33,6 +33,7 @@ each the run of its far neighbour at that moment: the margin against the halting
     python3 py/cascade.py local b1|b2 > data/cascades_b1.txt
     python3 py/cascade.py check b1|b2
     python3 py/cascade.py forecast b1|b2 STATES.txt
+    python3 py/cascade.py pairs b1|b2 STATES.txt     the margins as conserved pair quantities (see `pairs`)
 """
 import collections
 import itertools
@@ -231,6 +232,65 @@ def forecast(which, path, events=8):
         a = a[:j] + a[j + 1:]
 
 
+def pairs(which, path):
+    """The margins as conserved pair quantities (4 December 2026).  Under the cycle law digit j (from the far end,
+    j >= 1) loses 3^(j+1) blocks per cycle and the oldest (j = 0) loses 2.  Then for each pair of neighbours
+    D_j = a_(j-1) - a_j / 3 (j >= 2) does not change while both drain, nor when an older digit runs out (both move
+    one place down, both drains divide by 3).  Digit j runs out before digit j-1 exactly when D_j > 0, and at that
+    moment its far neighbour has D_j blocks: the margin of the collapse IS D_j.  When it runs out the pairs on both
+    sides join: D' = D_j + D_(j+1) (plus the few blocks the collapse itself adds).  For the oldest pair the quantity
+    is E = a_0 - 2 a_1 / 9.  This prints the D_j of the last state line, which follow the law
+    D = -(3^m + 18) (m one more for each later-born digit) wherever no collapse has touched them, and the positive
+    ones (the next middle collapses and their margins)."""
+    import caccel as C
+    import lean as LN
+    from fractions import Fraction as F
+    C.use(which)
+    st, T, _ = LN.parse_shown(open(path).read().strip().splitlines()[-1])
+    d = st[1]
+    i0 = next(i for i, (w, r) in enumerate(d) if w in NORMAL)
+    a = [r for _, r in d[i0:]]
+    tt = [w == 'T' for w, _ in d[i0:]]
+    print('%s at %.4e steps: far end %s; E = a0 - 2 a1 / 9 = %s' % (which, T, d[:i0], F(9 * a[0] - 2 * a[1], 9)))
+    law, pos, other = [], [], []
+    for j in range(2, len(a)):
+        if not (tt[j - 1] and tt[j]):
+            continue
+        D = F(3 * a[j - 1] - a[j], 3)
+        m = power3(-(D + 18))
+        if m is not None:
+            law.append((j, m))
+        elif D > 0:
+            pos.append((j, D))
+        else:
+            other.append(j)
+    print('pairs of T digits with D_j = -(3^m + 18) exactly: %d (j = %s)' % (len(law), compact([j for j, _ in law])))
+    print('  m - j along them: %s' % compact(sorted({m - j for j, m in law})))
+    print('other negative D_j (touched by earlier collapses or caught mid-cycle): %d' % len(other))
+    for j, D in pos:
+        print('D_%d = +%.4e: digit %d will run out before its far neighbour, margin %.4e blocks' % (j, float(D), j, float(D)))
+
+
+def power3(x):
+    if x.denominator != 1 or x < 1:
+        return None
+    m, p = 0, 1
+    while p < x:
+        m, p = m + 1, 3 * p
+    return m if p == x else None
+
+
+def compact(xs):
+    out, i = [], 0
+    while i < len(xs):
+        k = i
+        while k + 1 < len(xs) and xs[k + 1] == xs[k] + 1:
+            k += 1
+        out.append('%d' % xs[i] if k == i else '%d-%d' % (xs[i], xs[k]))
+        i = k + 1
+    return ', '.join(out)
+
+
 if __name__ == '__main__':
     cmd, which = sys.argv[1], sys.argv[2]
     if cmd == 'local':
@@ -239,3 +299,5 @@ if __name__ == '__main__':
         sys.exit(1 if check(which) else 0)
     elif cmd == 'forecast':
         forecast(which, sys.argv[3])
+    elif cmd == 'pairs':
+        pairs(which, sys.argv[3])

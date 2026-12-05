@@ -178,6 +178,18 @@
    "where": "<code>py/cascade.py local|check|forecast</code>, <code>data/cascades_b1.txt</code>, <code>data/cascades_b2.txt</code>"
   },
   {
+   "level": "trusted",
+   "title": "The margin of a collapse is a conserved pair quantity",
+   "text": "Under the cycle law digit j (the oldest is j = 0) loses 3<sup>j+1</sup> blocks per cycle and the oldest loses 2. For neighbours, D<sub>j</sub> = a<sub>j&minus;1</sub> &minus; a<sub>j</sub>/3 (and E = a<sub>0</sub> &minus; 2a<sub>1</sub>/9 for the oldest pair) does not change while they drain, nor when an older digit runs out. Digit j runs out before its far neighbour exactly when D<sub>j</sub> &gt; 0, and the neighbour then holds D<sub>j</sub> blocks: the margin of the collapse was fixed when the two became neighbours (b1&rsquo;s 47 at 2.2&times;10<sup>228</sup> is E = 241 &minus; 2&middot;873/9 at 6.1&times;10<sup>135</sup>). A collapse joins two pairs, D<sub>j</sub> + D<sub>j+1</sub>, plus the few blocks it adds. In the last full states of both machines the 24 oldest untouched pairs have exactly D = &minus;(3<sup>m</sup> + 18), the same numbers in both; only three pairs are positive, all about 10<sup>27</sup>, so the next middle collapses have margins of about 10<sup>27</sup> blocks.",
+   "where": "<code>python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/cascade.py pairs b1|b2 data/b1_lean_last.txt</code>"
+  },
+  {
+   "level": "open",
+   "title": "Can a sum of pair quantities ever come within 5 blocks?",
+   "text": "A halt needs a collapse with 5 or fewer blocks beside it, so a D (or a sum of neighbouring D&rsquo;s plus the blocks collapses add) between 1 and 5. Fresh pairs come with D = &minus;(3<sup>m</sup> + 18); positive D&rsquo;s arise only through collapses and are about 10<sup>27</sup> now. Ruling out a near-cancellation for all time needs the exact itinerary of which digit runs out next, decided by comparing huge numbers, which looks Collatz-like. Heuristically the chance falls like 5/10<sup>27</sup> per collapse.",
+   "where": "README, section &ldquo;The margin of a collapse is a conserved quantity&rdquo;"
+  },
+  {
    "level": "heuristic",
    "title": "The twin&rsquo;s next collapse does not halt (tried ahead of time on today&rsquo;s tape)",
    "text": "From the twin&rsquo;s checkpoint at 2.0&times;10<sup>261</sup> steps, the oldest digit set to 2 blocks (same parity) and the middle digits set to T before each carry so that carries reach the far end at once: over 30 carries the oldest digit runs out, is absorbed, the left-over end counter merges, and the far end returns to its usual cycle with the next digit (2,573 blocks) as the oldest. No halt.",
