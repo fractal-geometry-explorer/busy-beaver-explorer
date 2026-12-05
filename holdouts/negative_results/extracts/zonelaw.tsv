@@ -1,0 +1,14 @@
+1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA	nothing	no affine law p/q<=16 between end visits in 2-3 token fixed codes (k<=6) or run-length codes; right end grows by multiples of 8, locked into a 6/26-period alternation; left irregular
+1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA	nothing	no affine law p/q<=16 between end visits in 2-3 token fixed codes (k<=6) or run-length codes; left end grows by multiples of 12, right by multiples of 3
+1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---	nothing	no affine law p/q<=16 between end visits in 2-3 token fixed codes (k<=6) or run-length codes; right end grows by multiples of 4
+1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD	nothing	no affine law p/q<=16 between end visits in 2-3 token fixed codes (k<=6) or run-length codes; right end grows by multiples of 10, left by multiples of 3
+1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF	nothing	no affine law p/q<=16 between end visits in 2-3 token fixed codes (k<=6) or run-length codes; right end grows by multiples of 4
+1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC	nothing	no affine law p/q<=16 between end visits in 2-3 token fixed codes (k<=6) or run-length codes; right end grows by multiples of 14
+1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC	nothing	no affine law p/q<=16 between end visits in 2-3 token fixed codes (k<=6) or run-length codes; no quantization (only 14 visits per end in 3e8 steps)
+1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC	nothing	no affine law p/q<=16 between end visits in 2-3 token fixed codes (k<=6) or run-length codes; no quantization (only 11 visits per end)
+1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB	nothing	no affine law p/q<=16 between end visits in 2-3 token fixed codes (k<=6) or run-length codes; left end grows by multiples of 4 (the unary counter)
+1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA	nothing	no affine law p/q<=16 between end visits in 2-3 token fixed codes (k<=6) or run-length codes; no quantization
+1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---	nothing	no affine law p/q<=16 between end visits in 2-3 token fixed codes (k<=6) or run-length codes; left end grows by 10, 20, 30, 40, 60; right end by multiples of 128
+1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA	nothing	no affine law p/q<=16 between end visits in 2-3 token fixed codes (k<=6) or run-length codes; no quantization (16 visits per end)
+1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA	nothing	no affine law p/q<=16 between end visits in 2-3 token fixed codes (k<=6) or run-length codes; no quantization (9 visits per end)
+1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD	nothing	no affine law p/q<=16 between end visits in 2-3 token fixed codes (k<=6) or run-length codes; no quantization (11 visits per end)
