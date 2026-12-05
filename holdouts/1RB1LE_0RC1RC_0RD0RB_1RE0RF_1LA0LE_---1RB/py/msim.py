@@ -231,6 +231,8 @@ def right_count(ri, w, start_lit):
     n=r.runs(w)
     return n, r
 
+LOG = None   # optional hook LOG(kind, steps, A, b, fuel, k) called before a gap or ones jump (py/margins.py)
+
 def jump(sim):
     c=sim.c
     st=c.state
@@ -273,6 +275,7 @@ def jump(sim):
             break
         if rtail!=[Blank()] and not rd_rest_right(Rd_copy(rr)): return _full_jump(sim)
         k=min(A, z//6 - 1)
+        if LOG is not None: LOG('gap', sim.steps, A, b, z, k)
         if k<1: return False
         newtail=[('11',k),'001',('10',A-k),'00',('10',b+3*k)]
         # remove 6k zeros right after the leading 11
@@ -294,6 +297,7 @@ def jump(sim):
         if rtail!=[Blank()] and not rd_rest_right(Rd_copy(rr)): return _full_jump(sim)
         if n%2==0 or n<7: return False
         k=min(A,(n-7)//2)
+        if LOG is not None: LOG('ones', sim.steps, A, b, n, k)
         if k<1: return False
         newtail=[('11',k),'001',('10',A-k),'00',('10',b+k)]
         ri2=['10',('11',(n-2*k)//2),'1']+rd_rest_right(rr)

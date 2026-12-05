@@ -224,6 +224,65 @@ Sometimes an epoch reaches down into the old copies of the motif (at A = 40241 a
 (8, 8, 18)). So an exact epoch map is a map on short stacks of frames. The open part is the refill as a function
 of the frames: which new frames it writes, from the gap and block sizes.
 
+**How close the run comes to a halt.** A halt needs a countdown to meet a block cut down to `1 0 1`, and the
+ones jump is where blocks are used. `py/margins.py` logs every gap jump and ones jump of the exact run of
+`py/msim.py`. Up to 1.04·10^19 steps (34 s):
+
+* 608 leaves finish their countdown inside a block. The fewest ones left is 9 (a block of 15, at step 327); the
+  smallest share of the block left is 0.417 (477 of 1143, at step 9,063,087). After step 10^12 there are 546 such
+  leaves, and every one leaves at least 47 ones and at least 0.717 of its block.
+* A block runs out before its leaf is done only once, at step 7,328,461 (the epoch with deficit 250), with 7 ones
+  left and 108 rounds still owed; the leaf then goes on into the tape beyond.
+* A gap runs out before its leaf is done, and what follows depends only on the zeros left when the gap jump stops
+  (it always keeps at least 6). With **6 left** (a round boundary) the leaf finishes the gap and goes on into the
+  block, 2 ones a round: it *eats* the block (605 of 606 times; at the top level this is the deficit d). With
+  **8 or 10 left** (384 and 202 times) the leaf does one or two more rounds and the block is never eaten: it is
+  *spawned* as a new unit on top of the leaf, `L 0 (11)^j 0 0 1 (10)^(a+1) 0 0 (10)^b 0 0 1 1 0 0 1 (11)^n` becomes
+  `... (10)^(b+3) 0 1 0 0 0 1 (10)^n` (e.g. at step 9,882,277, j = 76, a = 60, b = 225, n = 339). The leftover is
+  never odd. So only a leaf that meets its block on a round boundary can come near the halting shape.
+
+So the comparison the closure search loses (a leaf's counter against its block) holds with a wide margin in the
+real run: the leaf uses well under 60% of the block, and after the early epochs under 30%. Since A = 40241 every
+epoch has deficit 0, that is A' = 3A + 2 exactly (to A = 792083285, step 1.2·10^18, `python3 py/msim.py epochs
+1e19`).
+
+**Why the deficit has been 0 since A = 40241.** `py/topgap.py` follows the top gap (2A + 2 zeros) of every
+refill, jump by jump, to A = 792083285 (step 1.2·10^18, 30 s). From A = 120725 on, the top gap is used by exactly
+two leaves:
+
+* first the leaf that the previous refill left owing rounds (e.g. 17,493,084 rounds owed after A = 29336417, then a
+  leaf with a = 17,493,078 at the start of the gap of A = 88009253). It starts after o zeros that are not whole
+  rounds (o = 4 or 6), needs 6a zeros (0.39 to 0.83 of the gap) and finishes inside the gap;
+* then, after its death and a spawn (10 more zeros), a fresh leaf with a between 0.67A and 0.85A. It runs out of
+  gap and still owes rounds; those rounds are the first leaf of the next refill.
+
+Every round takes 6 zeros and 2A + 2 is a multiple of 6 (A = 2 mod 3, since A' = 3A + 2), so the zeros left when
+the last gap jump stops are `6 + ((-o - 10) mod 6)`: 8 for o = 6 and 10 for o = 4. In the run o is always the
+previous refill's zeros left minus 4, so the zeros left follow `z' = 6 + (-z mod 6)`: 8, 10, 8, 10, ... (10 at
+A = 362177). The value 6, a round boundary, is never reached, so the block is spawned and not eaten and A' = 3A + 2.
+(At A = 40241 the top gap held 8 leaves and did end on a round boundary; the deficit was still 0.)
+
+So from A = 120725 on, the deficit stays 0 as long as the top gap keeps this two-leaf shape. That is a question of
+sizes, not remainders: the first leaf must fit in the gap and the fresh leaf must not. A long run (longrun job
+`1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB-topgap-far`, 27 epochs, A' = 1732286146481 at about step 6·10^24) shows:
+
+| A | first leaf a | fresh leaf a | fresh a / A | zeros left |
+|---|---|---|---|---|
+| 792083285 | 140510993 | 480439533 | 0.607 | 8 |
+| 2376249857 | 356922764 | 1264265780 | 0.532 | 10 |
+| 7128749573 | 829105256 | 3202621303 | 0.449 | 8 |
+| 21386248721 | 1655476701 | 7640610496 | 0.357 | 10 |
+| 64158746165 | 2167337621 | 22433907802 | 0.34966 | 8 |
+| 192476238497 | 3214996701 | 67301723404 | 0.34966 | 10 |
+| 577428715493 | 6357973937 | 201905170206 | 0.34966 | 8 |
+
+The fresh leaf's share fell from 0.85 to 0.357 and then settled: from A = 64158746165 on it is
+`a' = 3a - 2` or `3a - 6` (two steps so far) while `A' = 3A + 2`, so a/A stays at 0.34966 and its 6a zeros are
+1.049 times the whole gap. If that recursion holds, the fresh leaf can never fit. The first
+leaf is the previous refill's owed leaf up to A = 21386248721 and then a smaller one (2167337621, 3214996701, 0.034A
+and 0.017A). So in the run the two-leaf shape, and with it A' = 3A + 2, holds to about step 6·10^24. What is left to
+prove is that the fresh leaf keeps `a' = 3a - 2` (its share then stays above 1/3) and `o = z - 4`.
+
 **An exact accelerated simulator.** `py/msim.py` keeps runs of `10`, `11` and `00` (crossed by shift rules) and
 jumps countdowns with the three Lean jumps. It agrees with the C simulator at every visit of the right end it stops at
 up to 3·10^7 steps (25 visits, after 67 jumps; `TMRUN=./tmrun python3 py/msim.py check 3e7`) and has the same number
@@ -261,7 +320,7 @@ program ran out of memory near 10^16 steps.
 * Closure: `py/closure.py` and `py/closure2.py` (see "The closure search") narrow a halt down to a countdown
   meeting a block cut down to `1 0 1`, and `py/closure_bit.py` shows that assuming the order bit removes those halts
   but does not make the set close; the open step is that a leaf finishing inside a block always leaves a large
-  remainder (an invariant comparing the leaf's counter with the block), and a coarser view of the tape far from the
+  remainder (in the run it keeps at least 0.417 of the block, `py/margins.py`) (an invariant comparing the leaf's counter with the block), and a coarser view of the tape far from the
   head so that the abstract set closes. Coarser windows alone do not close it (see "The closure search").
 * The epoch map on stacks of frames (see "The active top of the stack"): the refill as a function of the top few
   frames, which new frames it writes from the gap and block sizes. With it, a level accelerator in the style of
