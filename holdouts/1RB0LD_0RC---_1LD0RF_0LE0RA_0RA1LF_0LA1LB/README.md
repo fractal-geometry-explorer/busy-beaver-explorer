@@ -31,6 +31,8 @@ halts through `1 1 1`, which occurs on the real tape only rarely (first at step 
 
 ## Files
 
+- `py/d1variants.py` writes `lean/D1Variants.lean` (the odometer rules of this machine and its six D1 variants):
+  `python3 py/d1variants.py --lean`.
 - `lean/rules.py` writes `lean/Rules.lean` (the halting context and the shift rules, proved by `bbtools.symtm`):
   `cd lean && python3 rules.py > Rules.lean`.
 - `py/halt_pred.py` writes `lean/HaltPred.lean` (every configuration that halts after exactly k more steps, k = 1, 2;
@@ -52,6 +54,23 @@ words that pass carries on at the rate 3/2^k (measured: k = 2, 3, 4, 6), so the 
 changes with every pass. Same section, same rate, different middle words, which is why the turns agree but the
 tapes do not. Measured with `py/visits.py` of `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` (machine as third argument)
 and `tools/py/eqvscreen/sections.py`; output `py/visits_5.28e8.txt`.
+
+## The odometer law and the six D1 variants (5 December 2026)
+
+DeepMind's odometer reduction (cryptids, `Accelerations/OdometerReduction/`) reads the tape as a stack of tokens
+L0 = `0010`, L1 = `1010`, L2 = `110` right of the head and a stream left of it. In state A on the stream: `0` turns
+back to the stack (a decrement), `11` becomes `00`, `100` pushes L2, `1010` pushes L0, `10110` pushes L1, `10111`
+halts. In state C on the stack: L0 becomes L1, L1 is popped with `0010` put back on the stream, L2 is popped with
+`010` put back, the empty stack puts `10` back. L2 divides the capacity by 3; a drained L2 comes back as `010`, `110`
+or `100` by the capacity mod 3.
+
+`py/d1variants.py --lean` derives these rules for this machine and for the six machines that differ from it only in D1
+(the mutation map's other bulk transition with six open variants) and writes `lean/D1Variants.lean`, 87 rules proved by
+evaluation. Only the `11` rule uses D1. D1 = 0RD keeps every rule, and busycoq proves it equivalent (`Eqv_v3.v` TM250).
+D1 = 0LE, 0RF and 1RB push `110` as L2 at once, so the base-3 digit loses a value; busycoq's LongLoop decider proves
+0LE and 0RF never halt (`LongLoopv3.v` TM11, TM3; 1RB ⇔ 0RF). D1 = 1LF and 1RD become bouncers (`SBCv8.v`). No
+argument over the family covers this machine. Details:
+[bulk-variant-families.md](../recent-proofs/followup/bulk-variant-families.md).
 
 ## Next steps
 
