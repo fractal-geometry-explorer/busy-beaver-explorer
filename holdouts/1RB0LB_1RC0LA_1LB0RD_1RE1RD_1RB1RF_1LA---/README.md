@@ -601,7 +601,9 @@ While both drain, D_j does not change (both lose the same amount per cycle once 
 digit runs out, both move one place towards the far end and both drains divide by 3, so D_j still does not change.
 Digit j runs out before its far neighbour exactly when D_j > 0, and at that moment the neighbour holds D_j blocks.
 So **the margin of a middle collapse is D_j**, fixed since the two digits became neighbours. When digit j runs out,
-its two pairs join: the new pair has D_j + D_(j+1), plus the few blocks the collapse itself adds. For the oldest pair
+its two pairs join: the new pair has D_j + D_(j+1), plus the few blocks the collapse itself adds. *(Corrected on 5
+December 2026: the two neighbours of the digit that runs out merge into one digit, so the margins after the first
+collapse of a pair are not sums of D's. See "Every future collapse of today's digits" below.)* For the oldest pair
 the same holds with E. This explains the 47 of b1's collapse at 2.2x10^228: E = 241 - 2 x 873 / 9 = 47 at 6.1x10^135
 steps, 10^93 steps earlier.
 
@@ -618,7 +620,8 @@ line of each machine, near 6.1x10^135 and 5.0x10^137 steps):
   from then on the oldest digit always runs out first, and only far-end collapses happen there (the twin's next one
   was tried ahead of time, previous section).
 
-**What is still open.** A halt needs a margin of 5 or fewer. Every margin is a D, or a sum of neighbouring D's plus
+**What is still open** *(superseded on 5 December 2026 by the exact itinerary in the next section but one)*. A halt
+needs a margin of 5 or fewer. Every margin is a D, or a sum of neighbouring D's plus
 the few blocks each collapse adds. Fresh pairs come with D = -(3^m + 18), negative and huge; positive D's appear
 only through collapses, and the ones seen are about 10^27. For a margin of 5 or fewer, numbers of that size would
 have to cancel to within 5. Ruling this out for all time needs an exact account of every collapse's added blocks and
@@ -652,6 +655,76 @@ sees the same arrivals as it would after a full counter cycle; only the middle d
 
 No step came near a halt. The twin passed this kind of collapse at about 10^192 too (an earlier probe, then the
 run). The next one is the new oldest digit, 2,573 blocks, which by the cycle law runs out about 1,290 cycles later.
+
+## Every future collapse of today's digits, by arithmetic (5 December 2026)
+
+Result: **none of the next 219 (b1) and 217 (twin) collapses comes within 5 blocks.** These are all the collapses of
+the digits on the tape today, until the last of them is gone some 10^106 cycles from now. 214 and 209 of them happen
+at the far end, and there the digit that becomes the oldest always has at least 3,060 (b1) and 1,743 (twin) blocks.
+5 and 8 happen in the middle. Their margins are 47 (b1's collapse at 2.2x10^228, already passed), then 2.1x10^27,
+1.0x10^28, 1.2x10^28 and 1.2x10^28 (both machines), and 2.6x10^97 to 3.4x10^97 (twin only). This needs only the
+cycle law. It runs no sweep of the machine.
+
+**The model.** At the start of a cycle (far end `[0]b2_3`), digit j holds a_j blocks and loses drain(j) per cycle,
+with drain(0) = 2 and drain(j) = 3^(j+1). The only exceptions are the dozen digits of the low system at the bottom.
+So a_j / drain(j) is the digit's remaining lifetime in cycles, and the smallest lifetime runs out first.
+
+* **The oldest digit runs out (a far-end collapse).** Every newer digit moves one place towards the far end, so its
+  lifetime triples. The new oldest drains 2 per cycle instead of 9.
+* **Any other digit k runs out (a middle collapse).** Its margin is the run of its older neighbour at that moment.
+  This is the number `py/cascade.py` compares with 5. Then the two neighbours merge into one digit: a_(k-1) +
+  a_(k+1), less a few blocks, at place k-1. Every newer digit moves two places, so its lifetime grows 9-fold.
+
+The 4 December section assumed the dead digit just drops out, so the pairs on both sides join: D_j + D_(j+1). That
+is right for the first collapse of a pair, but the runs show the merge instead. At the middle collapse at 2.06x10^35,
+473,513,913 and 2,841,083,638 blocks became 3,314,597,534. At b1's collapse at 2.2x10^228, the oldest digit (47)
+absorbed the third one, and the fourth went from place 3 (drain 81) to place 1 (drain 9). So, for example, the
+collapse after D_51's has a margin of 1.18x10^28, not D_53 = 9.65x10^27.
+
+**Checks** (`python3 py/margins.py check b1|b2`, all exact unless stated):
+
+* Run from the full state at 6.1x10^135 (b1) and 5.0x10^137 (twin) steps, the model gives every one of the 130
+  checked digits of the state 94 and 95 cycles later (3.06x10^225 and 2.75x10^226). For the twin this passes its
+  far-end collapse at 1.0x10^192, where the newer digits lose 4/3 of a cycle's drain to the far end's transient.
+* From 3.06x10^225, b1's first collapse is digit 1 at cycle 3 with margin 47, as in the run. 15 cycles on, the
+  model's digits 1-4 equal the logged `[0]b2_3` tape at 8.64x10^236 steps (13230, 59427, 237384, 889353). The merged
+  oldest digit has 2264 blocks in the model and 2260 in the run: the merge took 4 blocks.
+* The long runs' last checkpoints (2.6x10^261 and 2.0x10^261 steps, mid-cycle) agree with the model on 221 and 224
+  digits, to within one cycle's drain.
+
+**The itinerary** (`python3 py/margins.py itinerary b1|b2`, full output in `data/margins_b1.txt` and
+`data/margins_b2.txt`). Steps are given as about 10^(log T0 + 0.954 t), a rough guide. b1, from 3.06x10^225 steps:
+
+| # | cycles from now | ~steps | kind | margin |
+|---|---|---|---|---|
+| 1 | 3 | 10^228 | middle, digit 1 | 47 (passed) |
+| 2 | 1,145 | 10^1318 | far end | new oldest 3,060 |
+| 3-13 | 2,672 to 3.6x10^8 | | far end, each about 3 times later | new oldest 15,162 and up |
+| 14, 15, 17 | 1.36x10^9 to 3.5x10^9 | | middle, place 36-37 | 2.1x10^27, 1.2x10^28, 1.2x10^28 |
+| 20 | 4.4x10^10 | | middle, place 34 | 1.0x10^28 |
+| the other 199 | to 4.2x10^106 | | far end | |
+
+The twin's list is the same from collapse 18 on. Before that it has six far-end collapses (the first at 130 cycles,
+near 10^350 steps) and four middle collapses about 190 places down, with margins near 3x10^97. Those four are left
+over from its far-end collapse at 10^192: that collapse tripled the lifetimes of the digits born before it, so
+digits born after it run out sooner than their older neighbours.
+
+**What is not covered.**
+
+1. *Digits born later.* They never change the drains of older digits. When one runs out, it merges its older
+   neighbour with the next newborn, which only makes that neighbour larger, so today's itinerary stands. Each newborn
+   comes out of the low system with a lifetime of 1,489 to 1,497 cycles in the logged states
+   (`py/margins.py lifetimes` shows them). In b1 at 2.6x10^261, digits 216-232 have about 13,300 (multiplied by 9 at the
+   47-block collapse) and digits 234-268 about 1,460-1,497. So newborns run out before the digits above them, in the
+   middle. During the first 10^9 cycles these collapses are more than 200 places from the far end, where a cycle of
+   lifetime is 3^200 = 10^95 blocks. A margin of 5 would need two lifetimes to agree to about 95 decimal places.
+   That is not ruled out, but only the exact newborn values could rule it out.
+2. *The far-end collapses.* All of them are the same local event: the oldest digit runs out beside the far-end walls,
+   with at least 1,743 blocks in the next digit. The twin passed one at 1.0x10^192, and the probe of 4 December
+   another. In both, the oldest digit was even at `[0]b2_3`. Whether an odd one also passes has not been tried; a
+   probe with the oldest digit set to an odd value (`py/probe_far.py b2 CKDIR 3 30`) would settle it.
+3. *The two constants.* The blocks a merge takes (4) and a far-end collapse takes (6) were each measured once. They
+   matter only for margins of a few blocks, and every margin above is at least 47.
 
 ## The other stop rules, in Lean for every carry length (25 November 2026)
 

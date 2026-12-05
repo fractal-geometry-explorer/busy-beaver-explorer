@@ -1,0 +1,26 @@
+b1: start at 3.0603e+225 steps (far end [0]b2_3), 237 digits, the oldest 224 obey the drain law
+t = cycles from the start; steps ~ 10^(225.5 + 0.954 t), a rough guide (cycles near collapses are shorter)
+219 collapses until all 224 digits are gone: 214 at the far end, 5 in the middle
+   #             t (cycles)  log10 steps  kind  place       margin  next runs beyond / new oldest
+   1                      3        228.3   mid      1           47  far end
+   2                   1145         1318   far      0            -  new oldest 3060
+   3                   2672         2775   far      0            -  new oldest 15162
+   4                  10250    1.001e+04   far      0            -  new oldest 36375
+   5               28434.50    2.736e+04   far      0            -  new oldest 122653.50
+   6               89758.25    8.588e+04   far      0            -  new oldest 347529.75
+   7              263520.12    2.517e+05   far      0            -  new oldest 1073097.38
+   8              800065.81    7.637e+05   far      0            -  new oldest 3173391.94
+   9             2386758.78    2.278e+06   far      0            -  new oldest 9588888.09
+  10             7181199.83    6.853e+06   far      0            -  new oldest 28663457.86
+  11            21512925.76    2.053e+07   far      0            -  new oldest 86145045.21
+  12            64585445.36    6.163e+07   far      0            -  new oldest 588227939.18
+  14             1.3563e+09    1.294e+09   mid     37   2.1474e+27  8.5830e+27 2.8450e+27
+  15             1.4552e+09    1.389e+09   mid     37   1.1802e+28  8.5682e+27 2.8401e+27
+  17             3.5318e+09     3.37e+09   mid     36   1.1647e+28  8.4566e+27 2.8029e+27
+  20             4.4021e+10    4.201e+10   mid     34   1.0077e+28  7.4099e+27 2.4540e+27
+ 217            5.3069e+105   5.064e+105   far      0            -  new oldest 1.0166e+106
+ 218            1.0390e+106   9.914e+105   far      0            -  new oldest 6.2647e+106
+ 219            4.1713e+106    3.98e+106   far      0            -  new oldest -
+     (far-end collapses 13 to 216 left out; --all lists them)
+margins of the middle collapses, smallest first: 47, 2.1474e+27, 1.0077e+28, 1.1647e+28, 1.1802e+28
+far-end collapses: the digit that becomes the oldest has at least 3060 blocks

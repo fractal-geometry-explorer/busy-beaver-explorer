@@ -51,6 +51,17 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 1.40x10^9 steps fr
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC 400
 ```
 
+## Monotone-list screen (5 December 2026)
+
+Observed, not proved ([`../recent-proofs/followup/monotone-list.md`](../recent-proofs/followup/monotone-list.md)). A cycle of the shared table: the last list entry is eaten into a unary
+counter at the right end, then one round trip per entry carries each complemented entry across the boundary, where it
+comes back 2 longer, paying 1 from the counter per turn; the tape is extended at the far end and the next cycle starts.
+A halt needs state C reading 1 with `1 1` on the two cells ahead of it (right of the head), so a `111` ahead of
+the head that starts under it in a state other than D; in 10^9 steps state C never has `11` ahead and no `111` is ever right of the head (except
+under the head in state D). An order on the list does not come for free: entries are eaten and created at the ends.
+A learned closed language with run counters and a backward k-induction from the window language right of the head
+(`tools/monolist/`) do not close.
+
 ## Pages
 
 - [`pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html`](../../pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html)

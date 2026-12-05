@@ -65,6 +65,12 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 1.77x10^10 steps f
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC 400
 ```
 
+## Monotone-list screen (5 December 2026)
+
+The order-based idea of lead 44 does not apply as stated: the separators move like carried digits, so the segment lengths go up and down. A learned closed language with run counters
+(`tools/monolist/ectl.cpp`, five settings) reaches a halt in its abstraction. Details:
+[`../recent-proofs/followup/monotone-list.md`](../recent-proofs/followup/monotone-list.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/explainer.html`](../../pages/holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/explainer.html)
