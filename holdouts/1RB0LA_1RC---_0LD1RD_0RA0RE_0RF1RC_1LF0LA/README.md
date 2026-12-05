@@ -159,6 +159,38 @@ at 52 digits that plus `1^8630 0 1^2 0 1^137382806 0 1^2 0`. The added blocks ha
 busycoq's stage-2 trail (`S2T`), which busycoq's machine sweeps away later; here part of it stays.
 So the proof is not a re-parametrisation: busycoq's level invariant (`LevD`, `Pc`) needs blank tape left of the wall.
 
+### Past 52 digits: D1 tops, epochs 115 and 238, and a growing restart hierarchy (5 December 2026, Coq thread)
+
+`jumpsim.py` jumps only counters whose top digit is D2 or the lone top, which is where busycoq states `count_maxQ`.
+After the 52-digit epoch the run builds counters whose top block is `1^3 0 1^3` (top digit D1), so the simulator
+stepped them one increment at a time and seemed to stall in a slow bouncer.
+
+- **Coq:** `busycoq/HoldCount.v` proves busycoq's counting lemma for this machine with the top D1 allowed too
+  (`H7846.count_max`, `count_max_D1`; closed under the global context). `busycoq/mkTCD1.sh` copies busycoq's
+  `PR_TranslatedCounter.v` up to `count_maxQ` and widens `dtop` from {D2, lone} to {D2, lone, D1}; every proof goes
+  through unchanged except one `destruct` pattern. The bounded tape rules come from busycoq's own `rule` tactic.
+  Check: `sh busycoq/check_count.sh /path/to/busycoq` (BB6 69c20cb, Coq 8.20.1, about 25 s after busycoq's core files).
+- **Simulator:** `busycoq/epochsim.cpp` is a C++ port of `jumpsim.py` that also jumps D1 tops, now justified by
+  `count_max`. It gives the same output as the Python version where they overlap. The first D1 jump (at 7 digits,
+  688,616 steps) was also replayed by plain simulation.
+- **Main epochs** (counter at its maximum `D2^(n-1) D1`; `busycoq/epochs_1.7e9.txt`, 1.7·10^9 macro steps):
+  7 (top D1, then D2), 22, 52, 115 (D1, then D2), 238 (D1, then D2). The walls are 7,328 / 40,097, about 2^44.06,
+  2^99.61, 2^230.05 / 2^231.60 and 2^476.76 / 2^477.89. So n → 2n+8 holds for 7 → 22 → 52 and 115 → 238, but
+  52 → 115 is 2n+11.
+- **Restarts:** after every main epoch the wall and the trail are swept into markers `0^g 1^6`, the head restarts
+  right of the fixed prefix `1^3 0 1^2 0 1^5`, and the run replays its own history until it meets the first object
+  on the right. The highest counter between two restarts runs
+  `1* 7* 22* 6 13 6 52* 6 14 6 30 6 14 6 115* 6 14 6 29 6 14 6 59 6 14 6 30 6 14 6 238* 6 14 6 31 6 14 6 30 6 14 6 94 ...`
+  (* = main epoch). The pattern is close to a ruler sequence, but the levels between the main epochs change from one
+  round to the next.
+- **Why a busycoq-style proof is not in reach yet:** right of each restart the tape is a list of marker trains
+  (`busycoq/restart_objects.py` decodes them). The markers pile up and do not get cleared. After the 238 epoch the
+  list starts `M1295 M8628 M(2^29+676) M(2^29+10,612) M(2^29+169,588) M(2^29+2,713,204) M(2^29+43,411,060) ...`,
+  and each excess over 2^29 is about 16 times the one before. These gaps act as digits of a slower counter one level
+  up. busycoq's proof handles one level of replay (`LevD`, `Step`, `Glue`). This machine needs the rules of a
+  hierarchy whose depth keeps growing, and those rules are not known. What is proved in Coq here is the counting
+  step (`count_max`) for all three tops, plus busycoq's bounded rules (35 of 36 hold, `TCNeighbour.v`).
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html)
