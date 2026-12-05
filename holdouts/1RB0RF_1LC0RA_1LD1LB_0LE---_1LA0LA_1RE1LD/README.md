@@ -1,7 +1,7 @@
 # 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD
 
 bbchallenge id 10442, a BB(6) holdout (group G06). **Family: nested counter, a block of ones turned into copies of
-`01` and back, with a tripling inner counter (proved) and a recursive E-phase (not decoded).**
+`01` and back, with a tripling inner counter and a recursive E-phase, both now written as block rules proved in Lean.**
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -31,11 +31,9 @@ sequence of cycles from one `C(n)` to the next, in three parts:
    counter with N = m+k+3; x = 0 and m odd start an **E-phase** from `1 (01)^(m+2) 0^(k+2) 01 E>`; x = 1 ends the
    cycle: `1 (01)^(m+k) 0 A>`, which becomes C(2(m+k)+4) (`fin`, `to_c`). After an E-phase the head is back at the
    left end with `(0 1)? (01)^m 1^k`: k even ends the cycle, k odd restarts the counter with N = m+k−1.
-4. **E-phase** (not decoded): the head block runs through the zeros, two zeros per round (`z_round`); when its ones
-   run out it plants a block of copies of `01` in the zeros, on which a counter of the kind above runs, then the
-   zero rounds go on: a recursive counter.
+4. **E-phase** (decoded, next section): the head block runs through the zeros, two zeros per round; when its ones
+   run out it plants a block of copies of `01` in the zeros, on which a counter of the same kind runs, and so on.
 5. **Copies of `01` to ones** (Lean): `A> 1 1 (01)^m` reaches `C(2m+6)` in 4m+14 steps.
-3. **Copies of `01` to ones** (Lean): `A> 1 1 (01)^m` reaches `C(2m+6)` in 4m+14 steps.
 
 | step | `A> 1 1 (01)^m` | `C> 1^n` |
 |---|---|---|
@@ -53,19 +51,95 @@ sequence of cycles from one `C(n)` to the next, in three parts:
 | 78,346,041,267,237 | | n = 8,391,884 |
 | 388,994,814,492,615 | | n = 22,740,810 |
 | 5,740,247,882,823,302 | | n = 71,144,918 |
+| 29,571,892,643,847,268 | | n = 200,285,102 |
+| 853,653,563,148,158,989 | | n = 731,652,296 |
+| 3,037,266,198,551,419,559 | | n = 1,893,913,786 |
+| 15,721,029,164,023,465,188 | | n = 4,144,091,930 |
+| 134,656,271,756,328,725,790 | | n = 14,604,445,158 |
+| 13,094,555,297,570,678,177,786 | | n = 126,721,270,260 |
+| 793,821,562,253,072,515,769,335 | | n = 562,699,603,370 |
+| 2,015,659,887,091,176,795,212,603 | | n = 1,409,988,212,842 |
+| 24,355,316,485,247,977,771,193,108 | | n = 4,515,634,080,606 |
+| 113,106,293,056,318,385,873,608,086 | | n = 12,141,231,565,624 |
+| 4,037,443,395,293,338,085,101,501,575 | | n = 43,896,051,928,764 |
+| 11,767,793,101,011,328,685,228,088,603 | | n = 112,526,429,293,680 |
+| 80,264,230,916,412,050,679,221,231,685 | | n = 239,282,091,134,192 |
+| 487,973,602,299,625,123,555,215,591,649 | | n = 856,955,487,418,174 |
+| 6,488,012,347,999,334,399,961,930,897,617 | | n = 2,420,379,582,073,820 |
+| 42,652,928,268,680,710,425,292,723,262,555 | | n = 7,979,440,148,629,380 |
 
-(the last five rows from the accelerated simulator `c/wrsim.cpp`)
+(the rows to n = 71,144,918 from direct simulation and the accelerated simulator `c/wrsim.cpp`; the rows from
+n = 200,285,102 on from the block rules, `py/handsim.py`, which reproduces all the earlier rows exactly, steps
+included; no halt to step 4.3·10³¹)
+
+## The whole run as block rules (E-phase decoded)
+
+Look at the tape only at **round starts** `0^inf W 1 B> 1 (01)^q 1^r 0^inf`: a head block `1 (01)^q 1^r` at the
+right end, and on its left a word W of blocks `(01)^c` (written P c), `0^c` (Z c) and single `1`s. From one round
+start to the next, one of the rules below applies; each changes only the end of W and (q, r), and each is a theorem
+for every value of its variables and every tape further left (`lean/Rules.lean`, `lean/EPhase.lean`, 30 rules).
+The whole run from blank tape, cycles, inner counters and E-phases alike, is a run of these rules:
+
+| rule (Lean) | W ends with | (q, r) | becomes | steps |
+|---|---|---|---|---|
+| `x_round` | P(a+2) | (q, r+2) | P(a), (q+3, r) | 6q+18 |
+| `x_restart` | P(a+1) | (q, 0) | P(a), (1, 2q+2) | 4q+12 |
+| `z_round`, `z_round2`, `b_round` | Z(a+2), or W empty | (q, r+2) | Z(a), (q+2, r) | 6q+10 |
+| `z_restart`, `b_restart` | Z(a+5), or W empty | (q, 0) | Z(a), (1, 2q+5) | 4q+11 |
+| `end_restart` | W = `1` | (q, 0) | W empty, (1, 2q+2) | 4q+12 |
+| `plant` | anything | (q, 1) | W `1` P(q), (1, 0) | 2q+9 |
+| `spawn_zp_even`, `_odd` | Z(a+8) P1 | (q, r ≥ 3) | q even: Z(a) P(q+4) Z1, (1, r−1); q odd: Z(a) P(q+5) Z(r−1), (1, 0) | 13q+51; 13q+3r+52 |
+| `spawn_p_odd`, `_even` | P(a+1) `1` | (q, r ≥ 3) | q odd: P(a) `1` P(q) Z1, (1, r−1); q even: P(a) `1` P(q+1) Z(r−1), (1, 0) | 13q+24; 13q+3r+25 |
+| `spawn_end_even`, `_odd` | W = `1` | (q, r ≥ 3; r = 2 for q even) | q even: `1` P(q+3) Z1, (1, r−1); q odd: `1` P(q+4) Z(r−1), (1, 0) | 13q+51; 13q+3r+52 |
+| `merge_zpz` | Z(a+1) P(b) Z1 | (q, r+2) | Z(a), (q+b+2, r) | 6q+4b+10 |
+| `merge_ppz` | P(a+2) `1` P(b) Z1 | (q, r+2) | P(a), (q+b+4, r) | 6q+4b+22 |
+| `merge_zp1` | Z(a+1) P(b) `1` P1 | (q, r+2) | Z(a), (q+b+3, r) | 6q+4b+18 |
+| `merge_pp1` | P(a+2) `1` P(b) `1` P1 | (q, r+2) | P(a), (q+b+5, r) | 6q+4b+30 |
+| `merge_end_pz`, `merge_end_pp1`, `merge_end_p1` | W = `1` P(b) Z1, `1` P(b) `1` P1, `1` P1 | (q, r+2) | W empty, (q+b+3 / q+b+4 / q+3, r) | |
+
+(The spawn rules are stated in Lean separately for even and odd r; W is kept in normal form, e.g. `0 1` after
+zeros is read as P1.) So the E-phase is a **recursive counter on a word of blocks**: the head block eats the word from
+the right, two zeros or two copies of `01` per round; when its ones run out it turns its copies into ones and starts
+over; with one 1 left it **plants** its copies as a block `1 (01)^q`; when it reaches a lone `01` after zeros, a
+planted block's separator `1`, or the left end, it **spawns**: depending on the parity of q it either uses one 1 or
+turns all its remaining ones into a new stretch of zeros (an E-phase inside the E-phase); later it reaches the planted
+blocks again and **merges** them into its copies. The blank-tape configurations C(n) are the round starts with W
+empty and q = 1 (`b_restart` passes through C(2q+4)).
+
+**What is left for a decision.** No rule can halt (each is a run of the machine to the next round start). A halt can
+only come from a round start that no rule covers, for example a spawn with r = 2 away from the left end, or a lone
+`01` after fewer than 8 zeros. `py/handsim.py` raises `Stuck` on such a configuration; it has never been reached.
+Deciding the machine now means showing that the block system never reaches an uncovered configuration (or finding
+where it does), a question about the counts in the words rather than about the machine.
+
+
 
 ## Status
 
-Open. The outer parts of a cycle and the inner counter are proved for every size and cannot halt; the transitions
-at the left end are checked on the run; the E-phase is not decoded and is where a halt (D reads 1) could happen.
+Open, and reduced to a question about words of blocks. Every part of the run is now a sequence of proved rules: the
+outer parts of a cycle, the inner counter and the E-phases alike (previous section). None of the rules can halt; a
+halt could only come from a round start that no rule covers, and the run never reaches one as far as it has been
+followed (29 cycles, 4.3·10³¹ steps).
 
 * Lean (kernel), `lean/Sweep.lean`: `ones_to_pairs` (`C(2x+2)` reaches `Y (2x+3) 0`), by induction (`sweep`,
   `sweep_e`) on the rounds `d_round`, `d_round_e`, with `c_start`, `d_first`; `pairs_to_ones` from `fill`. The rounds
   are in `lean/Rules.lean`, generated by `lean/rules.py` with `tools/py/bbtools/symtm.py`.
 * Lean (kernel), `lean/Counter.lean`: `fphase` (C(2x+2) reaches `Lev (g (2x+3) 1 0)`), by recursion on p
   (`xrun`) on the rules `x_round`, `x_restart`, `x_end*`; `to_c`. Also `z_round`, `b_round` in `lean/Rules.lean`.
+* Lean (kernel), `lean/EPhase.lean`, generated by `lean/erules.py`: the 25 other block rules of the table above
+  (`z_round2`, `z_restart`, `b_restart`, `end_restart`, `plant`, 13 `spawn_*`, 7 `merge_*`), each for every value of
+  its variables and every tape on the left (and, where stated, on the right). The spawn rules turn up to all the head
+  block's ones into zeros; they are proved with the crossing lemmas, no induction is needed.
+* Trusted (`py/handsim.py`, the block rules alone, Python big integers): from the first round start
+  `1 (01)^3 1 B> 1 01` (step 39) the run passes through C(n) for the 29 values of the table, n up to 7.98·10¹⁵,
+  and reaches step 4.3·10³¹ without an uncovered round start (13.4 million rule applications).
+  Its steps and C(n) agree with `c/wrsim.cpp` on all 14 earlier cycles.
+* Trusted (`py/roundcheck.py` with `c/rtrace.c`, direct simulation): every round start of the direct run to step
+  2.89·10¹⁰ (142,560 of them, with their words, q, r and step numbers) is a round start of `py/handsim.py`.
+* Trusted (`py/rulefind.py`): how the rules were found: a simulator that infers the rule for each kind of round start
+  from small copies of it (each count exact below 10, otherwise only its parity) as polynomials in the counts. It
+  agreed with the direct run at every round to 2.89·10¹⁰ steps; the rules it used were then written out by hand and
+  proved.
 * Trusted (`c/cycles.c`, direct simulation): the cycles above, no halt to step 52,281,652,034.
 * Trusted (`c/wrsim.cpp`, accelerated: runs of a word crossed at once, shift rules `u^n w -> w v^n` found and
   applied automatically; exact: its edge events agree cell for cell with `c/plainev.c` for all 56 events to 3·10⁹
@@ -75,11 +149,22 @@ at the left end are checked on the run; the E-phase is not decoded and is where 
 
 ## For later
 
-* The transitions at the left end need an inductive proof (a zigzag, not a single shift rule): symtm stops with
-  NeedSplit on them.
-* The E-phase as a recursive counter on a list of blocks (`0^k`, `(01)^p`) with the rules `z_round`, `x_round`,
-  the zero restart `(0^k, q, 0) -> (0^(k-5), 1, 2q+5)` (k ≥ 5, seen by simulation) and the plant rule
-  `(0^k, q, 1) -> (0^(k-1) (01)^(q+1), 1, 0)`; then the cycle map n -> n' without simulation.
+* A decision. The only halting round start found among small words is a stretch of exactly two zeros after a `1`
+  or a copy of `01`, reached with no ones left: `W Z2 | (q, 0)` halts 12 steps later (D reads 1). The block system
+  gets there in two ways: a spawn that turns its ones into zeros with exactly r = 3 (it leaves Z2 and r = 0), or a
+  stretch of zeros entered with an even number of ones r and exactly r+2 zeros (the zero rounds end at Z2, r = 0).
+  Both are coincidences of the counts, not of the block patterns: in the run, zero-stretches are entered with r even
+  about 290,000 times, with Z − r almost always hugely negative but once equal to 5 (in the first cycles), and the
+  smallest r at a zero-making spawn is 124. No parity or size invariant rules them out (both parities of Z occur when
+  r = 0), so a never-halts proof needs to control these numbers, which looks Collatz-like; a halt would be found by
+  following the block system. Other words no rule covers (a lone `01` after fewer than 8 zeros, a spawn with r = 2,
+  ...) do not halt by themselves but would need more rules; the run has not reached any of them.
+* Chain the rules in Lean (a Lean version of `py/handsim.py`'s step function with a proof that each case is one of
+  the theorems), so that the far run becomes a native-checked statement.
+* The two holdouts with the same table started in another state (below) run on the same rules: `py/handsim.py`
+  with START = C or E reproduces their direct runs round by round to about 10⁹ steps (`py/roundcheck.py`), and goes
+  on for 28 and 32 cycles without an uncovered round start. A decision of the block system from their first round
+  starts decides them too.
 
 ## Pages
 
@@ -95,6 +180,9 @@ g++ -O2 -o wrsim holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/c/wrsim.cpp 
 python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/counter.py ev.txt
 gcc -O2 -o plainev holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/c/plainev.c && ./plainev 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD 3000000000 100000 > p.txt
 ./wrsim 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD 01 3e9 100 100000 0 1000000000 > w.txt && python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/wrcheck.py w.txt p.txt
+python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/handsim.py 29 3600
+gcc -O2 -o rtrace holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/c/rtrace.c && ./rtrace 28900000000 > rt.txt && python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/roundcheck.py rt.txt
+./rtrace 1000000000 4 > rtE.txt && python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/roundcheck.py rtE.txt E
 ```
 
 <!-- related machines: written by holdouts/related.py -->
