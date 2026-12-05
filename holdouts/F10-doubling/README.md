@@ -42,12 +42,19 @@ undefined (`haltsY_iff`, `haltsX_iff`). Both right-hand sides are the same state
   K records are the map's, in order (30 records: step 4,911 of Y and 33,683 of X). `run N` iterates the map with
   halving rounds done in one step.
 
+* `../../pages/holdouts/F10-doubling/layers.js`: the four-layer panel on both machines' explainer pages (raw tapes,
+  blocks and frames, the map on lists with its wall chains, and the dictionary between the two tapes). It runs both
+  machines from blank tape in the browser and finds every frame of the map on both tapes. `py/check_layers.js` runs
+  its engine in Node: 1,000 frames on both machines, the records against `listmap.py`, and the wall chains of the
+  first 20,000 records.
+
 ## Check
 
 ```
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/F10-doubling/lean/check.sh
 python3 holdouts/F10-doubling/py/listmap.py check 30
+node holdouts/F10-doubling/py/check_layers.js
 ```
 
 ## What the map does
@@ -55,3 +62,9 @@ python3 holdouts/F10-doubling/py/listmap.py check 30
 Run for 20,000 records, it never halts. Observed (not proved): the total length of the blocks grows by exactly 2 per record (40,004 after
 20,000 records), the number of blocks grows (2,477), and the list keeps a long tail of blocks of one 1 near the head.
 Deciding whether it ever reaches a stop frame is the open question for both machines.
+
+Where it can stop: H1 needs a record whose blocks are all 1 (`next_rec_none`). H2 needs a halving with no block on
+its left, at the wall. There, with w = m + 3, R2 and R4 take w to w/2 while w is even, R3 ends the chain when w is
+odd, and H2 is w = 4: the map stops at the wall exactly when a wall chain starts at a power of two (read off the rules;
+`check_layers.js` checks the halving on every chain). In 20,000 records: 625 wall chains, starts up to 18,073, at
+most 8 halvings in a chain, none from a power of two.
