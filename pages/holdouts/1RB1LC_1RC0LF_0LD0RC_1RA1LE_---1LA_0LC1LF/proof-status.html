@@ -169,6 +169,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
+        <h3>Epochs and stretches of its own</h3>
+        <p>The run has T's shape with other numbers. F reaches the left end over a run 1^n with n = 3k+1 growing by 3 per epoch, the epoch lengths double, and within a stretch the steps per count (epoch length / 2<sup>k</sup>) are constant up to a vanishing term: about 31.48 (n = 22 to 40), 26.00 (n = 43 to 58), 50.377 (n = 43 to 73, after a partial reset of the left counter from n = 58 to n = 40 at step 27,121,137) and 30.875 (n = 76 to 88, from step 1.39·10<sup>9</sup>). This is presumably the same race of two counters as in T (see T's README: the right counter is never reset, and a stretch changes when it fills first), not checked for this run.</p>
+        <p class="where"><code>tmrun 1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF 20000000000 at F L 100000</code>, T's <code>py/epochs.py</code>, <code>py/epochs_2e10.txt</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>

@@ -1,0 +1,44 @@
+          600 n= 10 events=         2 Z=                 z=0 cap=2^0 room=1 -> Z runs out first; next n=13
+          849 n= 13 events=         4 Z=                 z=0 cap=2^0 room=1 -> Z runs out first; next n=16
+         1374 n= 16 events=         8 Z=                 z=0 cap=2^0 room=1 -> Z runs out first; next n=19
+         2403 n= 19 events=        16 Z=                 z=0 cap=2^0 room=1 -> Z runs out first; next n=22
+         4488 n= 22 events=        32 Z=                 z=0 cap=2^0 room=1 -> Z runs out first; next n=25
+         8637 n= 25 events=        64 Z=                 z=0 cap=2^0 room=1 -> Z runs out first; next n=27
+        55698 n= 10 events=         2 Z=                 z=0 cap=2^0 room=1 -> Z runs out first; next n=13
+        89157 n= 13 events=         4 Z=               w z=1 cap=2^2 room=3 -> Z runs out first; next n=16
+       147478 n= 16 events=         8 Z=          bwwwww z=1027 cap=2^11 room=1021 -> L runs out first; next n=19
+       174715 n= 19 events=        16 Z=          bwwwww z=1035 cap=2^11 room=1013 -> L runs out first; next n=22
+       229200 n= 22 events=        32 Z=          bwwwww z=1051 cap=2^11 room=997 -> L runs out first; next n=25
+       338181 n= 25 events=        64 Z=          bwwwww z=1083 cap=2^11 room=965 -> L runs out first; next n=28
+       556154 n= 28 events=       128 Z=          bwwwww z=1147 cap=2^11 room=901 -> L runs out first; next n=31
+       992111 n= 31 events=       256 Z=          bwwwww z=1275 cap=2^11 room=773 -> L runs out first; next n=34
+      1864036 n= 34 events=       512 Z=          bwwwww z=1531 cap=2^11 room=517 -> L runs out first; next n=37
+      3607897 n= 37 events=      1024 Z=              bw z=3 cap=2^3 room=5 -> Z runs out first; next n=4
+      3965190 n= 10 events=         2 Z=            wwww z=3 cap=2^8 room=253 -> L runs out first; next n=13
+      4183951 n= 13 events=         4 Z=            wwww z=5 cap=2^8 room=251 -> L runs out first; next n=16
+      4621476 n= 16 events=         8 Z=            wwww z=9 cap=2^8 room=247 -> L runs out first; next n=19
+      5496529 n= 19 events=        16 Z=            wwww z=17 cap=2^8 room=239 -> L runs out first; next n=22
+      7246638 n= 22 events=        32 Z=            wwww z=33 cap=2^8 room=223 -> L runs out first; next n=25
+     10746859 n= 25 events=        64 Z=            wwww z=65 cap=2^8 room=191 -> L runs out first; next n=28
+     17747304 n= 28 events=       128 Z=            wwww z=129 cap=2^8 room=127 -> Z runs out first; next n=31
+     31748223 n= 31 events=       256 Z=            wwww z=1 cap=2^8 room=255 -> Z runs out first; next n=34
+     59662262 n= 34 events=       512 Z=         wwwwwww z=5462 cap=2^14 room=10922 -> L runs out first; next n=37
+     74771371 n= 37 events=      1024 Z=         wwwwwww z=5974 cap=2^14 room=10410 -> L runs out first; next n=40
+    104989608 n= 40 events=      2048 Z=         wwwwwww z=6998 cap=2^14 room=9386 -> L runs out first; next n=43
+    165426093 n= 43 events=      4096 Z=         wwwwwww z=9046 cap=2^14 room=7338 -> L runs out first; next n=46
+    286299042 n= 46 events=      8192 Z=          wwwwww z=854 cap=2^12 room=3242 -> Z runs out first; next n=49
+    429194777 n= 49 events=     16384 Z=      wwwwwwwwww z=354476 cap=2^20 room=694100 -> L runs out first; next n=52
+    585530902 n= 52 events=     32768 Z=      wwwwwwwwww z=370860 cap=2^20 room=677716 -> L runs out first; next n=55
+    898203163 n= 55 events=     65536 Z=      wwwwwwwwww z=403628 cap=2^20 room=644948 -> L runs out first; next n=58
+   1523547664 n= 58 events=    131072 Z=      wwwwwwwwww z=469164 cap=2^20 room=579412 -> L runs out first; next n=61
+   2774236693 n= 61 events=    262144 Z=      wwwwwwwwww z=600236 cap=2^20 room=448340 -> L runs out first; next n=64
+   5275614730 n= 64 events=    524288 Z=       wwwwwwwww z=75948 cap=2^18 room=186196 -> Z runs out first; next n=67
+  10278370849 n= 67 events=   1048576 Z=      wwwwwwwwww z=338092 cap=2^20 room=710484 -> Z runs out first; next n=70
+  17266583450 n= 70 events=   2097152 Z= wbwwwwwwwwwwwww z=268773554 cap=2^29 room=268097358 -> L runs out first; next n=73
+  18561574799 n= 73 events=   4194304 Z= wbwwwwwwwwwwwww z=270870706 cap=2^29 room=266000206 -> L runs out first; next n=76
+  21151557508 n= 76 events=   8388608 Z= wbwwwwwwwwwwwww z=275065010 cap=2^29 room=261805902 -> L runs out first; next n=79
+  26331522937 n= 79 events=  16777216 Z= wbwwwwwwwwwwwww z=283453618 cap=2^29 room=253417294 -> L runs out first; next n=82
+  36691453806 n= 82 events=  33554432 Z= wbwwwwwwwwwwwww z=300230834 cap=2^29 room=236640078 -> L runs out first; next n=85
+  57411315555 n= 85 events=  67108864 Z= wbwwwwwwwwwwwww z=333785266 cap=2^29 room=203085646 -> L runs out first; next n=88
+  98851039064 n= 88 events= 134217728 Z= wbwwwwwwwwwwwww z=400894130 cap=2^29 room=135976782 -> L runs out first; next n=91
+ 181730486093 n= 91 events= 268435456 Z=     wbwwwwwwwww z=338098 cap=2^21 room=1759054 -> Z runs out first; next n=None
