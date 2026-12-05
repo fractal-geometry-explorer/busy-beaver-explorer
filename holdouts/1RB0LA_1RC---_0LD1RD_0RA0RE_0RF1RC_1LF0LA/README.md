@@ -122,6 +122,27 @@ Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 step
    fields and debris on the right) closed under all rules, in which D never meets `0 0 1` (`halts_iff_crit`). The same Lean files
    should port to the two sibling machines after re-deriving the fixed turns for their tables.
 
+## Neighbour of busycoq's translated-counter proof (5 December 2026)
+
+busycoq (BB6 branch 69c20cb, `verify/PR_TranslatedCounter.v`, from busycoq PR #37) proves that `1RB0LA_1RC---_0LD1RD_1RA0RE_0RF1RC_1LF0LA` never halts.
+That table differs from this holdout only in D0 (`1RA` there, `0RA` here). The sibling `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA` differs from it in D0 and E1.
+busycoq calls the behaviour a "translated base-4 counter with lazy carries": each level counts to an overflow, the
+machine replays its own history, and the old counter's remains merge into a counter of level 2m+1 (levels 17, 35, 71, 143,
+then 288·4^j−1 and 576·4^j−1). Its `Section Gen` proves the whole argument for **any** machine that satisfies 36
+hypotheses: bounded tape rules, a merge chain (`mg0`, `mchain`, `mrec`); the final theorem also needs a start-up run (`LevD 17 47 ...`).
+
+- **35 of the 36 hold for this holdout and for the sibling, with busycoq's own parameters** (erasing state A,
+  EXT1 = `0111`, MZ = 6, the same merge words Y0 to Y3 and YR). Checked in Coq 8.20.1: `busycoq/TCNeighbour.v`
+  applies `nonhalt_of_base` and discharges them with busycoq's own tactics; `busycoq/check.sh` builds it (about 10 minutes).
+  `busycoq/rules.py` repeats the check by plain simulation.
+- **What fails is `exhaust`**, the end of an epoch, where state D reads a 0 next to blank tape (the only place D0
+  is used). busycoq's machine leaves `0^10 1^12 0111` there. This holdout leaves `0^10 1^12 001111` (two cells wider),
+  and the sibling leaves `0^10 1^9 0 1^7`. The words after the merge then differ too, so every later epoch starts from a
+  different counter (the epochs end at other places: see `c/crit.c`).
+- **What a proof needs:** a version of `Section Gen` whose exhaust and merge hypotheses use the holdout's words, and the
+  epoch-to-epoch level arithmetic (`Lvl`, `step17` to `stepO_all` in busycoq's file) redone for the counter those
+  words produce. Every rule inside an epoch carries over unchanged.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html)

@@ -131,6 +131,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The run from blank tape halts if and only if it reaches a configuration <code>D&gt;0 1</code> (the head in state D on a 0, with these cells to its right). B is entered by A0 = 1RB and by D0 = 0RB; A is entered only by A1 and F1, which move left and leave a 0 right of the head, so <code>A&gt;0 1</code> cannot occur. So the halt is <code>D&gt;0 1</code>, <code>0 B&gt;1</code>. The proof is an invariant of the run: while no such configuration has occurred, A on a 0 has a 0 on its right and B reads a 0.</p>
         <p class="where"><code>halts_iff_crit</code>, <code>lean/HaltIff.lean</code></p>
       </div>
+      <div class="card">
+        <h3>35 of the 36 hypotheses of busycoq's translated-counter proof hold</h3>
+        <p>busycoq's <code>PR_TranslatedCounter.v</code> proves the neighbour <code>1RB0LA_1RC---_0LD1RD_1RA0RE_0RF1RC_1LF0LA</code> never halts from a generic section with 36 hypotheses. For this machine Coq proves 35 of them with busycoq's own parameters and tactics. Not proved: <code>exhaust</code>, the end of an epoch, where this machine leaves a different word, and the start-up run (a premise of the final theorem, not checked). A proof needs the epoch arithmetic redone for that word.</p>
+        <p class="where"><code>holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/TCNeighbour.v</code> (needs busycoq BB6 69c20cb)</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
