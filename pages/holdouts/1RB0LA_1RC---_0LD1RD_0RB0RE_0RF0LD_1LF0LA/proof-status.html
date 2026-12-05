@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. It is one of three G13 holdouts with the same behaviour (the others are <code>1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA</code> and <code>1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC</code>): a solid wall of 1s that grows to the right by 3 cells every time the head comes back to it, and in front of it a short list of blocks of 1s that the head rewrites on every pass, following a recursive rule found from the simulation and checked on more than a million passes. This page says what that rule is, what is checked, and what is still open.</p>
-    <p class="asof">Status as of 12 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The run is understood at the level of passes: between two visits of the head to the wall the list of blocks changes by a short recursive rule, and every one of the 1,657,122 wall visits in the first 10<sup>9</sup> steps follows it (C simulator plus <code>py/passmap.py</code>, not a proof). The rule itself never halts; what is not understood is the rare pass in which the list reaches the wall, where in the sibling machine <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code> the whole structure collapses and restarts. Lean proves the bounded runs and that the machine halts if and only if the run reaches <code>D&gt;0 1</code>.</p>
+      <p><b>The question is open, and now has a precise shape.</b> The run is a binary counter of epochs: each epoch restarts from the same seed on a blank left half, climbs a translated base-4 counter through a stack of gap &ldquo;packets&rdquo; right of the head, peaks, descends and sweeps a new packet onto the stack. Epoch j peaks at a counter whose length depends only on how often 2 divides j (7, 15, 7, 31, 7, 16, 7, 67, &hellip;, 136 digits), checked by jump simulation through 32 epochs (not a proof). Lean proves the bounded runs and that the machine halts if and only if the run reaches <code>C&gt;1 0 1</code>; outside the fixed seed that never happens in the simulation.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -136,6 +136,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>busycoq's <code>PR_TranslatedCounter.v</code> proves the neighbour <code>1RB0LA_1RC---_0LD1RD_1RA0RE_0RF1RC_1LF0LA</code> never halts from a generic section with 36 hypotheses. For this machine Coq proves 35 of them with busycoq's own parameters and tactics. Not proved: <code>exhaust</code>, the end of an epoch, where this machine leaves a different word, and the start-up run (a premise of the final theorem, not checked). A proof needs the epoch arithmetic redone for that word.</p>
         <p class="where"><code>holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/TCNeighbour.v</code> (needs busycoq BB6 69c20cb)</p>
       </div>
+      <div class="card">
+        <h3>Halting needs <code>C&gt;1 0 1</code></h3>
+        <p>The run from blank tape halts if and only if it reaches <code>C&gt;1 0 1</code> (state C on a 1, with a 0 and then a 1 to its right). D is entered by C0 and E1, which move left and leave a 0 right of the head, and by C1, which moves right; so <code>D&gt;0 1</code> can only follow <code>C&gt;1 0 1</code>. The invariant of <code>halts_iff_crit</code> gets one more clause: while no such configuration has occurred, D on a 0 also has a 0 on its right.</p>
+        <p class="where"><code>halts_iff_crit2</code>, <code>lean/HaltIff.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -172,6 +177,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The jump simulation of the neighbouring holdout's folder shows that this machine's counters all have the lone top (<code>TLone</code>), never busycoq's base digit D2, and keep growing (74 digits seen) without a halt.</p>
         <p class="where"><code>holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/jumpsim.py</code></p>
       </div>
+      <div class="card">
+        <h3>Restart, descent and trail laws through 32 epochs</h3>
+        <p>In 4&middot;10<sup>8</sup> macro steps of the jump simulator (busycoq's <code>count_maxQ</code> jumps; 20 of them replayed by plain simulation for this machine) every restart has the head on a 0 of a blank left half with <code>0^6 1^6 0^6 1^9 0 1^7</code> to its right; every pure descent (counter <code>1 2^(n-1)</code>) puts the wall at 2<sup>2n+1</sup> &minus; 3n &minus; 6, and each later descent step leaves the block <code>1^(2^(2n+3)) 0 1^2 0</code>, which the sweep turns into the gap <code>0^(2^(2k+1)-2)</code> and the marker <code>1^6</code>. Counts: 32 of 32 restarts, 579 of 579 descent walls, 548 of 548 trail blocks.</p>
+        <p class="where"><code>py/packets.py laws 4e8</code></p>
+      </div>
+      <div class="card">
+        <h3>C reads a 1 with a 0 next to it only at restarts</h3>
+        <p>In 2&middot;10<sup>9</sup> macro steps of the jump simulator (32 restarts) state C reads a 1 148,028,491 times. The next cell is a 1 148,028,206 times and blank tape 13 times. When a 0 follows, the next 1 is 4, 5 or 19 cells away (32 times each, always inside the restart seed, the same three tapes at every restart) or at least 10,409 cells away (176 times). So <code>C&gt;1 0 1</code>, the only way to halt, never occurs, nor any <code>C&gt;1 0^k 1</code> with k &lt; 4.</p>
+        <p class="where"><code>py/packets.py nearmiss 2e9</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -190,12 +205,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>On the way right the head rewrites each block <code>1^(3k) 0</code> as <code>1^3 0 (1^2 0)^(k-1)</code> (same width), and on the way back it rewrites it again; only the end of the list, and the place of the first empty block, change from pass to pass.</p>
         <p class="where">observed in the simulation</p>
       </div>
+      <div class="card">
+        <h3>A binary counter of epochs</h3>
+        <p>The largest counter of epoch j depends only on how often 2 divides j: the 31 completed epochs of the first 4&middot;10<sup>8</sup> macro steps peak at 7 15 7 31 7 16 7 67 7 16 7 33 7 16 7 136 7 16 7 34 7 16 7 67 7 16 7 34 7 16 7 digits. The peak roughly doubles per level, so epoch 2<sup>v</sup> needs about 4<sup>2<sup>v+3</sup></sup> counter increments.</p>
+        <p class="where"><code>py/packets.py restarts</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Lean reduces the question to one pattern: the machine halts if and only if the run reaches <code>D&gt;0 1</code> (<code>halts_iff_crit</code>). Missing for a non-halting proof: Lean proofs of the pass rules for every list (they are recursive, so they need an induction on the list), and above all a rule for the passes that reach the wall, where the wall is erased, the structure restarts from the left end of the tape and later absorbs its own debris. Only a few such restarts have been seen, so their rule has to be derived from the machine, not fitted to data.</p>
+        <p>Not known. Lean reduces the question to one pattern: the machine halts if and only if the run reaches <code>C&gt;1 0 1</code> (<code>halts_iff_crit2</code>). The jump simulation shows a regular epoch structure in which that pattern never occurs outside the fixed restart seed. Missing for a non-halting proof: the restart, absorb, descent and sweep as lemmas for every length (busycoq's rules inside an epoch already carry over), and an invariant for the packet stack, including the irregular gaps at the head of each packet (2<sup>15</sup>+736, 2<sup>33</sup>&minus;272, &hellip;), which come from the peak walls and need the climb's exact counter arithmetic.</p>
       </div>
     </div>
   </section>
@@ -203,6 +223,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/lean/check.sh
+python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py laws 2e7
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA 1000000000
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/passmap.py 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA 1000000000
 gcc -O2 -o /tmp/crit holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/c/crit.c &amp;&amp; /tmp/crit 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA 1000000000 D</code></pre>

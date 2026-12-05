@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. It is one of three G13 holdouts with the same behaviour (the others are <code>1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA</code> and <code>1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC</code>): a solid wall of 1s that grows to the right by 3 cells every time the head comes back to it, and in front of it a short list of blocks of 1s that the head rewrites on every pass, following a recursive rule found from the simulation and checked on more than a million passes. This page says what that rule is, what is checked, and what is still open."
  ],
- "asof": "Status as of 12 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is understood at the level of passes: between two visits of the head to the wall the list of blocks changes by a short recursive rule, and every one of the 1,657,122 wall visits in the first 10<sup>9</sup> steps follows it (C simulator plus <code>py/passmap.py</code>, not a proof). The rule itself never halts; what is not understood is the rare pass in which the list reaches the wall, where in the sibling machine <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code> the whole structure collapses and restarts. Lean proves the bounded runs and that the machine halts if and only if the run reaches <code>D&gt;0 1</code>."
+  "<b>The question is open, and now has a precise shape.</b> The run is a binary counter of epochs: each epoch restarts from the same seed on a blank left half, climbs a translated base-4 counter through a stack of gap &ldquo;packets&rdquo; right of the head, peaks, descends and sweeps a new packet onto the stack. Epoch j peaks at a counter whose length depends only on how often 2 divides j (7, 15, 7, 31, 7, 16, 7, 67, &hellip;, 136 digits), checked by jump simulation through 32 epochs (not a proof). Lean proves the bounded runs and that the machine halts if and only if the run reaches <code>C&gt;1 0 1</code>; outside the fixed seed that never happens in the simulation."
  ],
  "claims": [
   {
@@ -109,9 +109,38 @@
    "where": "<code>holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/jumpsim.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "Halting needs <code>C&gt;1 0 1</code>",
+   "text": "The run from blank tape halts if and only if it reaches <code>C&gt;1 0 1</code> (state C on a 1, with a 0 and then a 1 to its right). D is entered by C0 and E1, which move left and leave a 0 right of the head, and by C1, which moves right; so <code>D&gt;0 1</code> can only follow <code>C&gt;1 0 1</code>. The invariant of <code>halts_iff_crit</code> gets one more clause: while no such configuration has occurred, D on a 0 also has a 0 on its right.",
+   "where": "<code>halts_iff_crit2</code>, <code>lean/HaltIff.lean</code>",
+   "hand": true,
+   "addon": true
+  },
+  {
+   "level": "trusted",
+   "title": "Restart, descent and trail laws through 32 epochs",
+   "text": "In 4&middot;10<sup>8</sup> macro steps of the jump simulator (busycoq's <code>count_maxQ</code> jumps; 20 of them replayed by plain simulation for this machine) every restart has the head on a 0 of a blank left half with <code>0^6 1^6 0^6 1^9 0 1^7</code> to its right; every pure descent (counter <code>1 2^(n-1)</code>) puts the wall at 2<sup>2n+1</sup> &minus; 3n &minus; 6, and each later descent step leaves the block <code>1^(2^(2n+3)) 0 1^2 0</code>, which the sweep turns into the gap <code>0^(2^(2k+1)-2)</code> and the marker <code>1^6</code>. Counts: 32 of 32 restarts, 579 of 579 descent walls, 548 of 548 trail blocks.",
+   "where": "<code>py/packets.py laws 4e8</code>",
+   "hand": true
+  },
+  {
+   "level": "heuristic",
+   "title": "A binary counter of epochs",
+   "text": "The largest counter of epoch j depends only on how often 2 divides j: the 31 completed epochs of the first 4&middot;10<sup>8</sup> macro steps peak at 7 15 7 31 7 16 7 67 7 16 7 33 7 16 7 136 7 16 7 34 7 16 7 67 7 16 7 34 7 16 7 digits. The peak roughly doubles per level, so epoch 2<sup>v</sup> needs about 4<sup>2<sup>v+3</sup></sup> counter increments.",
+   "where": "<code>py/packets.py restarts</code>",
+   "hand": true
+  },
+  {
+   "level": "trusted",
+   "title": "C reads a 1 with a 0 next to it only at restarts",
+   "text": "In 2&middot;10<sup>9</sup> macro steps of the jump simulator (32 restarts) state C reads a 1 148,028,491 times. The next cell is a 1 148,028,206 times and blank tape 13 times. When a 0 follows, the next 1 is 4, 5 or 19 cells away (32 times each, always inside the restart seed, the same three tapes at every restart) or at least 10,409 cells away (176 times). So <code>C&gt;1 0 1</code>, the only way to halt, never occurs, nor any <code>C&gt;1 0^k 1</code> with k &lt; 4.",
+   "where": "<code>py/packets.py nearmiss 2e9</code>",
+   "hand": true
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Lean reduces the question to one pattern: the machine halts if and only if the run reaches <code>D&gt;0 1</code> (<code>halts_iff_crit</code>). Missing for a non-halting proof: Lean proofs of the pass rules for every list (they are recursive, so they need an induction on the list), and above all a rule for the passes that reach the wall, where the wall is erased, the structure restarts from the left end of the tape and later absorbs its own debris. Only a few such restarts have been seen, so their rule has to be derived from the machine, not fitted to data.",
+   "text": "Not known. Lean reduces the question to one pattern: the machine halts if and only if the run reaches <code>C&gt;1 0 1</code> (<code>halts_iff_crit2</code>). The jump simulation shows a regular epoch structure in which that pattern never occurs outside the fixed restart seed. Missing for a non-halting proof: the restart, absorb, descent and sweep as lemmas for every length (busycoq's rules inside an epoch already carry over), and an invariant for the packet stack, including the irregular gaps at the head of each packet (2<sup>15</sup>+736, 2<sup>33</sup>&minus;272, &hellip;), which come from the peak walls and need the climb's exact counter arithmetic.",
    "where": "",
    "hand": true
   }
@@ -119,13 +148,24 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/lean/check.sh",
+  "python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py laws 2e7",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA 1000000000",
   "python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/passmap.py 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA 1000000000",
   "gcc -O2 -o /tmp/crit holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/c/crit.c && /tmp/crit 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA 1000000000 D"
  ],
  "explainer": {
-  "lede": "Nobody knows yet. The machine builds a solid wall of 1s that grows by 3 cells per pass, and in front of it the head shuttles over a short list of blocks that changes like a counter whose digits are counters. This page shows the rule and how far it has been checked.",
+  "lede": "Nobody knows yet, but the run now has a clear shape: a binary counter of epochs. Each epoch restarts from the same seed, climbs a base-4 counter through a stack of gaps, peaks, falls and sweeps a new stack of gaps into place; the size of the peak follows the ruler sequence 7, 15, 7, 31, 7, 16, 7, 67, &hellip;",
   "facts": [
+   {
+    "level": "heuristic",
+    "value": "7 15 7 31 7 16 7 67",
+    "text": "digits of the largest counter in the first epochs: a binary counter of epochs (32 epochs followed)"
+   },
+   {
+    "level": "kernel",
+    "value": "<code>C&gt;1 0 1</code>",
+    "text": "the only way to halt (Lean); outside the restart seed it never occurs in the simulation"
+   },
    {
     "level": "trusted",
     "value": "1.01&middot;10<sup>10</sup> steps",
@@ -211,6 +251,18 @@
     ]
    },
    {
+    "id": "epochs",
+    "eyebrow": "Epochs",
+    "heading": "A binary counter of epochs",
+    "addon": true,
+    "html": [
+     "<p>Seen through the jump simulator of the sibling <code>1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA</code> (counter increments skipped by busycoq&rsquo;s proved <code>count_maxQ</code> rule), the run is a sequence of <b>epochs</b>. Every epoch starts the same way: the left half of the tape is blank, the head stands on a 0, and right of it lies the seed <code>0^6 1^6 0^6 1^9 0 1^7</code> followed by a <b>stack of packets</b>. A packet is a staircase of empty gaps of lengths 2<sup>2k+1</sup>&minus;2 (k going down to 2), each closed by a marker <code>1^6</code>, ending in the tail <code>0^6 1^9 0 1^7</code>, with one to five irregular gaps in front.</p>",
+     "<p>In the epoch, a translated base-4 counter (busycoq&rsquo;s, with the lone top) eats the gaps from left to right; each marker it reaches becomes one more digit. When a gap is long enough for the counter to reach its maximum <code>1 2&hellip;2</code> first, the counter <b>falls</b> one digit at a time, leaving blocks <code>1^(2^(2n+1)) 0 1^2 0</code> behind it, with the wall at 2<sup>2n+1</sup>&minus;3n&minus;6 at n digits. At two digits the head sweeps left and turns every block into a gap and a marker on the right: a new packet on the stack. Then the seed again.</p>",
+     "<p>The size of the largest counter of epoch j follows the <b>ruler sequence</b>: 7 15 7 31 7 16 7 67 7 16 7 33 7 16 7 136 7 16 7 34 &hellip; Odd epochs reach 7 digits, the others roughly double the peak for every extra factor 2 in j. So the machine counts epochs in binary, and epoch 2<sup>v</sup> needs about 4<sup>2<sup>v+3</sup></sup> counter steps.</p>",
+     "<p>Lean proves that a halt needs <code>C&gt;1 0 1</code>. In 2&middot;10<sup>9</sup> macro steps of the jump simulator, state C reads a 1 with a 0 next to it only in the restart seed (the same three tapes every time, the next 1 four, five or nineteen cells away) or in front of a gap at least 10,409 cells long. What a proof still needs is the restart, the absorption of a marker and the fall as lemmas for every length, and an invariant for the packet stack whose irregular gaps (2<sup>15</sup>+736, 2<sup>33</sup>&minus;272, &hellip;) come from the peak walls.</p>"
+    ]
+   },
+   {
     "id": "shape",
     "eyebrow": "First look",
     "heading": "The shape of the run",
@@ -225,5 +277,5 @@
   ]
  },
  "family": "recursive counter riding a growing wall",
- "summary": "A solid block grows to the right at one cell per pass; in front of it the head shuttles over a short list of blocks 1^(3k) that changes like a recursive counter, the same pass map as two other G13 machines. Accelerated run: no halt in 1.01e10 steps."
+ "summary": "A binary counter of epochs: each epoch restarts from the same seed, climbs a translated base-4 counter through a stack of gap packets 2^(2k+1)-2, peaks (7, 15, 7, 31, 7, 16, 7, 67, ...) and sweeps a new packet on. Halts iff C>1 0 1 (Lean); never seen outside the seed."
 }
