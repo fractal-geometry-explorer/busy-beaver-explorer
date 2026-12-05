@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves the left-going pass and its endings by block length mod 3, including the halting one (a leftmost block of length 3n+3), and the counter configuration at step 235,323. That halting needs the left end rests on the observation that inside the tape 0s are single. The macro simulator finds no halt in 10<sup>16</sup> steps."
+  "<b>The question is open.</b> Lean proves the left-going pass and its endings by block length mod 3, including the halting one (a leftmost block of length 3n+3), and the counter configuration at step 235,323. Started on the same tape with a short counter (6 to 10 pairs instead of 333) the machine <b>halts</b> (Lean, <code>native_decide</code>, for 6, 7, 8 and 10), so the route to a halt through the left end is live. The macro simulator finds no halt from blank tape in 10<sup>16</sup> steps."
  ],
  "claims": [
   {
@@ -88,9 +88,27 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "native",
+   "title": "Short counters halt",
+   "text": "Started on <code>Q (01)<sup>m</sup> A&gt; 1</code>, the configuration of step 235,323 with m pairs in place of 333, the machine halts for m = 6, 7, 8 and 10, after 10,242,162, 14,353,798, 9,883,538 and 14,655,530 steps: the depth front reaches <code>Q</code> and a pass ends on a leftmost block of length 3n+3.",
+   "where": "<code>counter6_halts</code> … <code>counter10_halts</code>, <code>lean/SmallCounters.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Short counters halt (simulation)",
+   "text": "An exact C simulator also halts for m = 9 (650,522,774 steps, at the second arrival at the left end) and m = 32 (34,310,997,492 steps); the macro simulator halts for m = 39 (1.90&middot;10<sup>12</sup> steps). For m = 11 … 20 the front has not reached <code>Q</code> within 10<sup>14</sup> steps. An earlier note here said the arrivals for m = 6 … 10, 32 and 39 came without a halt; that was a misreading of the simulator, which stops one step before E reads 0.",
+   "where": "<code>/mnt/project-files/lead38-residue/</code> (thread notes), <code>c/mrun.c</code> mode 2"
+  },
+  {
+   "level": "heuristic",
+   "title": "No closed set of run residues",
+   "text": "The generic decider <code>rwlcps</code> (runs of 1 to 6 cells, counts exact below 2 or 3 and otherwise kept mod 1, 3 or 6, windows of 2 to 6 runs, both pair alignments: 288 settings) finds no closed set; every setting reaches a halt in the abstraction or its configuration limit. Since short counters halt, an invariant would have to tell 333 pairs from 6 to 10 pairs.",
+   "where": "<code>/mnt/project-files/closedsets/rwlcps.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known: it halts iff a pass ends on the leftmost block while its length is a multiple of 3. The leftmost block is <code>1 1</code> now. <b>Next step (5 December 2026).</b> Halting is already a residue condition (a pass ending on the leftmost block when its length is a multiple of 3), so search for a closed set of block lists described by residues mod 3, written over DeepMind's stack reduction (PR 55, compiled here). The random-tape screen says block resamples of its own tape never halt, which fits a residue invariant. The same search should be run on 1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA, whose halt is the analogous leftmost-singleton condition.",
+   "text": "Not known: it halts iff a pass ends on the leftmost block while its length is a multiple of 3. The leftmost block is <code>1 1</code> now; with a counter of 6 to 10 pairs that is what happens when the front arrives. <b>Next step (5 December 2026).</b> Since short counters halt, an invariant has to use the size of the counter (333 pairs). Model the depth front exactly: predict when it reaches <code>Q</code> for m = 333 and the length of the leftmost block when it arrives.",
    "where": ""
   }
  ],
@@ -100,7 +118,7 @@
   "gcc -O2 -o mrun holdouts/1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC/c/mrun.c && ./mrun 1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC 2 1e12 1     # depth records"
  ],
  "explainer": {
-  "lede": "Nobody knows. Each time the head comes back from the right end it walks left rewriting the 1s three at a time, and stops at the first block whose length is not 2 more than a multiple of 3. The machine halts only if it stops on the very first block of the tape and that block's length is a multiple of 3.",
+  "lede": "Nobody knows. Each time the head comes back from the right end it walks left rewriting the 1s three at a time, and stops at the first block whose length is not 2 more than a multiple of 3. The machine halts only if it stops on the very first block of the tape and that block's length is a multiple of 3, and with a shorter counter it does exactly that.",
   "facts": [
    {
     "level": "trusted",
@@ -111,6 +129,11 @@
     "level": "kernel",
     "value": "0 C&gt; 0",
     "text": "The way to halt: a pass ends on a leftmost block of length 3n+3."
+   },
+   {
+    "level": "native",
+    "value": "m = 6 … 10",
+    "text": "With 6 to 10 counter pairs instead of 333 the machine halts (Lean for 6, 7, 8, 10)."
    },
    {
     "level": "native",
@@ -137,7 +160,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> Halting is already a residue condition (a pass ending on the leftmost block when its length is a multiple of 3), so search for a closed set of block lists described by residues mod 3, written over DeepMind's stack reduction (PR 55, compiled here). The random-tape screen says block resamples of its own tape never halt, which fits a residue invariant. The same search should be run on 1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA, whose halt is the analogous leftmost-singleton condition.</p>"
+     "<p><b>Next step (5 December 2026).</b> Since short counters halt, an invariant has to use the size of the counter (333 pairs). Model the depth front exactly: predict when it reaches <code>Q</code> for m = 333 and the length of the leftmost block when it arrives.</p>"
     ]
    },
    {
@@ -177,7 +200,7 @@
     "html": [
      "<p>At step 235,323 the tape is a fixed 84-cell prefix followed by 333 blocks of length 1 (proved in Lean, <code>counter_start</code>). Blocks of length 1 stop passes, so most passes are shallow; now and then one reaches far left, and the deepest so far moves slowly:</p>",
      "<table class=\"tbl\"><thead><tr><th>depth from the left end</th><th>right-end records</th><th>step</th></tr></thead><tbody><tr><td>74</td><td>2,241</td><td>7.3·10<sup>6</sup></td></tr><tr><td>66</td><td>32,051</td><td>2.0·10<sup>9</sup></td></tr><tr><td>64</td><td>179,315</td><td>6.4·10<sup>10</sup></td></tr><tr><td>44</td><td>356,411</td><td>2.5·10<sup>11</sup></td></tr><tr><td>(none deeper)</td><td></td><td>to 10<sup>16</sup></td></tr></tbody></table>",
-     "<p>The first block is <code>1 1</code>, which passes cross, so reaching it now gives a new leftmost cell rather than a halt. Starting from other counter lengths m the front reaches the left end without a halt for m = 6 … 10, 32 and 39, and takes more than 10<sup>15</sup> steps for the other m ≤ 40: no clean law in m was found.</p>"
+     "<p>The first block is <code>1 1</code>, which passes cross, so reaching it now gives a new leftmost cell rather than a halt. Started instead with m counter pairs, the machine <b>halts</b> when the front arrives for m = 6, 7, 8, 10 (proved in Lean, <code>lean/SmallCounters.lean</code>), m = 9 (at the second arrival) and m = 32 and 39 (simulation); for the other m ≤ 40 the front takes more than 10<sup>14</sup> steps. No closed law in m was found.</p>"
     ]
    },
    {
@@ -185,12 +208,12 @@
     "eyebrow": "Status",
     "heading": "What is proved, and what is not",
     "html": [
-     "<p>Proved in Lean by the kernel: the halting patterns and the pass with all its endings. With <code>native_decide</code>: the counter at step 235,323. Measured with a simulator: no halt in 10<sup>16</sup> steps, the depth records, the small-counter runs. Not proved: that the 0s inside the tape stay single, a macro step on the word of block lengths, and anything about the first block when the front arrives.</p>"
+     "<p>Proved in Lean by the kernel: the halting patterns and the pass with all its endings. With <code>native_decide</code>: the counter at step 235,323, and halts from the same tape with 6, 7, 8 or 10 counter pairs. Measured with a simulator: no halt in 10<sup>16</sup> steps from blank tape, the depth records, the other small-counter halts. Not proved: that the 0s inside the tape stay single, a macro step on the word of block lengths, and anything about the first block when the front arrives. A closed set of run residues does not exist in the sizes searched (288 settings of <code>rwlcps</code>).</p>"
     ]
    }
   ]
  },
  "family": "Mod-3 pass counter: a pass ends at the first block of length 0 or 1 mod 3; halting needs a leftmost block of length 3n+3",
- "summary": "Every excursion sends a pass left that rewrites 1s three at a time and ends at the first block of length ≡ 0 or 1 (mod 3); the machine halts only if a pass ends on the leftmost block when its length is a multiple of 3. The deepest passes creep towards the left end like a counter; no halt in 10^16 steps. Accelerated run: no halt in 2.71e15 steps.",
+ "summary": "Every excursion sends a pass left that rewrites 1s three at a time and ends at the first block of length ≡ 0 or 1 (mod 3); the machine halts only if a pass ends on the leftmost block when its length is a multiple of 3. The deepest passes creep towards the left end like a counter; no halt in 10^16 steps; with 6 to 10 counter pairs instead of 333 it halts (Lean). Accelerated run: no halt in 2.71e15 steps.",
  "decision": "open"
 }
