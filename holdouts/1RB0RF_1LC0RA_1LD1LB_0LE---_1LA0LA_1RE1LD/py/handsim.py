@@ -22,7 +22,9 @@ The rules (Lean names; Rules.lean for the first five, EPhase.lean for the rest):
                           the leading 1 (end): its copies are planted, and either one 1 is used (q even for zp and end,
                           odd for p: ... P(..) Z1 | 1, r-1) or all r-1 remaining ones become zeros (... P(..) Z(r-1) | 1, 0)
   merge_*                 the head block meets a planted block again and swallows it (q grows by its size + 2..5)
-Every rule takes the steps given below; a halt could only come from a round start that no rule covers (Stuck)."""
+Every rule takes the steps given below; a halt could only come from a round start that no rule covers (Stuck).
+lean/Blocks.lean states the same rules as the relation `Move` (word nearest block first) and proves that an endless
+run of them means no halt, and one ending at `W Z2 | (q, 0)` (W ending in 1) means a halt."""
 import sys, time
 
 def norm(w):

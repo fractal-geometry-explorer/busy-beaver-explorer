@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>For every y &ge; 2 the reset from Q(2, y) reaches <code>resetEnd y</code>, an explicit Lean function: after the last full round L(a, K) with K &lt; 2a + 1 the run either is back at the bouncer, Q(2a&minus;1, 3) from L(a, 1), Q(p+1, m+2) from a round step S(p, m, 0), Q(2m+9, 0) from S(0, m, 1), or reaches a <b>nested start</b> N(P, M) = <code>1^P 0 (10)^M 1^4 0 A&gt;</code>, from L(a, 0) or S(p+2, m, 1). When the reset is over, <code>reset_step</code> gives the next reset Q(2, y&prime;) (<code>resetMap</code>). From blank tape Lean follows the resets 4 and 38 and reaches the nested start N(35, 26) (<code>blank_to_nested</code>). Of the y from 2 to 3000, 1502 resets are over at once and 1497 nest; all three halting y (1461, 3158, 5834) nest.</p>
         <p class="where"><code>reset_end</code>, <code>reset_step</code>, <code>blank_to_nested</code>, <code>lean/Reset.lean</code> (rules in <code>lean/Ends.lean</code>, by <code>py/gen_ends.py</code>)</p>
       </div>
+      <div class="card">
+        <h3>The halting question as one about the block rules of 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD</h3>
+        <p>This table is the table of 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD in a mirror, states renamed, so the run from blank tape is that machine's run started in state E. That run reaches the round start <code>1 (01)^5 1 B&gt; 1 01</code> at step 76, and the block rules proved there apply: if they can be applied forever from it, this machine never halts (<code>not_halts_of_blocks</code>); if they reach a fatal word <code>W 0 0 | (q, 0)</code>, it halts (<code>halts_of_blocks</code>). Exactly (<code>halts_iff_blocks</code>): it halts if and only if those rules reach a word that no rule covers and the table halts from that word.</p>
+        <p class="where"><code>lean/Mirror.lean</code>, with <code>lean/P10442/</code> copied from 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD by its <code>py/port_siblings.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
