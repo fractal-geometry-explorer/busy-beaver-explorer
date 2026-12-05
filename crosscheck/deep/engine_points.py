@@ -154,7 +154,9 @@ def reg_points(m, rec, seconds, out, every=None):
     def go():
         s = regaccel.Sim(mm, rec["K"])
         s.mirrored = rec["orient"] == "mir"
-        s.deadline = None
+        # the accelerator's own time limit can stop a region mid-way: such a stop ends the run, and its tape is
+        # never reported (every reported configuration is one between two top-level moves)
+        s.deadline = time.time() + seconds
         sys.setrecursionlimit(1000000)
         k = rec["K"]
 
@@ -185,7 +187,12 @@ def reg_points(m, rec, seconds, out, every=None):
             status = "HALT"
         except regaccel.NonHalt as e:
             status = "NONHALT %r" % e
-        out("E %s %s %d" % (hex(s.steps), h(), nmove)) if status == "open" else None
+        except regaccel.Budget:
+            status = "time limit inside a region"
+        except Exception as e:                   # a crash of the replay is reported, never taken as agreement
+            status = "replay error %r" % e
+        if status == "open":
+            out("E %s %s %d" % (hex(s.steps), h(), nmove))
         lg = math.log10(s.steps) if s.steps < 10 ** 300 else s.steps.bit_length() * math.log10(2)
         out("END %d %.3f %s %.0fs" % (nmove, lg, status, time.time() - t0))
     threading.stack_size(512 * 1024 * 1024)

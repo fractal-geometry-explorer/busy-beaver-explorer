@@ -10,7 +10,36 @@ along each run.
 
 ## Result
 
-Running (4 December 2026): the 317 recorded runs are being compared by three `longrun` jobs (`deep-crosscheck-0..2`). So far no point disagrees. The first two runs agree at all 66 points: `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` (`rleaccel_rec.py`, up to 10^99,892 steps) and `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA` (`rleaccel_rec.py` with Collatz rules, up to 10^116,015 steps, past that machine's Lean bound of 10^95,200). This section gets the full table when the jobs finish.
+**No disagreement.** All 317 recorded runs were replayed and compared (three `longrun` jobs, 5 December 2026).
+At 9,292 exact step counts the engine's configuration (state, head, whole tape) was compared with the configuration
+proved by the Lean simulator, or, below 5·10^10 steps, produced by the direct C simulator. Every one agrees. The
+deepest agreeing point is at 10^136,362 steps (`rleaccel_rec.py`).
+
+| Engine | Runs | Runs with an agreeing point | Points | Lean matched every engine point | Agreeing point within 10x of the claim | Deepest agreeing |
+|---|---|---|---|---|---|---|
+| `rleaccel_auto.py` | 83 | 83 | 4,750 | 35 | 41 | 10^90,208 |
+| `regaccel.py` | 129 | 121 | 1,696 | 32 | 5 | 10^101,411 |
+| `rleaccel_rec.py` | 30 | 30 | 1,324 | 7 | 9 | 10^136,362 |
+| `rleaccel.py` | 19 | 19 | 842 | 5 | 5 | 10^48,459 |
+| `rleaccel.cpp` | 54 | 17 | 528 | 6 | 6 | 10^37 |
+| `rleaccel_reprobe.py` | 2 | 2 | 152 | 1 | 1 | 10^441 |
+| **All** | **317** | **272** | **9,292** | **86** | **67** | **10^136,362** |
+
+What this does and does not cover:
+
+- The time caps (Lean simulator 120 to 600 s, `regaccel.py` replay 300 s) limit the depth. A point the Lean
+  simulator did not reach in time is counted as unreached, not as agreeing. 67 runs have an agreeing point within
+  a factor 10 of the claimed depth; for the others the check covers the first part of the run only.
+- 37 of the 54 `rleaccel.cpp` runs have no compared point: their points lie between 10^11 and 10^24 steps, past
+  the direct simulator's 5·10^10 and where the Lean simulator, which has no jump rule for these machines, is slow.
+- 8 `regaccel.py` records have no compared point: in 5 the replay ended inside one long region move before its
+  first report, in 1 the Lean simulator did not reach the 2 reported points, and in 2 the replay stopped with a
+  Python `RecursionError` inside `regaccel.py` in this harness (now reported as an error by `engine_points.py`).
+- `regaccel.py` replays stop at the 300 s cap, far below most claims (2 of 129 reached their claim). The points
+  they did reach agree.
+
+The per-run table is in [`RESULTS.md`](RESULTS.md), and the raw records in [`results.json`](results.json)
+(`report.py` rebuilds both from the `longrun` checkpoints).
 
 ## How
 
