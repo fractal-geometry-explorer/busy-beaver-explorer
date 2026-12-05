@@ -391,6 +391,7 @@ Open.
   with this table); `roundmap.py direct N` and `roundmap.py check REF` compare it with the plain run and with a list
   of exact round words (`rounds.py` with exact step counts).
 - `py/gen_tokens.py > lean/Tokens.lean`: the one-call rules in Lean.
+- `py/closedset.py counter N` / `staircase N` / `frozen N` / `perturb N` / `random N` / `sawtooth R`: the closed-set search ([CLOSEDSET.md](CLOSEDSET.md)).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
   "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, the subtree laws of the two registers, and the monotonicity of the inner weight Ψ.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10` — compare with `tmrun` at every visit (a few minutes).
@@ -409,6 +410,12 @@ has Λ(u) < 2. Left:
    has to say more about the middle. The token and height laws above reduce this to two points: the triple
    [V answering a B][Q][K-like], which can grow its weight by 6/5, and a lower bound of two gains per round, which
    keeps the old final descent light once it becomes part of the inner word.
+   [CLOSEDSET.md](CLOSEDSET.md) (5 December) reports the search. No closed set was found. Staircases
+   (single separators between V-runs of length 2 or more) are frozen: two rounds later they come back with one V
+   more in front, by a token-by-token argument. In the run, the first a + 56 tokens are frozen with period 2, and
+   the rest never comes below height a + 35. A set described by path shape alone cannot be closed, though: a
+   sawtooth (V K)^k holds its weight in place for k rounds, and the inflow bound needs gains in the body. What is
+   left is a condition on the body's pseudo-random parities that keeps its weight shrinking like 2^(−a).
 2. The potential lemma in Lean: Λ(u) < 2 and balance give `okW`, the conditions of `next` and decoding.
    Decoding follows because a final `10` is always preceded by a final ending in `01`.
 3. The same for the three siblings with this table, which follow the same map from their first round word.
