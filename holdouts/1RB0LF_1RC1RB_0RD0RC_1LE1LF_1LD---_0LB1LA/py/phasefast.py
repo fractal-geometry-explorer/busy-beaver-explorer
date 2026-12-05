@@ -9,6 +9,7 @@ checked against phasemap.phases (python3 py/phasefast.py --compare N).
 """
 import ctypes
 import hashlib
+import os
 import sys
 import zlib
 
@@ -18,13 +19,15 @@ tape = bytearray()
 memo = {}
 stats = {"sweeps": 0}
 B0, BASE = P.B0, P.BASE
+VERIFY = os.environ.get("PHASEFAST_VERIFY") == "1"
 
 
 def local(start, k, z):
     """One sweep on tape[start:] 1^(B0+k) 0^(B0+z), in place.  None (tape unchanged) if it reads left of start."""
     global tape
     stats["sweeps"] += 1
-    save = bytes(tape[start:])
+    with memoryview(tape) as mv:
+        save = bytes(mv[start:])
     nv = len(tape) - start
     K0, Z0 = B0 + k, B0 + z
     tape += b"\x01" * K0 + bytes(Z0 + 64)
@@ -69,14 +72,17 @@ def peel(start):
 
 
 def run(start, k, z, budget):
-    # The cache is keyed by a 128-bit digest of the suffix; each entry keeps the suffix and the result zlib-packed
-    # (the word is long runs, so about 2% of its size), and a hit is only used after the stored suffix is compared
-    # with the real one, so the cache stays exact.  At 300,000 cells this is 80 MB instead of 3 GB.
-    v = bytes(tape[start:])
-    key = (hashlib.blake2b(v, digest_size=16).digest(), len(v), k, z)
+    # The cache is keyed by a 256-bit digest of the suffix (blake2b, hashed in place) and keeps the result
+    # zlib-packed (the word is long runs, so about 2% of its size): at 300,000 cells 40 MB instead of 3 GB.  A wrong
+    # hit needs a blake2b-256 collision.  With PHASEFAST_VERIFY=1 each entry also keeps the suffix and every hit is
+    # compared with the real one (slower; --compare uses it).
+    with memoryview(tape) as mv:
+        h = hashlib.blake2b(mv[start:], digest_size=32).digest()
+        v = bytes(mv[start:]) if VERIFY else None
+    key = (h, len(tape) - start, k, z)
     m = memo.get(key)
     if m is not None and m[0][6] <= budget:
-        if zlib.decompress(m[4]) != v:
+        if VERIFY and zlib.decompress(m[4]) != v:
             raise RuntimeError("cache digest collision")
         tape[start:] = zlib.decompress(m[1])
         return m[0], m[2], m[3], "esc"
@@ -89,7 +95,9 @@ def run(start, k, z, budget):
                 return acc, k, z, "budget"
         r = local(start, k, z)
         if r is None:
-            memo[key] = (acc, zlib.compress(bytes(tape[start:]), 1), k, z, zlib.compress(v, 1))
+            with memoryview(tape) as mv:
+                res = zlib.compress(mv[start:], 1)
+            memo[key] = (acc, res, k, z, zlib.compress(v, 1) if VERIFY else None)
             return acc, k, z, "esc"
         a1, k2, z2, save = r
         if acc[1] + a1[6] > budget:
@@ -143,4 +151,5 @@ def compare(N, start=None):
 
 if __name__ == "__main__":
     if sys.argv[1] == "--compare":
+        VERIFY = True
         sys.exit(0 if compare(int(sys.argv[2])) else 1)

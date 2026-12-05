@@ -20,7 +20,7 @@ def main():
     N, T = sm["phases"], sm["log10_t"]
     ev = ", ".join(str(e) for e in sm["events"] if e > 6)
     steps = f"10<sup>{T}</sup>"
-    st["asof"] = "Status as of 4 December 2026."
+    st["asof"] = "Status as of 5 December 2026."
     st["verdict"] = [
         f"<b>The question is open.</b> Lean proves the sweeps' shift rules, the head's whole trip through the long "
         f"block for every length, and the only halting shape (<code>1 D&gt; 0</code>). The phase map, run exactly "
@@ -61,9 +61,9 @@ def main():
                 f"those m with 11 &lt; m &le; n; t<sub>n</sub>/K<sub>n</sub><sup>2</sup> &rarr; 5/6. An event follows exactly the "
                 f"phases whose counter ends in <code>1^2 0^2</code>; the counter's last block <code>1^b 0^3</code> "
                 f"loses one 1 a phase, so events are about a block length apart. The block of 2,522 at phase 801 ran out "
-                f"at phase 3,321 and the event came at 3,324, as predicted; the next is due near phase 4,870. One "
-                f"phase start (1,787) has a zero run of length 1 mod 4, a single 0 at the counter's left edge, with no "
-                f"halt.",
+                f"at phase 3,321 and the event came at 3,324, as predicted; the next, predicted for phase 4,870, came "
+                f"at 4,869; the next is due near phase 5,175. 26 phase starts (the first 1,787) have a zero run of "
+                f"length 1 mod 4 in the counter's left part, with no halt.",
         "where": f"<code>results/phases.tsv</code>; README, <i>The phase map</i>"})
     claims.append({
         "level": "open", "title": "Does it halt from blank tape?",
@@ -108,8 +108,8 @@ def main():
         "before it becomes the last and merges with its neighbours, and the next event is about that many phases "
         "away. Read off phase 218 (last block 269 cells), this predicted an event at phase 490, and the run found it "
         "there. At phase 801 the last block had 2,522 ones; it reached 2 at phase 3,321, and the event came at phase "
-        "3,324, as the rule says. Then the blocks merged again into a last block of 1,542 cells, so the next event is "
-        f"due near phase 4,870. The exact run reached phase {N} (step {sm['t_text']}) without a halt.</p>",
+        "3,324, as the rule says. Then the blocks merged again into a last block of 1,542 cells, and the next event "
+        "came at phase 4,869, one phase from the prediction read off phase 3,326; the next is due near phase 5,175. The exact run reached phase {N} (step {sm['t_text']}) without a halt.</p>",
         viewer]})
     ex["sections"] = secs
     st["check"] = [c for c in st["check"] if "phasemap" not in c] + [
