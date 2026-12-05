@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and the run is now an explicit map.</b> Read in cell pairs, the tape is a bit string. The run is a base-4 countdown on its blocks <code>010</code>: separators pass borrows along like the digits of a counter, and the block grown at the near end becomes the new timer at each overflow. Nine rules, the ticks and two overflows, are proved in Lean. The map reproduces every tick boundary of the first 6&middot;10<sup>9</sup> steps exactly, and runs on to 1.0&middot;10<sup>19</sup> steps without a halting event. Halting could only come from the far end once its last block wears away. The machine writes exactly the same tape as 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC for at least 10<sup>9</sup> steps.</p>
+      <p><b>The question is open, and the run is now an explicit map.</b> Read in cell pairs, the tape is a bit string. The run is a base-4 countdown on its blocks <code>010</code>: separators pass borrows along like the digits of a counter, and the block grown at the near end becomes the new timer at each overflow. Nine rules, the ticks and two overflows, are proved in Lean. The map reproduces every tick boundary of the first 6&middot;10<sup>9</sup> steps exactly, and runs on to 1.0&middot;10<sup>19</sup> steps without a halting event. Halting could only come from the far end once its last block wears away. Proved in Lean: the machine writes exactly the same tape as 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC until that twin halts, and it cannot halt before it.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -135,6 +135,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>When every separator is s and the far end reads <code>1111</code>, the borrow runs to the far end. From one tick boundary to the next, the list (n+1; x<sub>1</sub>, &hellip;, x<sub>k</sub>) becomes (6; n+2, x<sub>1</sub>&minus;1, x<sub>2</sub>&minus;1, x<sub>3</sub>, &hellip;) with separators r, q, r, &hellip; and far end <code>10101111</code>: the grown w-block is the new timer. Proved for k = 2 and k = 3, for all n and block lengths.</p>
         <p class="where"><code>overflow_2</code>, <code>overflow_3</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Same tape as its twin until 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC halts</h3>
+        <p>From blank tape, at every step that 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC reaches without halting, 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD has the same tape, the same head position and the paired state (A–A, B–B, C–C or C–F, D–D, E–C, F–E). Proof: the two machines run as one product machine with seven paired states, which halts at each of the three places where paired states act differently. A closed tape language with windows of 7 cells (891 abstract configurations, checked by Lean's kernel with <code>decide +kernel</code>) contains the product's whole run and allows only one of these halts: 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC in E reading 0, with blank tape to the right of the head. So the break where the two would write differently never comes, and 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD never reaches its own halt (F reading 0) while the two are in step.</p>
+        <p class="where"><code>same_tape</code>, <code>break_is_halt</code>, <code>holdouts/1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC/lean/TwinTape.lean</code> (certificate <code>TwinCert.lean</code>)</p>
+      </div>
+      <div class="card">
+        <h3>If 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD halts, 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC halts first</h3>
+        <p>A halt of 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD needs a break of the lockstep, and the only break that can come is 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC's own halt. So <code>Twin.HaltsFromBlank &rarr; HaltsFromBlank</code>: if 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD ever halts, 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC has halted earlier, at a step where the two still had the same tape. The converse is not proved: when 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC halts, 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD is in C reading 0, writes a 1, moves left and goes on alone.</p>
+        <p class="where"><code>twin_halts_imp</code>, <code>halts_iff_prod</code>, <code>holdouts/1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC/lean/TwinTape.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC can halt only at the right edge</h3>
+        <p>If 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC halts from blank tape, it is in E reading 0 and every cell to the right of the head is 0: the halt can only come where the head passes the right end of everything written, the far end of the countdown.</p>
+        <p class="where"><code>halt_right_edge</code>, <code>holdouts/1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC/lean/TwinTape.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -155,11 +170,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>An exact map reproduces the run</h3>
         <p>Read the tape right of the head in cell pairs 1b &rarr; b. The run is then a map on (n, word): the ticks above as rewrites of the bits, the other phase of a tick (<code>01 W</code> moves as W), the wall, and <em>events</em> (a borrow at the far end, a timer running out), which are computed by running the machine on a copy with every block cut to 40 copies and lifted back. Each event is computed with two cuts, which must agree. In the first 6&middot;10<sup>9</sup> steps the map reproduces all 22,198 tick boundaries of the machine exactly: n, the word and the step count. 53 of these moves are events.</p>
         <p class="where"><code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/macro.py</code>, <code>py/check_macro.py</code>, <code>c/rword.c</code></p>
-      </div>
-      <div class="card">
-        <h3>Same tape as its twin</h3>
-        <p>This machine and 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC write the same symbol at the same cell and move the same way at every one of the first 10<sup>9</sup> steps. Where one is in C, the other is in C or E, depending on the symbol under the head. They stay twins as long as three local patterns hold: after B reads 0 the next cell is 0, after D reads 0 it is 1, and after E reads 1 it is 1.</p>
-        <p class="where"><code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/c/twin.c</code></p>
       </div>
       <div class="card">
         <h3>The map runs on to 1.0&middot;10<sup>19</sup> steps</h3>
@@ -211,7 +221,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The far end cannot halt while the last block lasts</h3>
-        <p>A borrow arriving at the far end halts the machine when the far end reads <code>01</code>, <code>101</code>, <code>1101</code> and a few similar words. The 102 far ends seen in 6&middot;10<sup>9</sup> steps close under borrow arrivals into 128 far ends, none of which halts. All of them fall into the cycle <code>11</code> &rarr; overflow &rarr; <code>0011</code> &rarr; <code>11</code>, where the last block loses one per overflow. This assumes that a far end behaves the same behind any block of 10 or more copies.</p>
+        <p>A borrow arriving at the far end halts the machine when the far end reads <code>01</code>, <code>101</code>, <code>1101</code> and a few similar words. The 102 far ends seen in 6&middot;10<sup>9</sup> steps close under borrow arrivals into 128 far ends, none of which halts. All of them fall into the cycle <code>11</code> &rarr; overflow &rarr; <code>0011</code> &rarr; <code>11</code>, where the last block loses one per overflow. This assumes that a far end behaves the same behind any block of 10 or more copies. Since the lockstep is now proved (<code>TwinTape.lean</code> in 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC's folder), the halt such a far end leads to comes first from 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC (E reading 0 at the right edge); this machine goes on from there alone.</p>
         <p class="where"><code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/farend.py</code></p>
       </div>
       <div class="card">
@@ -223,7 +233,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The open part is what the list looks like once its last blocks have worn away, and whether a far end like <code>&hellip;01</code> can then appear. <b>Next step (5 December 2026).</b> Prove in Lean that it runs the same tape as its twin 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC (a re-sync bisimulation with <code>tools/py/syncpair.py</code>), so one proof serves both. Then work out in closed form, from the nine rules already in Lean and DeepMind's stack reduction (PR 56), when the far end's last block wears away under the base-4 countdown, and what far end that leaves.</p>
+        <p>Not known. Proved: if this machine halts, 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC has halted first, at the right edge of the tape, while the two were in step; so this machine can halt only after the runs split. The open part is what the list looks like once its last blocks have worn away, and whether the far end can then reach a halting shape. <b>Next step (5 December 2026).</b> Work out in closed form, from the nine rules already in Lean and DeepMind's stack reduction (PR 56), when the far end's last block wears away under the base-4 countdown, and what far end that leaves.</p>
       </div>
     </div>
   </section>
@@ -235,7 +245,8 @@ gcc -O2 -o rword holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/c/rword.c &a
 python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/check_macro.py verify &lt; rows6.txt
 python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/farend.py &lt; rows6.txt
 python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/longrun.py 2700 verify checkshifted=400
-gcc -O2 -o twin holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/c/twin.c &amp;&amp; ./twin 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC 1000000000</code></pre>
+gcc -O2 -o twin holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/c/twin.c &amp;&amp; ./twin 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC 1000000000
+holdouts/1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC/lean/check.sh      # the lockstep with the twin: TwinTape.lean</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

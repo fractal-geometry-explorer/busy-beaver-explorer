@@ -1,7 +1,9 @@
 # 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD
 
 bbchallenge id 19219. One of the six-state holdouts whose halting from blank tape is open. It writes the same tape as
-[`1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC`](../1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC/README.md), step for step, in every run so far (10^9 steps; observed, not proved).
+[`1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC`](../1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC/README.md), step for step, until that twin halts, and it cannot halt before it does (proved in Lean,
+`lean/TwinTape.lean` in the twin's folder; see [the twins share a tape](../1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC/README.md#the-twins-share-a-tape-proved-5-december-2026)).
+So this machine can halt only after 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC has halted at the right edge of the tape and the runs have split.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -115,7 +117,7 @@ cannot halt while the last block lasts.
   on both sides.
 - A proof of the far-end closure: the 128 suffixes and their moves, each as a symtm rule.
 - What the list looks like when the last block is worn away, and whether a far end like `...01` can then appear.
-- Proving the twin correspondence in Lean, which needs the three local patterns as an invariant.
+- ~~Proving the twin correspondence in Lean~~: done (5 December 2026) by a closed tape language on the lockstep product, `TwinTape.lean` in the twin's folder.
 
 ## Check
 
