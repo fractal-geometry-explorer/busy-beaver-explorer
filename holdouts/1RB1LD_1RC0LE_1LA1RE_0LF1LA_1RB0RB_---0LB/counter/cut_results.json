@@ -1,0 +1,378 @@
+[
+ {
+  "reach_at_cut": 50,
+  "reserve_kept": 0,
+  "outcome": "era change",
+  "turns_after_cut": 5473281,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 50,
+  "reserve_kept": 5,
+  "outcome": "era change",
+  "turns_after_cut": 5939221,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 51,
+  "reserve_kept": 0,
+  "outcome": "halt",
+  "turns_after_cut": 10236930
+ },
+ {
+  "reach_at_cut": 51,
+  "reserve_kept": 5,
+  "outcome": "era change",
+  "turns_after_cut": 26849811,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 53,
+  "reserve_kept": 0,
+  "outcome": "era change",
+  "turns_after_cut": 20948337,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 53,
+  "reserve_kept": 5,
+  "outcome": "era change",
+  "turns_after_cut": 39280127,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 54,
+  "reserve_kept": 0,
+  "outcome": "halt",
+  "turns_after_cut": 14869846
+ },
+ {
+  "reach_at_cut": 54,
+  "reserve_kept": 5,
+  "outcome": "era change",
+  "turns_after_cut": 51986167,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 56,
+  "reserve_kept": 0,
+  "outcome": "halt",
+  "turns_after_cut": 70313334
+ },
+ {
+  "reach_at_cut": 56,
+  "reserve_kept": 5,
+  "outcome": "halt",
+  "turns_after_cut": 173107830
+ },
+ {
+  "reach_at_cut": 57,
+  "reserve_kept": 0,
+  "outcome": "era change",
+  "turns_after_cut": 64452657,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 57,
+  "reserve_kept": 5,
+  "outcome": "era change",
+  "turns_after_cut": 77006969,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 58,
+  "reserve_kept": 0,
+  "outcome": "halt",
+  "turns_after_cut": 71023488
+ },
+ {
+  "reach_at_cut": 58,
+  "reserve_kept": 5,
+  "outcome": "era change",
+  "turns_after_cut": 85695761,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 60,
+  "reserve_kept": 0,
+  "outcome": "era change",
+  "turns_after_cut": 59832191,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 60,
+  "reserve_kept": 5,
+  "outcome": "era change",
+  "turns_after_cut": 66463531,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 62,
+  "reserve_kept": 0,
+  "outcome": "era change",
+  "turns_after_cut": 135563919,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 62,
+  "reserve_kept": 5,
+  "outcome": "era change",
+  "turns_after_cut": 343310313,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 64,
+  "reserve_kept": 0,
+  "outcome": "halt",
+  "turns_after_cut": 115494014
+ },
+ {
+  "reach_at_cut": 64,
+  "reserve_kept": 5,
+  "outcome": "halt",
+  "turns_after_cut": 534960122
+ },
+ {
+  "reach_at_cut": 50,
+  "reserve_kept": 4,
+  "outcome": "era change",
+  "turns_after_cut": 28184595,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 50,
+  "reserve_kept": 6,
+  "outcome": "era change",
+  "turns_after_cut": 26221587,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 50,
+  "reserve_kept": 7,
+  "outcome": "era change",
+  "turns_after_cut": 26859045,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 51,
+  "reserve_kept": 4,
+  "outcome": "era change",
+  "turns_after_cut": 26212353,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 51,
+  "reserve_kept": 6,
+  "outcome": "halt",
+  "turns_after_cut": 59257738
+ },
+ {
+  "reach_at_cut": 51,
+  "reserve_kept": 7,
+  "outcome": "era change",
+  "turns_after_cut": 39333897,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 53,
+  "reserve_kept": 4,
+  "outcome": "halt",
+  "turns_after_cut": 59203968
+ },
+ {
+  "reach_at_cut": 53,
+  "reserve_kept": 6,
+  "outcome": "era change",
+  "turns_after_cut": 51997431,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 53,
+  "reserve_kept": 7,
+  "outcome": "era change",
+  "turns_after_cut": 43468465,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 54,
+  "reserve_kept": 4,
+  "outcome": "era change",
+  "turns_after_cut": 39268863,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 54,
+  "reserve_kept": 6,
+  "outcome": "era change",
+  "turns_after_cut": 43457201,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 54,
+  "reserve_kept": 7,
+  "outcome": "halt",
+  "turns_after_cut": 173197046
+ },
+ {
+  "reach_at_cut": 56,
+  "reserve_kept": 4,
+  "outcome": "era change",
+  "turns_after_cut": 43367985,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 56,
+  "reserve_kept": 6,
+  "outcome": "era change",
+  "turns_after_cut": 77078905,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 56,
+  "reserve_kept": 7,
+  "outcome": "era change",
+  "turns_after_cut": 85836553,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 57,
+  "reserve_kept": 4,
+  "outcome": "halt",
+  "turns_after_cut": 173035894
+ },
+ {
+  "reach_at_cut": 57,
+  "reserve_kept": 6,
+  "outcome": "era change",
+  "turns_after_cut": 85764617,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 57,
+  "reserve_kept": 7,
+  "outcome": "halt",
+  "turns_after_cut": 268167254
+ },
+ {
+  "reach_at_cut": 58,
+  "reserve_kept": 4,
+  "outcome": "era change",
+  "turns_after_cut": 76938113,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 58,
+  "reserve_kept": 6,
+  "outcome": "halt",
+  "turns_after_cut": 268098398
+ },
+ {
+  "reach_at_cut": 58,
+  "reserve_kept": 7,
+  "outcome": "era change",
+  "turns_after_cut": 66475577,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 60,
+  "reserve_kept": 4,
+  "outcome": "halt",
+  "turns_after_cut": 268086352
+ },
+ {
+  "reach_at_cut": 60,
+  "reserve_kept": 6,
+  "outcome": "halt",
+  "turns_after_cut": 198080638
+ },
+ {
+  "reach_at_cut": 60,
+  "reserve_kept": 7,
+  "outcome": "era change",
+  "turns_after_cut": 343583787,
+  "block_absorbed": 44,
+  "new_block": 1
+ },
+ {
+  "reach_at_cut": 62,
+  "reserve_kept": 4,
+  "outcome": "halt",
+  "turns_after_cut": 197807164
+ },
+ {
+  "reach_at_cut": 62,
+  "reserve_kept": 6,
+  "outcome": "halt",
+  "turns_after_cut": 494745920
+ },
+ {
+  "reach_at_cut": 62,
+  "reserve_kept": 7,
+  "outcome": "halt",
+  "turns_after_cut": 535779256
+ },
+ {
+  "reach_at_cut": 64,
+  "reserve_kept": 4,
+  "outcome": "halt",
+  "turns_after_cut": 493926786
+ },
+ {
+  "reach_at_cut": 64,
+  "reserve_kept": 6,
+  "outcome": "no event yet",
+  "turns_after_cut": 400000000
+ },
+ {
+  "reach_at_cut": 64,
+  "reserve_kept": 7,
+  "outcome": "no event yet",
+  "turns_after_cut": 300000000
+ },
+ {
+  "reach_at_cut": 66,
+  "reserve_kept": 4,
+  "outcome": "no event yet",
+  "turns_after_cut": 200000000
+ },
+ {
+  "reach_at_cut": 66,
+  "reserve_kept": 6,
+  "outcome": "no event yet",
+  "turns_after_cut": 100000000
+ },
+ {
+  "reach_at_cut": 66,
+  "reserve_kept": 7,
+  "outcome": "no event yet",
+  "turns_after_cut": 0
+ }
+]

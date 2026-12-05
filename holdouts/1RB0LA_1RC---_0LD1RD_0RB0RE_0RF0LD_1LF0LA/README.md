@@ -58,7 +58,7 @@ The pass map and the wall and collapse events are still not proved.
 ## Phase 3 results
 
 `lean/HaltIff.lean` (hand-written, kernel): `halts_iff_crit`: HaltsFromBlank <-> the run reaches a configuration
-`D>0 1`. The proof is the invariant `Safe` (while no such configuration has occurred, A on a 0 has a 0 on its right and B reads a 0),
+`D>0 1`; `halts_iff_crit2`: HaltsFromBlank <-> the run reaches `C>1 0 1`. The proof is the invariant `Safe` (while no such configuration has occurred, A on a 0 has a 0 on its right and B reads a 0),
 kept by every step from a non-critical configuration (`safe_step`).
 `c/crit.c` counts how often state D reads a 0 and what is right of it (numbers above).
 
@@ -112,6 +112,54 @@ machine never reaches busycoq's main counter shape (base digit D2): every counte
 Its counters keep growing (74 digits seen), and like the holdout it leaves a trail of `1^(k+2) 0 1 1 0` blocks left of
 the wall. Its epoch map has not been worked out.
 
+### Epoch structure: a binary counter of epochs (5 December 2026, thread "Study the Translated Counter sibling")
+
+`py/packets.py` (built on the holdout's `busycoq/jumpsim.py`) follows the run through 4·10^8 jump-simulator macro steps
+(32 epochs, counters up to 139 digits, gaps near 2^272 cells). The picture:
+
+- **Restart.** Every epoch starts on a blank left half: the head stands on a 0 and the tape right of it is the seed
+  `0^6 1^6 0^6 1^9 0 1^7` (the word busycoq's `exhaust` leaves, in this machine's version) followed by a **stack of
+  packets**. All 32 restarts in 4·10^8 macro steps have exactly this seed; the left end of the tape is
+  blank each time (unlike the holdout 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA, whose restarts keep a frozen prefix).
+- **Packets.** A packet is a staircase of gaps `0^(2^(2k+1)-2) 1^6`, k = m down to 2, then the tail `0^6 1^9 0 1^7`,
+  in front of it one to five irregular gaps (`2^14-5902`, `2^14-5971`, `2^15+736`, `2^15-164`, `~2^29`, `~2^31`, ...: the
+  remains of earlier walls and of the debris block `1^10536 0 1^2 0`).
+- **Climb.** The counter is busycoq's translated counter with the lone top (`TLone`; it never gets the `TDig D2` base of
+  busycoq's main epochs). It eats the gap in front of it by `count_maxQ` jumps; at each marker `1^6` it absorbs the marker
+  as a new digit (busycoq's `absorb` rule) and goes on into the next gap. Gaps of both parities occur (10413 is odd) and
+  both are absorbed.
+- **Peak and descent.** When the counter reaches its maximum `1 2^(n-1)` before the next marker (a long gap, or blank tape
+  after the last packet, where it first grows by 3 or 4 digits), it **descends**: each step drops one digit, leaves the block
+  `1^(2^(2n+1)) 0 1^2 0` left of the new wall and puts the wall at **2^(2n+1) - 3n - 6** for the new digit count n
+  (579 of 579 pure descents in 4·10^8 macro steps; 548 of 548 later trail blocks have size 2^(2n+3); the first block of a
+  descent is the irregular peak wall).
+- **Sweep.** At n = 2 the head sweeps left over the trail and turns each block `1^(2^(2k+1)) 0 1^2 0` into a marker and gap
+  `1^6 0^(2^(2k+1)-2)` on the right, down to the left end of the tape (busycoq's `sweep`). So every descent from n digits
+  pushes a new packet of height about n onto the stack, and the next epoch starts with the seed again.
+- **The epochs count in binary.** The largest counter of epoch j depends only on how often 2 divides j, like the ruler
+  sequence. The 31 epochs of the first 4·10^8 macro steps peak at
+  `7 15 7 31 7 16 7 67 7 16 7 33 7 16 7 136 7 16 7 34 7 16 7 67 7 16 7 34 7 16 7`: odd epochs reach 7 digits, epochs
+  2 mod 4 reach 15 then 16, epochs 4 mod 8 reach 31, 33, 34, 34, epochs 8 mod 16 reach 67, and epoch 16 reaches 136.
+  The peak roughly doubles per level, so epoch 2^v builds a counter of about 2^(v+3) digits and needs about 4^(2^(v+3))
+  increments: a double-exponential binary counter of epochs, with no sign of an end.
+
+**Halting.** `lean/HaltIff.lean` now also proves `halts_iff_crit2` (kernel): the machine halts if and only if the run
+reaches `C>1 0 1`, the head in state C on a 1 with `0 1` to its right. (D is entered by C0 and E1, which move left and
+leave a 0 right of the head, and by C1, which moves right; so `D>0 1` must follow `C>1 0 1`.) In the jump simulation state C
+reads a 1 148,028,491 times in 2·10^9 macro steps (`py/packets.py nearmiss 2e9`, 32 restarts). The next cell is a 1
+148,028,206 times and blank tape 13 times. A 0 follows only 272 times: then the next 1 is 4, 5 or 19 cells away (32 times
+each, all inside the restart seed, the same three tapes every time) or at least 10,409 cells away (176 times, the head
+at the front of the counter facing a gap). `C>1 0 1` never occurs, nor any `C>1 0^k 1` with k < 4. The counter jumps are
+busycoq's `count_maxQ`, whose hypotheses hold for this machine (above), so no halt hides inside them.
+
+**What a non-halting proof needs.** Restart, absorb, descent and sweep as lemmas for every length (the descent and sweep
+are close to busycoq's; the absorb at both gap parities and the climb across a packet are new), then an invariant over the
+packet stack: every gap is either `2^(2k+1)-2` or one of the irregular head gaps, and the counter value with which the
+climb arrives at each marker. The halts-iff rule above says the proof only has to show that each restart replays the
+same seed, since every other `C>1` reading meets a 1 or a long gap. The irregular head gaps are the part without a formula
+yet: their values (2^15+736, 2^15-164, 2^15-2864, 2^33-272, 2^33+1276, 2^33-4916, ...) come from the peak walls and need
+the climb's exact counter arithmetic.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html)
@@ -121,6 +169,9 @@ the wall. Its epoch map has not been worked out.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/lean/check.sh
+python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py laws 2e7       # restart seed, descent and trail laws, ~10 s
+python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py restarts 2e7   # the packet stack at every restart
+python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py nearmiss 2e9   # every C>1 with a 0 next to it, ~25 min
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/passmap.py 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA 1000000000   # the pass map, ~1 min
 gcc -O2 -o /tmp/crit holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/c/crit.c && /tmp/crit 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA 1000000000 D   # how often D reads a 0 (add `show` for the tapes)
 ```

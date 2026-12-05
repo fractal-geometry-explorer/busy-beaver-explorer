@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "progress",
+ "title": "The translated-counter sibling is a binary counter of epochs",
+ "text": "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA restarts every epoch from the same seed on a blank left half, climbs busycoq's translated base-4 counter through a stack of gap packets (gaps 2^(2k+1)-2), peaks, falls with the wall at 2^(2n+1)-3n-6 and sweeps a new packet onto the stack. The peaks follow the ruler sequence 7, 15, 7, 31, 7, 16, 7, 67, ..., 136 digits. Lean now proves that the machine halts if and only if the run reaches C>1 0 1; in 2e9 jump-simulator steps that pattern never occurs, and C reads a 1 with a 0 next to it only inside the restart seed or in front of a gap of at least 10,409 cells.",
+ "rests": "Lean kernel for the halting criterion; jump simulation (busycoq's count_maxQ jumps) for the epoch laws",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA"
+ ]
+}

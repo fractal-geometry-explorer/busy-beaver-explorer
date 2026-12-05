@@ -77,29 +77,6 @@ def lstep : Bool × Nat → Sig × List (Nat × Nat) → Sig × List (Nat × Nat
   | (true, c), (.Bz (n + 1), Fs) => (.C, (c + 6, 0) :: (0, 0) :: (0, 0) :: (0, 0) :: (0, n) :: Fs)
   | _, s => s
 
-/-- The signals that occur: `C` comes with at least one finished level, `Bv n` has `n ≥ 1`, `Bz n` has `n ≥ 6`. -/
-def Good : Sig × List (Nat × Nat) → Prop
-  | (.C, Fs) => Fs ≠ []
-  | (.Bv n, _) => 1 ≤ n
-  | (.Bz n, _) => 6 ≤ n
-
-theorem good_lstep (z : Bool × Nat) (s : Sig × List (Nat × Nat)) (h : Good s) : Good (lstep z s) := by
-  obtain ⟨b, c⟩ := z
-  obtain ⟨σ, Fs⟩ := s
-  cases b <;> cases σ with
-  | C => simp [lstep, Good]
-  | Bv n =>
-    simp only [Good] at h
-    first
-    | (obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩; simp [lstep, Good])
-    | simp [lstep, Good]
-  | Bz n =>
-    simp only [Good] at h
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-    first
-    | simp [lstep, Good]
-    | (show Good (lstep _ (Sig.Bz (m + 5 + 1), Fs)); simp [lstep, Good])
-
 theorem enc_head (a b : Nat) (R : Tape) : ∃ T, enc a b R = cons true T := by
   cases a with
   | zero => exact ⟨_, rfl⟩
@@ -108,6 +85,31 @@ theorem enc_head (a b : Nat) (R : Tape) : ∃ T, enc a b R = cons true T := by
 theorem encs_head (f : Nat × Nat) (Fs : List (Nat × Nat)) (R : Tape) : ∃ T, encs (f :: Fs) R = cons true T := by
   obtain ⟨a, b⟩ := f
   exact enc_head a b _
+
+/-- The signals that occur: `C` comes with a tape that starts with `1` (at least one finished level, or a tape end
+that starts with `1`), `Bv n` has `n ≥ 1`, `Bz n` has `n ≥ 6`. -/
+def Good : Sig × List (Nat × Nat) → Tape → Prop
+  | (.C, Fs), R => ∃ T, encs Fs R = cons true T
+  | (.Bv n, _), _ => 1 ≤ n
+  | (.Bz n, _), _ => 6 ≤ n
+
+theorem good_lstep (z : Bool × Nat) (s : Sig × List (Nat × Nat)) (R : Tape) (h : Good s R) :
+    Good (lstep z s) R := by
+  obtain ⟨b, c⟩ := z
+  obtain ⟨σ, Fs⟩ := s
+  cases b <;> cases σ with
+  | C => simp only [lstep, Good]; omega
+  | Bv n =>
+    simp only [Good] at h
+    first
+    | (obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩; simp only [lstep, Good]; omega)
+    | (simp only [lstep, Good]; exact encs_head _ _ _)
+  | Bz n =>
+    simp only [Good] at h
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
+    first
+    | (simp only [lstep, Good]; omega)
+    | (show Good (lstep _ (Sig.Bz (m + 5 + 1), Fs)) R; simp only [lstep, Good]; exact encs_head _ _ _)
 
 /-! The pieces in these words. -/
 
@@ -137,19 +139,14 @@ theorem tickQ (b : Nat) (X R : Tape) :
   simp only [encs, enc, W, V, nf_succ, nf_app3, nf_zero, nf_W, nf_V] at h ⊢
   exact h
 
-theorem lpass (z : Bool × Nat) (s : Sig × List (Nat × Nat)) (h : Good s) (X R : Tape) :
+theorem lpass (z : Bool × Nat) (s : Sig × List (Nat × Nat)) (X R : Tape) (h : Good s R) :
     ∃ k, steps k ⟨Zl z X, s.1.tape (encs s.2 R), s.1.st⟩ =
       some ⟨X, (lstep z s).1.tape (encs (lstep z s).2 R), (lstep z s).1.st⟩ := by
   obtain ⟨b, c⟩ := z
   obtain ⟨σ, Fs⟩ := s
   cases σ with
   | C =>
-    simp only [Good] at h
-    obtain ⟨f, Fs', rfl⟩ : ∃ f Fs', Fs = f :: Fs' := by
-      cases Fs with
-      | nil => exact absurd rfl h
-      | cons f Fs' => exact ⟨f, Fs', rfl⟩
-    obtain ⟨T, hT⟩ := encs_head f Fs' R
+    obtain ⟨T, hT⟩ := h
     cases b
     · have e := lC0 c X T
       rw [rotV (c + 5)] at e
@@ -183,9 +180,9 @@ theorem lpass (z : Bool × Nat) (s : Sig × List (Nat × Nat)) (h : Good s) (X R
 
 /-- The carry: the crossed levels `Zs`, then a part `T` that the carry turns back from with the signal and finished
 levels `s0` (a tick, or anything proved like one), whatever is left of the head. -/
-theorem carry_run (Zs : List (Bool × Nat)) (s0 : Sig × List (Nat × Nat)) (hs0 : Good s0) (T R : Tape)
+theorem carry_run (Zs : List (Bool × Nat)) (s0 : Sig × List (Nat × Nat)) (T R : Tape) (hs0 : Good s0 R)
     (hT : ∀ X, ∃ k, steps k ⟨X, T, .A⟩ = some ⟨X, s0.1.tape (encs s0.2 R), s0.1.st⟩) (X : Tape) :
-    Good (Zs.foldr lstep s0) ∧
+    Good (Zs.foldr lstep s0) R ∧
     ∃ k, steps k ⟨X, encs (Zs.map zlev) T, .A⟩ =
       some ⟨X, (Zs.foldr lstep s0).1.tape (encs (Zs.foldr lstep s0).2 R), (Zs.foldr lstep s0).1.st⟩ := by
   induction Zs generalizing X with
@@ -193,8 +190,8 @@ theorem carry_run (Zs : List (Bool × Nat)) (s0 : Sig × List (Nat × Nat)) (hs0
   | cons z Zs ih =>
     obtain ⟨hg, k₂, h₂⟩ := ih (Zl z X)
     obtain ⟨k₁, h₁⟩ := rpass z X (encs (Zs.map zlev) T)
-    obtain ⟨k₃, h₃⟩ := lpass z _ hg X R
-    refine ⟨good_lstep z _ hg, k₁ + (k₂ + k₃), ?_⟩
+    obtain ⟨k₃, h₃⟩ := lpass z _ X R hg
+    refine ⟨good_lstep z _ R hg, k₁ + (k₂ + k₃), ?_⟩
     have e : encs ((z :: Zs).map zlev) T = enc (zlev z).1 (zlev z).2 (encs (Zs.map zlev) T) := by
       simp [encs]
     rw [e]
