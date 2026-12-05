@@ -139,9 +139,25 @@ hypotheses: bounded tape rules, a merge chain (`mg0`, `mchain`, `mrec`); the fin
   is used). busycoq's machine leaves `0^10 1^12 0111` there. This holdout leaves `0^10 1^12 001111` (two cells wider),
   and the sibling leaves `0^10 1^9 0 1^7`. The words after the merge then differ too, so every later epoch starts from a
   different counter (the epochs end at other places: see `c/crit.c`).
-- **What a proof needs:** a version of `Section Gen` whose exhaust and merge hypotheses use the holdout's words, and the
-  epoch-to-epoch level arithmetic (`Lvl`, `step17` to `stepO_all` in busycoq's file) redone for the counter those
-  words produce. Every rule inside an epoch carries over unchanged.
+- **What a proof needs:** a new level invariant that carries the trail left of the wall, and new
+  epoch lemmas for the machine's own level map. busycoq's rules inside an epoch and its counting lemmas carry over
+  unchanged; its `Step` and `Glue` sections (about 2,500 lines, tuned to its own machine) do not.
+
+### Epoch map from jump simulation (5 December 2026, later)
+
+`busycoq/jumpsim.py` simulates with run-length tapes and jumps whole counting phases with busycoq's lemma
+`count_maxQ` (inside `Section Gen`; it does not use `exhaust`, so it holds here). `busycoq/jumpcheck.py` replays each
+jump by plain simulation (the first jumps all match). Main-counter epochs (base digit D2, counter at its maximum):
+
+| machine | digits at each main epoch | left of the wall |
+|---|---|---|
+| busycoq's `1RB0LA_1RC---_0LD1RD_1RA0RE_0RF1RC_1LF0LA` | 7, 16, 34, 70, 142 (n → 2n+2) | always blank |
+| this holdout | 7, 22, 52 (n → 2n+8) | a growing trail |
+
+The trail left of the wall, outer to inner: at 7 digits `1^3 0 1^2 0 1^5 0`; at 22 digits that plus `1^1322 0 1^2 0`;
+at 52 digits that plus `1^8630 0 1^2 0 1^137382806 0 1^2 0`. The added blocks have the shape `1^(k+2) 0 1 1 0` of
+busycoq's stage-2 trail (`S2T`), which busycoq's machine sweeps away later; here part of it stays.
+So the proof is not a re-parametrisation: busycoq's level invariant (`LevD`, `Pc`) needs blank tape left of the wall.
 
 ## Pages
 

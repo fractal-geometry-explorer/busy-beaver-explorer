@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "progress",
+ "title": "The translated-counter neighbour has its own epoch map, n → 2n+8",
+ "text": "A run-length simulator that jumps whole counting phases with busycoq's proved counting lemma shows that 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA reaches main counter epochs with 7, 22 and 52 digits (busycoq's machine: 7, 16, 34, 70, 142) and leaves a growing trail left of the wall. Its sibling 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA only builds lone-top counters. A proof needs a new level invariant, not new numbers in busycoq's.",
+ "rests": "Simulation with jumps by a Coq-proved lemma, each early jump replayed by plain simulation",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA",
+  "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA"
+ ]
+}

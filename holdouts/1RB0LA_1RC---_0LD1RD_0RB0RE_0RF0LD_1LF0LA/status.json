@@ -103,6 +103,12 @@
    "where": "<code>holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/TCNeighbour.v</code> (needs busycoq BB6 69c20cb)"
   },
   {
+   "level": "trusted",
+   "title": "No main counter epoch: only lone-top counters",
+   "text": "The jump simulation of the neighbouring holdout's folder shows that this machine's counters all have the lone top (<code>TLone</code>), never busycoq's base digit D2, and keep growing (74 digits seen) without a halt.",
+   "where": "<code>holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/jumpsim.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Lean reduces the question to one pattern: the machine halts if and only if the run reaches <code>D&gt;0 1</code> (<code>halts_iff_crit</code>). Missing for a non-halting proof: Lean proofs of the pass rules for every list (they are recursive, so they need an induction on the list), and above all a rule for the passes that reach the wall, where the wall is erased, the structure restarts from the left end of the tape and later absorbs its own debris. Only a few such restarts have been seen, so their rule has to be derived from the machine, not fitted to data.",

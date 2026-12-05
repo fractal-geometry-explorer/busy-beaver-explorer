@@ -182,6 +182,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Of the 1,311,509 pairs of consecutive wall visits in the first 10<sup>9</sup> steps, 1,270,317 are exactly one pass derivable in the proved relation (460,247 ending with the new empty block, 321,518 with a merge, 243,654 with the tail splitting off, 122,579 with a split, 122,319 with the split of a block of size 2) and 27 are two or three such passes in a row (visits between them not recorded). Not covered: 41,162 pairs of the shape <code>2 0 1 Y</code>, and 3 where <code>1 0</code> stands at the wall. No pair contradicts the relation.</p>
         <p class="where"><code>py/passrel.py</code></p>
       </div>
+      <div class="card">
+        <h3>Main counter epochs at 7, 22 and 52 digits (n &rarr; 2n+8)</h3>
+        <p>A run-length simulation that jumps whole counting phases with busycoq's proved lemma <code>count_maxQ</code> reaches main-counter epochs with 7, 22 and 52 digits and no halt, while busycoq's machine goes 7, 16, 34, 70, 142. Each epoch leaves part of a trail of <code>1^(k+2) 0 1 1 0</code> blocks left of the wall, which busycoq's invariant does not allow.</p>
+        <p class="where"><code>holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/jumpsim.py</code>, <code>jumpcheck.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

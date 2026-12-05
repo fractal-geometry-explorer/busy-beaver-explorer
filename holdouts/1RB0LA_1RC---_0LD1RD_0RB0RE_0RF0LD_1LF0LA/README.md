@@ -101,9 +101,16 @@ hypotheses: bounded tape rules, a merge chain (`mg0`, `mchain`, `mrec`); the fin
   is used). busycoq's machine leaves `0^10 1^12 0111` there. This holdout leaves `0^10 1^12 001111` (two cells wider),
   and the sibling leaves `0^10 1^9 0 1^7`. The words after the merge then differ too, so every later epoch starts from a
   different counter (the epochs end at other places: in the run of this machine they also differ from both).
-- **What a proof needs:** a version of `Section Gen` whose exhaust and merge hypotheses use the holdout's words, and the
-  epoch-to-epoch level arithmetic (`Lvl`, `step17` to `stepO_all` in busycoq's file) redone for the counter those
-  words produce. Every rule inside an epoch carries over unchanged.
+- **What a proof needs:** a new level invariant that carries the trail left of the wall, and new
+  epoch lemmas for the machine's own level map. busycoq's rules inside an epoch and its counting lemmas carry over
+  unchanged; its `Step` and `Glue` sections (about 2,500 lines, tuned to its own machine) do not.
+
+### Epoch map from jump simulation (5 December 2026, later)
+
+The jump simulator in the holdout's folder (`../1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/jumpsim.py`) shows that this
+machine never reaches busycoq's main counter shape (base digit D2): every counter it builds has the lone top (`TLone`).
+Its counters keep growing (74 digits seen), and like the holdout it leaves a trail of `1^(k+2) 0 1 1 0` blocks left of
+the wall. Its epoch map has not been worked out.
 
 ## Pages
 
