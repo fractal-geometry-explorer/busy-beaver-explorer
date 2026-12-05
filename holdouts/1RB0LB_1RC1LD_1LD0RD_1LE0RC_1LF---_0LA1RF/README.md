@@ -33,6 +33,18 @@ One row every 5 visits of the head to the right end (time runs down), 2.8·10^7 
 
 As in the mirrored machine, the head shuttles out from the right end and turns back at a defect or passes it depending on the defect's shape, so the defects act as the digits of a counter. The right end (the fast-growing side) is a glider gun; the gliders drift left, merge, and accumulate near the left end, which grows by a few cells in rare bursts (33 in 3·10^9 steps). A halt (E reading 1) needs a defect of the right shape where the head turns.
 
+## Particle model
+
+### The same particles, from another start
+
+Mirrored, the configurations of this machine at its returns to the right end (state C) are configurations of 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB. The particle model of that machine (`holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/particles.py`, with the option `mirror`) reproduces this run too, unchanged: every one of the 49,962 returns up to 10^10 steps is predicted exactly from the one before, and run on its own from step 629 the model equals the exact macro simulator at all 6,375 checkpoints up to 10^16 steps (64 million returns).
+
+So the two machines are one particle system started from two different sets of gliders: the same seven-shape glider, the same speeds (3.714, 1.061, 0.303, … cells per return, measured), the same births at odd returns (43 up to 10^10 steps, 100 in a free run of 35 million returns). They never share a configuration up to 10^10 steps, so each remains its own halting question.
+
+![glider tracks](../../pages/holdouts/1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF/particles.png)
+
+The particle model run for 35 million returns, tape mirrored (so the right of the picture is this machine's left end): one dot per glider every 20,000 returns, by distance from that end (log scale); time runs down. Orange: births.
+
 ## What is established
 
 | level | claim | where |
@@ -44,15 +56,16 @@ As in the mirrored machine, the head shuttles out from the right end and turns b
 | trusted | **Same table as 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB, mirrored.** Mirror the moves of 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB and rename its states A→C, B→D, C→E, D→F, E→A, F→B: the result is this table. Only the start state differs (this machine starts where the other would be in E). | `py/mirror.py` |
 | kernel | **The two sweeps over the background.** Going left, B crosses `(1^8 00)^n` in 30n steps and leaves `((011)^3 0)^n`; going right, D crosses `((011)^3 0)^n` in 38n steps and leaves `(1^4 00 1^4)^n`. | `b_sweep`, `d_sweep`, `lean/Rules.lean` |
 | trusted | **The left end grows in rare events.** Up to 3·10^9 steps the left end grows in 33 bursts (at steps 5230, 11061, 24512, …, 854869638, 1183687075, 1640256864). | `py/analyse.py records` |
+| trusted | **The particle model of the mirror machine reproduces this run.** Mirrored, the returns of this machine to its right end are configurations of 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB; that machine's particle model predicts every one of the 49,962 returns from step 629 to 10^10 exactly, and run on its own equals the exact macro simulator at 6,375 checkpoints up to 10^16 steps. Glider speeds and births are the same (43 births up to 10^10 steps). | `holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/particles.py check mirror 1e10`, `far mirror 1e16` |
 | heuristic | **Gliders, merges and a counter.** The defect picture is the mirror image of the other machine's: gliders are born at the right end, travel left, merge and pile up near the left end. | the picture `pages/holdouts/1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF/defects.png` |
 | heuristic | **Growth shape: exp/sqrt.** Left of the start, the visited part of the tape grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a counter or of a Collatz-like map whose values are written on the tape (fitted exponent 0.113). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a bouncer-like shape) (fitted exponent 0.552). | `tools/py/bbtools/triage.py` |
-| open | **Does it halt from blank tape?.** Not known. Next step: Analyse 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB first; the glider catalogue and its rules carry over by the mirror symmetry. | README.md, Further work |
+| open | **Does it halt from blank tape?.** Not known. Next step: The particle model of 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB applies unchanged (see there): it reduces the run to gliders, merges and births, each a short exact run. Show that the glider shapes that can occur form a finite set whose local runs do not halt (about 200 occur up to 10^10 steps), or find a merge that brings a defect into the left end's reaction zone. | README.md, Further work |
 
 Levels: kernel = checked by Lean's kernel; native = Lean with `native_decide`; trusted = a computation in this repository (C or Python) that is not formally verified; heuristic = an argument or an observation of pictures, not a proof.
 
 ## Further work
 
-Analyse 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB first; the glider catalogue and its rules carry over by the mirror symmetry.
+The particle model of 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB applies unchanged (see there): it reduces the run to gliders, merges and births, each a short exact run. Show that the glider shapes that can occur form a finite set whose local runs do not halt (about 200 occur up to 10^10 steps), or find a merge that brings a defect into the left end's reaction zone.
 
 ## First look
 

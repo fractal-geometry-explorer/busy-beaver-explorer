@@ -70,6 +70,30 @@
    "where": "<code>py/analyse.py excursions</code>"
   },
   {
+   "level": "trusted",
+   "title": "A particle model reproduces the run",
+   "text": "Computing each return from the previous one glider by glider, with an exact run of the machine on a short window around each glider the head reaches, gives the machine's configuration at every one of the 55,393 returns of the head to the left end from step 1,045 to 10<sup>10</sup>; run on its own it equals the exact macro simulator at 5,335 checkpoints up to 10<sup>16</sup> steps.",
+   "where": "<code>py/particles.py check 1e10</code>, <code>py/particles.py far 1e16</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Each glider visit, for every distance",
+   "text": "15 theorems: from the left end with a+1 background words before a glider and b+2 after it, the head reaches the next return with the glider in its next shape (seven shapes and four variants), including the odd returns through the right end <code>1^12</code> that make the left end emit a new glider, for every a and b.",
+   "where": "<code>g0_turn</code> &hellip; <code>end_absorb</code>, <code>lean/Gliders.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Glider speeds",
+   "text": "A glider passes the head on 2 of its 7 shapes and moves 26 cells per 7 visits, so glider k moves at (26/7)(2/7)<sup>k&minus;1</sup> cells per return; in a free run of 35 million returns the medians are 3.7145, 1.0611, 0.3032, 0.0868, 0.0247, 0.0072 (model 3.7143, 1.0612, 0.3032, 0.0866, 0.0248, 0.0071).",
+   "where": "<code>py/particles.py long</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "New gliders come exactly from odd returns",
+   "text": "A return sweep shifted by 3 cells (made by the right end in state <code>1^12</code> or by a few merged pairs) makes the left end emit a glider <code>1^4 00 1^12 00</code>, and every new glider comes from one: 49 up to 10<sup>10</sup> steps, 112 in 35 million returns (80 from the right end <code>1^12</code>).",
+   "where": "<code>py/particles.py long</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Gliders, merges and a counter",
    "text": "In the defect picture gliders leave the left end, travel right at about 0.4 words per return of the head to the left end, slow down, merge with each other and pile up as nearly stationary defects some 50&ndash;400 words from the right end. The time between bursts grows irregularly (ratios 1.1 to 2.5), which is why the right side grows like a logarithm while the left grows like a square root.",
@@ -96,7 +120,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Next step: Catalogue the glider shapes and their speeds, the merge rules, the reaction of the left end to an arriving signal and of the right end to an arriving glider; with that catalogue the run becomes a particle system that a program can accelerate (one step per glider event instead of per sweep), and the question becomes whether a defect of the right shape can ever reach the left end. <b>Next step (5 December 2026).</b> Build the particle model: catalogue the glider shapes and speeds, the merge rules, the left end's reaction to an arriving signal and the right end's reaction to an arriving glider, check the model event for event against the exact macro run, and accelerate by glider events. The question then becomes whether a defect of the right shape can ever reach the left end. Its mirror twin 1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF is the same dynamics from another start state, so the model serves both. The region-memo run started on 19 November has no recorded result and is worth finishing.",
+   "text": "Not known. Next step: The particle model (py/particles.py) reduces the run to gliders, merges and births, each a short exact run. Show that the glider shapes that can occur form a finite set whose local runs do not halt (about 200 occur up to 10<sup>10</sup> steps), or find a merge that brings a defect into the left end's reaction zone.",
    "where": "README.md, Further work"
   },
   {
@@ -112,8 +136,9 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB 1000000000",
   "python3 holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/rules.py      # rewrites lean/Rules.lean",
   "python3 holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/analyse.py image   # the defect picture",
-  "python3 holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/rules.py      # rewrites lean/Rules.lean",
-  "python3 holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/analyse.py image   # the defect picture"
+  "python3 holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/particles.py check 1e10    # every return of the direct run, ~1 min",
+  "python3 holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/particles.py far 1e16      # free model vs exact macro simulator, ~12 min",
+  "python3 holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/gliders_lean.py   # rewrites lean/Gliders.lean"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine bounces between the ends of its tape, and its tape is a long repeated word with a few defects in it. The defects move like particles: a glider gun at one end, slow collisions in the middle, and a slowly growing pile at the other end. This page shows the particles and what is proved.",
@@ -177,11 +202,18 @@
     ]
    },
    {
-    "id": "next",
-    "eyebrow": "Next",
-    "heading": "What to try next",
+    "id": "particles",
+    "eyebrow": "Particle model",
+    "heading": "Seven shapes, a carry and a birth",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> Build the particle model: catalogue the glider shapes and speeds, the merge rules, the left end's reaction to an arriving signal and the right end's reaction to an arriving glider, check the model event for event against the exact macro run, and accelerate by glider events. The question then becomes whether a defect of the right shape can ever reach the left end. Its mirror twin 1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF is the same dynamics from another start state, so the model serves both. The region-memo run started on 19 November has no recorded result and is worth finishing.</p>"
+     "<p>Seen at the returns of the head to the left end, the tape is the left end, background words <code>1^8 00</code>, a dozen defects (the gliders) and the right-end word. A small program, <code>py/particles.py</code>, computes the next return from the current one glider by glider: each glider the head reaches changes by an exact run of the machine on a few dozen cells around it. Nothing else is assumed. This model reproduces the machine exactly: at every one of the 55,393 returns up to 10<sup>10</sup> steps it predicts the next configuration, and run on its own from step 1,045 it is equal to the exact macro simulator at all 5,335 checkpoints up to 10<sup>16</sup> steps (53 million returns).</p>",
+     "<p>A lone glider goes through seven shapes. Each visit of the head changes the shape to the next one; two shapes of the seven let the head through, the other five turn it back. So a glider is a digit that passes a carry on 2 of its 7 visits, and over 7 visits it moves 26 cells to the right.</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>shape</th><th>cells</th><th>when the head arrives it</th><th>moves (cells)</th><th>becomes</th></tr></thead><tbody><tr><td>g0</td><td><code>1^16 00</code></td><td>turns back</td><td>+8</td><td>g1</td></tr><tr><td>g1</td><td><code>1^4 00 1^12 00</code></td><td>turns back</td><td>&minus;2</td><td>g2</td></tr><tr><td>g2</td><td><code>1^20 00</code></td><td><b>lets through</b></td><td>+8</td><td>g3</td></tr><tr><td>g3</td><td><code>1^4 00 1^4 00</code></td><td>turns back</td><td>&minus;2</td><td>g4</td></tr><tr><td>g4</td><td><code>1^12 00</code></td><td><b>lets through</b></td><td>+8</td><td>g5</td></tr><tr><td>g5</td><td><code>1^4 0000 1^4 00</code></td><td>turns back</td><td>+8</td><td>g6</td></tr><tr><td>g6</td><td><code>1^4 00</code></td><td>turns back</td><td>&minus;2</td><td>g0</td></tr></tbody></table></div>",
+     "<p>Because glider k+1 is visited on 2 of every 7 visits of glider k, glider k moves at (26/7)&middot;(2/7)<sup>k&minus;1</sup> cells per return: 3.714, 1.061, 0.303, 0.087, 0.025, 0.007 cells per return for the first six. In a free run of 35 million returns the measured medians agree to the fourth digit. Faster gliders catch up with slower ones; when two come within one word they form a merged cluster for a few visits and then either become one glider (most often), separate again (about a third of the time), vanish together (a few times), or send the head back shifted (below).</p>",
+     "<p><b>Odd returns and births.</b> Normally the sweep coming back to the left end is in step with the background. It comes back shifted by 3 cells (an odd return) when the head turned at the right end in the state <code>1^12</code> (the right end then grows by 3 cells and becomes <code>1^4 00 1^4</code>, which turns the head back once and becomes <code>1^12</code> again: a two-state last digit), or when it turned at certain merged pairs such as <code>1^12 0000 1^4 00</code>. A shift of 3 is invisible to most gliders but changes g4 into a short-lived variant (<code>1^4 00 11 00 11 00</code>, <code>1^10 00 11 00</code>, <code>1^6 00</code>, <code>1^8 0000 1^4 00</code>, then g1 again) that passes the carry one visit later. At the left end an odd return is answered, three visits later, by a new glider g1 seven cells from the end: that is the glider gun. Two odd shifts cancel, so the return is either even or odd and the left end only ever sees these two cases. Every birth in the runs comes from an odd return and every odd return makes a birth (49 up to 10<sup>10</sup> steps; 112 in the free run, 80 of them made by the right end <code>1^12</code>).</p>",
+     "<figure style=\"margin:1em 0\"><img src=\"particles.png\" alt=\"glider tracks of the particle model\" style=\"width:100%;max-width:900px;border:1px solid var(--line);background:#fff\"/><figcaption style=\"font-size:0.9em;color:var(--muted)\">The particle model run for 35 million returns (about 4&middot;10<sup>15</sup> steps): one dot per glider every 20,000 returns, by its distance from the right end (log scale); time runs down. New gliders (orange) appear at the left end, run right ever more slowly and merge; about a dozen are alive at any time.</figcaption></figure>",
+     "<p><b>In Lean.</b> <code>lean/Gliders.lean</code> has 15 theorems checked by Lean's kernel, one for each visit: the head starts at the left end with a+1 background words before the glider and b+2 after it, and reaches the next return, for every a and b, with the exact step count. They cover the seven shapes, the four variant shapes, the odd returns through g2 and g4 (with the birth of the new glider), and the two states of the right end.</p>",
+     "<p><b>Halting.</b> In this model the machine can halt only inside one of the local runs. None of the about 200 distinct local runs met so far halts, and the left end, where the README places the only way to halt, sees only even and odd returns, both handled above. What is missing for a proof is a bound on the glider shapes and merges that can occur.</p>"
     ]
    },
    {

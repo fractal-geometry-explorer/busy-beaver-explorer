@@ -64,6 +64,12 @@
    "where": "<code>py/analyse.py records</code>"
   },
   {
+   "level": "trusted",
+   "title": "The particle model of the mirror machine reproduces this run",
+   "text": "Mirrored, the returns of this machine to its right end are configurations of 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB; that machine's particle model predicts every one of the 49,962 returns from step 629 to 10<sup>10</sup> exactly, and run on its own equals the exact macro simulator at 6,375 checkpoints up to 10<sup>16</sup> steps. Glider speeds and births are the same (43 births up to 10<sup>10</sup> steps).",
+   "where": "<code>holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/particles.py check mirror 1e10</code>, <code>far mirror 1e16</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Gliders, merges and a counter",
    "text": "The defect picture is the mirror image of the other machine's: gliders are born at the right end, travel left, merge and pile up near the left end.",
@@ -84,7 +90,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Next step: Analyse 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB first; the glider catalogue and its rules carry over by the mirror symmetry. <b>Next step (5 December 2026).</b> Work on its mirror twin 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB first: the glider catalogue and its particle model carry over by the mirror symmetry, and only the start differs. Then check that the start here enters the same particle system.",
+   "text": "Not known. Next step: The particle model of 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB applies unchanged (see there): it reduces the run to gliders, merges and births, each a short exact run. Show that the glider shapes that can occur form a finite set whose local runs do not halt (about 200 occur up to 10<sup>10</sup> steps), or find a merge that brings a defect into the left end's reaction zone.",
    "where": "README.md, Further work"
   },
   {
@@ -100,8 +106,8 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF 1000000000",
   "python3 holdouts/1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF/py/rules.py      # rewrites lean/Rules.lean",
   "python3 holdouts/1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF/py/analyse.py image   # the defect picture",
-  "python3 holdouts/1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF/py/rules.py      # rewrites lean/Rules.lean",
-  "python3 holdouts/1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF/py/analyse.py image   # the defect picture"
+  "python3 holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/particles.py check mirror 1e10",
+  "python3 holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/particles.py far mirror 1e16"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine is the mirror image of another holdout, 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB, started in a different state: its tape is a repeated word with defects that move like particles between a glider gun at the right end and a slowly growing pile at the left end.",
@@ -155,11 +161,13 @@
     ]
    },
    {
-    "id": "next",
-    "eyebrow": "Next",
-    "heading": "What to try next",
+    "id": "particles",
+    "eyebrow": "Particle model",
+    "heading": "The same particles, from another start",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> Work on its mirror twin 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB first: the glider catalogue and its particle model carry over by the mirror symmetry, and only the start differs. Then check that the start here enters the same particle system.</p>"
+     "<p>Mirrored, the configurations of this machine at its returns to the right end (state C) are configurations of <a href=\"../1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/explainer.html\">1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB</a>. The particle model of that machine (<code>holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/particles.py</code>, with the option <code>mirror</code>) reproduces this run too, unchanged: every one of the 49,962 returns up to 10<sup>10</sup> steps is predicted exactly from the one before, and run on its own from step 629 the model equals the exact macro simulator at all 6,375 checkpoints up to 10<sup>16</sup> steps (64 million returns).</p>",
+     "<p>So the two machines are one particle system started from two different sets of gliders: the same seven-shape glider, the same speeds (3.714, 1.061, 0.303, &hellip; cells per return, measured), the same births at odd returns (43 up to 10<sup>10</sup> steps, 100 in a free run of 35 million returns). They never share a configuration up to 10<sup>10</sup> steps, so each remains its own halting question.</p>",
+     "<figure style=\"margin:1em 0\"><img src=\"particles.png\" alt=\"glider tracks of the particle model\" style=\"width:100%;max-width:900px;border:1px solid var(--line);background:#fff\"/><figcaption style=\"font-size:0.9em;color:var(--muted)\">The particle model run for 35 million returns, tape mirrored (so the right of the picture is this machine's left end): one dot per glider every 20,000 returns, by distance from that end (log scale); time runs down. Orange: births.</figcaption></figure>"
     ]
    },
    {
