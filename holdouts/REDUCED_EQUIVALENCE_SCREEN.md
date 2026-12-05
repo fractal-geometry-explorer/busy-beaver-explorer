@@ -94,7 +94,12 @@ as the R04 pair; see the next section.
   12 cells per turn in an irregular pattern, so this is not just two linear growths agreeing. As a forward test, Y's turns 53
   and 54 (steps 98,632,219,788 and 100,166,594,422) predicted X's: X made them at steps 345,032,753,515 (right, left
   extent 204, right extent 57, state F) and 351,027,356,421 (left, 205 and 58, state D), exactly as predicted
-  (project job `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB-turn53`). So 52 of 52 turns now agree. Started from the tape
+  (project job `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB-turn53`). So 52 of 52 turns now agree. Continued on 5 December: Y's turns 55 to 60
+  (2.06·10^11 to 7.52·10^11 steps) predicted X's, and X made all six exactly as predicted (side, both extents and
+  state), the last at step 2,866,465,991,975, including the overflow turn 57 where the left end grows by 12 cells.
+  So 58 of 58 turns agree. Y's turns 61 and 62 (1.28·10^12 and 1.29·10^12 steps, extents 242/66 and 243/67) predict
+  X's at 243/65 and 244/66, not yet run. Jobs `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB-turn53` and
+  `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB----turns` in the project folder. Started from the tape
   of either machine at any of its turns 31 to 47, the other machine reaches the same next two turns.
 - **The time does not agree.** The step counts at corresponding turns are in ratio X/Y between 0.82 (early turns; 0.86 at turn 51:
   29,258,603,277 against 33,987,424,100) and 3.5 (turn 53), with no trend. So
