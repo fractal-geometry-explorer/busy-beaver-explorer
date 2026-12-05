@@ -5,7 +5,7 @@ recursion with pushes and pops for even n that ends in a halt, a provable endles
 probably non-halting. The model is proved in Lean, and so is its reduction to one recursive function: the
 machine goes from P(n) to P(G(n)) with G(x) = x + G(1 + G(x/2 − 2)) for even x, and halts iff the evaluation meets
 G(4) (an argument with x + 4 a power of 2) before G(6) (x + 4 = 5·2^a, a proved endless loop). No halt or loop in
-1,500 rounds by Lean (native_decide), 5,793 rounds by the C hunter (n then has 917,352 bits).
+1,500 rounds by Lean (native_decide), 6,448 rounds by the C hunter (n then has 4,632,977 bits).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -65,8 +65,8 @@ operations, is 8,976 calls of G. Most rounds are a handful of calls; a few are d
 (3,673 nested levels) and takes n from 22,199 to 394,624 bits, round 3,418 makes 5.1 million.
 
 **Two-way hunt** (`c/ghunt.c`, GMP, run as the longrun job `1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB-ghunt`):
-no halt and no loop in the first 5,793 rounds (n then has 917,352 bits); round 5,794 is a deep recursion (more than
-10,000 nested levels with numbers of about 1.5 million bits) and was still running on 5 December 2026. Random
+no halt and no loop in the first 5,793 rounds (n then has 917,352 bits). Round 5,794 is the deepest so far: 56 million calls, 11,713 nested levels, and it takes n from 917,352 to 4,592,750 bits. The
+run was paused after 6,448 rounds (n has 4,632,977 bits), with no halt and no loop. Random
 starts halt in a round about as often as the sweep model said (2% at 10 digits); the arguments that reach G(4) come
 down a long chain of shrinking sub-problems, which is why the rate falls only slowly with the size of n.
 
@@ -92,7 +92,7 @@ so a later halt looks very unlikely. No probability model is worked out.
 | kernel | (q, r) = (2, 3) loops forever: `E S (p+1) 2 3` → `E S (p+7) 2 3` in 128 steps | `loop_cycle`, `loop_never`, `lean/Loop.lean` |
 | kernel | the reduction: P(n) → P(G(n)), a G(4) in the evaluation is a halt, a G(6) an endless loop; from blank tape, `orbitG f k 5 = .halt` proves a halt and `= .loop` proves non-halting | `round_val`, `round_halt`, `round_loop`, `halts_of_orbitG`, `not_halts_of_orbitG`, `lean/Reduce.lean` |
 | native | 1,500 rounds without a halt or a loop; the run reaches P(g) with g ≥ 2^397,875 | `orbitG_native`, `running_native`, `lean/Reduce.lean` |
-| trusted | 5,793 rounds without a halt or a loop (n has 917,352 bits) | `c/ghunt.c` (longrun job `…-ghunt`) |
+| trusted | 6,448 rounds without a halt or a loop (n has 4,632,977 bits) | `c/ghunt.c` (longrun job `…-ghunt`) |
 | heuristic | halting frequency per round falls like d^−2.3 | `py/model.py frac 4000` |
 | open | does it halt? | |
 
