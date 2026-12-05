@@ -1,8 +1,8 @@
 # 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC
 
 bbchallenge id 157488. One of the six-state holdouts whose halting from blank tape is open. In every run so far (10^9 steps) it writes the same tape as
-[`1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD`](../1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/README.md), step for step. This is observed; Lean proves it only up to
-the first break (see Related machines). What is proved or computed there about the tape holds here while the two agree. The tools are in that folder.
+[`1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD`](../1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/README.md), step for step. Lean proves this up to this machine's halt, if it ever halts (`lean/TwinTape.lean`, below).
+What is proved or computed there about the tape holds here. The tools are in that folder.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -37,6 +37,47 @@ The two machines write the same symbol at the same cell and move the same way at
 (`c/rword.c`). State C of one is split between C and E of the other, according to the symbol under the head. The
 correspondence lasts as long as three local patterns hold: after B reads 0 the next cell is 0, after D reads 0 it is
 1, and after E reads 1 it is 1.
+
+## The twins share a tape (proved, 5 December 2026)
+
+**Proved in Lean, kernel only** (`lean/TwinTape.lean`; `#print axioms` lists only `propext` and `Quot.sound`):
+
+```lean
+theorem same_tape {n c} (h : steps n init = some c) :
+    ∃ d, Twin.steps n Twin.init = some d ∧ d.l = c.l ∧ d.r = c.r ∧ paired c.st d.st = true
+theorem twin_halts_imp : Twin.HaltsFromBlank → HaltsFromBlank
+theorem halt_right_edge {n c} (h : steps n init = some c) (hs : step c = none) :
+    c.st = .E ∧ c.r 0 = false ∧ tail c.r = TM.blank
+```
+
+* At every step this machine reaches from blank tape, the twin
+  [`1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD`](../1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/README.md) has the same tape, the same head position and the paired state.
+* If the twin halts, this machine has halted first, while the two were still in step.
+* This machine can halt only in E on a 0 with blank tape to the right of the head: at the right edge of the written
+  tape, the far end of the countdown.
+
+**How.** `Twin.lean` already had the lockstep up to the first *break*, a place where paired states act differently:
+(C, C) reading 1, (C, F) reading 0 (the twin halts) and (E, C) reading 0 (this machine halts). `TwinProd.lean` runs
+the pair as one machine with the seven paired states AA BB CC CF DD EC FE, halting at the three breaks
+(`1RB1LE_1RC1RG_1LA---_---1RE_1RF0LB_---0RA_0LA1RD` with the states renamed A..G). A closed tape language with
+windows of 7 cells (`TwinCert.lean`, from `bbtools.ctl`: 26 left windows, 49 right windows, 891 abstract
+configurations) holds the product's whole run, and in it the only halt is EC reading 0 with only blank tape after the
+head (`halt_only_EC`). Lean's kernel checks the closure with `decide +kernel` (about two minutes). The rest is
+bookkeeping: product runs project to runs of both machines (`steps_proj`), and a halt of either machine where the
+product still runs is a halt of the product.
+
+Windows of 3 to 6 cells close too but allow the (C, C) break; 7 is the smallest width that excludes it. Widths 8 to
+12 still allow EC reading 0 at the right edge (with left window `111110111…`), so this route does not decide the
+machine. The converse of `twin_halts_imp` is open: when this machine halts, the twin is in C on a 0 and goes on (it
+writes 1 and moves left into the tape).
+
+Regenerate the certificate:
+
+```sh
+cd tools/py && python3 -m bbtools.ctl 1RB1LE_1RC1RG_1LA---_---1RE_1RF0LB_---0RA_0LA1RD 7 lean H157488.Prod TwinProd \
+  | sed -e 's/(\.A,/(.AA,/g; s/(\.B,/(.BB,/g; s/(\.C,/(.CC,/g; s/(\.D,/(.CF,/g; s/(\.E,/(.DD,/g; s/(\.F,/(.EC,/g; s/(\.G,/(.FE,/g'
+```
+(then add the line naming the product's states under the title, as in the committed file).
 
 ## The map against the machine
 

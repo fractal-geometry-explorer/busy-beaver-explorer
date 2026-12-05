@@ -1,0 +1,7061 @@
+{
+ "date": "2026-12-05",
+ "busycoq": "ccz181078/busycoq BB6 69c20cb",
+ "cryptids": "google-deepmind/cryptids main ab67d84",
+ "open": 497,
+ "proved_tables": 240644,
+ "dropped_files": [
+  "busycoq:1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB.v",
+  "busycoq:1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE.v",
+  "busycoq:1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---.v",
+  "busycoq:1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC.v",
+  "busycoq:1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC.v",
+  "busycoq:AntiHydra.v",
+  "busycoq:AntiHydra2.v",
+  "busycoq:CubicCap.v",
+  "busycoq:CubicCapHalt.v",
+  "busycoq:Eqv.v",
+  "busycoq:Eqv_Misc.v",
+  "busycoq:Eqv_Misc_v2.v",
+  "busycoq:Eqv_RegularPairs.v",
+  "busycoq:Eqv_TailWord.v",
+  "busycoq:Eqv_WordPairs.v",
+  "busycoq:Eqv_v2.v",
+  "busycoq:Eqv_v3.v",
+  "busycoq:Eqv_v4.v"
+ ],
+ "holdouts_one_transition": 245,
+ "holdouts_one_transition_individual": 97,
+ "holdouts_same_table_other_start": 43,
+ "about": "Matches with an individual proof only (decider lists of more than 20 tables left out; the counts include them). 'changed' empty: the holdout is the proved table started in state 'start' ('A' = same start). transplant_24nov: outcome of the 24 Nov busycoq template transplant for that file, if one was run.",
+ "matches": [
+  {
+   "holdout": "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC",
+   "frame": "1RB1LD_1RC0RC_1LD0LE_1LA0LE_1LF0RA_---0LA",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB1LD_1RC0RC_1LD0LE_1LA0LE_1LF0RA_---0LA",
+   "sources": [
+    "busycoq:RWL_mod_v5.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC",
+   "frame": "1RB0RE_1LC1RA_1LD0LD_1RA0RE_1RF0LB_---0RB",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RE_1LC1RA_1LD0LD_1RA0RE_1RF0LB_---0RB",
+   "sources": [
+    "busycoq:RWL_mod_v5.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB",
+   "frame": "1LB0RD_0LC---_1RD0LF_0RE0LA_0LA1RF_0RA1RB",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RD_0LC---_1RD0LF_0RE0RE_0LA1RF_0RA1RB",
+   "sources": [
+    "busycoq:LongLoopv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "D1",
+     "proved": "0RE",
+     "holdout": "0LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB",
+   "frame": "1LB0RD_0LC---_1RD0LF_0RE0LA_0LA1RF_0RA1RB",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RD_0LC---_1RD0LF_0RE0LF_0LA1RF_0RA1RB",
+   "sources": [
+    "busycoq:LongLoopv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "D1",
+     "proved": "0LF",
+     "holdout": "0LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB",
+   "frame": "1RB1RA_1RC0RF_0RD---_1LE1LF_1LF1LE_1RA0LD",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB1RA_1RC0RF_0RD---_1LE1LF_1LF1LE_1RA0LD",
+   "sources": [
+    "busycoq:RWLAccHaltv3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA",
+   "frame": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LA_1RC---_0LD1RD_1RA0RE_0RF1RC_1LF0LA",
+   "sources": [
+    "busycoq:PR_TranslatedCounter.v"
+   ],
+   "changed": [
+    {
+     "slot": "D0",
+     "proved": "1RA",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "nonhalt"
+   ]
+  },
+  {
+   "holdout": "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA",
+   "frame": "1RB0RB_1LC1RA_1RD1LC_1RA1RE_1RF0LE_1RC---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RB_1LC1RA_1RD1LC_1RA1RE_1RF0LE_1RC---",
+   "sources": [
+    "busycoq:RWL_mod_v3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA",
+   "frame": "1RB1RE_1RC0RC_1LD1RB_1RA1LD_1RF0LE_1RD---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB1RE_1RC0RC_1LD1RB_1RA1LD_1RF0LE_1RD---",
+   "sources": [
+    "busycoq:RWL_mod_v3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA",
+   "frame": "1RB0LA_1RC---_1RD1LC_1RE1RA_1RF0RF_1LC1RE",
+   "start": "F",
+   "mirror": true,
+   "proved": "1RB0LA_1RC---_1RD1LC_1RE1RA_1RF0RF_1LC1RE",
+   "sources": [
+    "busycoq:RWL_mod_v3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LC---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---",
+   "frame": "1RB1LC_1LC1RF_1LA0RD_0LD1LE_0LB---_0RB0RC",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB1LC_1LC1RF_1LA0RD_0LD1LE_0LB---_0RB0RC",
+   "sources": [
+    "busycoq:RWLAccHaltv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA",
+   "frame": "1RB---_0RC1RC_1LD0RF_0LE1LD_0LF0LC_1RA0LF",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB---_0RC1RC_1LD0RF_0LE1LD_0LF0LC_1RA0LF",
+   "sources": [
+    "busycoq:CPS_LRU_v3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA",
+   "frame": "1RB0LA_1RC---_0RD1RD_1LE0RA_0LF1LE_0LA0LD",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0LA_1RC---_0RD1RD_1LE0RA_0LF1LE_0LA0LD",
+   "sources": [
+    "busycoq:CPS_LRU_v3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "1RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "1LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_1RD---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "1RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "1RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_1LE---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "1LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "1LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE",
+   "frame": "1LB0LA_1RC1LE_1RD0RC_1RA1RF_1RC0LA_---0RB",
+   "start": "E",
+   "mirror": false,
+   "proved": "1LB0LA_1RC1LE_1RD0RC_1RA1RF_1RC0LA_---0RB",
+   "sources": [
+    "busycoq:FARv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "0RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LA---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0RE---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE",
+   "frame": "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+   "sources": [
+    "here:halts:trusted"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE",
+   "frame": "1RB0RE_1LF---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+   "sources": [
+    "here:halts:trusted"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "1RC",
+     "holdout": "1LF"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE",
+   "frame": "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---",
+   "start": "F",
+   "mirror": true,
+   "proved": "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---",
+   "sources": [
+    "here:halts:trusted"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LC",
+     "holdout": "1LA"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RB---",
+   "start": "F",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "1RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RC---",
+   "start": "F",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "1RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+   "start": "F",
+   "mirror": false,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "frame": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E0",
+     "proved": "1LB",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "frame": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LA0LB_0RB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LA0LB_0RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E0",
+     "proved": "1LA",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "frame": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_1RB0LB_0RB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_1RB0LB_0RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E0",
+     "proved": "1RB",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "frame": "0LB0RC_1LC1LF_1LD0LB_1RE1LC_1RA0RE_0LC---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC1LF_1LD0LB_1RE1LC_1RA0RE_0LC---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RC_1LC1LF_1LD0LB_1RE1LC_1RA0RE_0LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A0",
+     "proved": "1RB",
+     "holdout": "0LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "frame": "1RB0RA_0LC0RD_1LD1LE_1LF0LC_0LD---_1RA1LD",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0RA_1RC0RD_1LD1LE_1LF0LC_0LD---_1RA1LD",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RA_1RC0RD_1LD1LE_1LF0LC_0LDHHH_1RA1LD.lean"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "1RC",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "frame": "1RB0RA_0LD0RC_1LE0LD_1LC1LF_1RA1LC_0LC---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0RA_1LC0RC_1LE0LD_1LC1LF_1RA1LC_0LC---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RA_1LC0RC_1LE0LD_1LC1LF_1RA1LC_0LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "1LC",
+     "holdout": "0LD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "frame": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1RB0RE_1LC1RA_1LD0LC_1RA0LA_1RA1RF_0RA---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RE_1LC1RA_1LD0LC_1RA0LA_1RA1RF_0RAHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "D0",
+     "proved": "1RA",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "frame": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA1RF_0RA---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA1RF_0RAHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "D0",
+     "proved": "1LA",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "frame": "0LE0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LB---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A0",
+     "proved": "1RB",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "frame": "1RB0RA_0LE0RC_1LD0LE_1RA1LC_1LC1LF_0LC---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC1LF_0LC---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC1LF_0LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "1RC",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "frame": "1RB1LD_1RC0RB_0LE0RD_1LA0LE_1LD1LF_0LD---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB1LD_1RC0RB_1LD0RD_1LA0LE_1LD1LF_0LD---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1LD_1RC0RB_1LD0RD_1LA0LE_1LD1LF_0LDHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "C0",
+     "proved": "1LD",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC",
+   "frame": "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA1LD_---0LC",
+   "sources": [
+    "busycoq:HaltingCryptidCandidate1.v"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1LD",
+     "holdout": "0LB"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "0RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LA---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_1RD---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "1RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "1RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "1LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0RE---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD",
+   "frame": "1RB1LE_1LC1RD_1LA0LB_0RB0RC_0LC1LF_---1LD",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB1LE_1LC1RD_1LA0LB_0RB0RC_0LC1LF_---0RB",
+   "sources": [
+    "busycoq:CubicMess_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "0RB",
+     "holdout": "1LD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "frame": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A1",
+     "proved": "1RF",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "frame": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_1LE---",
+   "sources": [
+    "busycoq:SOMDCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LE",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RIncs_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "frame": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA1RF_0RA---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA1RF_0RAHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1RF",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "frame": "1LB0LB_1RC0RE_1LD1RB_1LA0LD_1RB0RF_0RB---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1LB0LB_1RC0RE_1LD1RB_1LA0LD_1RB0RF_1LA---",
+   "sources": [
+    "busycoq:SOMDCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LA",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RIncs_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "frame": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1LF",
+     "holdout": "0LF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "frame": "1LB0LA_1LC0LC_1RD0RE_1LA1RC_1RC0RF_0RC---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1LB0LA_1LC0LC_1RD0RE_1LA1RC_1RC0RF_1LB---",
+   "sources": [
+    "busycoq:SOMDCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LB",
+     "holdout": "0RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RIncs_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "frame": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC1LF_0LC---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC1LF_0LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1LF",
+     "holdout": "0LF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA",
+   "frame": "1RB0RB_1LC1RA_1RD1LC_1RF1RE_1RC0LE_1RA---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RB_1LC1RA_1RD1LC_1RF1RE_1RC0LE_1RA---",
+   "sources": [
+    "busycoq:RWL_mod_v3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA",
+   "frame": "1RB---_1RC0RC_1LD1RB_1RE1LD_1RA1RF_1RD0LF",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB---_1RC0RC_1LD1RB_1RE1LD_1RA1RF_1RD0LF",
+   "sources": [
+    "busycoq:RWL_mod_v3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA",
+   "frame": "1RB0LA_1RC1LB_1RD1RA_1RE---_1RF0RF_1LB1RE",
+   "start": "F",
+   "mirror": true,
+   "proved": "1RB0LA_1RC1LB_1RD1RA_1RE---_1RF0RF_1LB1RE",
+   "sources": [
+    "busycoq:CPS_LRU_v3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE",
+   "frame": "1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_---1LE",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_---1LE",
+   "sources": [
+    "busycoq:M_1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_HHH1LE.v",
+    "here:halts:kernel"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE",
+   "frame": "1RB0LE_1RC1RA_1RD1RC_1LA0RB_1LF0LD_---1LE",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0LE_1RC1RA_1RD1RC_1LA0RB_1LF0LD_---1LE",
+   "sources": [
+    "busycoq:RWLAccHaltv7.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF",
+   "frame": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE",
+   "sources": [
+    "busycoq:M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LE.v",
+    "here:halts:coq"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "0LE",
+     "holdout": "1LF"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF",
+   "frame": "1RB0LF_0RC0RF_1RD0RC_1LE0RB_0RA0LD_0LE---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0LF_0RC1RF_1RD0RC_1LE0RB_0RA0LD_0LE---",
+   "sources": [
+    "busycoq:SOMDCv1.v"
+   ],
+   "changed": [
+    {
+     "slot": "B1",
+     "proved": "1RF",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+   "frame": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA1RF_0RA---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA1RF_0RAHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1RF",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+   "frame": "1LB0LB_1RC0RE_1LD1RB_1LA0LD_1RB0RF_0RB---",
+   "start": "B",
+   "mirror": false,
+   "proved": "1LB0LB_1RC0RE_1LD1RB_1LA0LD_1RB0RF_1LA---",
+   "sources": [
+    "busycoq:SOMDCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LA",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+   "frame": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1LF",
+     "holdout": "0LF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+   "frame": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A1",
+     "proved": "1RF",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+   "frame": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_1LE---",
+   "sources": [
+    "busycoq:SOMDCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LE",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+   "frame": "1LB0LA_1LC0LC_1RD0RE_1LA1RC_1RC0RF_0RC---",
+   "start": "C",
+   "mirror": false,
+   "proved": "1LB0LA_1LC0LC_1RD0RE_1LA1RC_1RC0RF_1LB---",
+   "sources": [
+    "busycoq:SOMDCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LB",
+     "holdout": "0RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+   "frame": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC1LF_0LC---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC1LF_0LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1LF",
+     "holdout": "0LF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LC---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF",
+   "frame": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE",
+   "sources": [
+    "busycoq:M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LE.v",
+    "here:halts:coq"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "0LE",
+     "holdout": "0LF"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE",
+   "frame": "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1LC",
+   "sources": [
+    "busycoq:SOBCv7.v"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "1LC",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "d0a_Inc"
+   ]
+  },
+  {
+   "holdout": "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB",
+   "frame": "1LC0LB_1LC0LD_1RD1LC_1LF0RE_1RC1RE_---0LA",
+   "start": "C",
+   "mirror": false,
+   "proved": "1LB0LB_1LC0LD_1RD1LC_1LF0RE_1RC1RE_---0LA",
+   "sources": [
+    "busycoq:CubicMachines.v"
+   ],
+   "changed": [
+    {
+     "slot": "A0",
+     "proved": "1LB",
+     "holdout": "1LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB",
+   "frame": "1RC0RB_1RC0RD_1LD1RC_1RF0LE_1LC1LE_---0RA",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0RB_1RC0RD_1LD1RC_1RF0LE_1LC1LE_---0RA",
+   "sources": [
+    "cryptids:Halt/M_1RB0RB_1RC0RD_1LD1RC_1RF0LE_1LC1LE_HHH0RA.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A0",
+     "proved": "1RB",
+     "holdout": "1RC"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---",
+   "frame": "1RB1LE_1RC0RF_0LD1LF_0RA1LA_0LC---_1LD0RB",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB1LE_1RC0RF_0LD1LF_0RA1LA_0LC---_1LD0RB",
+   "sources": [
+    "busycoq:CPS_LRU_v3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB",
+   "frame": "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RD1RB",
+   "sources": [
+    "busycoq:SOBCv4.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RD",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "LBigStep_spec"
+   ]
+  },
+  {
+   "holdout": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE",
+   "frame": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE",
+   "sources": [
+    "busycoq:M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LE.v",
+    "here:halts:coq"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "0LE",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE",
+   "frame": "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1LB",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1LB",
+   "sources": [
+    "busycoq:CTLv2.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "1LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE0RF_1RA0RB_1RA---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "D1",
+     "proved": "1RF",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RB---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1RF",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RB---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "1RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_1LD---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "1LD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---",
+   "frame": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "B1",
+     "proved": "1RF",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF",
+   "frame": "1RB1RA_1RC0RF_0RD---_1LE1LF_1LF1LE_1RA0LD",
+   "start": "F",
+   "mirror": false,
+   "proved": "1RB1RA_1RC0RF_0RD---_1LE1LF_1LF1LE_1RA0LD",
+   "sources": [
+    "busycoq:RWLAccHaltv3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "0LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0RC---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "0LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0RC---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
+   "frame": "1RB0RB_1LC1RA_1RD1LC_1RA1RE_1RF0LE_1RC---",
+   "start": "C",
+   "mirror": false,
+   "proved": "1RB0RB_1LC1RA_1RD1LC_1RA1RE_1RF0LE_1RC---",
+   "sources": [
+    "busycoq:RWL_mod_v3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
+   "frame": "1RB0LA_1RC---_1RD1LC_1RE1RA_1RF0RF_1LC1RE",
+   "start": "C",
+   "mirror": false,
+   "proved": "1RB0LA_1RC---_1RD1LC_1RE1RA_1RF0RF_1LC1RE",
+   "sources": [
+    "busycoq:RWL_mod_v3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
+   "frame": "1RB1RE_1RC0RC_1LD1RB_1RA1LD_1RF0LE_1RD---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB1RE_1RC0RC_1LD1RB_1RA1LD_1RF0LE_1RD---",
+   "sources": [
+    "busycoq:RWL_mod_v3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+   "frame": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_1LB---",
+   "sources": [
+    "busycoq:PR_SOMDC23Halt.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LB",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": [
+    "stopped (time limit)",
+    ""
+   ]
+  },
+  {
+   "holdout": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+   "frame": "0RE---_1RC0LE_0LD0RF_1LB0RE_0RC0LD_1RD1RA",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LD_1RD1RA",
+   "sources": [
+    "busycoq:PR_SOMDC23Halt.v"
+   ],
+   "changed": [
+    {
+     "slot": "A0",
+     "proved": "1RB",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": [
+    "stopped (time limit)",
+    ""
+   ]
+  },
+  {
+   "holdout": "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF",
+   "frame": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE",
+   "sources": [
+    "busycoq:M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LE.v",
+    "here:halts:coq"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "0LE",
+     "holdout": "1LF"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---",
+   "frame": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+   "sources": [
+    "busycoq:SOC_2_3_v3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LC",
+     "holdout": "1RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "ROv2"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "1LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "1RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_1LA---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "1LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+   "frame": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_1LB---",
+   "sources": [
+    "busycoq:PR_SOMDC23Halt.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LB",
+     "holdout": "0LB"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": [
+    "stopped (time limit)",
+    ""
+   ]
+  },
+  {
+   "holdout": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+   "frame": "0RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LD_1RD1RA",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LD_1RD1RA",
+   "sources": [
+    "busycoq:PR_SOMDC23Halt.v"
+   ],
+   "changed": [
+    {
+     "slot": "A0",
+     "proved": "1RB",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": [
+    "stopped (time limit)",
+    ""
+   ]
+  },
+  {
+   "holdout": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+   "frame": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+   "sources": [
+    "busycoq:SOC_2_3_v3.v"
+   ],
+   "changed": [
+    {
+     "slot": "A1",
+     "proved": "1RF",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "ROv2"
+   ]
+  },
+  {
+   "holdout": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+   "frame": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RA---",
+   "sources": [
+    "busycoq:SOC_2_3_v3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RA",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "ROv2"
+   ]
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "1LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_1RD---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "1RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "1RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RD---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "1RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "1RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA",
+   "frame": "1RB0LC_0LA0RD_1LA1LB_1RC1RE_1RC1RF_1RA---",
+   "start": "F",
+   "mirror": false,
+   "proved": "1RB0LC_0LA0RD_1LA1LB_1RC1RE_1RC1RF_1RA---",
+   "sources": [
+    "busycoq:Indv3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA",
+   "frame": "1RB1RC_1LC0RA_0RB0LD_1LA1LE_1LA1LF_1LB---",
+   "start": "F",
+   "mirror": true,
+   "proved": "1RB1RC_1LC0RA_0RB0LD_1LA1LE_1LA1LF_1LB---",
+   "sources": [
+    "busycoq:Indv3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA",
+   "frame": "1RB1RE_1LC1LD_1RD0LB_0LC0RA_1RB1RF_1RC---",
+   "start": "F",
+   "mirror": false,
+   "proved": "1RB1RE_1LC1LD_1RD0LB_0LC0RA_1RB1RF_1RC---",
+   "sources": [
+    "busycoq:Indv5.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---",
+   "frame": "1RB0RA_1LC0RE_1RD0LB_1LA0LD_1RC0RF_1RD---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RA_1LC0RE_1RD0LB_1LA0LD_1RC0RF_1RD---",
+   "sources": [
+    "busycoq:CTLv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---",
+   "frame": "1RB0LD_1LC0LB_1RD0RC_1LA0RE_1RA0RF_1RB---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0LD_1LC0LB_1RD0RC_1LA0RE_1RA0RF_1RB---",
+   "sources": [
+    "busycoq:CTLv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---",
+   "frame": "1RB---_1LC0LB_1RD0RC_1LE0RF_1RB0LD_1RE0RA",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB---_1LC0LB_1RD0RC_1LE0RF_1RB0LD_1RE0RA",
+   "sources": [
+    "busycoq:CTLv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---",
+   "frame": "1RB0RE_1RC1RA_1LD0RC_0RB0LC_1LF0RF_0LD---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0RE_1RC1RA_1LD0RC_0RB0LC_1LF0RF_0LD---",
+   "sources": [
+    "busycoq:RWLAccHaltv3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD",
+   "frame": "1LB1RE_0RC1LA_0LE0RD_1RB1RA_1RA0LF_---0LC",
+   "start": "E",
+   "mirror": false,
+   "proved": "1LB1RE_0RC1LA_0LE0RD_1RB1RA_1RA0LF_---0LC",
+   "sources": [
+    "busycoq:FARv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_1LE---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "1LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "1LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "1RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+   "frame": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RA---",
+   "sources": [
+    "busycoq:SOC_2_3_v3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RA",
+     "holdout": "1RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "ROv2_0_0"
+   ]
+  },
+  {
+   "holdout": "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---",
+   "frame": "1LB1RD_1LC0LB_1RA1RE_1RC0RA_1RF0LD_0RB---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB1RD_1LC0LB_1RA1RE_1RC0RA_1RF0LD_0RD---",
+   "sources": [
+    "busycoq:SOC_2_3_v5.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RD",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "extra_rule"
+   ]
+  },
+  {
+   "holdout": "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---",
+   "frame": "1LB1RD_1LC0LB_1RA1RE_1RC0RA_1RF0LD_0RB---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB1RD_1LC0LB_1RA1RE_1RC0RA_1RF0LD_0LB---",
+   "sources": [
+    "busycoq:SOC_2_3_v3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "ROv2"
+   ]
+  },
+  {
+   "holdout": "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---",
+   "frame": "1RB1RE_1LC1RD_1LA0LC_1RA0RB_1RF0LD_0RC---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB1RE_1LC1RD_1LA0LC_1RA0RB_1RF0LD_1LD---",
+   "sources": [
+    "busycoq:SOC23_Halt165.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LD",
+     "holdout": "0RC"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---",
+   "frame": "1RB0LC_0RF---_1RD0RE_1RE1RA_1LF1RC_1LD0LF",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0LC_0RC---_1RD0RE_1RE1RA_1LF1RC_1LD0LF",
+   "sources": [
+    "busycoq:SOC_2_3_v5.v"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "0RC",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "extra_rule"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_0LE---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LA---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "0LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LC---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC",
+   "frame": "1RB1RE_1RC0RF_1LD1RA_1LB1LD_0RC0LA_---0LD",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB1RE_1RC0RF_1LD1RA_1LB1LD_0RC0LA_---0LD",
+   "sources": [
+    "busycoq:RWLAccHaltv9.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+   "frame": "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RF_1RC0RA_1LD1RC_1LE0LE_0RA0LD_0RB---",
+   "sources": [
+    "busycoq:BMO7.v"
+   ],
+   "changed": [
+    {
+     "slot": "C1",
+     "proved": "1RC",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF",
+   "frame": "1RB1RA_1RC0RF_0RD---_1LE1LF_1LF1LE_1RA0LD",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB1RA_1RC0RF_0RD---_1LE1LF_1LF1LE_1RA0LD",
+   "sources": [
+    "busycoq:RWLAccHaltv3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB",
+   "frame": "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1RC",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "1RC",
+     "holdout": "1LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "1RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RD---",
+   "start": "C",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "1RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB",
+   "frame": "1RB0RC_1LC0RA_0LE1LD_1LE0LF_0RD0LB_1LA---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RA_0LE1LD_1LE0LF_0RD0LB_1LA---",
+   "sources": [
+    "busycoq:RWLAccHaltv6.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD",
+   "frame": "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+   "sources": [
+    "here:halts:trusted"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD",
+   "frame": "1RB0RF_1RD---_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+   "sources": [
+    "here:halts:trusted"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "1LC",
+     "holdout": "1RD"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD",
+   "frame": "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1RB---",
+   "start": "F",
+   "mirror": false,
+   "proved": "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---",
+   "sources": [
+    "here:halts:trusted"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LC",
+     "holdout": "1RB"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---",
+   "frame": "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LE_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---",
+   "sources": [
+    "busycoq:Sk1Class2_v2.v",
+    "cryptids:NonHalt/M_1RB0LE_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LDHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A1",
+     "proved": "0LE",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "T3"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---",
+   "frame": "1LB0LE_1RC0LD_1RD0RD_1LA0RC_1LA1LF_1LA---",
+   "start": "B",
+   "mirror": false,
+   "proved": "1LB0LE_1RC0LE_1RD0RD_1LA0RC_1LA1LF_1LA---",
+   "sources": [
+    "busycoq:Sk1Class2_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "B1",
+     "proved": "0LE",
+     "holdout": "0LD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "T3"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---",
+   "frame": "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RE_1LC0RE_1LD0LD_1RA0LC_1RA1RF_1RA---",
+   "sources": [
+    "cryptids:NonHalt/M_1RB0RE_1LC0RE_1LD0LD_1RA0LC_1RA1RF_1RAHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "B1",
+     "proved": "0RE",
+     "holdout": "0RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---",
+   "frame": "1LB0RD_1LC0LE_1RD0LA_1RA0RA_1LB1LF_1LB---",
+   "start": "C",
+   "mirror": false,
+   "proved": "1LB0RD_1LC0LE_1RD0LE_1RA0RA_1LB1LF_1LB---",
+   "sources": [
+    "busycoq:Sk1Class2_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "C1",
+     "proved": "0LE",
+     "holdout": "0LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "T3"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---",
+   "frame": "1RB0LD_1RC0RE_1LD0RA_1LA0LA_1RB1RF_1RB---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0LD_1RC0RE_1LD0RE_1LA0LA_1RB1RF_1RB---",
+   "sources": [
+    "cryptids:NonHalt/M_1RB0LD_1RC0RE_1LD0RE_1LA0LA_1RB1RF_1RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "C1",
+     "proved": "0RE",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---",
+   "frame": "1RB0RB_1LC0RA_1LE0LD_1LC1LF_1RA0LB_1LC---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1RB0RB_1LC0RA_1LE0LD_1LC1LF_1RA0LB_1LC---",
+   "sources": [
+    "busycoq:RWLAccHaltv3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---",
+   "frame": "1RB0RB_1LC0RA_1LE0LD_1LC1LF_1RA0LB_1LC---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1RB0RB_1LC0RA_1LE0LD_1LC1LF_1RA0LD_1LC---",
+   "sources": [
+    "busycoq:Sk1Class2_v2.v",
+    "cryptids:NonHalt/M_1RB0RB_1LC0RA_1LE0LD_1LC1LF_1RA0LD_1LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "0LD",
+     "holdout": "0LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "T3"
+   ]
+  },
+  {
+   "holdout": "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF",
+   "frame": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE",
+   "sources": [
+    "busycoq:M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LE.v",
+    "here:halts:coq"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "0LE",
+     "holdout": "1LF"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LC---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LA---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "0RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---",
+   "frame": "1LB0RC_0LC1LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "B1",
+     "proved": "0LF",
+     "holdout": "1LF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_0RD---",
+   "start": "C",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "0RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "D1",
+     "proved": "0LF",
+     "holdout": "1LF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "0RF",
+     "holdout": "1RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0RE---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---",
+   "start": "C",
+   "mirror": false,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "1RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RD---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "1RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---",
+   "frame": "1RB1RA_0RC---_1LD0RA_0LE0LF_1RE0LD_0LA1LF",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB1RA_0RC---_1LD0RA_0LE0LF_1RE0LD_0LA1LF",
+   "sources": [
+    "busycoq:CSv2.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "0RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---",
+   "start": "C",
+   "mirror": false,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_0RB---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_1LA---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "1LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "1LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "1RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---",
+   "frame": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+   "sources": [
+    "busycoq:SOC_2_3_v3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LC",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "ROv2"
+   ]
+  },
+  {
+   "holdout": "1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC",
+   "frame": "1RB0RC_1LC0RA_0LE1LD_1LE0LF_0RD0LB_1LA---",
+   "start": "F",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RA_0LE1LD_1LE0LF_0RD0LB_1LA---",
+   "sources": [
+    "busycoq:RWLAccHaltv6.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF",
+   "frame": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE",
+   "sources": [
+    "busycoq:M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LE.v",
+    "here:halts:coq"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "0LE",
+     "holdout": "1LF"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "0LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0RD---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---",
+   "frame": "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB1RF_1RC0RA_1LD1RC_1LE0LE_0RA0LD_0RB---",
+   "sources": [
+    "busycoq:BMO7.v"
+   ],
+   "changed": [
+    {
+     "slot": "C1",
+     "proved": "1RC",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA",
+   "frame": "1LB---_1RC0LF_1RD0LC_1RE1RC_1RA1RF_0RD1LB",
+   "start": "B",
+   "mirror": false,
+   "proved": "1LB---_0LC0LF_1RD0LC_1RE1RC_1RA1RF_0RD1LB",
+   "sources": [
+    "busycoq:CounterClass2v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "0LC",
+     "holdout": "1RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA",
+   "frame": "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF",
+   "start": "C",
+   "mirror": false,
+   "proved": "1RB1RD_1LC---_1LE0LD_0RE1LC_1RA1RF_1RE0LF",
+   "sources": [
+    "busycoq:CounterClass2v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "C0",
+     "proved": "1LE",
+     "holdout": "1RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA",
+   "frame": "1RB1RF_1RC1RE_1LD---_1RF0LE_0RA1LD_1RA0LF",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB1RF_1RC1RE_1LD---_0LF0LE_0RA1LD_1RA0LF",
+   "sources": [
+    "busycoq:CounterClass2v3.v"
+   ],
+   "changed": [
+    {
+     "slot": "D0",
+     "proved": "0LF",
+     "holdout": "1RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---",
+   "frame": "1RB---_0RC1LF_0RD1LE_1LD0LA_1RF0LE_0LC0RB",
+   "start": "E",
+   "mirror": false,
+   "proved": "1RB---_0RC1LF_0RD1LE_1LD0LA_1RF0LE_0LC0RB",
+   "sources": [
+    "busycoq:RWLAccHaltv9.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---",
+   "frame": "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD1RC_0LA---",
+   "sources": [
+    "busycoq:SOMDCv1.v"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1RC",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "hRL_110"
+   ]
+  },
+  {
+   "holdout": "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
+   "frame": "1RB0LD_1LC0LB_1RD0RC_1LA0RE_1RA0RF_1RB---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1RB0LD_1LC0LB_1RD0RC_1LA0RE_1RA0RF_1RB---",
+   "sources": [
+    "busycoq:CTLv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
+   "frame": "1RB0RA_1LC0RE_1RD0LB_1LA0LD_1RC0RF_1RD---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1RB0RA_1LC0RE_1RD0LB_1LA0LD_1RC0RF_1RD---",
+   "sources": [
+    "busycoq:CTLv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
+   "frame": "1RB---_1LC0LB_1RD0RC_1LE0RF_1RB0LD_1RE0RA",
+   "start": "F",
+   "mirror": false,
+   "proved": "1RB---_1LC0LB_1RD0RC_1LE0RF_1RB0LD_1RE0RA",
+   "sources": [
+    "busycoq:CTLv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---",
+   "frame": "1RB0LD_0RC1RF_1RD0RA_1LE1RB_1LC0LE_1RC---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0LD_0RC1RF_1RD0RA_1LE1RB_1LC0LE_1RC---",
+   "sources": [
+    "busycoq:FARv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "frame": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RE_1LC1RA_1LD0LC_1RA0LA_1RA1RF_0RA---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RE_1LC1RA_1LD0LC_1RA0LA_1RA1RF_0RAHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "D0",
+     "proved": "1RA",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "frame": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA1RF_0RA---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA1RF_0RAHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "D0",
+     "proved": "1LA",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "frame": "0LE0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LB---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A0",
+     "proved": "1RB",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "frame": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E0",
+     "proved": "1LB",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "frame": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LA0LB_0RB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LA0LB_0RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E0",
+     "proved": "1LA",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "frame": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_1RB0LB_0RB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_1RB0LB_0RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E0",
+     "proved": "1RB",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "frame": "1RB0RA_0LE0RC_1LD0LE_1RA1LC_1LC1LF_0LC---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC1LF_0LC---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC1LF_0LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "1RC",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "frame": "0LB0RC_1LC1LF_1LD0LB_1RE1LC_1RA0RE_0LC---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0RC_1LC1LF_1LD0LB_1RE1LC_1RA0RE_0LC---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RC_1LC1LF_1LD0LB_1RE1LC_1RA0RE_0LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A0",
+     "proved": "1RB",
+     "holdout": "0LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "frame": "1RB0RA_0LD0RC_1LE0LD_1LC1LF_1RA1LC_0LC---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0RA_1LC0RC_1LE0LD_1LC1LF_1RA1LC_0LC---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RA_1LC0RC_1LE0LD_1LC1LF_1RA1LC_0LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "1LC",
+     "holdout": "0LD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "frame": "1RB1LD_1RC0RB_0LE0RD_1LA0LE_1LD1LF_0LD---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB1LD_1RC0RB_1LD0RD_1LA0LE_1LD1LF_0LD---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1LD_1RC0RB_1LD0RD_1LA0LE_1LD1LF_0LDHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "C0",
+     "proved": "1LD",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "frame": "1RB0RA_0LC0RD_1LD1LE_1LF0LC_0LD---_1RA1LD",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0RA_1RC0RD_1LD1LE_1LF0LC_0LD---_1RA1LD",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RA_1RC0RD_1LD1LE_1LF0LC_0LDHHH_1RA1LD.lean"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "1RC",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "zP0"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RB---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "1RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RC---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "1RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "0LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_0LC---",
+   "start": "C",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "0LD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+   "frame": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RA---",
+   "sources": [
+    "busycoq:SOC_2_3_v3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RA",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "ROv2"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RB---",
+   "start": "C",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "1RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RC---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "1RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF",
+   "frame": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE",
+   "sources": [
+    "busycoq:M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LE.v",
+    "here:halts:coq"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "0LE",
+     "holdout": "0LF"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF",
+   "frame": "1RB0RF_1RC---_0LD1RA_---0LE_1RA1LE_1LC1RF",
+   "start": "E",
+   "mirror": false,
+   "proved": "1RB0RF_1RC---_0LD1RA_---0LE_1RA1LE_1LC1RF",
+   "sources": [
+    "busycoq:RWLAccHaltv2.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---",
+   "frame": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LB---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_1LB---",
+   "sources": [
+    "busycoq:PR_SOMDC23Halt.v"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "0RA",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---",
+   "frame": "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LD_1RD1RA",
+   "sources": [
+    "busycoq:PR_SOMDC23Halt.v"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "0LD",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF",
+   "frame": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE",
+   "sources": [
+    "busycoq:M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LE.v",
+    "here:halts:coq"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "0LE",
+     "holdout": "0LF"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF",
+   "frame": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE",
+   "sources": [
+    "busycoq:M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LE.v",
+    "here:halts:coq"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "0LE",
+     "holdout": "0LF"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE",
+   "frame": "1RB1RC_1LA---_0RE1LD_1RF0LC_1RA1RF_1RE0LF",
+   "start": "F",
+   "mirror": false,
+   "proved": "1RB1RC_1LA---_0RE1LD_0LF0LC_1RA1RF_1RE0LF",
+   "sources": [
+    "busycoq:CounterClass2v4.v"
+   ],
+   "changed": [
+    {
+     "slot": "D0",
+     "proved": "0LF",
+     "holdout": "1RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD",
+   "frame": "1LB0LA_1RC1LE_1RD0RC_1RA1RF_1RC0LA_---0RB",
+   "start": "C",
+   "mirror": false,
+   "proved": "1LB0LA_1RC1LE_1RD0RC_1RA1RF_1RC0LA_---0RB",
+   "sources": [
+    "busycoq:FARv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD",
+   "frame": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE",
+   "sources": [
+    "busycoq:M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LE.v",
+    "here:halts:coq"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "0LE",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD",
+   "frame": "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1LB",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1LB",
+   "sources": [
+    "busycoq:CTLv2.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA",
+   "frame": "1RB1RE_1RC0RF_1LD1RA_1LB1LD_0RC0LA_---0LD",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB1RE_1RC0RF_1LD1RA_1LB1LD_0RC0LA_---0LD",
+   "sources": [
+    "busycoq:RWLAccHaltv9.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+   "frame": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC1LF_0LC---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC1LF_0LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1LF",
+     "holdout": "0LF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+   "frame": "1LB0LA_1LC0LC_1RD0RE_1LA1RC_1RC0RF_0RC---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0LA_1LC0LC_1RD0RE_1LA1RC_1RC0RF_1LB---",
+   "sources": [
+    "busycoq:SOMDCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LB",
+     "holdout": "0RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RIncs_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+   "frame": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA1RF_0RA---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA1RF_0RAHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1RF",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+   "frame": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1LF",
+     "holdout": "0LF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+   "frame": "1LB0LB_1RC0RE_1LD1RB_1LA0LD_1RB0RF_0RB---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1LB0LB_1RC0RE_1LD1RB_1LA0LD_1RB0RF_1LA---",
+   "sources": [
+    "busycoq:SOMDCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LA",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RIncs_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+   "frame": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A1",
+     "proved": "1RF",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+   "frame": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_1LE---",
+   "sources": [
+    "busycoq:SOMDCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LE",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RIncs_spec"
+   ]
+  },
+  {
+   "holdout": "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF",
+   "frame": "1RB0LA_1RC1LB_0RD1RA_1LE---_1RF0RF_1LB1RE",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0LA_1RC1LB_0RD1RA_1LE---_1RF0RF_1LB1RE",
+   "sources": [
+    "busycoq:RWL_mod_v3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF",
+   "frame": "1RB0RB_1LC1RA_1RD1LC_0RF1RE_1RC0LE_1LA---",
+   "start": "F",
+   "mirror": true,
+   "proved": "1RB0RB_1LC1RA_1RD1LC_0RF1RE_1RC0LE_1LA---",
+   "sources": [
+    "busycoq:RWL_mod_v2.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---",
+   "frame": "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RE_1LC0RE_1LD0LD_1RA0LC_1RA1RF_1RA---",
+   "sources": [
+    "cryptids:NonHalt/M_1RB0RE_1LC0RE_1LD0LD_1RA0LC_1RA1RF_1RAHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "B1",
+     "proved": "0RE",
+     "holdout": "0RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---",
+   "frame": "1LB0LE_1RC0LD_1RD0RD_1LA0RC_1LA1LF_1LA---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0LE_1RC0LE_1RD0RD_1LA0RC_1LA1LF_1LA---",
+   "sources": [
+    "busycoq:Sk1Class2_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "B1",
+     "proved": "0LE",
+     "holdout": "0LD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "harness error",
+    ""
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---",
+   "frame": "1RB0LD_1RC0RE_1LD0RA_1LA0LA_1RB1RF_1RB---",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB0LD_1RC0RE_1LD0RE_1LA0LA_1RB1RF_1RB---",
+   "sources": [
+    "cryptids:NonHalt/M_1RB0LD_1RC0RE_1LD0RE_1LA0LA_1RB1RF_1RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "C1",
+     "proved": "0RE",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---",
+   "frame": "1LB0RD_1LC0LE_1RD0LA_1RA0RA_1LB1LF_1LB---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1LB0RD_1LC0LE_1RD0LE_1RA0RA_1LB1LF_1LB---",
+   "sources": [
+    "busycoq:Sk1Class2_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "C1",
+     "proved": "0LE",
+     "holdout": "0LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "harness error",
+    ""
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---",
+   "frame": "1RB0RB_1LC0RA_1LE0LD_1LC1LF_1RA0LB_1LC---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0RB_1LC0RA_1LE0LD_1LC1LF_1RA0LB_1LC---",
+   "sources": [
+    "busycoq:RWLAccHaltv3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---",
+   "frame": "1RB0RB_1LC0RA_1LE0LD_1LC1LF_1RA0LB_1LC---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0RB_1LC0RA_1LE0LD_1LC1LF_1RA0LD_1LC---",
+   "sources": [
+    "busycoq:Sk1Class2_v2.v",
+    "cryptids:NonHalt/M_1RB0RB_1LC0RA_1LE0LD_1LC1LF_1RA0LD_1LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "0LD",
+     "holdout": "0LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "harness error",
+    ""
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---",
+   "frame": "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0LE_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---",
+   "sources": [
+    "busycoq:Sk1Class2_v2.v",
+    "cryptids:NonHalt/M_1RB0LE_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LDHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A1",
+     "proved": "0LE",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "harness error",
+    ""
+   ]
+  },
+  {
+   "holdout": "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+   "frame": "1RB0RA_0LC0RD_1LD1LE_1LF0LC_0LD---_1RA1LD",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RA_1RC0RD_1LD1LE_1LF0LC_0LD---_1RA1LD",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RA_1RC0RD_1LD1LE_1LF0LC_0LDHHH_1RA1LD.lean"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "1RC",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+   "frame": "1RB0RA_0LD0RC_1LE0LD_1LC1LF_1RA1LC_0LC---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RA_1LC0RC_1LE0LD_1LC1LF_1RA1LC_0LC---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RA_1LC0RC_1LE0LD_1LC1LF_1RA1LC_0LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "1LC",
+     "holdout": "0LD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+   "frame": "1RB0RA_0LE0RC_1LD0LE_1RA1LC_1LC1LF_0LC---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC1LF_0LC---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC1LF_0LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "1RC",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+   "frame": "1RB1LD_1RC0RB_0LE0RD_1LA0LE_1LD1LF_0LD---",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB1LD_1RC0RB_1LD0RD_1LA0LE_1LD1LF_0LD---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1LD_1RC0RB_1LD0RD_1LA0LE_1LD1LF_0LDHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "C0",
+     "proved": "1LD",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+   "frame": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0RE_1LC1RA_1LD0LC_1RA0LA_1RA1RF_0RA---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RE_1LC1RA_1LD0LC_1RA0LA_1RA1RF_0RAHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "D0",
+     "proved": "1RA",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+   "frame": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA1RF_0RA---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA1RF_0RAHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "D0",
+     "proved": "1LA",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+   "frame": "0LE0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LB---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A0",
+     "proved": "1RB",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+   "frame": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E0",
+     "proved": "1LB",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+   "frame": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LA0LB_0RB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LA0LB_0RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E0",
+     "proved": "1LA",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+   "frame": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_1RB0LB_0RB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_1RB0LB_0RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E0",
+     "proved": "1RB",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+   "frame": "0LB0RC_1LC1LF_1LD0LB_1RE1LC_1RA0RE_0LC---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1RB0RC_1LC1LF_1LD0LB_1RE1LC_1RA0RE_0LC---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RC_1LC1LF_1LD0LB_1RE1LC_1RA0RE_0LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A0",
+     "proved": "1RB",
+     "holdout": "0LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "D1",
+     "proved": "0LF",
+     "holdout": "1LF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_0RD---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "0RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "0RF",
+     "holdout": "1RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
+   "frame": "1LB0RC_0LC1LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "B1",
+     "proved": "0LF",
+     "holdout": "1LF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "0RF",
+     "holdout": "1RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---",
+   "start": "C",
+   "mirror": false,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+   "frame": "1LB0RC_0LC1LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "B1",
+     "proved": "0LF",
+     "holdout": "1LF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_0RD---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "0RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "D1",
+     "proved": "0LF",
+     "holdout": "1LF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA",
+   "frame": "1RB0RE_1LD---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+   "sources": [
+    "here:halts:trusted"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "1RC",
+     "holdout": "1LD"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA",
+   "frame": "1RB0RF_1LE---_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+   "sources": [
+    "here:halts:trusted"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "1LC",
+     "holdout": "1LE"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA",
+   "frame": "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---",
+   "sources": [
+    "here:halts:trusted"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC",
+   "frame": "1RB0RC_1LC0RE_0LD0LB_1RA0RD_1LB1RF_---0RD",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RE_0LD0LB_1RA0RD_1LB1RF_---0RD",
+   "sources": [
+    "busycoq:NG_v1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_0RB---",
+   "start": "C",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "0RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF",
+   "frame": "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RD_1LC---_1LE0LD_0RE1LC_1RA1RF_1RE0LF",
+   "sources": [
+    "busycoq:CounterClass2v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "C0",
+     "proved": "1LE",
+     "holdout": "1RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "sideRLs_D_Bo0_1"
+   ]
+  },
+  {
+   "holdout": "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF",
+   "frame": "1RB1RF_1RC1RE_1LD---_1RF0LE_0RA1LD_1RA0LF",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB1RF_1RC1RE_1LD---_0LF0LE_0RA1LD_1RA0LF",
+   "sources": [
+    "busycoq:CounterClass2v3.v"
+   ],
+   "changed": [
+    {
+     "slot": "D0",
+     "proved": "0LF",
+     "holdout": "1RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF",
+   "frame": "1LB---_1RC0LF_1RD0LC_1RE1RC_1RA1RF_0RD1LB",
+   "start": "E",
+   "mirror": false,
+   "proved": "1LB---_0LC0LF_1RD0LC_1RE1RC_1RA1RF_0RD1LB",
+   "sources": [
+    "busycoq:CounterClass2v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "0LC",
+     "holdout": "1RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
+   "frame": "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LD_1RD1RA",
+   "sources": [
+    "busycoq:PR_SOMDC23Halt.v"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "0LD",
+     "holdout": "0LE"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": [
+    "harness error",
+    ""
+   ]
+  },
+  {
+   "holdout": "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
+   "frame": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LB---",
+   "start": "F",
+   "mirror": true,
+   "proved": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_1LB---",
+   "sources": [
+    "busycoq:PR_SOMDC23Halt.v"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "0RA",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": [
+    "harness error",
+    ""
+   ]
+  },
+  {
+   "holdout": "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB",
+   "frame": "1RE0LB_1LC0LD_1RD1LC_1LF0RE_1RC1RE_---0LA",
+   "start": "C",
+   "mirror": false,
+   "proved": "1LB0LB_1LC0LD_1RD1LC_1LF0RE_1RC1RE_---0LA",
+   "sources": [
+    "busycoq:CubicMachines.v"
+   ],
+   "changed": [
+    {
+     "slot": "A0",
+     "proved": "1LB",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB",
+   "frame": "1LE0RB_1RC0RD_1LD1RC_1RF0LE_1LC1LE_---0RA",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0RB_1RC0RD_1LD1RC_1RF0LE_1LC1LE_---0RA",
+   "sources": [
+    "cryptids:Halt/M_1RB0RB_1RC0RD_1LD1RC_1RF0LE_1LC1LE_HHH0RA.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A0",
+     "proved": "1RB",
+     "holdout": "1LE"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD",
+   "frame": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---",
+   "start": "F",
+   "mirror": false,
+   "proved": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+   "sources": [
+    "busycoq:SOC_2_3_v3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LC",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---",
+   "frame": "1RB1RA_1RC0RF_0RD---_1LE1LF_1LF1LE_1RA0LD",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB1RA_1RC0RF_0RD---_1LE1LF_1LF1LE_1RA0LD",
+   "sources": [
+    "busycoq:RWLAccHaltv3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE",
+   "frame": "1RB0LA_1LC0RB_1RE1LD_1LA1LF_0LB1RA_---1LE",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0LA_1LC0RB_1RE1LD_1LA1LF_0LB1RA_---1LE",
+   "sources": [
+    "busycoq:CTLv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC",
+   "frame": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---1LB",
+   "sources": [
+    "busycoq:SOBCv4.v"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "1LB",
+     "holdout": "0RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "Lprefix_halt"
+   ]
+  },
+  {
+   "holdout": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC",
+   "frame": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---1LC",
+   "sources": [
+    "busycoq:SOBCv4.v"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "1LC",
+     "holdout": "0RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "Lprefix_halt"
+   ]
+  },
+  {
+   "holdout": "1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE",
+   "frame": "1RB0LF_1RC1RA_0LD0RA_1RE1LD_---0LF_0RD1LA",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB0LF_1RC1RA_0LD0RA_1RE1LD_---0LF_0RD1LA",
+   "sources": [
+    "busycoq:RWLAccHaltv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+   "frame": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+   "sources": [
+    "busycoq:SOC_2_3_v3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LC",
+     "holdout": "1RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "ROv2"
+   ]
+  },
+  {
+   "holdout": "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---",
+   "frame": "1RB0LD_0RC1RF_1RD0RA_1LE1RB_1LC0LE_1RC---",
+   "start": "C",
+   "mirror": false,
+   "proved": "1RB0LD_0RC1RF_1RD0RA_1LE1RB_1LC0LE_1RC---",
+   "sources": [
+    "busycoq:FARv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC",
+   "frame": "1LB0LA_1RC1LE_1RD0RC_1RA1RF_1RC0LA_---0RB",
+   "start": "D",
+   "mirror": false,
+   "proved": "1LB0LA_1RC1LE_1RD0RC_1RA1RF_1RC0LA_---0RB",
+   "sources": [
+    "busycoq:FARv1.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+   "frame": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB1LF_0LBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1LF",
+     "holdout": "0LF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+   "frame": "1LB0LB_1RC0RE_1LD1RB_1LA0LD_1RB0RF_0RB---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0LB_1RC0RE_1LD1RB_1LA0LD_1RB0RF_1LA---",
+   "sources": [
+    "busycoq:SOMDCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LA",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RIncs_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+   "frame": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC1LF_0LC---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC1LF_0LCHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1LF",
+     "holdout": "0LF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+   "frame": "1LB0LA_1LC0LC_1RD0RE_1LA1RC_1RC0RF_0RC---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1LB0LA_1LC0LC_1RD0RE_1LA1RC_1RC0RF_1LB---",
+   "sources": [
+    "busycoq:SOMDCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LB",
+     "holdout": "0RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RIncs_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+   "frame": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA1RF_0RA---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA1RF_0RAHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "1RF",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+   "frame": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "sources": [
+    "busycoq:PR_SOMDC_Class1.v",
+    "cryptids:NonHalt/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RBHHH.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A1",
+     "proved": "1RF",
+     "holdout": "0RF"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "seg_ca_V"
+   ]
+  },
+  {
+   "holdout": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+   "frame": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_1LE---",
+   "sources": [
+    "busycoq:SOMDCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LE",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RIncs_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "1LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "1RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_1LE---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "1LE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC",
+   "frame": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE",
+   "sources": [
+    "busycoq:M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LE.v",
+    "here:halts:coq"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "0LE",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC",
+   "frame": "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1LB",
+   "start": "E",
+   "mirror": false,
+   "proved": "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1LB",
+   "sources": [
+    "busycoq:CTLv2.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_0RB---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "0RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "0RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "0RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---",
+   "frame": "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---",
+   "sources": [
+    "here:halts:trusted"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1LC",
+     "holdout": "1LA"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---",
+   "frame": "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+   "start": "C",
+   "mirror": false,
+   "proved": "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+   "sources": [
+    "here:halts:trusted"
+   ],
+   "changed": [],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---",
+   "frame": "1RB0RE_1LF---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+   "start": "F",
+   "mirror": false,
+   "proved": "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+   "sources": [
+    "here:halts:trusted"
+   ],
+   "changed": [
+    {
+     "slot": "B0",
+     "proved": "1RC",
+     "holdout": "1LF"
+    }
+   ],
+   "kinds": [
+    "halts"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB",
+   "frame": "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+   "start": "D",
+   "mirror": true,
+   "proved": "1RB1RF_1RC0RA_1LD1RC_1LE0LE_0RA0LD_0RB---",
+   "sources": [
+    "busycoq:BMO7.v"
+   ],
+   "changed": [
+    {
+     "slot": "C1",
+     "proved": "1RC",
+     "holdout": "1RE"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "1LD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1LA---",
+   "start": "C",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "1LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1LB---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "1LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RB---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RB",
+     "holdout": "0LD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---",
+   "frame": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---",
+   "start": "C",
+   "mirror": false,
+   "proved": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RD---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RD",
+     "holdout": "0LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---",
+   "frame": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_0LC---",
+   "start": "E",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LB_1RD0LE_0RE1RF_1RA0RB_1RA---",
+   "sources": [
+    "busycoq:Sk1like_TC_v1.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "1RA",
+     "holdout": "0LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB",
+   "frame": "1LB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA",
+   "start": "C",
+   "mirror": false,
+   "proved": "1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA",
+   "sources": [
+    "cryptids:NonHalt/M_1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RFHHH_0LD1RA.lean"
+   ],
+   "changed": [
+    {
+     "slot": "A0",
+     "proved": "1RB",
+     "holdout": "1LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB",
+   "frame": "1RB1LE_1RC1LB_1LA0RD_1LC0RB_0LF---_0RD1LA",
+   "start": "C",
+   "mirror": true,
+   "proved": "1LB1LE_1RC1LB_1LA0RD_1LC0RB_0LF---_0RD1LA",
+   "sources": [
+    "busycoq:Sk1Machines.v"
+   ],
+   "changed": [
+    {
+     "slot": "A0",
+     "proved": "1LB",
+     "holdout": "1RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---",
+   "start": "B",
+   "mirror": true,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "0LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0RD---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "1RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "RInc_spec"
+   ]
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_1LA---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "1LA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
+   "start": "E",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "1LC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---",
+   "frame": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0RD---",
+   "start": "A",
+   "mirror": true,
+   "proved": "1LB0RC_0LC0LF_1LD0LE_1RE0LA_0RA0RE_0LB---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LB",
+     "holdout": "0RD"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---",
+   "frame": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+   "start": "C",
+   "mirror": true,
+   "proved": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LD---",
+   "sources": [
+    "busycoq:TCv3.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0LD",
+     "holdout": "0RA"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---",
+   "frame": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---",
+   "start": "D",
+   "mirror": false,
+   "proved": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RE---",
+   "sources": [
+    "busycoq:Sk1like_TC_v2.v"
+   ],
+   "changed": [
+    {
+     "slot": "F0",
+     "proved": "0RE",
+     "holdout": "0LB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---",
+   "frame": "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LD---",
+   "sources": [
+    "busycoq:SOMDCv1.v"
+   ],
+   "changed": [
+    {
+     "slot": "E1",
+     "proved": "0RF",
+     "holdout": "1RB"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "hRL_110"
+   ]
+  },
+  {
+   "holdout": "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC",
+   "frame": "1RB0RC_1RC1RE_0RD1RF_1LD1LB_---0LD_0LA1RA",
+   "start": "B",
+   "mirror": false,
+   "proved": "1RB0RC_1RC1RE_0RD1RF_1LD1LB_---0LD_0LA1RA",
+   "sources": [
+    "busycoq:CPS_LRU_v3.v"
+   ],
+   "changed": [],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": null
+  },
+  {
+   "holdout": "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC",
+   "frame": "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC",
+   "start": "A",
+   "mirror": false,
+   "proved": "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1LC",
+   "sources": [
+    "busycoq:SOBCv7.v"
+   ],
+   "changed": [
+    {
+     "slot": "F1",
+     "proved": "1LC",
+     "holdout": "0RC"
+    }
+   ],
+   "kinds": [
+    "nonhalting"
+   ],
+   "transplant_24nov": [
+    "a rule fails",
+    "d0a_Inc"
+   ]
+  }
+ ]
+}

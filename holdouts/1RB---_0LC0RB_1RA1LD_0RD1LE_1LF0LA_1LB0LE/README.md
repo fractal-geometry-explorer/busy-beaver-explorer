@@ -33,6 +33,82 @@ Read the tape as words: `a` = `1000`, `b` = `1100`, `c` = `1110`, `d` = `10`, `e
 The twin `1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA` has the same tape as this machine at every one of the 34 end-of-tape records of the first 1.5·10^9
 steps (it is about 5% faster).
 
+## The epoch recursion, decoded (5 December 2026)
+
+The whole run is a short recursive program, the same for both twins; every rule of it is a Lean theorem
+(`lean/Visits.lean`, kernel only, for both machines).
+
+**The program.** Read the tape from the head leftward (the machine's tape mirrored), starting at the cell where a
+top-level visit starts. A *visit* `V(S)` is the run from the head on the first cell of `S` in state F (E in the twin)
+until it first steps right of that cell; it always ends in state B. From step 48 (52 in the twin) the run is
+
+    S_4 = 0011100,   S_(k+1) = 0 · V(S_k)          (theorem round_top; the right end is always 0111)
+
+and V is given by seven window rules (theorems `r1` ... `r7`):
+
+    R1 V(01 S)      = 00 S                     R5 V(00110 S)   = 01100 V(S)
+    R2 V(000 S)     = 011 S                    R6 V(0011100 S) = 0110110 V(S)
+    R3 V(0010 S)    = 0110 V(S)                R7 V(1101100 S) = 1100 V(110 V(S))
+    R4 V(1100 S)    = 1100 V(V(S))
+
+R1 and R3 make `0110` and `0010` the digits 0 and 1 of a binary counter, lowest digit first: a visit adds one.
+R4 makes `1100` a *doubler*: n visits of `1100 S` are 2n visits of `S`. R5, R6 and R7 are the places where the words
+are not aligned on four cells: they pass a visit on and shift the alignment of what follows by one or three cells.
+R7 corrects the seventh rule of the earlier list (`V(11011000110 S) = 11001100011 S` is the special case
+`S = 0110 S'`); the general rule needs two nested visits, the second on `110` followed by the result of the first.
+A visit meets a window outside the seven rules only if it starts on `10`, `111`, `1101` (not followed by `100`),
+`001111` or `0011101`; the machine halts on several of these (`111` at once), and none occurs in the run below.
+
+`py/vx.py` runs this program with the visits batched (n visits of a digit or a doubler cost one step of the program),
+with the machine's step count. Against direct simulation (`c/topdump.c`, `c/runto.c`) it gives the same tape and the
+same step at all 32 top visits up to 1.1·10^9 steps and the same configuration at round 44 (step 11,580,552,882;
+10,971,051,402 in the twin). It reaches round 124 (1.2·10^352 steps) in 9 s and round 148 (about 10^1099 steps) in
+95 s, with no window outside the rules. (The earlier visit engine `zvis` went further, to top visit 208.)
+
+**Both twins run the same program.** The seven rules, the round law and `S_4` are the same words for both machines
+(only the step costs differ: 3 5 12 23 12 22 33 per rule and 10 per round here, 3 5 10 23 14 20 33 and 12 in the
+twin). So the two runs have the same tape at every round for as long as the rules apply, and the twin's step count
+over this one's tends to 18/19 (0.9473684210526315 at round 80, to all 16 digits shown).
+
+**The level map.** Each round adds one cell at the front, and the words `00110` at the front are transparent:
+by R5, `0 · V(00110 X) = 00110 · 0 · V(X)`, so with `Φ(X) = 0 · V(X)`, `Φ(00110 X) = 00110 Φ(X)`. Strip them and
+write `X_k` for what is left. Then the run is periodic with period four rounds (an *epoch*) at the front:
+
+| round | X starts with | rule at the front | what happens |
+|---|---|---|---|
+| 4e | `0011100 (1100)^8 …` | R6 | one visit goes down the doublers; one more `00110` splits off at the front, X becomes `110 V(…)`; a long round |
+| 4e+1 | `110 (1100)^8 …` | R7 | the `110` runs down the doublers, `V(110 D^k S) = D^k V(110 V^(2^k-1)(S))` (D = `1100`); a long round |
+| 4e+2 | `0 (1100)^9 …` | R1 | a short round (193 steps) |
+| 4e+3 | `000 100 (1100)^8 …` | R2 | a short round; after it the front is `0011100 (1100)^8 …` again |
+
+So `Φ^4(X_e) = 00110 · X_(e+1)` is the epoch-to-epoch map, and the prefix count is the epoch number minus one (the
+"fixed tail i^k" of the reading above, one level more per epoch). Behind this front the tape is a counter of digits
+and doublers. Every visit that arrives at a cell in an epoch is a carry: a doubler doubles the number that passes,
+a digit halves it. Writing h(x) for log2 of the number of visits that cell x receives in an epoch, h goes up by one
+at each doubler and down by one at each digit; it is the "level" of the cell. From epoch 9 on (checked to epoch 29), the front sends the
+same packet of visits into the tape every epoch (the counts entering the cells after the front are identical from
+epoch to epoch), so the front part of the tape is the same at the start of every later epoch, the part that is the
+same grows (`py/epochs.py`), and only the part behind it changes:
+
+| epoch | step (this machine) | tape cells | `00110` words | max h | front unchanged since the last epoch |
+|---|---|---|---|---|---|
+| 8 | 125,746,738 | 248 | 7 | 20 | 94 cells |
+| 12 | 6.28·10^11 | 524 | 11 | 32 | 230 |
+| 16 | 1.63·10^23 | 1,192 | 15 | 70 | 354 |
+| 20 | 5.91·10^52 | 2,876 | 19 | 168 | 1,086 |
+| 24 | 3.22·10^98 | 6,216 | 23 | 320 | 2,514 |
+| 28 | 9.69·10^203 | 13,100 | 27 | 670 | 4,750 |
+| 31 | 1.18·10^352 | 23,347 | 30 | 1,161 | 7,702 |
+
+The tape grows by a factor of about 1.22 per epoch (about 5% per round), the highest level is about 5% of the tape
+length, and an epoch takes about 2^(max h) steps, so the step count is doubly exponential in the number of epochs.
+These are the "nested loops one level deeper each epoch": a level is a doubler more than digits on the way down.
+
+**Where a halt would have to come from.** Only from a visit that starts on one of the windows outside the rules.
+The front of the tape is fixed, so such a window would have to appear in the part behind the frozen front, where
+the misaligned words of R5–R7 travel down the counter. Settling the question means finding a set of tapes, closed
+under the program, that avoids those windows.
+
 ## The transfer engine, third round
 
 An engine visit (event) is the head in state A on the 0 of `d` = `10` in `L' i e x i d R` (cell −129 in the
@@ -88,16 +164,21 @@ further; a tape kept as runs would be needed. Not decoded: the rule for one top 
 
 ## Status
 
-Open. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
+Open. Lean, kernel only: the seven visit rules, the round law and the start of the run (`lean/Visits.lean`); the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
 and one transfer step (`event_b`) (`lean/Rules.lean`). Every engine visit of the transfer phase, for every size, 12 theorems (`lean/Events.lean`). `native_decide`: 10^7 steps. C: no halt in 10^11 steps.
 
 ## Next steps
 
-Write the epoch as a recursive program on the list of counters (what each separator does to a carry or borrow, what
-is written at the ends), so that the epoch-to-epoch map is a formula; then ask whether A can ever land on a 1.
+The epoch is now a recursive program (above). Next: find a language of tapes closed under the round law that never
+offers a visit one of the windows `10`, `111`, `1101` (not followed by `100`), `001111`, `0011101`; or show how one
+of them can arise behind the frozen front.
 
 ## Scripts
 
+`py/vx.py` runs the recursive program of the epoch section (`python3 py/vx.py 1 124`; `--check FILE` compares with
+the top visits of a direct run written by `c/topdump.c`, as `./topdump MACHINE 1100000000 F > tops.txt`;
+`c/runto.c` prints the configuration at a given step). `py/epochs.py N` prints the epoch table for both twins.
+`py/visits_lean.py MACHINE NAMESPACE OUT` writes `lean/Visits.lean`.
 `py/events.py` writes `lean/Events.lean` (`--coverage STEPS [SHOW]`: every engine visit of the run against the rules, with `c/xdump.c`).
 `py/rules.py` writes `lean/Rules.lean`; `py/g11rules.py` (shared by the batch) generates the rule files. The C tools
 of the batch are in `c/` here (`gcc -O2 -o X X.c`): `raw.c` (the tape at every end-of-tape record), `snap.c` and

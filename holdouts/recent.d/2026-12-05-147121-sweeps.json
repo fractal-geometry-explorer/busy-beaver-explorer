@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "reduction",
+ "title": "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD is two sweeps, and can halt only at the left end of its tape",
+ "text": "Every move of 1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD belongs to a left sweep (state C: <code>b 1</code> &rarr; <code>1 &not;b</code>, <code>1010</code> &rarr; <code>1111</code>, turning at <code>110</code>) or a right sweep (state E: <code>0 1^k 0</code> with k odd &rarr; <code>0 (10)^((k-1)/2) 11</code>, turning at an even run). Lean proves the rules for every tape and that the run halts only at <code>0 0 1 C&gt;0</code> (<code>lean/Sweeps.lean</code>). No rule writes two zeros side by side, so only the left end of the tape can supply that pattern; the end is <code>(111110)^n</code>, whose first word stops the one parity of left sweep that could halt. In 3&middot;10<sup>10</sup> steps all 181 sweeps that reached it were safe and no other came within 318 cells. A phase end is a walk into the tape left of the block that stops at its first stopper: the doubling chain eats one word <code>1^7 0</code> per phase (P' = 2P + 11), and with no stopper the sweeps cross the whole tape and P restarts small.",
+ "rests": "lean (sweep rules, halting pattern); trusted computation (the left end)",
+ "machines": [
+  "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD"
+ ]
+}

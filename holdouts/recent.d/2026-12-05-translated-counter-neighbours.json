@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "progress",
+ "title": "Two G13 machines satisfy all but one hypothesis of busycoq's translated-counter proof",
+ "text": "A refreshed neighbour screen against every proved table (busycoq BB6 69c20cb, cryptids main, decisions here) finds 245 open holdouts one transition from a proof. The closest is 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA, one transition from busycoq's translated counter. Coq shows that 35 of that proof's 36 generic hypotheses hold for it and for its sibling 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA. The exception is the end of an epoch, where they leave a different word, so busycoq's epoch arithmetic has to be redone for them.",
+ "rests": "Coq 8.20.1 on busycoq's own generic section; the remaining step is open",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA",
+  "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA"
+ ]
+}

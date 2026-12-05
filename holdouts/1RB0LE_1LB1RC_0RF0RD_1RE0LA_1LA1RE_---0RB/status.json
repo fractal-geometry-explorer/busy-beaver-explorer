@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>Open, probably never halting.</b> The tape is always a row of blocks of 1s separated by <code>00</code>, and the machine treats it as a stack. An exact model of what each sweep does, proved in Lean for all block sizes, shows: from P(n) = <code>E&gt; 00 1^n 01</code> an odd n leads straight to P((3n+7)/2); an even n starts a recursion that halves the number and pushes blocks on the stack, and ends in one of three ways: a halt (a block pattern (q, r) = (2, 2)), a provable infinite loop ((q, r) = (2, 3)), or a new P(n&prime;), sometimes enormously larger. Lean checks that the run from blank tape survives 80 P-rounds by the kernel (10<sup>100</sup> steps) and 650 with <code>native_decide</code> (10<sup>9,700</sup> steps), with no halt and no loop. For a random start of d digits the chance that the next round halts falls quickly with d, so a halt later on looks unlikely; nothing proves it."
+  "<b>Open, probably never halting.</b> The tape is always a row of blocks of 1s separated by <code>00</code>, and the machine treats it as a stack. Lean proves that each round from P(n) = <code>E&gt; 00 1^n 01</code> ends at P(G(n)) for one recursive function: G(x) = (3x+7)/2 for odd x, G(x) = x + G(1 + G(x/2 &minus; 2)) for even x &ge; 8, G(2) = 10. The machine halts exactly when the evaluation meets G(4) (an argument with x + 4 a power of 2), and provably never halts if it meets G(6) (x + 4 = 5&middot;2<sup>a</sup>, a proved endless loop) first. Lean checks 1,500 rounds with neither (the run is then at P(g) with g &ge; 2<sup>397,875</sup>); the C hunter has done 5,793 rounds (n has 917,352 bits). A random start of d digits halts in its next round with a frequency that falls roughly like d<sup>&minus;2.3</sup>, so a halt later on looks unlikely; nothing proves it."
  ],
  "claims": [
   {
@@ -64,6 +64,24 @@
    "where": "<code>orbit_native</code>, <code>no_halt_native</code>, <code>native_bound</code>, <code>lean/Orbit.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The rounds as one recursion",
+   "text": "With G(x) = (3x+7)/2 for odd x, G(2) = 10, G(4) = halt, G(6) = loop and G(x) = x + G(1 + G(x/2 &minus; 2)) for even x &ge; 8 (evaluated with fuel): the level of the stack recursion that starts at E(S, p+1, x, 1) reaches the merge point with p + G(x) ones to merge (the inner call is the pushed sub-problem, the outer one the work after the pop); a G(4) in the evaluation makes it halt and a G(6) makes it run forever. From P(n), n &ge; 5, the machine reaches P(G(n)). So from blank tape an evaluation of the orbit 5, G(5), G(G(5)), &hellip; that meets G(4) proves a halt, and one that meets G(6) first proves non-halting. With z = x + 4 the descent x &rarr; x/2 &minus; 2 is z &rarr; z/2: G(4) is met exactly at an argument with x + 4 = 2<sup>a</sup>, G(6) at x + 4 = 5&middot;2<sup>a</sup>.",
+   "where": "<code>G</code>, <code>level</code>, <code>level_halt</code>, <code>level_loop</code>, <code>round_val</code>, <code>round_halt</code>, <code>round_loop</code>, <code>halts_of_orbitG</code>, <code>not_halts_of_orbitG</code>, <code>orbitG_first</code>, <code>lean/Reduce.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt and no loop in the first 1,500 rounds",
+   "text": "The evaluation of 1,500 rounds of G from 5 meets neither G(4) nor G(6), with <code>native_decide</code> (about 5 minutes, nearly all of it round 697, whose recursion makes 5.7 million calls). The run from blank tape reaches P(g) with g &ge; 2<sup>397,875</sup>; each round from P(g) takes more than g steps.",
+   "where": "<code>orbitG_native</code>, <code>running_native</code>, <code>lean/Reduce.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt and no loop in the first 5,793 rounds (two-way hunt)",
+   "text": "The GMP program <code>c/ghunt.c</code> evaluates G with an explicit stack (the descent unrolled: an argument x with x + 4 = u&middot;2<sup>a</sup> goes straight to its odd bottom u &minus; 4) and stops at the first argument with x + 4 = 2<sup>a</sup> (halt) or 5&middot;2<sup>a</sup> (loop). Run as a long job from 5 December 2026: no halt and no loop in the first 5,793 rounds; n then has 917,352 bits. Round 5,794 is a deep recursion (more than 10,000 nested levels with numbers of about 1.5 million bits). Its first 1,500 rounds agree with the Lean evaluation, its first 400 with the sweep model.",
+   "where": "<code>c/ghunt.c</code>, <code>py/greduce.py check 400</code>; longrun job <code>1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB-ghunt</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 2.95&middot;10<sup>7,514</sup> steps (accelerated run, best mode)",
    "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 1 with a back symbol, no Collatz rules from the start. It runs 8,060,000 macro steps from blank tape without a halt, in 87 seconds. That is more than 2.95&middot;10<sup>7,514</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
@@ -76,10 +94,10 @@
    "where": "<code>py/model.py blank 1e10</code>, <code>c/pevents.c</code>"
   },
   {
-   "level": "trusted",
-   "title": "The two endings",
-   "text": "From (p, 2, 3) the machine pushes p+2, merges back to (p+2, 6, 1) and returns to (p+6, 2, 3) in 2 sweeps: once (q, r) = (2, 3) occurs it never halts (a block-level translated cycler). (q, r) = (2, 2) halts after 21 steps. Nothing else ends a round.",
-   "where": "<code>py/model.py</code>"
+   "level": "kernel",
+   "title": "The endless loop (q, r) = (2, 3)",
+   "text": "From E(S, p+1, 2, 3) the machine pushes p+3, merges back to (p+3, 6, 1) and after two ordinary sweeps is at E(S, p+7, 2, 3), 128 steps later, with the stack untouched; so a round that reaches (q, r) = (2, 3) never halts. (q, r) = (2, 2) halts after 21 steps. Nothing else ends a round.",
+   "where": "<code>loop_cycle</code>, <code>loop_iter</code>, <code>loop_never</code>, <code>lean/Loop.lean</code>"
   },
   {
    "level": "heuristic",
@@ -96,20 +114,22 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts if and only if some round of the orbit from P(5) reaches (q, r) = (2, 2); it provably never halts if one first reaches (2, 3). <b>Next step (5 December 2026).</b> Run the Lean-proved stack model with big integers far past the 650 rounds checked, watching for both endings, the halting pattern (q, r) = (2, 2) and the provably infinite loop (q, r) = (2, 3). Reaching (2, 3) first would prove that the machine never halts. DeepMind's Lean file (a stacked acceleration) is an independent check of the model.",
+   "text": "Not known. It halts if and only if the evaluation of the orbit G(5), G(G(5)), &hellip; meets an argument with x + 4 = 2<sup>a</sup>; it provably never halts if it first meets x + 4 = 5&middot;2<sup>a</sup>. A third way not to halt is a round whose recursion never ends. <b>Next step (5 December 2026).</b> Keep the GMP two-way hunt (<code>c/ghunt.c</code>) running past 5,793 rounds, watching for an argument with x + 4 = 2<sup>a</sup> (halt) or 5&middot;2<sup>a</sup> (never halts), and look for an invariant of the recursion G that rules one of them out.",
    "where": ""
   }
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/lean/check.sh",
+  "python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/greduce.py check 400",
   "python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/model.py blank 1e10",
   "gcc -O2 -o pevents holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/c/pevents.c && ./pevents 10000000000",
   "python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/rules.py > holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/lean/Rules.lean",
-  "python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/model.py far 650"
+  "python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/model.py far 650",
+  "gcc -O2 -o ghunt holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/c/ghunt.c -lgmp && LR_CKPT=. ./ghunt 5793"
  ],
  "explainer": {
-  "lede": "Probably never, but nobody can prove it yet. This machine keeps its tape as a stack of blocks of 1s and runs a small recursive program on their sizes. From P(n) an odd n simply becomes (3n+7)/2; an even n sets off a recursion that halves it, and the recursion can end in a halt, in an endless loop, or in a new, larger n. Lean proves the program exactly, and checks that for 650 rounds (more than 10<sup>9,700</sup> steps) it never halts.",
+  "lede": "Probably never, but nobody can prove it yet. This machine keeps its tape as a stack of blocks of 1s and runs a small recursive program on their sizes: from P(n) it goes to P(G(n)), with G(x) = (3x+7)/2 for odd x and G(x) = x + G(1 + G(x/2 &minus; 2)) for even x. Lean proves this, and that the machine halts exactly when the recursion meets G(4), and loops forever if it meets G(6) first. Lean checks 1,500 rounds with neither.",
   "facts": [
    {
     "level": "trusted",
@@ -122,9 +142,14 @@
     "text": "Every sweep of the block program is proved in Lean for all block sizes, with exact step counts."
    },
    {
+    "level": "kernel",
+    "value": "halt iff G(4)",
+    "text": "Each round is P(n) &rarr; P(G(n)) for one recursive function G; meeting G(4) is a halt, G(6) a proved endless loop."
+   },
+   {
     "level": "native",
-    "value": "10<sup>9,700</sup> steps",
-    "text": "No halt in 650 rounds (Lean, native_decide); 80 rounds and 10<sup>100</sup> steps by the kernel alone."
+    "value": "1,500 rounds",
+    "text": "No halt and no loop in 1,500 rounds of the proved recursion (Lean, native_decide); the run is then at P(g) with g &ge; 2<sup>397,875</sup>."
    },
    {
     "level": "heuristic",
@@ -158,9 +183,10 @@
     "eyebrow": "Can it stop?",
     "heading": "Only if the recursion hits one exact small case",
     "html": [
-     "<p>The machine halts only when it meets q = 2 with r = 2, and it is caught in an endless loop if it meets q = 2 with r = 3 first. Both need the halving recursion to come down to a very small block, which takes a long run of lucky halvings.</p>",
-     "<p>Measured on random starting values, the chance that a round ends in a halt drops quickly as n gets longer: 6 digits: 4.4% halt, 1.5% loop; 8 digits: 2.7%, 0.8%; 10 digits: 2.0%, 0.6%; 12 digits: 1.0%, 0.35%; 15 digits: 0.55%, 0.3%; 20 digits: 0.25%, 0.03% (4,000 random starts each).</p>",
-     "<p>Lean has followed the run from blank tape for 650 rounds; n then has 16,129 binary digits and the step count has more than 9,700 decimal digits. It never met either ending. A proof that it never halts would need to understand this recursion for all n, which nobody has done.</p>"
+     "<p>Lean proves that a round from P(n) ends at P(G(n)), where G(x) = (3x+7)/2 for odd x and G(x) = x + G(1 + G(x/2 &minus; 2)) for even x &ge; 8: the inner call is the block pushed on the stack and solved first, the outer call is the work that follows when it comes back. The machine halts exactly when this recursion meets G(4), and it is caught in an endless loop (proved) if it meets G(6) first.</p>",
+     "<p>The halving step x &rarr; x/2 &minus; 2 is plain halving of x + 4, so G(4) is met exactly at an argument with x + 4 a power of 2, and G(6) at x + 4 = 5 times a power of 2. The arguments start as the huge current n, but each sub-problem is half the size of its parent, and a long chain of them can come down to small values.</p>",
+     "<p>Measured on random starting values, the chance that a round ends in a halt drops slowly as n gets longer: 6 digits: 4.4% halt, 1.5% loop; 10 digits: 2.0%, 0.6%; 20 digits: 0.25%, 0.03%.</p>",
+     "<p>Lean has followed the run from blank tape for 1,500 rounds (n then has about 400,000 binary digits) and the C hunter for 5,793 (917,352 binary digits). Neither met either ending. A proof that it never halts would need to understand this recursion for all n, which nobody has done.</p>"
     ]
    },
    {
@@ -168,7 +194,7 @@
     "eyebrow": "What is proved",
     "heading": "Proved in Lean: the program, and 10<sup>9,700</sup> steps",
     "html": [
-     "<ul><li><b>Kernel:</b> 12 local rules (generated by <code>py/rules.py</code>), two crossing loops by induction, and from them every case of the block program for all stacks and block sizes, with exact step counts.</li><li><b>Kernel:</b> blank tape reaches P(5) in 51 steps; 80 rounds without a halt, more than 10<sup>100</sup> steps.</li><li><b>native_decide:</b> 650 rounds without a halt, more than 10<sup>9,700</sup> steps.</li><li><b>Measured:</b> how often a round halts, by size of n.</li><li><b>Open:</b> whether the run ever halts.</li></ul>"
+     "<ul><li><b>Kernel:</b> 12 local rules (generated by <code>py/rules.py</code>), two crossing loops by induction, and from them every case of the block program for all stacks and block sizes, with exact step counts.</li><li><b>Kernel:</b> the endless loop (q, r) = (2, 3), and the reduction of every round to the recursion G with both endings.</li><li><b>Kernel:</b> blank tape reaches P(5) in 51 steps; 80 rounds without a halt, more than 10<sup>100</sup> steps.</li><li><b>native_decide:</b> 1,500 rounds of G without a halt or a loop.</li><li><b>Measured:</b> 5,793 rounds by the C hunter; how often a round halts, by size of n.</li><li><b>Open:</b> whether the run ever halts.</li></ul>"
     ]
    },
    {
@@ -176,7 +202,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> Run the Lean-proved stack model with big integers far past the 650 rounds checked, watching for both endings, the halting pattern (q, r) = (2, 2) and the provably infinite loop (q, r) = (2, 3). Reaching (2, 3) first would prove that the machine never halts. DeepMind's Lean file (a stacked acceleration) is an independent check of the model.</p>"
+     "<p><b>Next step (5 December 2026).</b> Keep the GMP two-way hunt (<code>c/ghunt.c</code>) running past 5,793 rounds, watching for an argument with x + 4 = 2<sup>a</sup> (halt) or 5&middot;2<sup>a</sup> (never halts), and look for an invariant of the recursion G that rules one of them out.</p>"
     ]
    },
    {
@@ -193,6 +219,6 @@
    }
   ]
  },
- "family": "block stack machine: P(n) &rarr; P((3n+7)/2) for odd n, a halving recursion with a stack for even n",
- "summary": "An exact block model: the tape is blocks of 1s separated by 00, handled like a stack; P(n) = E&gt; 00 1<sup>n</sup> 01 goes to P((3n+7)/2) for odd n and into a halving recursion for even n, which can halt, run away forever, or return to a new P; model proved in Lean, no halt for 650 rounds (10<sup>9,700</sup> steps, native_decide). Accelerated run: no halt in 2.95e7514 steps."
+ "family": "block stack machine: P(n) &rarr; P(G(n)), G(x) = (3x+7)/2 for odd x, G(x) = x + G(1 + G(x/2 &minus; 2)) for even x; halts iff the recursion meets G(4)",
+ "summary": "An exact block model and its reduction, both proved in Lean: P(n) = E&gt; 00 1<sup>n</sup> 01 goes to P(G(n)) with G(x) = (3x+7)/2 for odd x and x + G(1 + G(x/2 &minus; 2)) for even x; the machine halts iff the recursion meets G(4) (x + 4 a power of 2) and provably never halts if it meets G(6) first. No halt or loop in 1,500 rounds (native_decide) and 5,793 rounds (C hunter, n of 917,352 bits)."
 }

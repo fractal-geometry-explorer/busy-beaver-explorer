@@ -33,6 +33,24 @@ Read the tape as words: `a` = `1000`, `b` = `1100`, `c` = `1110`, `d` = `10`, `e
 The twin `1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE` has the same tape as this machine at every one of the 34 end-of-tape records of the first 1.5·10^9
 steps (this one is about 5% faster).
 
+## The epoch recursion, decoded (5 December 2026)
+
+This machine runs the same recursive program as its twin; see
+[the twin's README](../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/README.md#the-epoch-recursion-decoded-5-december-2026)
+for the program, the level map and the epoch table. Here the visit state is E, and from step 52 the run is
+`S_4 = 0011100`, `S_(k+1) = 0 · V(S_k)` (read from the head leftward), with the same seven window rules
+
+    R1 V(01 S)      = 00 S                     R5 V(00110 S)   = 01100 V(S)
+    R2 V(000 S)     = 011 S                    R6 V(0011100 S) = 0110110 V(S)
+    R3 V(0010 S)    = 0110 V(S)                R7 V(1101100 S) = 1100 V(110 V(S))
+    R4 V(1100 S)    = 1100 V(V(S))
+
+proved for this table in `lean/Visits.lean` (kernel only), with step costs 3, 5, 10, 23, 14, 20, 33 and 12 per
+round (the twin: 3, 5, 12, 23, 12, 22, 33 and 10). The two runs therefore have the same tape at every round for as
+long as the rules apply, and this machine's step count over the twin's tends to 18/19.
+`python3 ../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/py/vx.py 2 124` runs it; it matches direct simulation at
+all 32 top visits up to 1.0·10^9 steps and at round 44 (step 10,971,051,402).
+
 ## The transfer engine, third round
 
 An engine visit (event) is the head in state A on the 0 of `d` = `10` in `L' i e x i d R` (cell −129 in the
@@ -88,13 +106,14 @@ further; a tape kept as runs would be needed. Not decoded: the rule for one top 
 
 ## Status
 
-Open. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
+Open. Lean, kernel only: the seven visit rules, the round law and the start of the run (`lean/Visits.lean`); the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
 (`lean/Rules.lean`). Every engine visit of the transfer phase, for every size, 12 theorems (`lean/Events.lean`). `native_decide`: 10^7 steps. C: no halt in 10^11 steps.
 
 ## Next steps
 
-Write the epoch as a recursive program on the list of counters (what each separator does to a carry or borrow, what
-is written at the ends), so that the epoch-to-epoch map is a formula; then ask whether A can ever land on a 1.
+The epoch is now a recursive program (above, and in the twin's README). Next: a language of tapes closed under the
+round law that never offers a visit one of the windows `10`, `111`, `1101` (not followed by `100`), `001111`,
+`0011101`.
 
 ## Scripts
 

@@ -217,7 +217,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#words">A tape of words</a><a href="#transfer">Moving one number into another</a><a href="#epochs">Epochs, each one level deeper</a><a href="#engine3">The transfer engine, for every size</a><a href="#halt">The halting transition</a><a href="#open">What would settle it</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#words">A tape of words</a><a href="#transfer">Moving one number into another</a><a href="#epochs">Epochs, each one level deeper</a><a href="#recursion">The epoch recursion as a program</a><a href="#engine3">The transfer engine, for every size</a><a href="#halt">The halting transition</a><a href="#open">What would settle it</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -311,6 +311,112 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h2>Epochs, each one level deeper</h2>
 <p>The run goes in epochs. Each starts when the head reaches the right end with a burst of new cells (the tape grows by 45 to 61 cells at once); then come a visit to the left end, one more to the right end, one more to the left end, and a long quiet stretch:</p><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>epoch starts at step</th><th>tape width</th></tr></thead><tbody><tr><td>50,631</td><td>127</td></tr><tr><td>4,943,138</td><td>183</td></tr><tr><td>66,904,148</td><td>244</td></tr><tr><td>591,307,944</td><td>297</td></tr><tr><td>2,120,776,816</td><td>366</td></tr><tr><td>7,329,720,424</td><td>427</td></tr></tbody></table></div><p>(reference machine; at 10<sup>11</sup> steps the width is 516.) The time between epochs grows by factors of 98, 13.5, 8.8, 3.6, 3.5, and at the start of each epoch the middle of the tape holds one more counter than at the previous one: in the reference machine the words between the leading counter and the fixed tail <code>bbbbbbbbbb e b i bbbbbbb ee i<sup>k</sup></code> are <code>i</code>, then <code>ieai bbb eaibei</code>, then <code>ibebabaabieiebbibei bbbb eibei</code>, then <code>ibebbbbieibeibbeieieaieieabibei bbbb eibei</code>, &hellip; with k = 5, 6, 7, &hellip; one more each epoch. The machine is running nested loops whose depth grows by one per epoch.</p>
 </section>
+<section id="recursion">
+  <span class="eyebrow">Decoded, 5 December 2026</span>
+  <h2>The epoch recursion as a program</h2>
+<p>The whole run is a short recursive program, the same for both twins, and every rule of it is a Lean theorem (<code>lean/Visits.lean</code>, kernel only). Read the tape from the head leftward (the machine's tape mirrored), from the cell where a top-level visit starts. A <em>visit</em> <code>V(S)</code> is the run from the head on the first cell of <code>S</code> in state F until it first steps right of that cell; it always ends in state B. From step 48 the run is <code>S<sub>4</sub> = 0011100</code>, <code>S<sub>k+1</sub> = 0 &middot; V(S<sub>k</sub>)</code>, and V obeys seven window rules:</p>
+<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>rule</th><th>window</th><th>result</th><th>role</th></tr></thead><tbody><tr><td>R1</td><td><code>V(01 S)</code></td><td><code>00 S</code></td><td>digit 0 (<code>0110</code>) takes a visit and becomes 1</td></tr><tr><td>R2</td><td><code>V(000 S)</code></td><td><code>011 S</code></td><td>a blank or misaligned spot takes a visit</td></tr><tr><td>R3</td><td><code>V(0010 S)</code></td><td><code>0110 V(S)</code></td><td>digit 1 becomes 0 and carries</td></tr><tr><td>R4</td><td><code>V(1100 S)</code></td><td><code>1100 V(V(S))</code></td><td>the doubler: one visit in, two out</td></tr><tr><td>R5</td><td><code>V(00110 S)</code></td><td><code>01100 V(S)</code></td><td>a word one cell longer passes the visit on</td></tr><tr><td>R6</td><td><code>V(0011100 S)</code></td><td><code>0110110 V(S)</code></td><td>passes the visit on, shifts what follows</td></tr><tr><td>R7</td><td><code>V(1101100 S)</code></td><td><code>1100 V(110 V(S))</code></td><td>two nested visits, the second on <code>110</code> and the result of the first</td></tr></tbody></table></div>
+<p>A visit costs 3, 5, 12, 23, 12, 22, 33 steps, and 10 per round in this machine (the twin <a href="../1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA/explainer.html">1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA</a> obeys the same rules on the same words, with other costs, so the two runs have the same tape at every round for as long as the rules apply; the ratio of their step counts tends to 18/19). A visit meets a window outside the rules only if it starts on <code>10</code>, <code>111</code>, <code>1101</code> not followed by <code>100</code>, <code>001111</code> or <code>0011101</code>; the machine halts on several of these. The program, run with batched visits (<code>py/vx.py</code>), gives the same tape and step count as direct simulation at every top visit up to 10<sup>9</sup> steps and at round 44 (step 11,580,552,882), and meets no window outside the rules up to round 148, about 10<sup>1099</sup> steps.</p>
+<p><b>The level map.</b> The words <code>00110</code> at the front are transparent (by R5, <code>0&middot;V(00110 X) = 00110&middot;0&middot;V(X)</code>). Behind them the front repeats every four rounds, an <em>epoch</em>: <code>0011100 (1100)<sup>8</sup>&hellip;</code> (R6, long), <code>110 (1100)<sup>8</sup>&hellip;</code> (R7, long: <code>V(110 D<sup>k</sup> S) = D<sup>k</sup> V(110 V<sup>2<sup>k</sup>-1</sup>(S))</code>), <code>0 (1100)<sup>9</sup>&hellip;</code> and <code>000 100 (1100)<sup>8</sup>&hellip;</code> (short), and each epoch adds one <code>00110</code>. Behind the front the tape is a binary counter with doublers: a visit that reaches a cell is a carry, a doubler doubles the carries that pass, a digit halves them. From epoch 9 on the front sends the same packet of carries every epoch, so the front part of the tape stops changing, and the part that stops changing grows with each epoch, while the tape grows by about 22% per epoch and the busiest cell gets about 2<sup>L/20</sup> visits per epoch on a tape of L cells. That is the "one level deeper each epoch": the steps grow doubly exponentially with the epoch (10<sup>8</sup> at epoch 8, 10<sup>98</sup> at epoch 24, 10<sup>352</sup> at epoch 31).</p>
+<p>The panel runs the program in the page. Step it by rounds or epochs and watch the front stay put while the back of the tape changes; the lower chart is the level of each cell (log<sub>2</sub> of its visits in the last epoch).</p>
+<div class="panel" id="fxPanel">
+  <div class="controls">
+    <button id="fxBack" type="button">Restart</button>
+    <button id="fxRound" class="primary" type="button">+1 round</button>
+    <button id="fxEpoch" type="button">+1 epoch (to the next round 4e)</button>
+    <button id="fxTen" type="button">+10 epochs</button>
+    <span class="small" id="fxInfo"></span>
+  </div>
+  <div class="cap">The tape as the simulator sees it at the start of a top-level visit, read from the head leftward (the
+  machine's tape mirrored). Colors: <span style="background:#c9d7f2;padding:0 3px">00110</span> the prefix words,
+  <span style="background:#2350a8;color:#fff;padding:0 3px">1100</span> doublers,
+  <span style="background:#e9eef7;padding:0 3px">0110</span> digit 0, <span style="background:#f2c46b;padding:0 3px">0010</span> digit 1,
+  <span style="background:#d2551f;color:#fff;padding:0 3px">other</span> the cells no word covers (where the rules
+  shift by one or three cells). One pixel column per cell.</div>
+  <canvas id="fxTape" height="34" style="width:100%;image-rendering:pixelated;border:1px solid var(--line)"></canvas>
+  <div class="cap">Visits per epoch at each cell, log<sub>2</sub> (one column per cell; drawn after each full epoch):
+  the number of times the head arrives at that cell in state F during the last four rounds. Doublers raise it by one,
+  digits lower it by one. The left part of the curve stops changing from epoch to epoch.</div>
+  <canvas id="fxProf" height="160" style="width:100%;height:160px;border:1px solid var(--line)"></canvas>
+  <div class="cap" id="fxProfCap"></div>
+  <div class="log" id="fxWords" style="max-height:9em;overflow:auto;font-family:var(--mono);font-size:12px;word-break:break-all"></div>
+</div>
+<script>
+(function(){
+  const COST = '1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE' === '1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE'
+    ? {c1:3n,c2:5n,c3:12n,c4:23n,c5:12n,c6:22n,c7:33n,end:10n,off:48n}
+    : {c1:3n,c2:5n,c3:10n,c4:23n,c5:14n,c6:20n,c7:33n,end:12n,off:52n};
+  let t, steps, round, prof, lastProf;
+  function reset(){ t=[0,0,1,1,1]; steps=0n; round=4; prof=new Map(); lastProf=null; }
+  const g=i=>i<t.length?t[i]:0;
+  function put(i,w){ while(t.length<i+w.length) t.push(0); for(let k=0;k<w.length;k++) t[i+k]=w[k]; }
+  function at(i,w){ for(let k=0;k<w.length;k++) if(g(i+k)!==w[k]) return false; return true; }
+  function addp(i,n){ prof.set(i,(prof.get(i)||0n)+n); }
+  function V(i,n){            // n visits at cell i (n: BigInt)
+    let last=-1;
+    while(n>0n){
+      if(i!==last){ addp(i,n); last=i; }
+      if(g(i)===1){
+        if(at(i,[1,1,0,0])){ steps+=n*COST.c4; i+=4; n*=2n; continue; }
+        if(at(i,[1,1,0,1,1,0,0])){ steps+=COST.c7; V(i+7,1n); put(i,[1,1,0,0,1,1,0]); V(i+4,1n); n-=1n; continue; }
+        throw new Error('outside the rules at cell '+i);
+      }
+      if(g(i+1)===1){
+        if(at(i,[0,1,1,0]) && n>=2n){ const k=n/2n, r=n%2n; steps+=k*(COST.c1+COST.c3)+r*COST.c1;
+          put(i, r?[0,0,1,0]:[0,1,1,0]); i+=4; n=k; continue; }
+        put(i,[0,0]); steps+=COST.c1; n-=1n; continue;
+      }
+      if(g(i+2)===0){ put(i,[0,1,1]); steps+=COST.c2; n-=1n; continue; }
+      if(g(i+3)===0){ const k=(n+1n)/2n, r=n%2n; steps+=k*COST.c3+(n-k)*COST.c1;
+        put(i, r?[0,1,1,0]:[0,0,1,0]); i+=4; n=k; continue; }
+      if(at(i,[0,0,1,1,0])){ put(i,[0,1,1,0,0]); steps+=COST.c5; V(i+5,1n); n-=1n; continue; }
+      if(at(i,[0,0,1,1,1,0,0])){ put(i,[0,1,1,0,1,1,0]); steps+=COST.c6; V(i+7,1n); n-=1n; continue; }
+      throw new Error('outside the rules at cell '+i);
+    }
+  }
+  function doRound(){
+    V(0,1n); t.unshift(0); steps+=COST.end; round++;
+    while(t.length && t[t.length-1]===0) t.pop();
+    // keep the per-epoch visit counts in the coordinates of the epoch's first round
+    const shifted=new Map(); for(const [k,v] of prof) shifted.set(k+1,v); prof=shifted;
+    if(round%4===0){ lastProf=prof; prof=new Map(); }
+  }
+  function tokens(){
+    const out=[]; let i=0;
+    const W=[['00110','p'],['1100','D'],['0110','0'],['0010','1']];
+    while(i<t.length){ let hit=null; for(const [w,c] of W){ let ok=true; for(let k=0;k<w.length;k++) if(g(i+k)!==+w[k]){ok=false;break;} if(ok){hit=[w,c];break;} }
+      if(hit){ out.push(hit[1]); i+=hit[0].length; } else { out.push('['+g(i)+']'); i++; } }
+    return out;
+  }
+  function sci(b){ const s=b.toString(); return s.length<13? Number(b).toLocaleString('en-US') : s[0]+'.'+s.slice(1,3)+'·10<sup>'+(s.length-1)+'</sup>'; }
+  function draw(){
+    const cv=document.getElementById('fxTape'); const N=t.length; cv.width=Math.max(N,1); const ctx=cv.getContext('2d');
+    const col={p:'#c9d7f2',D:'#2350a8','0':'#e9eef7','1':'#f2c46b'}; let i=0;
+    const W=[['00110','p'],['1100','D'],['0110','0'],['0010','1']];
+    while(i<N){ let hit=null; for(const [w,c] of W){ let ok=true; for(let k=0;k<w.length;k++) if(g(i+k)!==+w[k]){ok=false;break;} if(ok){hit=[w,c];break;} }
+      const len=hit?hit[0].length:1; ctx.fillStyle=hit?col[hit[1]]:'#d2551f'; ctx.fillRect(i,0,len,34);
+      ctx.fillStyle='rgba(0,0,0,.55)'; for(let k=0;k<len;k++) if(g(i+k)) ctx.fillRect(i+k,26,1,8); i+=len; }
+    const pc=document.getElementById('fxProf'); pc.width=Math.max(N,1); const p=pc.getContext('2d'); p.clearRect(0,0,pc.width,160);
+    if(lastProf){ let mx=1; const h=new Array(N).fill(0);
+      for(const [k,v] of lastProf){ if(k>=0 && k<N){ h[k]=Math.max(h[k], v.toString(2).length); mx=Math.max(mx,h[k]); } }
+      for(let x=N-1;x>=0;x--){ let m=0; for(let d=0;d<4 && x-d>=0;d++) m=Math.max(m,h[x-d]); h[x]=m; }
+      p.fillStyle='#2350a8'; for(let x=0;x<N;x++) if(h[x]){ const y=Math.round(h[x]/mx*150); p.fillRect(x,160-y,1,y); }
+      document.getElementById('fxProfCap').textContent='Highest level in the last epoch: '+(mx-1)+' (2^'+(mx-1)+' visits to one cell).'; }
+    const e=Math.floor(round/4);
+    document.getElementById('fxInfo').innerHTML='round '+round+' (epoch '+e+', round '+(round%4)+' of it) &middot; step '+sci(steps+COST.off)+' &middot; '+N+' cells';
+    const tk=tokens(); let s=''; let j=0; while(j<tk.length){ let k=j; while(k<tk.length && tk[k]===tk[j]) k++; s+= (k-j>2? tk[j]+'<sup>'+(k-j)+'</sup>' : tk.slice(j,k).join('')) + ' '; j=k; }
+    document.getElementById('fxWords').innerHTML='words (p = 00110, D = 1100, 0 = 0110, 1 = 0010, [b] = a loose cell): '+s;
+  }
+  function go(f){ try{ f(); }catch(err){ document.getElementById('fxInfo').textContent='stopped: '+err.message; } draw(); }
+  document.getElementById('fxBack').onclick=()=>{ reset(); draw(); };
+  document.getElementById('fxRound').onclick=()=>go(doRound);
+  document.getElementById('fxEpoch').onclick=()=>go(()=>{ do doRound(); while(round%4); });
+  document.getElementById('fxTen').onclick=()=>go(()=>{ for(let k=0;k<10;k++){ do doRound(); while(round%4); } });
+  reset(); for(let k=0;k<40;k++) doRound(); draw();
+})();
+</script>
+
+</section>
 <section id="engine3">
   <span class="eyebrow">Proved</span>
   <h2>The transfer engine, for every size</h2>
@@ -324,7 +430,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="open">
   <span class="eyebrow">Next</span>
   <h2>What would settle it</h2>
-<p>Write the epoch as a recursive program on the list of counters: what each separator does when a carry or borrow reaches it, and what the head writes at the two ends. Then the epoch-to-epoch map is a formula, and the halting question is whether some counter can reach a value that puts A on a 1.</p>
+<p>The epoch is now a recursive program (above). What remains: a set of tapes that contains the run, is closed under the round law and never offers a visit one of the windows outside the rules (<code>10</code>, <code>111</code>, <code>1101</code> not followed by <code>100</code>, <code>001111</code>, <code>0011101</code>); or a way for one of them to arise behind the frozen front, where the misaligned words of R5 to R7 travel down the counter.</p>
 </section>
 <section id="next">
   <span class="eyebrow">Next</span>
@@ -384,6 +490,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>lean/Rules.lean</code> (generated by <code>py/rules.py</code>)</div></div><div><b>The sweeps of the run</b><p>The shift rules the machine uses in its run (every sweep met when the symbolic simulator runs from many configurations of the run), each for every number of copies; for instance B erasing a run of 1s rightward.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>event_b</code>, <code>lean/Rules.lean</code></div></div><div><b>One transfer step</b><p><code>&hellip; i e b i 1 A&gt; 0 1100 &hellip;</code> becomes <code>&hellip; i e a i 1 A&gt; 0 1110 &hellip;</code> in 50 steps: 1 moves from the left counter to the right one.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>lean/Events.lean</code> (generated by <code>py/events.py</code>)</div></div><div><b>The transfer engine, every visit, every size</b><p>An engine visit is A on the 0 of <code>d</code> in <code>L' i e x i d R</code>. The theorems prove the whole visit for every size: x = b becomes a, or x = a becomes b with a borrow over m digits a ending at a digit b, z (<code>0000</code>) or v (<code>0100</code>), which drops one step (b&rarr;a, z&rarr;b, v&rarr;z); and the right counter gets 1 with a carry over k ones (digits b/c), or across the separator S1 = <code>e c g b e g</code>, or across S1 and S2 = <code>e c g c</code> (14k+50 steps for x = b over k carries; 14j+14k+12m+252 for a borrow over m digits and a carry across S1). 12 theorems, 3 to 6 variables each.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>r1</code> &hellip; <code>r7</code>, <code>round_top</code>, <code>start</code>, <code>lean/Visits.lean</code> (generated by <code>py/visits_lean.py</code>)</div></div><div><b>The seven visit rules and the round law</b><p>For every half tape S: R1 <code>V(01 S) = 00 S</code>, R2 <code>V(000 S) = 011 S</code>, R3 <code>V(0010 S) = 0110 V(S)</code>, R4 <code>V(1100 S) = 1100 V(V(S))</code>, R5 <code>V(00110 S) = 01100 V(S)</code>, R6 <code>V(0011100 S) = 0110110 V(S)</code>, R7 <code>V(1101100 S) = 1100 V(110 V(S))</code> (a visit of F, tape read from the head leftward); a visit at the right end is followed by the next one a cell further right on <code>0&middot;V(S)</code>; from blank tape the run reaches a top-level visit of <code>0011100</code> after 48 steps.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/triage.json</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 302 cells have been visited and 185 of them hold a 1.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/</code><code>longrun.c</code></div></div><div><b>No halt in the first 10<sup>11</sup> steps</b><p>A direct run of 10<sup>11</sup> steps without a halt (width 516).</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/</code><code>raw.c</code></div></div><div><b>The same tapes as its twin</b><p>At each of the 34 moments the head reaches a new cell in the first 1.5&middot;10<sup>9</sup> steps, 1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE and 1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA have the same tape.</p></div></div>
@@ -393,8 +500,12 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>README.md</code></div></div><div><b>Transfers between counters, nested</b><p>Read off the run: the engine moves 1 from a down-counting counter to an up-counting one at each visit; separators let carries through; each epoch adds a counter to the middle of the tape.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>README.md</code></div></div><div><b>The next epoch runs the same engine one level deeper</b><p>At step 3&middot;10<sup>8</sup> the tape reads <code>L1 i b e L2 i e i e x y d R</code> (L1 13 digits, L2 6 digits): the two-digit counter x y counts down every visit, L2 every fourth, and the right counter, now with a one-digit piece in front (<code>b/c e g &hellip;</code>), counts up. Not yet proved.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.0&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 57).</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/vx.py 1 36 --check</code> with <code>c/topdump.c</code>; <code>c/runto.c</code></div></div><div><b>The recursive program is the run</b><p>Run with batched visits, the program gives the same tape and the same step count as direct simulation at all 32 top visits up to 10<sup>9</sup> steps and the same configuration at round 44 (step 11,580,552,882).</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/vx.py</code></div></div><div><b>No window outside the rules up to round 148</b><p>The program runs to round 148 (about 10<sup>1099</sup> steps) without a visit meeting a window outside the seven rules, so without a halt.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>lean/Visits.lean</code> of both machines; <code>py/epochs.py</code></div></div><div><b>The twins run the same program</b><p>Both machines obey the same seven rules, the same round law and start from the same word, so their tapes agree at every round while the rules apply (checked to round 124); only the step costs differ, and the ratio of step counts tends to 18/19.</p></div></div>
+    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">README; <code>py/epochs.py</code></div></div><div><b>The level map</b><p>Behind the transparent <code>00110</code> words the front repeats every four rounds and each epoch adds one <code>00110</code>; from epoch 9 on the front sends the same packet of carries into the counter every epoch (checked to epoch 29); the unchanged front grows, the tape grows about 22% per epoch, and the steps grow doubly exponentially with the epoch.</p></div></div>
     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. It halts only if A reads a 1; the run is a growing nest of counter transfers whose epoch-to-epoch rule is not decoded. <b>Next step (5 December 2026).</b> Write the epoch as a level map. The engine visit is proved for every size (<code>lean/Events.lean</code>), so what is missing is what happens at an overflow: what the separators and the two tape ends do when a carry or a borrow reaches them. DeepMind's stack reduction of this machine (PR 57, compiled here) is a reduced system proved in Lean to state that map in. The level screen does not pass at the tape ends, so the levels have to be read at the engine (at cell &minus;129), not at the ends. Its twin 1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA should follow from the same map.</p></div></div>
-    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/c/zvis.cpp</code>; README</div></div><div><b>One visit function, shared by four machines</b><p>A visit of F (the head at a cell in state F until it first steps left of it) on the mirrored tape (read right to left) uses only seven window rules in the run from blank tape, among them the doubler <code>1100 → 1100</code> with two visits passed on. The same seven rules come out for 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE, 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE and 1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA. No halt up to top visit 208 (tape 1,453,185 cells, visit counts up to 70,542 bits); the tape grows about 5% per top visit.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/c/zvis.cpp</code>; README</div></div><div><b>One visit function, shared by four machines</b><p>A visit of F (the head at a cell in state F until it first steps left of it) on the mirrored tape (read right to left) uses only seven window rules in the run from blank tape, among them the doubler <code>1100 → 1100</code> with two visits passed on. The same seven rules come out for 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE, 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE and 1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA. No halt up to top visit 208 (tape 1,453,185 cells, visit counts up to 70,542 bits); the tape grows about 5% per top visit. The seventh rule of that list, <code>V(1 1 0 1 1 0 0 0 1 1 0 S)</code>, is the special case <code>S = 0110 S'</code> of R7 <code>V(1101100 S) = 1100 V(110 V(S))</code>, which has two nested visits (5 December 2026).</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same tapes at another pace, whatever the states, as 1 other holdout (listed on the explainer page).</p></div></div>
 </section>
 <section id="check">

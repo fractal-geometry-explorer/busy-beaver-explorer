@@ -2,7 +2,10 @@
 
 bbchallenge id 145825. Group G01. **Block stack machine**: the tape is a stack of blocks of 1s; P(n) → P((3n+7)/2) for odd n, and a halving
 recursion with pushes and pops for even n that ends in a halt, a provable endless loop, or a new P. Open;
-probably non-halting. The model is proved in Lean; no halt in 650 rounds (more than 10^9,700 steps).
+probably non-halting. The model is proved in Lean, and so is its reduction to one recursive function: the
+machine goes from P(n) to P(G(n)) with G(x) = x + G(1 + G(x/2 − 2)) for even x, and halts iff the evaluation meets
+G(4) (an argument with x + 4 a power of 2) before G(6) (x + 4 = 5·2^a, a proved endless loop). No halt or loop in
+1,500 rounds by Lean (native_decide), 5,793 rounds by the C hunter (n then has 917,352 bits).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -40,6 +43,33 @@ the recursion starts. From blank tape: P(1) at step 9, P(5) at 51, then n = 11, 
 
 Executable model: `py/model.py` (`run_P`); the same model as a Lean function: `sweep` in `lean/Orbit.lean`.
 
+## The rounds as one recursion
+
+Every state inside a round, after the first sweep, has r = 1 at the start of a level: the push leaves (1, r−2, 1)
+and the pop leaves (x, v, 1). Write G(x) for what the level that starts at E(S, p, x, 1) adds to p before it merges
+(the merge gives a block of p + G(x)). Reading off the table:
+
+    G(x) = (3x + 7) / 2              x odd
+    G(2) = 10,  G(4) = halt,  G(6) = endless loop
+    G(x) = x + G(1 + G(x/2 − 2))     x even, x ≥ 8   (push p + x, solve x/2 − 2, pop, solve what came back)
+
+and a round is P(n) → P(G(n)) for every n ≥ 5 (for odd n this is the old (3n+7)/2). From P(5): 11, 20, 67, 104, …
+as before. With z = x + 4 the descent x → x/2 − 2 is z → z/2, so an even argument with x + 4 = u·2^a (u odd)
+descends a levels to the odd bottom u − 4: the evaluation **halts iff some argument has x + 4 = 2^a**, and **never
+halts once some argument has x + 4 = 5·2^a**, whichever comes first. All of this is proved in `lean/Reduce.lean`
+(`level`, `level_halt`, `level_loop`, `round_val`, `round_halt`, `round_loop`, `halts_of_orbitG`,
+`not_halts_of_orbitG`), from the sweeps of `Model.lean` and the loop of `lean/Loop.lean`.
+
+Evaluating G instead of the sweeps is much faster: round 651, which the sweep model had not finished after 3·10^8
+operations, is 8,976 calls of G. Most rounds are a handful of calls; a few are deep: round 697 makes 5.7 million calls
+(3,673 nested levels) and takes n from 22,199 to 394,624 bits, round 3,418 makes 5.1 million.
+
+**Two-way hunt** (`c/ghunt.c`, GMP, run as the longrun job `1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB-ghunt`):
+no halt and no loop in the first 5,793 rounds (n then has 917,352 bits); round 5,794 is a deep recursion (more than
+10,000 nested levels with numbers of about 1.5 million bits) and was still running on 5 December 2026. Random
+starts halt in a round about as often as the sweep model said (2% at 10 digits); the arguments that reach G(4) come
+down a long chain of shrinking sub-problems, which is why the rate falls only slowly with the size of n.
+
 **Halting condition.** The machine halts iff some round of the orbit reaches (q, r) = (2, 2) before any
 (2, 3).
 
@@ -59,7 +89,10 @@ so a later halt looks very unlikely. No probability model is worked out.
 | kernel | 80 P-rounds without a halt, > 10¹⁰⁰ steps | `orbit_kernel`, `kernel_bound` |
 | native | 650 P-rounds without a halt, > 10⁹⁷⁰⁰ steps (n has 16,129 bits) | `orbit_native`, `native_bound` |
 | trusted | the model reproduces all 14 P-events of the real run up to 10¹⁰ steps, steps exact | `py/model.py blank 1e10`, `c/pevents.c` |
-| trusted | (q, r) = (2, 3) loops forever | `py/model.py` (not in Lean) |
+| kernel | (q, r) = (2, 3) loops forever: `E S (p+1) 2 3` → `E S (p+7) 2 3` in 128 steps | `loop_cycle`, `loop_never`, `lean/Loop.lean` |
+| kernel | the reduction: P(n) → P(G(n)), a G(4) in the evaluation is a halt, a G(6) an endless loop; from blank tape, `orbitG f k 5 = .halt` proves a halt and `= .loop` proves non-halting | `round_val`, `round_halt`, `round_loop`, `halts_of_orbitG`, `not_halts_of_orbitG`, `lean/Reduce.lean` |
+| native | 1,500 rounds without a halt or a loop; the run reaches P(g) with g ≥ 2^397,875 | `orbitG_native`, `running_native`, `lean/Reduce.lean` |
+| trusted | 5,793 rounds without a halt or a loop (n has 917,352 bits) | `c/ghunt.c` (longrun job `…-ghunt`) |
 | heuristic | halting frequency per round falls like d^−2.3 | `py/model.py frac 4000` |
 | open | does it halt? | |
 
@@ -69,20 +102,25 @@ so a later halt looks very unlikely. No probability model is worked out.
 ## Reproduce
 
 ```sh
-. /etc/profile.d/lean.sh && holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/lean/check.sh          # ~1 min
+. /etc/profile.d/lean.sh && holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/lean/check.sh          # ~6 min (5 of them the 1,500-round native_decide)
 python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/rules.py > holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/lean/Rules.lean
 python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/model.py blank 1e10
 gcc -O2 -o pevents holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/c/pevents.c && ./pevents 10000000000    # ~4 min
 python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/model.py far 650                                # ~2 min
 python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/model.py frac 4000                              # slow for large d
+python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/greduce.py check 400                           # G agrees with the model, ~30 s
+python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/greduce.py far 1500                            # ~6 min
+gcc -O2 -o ghunt holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/c/ghunt.c -lgmp && LR_CKPT=. ./ghunt 5793  # the hunt (rounds.txt, state.bin)
 ```
 
 ## Further work
 
-- Prove in Lean that (q, r) = (2, 3) loops forever (a one-line induction on the cycle); it would give a
-  non-halting proof if the run ever got there.
-- Understand the even-n recursion (its depth and the size of the result) well enough for a real probability
-  estimate; round 651 is not finished after 3·10⁸ model operations.
+- A probability model for G: each even argument spawns a sub-problem of half its size and a follow-up whose size
+  is a random multiple of it; the halt needs one branch of this tree to come down to an argument 2^a − 4. The
+  fraction of random starts that halt falls roughly like (digits)^−2.3, not like 2^−bits, which a branching
+  random walk on log x would explain.
+- A faster evaluator for deep rounds: the cost is in additions of numbers with millions of bits, and the control
+  flow only reads the low bits (2-adic valuations) and whether an odd part is 1 or 5.
 
 ## Pages
 

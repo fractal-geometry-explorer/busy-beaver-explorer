@@ -46,22 +46,83 @@ So a doubling streak lasts while the cells next to the block allow a short end. 
 short ends with symbolic Q (symtm stops with `NeedSplit` on `(10)^q`: the phase end turns the 10's into 1111's by
 zigzag passes, which needs an induction of its own), and a description of what a long end leaves.
 
+## The whole run is two sweeps (`lean/Sweeps.lean`, `py/sweeps.py`)
+
+Every move of the machine belongs to one of two sweeps, and each sweep rewrites the tape by a rule of a few cells.
+All of these are Lean theorems for every tape around them (`lean/Sweeps.lean`, by `rfl` and `TM.cross_r`).
+
+**Left sweep**, state C, head moving left. Reading the tape right to left, in chunks:
+
+| cells (left to right) | become | then | Lean |
+|---|---|---|---|
+| `b 1` (head on the 1) | `1 ¬b` | left sweep two cells further | `c_11`, `c_01` |
+| `1 0 1 0` (head on the last 0) | `1 1 1 1` | left sweep four cells further | `c_1010` |
+| `1 1 0` | `1 0 1` | right sweep from the new 0 (turn *a*) | `c_110` |
+| `0 0` | `1 1` | right sweep (turn *b*: the left end of the tape) | `c_00` |
+| `0 0 1 0` | | **halts** after 6 steps | `c_halt` |
+
+**Right sweep**, state E, head moving right: ones are passed (`e_1`); a word `0 1^k 0` with k odd becomes
+`0 (10)^((k-1)/2) 1 1` and the sweep goes on (`e_odd`); with k even the sweep turns into a left sweep (`e_even`,
+turn *e*; `e_00`, turn *e0*, is k = 0: the right end of the tape).
+
+Consequences:
+
+* **Where it can halt** (`run_halts_only_at_pattern`, kernel-checked): the run from blank tape halts only if it
+  reaches state C reading 0 with `1 0 0` to its left. The right sweeps can never halt (the cell behind them is
+  always a 1).
+* A left sweep never changes the parity of its position (its chunks have even length). It crosses a word `1^k 0`
+  with k >= 2 when the word's 0 has the other parity, and stops at the first one whose 0 has its own parity (a
+  *stopper*). No rule writes two zeros side by side, so `0 0` occurs only at the two ends of the tape, and the
+  halting pattern needs the left end: the leftmost word `1 0`, reached by a left sweep of the wrong parity.
+* **The left end of the tape is `(111110)^n`** and gains one word each time a left sweep reaches it. Its first word
+  is a stopper for the parity that would halt there, so that parity cannot even enter it; the other parity crosses
+  it, turns at the blank tape (`c_00`) and the right sweep restores it, one word longer. `c/leftend.c` measured
+  3·10^10 steps: 181 left sweeps reached the left end, all safely; the region has n = 112 words at the end; and of
+  the 172,806 other turns of left sweeps after the first 10^5 steps, none came nearer to the region than 318 cells.
+  So the open question is whether a left sweep of the wrong parity can ever cross the whole irregular tape between
+  the block and this region.
+
+`python3 py/sweeps.py check` runs the sweep rules and the machine side by side (3,000 turns = 800,174 steps, all
+equal).
+
+### The phase end as a walk into the left tape (`py/sweeps.py walk N`)
+
+In sweep terms a phase end from `X 1^5 0 (10)^Q 1^5 E> 0^inf` (the end of the rounds, Q = P - 3) always starts the
+same way: four round trips use up the word `1^5 0` next to the block (turns *a* at depths 4, 3, 2, 1, each left
+sweep turning the `(10)^Q` into `1^(2Q)` and the right sweep turning it back). Then the left sweep enters X with a
+parity fixed by the block, and everything depends on where its first stopper is:
+
+* **short end**: a stopper within a few dozen cells. The sweeps bounce on it in pairs (turns *a* at depths d, d+1),
+  eat it from the right, and the ones join the block: P' = 2P + c with c set by the eaten words. The doubling chain
+  is the case `Y 1^7 0 1^5 0 (10)^2 | 1^P` -> `Y 1^5 0 (10)^2 | 1^(2P+11)`: one word `1^7 0` is eaten per doubling
+  (a run of 17 such words lay next to the block when the chain 37, 85, ..., 3,145,717 started); Y is not read.
+* **long end**: X has no stopper of that parity. The sweep crosses all of X, rewrites it on the way (pairs
+  `b 1 -> 1 ¬b`), turns at the left end, and the right sweep rewrites it back; the next phase is decided after one
+  or more of these whole-tape round trips (up to about 20), which is why P' then does not depend on P.
+
+`walk` lists, for each phase, P, P', and the depths at which the left sweeps stopped (`edge` for the left end). Its
+phase starts are found on the tape itself, so it also sees a few starts that `phases.py` skips (P = 23 and 7 after
+phases 15 and 19).
+
 ## Status
 
 Open.
 
 * Lean: `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by `native_decide`),
-  `lean/Rules.lean`, `lean/Rounds.lean` (above).
+  `lean/Rules.lean`, `lean/Rounds.lean` (above), `lean/Sweeps.lean` (the sweep rules, and: it halts only at
+  `0 0 1 C>0`).
 * `py/phases.py` (exact accelerated simulator `py/tsim.py`, rounds skipped by the Lean rule for even Q only): 156
   phases, more than 3*10^13 steps (the phase with P = 3,145,717 alone is about 3.5*10^13), no halt. P = 9 starts 69
   of them.
-* The only halting transition is B reading 1; the rounds cannot halt, so a halt would come at a phase end.
+* The only halting transition is B reading 1; the rounds cannot halt, so a halt would come at a phase end, and
+  only at the left end of the tape (above).
 
 ## For later
 
-* Describe the tape left of the block (the words and how a phase end rewrites them); without that the next phase
-  can only be simulated.
-* Prove the phase ends that start a doubling (`P' = 2P + 11`) and the reset to 9 as symtm rules for the words they meet.
+* Prove the doubling phase end `Y 1^7 0 1^5 0 (10)^2 | 1^P -> Y 1^5 0 (10)^2 | 1^(2P+11)` in Lean from the sweep
+  rules (symtm still stops with `NeedSplit` on `(1111)^q`; chaining `e_odd`, `c_1010` crossings by hand should work).
+* An invariant for the tape between the block and the `(111110)^n` region that keeps a stopper for the wrong parity
+  in it: that would prove the machine never halts.
 
 ## Check
 
@@ -69,6 +130,9 @@ Open.
 . /etc/profile.d/lean.sh && holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/lean/check.sh
 python3 holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/py/phases.py 156 1
 python3 holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/py/phase_ends.py 36   # depth of each phase end, 20 minutes
+python3 holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/py/sweeps.py check     # sweep rules = machine, 1 s
+python3 holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/py/sweeps.py walk 30   # phase ends as walks, 10 minutes
+gcc -O2 -o leftend holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/c/leftend.c && ./leftend 30000000000   # 3 minutes
 ```
 
 ## Pages
