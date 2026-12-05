@@ -207,6 +207,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
+        <h3>The era law: 15 far-end arrivals multiply the steps by 81</h3>
+        <p>Logged at every arrival of the head at the far end of the exact region-memo run of the lockstep product (28,090 arrivals, to 10<sup>2625</sup> steps): between bursts, each arrival takes exactly 2&middot;4<sup>j</sup> from the block j places from the far end (20,244 of 20,244 arrivals), and the largest block obeys X(a+15) = 9X(a) + c with c fixed by the phase (75 phases, no exception), so 15 arrivals multiply the step count by 81. Block j then runs out after x<sub>j</sub>/(2&middot;4<sup>j</sup>) arrivals, at about S&middot;81<sup>m/15</sup> steps (checked: predicted 10<sup>295.41</sup>, actual 10<sup>295.60</sup>). Bursts, where the front regrows a lead block while the step count keeps its number of digits, end the stretches and have no closed form yet. Applied to the list at 10<sup>73459</sup>, the block before the last (90,403,965) runs out first, near 10<sup>1.5&middot;10<sup>6</sup></sup> steps, if the law holds for its separators.</p>
+        <p class="where"><code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/eralaw.py 240</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same tape and head as 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC at every one of the first 10<sup>7</sup> steps (the tables differ). The same table as 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>

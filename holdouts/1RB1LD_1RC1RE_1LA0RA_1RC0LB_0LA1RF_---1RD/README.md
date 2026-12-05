@@ -116,7 +116,7 @@ cannot halt while the last block lasts.
   pieces (the sweep through one block and separator in each direction) should be symtm rules with arbitrary tapes
   on both sides.
 - A proof of the far-end closure: the 128 suffixes and their moves, each as a symtm rule.
-- What the list looks like when the last block is worn away, and whether a far end like `...01` can then appear.
+- What the list looks like when the last block is worn away, and whether a far end like `...01` can then appear. The era law (below) gives the wear in closed form between bursts; the burst lengths and the shape of the far end after the block before the last runs out are open.
 - ~~Proving the twin correspondence in Lean~~: done (5 December 2026) by a closed tape language on the lockstep product, `TwinTape.lean` in the twin's folder.
 
 ## Check
@@ -168,7 +168,7 @@ run in which the step count grows only in low digits.
 
 At the end the list is (copies of w, `[8]` = a separator of 8 ones): timer, 10^36729, 10^4689, 10^13175, [8]
 10^175, 405,990,472,314, 10^102, [8] 10^147, 10^86, 90,403,965, [8] 1,275,792,951, and the far end `8 1`.
-**Next deciding events:** the last block (1,275,792,951) losing about 16 per decade runs out near 10^(8·10^7) steps (a forecast from the rate, not a run)
+**Next deciding events:** the last block (1,275,792,951) losing about 16 per decade runs out near 10^(8·10^7) steps (a forecast from the rate, not a run); but by the era law below the block before it, 90,403,965, runs out first, near 10^(1.5·10^6)
 (the next top-level reset); the 10^4689 block behind the growing front is the next middle block to run out (the
 previous such block, about 10^10 copies, lasted about 24,000 decades).
 
@@ -176,6 +176,47 @@ previous such block, about 10^10 copies, lasted about 24,000 decades).
 python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/ratrack.py twin 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC 1e6
 python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/ratrack.py test 1RB1LE_1RC1RF_1LA---_---0RA_1RD0LB_0LA1RG_---1RE 6 2e9
 python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/ratrack.py run 1RB1LE_1RC1RF_1LA---_---0RA_1RD0LB_0LA1RG_---1RE 6 8200 ckpt=/tmp/prod.pkl every=100 hb=30
+```
+
+## The era law: 15 arrivals, lead block times 9 (5 December 2026)
+
+Logged at **every** arrival of the head at the far end (the right end, top level) of the exact region-memo run of the
+lockstep product, 28,090 arrivals to 10^2625 steps in 240 s (`py/eralaw.py 240`; trusted computation, the same
+accelerator as the countdown hunt). Between arrivals the list keeps its shape for long stretches, and there the run
+is an exact closed form:
+
+* **Wear.** At each arrival, the block j places from the far end (j = 0 is the last block) loses exactly 2·4^j, for
+  every block behind the largest one (20,244 of 20,244 arrivals checked). This is the base-4 countdown seen from the
+  far end: one arrival is one overflow of all the digits.
+* **Era.** The largest block, the *lead*, obeys X(a + 15) = 9 X(a) + c, where c is a constant fixed by the front
+  blocks at that phase and the shape behind the lead (114,299,984 in the first steady stretch, 25,740,616,784 in the
+  last; 75 phases, no exception). The step count follows: S(a + 15) / S(a) = 81 to within 2^-1300 (the steps grow
+  like X²). So an **era of 15 arrivals multiplies the step count by 81** and takes 30·4^j from block j. Hence the
+  rate in the countdown hunt: the last block loses 30 per log10(81) = 1.908 decades, 15.72 per decade.
+* **Closed form.** In a stretch starting at S with blocks x_0 (last), x_1, ..., block j runs out after
+  m_j = x_j / (2·4^j) arrivals, at about S · 81^(m_j / 15) steps; the first to run out is the one with the smallest
+  m_j. Checked against the run: from 10^180.1 with last block 1,812 the law gives 10^295.41, and the last block ran
+  out at 10^295.60; from 10^32.9 with 701 it gives 10^77.52 (actual 10^77.78).
+* **Bursts** end the stretches: when the small block just behind the lead runs out, the front regrows a new lead
+  block from small timers while the old lead sits behind it. The step count then keeps its number of digits for
+  hundreds or thousands of arrivals, and the far end wears at 2 per arrival meanwhile: arrivals 52-101 at 10^19.5,
+  552-1,039 at 10^77.8, 1,805-2,564 at 10^175.2, 3,502-7,165 at 10^295.6 (where the last block also ran out and
+  561,948 became the last), 7,601-10,219 at 10^351.6. The number of arrivals in a burst grows with the size of the
+  lead block (5 to 15 per decimal digit here); it has no closed form yet. The top-level reset at 10^26352 is such
+  a burst, long enough to wear the whole last block away.
+
+**What it says about the far end.** Halting needs a change of shape at the far end, and by `TwinTape.lean` it is
+1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC that halts there first (E on a 0, blank to the right). At the end of the
+countdown hunt (10^73459) the blocks behind the lead are, from the far end, 1,275,792,951, 90,403,965, 10^86, 10^147,
+10^102, 405,990,472,314, ... With the wear law, the **block before the last runs out first**: 90,403,965 / 8 ≈
+1.13·10^7 arrivals, near 10^(1.5·10^6) steps (73459 + 1.13·10^7 · log10(81)/15), long before the last block
+(6.4·10^8 arrivals, the 10^(8·10^7) forecast above). Bursts on the way only bring it sooner. That event, a far-end
+block vanishing while the last block is still about 1.2·10^9, is the next place a halt could come from. Caveat: the
+wear law is checked on lists whose separators behind the lead are all 7s (one 8 before the last block); the list at
+10^73459 has more 8-separators, so the 2·4^j wear there is a forecast, not a check.
+
+```sh
+python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/eralaw.py 240 /tmp/eras.pkl     # 4 min, ~1 GB
 ```
 
 ## Pages

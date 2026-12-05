@@ -136,6 +136,12 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "trusted",
+   "title": "The era law: 15 far-end arrivals multiply the steps by 81",
+   "text": "Logged at every arrival of the head at the far end of the exact region-memo run of the lockstep product (28,090 arrivals, to 10<sup>2625</sup> steps): between bursts, each arrival takes exactly 2&middot;4<sup>j</sup> from the block j places from the far end (20,244 of 20,244 arrivals), and the largest block obeys X(a+15) = 9X(a) + c with c fixed by the phase (75 phases, no exception), so 15 arrivals multiply the step count by 81. Block j then runs out after x<sub>j</sub>/(2&middot;4<sup>j</sup>) arrivals, at about S&middot;81<sup>m/15</sup> steps (checked: predicted 10<sup>295.41</sup>, actual 10<sup>295.60</sup>). Bursts, where the front regrows a lead block while the step count keeps its number of digits, end the stretches and have no closed form yet. Applied to the list at 10<sup>73459</sup>, the block before the last (90,403,965) runs out first, near 10<sup>1.5&middot;10<sup>6</sup></sup> steps, if the law holds for its separators.",
+   "where": "<code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/eralaw.py 240</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Proved: if this machine halts, 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC has halted first, at the right edge of the tape, while the two were in step; so this machine can halt only after the runs split. The open part is what the list looks like once its last blocks have worn away, and whether the far end can then reach a halting shape. <b>Next step (5 December 2026).</b> Work out in closed form, from the nine rules already in Lean and DeepMind's stack reduction (PR 56), when the far end's last block wears away under the base-4 countdown, and what far end that leaves.",
