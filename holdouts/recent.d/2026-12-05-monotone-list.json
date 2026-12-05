@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "structure",
+ "title": "The monotone-list holdouts: no free order; one halt door for the three machines of one table",
+ "text": "Lead 44 (an order on the list under which every sweep is monotone) does not apply as stated: in all three tables entries are eaten or created at the ends (and for 1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD--- the big blocks shrink). For the table shared by 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC and its two siblings, one cycle is decoded on the run: the last entry is eaten into a unary counter, then one round trip per entry carries each complemented entry across, 2 longer, paying 1 per turn. A halt needs C reading 1 with 1 1 ahead (B, A in the siblings); in 10<sup>9</sup> steps of each no 111 ever appears ahead of the head except under it in one state, which would be enough for non-halting. A learned closed language with run counters and a backward k-induction from the side window language do not close (tools/monolist/).",
+ "rests": "computation",
+ "machines": [
+  "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC",
+  "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB",
+  "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---",
+  "1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC",
+  "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB",
+  "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---"
+ ]
+}

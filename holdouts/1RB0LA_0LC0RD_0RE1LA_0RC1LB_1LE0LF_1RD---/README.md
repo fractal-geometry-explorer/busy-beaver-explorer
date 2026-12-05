@@ -64,6 +64,12 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 2.60x10^9 steps fr
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD--- 400
 ```
 
+## Monotone-list screen (5 December 2026)
+
+The order-based idea of lead 44 does not apply as stated: the big blocks of the pairs shrink, so no entrywise order is monotone. A learned closed language with run counters
+(`tools/monolist/ectl.cpp`, five settings) reaches a halt in its abstraction. Details:
+[`../recent-proofs/followup/monotone-list.md`](../recent-proofs/followup/monotone-list.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---/explainer.html`](../../pages/holdouts/1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---/explainer.html)
