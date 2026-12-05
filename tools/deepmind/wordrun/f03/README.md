@@ -26,3 +26,8 @@ How the file is made (`assemble.py A.lean B.lean F03Pair.lean final.lean`):
 To rebuild: put `F03Pair.lean` at `BusyBeaver/BB6/Equivalences/F03Pair.lean` in a cryptids checkout and run
 `lake build BusyBeaver.BB6.Equivalences.F03Pair` (Mathlib from source took about 75 minutes on 4 cores here; the
 file itself about 3 minutes).
+
+The explainer pages of both machines explain this result in a section "One question for two machines", written by
+`explainer_section.py` (then `python3 holdouts/build_pages.py <machine>`). It runs `js/wordrun_f03.js`, a JavaScript
+port of the shared `stepMacro`; `node js/check.js` checks it against the 27 orbit checkpoints of `F03Pair.lean` and
+against both machines run cell by cell from the blank tape (first 400 macro states, in order).

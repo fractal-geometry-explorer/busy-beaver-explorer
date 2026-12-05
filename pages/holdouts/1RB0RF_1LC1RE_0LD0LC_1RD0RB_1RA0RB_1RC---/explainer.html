@@ -192,17 +192,18 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 22 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this machine keeps a word of blocks of 1s on the left and a binary counter on the right, and rewrites the word by a fixed map at every count. The regular steps and the reset of the word are proved in Lean. Whether it halts comes down to a race: the gaps left behind by each reset have to be cleared before the word runs out again.</p></div>
+  <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this machine keeps a word of blocks of 1s on the left and a binary counter on the right, and rewrites the word by a fixed map at every count. The regular steps and the reset of the word are proved in Lean. Whether it halts comes down to a race: the gaps left behind by each reset have to be cleared before the word runs out again. Lean also proves that it halts if and only if its twin 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- halts, which differs only in F0: the two machines share one reduced system, found by Google DeepMind.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>2&middot;10<sup>10</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>6 Q-steps + anomaly</b><span class="small">The regular macro steps and the reset of the word, for all parameters.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>190 steps</b><span class="small">A short Q configuration of the same form halts: sizes matter.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>&ge; 9 bits</b><span class="small">Smallest margin of the race in 300 simulated transients.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>one map</b><span class="small">If the complete macro map never fails from step 27, the machine never halts.</span></div>
+    <div class="fact"><span class="ev k">Kernel</span><b>halts iff twin</b><span class="small">Halts exactly when 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- halts: one orbit decides both.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
     <div class="proof wide"><strong>A word-run reduction in DeepMind's Lean, compiled here (halting stays open)</strong><a href="https://github.com/google-deepmind/cryptids/blob/309a855/BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RCHHH.lean">M_1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RCHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/61">google-deepmind/cryptids pull request 61</a> (Tom Zahavy, commit <code>309a855</code>, 3 December 2026; merged into their main branch on 4 December 2026, merge commit <code>0d57e42</code>) proves <code>IsWordRunCryptid target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is a stack of runs of short words (with at most two counters at the bottom and at most eight modes); each macro step either stays in the family and makes strict progress or reaches a halt within 32 steps, and the family reaches every stack depth. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 4 December 2026 at the pull request's head (commit <code>309a855</code>): the theorem <code>BusyBeaver.M_1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RCHHH.is_word_run_cryptid</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. DeepMind revised the file before merging it. We rebuilt the merged version at their main commit <code>2f76c0e</code> with Lean v4.35.0-rc4 on 5 December 2026: it still rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table still matches this machine. <details class="detail"><summary>Their description of the reduction</summary>
@@ -218,7 +219,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#word">A word and a counter</a><a href="#rules">One Q-step: &amp;phi; twice, the counter plus one</a><a href="#phases">Long cycles, anomalies and collisions</a><a href="#anomaly">The anomaly: the word starts again</a><a href="#race">A race between the word and the cascade</a><a href="#map">One map for the whole run</a><a href="#halting">Where it could stop</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#word">A word and a counter</a><a href="#rules">One Q-step: &amp;phi; twice, the counter plus one</a><a href="#phases">Long cycles, anomalies and collisions</a><a href="#anomaly">The anomaly: the word starts again</a><a href="#race">A race between the word and the cascade</a><a href="#map">One map for the whole run</a><a href="#halting">Where it could stop</a><a href="#pair">One question for two machines</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -358,6 +359,209 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <p>All the F events we saw happen in collisions. A collision starts when the counter's low part is one unit followed only by gaps of length 2 and then a misaligned gap of length 0 or 1. The head sweeps that part of the counter into the word, and the next gap becomes the misaligned one, shortened by a few cells. A halt needs a gap of length 0 right after such a gap. The gaps behind the misaligned one come from the counter as it was at the anomaly. In every run they have length &equiv; 2 (mod 3) and at least 2, so the halt never comes.</p>
 <p><b>Status: open.</b> Lean proves the regular dynamics, the anomaly and that the word-and-gap pattern alone does not prevent a halt. The collisions, the race and the alignment of the gaps are simulated, not proved.</p>
 </section>
+<section id="pair">
+  <span class="eyebrow">Proved in Lean</span>
+  <h2>One question for two machines</h2>
+<p><b>This machine halts if and only if <a href="../1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/explainer.html">1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---</a> halts.</b> The two tables differ in one transition only: F0 is <code>1RC</code> here and <code>0RB</code> there. Lean proves that the two halting questions are one question (<code>halts_iff_pair</code>, checked by Lean's kernel on DeepMind's library with Mathlib, standard axioms only). Neither question is answered yet. Whatever is proved about one machine (that it halts, or that it never does) now holds for the other.</p>
+<p><b>A reduction by Google DeepMind.</b> The proof does not use the word-and-counter description above. It reuses a reduction published by Google DeepMind in their <a href="https://github.com/google-deepmind/cryptids/pull/61">cryptids repository, PR 61</a> (merged 4 December 2026), which proves for 23 holdouts that each is a <em>word-run cryptid</em>. It reads the tape as two stacks of short words, each repeated a number of times (a <em>run</em>). Left of the head the words are <code>1</code> and <code>10</code>, which spell the word of blocks of 1s. Right of the head they are <code>001</code>, <code>00</code>, <code>01</code>, <code>011</code> and <code>0011</code>, which make the counter. A state of this reduced system is a <em>mode</em> (the machine state and where the head is: B, E or F on the first cell of the right part, or C on the last cell of the left part) and the two stacks. A function <code>stepMacro</code> takes a state to the next one, or answers <code>none</code>.</p>
+<p>For each machine, DeepMind's file proves three things: from the blank tape the machine reaches the start state <code>s0</code> after 59 steps; from a state that satisfies their invariant <code>ValidState</code>, the next state is valid too and the machine reaches it in at least one step; and when <code>stepMacro</code> answers <code>none</code>, the machine halts within 32 steps. So the machine halts exactly when the orbit of <code>s0</code> reaches <code>none</code>.</p>
+<p><b>Why the two machines share one orbit.</b> The two proof files define the modes, the words, the invariant, <code>s0</code> and <code>stepMacro</code> with the same text. The table appears only in the proofs that the machine really takes each macro step, and only one of those passes through F0: the step from mode FR, where the head is in state F on a 0. There the invariant guarantees that the next cell is a 0 too. With F0&nbsp;=&nbsp;<code>0RB</code> the machine writes 0 and moves right in state B. With F0&nbsp;=&nbsp;<code>1RC</code> it writes a 1 and moves right in state C, C reads that second 0 and turns back as D (C0&nbsp;=&nbsp;<code>0LD</code>), and D erases the 1 and moves right in state B (D1&nbsp;=&nbsp;<code>0RB</code>). Two steps later the tape, the head and the state are the same. In the proofs this step takes 6 machine steps in one file and 8 in the other; nothing else differs. Step through it below, and set the next cell to 1 to see why the context matters: then C reads a 1, and the two machines part ways.</p>
+<div class="panel" id="wrDet"><div class="controls"><button id="wrDetBack" type="button">&larr;</button><button id="wrDetNext" class="primary" type="button">Step</button><button id="wrDetAll" type="button">All 8 steps</button><label class="small"><input type="checkbox" id="wrDetOne"> cell after the head is 1 (outside the invariant)</label></div><div class="cap">Both machines from the same tape, head in state F reading 0 (the moment of mode FR). A row is marked when the 1RC machine is in exactly the configuration the 0RB machine had two steps earlier.</div><div style="overflow-x:auto"><table class="tbl" id="wrDetTbl"></table></div></div>
+<p>The last piece is short and general, and was written here: a machine with such a valid orbit halts exactly when the orbit reaches <code>none</code> (<code>isHalt_iff_orbit_none</code>). It is applied to both machines with the same orbit, and the two statements are joined into <code>halts_iff_pair</code>.</p>
+<p><b>The shared orbit.</b> Below, DeepMind's <code>stepMacro</code> runs in your browser (a JavaScript port; it reproduces the 27 orbit checkpoints stated in the proof file, and both machines, run cell by cell from the blank tape, pass through its first 400 states in order). Mode FR, the only place where the two machines differ, is rare: it comes up at the F events of the previous section, 4 times in the first 2,000,000 macro steps. At each one the 1RC machine takes 2 steps more; otherwise the two runs are the same transitions.</p>
+<div class="panel" id="wrOrb"><div class="controls"><button id="wrOrbBack" type="button">Restart</button><button id="wrOrb1" class="primary" type="button">+1 macro step</button><button id="wrOrb100" type="button">+100</button><button id="wrOrb10k" type="button">+10,000</button><button id="wrOrbFR" type="button">To the next mode FR</button><span class="small" id="wrOrbInfo"></span></div><div class="cap">The tape of the current state, one square per cell (dark = 1), colored by the word it belongs to; the head is marked with its state. Left: <span style="background:#c9d7f2;padding:0 3px">1</span> and <span style="background:#e9eef7;padding:0 3px">10</span>. Right: <span style="background:#f2c46b;padding:0 3px">001</span> <span style="background:#f5e2b8;padding:0 3px">00</span> <span style="background:#9fd3b5;padding:0 3px">01</span> <span style="background:#d9a6c8;padding:0 3px">011</span> <span style="background:#b7a6d9;padding:0 3px">0011</span>.</div><div id="wrOrbTape" style="display:flex;flex-wrap:wrap;gap:1px;margin:8px 0"></div><div class="log" id="wrOrbStacks" style="font-family:var(--mono);font-size:12px;word-break:break-all"></div></div>
+<p><b>What is left.</b> Does the orbit ever reach <code>none</code>? It ran for 53 million macro steps here without doing so (<code>tools/deepmind/wordrun/README.md</code>). DeepMind's invariant cannot settle it alone: among 12,396 valid states made by perturbing states of the orbit, 505 halt at the next step. A proof that these machines never halt needs a finer invariant, and the same proof would then serve both. Files: <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/tree/main/tools/deepmind/wordrun/f03"><code>tools/deepmind/wordrun/f03/</code></a>.</p>
+<script>
+(function(){
+// JavaScript port of DeepMind's stepMacro for 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- and _1RC--- (cryptids PR 61,
+// https://github.com/google-deepmind/cryptids/pull/61; the two proof files define it with the same text).
+// Used by the explainer pages of both machines; checked by check.js.
+// Frames are [tok, d]; L tokens 'O1','O01'; R tokens 'W001','Z00','W01','D011','D0011'.
+function pushRun(t,k,L){ if(L.length && L[0][0]===t) return [[t,L[0][1]+k+1],...L.slice(1)]; return [[t,k],...L]; }
+const pushO1=(n,L)=>pushRun('O1',n,L), pushO01=(n,L)=>pushRun('O01',n,L), pushW001=(n,R)=>pushRun('W001',n,R);
+const pushO01Cnt=(k,L)=>k===0?L:pushO01(k-1,L);
+const peelO1=(d,r)=>d===0?r:[['O1',d-1],...r];
+const peelO01=(d,r)=>d===0?r:[['O01',d-1],...r];
+const pushZeroFromO1=L=>L.length===0?[]:pushO01(0,peelO1(L[0][1],L.slice(1)));
+const peelW001=(d,r)=>d===0?r:[['W001',d-1],...r];
+function prependZ00(q,R){ let out=R; for(let i=0;i<q;i++) out=[['Z00',0],...out]; return out; }
+function bumpZeroR(R){
+  const pre=[]; let i=0;
+  while(i<R.length && R[i][0]==='Z00'){ pre.push(['Z00',0]); i++; }
+  if(i===R.length) return pre;
+  const [t,d]=R[i], rest=R.slice(i+1); let tail;
+  if(t==='W01') tail=pushW001(0,rest);
+  else if(t==='W001') tail=[['Z00',0],['W01',0],...peelW001(d,rest)];
+  else if(t==='D011') tail=[['D0011',0],...rest];
+  else tail=[['Z00',0],['D011',0],...rest]; // D0011
+  return pre.concat(tail);
+}
+const pushZerosR=(c,R)=>prependZ00(Math.floor(c/2), c%2===1?bumpZeroR(R):R);
+function peelZeroR(R){
+  if(!R.length) return [0,[]];
+  const [t,d]=R[0], rest=R.slice(1);
+  if(t==='Z00') return [0,bumpZeroR(rest)];
+  if(t==='W001') return [0,[['W01',0],...peelW001(d,rest)]];
+  if(t==='D0011') return [0,[['D011',0],...rest]];
+  if(t==='W01') return [1,rest];
+  return [2,rest]; // D011
+}
+const mk=(m,L,R)=>({m,L,R});
+function finishOnesB(Lb,tot,Rs){
+  if(tot===0) return mk('BR',Lb,Rs);
+  const Lc=pushO01Cnt(Math.floor(tot/2),Lb);
+  return tot%2===0?mk('BR',Lc,Rs):mk('ER',pushO1(0,Lc),Rs);
+}
+function bounceTailB(tailL,r,extra,Rs){
+  const tot=r+extra;
+  if(!tailL.length) return finishOnesB([['O01',0],['O1',0]],tot-1,Rs);
+  if(tailL[0][0]==='O01'){ const t2=peelO01(tailL[0][1],tailL.slice(1)); return finishOnesB(pushZeroFromO1(pushO1(2,t2)),tot-1,Rs); }
+  return null;
+}
+function stepClO01(L,R){
+  if(!L.length||L[0][0]!=='O01') return null;
+  const t1=peelO01(L[0][1],L.slice(1));
+  if(t1.length && t1[0][0]==='O1') return bounceTailB(t1.slice(1),t1[0][1]+2,0,R);
+  return bounceTailB(t1,1,0,R);
+}
+function stepBrO01(L,R){
+  if(!L.length||L[0][0]!=='O01') return null;
+  const [extra,Rs]=peelZeroR(R), d=L[0][1], rest=L.slice(1);
+  if(d===0 && rest.length && rest[0][0]==='O1') return bounceTailB(rest.slice(1),rest[0][1]+3,extra,Rs);
+  return bounceTailB(peelO01(d,rest),2,extra,Rs);
+}
+function stepClChain(L,R){
+  const s1=stepClO01(L,R); if(!s1) return null;
+  if(s1.m==='BR' && s1.L.length && s1.L[0][0]==='O01' && peelZeroR(s1.R)[0]===0) return stepBrO01(s1.L,s1.R);
+  return s1;
+}
+function step1(s){
+  const {m,L,R}=s;
+  if(m==='ER'){
+    if(!R.length) return mk('BR',pushO1(1,L),[]);
+    const [t,d]=R[0], rest=R.slice(1);
+    if(t==='W001') return mk('ER',pushO1(3*d+2,L),rest);
+    if(t==='Z00'){
+      if(!(L.length && L[0][0]==='O1')) return null;
+      const dL=L[0][1], xs=L.slice(1);
+      if(!(xs.length && xs[0][0]==='O01')) return null;
+      const [ex1,Rs1]=peelZeroR(rest);
+      if(ex1===0) return stepClChain(xs,pushZerosR(dL+2,[['W01',0],...Rs1]));
+      if(ex1===1) return mk('CL',xs,pushZerosR(dL+2,[['D011',0],...Rs1]));
+      return null;
+    }
+    if(t==='D0011') return mk('BR',pushZeroFromO1(pushO1(2,L)),rest);
+    if(t==='W01') return mk('FR',pushO01(0,L),rest);
+    return null; // D011
+  }
+  if(m==='BR'){
+    if(!L.length) return null;
+    if(L[0][0]==='O1'){
+      const d=L[0][1], xs=L.slice(1), [extra,Rs]=peelZeroR(R);
+      if(extra===0) return mk('CL',xs,pushZerosR(d,[['W01',0],...Rs]));
+      if(extra===1) return mk('CL',xs,pushZerosR(d,[['D011',0],...Rs]));
+      return null;
+    }
+    return stepBrO01(L,R);
+  }
+  if(m==='CL'){ if(L.length && L[0][0]==='O01') return stepClChain(L,R); return null; }
+  // FR
+  if(L.length>=2 && L[0][0]==='O01' && L[0][1]===0 && L[1][0]==='O1'){
+    const [ex1,Rs]=peelZeroR(R);
+    if(ex1!==0) return null;
+    const [ex2,Rs2]=peelZeroR(Rs);
+    return finishOnesB(pushZeroFromO1(pushO1(2,L.slice(1))),ex2,Rs2);
+  }
+  return null;
+}
+const WL={O1:[1],O01:[0,1]}, WR={W001:[0,0,1],Z00:[0,0],W01:[0,1],D011:[0,1,1],D0011:[0,0,1,1]};
+const SR={W001:1,Z00:0,W01:0,D011:0,D0011:0};
+const topBitsL=L=>L.length?WL[L[0][0]].length*(L[0][1]+1):0;
+const topBitsR=R=>R.length?WR[R[0][0]].length*(SR[R[0][0]]*R[0][1]+1):0;
+function stepMacro(s){
+  if(s.R.length>=8 && topBitsL(s.L)<=3 && topBitsR(s.R)<=3){
+    let t=s; for(let i=0;i<6 && t;i++) t=step1(t);
+    if(t) return t;
+  }
+  return step1(s);
+}
+// cells outward from the head
+function encL(L){ const o=[]; for(const [t,d] of L) for(let i=0;i<=d;i++) o.push(...WL[t]); return o; }
+function encR(R){ const o=[]; for(const [t,d] of R) for(let i=0;i<SR[t]*d+1;i++) o.push(...WR[t]); return o; }
+const S0=mk('BR',[['O01',2],['O1',0]],[['W001',0]]);
+
+
+const MA='1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---', MB='1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---';
+function tab(t){const T={};t.split('_').forEach((tr,i)=>{for(const b of[0,1]){const x=tr.slice(3*b,3*b+3);T[i*2+b]=x[2]==='-'?null:[+x[0],x[1]==='R'?1:-1,x.charCodeAt(2)-65];}});return T;}
+function runDet(m,one){
+  const T=tab(m); const tape=[1,1,0,1,0, 0, one?1:0, 1,1,0,1]; let h=5,q=5; const out=[];
+  for(let s=0;s<=8;s++){
+    out.push({tape:tape.slice(),h,q});
+    const a=T[q*2+tape[h]]; if(!a){ out[out.length-1].halt=true; break; }
+    tape[h]=a[0]; h+=a[1]; q=a[2];
+    if(h<0){ tape.unshift(0); h=0; } if(h>=tape.length) tape.push(0);
+  }
+  return out;
+}
+let detN=0;
+function cfgHtml(c){ return c.tape.map((v,i)=>i===c.h?'<b style="color:var(--head)">'+'ABCDEF'[c.q]+'&gt;'+v+'</b>':String(v)).join(' ')+(c.halt?' (halts)':''); }
+const same=(x,y)=>x&&y&&x.h===y.h&&x.q===y.q&&x.tape.join('')===y.tape.join('');
+function drawDet(){
+  const one=document.getElementById('wrDetOne').checked, ra=runDet(MA,one), rb=runDet(MB,one);
+  let s='<thead><tr><th>step</th><th>F0 = 0RB'+('B'==='A'?' (this machine)':'')+'</th><th>F0 = 1RC'+('B'==='B'?' (this machine)':'')+'</th><th></th></tr></thead><tbody>';
+  for(let i=0;i<=detN;i++){
+    const a=ra[i], b=rb[i], m=i>=2&&same(b,ra[i-2]);
+    s+='<tr'+(m?' style="background:var(--kernel-bg)"':'')+'><td>'+i+'</td><td><code>'+(a?cfgHtml(a):'')+'</code></td><td><code>'+(b?cfgHtml(b):'')+'</code></td><td class="small">'+(m?'= 0RB at step '+(i-2):'')+'</td></tr>';
+  }
+  document.getElementById('wrDetTbl').innerHTML=s+'</tbody>';
+}
+document.getElementById('wrDetNext').onclick=()=>{ detN=Math.min(8,detN+1); drawDet(); };
+document.getElementById('wrDetBack').onclick=()=>{ detN=Math.max(0,detN-1); drawDet(); };
+document.getElementById('wrDetAll').onclick=()=>{ detN=8; drawDet(); };
+document.getElementById('wrDetOne').onchange=drawDet;
+drawDet();
+
+const COL={O1:'#c9d7f2',O01:'#e9eef7',W001:'#f2c46b',Z00:'#f5e2b8',W01:'#9fd3b5',D011:'#d9a6c8',D0011:'#b7a6d9'};
+const NM={O1:'1',O01:'10',W001:'001',Z00:'00',W01:'01',D011:'011',D0011:'0011'};
+const HD={BR:'B',CL:'C',ER:'E',FR:'F'};
+let st, n, fr, dead;
+function reset(){ st=S0; n=0; fr=0; dead=false; }
+function adv(k, stopFR){
+  for(let i=0;i<k && !dead;i++){
+    const nx=stepMacro(st); if(!nx){ dead=true; break; }
+    st=nx; n++; if(st.m==='FR'){ fr++; if(stopFR) break; }
+  }
+}
+function runs(fr0, R){ return fr0.map(([t,d])=>{ const c=R?(SR[t]*d+1):(d+1); return NM[t]+(c>1?'<sup>'+c+'</sup>':''); }); }
+function drawOrb(){
+  const cells=[];
+  const L=st.L.slice().reverse();
+  for(const [t,d] of L) for(let i=0;i<=d;i++) for(const v of WL[t].slice().reverse()) cells.push([v,t]);
+  const hl=cells.length;
+  for(const [t,d] of st.R) for(let i=0;i<SR[t]*d+1;i++) for(const v of WR[t]) cells.push([v,t]);
+  const head=st.m==='CL'?hl-1:hl, MAX=700, lo=Math.max(0,cells.length>MAX?head-MAX/2:0);
+  let s='';
+  if(head===cells.length) cells.push([0,null]);
+  cells.slice(lo,lo+MAX).forEach(([v,t],j)=>{ const i=lo+j, isH=i===head;
+    s+='<span title="'+(t?NM[t]:'blank')+'" style="width:10px;height:'+(isH?24:18)+'px;display:inline-block;background:'+(t?COL[t]:'var(--sunk)')
+      +';box-shadow:inset 0 '+(v?'-9px 0 var(--ink)':'0 0 transparent')+(isH?';outline:2px solid var(--head)':'')+'"></span>';
+    if(isH) s+='<span style="font:11px var(--mono);color:var(--head);align-self:flex-end">'+HD[st.m]+'</span>'; });
+  document.getElementById('wrOrbTape').innerHTML=s;
+  document.getElementById('wrOrbStacks').innerHTML='left (as on the tape): '+runs(L,false).join(' ')+'<br>right: '+runs(st.R,true).join(' ');
+  document.getElementById('wrOrbInfo').innerHTML='macro step '+n.toLocaleString('en-US')+' &middot; mode '+st.m
+    +' &middot; mode FR so far: '+fr+' &middot; '+(cells.length)+' cells'+(dead?' &middot; <b>none: the machines halt</b>':'');
+}
+const busy=f=>()=>{ f(); drawOrb(); };
+document.getElementById('wrOrbBack').onclick=busy(reset);
+document.getElementById('wrOrb1').onclick=busy(()=>adv(1));
+document.getElementById('wrOrb100').onclick=busy(()=>adv(100));
+document.getElementById('wrOrb10k').onclick=busy(()=>adv(10000));
+document.getElementById('wrOrbFR').onclick=busy(()=>adv(2000000,true));
+reset(); drawOrb();
+
+})();
+</script>
+</section>
 <section id="related-machines">
   <span class="eyebrow">Family</span>
   <h2>Related machines</h2>
@@ -387,7 +591,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 22 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -438,7 +642,8 @@ python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/gen_collide.py 1RB
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/coverage.py
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/collision_table.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/check_mstep.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- run 300
-python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/gen_sim.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- 10000000 4   # regenerates lean/Sim.lean and lean/Bound.lean</code></pre>
+python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/gen_sim.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- 10000000 4   # regenerates lean/Sim.lean and lean/Bound.lean
+node tools/deepmind/wordrun/f03/js/check.js   # the JavaScript port of stepMacro on the explainer page</code></pre>
 </section>
 <footer class="foot">
   <p>Built by <code>tools/pages/build_explainer.py</code> from <code>holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/status.json</code>; edit that file and rebuild rather than editing this page.</p>
