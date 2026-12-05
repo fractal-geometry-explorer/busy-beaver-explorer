@@ -300,3 +300,78 @@ It helps find where a model first goes wrong, but only roughly: harmless guesses
 - **Why it is parked.** The abstract failures build tails the real run has not shown, so a measured tail list cannot be closed. A proof needs a regular description of the tails together with the stretches in front of them.
 
 No verdict changes.
+
+## End zones (5 December): `endfuzz`, keeping the bulk and fuzzing the ends
+
+Item 24 of `notes/leads-50-20261205`. The screen above kept the tape ends fixed, but for 11 of the 14 lattice machines
+(and for the defect-sea pair) the open part is an end zone. `tools/c/endfuzz.c` keeps the bulk and replaces the outer
+L = 10, 20, 40 or 60 cells of one end. It is a screen, not a decider: nothing here is a proof. No verdict changes.
+
+**Method.** `endfuzz MACHINE [TRIALS] [SEED] [W] [TC]`; drivers `tools/py/fuzzscreen/endfuzz_*.py`.
+
+1. Run from blank for TC steps, sampling the end words (the L + 6 cells inward from the outermost 1 of a side,
+   whenever the head is far from that end) about every 1,000 steps.
+2. One template per side: the tape just before the head's first deep visit to that end (within 3 cells of the
+   visited extreme) after the width reaches W, or before the last deep visit if there is none after W. The head
+   starts 100 cells from the end, moving outward, so the real run reaches the zone at once even on machines that
+   touch an end only at rare events. (A first version with one bulk-centred template never reached the far end of
+   half the machines within the trial.)
+3. Families, each run up to 3·10^7 steps: `obs` (an observed end word, spliced where its 6 inner cells match the
+   template, moving the end by at most 8 cells, smallest shift first), `obsu` (the same, distinct words uniformly),
+   `mut1`/`mut3` (an observed word with 1 or 3 cells flipped), `mk` (a new word from the order-6 Markov chain of the
+   observed words: every 7-cell window occurs in some observed end word), `mkp` (the same chain, also conditioned on
+   the distance from the end), `unif` (random cells).
+
+Runs: screen with 100 trials at W = 650 and TC = 10^9 (`endfuzz-screen.tsv`; its `mk` still filled unseen contexts at
+random, and it has no `mkp`), confirm with 200 trials at W = 3000 and TC = 4·10^9 on every side that halted at all in
+the screen (`endfuzz-confirm.tsv`). Raw JSON: project folder `endfuzz-20261205/`. About 1.5 core-hours in all.
+
+**Result 1: observed end words do not halt in place.** In the confirm stage `obs` halts nowhere with the end left
+where it was (column `obs0`). Every observed-word halt in either stage needs the end moved by 2 to 8 cells, which
+changes the tape length, or comes from a far end that the machine touches only at rare events, where the template
+comes from an early event and the words from later ones (the `1RB1RC_1LC0RE_…` siblings, right end; one zero-shift
+case: `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE`, L = 20, 28 of 49, template at width 206). So the end words seen in
+the real run are not dangerous on their own; a halt needs a pairing of end and bulk that the run has not produced.
+
+**Result 2: the position-aware 7-gram language of the end words never halts** (`mkp`, 0 halts in 200 trials) on every
+regularly visited end, at L = 10 to 60, while one flipped cell halts in 5% to 50% of the trials:
+
+| machine | end | `mut1` | `mk` | `mkp` | `unif` |
+|---|---|---|---|---|---|
+| `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` | right | 37-48% | **0** | 0 | 74-100% |
+| `1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---` | right | 30-33% | **0** | 0 | 38-100% |
+| `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---` | right | 4-11% | **0** (L ≤ 40) | 0 | 39-89% |
+| `1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC` | right | 30-36% | **0** | 0 | 53-99% |
+| `1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD` | left | 30-37% | 0.5-3% | 0 | 40-97% |
+| `1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB` | right | 5-11% | 0-3% | 0 | 16-41% |
+| `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA` | left | 0-8% | 0-6% | 0 | 18-67% |
+| `1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA` | left | 30-38% | 15-25% | 0 | 25-42% |
+| `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD` | right | 21-47% | 4-23% | 0 | 18-56% |
+
+The bold rows are the strongest: there even the position-free 7-gram closure of the end words (`mk`) is safe, so
+"every 7-cell window of the end zone is one seen in the real run" is a candidate regular end language, which is the
+piece the closed-set searches for these machines lack (compare the defect-sea notes, where the zone states were found
+to close only up to 302 copy bits). `1RB1RF_1LC1RE_…` has 32,770 distinct 40-cell right-end words, close to 2^15:
+its right end is a binary counter, and the 7-gram language holds every value. Where `mk` halts but `mkp` does not, the
+dangerous words put a window seen deep in the zone next to the end.
+
+`mkp` does halt in three places: `1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA` left, L = 60 (15 of 200),
+`1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC` left, L = 60 (7 of 200), and the event-only right end of
+`1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE` (L ≥ 20, 70-85%). For the first two the left end is the counter zone
+where the halt is expected, and the L = 60 zone holds most of the counter, so "every window seen at its distance"
+is too loose there; those halting words are the "end words that do halt" this lead asked for, and they are in the
+raw JSON (`halt_words`).
+
+**Result 3: inert ends.** On these sides no fuzzing halts at all, uniform random cells included, in 100 trials at
+every L: left ends of the three `1RB1RC_1LC0RE_…` siblings and of `1RB1RD_1LC0LC_1RD1LB_…`; right ends of the three
+`1RB0RB_…` and of `1RB0LE_0RC0RA_…`. The outer 60 cells of these ends cannot cause a halt whatever they hold (within
+the trial length), which agrees with every one of these machines' pages putting the halt at the other end. On the
+defect-sea pair's right ends, uniform cells halt (10-45%) but every structured family is safe.
+
+**Limits.** Trials stop after 3·10^7 steps; a family that halts late reads as 0. On the event-only far ends of the
+`1RB1RC_1LC0RE_…` siblings the template is an early event (width 206 to 2,986), and the words come from few events,
+so most of the observed set fails to splice (`n` well below 200). The `obs` placement can move the end; read `obs0`
+for the unshifted rate.
+
+**Next step.** For the four bold machines, give the closed-set searches (`dfa_ctl`, `oddruns_ctl`) the end zone as
+the 7-gram language of the observed end words, in place of a free zone or a finite word list.
