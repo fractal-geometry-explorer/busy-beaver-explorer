@@ -1,6 +1,6 @@
 {
  "_source": "Proofs and labels from outside this repository, as read on 19 November 2026; pull requests #43 to #68 compiled here on 21 November 2026 (pull requests up to #109; #98, #99 and #101 were closed unmerged: #98 and #99 were valu42 resubmitting of our own Coq proofs of 1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD--- and 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE, which we submitted ourselves as #108 and #109, and #101 is an earlier copy of #100). 'prs': pull requests open (not merged, not reviewed by the maintainer) on github.com/ccz181078/busycoq that contain a Rocq proof about the machine; none was compiled here unless the entry has 'compiled' (Coq version, busycoq BB6 commit it was built on, date, seconds, theorem, and the axioms Print Assumptions reports; [] means closed under the global context; 'note' says when the audit file bridges a second instance of busycoq's TM functor). 'merged': proved in busycoq's BB6 branch ('pr' names the merged pull request; on 26 November 2026 the maintainer merged 25 pull requests, #43 to #114, into BB6 at 9c078ca, covering 37 machines, every merged file byte-identical to the copy compiled here). 'tracker': the class the community's BB(6) tracker spreadsheet gives the machine and whether its 3 November 2026 edition lists it as a cryptid; heuristic labels, not results. 'deepmind': the machine's Lean file in google-deepmind/cryptids (BusyBeaver/BB6, commit 3647718, 12 November 2026), not compiled here; kind 'halts' or 'nonhalting' (a proof of the verdict), 'map' (a halts-iff theorem for an explicit map; 'here' says whether this repository proves one too: 'iff', 'conditional' or 'none'), 'reduction' (a structural stack, odometer or transducer reduction), 'acceleration' (a proved acceleration, halting left open) or 'cryptid' (classed as a hard cryptid); 'compiled': the file was built here (Lean version, module, theorem, axioms, seconds, date). 'rocq_pr' is the open busycoq pull request with a Rocq proof of the same verdict; 'rocq_relation' is 'same' when DeepMind's Alex Havrilla submitted it as a Rocq version of DeepMind's own Lean proof (pull requests 47-53, opened 3 November, before the Lean appeared in cryptids on 6 November) and 'different' when it is someone else's independent proof by another method (pull request 44, Alk). Merge status rechecked with git on 17 November 2026: busycoq's BB6 branch has not moved since 3 November, so none of these pull requests is merged. 'wiki_solved': the bbchallenge wiki export of 17 November 2026 lists the machine as solved. 'coq_here': Coq proofs in this repository, on busycoq's definitions. Edit by hand, then run python3 holdouts/build_pages.py. Pull requests #110 to #112 compiled here on 24 November 2026. DeepMind's open cryptids pull request 37 (Tom Zahavy, 21 November 2026, head ee4318b, 21 single-file BB(6) proofs) compiled here on 24 November 2026; entries from it carry 'pr' and 'commit', and 'earlier' keeps the main-branch entry it replaces. Pull requests #113 to #119 compiled here on 25 November 2026. DeepMind's open cryptids pull request 42 (Tom Zahavy, 26 November 2026, head 84c3ef8, 13 single-file BB(6) proofs) compiled here on 27 November 2026. On 27 November 2026 the maintainer merged 40 more pull requests into BB6 (head 70a1ffc): #47, #54, #56, #58, #61 to #63, #65, #69 to #80, #83 to #85, #87 to #89, #91, #93 to #96, #104, #105, #107, #111 and #115 to #119, covering 46 holdouts that were already decided here plus the #77 equivalence (#65 is about the champion, not a holdout). Except for #61 to #63, the maintainer rewrote each proof before merging (shared libraries, certificates computed instead of stored), so those 'merged' entries carry 'revised': true and 'files' (the files in BB6 that now hold the proof); the 'compiled' entries are the pull requests' own versions; 'rechecked' (28 November 2026) says the merged, revised version was rebuilt here at 70a1ffc with Coq 8.20.1 (all 51 files the merges added compile), with the theorem and the axioms Print Assumptions reports. 'native': true means the merged version uses native_cast_no_check, so it also trusts Coq's native compiler. 'merged_equivalence': a merged halts-iff theorem between two open holdouts; it decides neither. Pull request #121 (Alk) compiled here on 28 November 2026 at BB6 70a1ffc. On 28 November 2026 the maintainer merged #108 and #109 (ours; rewritten to reuse the checked #100 accelerator through PR100RunShared.v) and #121 (unchanged) into BB6 (head 44c84f5). DeepMind merged cryptids pull requests 37 (26 November 2026, d1d231a) and 42 (27 November 2026, a63a9e0) into their main branch; 'main' on those entries gives the main commit rebuilt here (745c4e2, 29 November 2026, all 34 files), the merge commit, and 'identical' (whether the merged file is byte-identical to the pull-request version compiled earlier). On 30 November 2026 bbchallenge's new list of 515 holdouts replaced the 608 list here as the upstream reference: 'upstream_list' describes it and 'off_515' marks the 93 machines no longer on it; 'pending_pr' marks the nine machines still on it that open busycoq pull requests solve. Pull requests #122 to #125 compiled here on 30 November 2026 at BB6 b89dd09 with Coq 8.20.1 (all closed or primitive-integer axioms only). On 30 November 2026 the maintainer merged #122 (visvirial: Alk's pushdown-saturation proof of 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---, with the stored 11,253-state automaton replaced by one generated in Gallina) unchanged (head b89dd09). #123 to #125 (Alex Havrilla, Rocq translations of Lean proofs) are open. On 1 December 2026 (01:25 UTC) the maintainer merged #123 into BB6 (a72b759) after rewriting it as a generated FAR certificate on the mirrored machine (1LB0RD_1RC0LE_---1RD_1RE1RA_1LA0RF_1RC1LE); the merged file compiles here with Coq 8.20.1 (23 s, native compiler off) and rests only on the PrimInt63/Uint63 and PArray primitives. On 1 December 2026 the maintainer replaced the merged #112 proof in BB6 with a raw FAR certificate (011f8d6); it compiles here and rests only on the PrimInt63/Uint63 and PArray primitives, so that entry now carries 'revised' and 'rechecked'. 'reductions': open busycoq pull requests that prove a halts-iff reduction to an abstract machine (no verdict), compiled here: #127 (Vis Virial, 1 December 2026) for 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB and its state-renamed twin 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE. On 2 December 2026 the maintainer merged #124 (eaeea70) and #125 (1e5969c), both rewritten into much shorter proofs, and proved the holdout 1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD never halts directly in BB6 (69c20cb, verify/SpaghettiS16FAR.v, a generated finite-automata reduction stated for the mirror image); a 'merged' entry without 'pr' but with 'rechecked' is such a maintainer proof compiled here. 'dm_stack': a 2nd-order digit-stack reduction (HasStackReduction, no verdict) from DeepMind's open cryptids pull requests 55 to 58 (Tom Zahavy, 2-3 December 2026; 116 new files, plus 8 earlier is_stack_cryptid files upgraded in 56), all built here on 3 December 2026 with Lean v4.35.0-rc4 at the stacked head 84769e6 (1479 s for the build), on the standard axioms only, every transition table matching. On 4 December 2026 busycoq's BB6 branch (head 69c20cb) and every open busycoq pull request were scanned for equivalences (3,590 halts-iff pairs in Eqv*.v and other files, matched up to state renaming and mirroring): no holdout is equivalent to a decided machine beyond what is recorded here. The maintainer's verify/FIBv7.v (33209bc, 3 November 2026), the merged proof that 1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD never halts, was compiled here at 69c20cb (Coq 8.20.1, 133 s; Print Assumptions: functional_extensionality_dep only). The merged pull requests #55 and #59 (merge commits 765f97f and 1ff6eba, 26 November 2026; #59's file was shortened by the maintainer in 6724ec2 on 29 November) now carry 'merged' entries for the five holdouts they decide. All five were rebuilt here at 69c20cb on 4 December 2026 with Coq 8.20.1 and are closed under the global context (#59's rewritten file needs PR72_73Check.v, 871 s).",
- "asof": "4 December 2026",
+ "asof": "5 December 2026",
  "busycoq": "https://github.com/ccz181078/busycoq",
  "prs": {
   "43": {
@@ -583,6 +583,23 @@
   "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC": {
    "tracker": {
     "class": "Shift-overflow structural counter"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RBHHH_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RBHHH_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF": {
@@ -780,6 +797,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -871,7 +903,22 @@
       "Quot.sound"
      ]
     },
-    "upgraded": "IsOdometerCryptid"
+    "upgraded": "IsOdometerCryptid",
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "9ce92f2",
+     "date": "4 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
    }
   },
   "1RB---_1RC0LE_1RD1RF_1LB0LB_0RD0LD_0RC0RA": {
@@ -960,6 +1007,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -1486,6 +1548,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "9ce92f2",
+     "date": "4 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -1572,6 +1649,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "9ce92f2",
+     "date": "4 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -1940,6 +2032,23 @@
   "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RBHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---": {
@@ -2035,6 +2144,23 @@
   "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LC_1LA1RD_1LA1LF_0REHHH_1RA1RE_0RB0LA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0LC_1LA1RD_1LA1LF_0REHHH_1RA1RE_0RB0LA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---": {
@@ -2697,7 +2823,22 @@
       "Quot.sound"
      ]
     },
-    "upgraded": "IsOdometerCryptid"
+    "upgraded": "IsOdometerCryptid",
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "9ce92f2",
+     "date": "4 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
    }
   },
   "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---": {
@@ -2898,6 +3039,23 @@
   "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_HHH1LA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_HHH1LA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---": {
@@ -2908,6 +3066,23 @@
   "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---": {
    "tracker": {
     "class": "Shift-overflow structural counter"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RAHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA": {
@@ -3289,6 +3464,23 @@
   "1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LD_1RC1RB_1RD0RA_0LE1LF_HHH1LA_1LA0LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0LD_1RC1RB_1RD0RA_0LE1LF_HHH1LA_1LA0LC.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---": {
@@ -3387,6 +3579,23 @@
   "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---": {
    "tracker": {
     "class": "Spaghetti"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RDHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RDHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF": {
@@ -4196,6 +4405,23 @@
   "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RAHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---": {
@@ -4472,6 +4698,23 @@
   "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LF_0RC0LC_1LA1LD_1RE1LC_HHH1RA_0LC0RD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0LF_0RC0LC_1LA1LD_1RE1LC_HHH1RA_0LC0RD.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF": {
@@ -4762,6 +5005,23 @@
   "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_HHH1LA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_HHH1LA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LF_1LC0RD_1LA1LC_---0RE_0RB1RA_1LC1LF": {
@@ -4902,6 +5162,23 @@
   "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD": {
    "tracker": {
     "class": "Quadratic Mess"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_HHH0LD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_HHH0LD.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA": {
@@ -5222,6 +5499,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -5401,6 +5693,23 @@
      "label": "Decided by an outside GPU computation with a Rocq-checked checker: it halts",
      "text": "An outside exact run reached the halt after about 1.05&times;10<sup>42</sup> steps, re-using the counter of its partner's run. A Rocq proof (compiled here, no axioms) says the halt is real provided the GPU's records of the counter's low pairs are right; those were not re-run here. The ledger below says what each part rests on."
     }
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RAHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RA_0RC1LD_0LD0RE_1LB1LE_1RA0LF_0LC---": {
@@ -5451,6 +5760,23 @@
   "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LBHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB": {
@@ -5498,11 +5824,45 @@
   "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LFHHH_0RA1LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LFHHH_0RA1LB.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB": {
    "tracker": {
     "class": "Structural counter + chaotic edge"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LFHHH_0RD1LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LFHHH_0RD1LB.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---": {
@@ -5886,6 +6246,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -5939,6 +6314,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -6351,6 +6741,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -6401,6 +6806,17 @@
   "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0RC_1LC1RF_1RE0LD_1LC1LA_HHH1RD_0RB0RA.lean",
+    "build_failed": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0"
+    }
    }
   },
   "1RB0RC_1RC---_1LD1RE_1LE0LD_1RA0LF_0RC0RB": {
@@ -7122,6 +7538,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -7205,6 +7636,23 @@
   "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---": {
    "tracker": {
     "class": "Shift-overflow structural counter"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LBHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE": {
@@ -7562,6 +8010,23 @@
   "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RAHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---": {
@@ -7799,6 +8264,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -7982,6 +8462,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -8004,6 +8499,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -8026,6 +8536,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -8150,6 +8675,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -8269,6 +8809,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -8431,6 +8986,23 @@
   "1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1LB_1LC0LD_HHH1LD_1RE0LA_0RF1RD_1RA1RE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB1LB_1LC0LD_HHH1LD_1RE0LA_0RF1RD_1RA1RE.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB": {
@@ -8464,6 +9036,23 @@
   "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1LB_1LC0RE_0LE0LD_0LCHHH_1LA0RF_1RE1LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB1LB_1LC0RE_0LE0LD_0LCHHH_1LA0RF_1RE1LC.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD": {
@@ -8562,6 +9151,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -8725,6 +9329,23 @@
   "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1LC_1LA0RE_0LDHHH_1LB1LD_1RB1RF_0LA0RB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB1LC_1LA0RE_0LDHHH_1LB1LD_1RB1RF_0LA0RB.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB": {
@@ -8774,6 +9395,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -9050,6 +9686,23 @@
   "1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1LD_0LC1RC_1RA1RD_1LE0RB_HHH1LF_0LC0LA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB1LD_0LC1RC_1RA1RD_1LE0RB_HHH1LF_0LC0LA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---": {
@@ -9384,6 +10037,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -9724,6 +10392,23 @@
   "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_HHH1RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_HHH1RA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC": {
@@ -9928,6 +10613,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -9950,6 +10650,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -10271,6 +10986,17 @@
   "1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1LF_1LC0RD_HHH1LD_1RB1RE_1LA0LB_0LA0LE.lean",
+    "build_failed": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0"
+    }
    }
   },
   "1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---": {
@@ -10340,6 +11066,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -10819,6 +11560,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -10858,6 +11614,17 @@
   "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC": {
    "tracker": {
     "class": "Cubic Mess"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RA_1RCHHH_1RD0LD_1LE1RF_0RA1LD_0RC0LC.lean",
+    "build_failed": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0"
+    }
    }
   },
   "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC": {
@@ -11711,6 +12478,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "9ce92f2",
+     "date": "4 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -11867,6 +12649,23 @@
   "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD": {
    "tracker": {
     "class": "Skelet 1-like Class 1"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RD_1LC0RF_0LA0RA_1LE1RA_HHH1LB_0RA0LD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB1RD_1LC0RF_0LA0RA_1LE1RA_HHH1LB_0RA0LD.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC": {
@@ -11882,6 +12681,23 @@
   "1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RD_1RC1LD_0LA1RA_1LE0RC_HHH1LF_0LA0LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB1RD_1RC1LD_0LA1RA_1LE0RC_HHH1LF_0LA0LB.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_---1LE": {
@@ -12548,6 +13364,23 @@
   "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA": {
    "tracker": {
     "class": "Shift-overflow structural counter"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RDHHH_0RC0LA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RDHHH_0RC0LA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE": {
@@ -12574,6 +13407,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "9ce92f2",
+     "date": "4 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -12775,6 +13623,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -12797,6 +13660,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -12819,6 +13697,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "2f76c0e",
+     "merge": "0d57e42",
+     "date": "4 December 2026",
+     "identical": false,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -12957,6 +13850,23 @@
   "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_onesided": {
+    "pr": 68,
+    "commit": "32b72d0",
+    "date": "5 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RF_1RC1LC_1LD0LE_HHH1LE_1RF0LB_0RA1RE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "32b72d0",
+     "theorem": "BusyBeaver.M_1RB1RF_1RC1LC_1LD0LE_HHH1LE_1RF0LB_0RA1RE.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   }
  },
