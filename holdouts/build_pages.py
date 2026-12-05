@@ -136,6 +136,12 @@ DM_MORE = {
                    "configurations in which each half of the tape is a stack of runs of short words (with at most two "
                    "counters at the bottom and at most eight modes); each macro step either stays in the family and "
                    "makes strict progress or reaches a halt within 32 steps, and the family reaches every stack depth"),
+    "dm_onesided": ("A one-sided word-stack reduction",
+                    "proves <code>HasOneSidedWordStackReduction target</code>: from blank tape the run enters a closed "
+                    "family of configurations in which each half of the tape is a stack of runs of short words, the "
+                    "valid states are fixed by finite local checks and at most one small automaton (48 states or fewer) "
+                    "on one side, that side's stack keeps growing, and a state with no next macro step halts within "
+                    "64 steps"),
 }
 
 
@@ -151,11 +157,14 @@ def dm_more_entry(r, name, what):
     c = r.get("compiled")
     if not c:
         return {"kind": "report", "title": f"Reported: {name.lower()} in DeepMind's Lean (halting stays open)",
-                "text": text + "It has not been compiled here."}
+                "text": text + (f"It did not build here: Lean {r['build_failed']['lean']} rejected its proof at the pull "
+                                f"request's head (commit <code>{r['build_failed']['at']}</code>, {r['build_failed']['date']})."
+                                if r.get("build_failed") else "It has not been compiled here.")}
     return {"kind": "proof", "title": f"{name} in DeepMind's Lean, compiled here (halting stays open)",
             "text": text + f"We built it with Lean {c['lean']} on {c['date']} at the pull request's head "
                     f"(commit <code>{c['at']}</code>): the theorem <code>{html.escape(c['theorem'])}</code> rests only "
-                    f"on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine."}
+                    f"on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine. "
+                    + main_text(r)}
 
 
 def stack_merged(sr):

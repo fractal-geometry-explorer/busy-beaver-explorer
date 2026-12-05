@@ -2514,6 +2514,267 @@
     "lines": 1230,
     "family": "Interleaved Pair-Stack (5-mode `CL_t_11, FR_11_n, FR_n_n, AR_1_n, AR_1_t` `(4, 3)` pair-stack (`dSym = 0`))"
    }
+  },
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RBHHH_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC.lean",
+    "lines": 39
+   }
+  },
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RBHHH.lean",
+    "lines": 39
+   }
+  },
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LC_1LA1RD_1LA1LF_0REHHH_1RA1RE_0RB0LA.lean",
+    "lines": 39
+   }
+  },
+  "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_HHH1LA.lean",
+    "lines": 39
+   }
+  },
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RAHHH.lean",
+    "lines": 39
+   }
+  },
+  "1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LD_1RC1RB_1RD0RA_0LE1LF_HHH1LA_1LA0LC.lean",
+    "lines": 39
+   }
+  },
+  "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RDHHH.lean",
+    "lines": 39
+   }
+  },
+  "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RAHHH.lean",
+    "lines": 39
+   }
+  },
+  "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LF_0RC0LC_1LA1LD_1RE1LC_HHH1RA_0LC0RD.lean",
+    "lines": 39
+   }
+  },
+  "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_HHH1LA.lean",
+    "lines": 39
+   }
+  },
+  "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_HHH0LD.lean",
+    "lines": 39
+   }
+  },
+  "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RAHHH.lean",
+    "lines": 39
+   }
+  },
+  "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LBHHH.lean",
+    "lines": 39
+   }
+  },
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LFHHH_0RA1LB.lean",
+    "lines": 39
+   }
+  },
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LFHHH_0RD1LB.lean",
+    "lines": 39
+   }
+  },
+  "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0RC_1LC1RF_1RE0LD_1LC1LA_HHH1RD_0RB0RA.lean",
+    "lines": 39
+   }
+  },
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LBHHH.lean",
+    "lines": 39
+   }
+  },
+  "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RAHHH.lean",
+    "lines": 39
+   }
+  },
+  "1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1LB_1LC0LD_HHH1LD_1RE0LA_0RF1RD_1RA1RE.lean",
+    "lines": 39
+   }
+  },
+  "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1LB_1LC0RE_0LE0LD_0LCHHH_1LA0RF_1RE1LC.lean",
+    "lines": 39
+   }
+  },
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1LC_1LA0RE_0LDHHH_1LB1LD_1RB1RF_0LA0RB.lean",
+    "lines": 39
+   }
+  },
+  "1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1LD_0LC1RC_1RA1RD_1LE0RB_HHH1LF_0LC0LA.lean",
+    "lines": 39
+   }
+  },
+  "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_HHH1RA.lean",
+    "lines": 39
+   }
+  },
+  "1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1LF_1LC0RD_HHH1LD_1RB1RE_1LA0LB_0LA0LE.lean",
+    "lines": 39
+   }
+  },
+  "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1RA_1RCHHH_1RD0LD_1LE1RF_0RA1LD_0RC0LC.lean",
+    "lines": 39
+   }
+  },
+  "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1RD_1LC0RF_0LA0RA_1LE1RA_HHH1LB_0RA0LD.lean",
+    "lines": 39
+   }
+  },
+  "1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1RD_1RC1LD_0LA1RA_1LE0RC_HHH1LF_0LA0LB.lean",
+    "lines": 39
+   }
+  },
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RDHHH_0RC0LA.lean",
+    "lines": 39
+   }
+  },
+  "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE": {
+   "dm_onesided": {
+    "doc": "# Busy Beaver Machine `1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE` — `HasOneSidedWordStackReduction`",
+    "commit": "32b72d0",
+    "date": "2026-12-05",
+    "path": "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1RF_1RC1LC_1LD0LE_HHH1LE_1RF0LB_0RA1RE.lean",
+    "lines": 39
+   }
   }
  }
 }
