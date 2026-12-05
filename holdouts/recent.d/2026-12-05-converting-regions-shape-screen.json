@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "structure",
+ "title": "Converting regions: one machine's counter tapes halt when short, the other's never did",
+ "text": "The two \"periodic regions converting into each other\" holdouts are counters. 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB is the twin of 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (a base-4 countdown); two counter tapes with short blocks halt (Lean, <code>native_decide</code>), so no closed set of defect configurations can decide it. 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA reads as the binary counter of its same-table sister 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC; none of 4,400 scrambled or random tapes of the counter shape halted, so its open part looks confined to the left end. Generic closed-set searches still find nothing for it.",
+ "rests": "native",
+ "machines": [
+  "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB",
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA"
+ ]
+}

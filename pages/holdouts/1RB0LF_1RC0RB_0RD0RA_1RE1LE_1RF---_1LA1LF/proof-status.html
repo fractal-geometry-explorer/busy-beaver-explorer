@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a geometric cascade: a block <code>(10)^B</code>, then blocks of about B/4, B/4, B/8, B/16, …, all growing in proportion to B, then an irregular end. The cascade is measured, not proved; the irregular end looks chaotic. Halting needs E on a 1; E is entered from D, and in the first 3·10<sup>6</sup> steps it never lands on a 1.</p>
+      <p><b>The question is open.</b> The tape is a cascade of blocks: <code>(10)^B</code> at the left end, then blocks of about B/4, B/4, B/8, B/16, …, then an irregular end. The first five blocks are an exact <em>driver</em>: their shape repeats every 64 sweeps and they grow by exactly 64, 16, 16, 8 and 4 cells per 64 sweeps, at every sweep through 10<sup>10</sup> steps; 3 of every 16 sweeps go on into the irregular end. The same driver runs in 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC and 1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE; the irregular ends differ. A halt needs a rightward sweep to enter a run of three or more 0s from its left end (proved rules plus the table); in 10<sup>10</sup> steps that never happens. See <code>holdouts/halving-cascade/README.md</code>.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -126,6 +126,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Lean proves, for every count and every tape around, the shift rules of the leftward sweeps: A crosses <code>(10)^n</code> and F crosses <code>(01)^n</code>, 2 steps per copy.</p>
         <p class="where"><code>shift_l_A_10</code>, <code>shift_l_F_01</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The rightward sweep reads parities</h3>
+        <p>Moving right, B and C cross copies of <code>10</code> and every copy swaps them (<code>B&gt; 1 0</code> → <code>0 1 C&gt;</code>, <code>C&gt; 1 0</code> → <code>0 1 B&gt;</code>); A and B cross <code>01</code>: a rightward sweep leaves a block in one state or the other according to the parity of its length, which is what makes the block sizes halve. Proved for every count and every tape around.</p>
+        <p class="where"><code>shift_r_B_1010</code>, <code>shift_r_C_1010</code>, <code>shift_r_A_0101</code>, <code>shift_r_B_0101</code>, <code>parity_B_10</code>, <code>parity_C_10</code>, <code>lean/Rules.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>How a halt would start</h3>
+        <p>E reads a 1 only after <code>C&gt; 0 0 1</code>, and C is entered only from B reading 0, so a halt needs the rightward sweep to enter a run of at least three 0s from its left end. Lean: <code>B&gt; 1 0 0 0 1</code> and <code>A&gt; 0 0 0 0 1</code> both reach E on a 1.</p>
+        <p class="where"><code>halt_B_wall3</code>, <code>halt_A_wall4</code>, <code>lean/Rules.lean</code>; the rest is read off the table</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -151,6 +161,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.3&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: Markov resamples of its blocks never halt, i.i.d. ones do (98%), so the order of the blocks matters (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
+        <h3>An exact driver (10<sup>10</sup> steps)</h3>
+        <p>At the end of every sweep from step 2·10<sup>7</sup> to 10<sup>10</sup> (51,488 sweeps), the tape up to its fifth block (defects included, block sizes left out) repeats exactly every 64 sweeps, and the five sizes grow by exactly 64, 16, 16, 8, 4 cells per 64 sweeps: a binary counter whose digit j moves once every 2<sup>j</sup> sweeps, kept as a block length. At step ≈10<sup>10</sup>: 53,804 | 13,456 13,455 | 6,768 | 3,370. Also, seven blocks are exact from step 3·10<sup>9</sup> on (period 1,024; the sixth grows by 1/32 per sweep, the seventh by 3/128). The number of defects left of each sweep's turning point follows the same 16-sweep pattern in all three machines of the trio; 3 of every 16 sweeps leave the driver.</p>
+        <p class="where"><code>holdouts/halving-cascade/py/cascade.py</code>, <code>c/cascade.c</code></p>
+      </div>
+      <div class="card">
+        <h3>Walls are met only from the right</h3>
+        <p>Runs of three or four 0s (walls) are hit about 155,000 times in 10<sup>10</sup> steps, all by the leftward sweep, which bounces off them. A head moving right steps onto a run of three or more 0s never in 10<sup>10</sup> steps.</p>
+        <p class="where"><code>holdouts/halving-cascade/py/cascade.py</code> (mode <code>walls</code>)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
@@ -180,12 +200,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The machine halts when E reads a 1; E is entered from D (D0 → 1RE, D1 → 1LE). In the first 3·10<sup>6</sup> steps D reads a 0 at the right end 111 times and a 1 inside the tape 3,139 times, and the cell E lands on is always 0.</p>
         <p class="where">direct simulation</p>
       </div>
+      <div class="card">
+        <h3>The irregular end is fed by an exact clock</h3>
+        <p>Past the driver the tape is a growing heap of short blocks and walls that receives 3 of every 16 sweeps; how deep a sweep goes into it has a long tail (past 100 defects about once in 90 sweeps). This is where the three machines part, and where a halt would have to happen. No rule for it is known.</p>
+        <p class="where"><code>holdouts/halving-cascade/README.md</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The cascade suggests a binary counter whose low digits form the irregular end; halting would be decided there, in a region whose rules are not understood. <b>Next step (5 December 2026).</b> It shares its one-line description (a block (10)<sup>B</sup> copied down a cascade B/4, B/4, B/8, ...) with 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC. Run the reduced-equivalence screen on the pair, then write the cascade as a map on the list of block lengths and check it against the run. The random-tape screens already separate the two (Markov block resamples never halt here but halt 30 of 50 times for the partner), so expect the irregular ends to differ even if the cascades agree.</p>
+        <p>Not known. The driver is exact (measured) and its parity rules are proved; halting is decided in the irregular end, which needs a rule of its own. <b>Next step (5 December 2026).</b> Find a rule for the irregular end that the exact driver feeds (3 of every 16 sweeps), aiming to prove that a rightward sweep never enters a wall of three or more 0s from its left, which Lean shows is the only way a halt can start. The driver is the same for all three machines of the trio (<code>holdouts/halving-cascade</code>).</p>
       </div>
     </div>
   </section>

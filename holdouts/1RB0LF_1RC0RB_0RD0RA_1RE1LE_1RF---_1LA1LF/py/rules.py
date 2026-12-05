@@ -13,9 +13,18 @@ from bbtools.machine import Machine  # noqa: E402
 
 M = "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF"
 # (direction, state, word): the head in that state crosses copies of the word; found in the run by counting.
-SHIFTS = ['l:A:10', 'l:F:01']
+SHIFTS = ['l:A:10', 'l:F:01', 'r:B:1010', 'r:C:1010', 'r:A:0101', 'r:B:0101']
 # (name, start, end, doc): longer rules proved by symbolic simulation.
-CYCLES = []
+CYCLES = [
+    ("parity_B_10", "L B> 1 0 R", "L 0 1 C> R",
+     "One copy of 10 crossed rightward in state B turns the head into state C (and C back into B): the rightward "
+     "sweep leaves a block (10)^n in B or C according to the parity of n."),
+    ("parity_C_10", "L C> 1 0 R", "L 0 1 B> R", "One copy of 10 crossed rightward in state C: back to state B."),
+    ("halt_B_wall3", "L B> 1 0 0 0 1 R", "L 0 1 0 1 E> 1 R",
+     "Entering a run of exactly three 0s from the left in state B leads to E reading 1, the halting transition."),
+    ("halt_A_wall4", "L A> 0 0 0 0 1 R", "L 1 1 0 1 E> 1 R",
+     "Entering a run of exactly four 0s from the left in state A leads to E reading 1, the halting transition."),
+]
 
 symtm.MAX_CARRY = 8
 

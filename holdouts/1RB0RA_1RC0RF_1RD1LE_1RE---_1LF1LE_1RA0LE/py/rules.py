@@ -30,7 +30,15 @@ RULES = [
     ('f_l_101', 'L (101)^n F> 1 R', 'L F> 1 (110)^n R',
      'F sweeps left over copies of `101` (3 steps a copy).'),
     ('a_r_1', 'L A> (1)^n R', 'L (0)^n A> R',
-     'A sweeps right over copies of `1` (1 step a copy).')
+     'A sweeps right over copies of `1` (1 step a copy).'),
+    ('a_r_0101', 'L A> (0101)^n R', 'L (1010)^n A> R',
+     'A sweeps right over copies of `0101` (4 steps a copy).'),
+    ('parity_A_01', 'L A> 0 1 R', 'L 1 0 F> R',
+     'One copy of `01` crossed rightward in state A turns the head into state F (and F back into A): the rightward '
+     'sweep leaves a block `(01)^n` in A or F according to the parity of n.'),
+    ('parity_F_01', 'L F> 0 1 R', 'L 1 0 A> R', 'One copy of `01` crossed rightward in state F: back to state A.'),
+    ('halt_A_wall3', 'L A> 0 0 0 1 R', 'L 1 1 1 D> 1 R',
+     'Entering a run of exactly three 0s from the left in state A leads to D reading 1, the halting transition.')
 ]
 
 

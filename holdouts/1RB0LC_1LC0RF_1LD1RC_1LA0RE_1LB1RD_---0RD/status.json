@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves the exact family of tapes on which it halts (<code>A&gt;0 1 (1 0)^n 0</code>) and the main shift rules; the C simulator finds no halt in the first 10<sup>11</sup> steps, and in that time A only ever reads its 0s in front of <code>1 1 1</code> or <code>1 1 0 1 1</code>."
+  "<b>The question is open.</b> Lean proves the exact family of tapes on which it halts (<code>A&gt;0 1 (1 0)^n 0</code>) and the main shift rules; the C simulator finds no halt in the first 10<sup>11</sup> steps, and in that time A only ever reads its 0s in front of <code>1 1 1</code> or <code>1 1 0 1 1</code>.",
+  "<b>The scrambling is decoded.</b> In 4-cell letters s = <code>1110</code> and c = <code>1111</code> (a block of 4k+3 ones and its 0 is c<sup>k</sup> s), the word before a round trip is the XOR of neighbouring letters of the word after it: one round trip is a running XOR, rule 102 backwards in time, as in <a href=\"../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/explainer.html\">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</a>. Proved in Lean (kernel) for any list of blocks, away from the two ends of the tape; also checked on the run (9.3 million letters, 2&middot;10<sup>8</sup> steps)."
  ],
  "claims": [
   {
@@ -94,6 +95,24 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "trusted",
+   "title": "The round trip is a running XOR (on the run)",
+   "text": "At every left turn of the head in the first 2&middot;10<sup>8</sup> steps (4,608 round trips), the tape right of the left-end layer, read as 4-cell letters s = <code>1110</code> (= 1) and c = <code>1111</code> (= 0), satisfies z<sub>before</sub>(i) = z<sub>after</sub>(i+d) XOR z<sub>after</sub>(i+d&minus;1) for one shift d per stretch between defect blocks (blocks whose length is not 3 mod 4): 9,272,527 letters, 6 exceptions, all within eight letters of the left-end layer. Found by a cellular-automaton fit on cells (<code>tools/cafit/cafit.py</code>: radius 2, backwards in time, the same table as the rule-102 bouncers and the Pascal bells). The rightward sweep alternates two macro rules, <code>C&gt; 1^(4n+3) 0 &rarr; 1^(4n+2) 0 1 D&gt;</code> and <code>D&gt; 1^(4n+3) 0 &rarr; (0101)^n 0 1 1 1 C&gt;</code>; the leftward sweep zigzags two cells at a time. Proved in Lean, see the next claim.",
+   "where": "<code>py/xor_check.py</code>; <code>holdouts/recent-proofs/followup/ca-fits.md</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The round trip is a running XOR (Lean)",
+   "text": "For any list of blocks 1<sup>4k+3</sup> 0 away from the ends: the rightward sweep alternates <code>C&gt; 1^(4n+3) 0 &rarr; 1^(4n+2) 0 1 D&gt;</code> and <code>D&gt; 1^(4n+3) 0 &rarr; (0101)^n 0 1 1 1 C&gt;</code>; the leftward sweep rewrites one pair of blocks (a, b) at a time into <code>(1111)^(a+1) (0111)^(b+1)</code>; and as letter words the output followed by one more c is c followed by the running XOR of the input (<code>outWord ps ++ [false] = false :: pxor false (inWord ps)</code>). <code>round_trip</code> chains the two sweeps, with the turn at the right end as a hypothesis. The other mode of the leftward sweep, which takes a block read in D with the next one read in C, is proved too: pair (b, a) comes back as <code>(0111)^(b+1) (1111)^(a+1)</code> two cells over, and the word is the running XOR started from 1 (<code>pair_D2</code>, <code>left_sweep2</code>, <code>round_trip2</code>, <code>outWord2_running_xor</code>). Kernel only.",
+   "where": "<code>block_C</code>, <code>block_D</code>, <code>pair_D</code>, <code>pair_D2</code> in <code>lean/Sweep.lean</code> (written by <code>py/ca.py</code>); <code>right_sweep</code>, <code>left_sweep</code>, <code>outR_eq_LT</code>, <code>outWord_running_xor</code>, <code>round_trip</code>, <code>left_sweep2</code>, <code>round_trip2</code>, <code>outWord2_running_xor</code> in <code>lean/Bulk.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The two ends are coupled (on the run)",
+   "text": "The leftward sweep has two modes: it reads the blocks as (C-block, D-block) pairs or as (D-block, next C-block) pairs, with the same letters coming out on a grid two cells over (both modes proved in Lean). The mode is set at the right end, so each round trip one bit goes from the right end to the left end. A one-letter change 40 to 2,000 cells from the right end changed the leftmost 150 cells within one to five round trips in all 12 runs tried (<code>c/endpert.c</code>). The left end is also not a small machine fed by one bit: over 8,301 left visits in 2&middot;10<sup>9</sup> steps, the leftmost 80 cells at one visit leave up to eight possibilities for the leftmost 40 cells at the next (<code>c/leftvisits.c</code>). So the two ends cannot be decoded as separate small machines.",
+   "where": "<code>c/endpert.c</code>, <code>c/leftvisits.c</code>; README, \"The two ends are coupled\""
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. A proof would have to describe the block lengths well enough to show that A never reads 0 in front of <code>1 (1 0)^n 0</code>; how the lengths 4k+3 evolve is not understood. Window CTL up to 7 cells and n-gram CPS (widths up to 9, see the README for the larger runs) fail. <b>Next step (5 December 2026).</b> The random-tape screen shows a strong local signal: its own tape with one or three cells flipped never halts, and the gaps between defects are almost all even. Turn that into a closed language: blocks of 1s whose lengths are 3 mod 4 or close to it, separated by single 0s, checked against the halting family <code>A&gt;0 1 (1 0)<sup>n</sup> 0</code>. DeepMind's stack reduction (PR 57, compiled here) gives the block list as a stack, which is the natural carrier for that language.",
@@ -104,7 +123,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD 1000000000",
-  "python3 holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/py/route.py        # rewrites lean/Route.lean"
+  "python3 holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/py/route.py        # rewrites lean/Route.lean",
+  "python3 holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/py/xor_check.py 200000000   # the running XOR on the run"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine has run 10<sup>11</sup> steps without stopping. Each time its head comes back to the left end, the tape is a row of blocks of 1s whose lengths are almost all 3 more than a multiple of 4; the lengths change irregularly. This page runs the real machine in your browser and shows the one family of patterns that would make it stop.",
@@ -190,6 +210,6 @@
    }
   ]
  },
- "summary": "Bouncer whose tape, at the left end of each sweep, is blocks of 1s, almost all of length 3 mod 4, separated by single 0s; it halts only if A reads 0 in front of 1 (1 0)^n 0, and A always sees 1 1 1 or 1 1 0 1 1.",
+ "summary": "Bouncer whose tape, at the left end of each sweep, is blocks of 1s of length 3 mod 4 separated by single 0s; in 4-cell letters 1110/1111 each round trip is a running XOR (rule 102 backwards in time, proved in Lean away from the ends); it halts only if A reads 0 in front of 1 (1 0)^n 0, and A always sees 1 1 1 or 1 1 0 1 1.",
  "family": "two-sided bouncer, blocks 1^(4k+3) 0 with irregular lengths"
 }

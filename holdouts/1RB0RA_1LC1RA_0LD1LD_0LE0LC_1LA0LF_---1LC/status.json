@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves, for every size and with any tape around them, the four moves of a unit <code>(10)^x 00 (10)^y 110 0 1^w 0</code>: its cycle with six blank cells to the left, its slower cycle against a wall of 1s, its turn into a wall when y is 0, and the return that makes a wall a unit again. What happens where two units meet is known only from simulation. An exact run-length simulator with phase jumps runs 5.1&middot;10<sup>36</sup> steps without a halt."
+  "<b>The question is open.</b> Lean proves, for every size and with any tape around them, the four moves of a unit <code>(10)^x 00 (10)^y 110 0 1^w 0</code>: its cycle with six blank cells to the left, its slower cycle against a wall of 1s, its turn into a wall when y is 0, and the return that makes a wall a unit again. It also proves a table of 134 rules for what happens where units meet, one per kind of left turn of the head; every left turn of the run up to 5.1&middot;10<sup>36</sup> steps is an instance of one of them or starts a proved phase jump, so every move of that run is an instance of a theorem. The table is not known to be complete: its last rule was first needed at 8&middot;10<sup>32</sup> steps. An exact run-length simulator with phase jumps runs 5.1&middot;10<sup>36</sup> steps without a halt."
  ],
  "claims": [
   {
@@ -58,6 +58,12 @@
    "where": "<code>g_turn</code>, <code>g_ret</code>, <code>lean/Gap.lean</code>; <code>turn</code>, <code>ret</code>, <code>main_to_turn</code>, <code>main_from_ret</code>, <code>lean/Levels.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The table of left turns: 134 rules for where units meet",
+   "text": "A frame is the tape right after a left turn (E reads 0, writes 1, moves left in state A), written as runs of 0, 1 and 10 in a canonical form. Each of the 134 rules is a pattern on the runs nearest the head (at most 8 on each side; each run an exact length 1 to 3, or any length from 4 on, of a fixed parity for runs of 0s and 1s) and the frame at the next left turn, proved for every length and every tape beyond the pattern. For example rule 30: <code>L 0^(2a+4) A&gt;0 (10)^(b+4) 0 R</code> reaches <code>L 0^(2a+1) A&gt;0 1 0 1 (01)^(b+4) 1 R</code> in 4b + 21 steps (half a cycle).",
+   "where": "<code>meet_000</code> &hellip; <code>meet_133</code>, <code>lean/Meet.lean</code> (written by <code>py/meet.py lean</code> from <code>py/meet_table.json</code>)"
+  },
+  {
    "level": "native",
    "title": "From blank tape to the first three main phases",
    "text": "Blank tape reaches <code>P 1 4 2 R0</code> at step 173, <code>P 1 14 2 R1</code> at step 1,225 and <code>P 1 46 2 R2</code> at step 5,625 (R0, R1, R2 written out); each of these phases reaches its wall, of 36, 96 and 288 ones, at steps 735, 4,967 and 38,359.",
@@ -68,6 +74,12 @@
    "title": "No halt in the first 5.1&middot;10<sup>36</sup> steps",
    "text": "<code>c/macro.c</code> keeps the tape as runs of 0, 1 and 10, crosses a run in one move and jumps over k cycles of a unit with the two phase rules proved in Lean. It runs 5,135,031,925,650,943,510,945,361,186,015,609,585 steps (37 main phases, 495 million moves, 8 seconds) without a halt; 64-bit counters stop it there. Tests: the whole tape equals the plain simulator's at 20 stops up to step 2,971,093; the main phase starts equal the plain simulator's up to 3.3&middot;10<sup>6</sup> steps and agree with and without jumps up to 10<sup>15</sup> steps (once, by hand, up to 1.3&middot;10<sup>18</sup>).",
    "where": "<code>c/macro.c</code>, <code>py/test_macro.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The table covers the run to 5.1&middot;10<sup>36</sup> steps",
+   "text": "Every one of the 35,612,656 frames without a phase jump up to 5.1&middot;10<sup>36</sup> steps matches a rule of the table, and the other 2,732,365 start a phase jump (<code>phase_gap</code>, <code>phase_ones</code>). Checked through 1,515 signatures (the kinds and length classes of the 10 runs nearest the head on each side, all a rule looks at), computed in C and again in Python, in 40 seconds. New rules are needed rarely and late: 131 by 2.6&middot;10<sup>8</sup> steps, then at 1.3&middot;10<sup>14</sup>, 1.2&middot;10<sup>18</sup> and 8.1&middot;10<sup>32</sup> steps, so there may be more later. Tests: the frames equal the plain simulator's tapes for the first 2&middot;10<sup>6</sup> steps and each rule's end, with its variables put in, equals the next frame cell for cell.",
+   "where": "<code>py/meet.py check 36</code> (<code>c/macro.c sig</code>), <code>py/test_meet.py</code>"
   },
   {
    "level": "trusted",
@@ -83,8 +95,8 @@
   },
   {
    "level": "heuristic",
-   "title": "Where units meet",
-   "text": "How a unit is entered after a turn, how it freezes when its blank cells run out and when it goes on against the wall depend on a few cells at the joints. Classing every left turn of the head by the cell runs around it gives 387 classes in 1.5 million events up to 10<sup>28</sup> steps, the same 387 as up to 10<sup>20</sup>. They have not been written down as rules.",
+   "title": "A closed table of left turns?",
+   "text": "The rules seen so far come in families that differ only in a short run just outside what the move needs (rule 133, first needed at 8&middot;10<sup>32</sup> steps, is rule 131 with <code>000</code> for <code>00</code>), so the table probably grows by such variants and is otherwise complete. An attempt to prove it closed, with each side of the tape abstracted to its n-grams of length classes (n up to 6), fails: it reaches halting abstract frames made of a left and a right side that never occur together.",
    "where": "README, section &ldquo;Where units meet&rdquo;"
   },
   {
@@ -96,7 +108,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "The only halting transition is F reading 0: a left sweep (C keeps a cell, D erases a 1, alternately) that finds <code>0 1 0</code> just left of a cell C passed, for example C arriving on the right end of <code>(10)^2 1^m</code> with m odd. Whether that can happen is a question about parities at the joints of the units, for which there is no macro machine yet.",
+   "text": "The only halting transition is F reading 0: a left sweep (C keeps a cell, D erases a 1, alternately) that finds <code>0 1 0</code> just left of a cell C passed, for example C arriving on the right end of <code>(10)^2 1^m</code> with m odd. No rule of the table halts; a proof needs a language of frames closed under the table that contains the run, which is not known.",
    "where": ""
   },
   {
@@ -113,10 +125,12 @@
   "python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/gen_gap.py     # rewrites lean/Gap.lean",
   "python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/gen_reach.py   # rewrites lean/Reach.lean",
   "python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/test_macro.py  # macro.c against the plain simulator",
+  "python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/meet.py check 36   # every left turn matches a rule of lean/Meet.lean",
+  "python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/test_meet.py        # frames and rules against the plain simulator",
   "gcc -O2 -o macro holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/c/macro.c && ./macro 36"
  ],
  "explainer": {
-  "lede": "Nobody knows. The tape is a row of units, each a pair of counters and a block of 1s. A unit with blank cells to its left pours one counter into the other; when it is done it turns into a wall and hands its block of 1s to the next unit as blank cells, and the same happens there, level below level. Lean proves each of these moves for all sizes. The joints between units come in hundreds of small cases that nobody has written down, and the halting question hides there. No halt in 5.1&middot;10<sup>36</sup> steps.",
+  "lede": "Nobody knows. The tape is a row of units, each a pair of counters and a block of 1s. A unit with blank cells to its left pours one counter into the other; when it is done it turns into a wall and hands its block of 1s to the next unit as blank cells, and the same happens there, level below level. Lean proves each of these moves for all sizes, and a table of 134 rules for the joints between units, which covers every left turn of the head in 5.1&middot;10<sup>36</sup> steps. Whether the table ever runs short is the open part. No halt in 5.1&middot;10<sup>36</sup> steps.",
   "facts": [
    {
     "level": "trusted",
@@ -127,6 +141,11 @@
     "level": "kernel",
     "value": "(x, y+1, w) &rarr; (x+3, y, w+2)",
     "text": "One cycle of a unit, anywhere on the tape, using six blank cells; proved in Lean with the turn and the return."
+   },
+   {
+    "level": "kernel",
+    "value": "134 rules",
+    "text": "The table of left turns: what the tape becomes between two left turns of the head, for every kind of joint met in 5.1&middot;10<sup>36</sup> steps; each proved in Lean for all sizes."
    },
    {
     "level": "trusted",
@@ -199,8 +218,9 @@
     "eyebrow": "What is not understood",
     "heading": "Where units meet",
     "html": [
-     "<p>The four moves above are exact and proved. What is missing is what happens at the joints: how the head enters a unit after a turn, in which half of its cycle a unit freezes when fewer than six blank cells are left, and when it goes on against the wall instead. These depend on a few cells: how much of the gap is left (0 to 5 cells), whether w is 2 or 3, whether x is 0.</p>",
-     "<p>Sorting every left turn of the head by the runs of cells around it (with every long run counted as &ldquo;long&rdquo;) gives 387 different pictures in 1.5 million turns up to 10<sup>28</sup> steps, and the same 387 already at 10<sup>20</sup>. So the machine very likely <em>is</em> a finite set of rules on the list of units, but nobody has written them down, and without them there is no way to argue about all of the run at once.</p>"
+     "<p>The four moves above are exact and proved. The rest happens at the joints: how the head enters a unit after a turn, in which half of its cycle a unit freezes when fewer than six blank cells are left, and when it goes on against the wall instead. These depend on a few cells: how much of the gap is left (0 to 5 cells), whether w is 2 or 3, whether x is 0.</p>",
+     "<p>All of it fits in one table. Stop the machine each time the head turns from going left to going right (state E reads 0, writes 1, and A takes over). Write the tape as runs of 0s, 1s and pairs 10. A <em>rule</em> says: if the runs nearest the head look like this (each run an exact short length, or any length from 4 on, of a fixed parity for 0s and 1s), then at the next such turn they look like that, whatever the rest of the tape is. 134 rules are enough for every one of the 35.6 million turns of the run up to 5.1&middot;10<sup>36</sup> steps (the other 2.7 million turns start one of the proved phase jumps), and each rule is a theorem in Lean, for all lengths.</p>",
+     "<p>The most used rule is <code>L 0^(2a+4) A&gt;0 1 000 R</code> &rarr; <code>L 0^(2a+1) A&gt;0 (10)^2 11 0 R</code> in 9 steps, 3.6 million times. Others are needed only rarely: rule 131, a unit eating the wall left of it deep in the tape, first at 1.3&middot;10<sup>14</sup> steps; rule 132, the same at the left end, once, at 1.2&middot;10<sup>18</sup> (the turn that broke y &rarr; 3y + 4); rule 133, rule 131 with one more 0 after the unit, twice, the first time at 8.1&middot;10<sup>32</sup> steps. So the table may still grow, by such variants. If a set of tapes could be found that the table maps into itself, the table would be the whole machine and the machine would never halt; the simplest kind of set (each side described by its short stretches of runs) is too coarse for that.</p>"
     ]
    },
    {
@@ -209,7 +229,7 @@
     "heading": "Where it could halt",
     "html": [
      "<p>The only missing transition is F reading 0. F is entered only from E reading 1, and E only from D reading 0. Going left, C and D alternate: C leaves its cell alone, D turns a 1 into a 0. The machine halts when such a sweep finds <code>0 1 0</code> just left of a cell C passed. For example, C arriving at the right end of <code>10 10 1^m</code> halts when m is odd and passes when m is even.</p>",
-     "<p>So halting is a matter of parity at the joints of the units. In 5.1&middot;10<sup>36</sup> steps the parity was always right. A proof would need the rules of the joints and an invariant that keeps it right.</p>"
+     "<p>So halting is a matter of parity at the joints of the units. In 5.1&middot;10<sup>36</sup> steps the parity was always right, and none of the 134 rules of the joints halts. A proof would need to show that the table never meets a joint it has no rule for, and that no new joint can halt.</p>"
     ]
    },
    {
@@ -217,7 +237,7 @@
     "eyebrow": "Status",
     "heading": "What is proved",
     "html": [
-     "<p><b>Lean (kernel):</b> the cycle with six blank cells, the cycle against a wall of 1s, k cycles of either at once with the exact step count, the turn and the return, each for every size and every tape around it (<code>lean/Gap.lean</code>, <code>lean/Levels.lean</code>); the cycle and phase at the left end (<code>lean/Rules.lean</code>, <code>lean/Phase.lean</code>). <b>Lean (native_decide):</b> blank tape reaches the first three main phases (steps 173, 1,225, 5,625) and each reaches its wall (<code>lean/Reach.lean</code>); no halt in 10<sup>7</sup> steps (<code>lean/Blank.lean</code>). <b>Computed:</b> no halt in 5.1&middot;10<sup>36</sup> steps (<code>c/macro.c</code>, tested against the plain simulator). <b>Heuristic:</b> the main phase table, the account of the 18th phase, the 387 kinds of joint. <b>Open:</b> the rules of the joints and the halting question.</p>"
+     "<p><b>Lean (kernel):</b> the cycle with six blank cells, the cycle against a wall of 1s, k cycles of either at once with the exact step count, the turn and the return, each for every size and every tape around it (<code>lean/Gap.lean</code>, <code>lean/Levels.lean</code>); the cycle and phase at the left end (<code>lean/Rules.lean</code>, <code>lean/Phase.lean</code>); the 134 rules of the joints (<code>lean/Meet.lean</code>). <b>Lean (native_decide):</b> blank tape reaches the first three main phases (steps 173, 1,225, 5,625) and each reaches its wall (<code>lean/Reach.lean</code>); no halt in 10<sup>7</sup> steps (<code>lean/Blank.lean</code>). <b>Computed:</b> no halt in 5.1&middot;10<sup>36</sup> steps (<code>c/macro.c</code>, tested against the plain simulator), and every left turn up to there is an instance of a rule of the table or starts a proved phase jump (<code>py/meet.py check</code>). <b>Heuristic:</b> the main phase table, the account of the 18th phase. <b>Open:</b> whether the table of joints is complete, and the halting question.</p>"
     ]
    },
    {
@@ -232,6 +252,6 @@
   ]
  },
  "family": "nested two-counter units (walls and gaps), chaotic fractal",
- "summary": "The tape is a row of units (10)^x 00 (10)^y 110 0 1^w; a unit with blank cells to its left moves y into x three pairs at a time, then turns into a wall of 1s and hands its w-block to the next unit as blank cells, and so on down the tape (cycle, phase, turn and return proved in Lean for all sizes); the joints between units are not described; no halt in 5.1e36 steps; open. Accelerated run: no halt in 3.76e39 steps.",
+ "summary": "The tape is a row of units (10)^x 00 (10)^y 110 0 1^w; a unit with blank cells to its left moves y into x three pairs at a time, then turns into a wall of 1s and hands its w-block to the next unit as blank cells, and so on down the tape (cycle, phase, turn and return proved in Lean for all sizes); the joints between units: a table of 134 rules proved in Lean, covering every left turn to 5.1e36 steps (last new rule at 8e32); no halt in 5.1e36 steps; open. Accelerated run: no halt in 3.76e39 steps.",
  "decision": "open"
 }

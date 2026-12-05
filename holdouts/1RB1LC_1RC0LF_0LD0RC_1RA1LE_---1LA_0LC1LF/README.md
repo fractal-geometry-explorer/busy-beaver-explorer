@@ -37,6 +37,10 @@ Family: **One machine and its shadow, 3-cell binary counters (G12 family 3a)**.
 - **No halt in the first 10^11 steps.** `tools/c/tmrun.c` runs 100,000,000,000 steps without a halt; the head reached 189 cells on the left side and 174 on the right (record positions). (`tools/c/tmrun.c MACHINE 100000000000 records 1000000`)
 - **T and M1 agree for the first 10^11 steps.** The C simulator runs S for 10^11 steps without a stop; with the Lean simulation theorem this means the two machines make the same run through 10^11 steps (which is why their record outputs were identical). (`tmrun 1RB1LE_1RC---_1RD0LF_0LA0RD_---1LG_0LD1LF_---1LD 100000000000` (7.5 minutes))
 
+**Trusted computation (C/Python, not Lean), 5 December 2026:**
+
+- **Epochs and stretches of its own.** The run has T's shape with other numbers. F reaches the left end over a run 1^n with n = 3k+1 growing by 3 per epoch, the epoch lengths double, and within a stretch the steps per count (epoch length / 2^k) are constant up to a vanishing term: about 31.48 (n = 22 to 40), 26.00 (n = 43 to 58), 50.377 (n = 43 to 73, after a partial reset of the left counter from n = 58 to n = 40 at step 27,121,137) and 30.875 (n = 76 to 88, from step 1.39·10^9). This is presumably the same race of two counters as in T (see T's README: the right counter is never reset, and a stretch changes when it fills first), not checked for this run. (`tmrun 1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF 20000000000 at F L 100000`, T's `py/epochs.py`, `py/epochs_2e10.txt`)
+
 **Open:**
 
 - **Does it halt from blank tape?** Not known. It halts iff T started in state B halts (proved); the rules of T's higher counter levels are not known, so there is no argument either way.

@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves, for every size and with any tape around them, the four moves of a unit <code>(10)^x 00 (10)^y 110 0 1^w 0</code>: its cycle with six blank cells to the left, its slower cycle against a wall of 1s, its turn into a wall when y is 0, and the return that makes a wall a unit again. What happens where two units meet is known only from simulation. An exact run-length simulator with phase jumps runs 5.1&middot;10<sup>36</sup> steps without a halt.</p>
+      <p><b>The question is open.</b> Lean proves, for every size and with any tape around them, the four moves of a unit <code>(10)^x 00 (10)^y 110 0 1^w 0</code>: its cycle with six blank cells to the left, its slower cycle against a wall of 1s, its turn into a wall when y is 0, and the return that makes a wall a unit again. It also proves a table of 134 rules for what happens where units meet, one per kind of left turn of the head; every left turn of the run up to 5.1&middot;10<sup>36</sup> steps is an instance of one of them or starts a proved phase jump, so every move of that run is an instance of a theorem. The table is not known to be complete: its last rule was first needed at 8&middot;10<sup>32</sup> steps. An exact run-length simulator with phase jumps runs 5.1&middot;10<sup>36</sup> steps without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -141,6 +141,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Turn: <code>0^9 A&gt;0 U x 0 w R</code> reaches, in 14x + 60 steps, a wall of 2x+10 ones with the head on the last of them, followed by <code>1 0 1^(w+4) 0 R</code>. Return: <code>0^4 A&gt;0 (10)^(x+1) 11 000 R</code> reaches <code>A&gt;0 U 1 x 2 R</code> in 4x + 16 steps. At the left end of the tape: a main phase <code>P 1 y w R</code> reaches the wall of 6y+12 ones, and <code>A&gt;0 (10)^(x+1) 11 000 R</code> reaches the main phase <code>P 1 x 2 R</code>.</p>
         <p class="where"><code>g_turn</code>, <code>g_ret</code>, <code>lean/Gap.lean</code>; <code>turn</code>, <code>ret</code>, <code>main_to_turn</code>, <code>main_from_ret</code>, <code>lean/Levels.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The table of left turns: 134 rules for where units meet</h3>
+        <p>A frame is the tape right after a left turn (E reads 0, writes 1, moves left in state A), written as runs of 0, 1 and 10 in a canonical form. Each of the 134 rules is a pattern on the runs nearest the head (at most 8 on each side; each run an exact length 1 to 3, or any length from 4 on, of a fixed parity for runs of 0s and 1s) and the frame at the next left turn, proved for every length and every tape beyond the pattern. For example rule 30: <code>L 0^(2a+4) A&gt;0 (10)^(b+4) 0 R</code> reaches <code>L 0^(2a+1) A&gt;0 1 0 1 (01)^(b+4) 1 R</code> in 4b + 21 steps (half a cycle).</p>
+        <p class="where"><code>meet_000</code> &hellip; <code>meet_133</code>, <code>lean/Meet.lean</code> (written by <code>py/meet.py lean</code> from <code>py/meet_table.json</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -161,6 +166,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 5.1&middot;10<sup>36</sup> steps</h3>
         <p><code>c/macro.c</code> keeps the tape as runs of 0, 1 and 10, crosses a run in one move and jumps over k cycles of a unit with the two phase rules proved in Lean. It runs 5,<wbr>135,<wbr>031,<wbr>925,<wbr>650,<wbr>943,<wbr>510,<wbr>945,<wbr>361,<wbr>186,<wbr>015,<wbr>609,<wbr>585 steps (37 main phases, 495 million moves, 8 seconds) without a halt; 64-bit counters stop it there. Tests: the whole tape equals the plain simulator's at 20 stops up to step 2,971,093; the main phase starts equal the plain simulator's up to 3.3&middot;10<sup>6</sup> steps and agree with and without jumps up to 10<sup>15</sup> steps (once, by hand, up to 1.3&middot;10<sup>18</sup>).</p>
         <p class="where"><code>c/macro.c</code>, <code>py/test_macro.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The table covers the run to 5.1&middot;10<sup>36</sup> steps</h3>
+        <p>Every one of the 35,612,656 frames without a phase jump up to 5.1&middot;10<sup>36</sup> steps matches a rule of the table, and the other 2,732,365 start a phase jump (<code>phase_gap</code>, <code>phase_ones</code>). Checked through 1,515 signatures (the kinds and length classes of the 10 runs nearest the head on each side, all a rule looks at), computed in C and again in Python, in 40 seconds. New rules are needed rarely and late: 131 by 2.6&middot;10<sup>8</sup> steps, then at 1.3&middot;10<sup>14</sup>, 1.2&middot;10<sup>18</sup> and 8.1&middot;10<sup>32</sup> steps, so there may be more later. Tests: the frames equal the plain simulator's tapes for the first 2&middot;10<sup>6</sup> steps and each rule's end, with its variables put in, equals the next frame cell for cell.</p>
+        <p class="where"><code>py/meet.py check 36</code> (<code>c/macro.c sig</code>), <code>py/test_meet.py</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 3.76&middot;10<sup>39</sup> steps (accelerated run, blocks of 2)</h3>
@@ -186,8 +196,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where">output of <code>c/macro.c</code>, see README</p>
       </div>
       <div class="card">
-        <h3>Where units meet</h3>
-        <p>How a unit is entered after a turn, how it freezes when its blank cells run out and when it goes on against the wall depend on a few cells at the joints. Classing every left turn of the head by the cell runs around it gives 387 classes in 1.5 million events up to 10<sup>28</sup> steps, the same 387 as up to 10<sup>20</sup>. They have not been written down as rules.</p>
+        <h3>A closed table of left turns?</h3>
+        <p>The rules seen so far come in families that differ only in a short run just outside what the move needs (rule 133, first needed at 8&middot;10<sup>32</sup> steps, is rule 131 with <code>000</code> for <code>00</code>), so the table probably grows by such variants and is otherwise complete. An attempt to prove it closed, with each side of the tape abstracted to its n-grams of length classes (n up to 6), fails: it reaches halting abstract frames made of a left and a right side that never occur together.</p>
         <p class="where">README, section &ldquo;Where units meet&rdquo;</p>
       </div>
     </div>
@@ -195,7 +205,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>The only halting transition is F reading 0: a left sweep (C keeps a cell, D erases a 1, alternately) that finds <code>0 1 0</code> just left of a cell C passed, for example C arriving on the right end of <code>(10)^2 1^m</code> with m odd. Whether that can happen is a question about parities at the joints of the units, for which there is no macro machine yet.</p>
+        <p>The only halting transition is F reading 0: a left sweep (C keeps a cell, D erases a 1, alternately) that finds <code>0 1 0</code> just left of a cell C passed, for example C arriving on the right end of <code>(10)^2 1^m</code> with m odd. No rule of the table halts; a proof needs a language of frames closed under the table that contains the run, which is not known.</p>
       </div>
     </div>
   </section>
@@ -207,6 +217,8 @@ python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/gen_rules.py   # r
 python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/gen_gap.py     # rewrites lean/Gap.lean
 python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/gen_reach.py   # rewrites lean/Reach.lean
 python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/test_macro.py  # macro.c against the plain simulator
+python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/meet.py check 36   # every left turn matches a rule of lean/Meet.lean
+python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/test_meet.py        # frames and rules against the plain simulator
 gcc -O2 -o macro holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/c/macro.c &amp;&amp; ./macro 36</code></pre>
   </section>
   <footer>

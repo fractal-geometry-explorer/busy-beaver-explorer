@@ -6,9 +6,11 @@ a *phase*: each cycle moves one pair out of y, puts three pairs into x and two 1
 cells. When y is 0 the unit *turns*: its x becomes a wall of 1s and its w-block becomes the blank cells of the unit
 to its right, which now runs its own phase, and so on down the tape; when the blank cells run out the head comes
 back and the wall becomes a new unit whose y is the old x. Lean proves the cycle and the phase at any depth, the
-turn and the return, for all sizes. What happens where two units meet is known only from simulation, in several
-hundred local cases. The run-length simulator `c/macro.c` (exact, tested against the plain simulator) runs
-5.1·10^36 steps without a halt.
+turn and the return, for all sizes. What happens where two units meet is now a table of 134 rules, one per kind of
+left turn of the head, each proved in Lean for all sizes and any tape around it; every one of the 35.6 million left
+turns of the run up to 5.1·10^36 steps is an instance of one of them (or starts a proved phase jump). The table is
+not known to be complete: its last rule was first needed at 8·10^32 steps. The run-length simulator `c/macro.c`
+(exact, tested against the plain simulator) runs 5.1·10^36 steps without a halt.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -92,12 +94,40 @@ trip the unit of level 1 did not stop when its gap was used up: it went on again
 slower cycle, 200,334,327 times, each time taking one pair of the wall for itself. So y -> 3y + 4 is not a law of
 the machine, and the previous closed form for y_n is wrong after n = 17.
 
-**Where units meet.** How a unit is entered, how it freezes when the gap runs out, and when it goes on against
-the wall depends on a few cells at the joints: the gap left over (0 to 5 cells), w = 2 or 3, x = 0, and so on.
-Classing every arrival of the head at a left turn (E reads 0, writes 1, A goes on to the left) by the cell runs
-around it (lengths above 4 as "long"; above 9 for the run left of the head) gives 387 classes in 1.5 million such
-events up to 10^28 steps, the same 387 as up to 10^20. No description of all of them has been written, so there is
-no macro machine on the list of units yet.
+**Where units meet: the table of left turns.** How a unit is entered, how it freezes when the gap runs out, and when
+it goes on against the wall depends on a few cells at the joints: the gap left over (0 to 5 cells), w = 2 or 3,
+x = 0, and so on. `py/meet.py` writes all of it as one table. A *frame* is the tape right after a left turn (E reads
+0, writes 1 and moves left in state A), written as runs of `0`, `1` and `10` in a canonical form (the pairs `10` in
+maximal runs `(10)^n`, n >= 2). A *rule* is a pattern on the runs nearest the head (each run an exact length 1 to 3,
+or any length from 4 on, of a fixed parity for runs of 0s and 1s; the rest of the tape anything, or blank where the
+pattern says so) and the frame of the next left turn, found by a symbolic run (`bbtools.symtm`) and proved in Lean
+for every length and every tape beyond the pattern (`lean/Meet.lean`, 134 theorems `meet_000` ... `meet_133`).
+A rule looks at most at 8 runs on each side.
+
+| rule | frame | next frame | steps | used (to 5.1·10^36) |
+|---|---|---|---|---|
+| 13 | `L 0^(2a+4) A> 0 1 000 R` | `L 0^(2a+1) A> 0 (10)^2 11 0 R` | 9 | 3,639,340 |
+| 30 | `L 0^(2a+4) A> 0 (10)^(b+4) 0 R` | `L 0^(2a+1) A> 0 1 0 1 (01)^(b+4) 1 R` | 4b + 21 | 2,089,763 |
+| 131 | `L 1^(2a+4) 00 1^(2b+5) A> 1 (10)^(c+4) 11 00 R` | `L 1^(2a+3) A> 11 0 1 (01)^(b+1) 1 0000 1 (01)^(c+2) 1 00 11 R` | 2b + 4c + 32 | 2,901 |
+| 133 | the same with `11 000 R` | the same with `... 1 00 11 0 R` | 2b + 4c + 32 | 2 |
+
+Rule 30 is half of a cycle (it uses three of the blank cells left of the unit); rules 131 and 133
+are the slower cycle of a unit against the wall left of it, at a joint deep in the tape (the same move at the left
+end, rule 132, is the one that broke y -> 3y + 4 from main phase 17 to 18). Most rules come in several versions that
+differ only in a short run next to the pattern (rule 133 is rule 131 with `000` instead of `00` after the unit).
+
+Every frame of the run, up to 5.1·10^36 steps, is an instance of a rule of the table or the start of a phase jump of
+`c/macro.c` (proved as `phase_gap`, `phase_ones`): 35,612,656 frames without a jump, 2,732,365 jumps, 1,515
+different *signatures* (the kinds and length classes of the 10 runs nearest the head on each side, which is all a
+rule's pattern looks at). So every move of that run is an instance of a theorem. New rules keep appearing, rarely:
+93 rules are needed by 10^6 steps, 131 by 2.6·10^8, the next at 1.3·10^14 (rule 131), 1.2·10^18 (rule 132) and
+8.1·10^32 (rule 133). There may be more beyond 5.1·10^36, so the table is not yet a closed macro machine.
+
+An attempt to close it: abstract each run to its length class and each side of the tape to its set of n-grams of
+abstract runs, and apply the table to the abstract frames until nothing new appears (as
+`bbtools.listframe.NGramClosure` does for runs of single cells). For n = 3 to 6 this reaches abstract frames that
+halt, made of a left side and a right side that never occur together: n-grams forget how the two sides of a frame
+and the levels of the tape fit together, so this abstraction is too coarse to prove anything.
 
 **Halting.** The only missing transition is F reading 0. F is entered only from E reading 1, and E only from D
 reading 0. So a halt is a left sweep (C keeps a cell, D turns a 1 into 0, alternately) that finds `0 1 0` just left
@@ -113,6 +143,9 @@ Open.
   the phase at the left end of the tape.
 - `g_cycle`, `g_q`, `g_turn`, `g_ret` (`lean/Gap.lean`, written by `py/gen_gap.py` with `bbtools.symtm.prove`): the
   four rules above with any tape on both sides.
+- `meet_000` ... `meet_133` (`lean/Meet.lean`, written by `py/meet.py lean` from `py/meet_table.json` with
+  `bbtools.symframe`): the 134 rules of the table of left turns, each for every length of its variable runs and any
+  tape beyond its pattern.
 - `lean/Levels.lean`: `cycle_gap`, `phase_gap` (k cycles with 6k blank cells, closed step count); `cycle_ones`,
   `phase_ones` (k+1 cycles against a wall of 2k+2 ones, in (k+1)(8x+4y+24) + 6(k+1)² steps, ending on the cell left
   of those ones, whatever it holds); `turn`; `ret`; `main_to_turn` (`P 1 y w R` reaches the wall of 6y+12 ones in
@@ -134,8 +167,15 @@ equal the plain simulator's up to 3.3·10^6 steps; with and without phase jumps 
 a four-minute run not part of the test, up to 1.3·10^18, which includes the odd phase 18). `c/phases.c` is the
 plain simulator of the first pass (2·10^11 steps).
 
+**Computed (trusted): the table covers the run.** `py/meet.py check 36` runs `c/macro.c` with its option `sig` (each
+frame's signature computed in C, one frame per new signature printed, the signature recomputed in Python and
+compared) and matches the first frame of each of the 1,515 signatures against the table: every one of the 35,612,656
+frames without a phase jump up to 5.1·10^36 steps matches a rule (40 seconds). `py/test_meet.py`: `canon` keeps the
+cells and is idempotent; for the first 2·10^6 steps the frames `c/macro.c` prints equal the plain simulator's tapes,
+and each rule's end, with the values of its variables put in, equals the next frame cell for cell.
+
 **Heuristic**: the table of main phases beyond the third, the account of the trip from phase 17 to 18, the
-example, and the count of 387 local cases.
+example.
 
 ## Reproduce
 
@@ -145,6 +185,10 @@ python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/gen_rules.py      
 python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/gen_gap.py        # rewrites lean/Gap.lean
 python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/gen_reach.py      # rewrites lean/Reach.lean
 python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/test_macro.py     # macro.c against the plain simulator
+python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/meet.py check 36  # every frame matches a rule (40 s)
+python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/meet.py lean      # rewrites lean/Meet.lean
+python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/meet.py show      # prints the table
+python3 holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/py/test_meet.py      # frames and rules, cell for cell
 gcc -O2 -o macro holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/c/macro.c && ./macro 36
 ```
 
@@ -157,8 +201,12 @@ gcc -O2 -o macro holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/c/macro.c &&
 | `lean/Gap.lean` | cycle, wall cycle, turn, return with any tape around them (generated by `py/gen_gap.py`) |
 | `lean/Levels.lean` | `U`, `QC`, `PG`; the phases with closed step counts, `turn`, `ret`, the two level-0 corollaries |
 | `lean/Reach.lean` | blank tape to the first three main phases and their turns (generated by `py/gen_reach.py`) |
-| `c/macro.c` | run-length simulator with phase jumps |
+| `lean/Meet.lean` | the 134 rules of the table of left turns (generated by `py/meet.py lean`) |
+| `c/macro.c` | run-length simulator with phase jumps; `emit` prints the frames, `sig` their signatures |
 | `py/test_macro.py` | its tests |
+| `py/meet.py` | the table of left turns: canonical frames, fitting rules with `bbtools.symtm`, the coverage check, the Lean file |
+| `py/meet_table.json`, `py/meet_sigs.json` | the table (patterns, symbolic start and end, steps, uses, first use) and the signatures of the run to 5.1·10^36 with their rules |
+| `py/test_meet.py` | tests of `py/meet.py` against the plain simulator |
 | `c/phases.c` | plain simulator printing the main phase starts |
 
 ## Pages
@@ -168,14 +216,16 @@ gcc -O2 -o macro holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/c/macro.c &&
 
 ## For later
 
-1. Write the macro machine on the list of units. The moves inside a unit are proved; what is missing is the
-   joints: entering a unit after a turn (`1^(2x+10) <A 1 0 1^(w+4) 0` followed by each kind of next unit),
-   freezing when fewer than six blank cells are left (gap 0 to 5, in each half of the cycle), and going on against
-   the wall. `bbtools.symtm.prove` proves each one as soon as it is stated (as in `py/gen_gap.py`); the 387
-   classes of left turns are the list to work through, most of them the same rule at different small sizes.
-2. With that, state a reduction theorem (halts iff the macro machine reaches a halting joint), then look for the
-   parity invariant at the joints that keeps C away from `0 1 0 1^odd`.
-3. Counters beyond 64 bits in `c/macro.c` to pass 5·10^36.
+1. Close the table of left turns: find a language of frames that contains the start, on which the table has a rule
+   for every frame, and that the rules map into itself. Then the machine never halts (every frame has a next one),
+   and the table is the macro machine on the list of units. Per-side n-grams of abstract runs (n <= 6) are too
+   coarse (see "Where units meet"); the language has to know the levels: a list of walls with their gaps on the
+   left, a list of frozen units `(10)^x 00 (10)^y 110 0 1^w` with their joints on the right, and how the two
+   lists' lengths go together.
+2. The variants: most rules differ from another only in a short run just outside what the move needs (rule 133 is
+   rule 131 with `000` for `00`). Proving each rule once for every length class of those runs (fit on all classes,
+   not only the ones the run met) would give a table that cannot run short at a variant.
+3. Counters beyond 64 bits in `c/macro.c` to pass 5·10^36, and with them `py/meet.py fit` further.
 
 <!-- related machines: written by holdouts/related.py -->
 

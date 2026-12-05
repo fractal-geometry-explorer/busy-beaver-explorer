@@ -76,6 +76,29 @@ keeps it from becoming a singleton.
 112, 1,456, 496, 12,784, 14,536, 12,784, 4,936 and 10,696 right-end records: growing fast but irregularly in m; we
 found no closed law like that of machine 31.
 
+**The leftmost block, by parity** (5 December; exact simulation, not yet Lean). Write a for the length of the
+leftmost block. A left record (`c_lead`) always leaves a = 4 with a singleton second block (`1^4 0 1 0 1^3 0 …`). A
+pass that stops at a singleton second block (`c_stop`) changes a as follows, whatever lies further right:
+
+| a before | after the pass and its return sweep |
+|---|---|
+| a ≥ 3 | a − 2, the second block still a singleton |
+| 2 | 1, the second block now `1^3` |
+| 1 | 2, with a new leftmost cell (a left record that is not a `c_lead`) |
+
+So a keeps its parity except at a = 2 → 1 and 1 → 2, and a halt (`c_halt`) needs a = 1 when a pass gets past the
+second block. Started on `Q (110101)^0 1 1 A> 1` the run shows the whole path: a = 4 after the first left record
+(step 2,565), 4 → 2 at step 491,342,914, 2 → 1 at step 1,509,029,586 (second block `1^3`, so the next pass that
+crosses it would halt), then the third block is rewritten, the second becomes a singleton again, and a 1 → 2 left
+record follows at 4.79·10^10 steps; at 8.91·10^10 steps a `c_lead` left record sets a = 4 again (macro simulator
+`c/mrun.c`; exact simulation agrees up to 3.6·10^10 steps). No halt on the way. Parity alone is therefore not an invariant: the lead's mod-2 lattice is real, but
+the 2 → 1 step crosses it.
+
+**No closed set of run residues.** The generic decider `rwlcps` (project files `closedsets/`: runs of 1, 2, 3 or 6
+cells, counts exact below 2 or 3 and otherwise kept mod 1, 3 or 6, windows of 2 to 6 runs per side, both pair
+alignments; 288 settings) finds no closed set: every setting reaches a halt in the abstraction or its configuration
+limit.
+
 ## Status
 
 Open. Proved: the pass and its four endings (kernel), the configuration at step 29,479 (native); the reduction of

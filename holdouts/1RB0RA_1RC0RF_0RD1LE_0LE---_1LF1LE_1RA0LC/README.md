@@ -30,10 +30,26 @@ and whose low digits are a churning mess at the far end.
 ## What is proved
 
 - Lean, kernel only (`lean/Blank.lean`, generated): the halting configurations (`step_none_iff`) and no halt in the first 10,000 steps; with `native_decide`, none in the first 10<sup>7</sup>.
-- Lean, kernel only (`lean/Rules.lean`, written by `py/rules.py`): the shift rules of the leftward sweeps across `(10)^n` (state F) and `(01)^n` (states E and C) (`shift_l_F_10`, `shift_l_E_01`, `shift_l_C_01`).
+- Lean, kernel only (`lean/Rules.lean`, written by `py/rules.py`): the shift and parity rules of the rightward sweeps and the start of a halt (section Decode), and the shift rules of the leftward sweeps across `(10)^n` (state F) and `(01)^n` (states E and C) (`shift_l_F_10`, `shift_l_E_01`, `shift_l_C_01`).
 - C (`tools/c/triage.c`, trusted): no halt in the first 10<sup>9</sup> steps.
 
 Everything else above is measured on runs (heuristic), not proved.
+
+## Decode (5 December 2026)
+
+Shared write-up with 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF and 1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE: [`../halving-cascade/README.md`](../halving-cascade/README.md).
+The first five blocks of the cascade are an exact driver: at every sweep from step 2·10^7 to 10^10 their shape
+repeats every 64 sweeps and they grow by exactly 64, 16, 16, 8 and 4 cells per 64 sweeps (a binary counter whose
+digit j moves once every 2^j sweeps). The same driver, with the same 16-sweep pattern of where each sweep turns,
+runs in all three machines; 3 of every 16 sweeps go past it into the irregular end, and that is where the machines
+differ. Trusted computation (`holdouts/halving-cascade/py/cascade.py`), not proved.
+
+Moving right, A and F cross copies of `01` and each copy swaps them (`parity_A_01`, `parity_F_01`): a rightward
+sweep carries the parity of every block it crosses, which is why the sizes halve. A halt needs `B> 0 0 1`, B is
+entered only from A on a 0, so a rightward sweep must enter a run of three or more 0s from its left end in A
+(`halt_A_wall3`: `A> 0 0 0 1`); in 10^10 steps a head moving right steps onto such a run only twice, in D and in F,
+while walls are hit from the right about 113,000 times. Unlike the other two, a sixth block here is exact as well,
+growing by 1/16 per sweep like the fifth.
 
 ## Open
 
