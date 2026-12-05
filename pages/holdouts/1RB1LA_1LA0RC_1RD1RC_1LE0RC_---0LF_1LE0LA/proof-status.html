@@ -162,6 +162,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In the first 10<sup>8</sup> steps state E was entered 273,805 times, always reading a 1 (E0 halts).</p>
         <p class="where"><code>c/sstat.c</code></p>
       </div>
+      <div class="card">
+        <h3>The common map: no stop in 20,000 records</h3>
+        <p>The map <code>F10.nxt</code> that both machines follow, iterated from <code>rd [3, 1]</code>, runs for 20,000 records without reaching a stop frame. The total length of the blocks is 40,004 at the end (it grew by exactly 2 per record), with 2,477 blocks. The map can stop only at a record whose blocks are all of length 1 (H1; <code>next_rec_none</code> in Lean) or at the wall: there, writing w = m + 3 for the block being halved, the rules R2 and R4 take w to w/2 while w is even, R3 ends the chain when w is odd, and the map stops at w = 4 (H2), so H2 needs a wall chain that starts at a power of two. In 20,000 records there are 625 wall chains, their starts reach 18,073, the most halvings in one chain is 8, and none starts at a power of two. The reading of H2 is from the rules, checked on these chains; it is not a Lean statement.</p>
+        <p class="where"><code>holdouts/F10-doubling/py/listmap.py run 20000</code>, <code>node holdouts/F10-doubling/py/check_layers.js</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -191,7 +196,8 @@ holdouts/1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA 1000000000
 gcc -O2 -o mrun holdouts/1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/c/mrun.c &amp;&amp; ./mrun 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA 2 1000000000000000
 g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA 2 1000000000000000 run.ck 300    # 30 minutes
-holdouts/F10-doubling/lean/check.sh    # F10.halts_iff, the doubled pair halts together</code></pre>
+holdouts/F10-doubling/lean/check.sh    # F10.halts_iff, the doubled pair halts together
+node holdouts/F10-doubling/py/check_layers.js    # the explainer&#x27;s four-layer panel against both machines and listmap.py</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>
