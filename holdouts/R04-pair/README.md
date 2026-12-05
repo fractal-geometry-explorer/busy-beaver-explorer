@@ -68,6 +68,11 @@ timers) describe one run.
 * `py/cert.py check`: computes the language and runs the same checks as Lean.
 * `py/joint.py N`: runs J, X and Y side by side for N steps of J and checks at every step that X and Y are J read
   through `cfgX` and `cfgY`.
+* `../../pages/holdouts/R04-pair/layers.js`: the four-layer panel on both machines' explainer pages (raw tapes, marks
+  and the joint machine, the three-step detour, the closed language). It runs X, Y and J from blank tape in the
+  browser, checks the readings after every step, and recomputes the closed language from J's table.
+  `py/check_layers.js` runs its engine in Node: the language's sizes against `Cert.lean`, 3·10^6 steps of J with the
+  readings checked, and the step counts of `joint.py`.
 
 ## Check
 
@@ -76,4 +81,5 @@ timers) describe one run.
 holdouts/R04-pair/lean/check.sh
 python3 holdouts/R04-pair/py/cert.py check
 python3 holdouts/R04-pair/py/joint.py 3000000
+node holdouts/R04-pair/py/check_layers.js
 ```

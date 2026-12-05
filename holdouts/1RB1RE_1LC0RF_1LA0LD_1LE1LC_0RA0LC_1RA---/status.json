@@ -128,11 +128,17 @@
   "python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/accel3.py run 1e8000",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- 1000000000",
   "python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/perturb.py random 7 300 150",
-  "holdouts/R04-pair/lean/check.sh    # R04.halts_iff, the pair halts together"
+  "holdouts/R04-pair/lean/check.sh    # R04.halts_iff, the pair halts together",
+  "node holdouts/R04-pair/py/check_layers.js    # the explainer's four-layer panel: X, Y and J side by side, and the closed language"
  ],
  "explainer": {
-  "lede": "Nobody knows yet. Started on a blank tape, this machine counts in base 4: every sweep of its head adds one to a number written as separators between blocks of <code>001</code>, and every digit carries a countdown timer. Lean proves the counting rule, and also that the same kind of tape halts when its timers are short; an accelerated simulation has followed the real run for 10<sup>70169</sup> steps without a halt.",
+  "lede": "Nobody knows yet. Started on a blank tape, this machine counts in base 4: every sweep of its head adds one to a number written as separators between blocks of <code>001</code>, and every digit carries a countdown timer. Lean proves the counting rule, and also that the same kind of tape halts when its timers are short; an accelerated simulation has followed the real run for 10<sup>70169</sup> steps without a halt. It is the same question as for <code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code>: Lean proves the two halt together, because one machine on a tape with a third symbol runs both. This page runs both machines in your browser and shows that machine layer by layer.",
   "facts": [
+   {
+    "level": "kernel",
+    "value": "halts &#8660; partner halts",
+    "text": "Proved in Lean (<code>R04.halts_iff</code>): halts from blank tape exactly when <code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code> does; a joint machine with a third symbol runs both (the four layers below)."
+   },
    {
     "level": "trusted",
     "value": "2.97&middot;10<sup>15</sup> steps",
@@ -163,6 +169,25 @@
    "steps": 20000
   },
   "sections": [
+   {
+    "id": "pair",
+    "eyebrow": "Four layers",
+    "heading": "One question for two machines: the joint machine",
+    "html": [
+     "<p><b>Proved in Lean, kernel only</b> (<code>R04.halts_iff</code> in <a href=\"https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/R04-pair/lean/Pair.lean\"><code>holdouts/R04-pair/lean/Pair.lean</code></a>): this machine halts from blank tape if and only if <a href=\"../1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/explainer.html\"><code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code></a> does. Call <code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code> X and <code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code> Y; this page's machine is Y. Neither machine is decided: the two holdouts are one open question, and every result about either one is a result about both.</p>",
+     "<p>The two runs are not the same, but they are close. Rename Y's states F, A, B, C, D, E to A, B, C, D, E, F, and the two tables differ in two entries only: C reading 1 (X writes 1, Y writes 0) and E reading 1 (X goes to F, Y to D). Both halt only in A reading 1, and X's first step puts it where Y starts, except that X has a 1 where Y has a 0. That one kind of difference is all there ever is. Put both machines on one tape with a third symbol, a <b>mark</b> M for a cell where X has 1 and Y has 0. Each pass to the right makes marks (C reading 1: that is why X writes <code>111111</code> where Y writes <code>101101</code>), and each pass back to the left uses them up, either at once (E reading a mark) or by a detour of three steps of Y for one of X (E reading a plain 1 with a mark on its left).</p>",
+     "<p>The panel below runs X, Y and the joint machine J from blank tape in your browser and checks after every step that X and Y are exactly J read through the two readings of the proof (a mismatch would stop the panel with a message). Move through J's steps with the arrows, the slider or the jump buttons; the four layers follow:</p>",
+     "<ol><li><b>The raw tapes</b> of X and Y at the same moment, the cells where they differ, and that every difference is a 1 on X over a 0 on Y.</li><li><b>Marks and the joint machine</b>: the two tables side by side with their two differences, J's table on 0, 1 and M with the move about to be made, and J's run with the marks in amber, made on the way right and used up on the way back.</li><li><b>The three-step detour</b>: the next three steps of J, each with X's one step and Y's one or three, cell by cell.</li><li><b>The closed language</b>: the finite certificate that J never reads a mark where X and Y would part ways, recomputed in your browser, with the configuration of the selected moment picked out among its 134.</li></ol>",
+     "<div class=\"panel r04w\" data-me=\"Y\"></div>",
+     "<script src=\"../R04-pair/layers.js\"></script>",
+     "<h3>The joint machine</h3>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>J reads</th><th>J does</th><th>X does</th><th>Y does (renamed letters)</th></tr></thead><tbody><tr><td>a state of A to F on 0 or 1</td><td>what X does</td><td>one step</td><td>one step, the same as X's (C reading 1 aside)</td></tr><tr><td>C on 1</td><td><code>M</code>, right, A</td><td><code>1RA</code></td><td><code>0RA</code>: a new mark</td></tr><tr><td>E on M</td><td><code>1</code>, left, F</td><td>reads 1: <code>1LF</code></td><td>reads 0: <code>1LF</code>; the mark is gone</td></tr><tr><td>E on 1</td><td><code>1</code>, left, state 6</td><td><code>1LF</code></td><td><code>1LD</code>: the two part for a moment</td></tr><tr><td>6 on M</td><td><code>0</code>, left, state 7</td><td>F reads 1: <code>0LD</code></td><td>D reads 0: <code>1LB</code>, the cell is now 1 on Y</td></tr><tr><td>7 on 1</td><td><code>0</code>, left, E</td><td>D reads 1: <code>0LE</code></td><td>three steps: B reads 1, <code>1RF</code>; F reads the 1 it left, <code>0LD</code>; D reads 1, <code>0LE</code></td></tr></tbody></table></div>",
+     "<p>In state 6 X is in F and Y in D; in state 7 X is in D and Y halfway through its detour, with a 1 right of the head that J has already cleared. Everywhere else, J's state is X's state and Y's renamed state. A dash in J's table (layer 2) is a place where J has no move: A reading 1, where both machines halt, and every other dash (a mark read in A, B, C, D or F, state 6 not on a mark, state 7 not on a 1) a place where J could not follow both machines.</p>",
+     "<h3>How the proof is put together</h3>",
+     "<ol><li><b>J and the readings.</b> J (<code>lean/Joint.lean</code>) works on the numbers 0, 1, 2 and states 0 to 7. <code>cfgX</code> reads a mark as 1 and J's state through X's letters; <code>cfgY</code> reads a mark as 0, J's state through Y's letters, and in state 7 the cell right of the head as 1.</li><li><b>Step for step.</b> Wherever J has a move, it is one step of X (<code>simX</code>) and one or three steps of Y (<code>simY</code>, which needs the cell right of the head to be 0 in state 7; <code>good_step</code> shows every step of J leaves it so).</li><li><b>Start.</b> J's start, a single mark with the head right of it in B, is X after one step (<code>startX</code>) and Y at its start (<code>startY</code>). So after n steps of J, X has made n + 1 steps and Y at least n (<code>run</code>).</li><li><b>Where J can stop.</b> The closed language of <code>lean/Cert.lean</code> (generated by <code>py/cert.py</code>: the 3-cell closure of J from its start) contains J's start (<code>cert_starts</code>) and is closed under its step (<code>cert_closed</code>), both by <code>decide</code>. Inside it J stops only in A reading a plain 1 (<code>stop_ok</code>), where X (in A on 1) and Y (in F on 1) both halt. Layer 4.</li><li><b>The pair.</b> So X halts if and only if J stops (<code>haltsX_iff</code>) if and only if Y halts (<code>haltsY_iff</code>), and <code>halts_iff</code> is their composition. <code>#print axioms R04.halts_iff</code> lists only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</li></ol>",
+     "<p>What transfers: X and Y step together up to the detours, so a run of either without a halt is a run of the other of at least a third as many steps. The deepest run of Y, about 10<sup>70169</sup> steps (<code>py/accel3.py</code>, trusted Python), is a run of X of about 3&middot;10<sup>70168</sup>. The two counter descriptions on these pages, X's base-4 counter written in defects and Y's base-4 counter with timers, are two readings of one run. What the proof does not do is decide halting: the closed language only says where marks can sit near the head, nothing about the counter, and it allows J to stop. Whether J ever stops is the open question for both machines.</p>"
+    ]
+   },
    {
     "id": "shape",
     "eyebrow": "First look",
