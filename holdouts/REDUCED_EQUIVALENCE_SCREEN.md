@@ -141,6 +141,30 @@ carries at the ends. Proving the turn relation would need each section type writ
 a proof that the two machines' transducers for each section type give the same output (their internal states, the
 middle words, differ). Because the map is Collatz-like, this was recorded and not pursued further.
 
+**The registers (5 December 2026).** Watching one stretch of tape at every input (`tools/c/cutvis.c`,
+`tools/c/leftvis.c`) gives the parts of the counter exactly:
+
+- *Ternary digits.* In the left block of both machines a digit is a 3-cell word that steps `010` → `011` → `001` →
+  `010` on each input and passes a carry to the left when it wraps: an ordinary base-3 odometer counting from its
+  right end (`1RB0LD_0RC---_...` from step 527,885,991: 60 inputs, every digit change follows this rule).
+- *Binary registers.* A section of k binary digits holds a number x, one bit per 4 cells (a `00` slot is 1, `10` is
+  0, with a fixed `10` between slots). Each input sets x to x − c mod 2^k, with c = 1 or 3, and the register passes a
+  borrow on when it wraps. So a register passes on c/2^k of its inputs, which is where the measured ratios 3/2^k
+  come from.
+
+| machine | register (cells from the left end) | rule | changes checked |
+|---|---|---|---|
+| `1RB0LD_0RC---_...` | 43–58, from step 527,885,991 | x − 3 mod 16 | 44, no exception |
+| `1RB1LD_1LC0RD_...` | 66–70, from step 230,340,600 | x − 1 mod 4 | 199, no exception |
+| `1RB1LD_1LC0RD_...` | 77–85, same run | x − 3 mod 8 (fed by the borrows of the one before) | 50, no exception |
+| `1RB1LD_1LC0RD_...` | 92–96, same run | x − 3 mod 4 | 19, no exception |
+
+Both machines are built from the same parts, but at matching times they group the bits differently (here one
+4-bit register against 2- and 3-bit registers), and a chain of registers that subtract 1 or 3 is binary arithmetic
+by 3 interleaved with base-3 digits. That is the Collatz-like core. The turn relation would follow if the two
+machines' tapes encoded the same numbers at each turn, only grouped differently; testing that needs a decoder for
+whole tapes (the slot phase of each register changes at each sweep), which is the next step.
+
 Reproduce:
 
 ```
