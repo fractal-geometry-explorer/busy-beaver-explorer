@@ -197,11 +197,40 @@ separators and small exact lengths), as with `closure2.py`. The bit is cheap to 
 invariant, but a certificate also needs a coarser view of the tape away from the head, and a proof of the bit itself
 (a counting argument: the leaves' counters come from the gap, which holds about a third of what the block holds).
 
+Making the view coarser does not help. Windows of 6, 8, 10 or 12 items, 3- or 4-grams, exact lengths capped at 4, 6
+or 9, and seeding only from the run after 10^8 steps all give the same picture. The number of distinct neighbourhoods
+of the head (three items on each side, large lengths as one symbol) grows in a straight line, past 4,000 after
+400,000 abstract configurations. The real run has only 834 up to 10^10 steps (direct steps, no jumps). The surplus
+comes from small exact lengths recombining into unit shapes the machine never builds.
+
+**The active top of the stack.** The run touches only the top of its tape. In every epoch the head goes at most
+30 to 110 tokens (runs and literal pieces) left of where the tape ended at the epoch's start, while the tape grows
+by a factor of about 1.35 a epoch (19,902 tokens at A = 792083285, step 1.2·10^18). So what an epoch does
+depends on a few countdown frames `0 (11)^j 0 0 1 (10)^a 0 0 (10)^b` at the top of the stack and the separators
+between them. These are the frames it touches, with (j, a, b) and the separator after each:
+
+| epoch A | frames touched, deepest first |
+|---|---|
+| 120725 | (2121, 3560, 6360) `010`, (758, 33480, 2271) `01011001` |
+| 362177 | (7856, 9165, 23562) `1`, (6765, 95943, 20289) `111001` |
+| 1086533 | (24782, 257347, 74343) `01011001` |
+| 3259601 | (7864, 9161, 23589) `010`, (42641, 60147, 127920) `010`, (104834, 741547, 314496) `111001` |
+| 29336417 | (1065450, 6434620, 3196344) `111001` |
+| 264027761 | (11862, 270523, 35580) `1`, (812156, 308648, 2436465) `010`, (2782792, 5543116, 8348370) `1`, (11843340, 50668452, 35530014) `111001` |
+
+(a written one less than the run of `10`s, as in `[j,a]`). Frames are copied whole and left behind: the frame
+(7856, 9165, 23562) used in the epoch A = 362177 is still on the tape, unchanged, below the top at A = 264027761.
+Sometimes an epoch reaches down into the old copies of the motif (at A = 40241 and 9778805 it goes down to the frame
+(8, 8, 18)). So an exact epoch map is a map on short stacks of frames. The open part is the refill as a function
+of the frames: which new frames it writes, from the gap and block sizes.
+
 **An exact accelerated simulator.** `py/msim.py` keeps runs of `10`, `11` and `00` (crossed by shift rules) and
 jumps countdowns with the three Lean jumps. It agrees with the C simulator at every visit of the right end it stops at
 up to 3·10^7 steps (25 visits, after 67 jumps; `TMRUN=./tmrun python3 py/msim.py check 3e7`) and has the same number
 of 1s, 229,144, at step 25,902,095,093 (`python3 py/msim.py ones 1e10`, then `tmrun MACHINE 25902095093`). It runs to
-2·10^13 steps in about 15 seconds.
+2·10^15 steps in about 7 seconds and to 10^20 in about 3 minutes. A jump reads only the 60 tokens on each side of the
+head, and a long repeat of `01` is kept as a run instead of being written out cell by cell. Before that change the
+program ran out of memory near 10^16 steps.
 
 ## Status
 
@@ -233,7 +262,11 @@ of 1s, 229,144, at step 25,902,095,093 (`python3 py/msim.py ones 1e10`, then `tm
   meeting a block cut down to `1 0 1`, and `py/closure_bit.py` shows that assuming the order bit removes those halts
   but does not make the set close; the open step is that a leaf finishing inside a block always leaves a large
   remainder (an invariant comparing the leaf's counter with the block), and a coarser view of the tape far from the
-  head so that the abstract set closes.
+  head so that the abstract set closes. Coarser windows alone do not close it (see "The closure search").
+* The epoch map on stacks of frames (see "The active top of the stack"): the refill as a function of the top few
+  frames, which new frames it writes from the gap and block sizes. With it, a level accelerator in the style of
+  [`1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB`](../1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB/README.md) could follow
+  the run far beyond simulation.
 * The same table of d for the other parents (`epochmap.py next_A` takes the parent as an argument), and which
   parents occur: with that the epoch map is complete.
 * Then look for a closed set of unit stacks (or a CTL with more context, windows of 7-8 seeded with the rules) that
