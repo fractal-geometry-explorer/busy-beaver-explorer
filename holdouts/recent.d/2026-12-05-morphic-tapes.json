@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "evidence",
+ "title": "No open holdout has a morphic tape",
+ "text": "A morphic-tape detector (whole-tape snapshots at record moments, a uniform-recurrence filter, a search for a substitution with tape' = P σ(tape) Q or a fixed point, kept only if σ iterates) swept the 491 open holdouts to 2·10^9 steps or 4,000 cells. 47 pass the filter, and none has a substitution that iterates. Positive controls (Thue-Morse, Fibonacci) are found.",
+ "rests": "computation (screen)",
+ "machines": []
+}
