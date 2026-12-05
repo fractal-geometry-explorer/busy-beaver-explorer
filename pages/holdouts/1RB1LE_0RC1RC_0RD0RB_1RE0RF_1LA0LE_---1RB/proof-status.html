@@ -82,13 +82,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h1>What is known about 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB</h1>
     <p class="machine">1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-    <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Near the right end of the tape it runs a simple countdown that turns one block into another; each time the countdown ends, a long sweep sets up a new one about three times as long.</p>
+    <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Near the right end of the tape it runs a simple countdown that turns one block into another; each time the countdown ends, the counters to its left run the same countdown inside the space it erased (the refill), and a new countdown about three times as long comes out.</p>
     <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The visit-to-visit rule at the right end is proved in Lean for all counts (two theorems), and the epochs it builds are seen in an exact accelerated simulation, but what a long sweep at the end of an epoch does to the left part of the tape is not decoded, and the closed tape language of windows of 6 still allows 970 halting configurations, so the halt is not confined.</p>
+      <p><b>The question is open.</b> The countdown is one round rule that runs on three kinds of fuel (blank tape, a gap of 0s, a run of 1s); the round and any number of rounds at once are proved in Lean for every count. With it the refill is decoded: the next countdown has A' = 3A + 2 &minus; d, where d is what the sub-run in the erased gap, the same run every time, takes from the erased block. The short stretches between the jumps are 180 rules, also proved in Lean, that cover the run to 1.37&middot;10<sup>16</sup> steps; what is missing is a closed set of configurations showing that it goes on that way, and the closed tape language of windows of 6 still allows 970 halting configurations, so the halt is not confined.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -130,6 +130,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The end of a countdown and the erase sweep</h3>
         <p><code>exit1</code>, <code>exit2</code>, <code>exit3</code>: the three visits after a reaches 0. <code>erase</code>: from <code>L 0 0 1<sup>2J</sup> 0 0 1 1 (10)<sup>B</sup> 1 E&gt;</code> the head turns the (10) run into a solid run of 1s and the run of 1s into 0s and stands in A to the left, 2J + 2B + 15 steps. <code>outer_step</code>: with a countdown one level up to the left, that one loses a copy and the head enters the gap in D. For all counts and every tape L.</p>
         <p class="where"><code>lean/Rules.lean</code> (from <code>py/rules.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>One round on three kinds of fuel, and k rounds at once</h3>
+        <p>From <code>L 0 0 1 (10)<sup>a+1</sup> 0 0 (10)<sup>b</sup></code> one round of the countdown takes 4a + 8b + 34 steps and gives <code>L 1 1 0 0 1 (10)<sup>a</sup> 0 0 (10)<sup>b+r</sup></code>: at the blank right end (r = 3), inside a gap of 0s (r = 3, six 0s used) and against a solid run of 1s (r = 1, two 1s used). By induction, k rounds at once, for every k, a, b and all tapes L, R; the steps are k(4a + 8b + 30) + 14k<sup>2</sup> &minus; 10k (blank, gap) and k(4a + 8b + 30) + 6k<sup>2</sup> &minus; 2k (1s).</p>
+        <p class="where"><code>blank_round</code>, <code>gap_round</code>, <code>ones_round</code> (<code>lean/Rules.lean</code>); <code>blank_jump</code>, <code>gap_jump</code>, <code>ones_jump</code> (<code>lean/Refill.lean</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The 180 rules between the jumps</h3>
+        <p>Between two countdown jumps the run makes a short stretch (the end of a gap, the start of a block, a death and the parent's step, a spawn). Cut at three checkpoints (E on blank tape at the right end, A on <code>1 1 0 0</code>, E on <code>1 0 1</code>), every stretch is generalised to symbolic counts; 180 distinct rules result, each proved for all values of its counts and every tape beyond its window.</p>
+        <p class="where"><code>lean/Glue.lean</code> (from <code>py/glue.py</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -188,6 +198,31 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>runcount.py</code></p>
       </div>
       <div class="card">
+        <h3>The refill is the same countdown, run by the units to the left</h3>
+        <p>After the erase sweep the unit to the left takes its step and the head enters the gap; then the tape right of it is a stack of countdown units, and only the last one uses fuel: the gap (six 0s a round), then the erased block (two 1s a round). A unit that runs out dies like the top one (exit, erase) and its parent takes a half step; a fresh unit at a block <code>1 0 1<sup>2m+3</sup></code> turns the block into a new unit with middle run m + 1. So each unit counts the deaths of its child.</p>
+        <p class="where">README, section The refill; <code>py/msim.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The sub-run in the gap is the same every time</h3>
+        <p>The refills after visits 106, 259 and 712 agree cell for cell, at every right turn of the head, in the first 60 cells of the gap until the head reaches cell 60; those after visits 712 and 5638 agree in the first 450 cells until the head reaches cell 448. The length of the gap only decides where this fixed run is cut off.</p>
+        <p class="where"><code>python3 py/epochmap.py replay</code></p>
+      </div>
+      <div class="card">
+        <h3>The epoch map A&prime; = 3A + 2 &minus; d</h3>
+        <p>A top countdown with middle run A ends with right run 3A; the next one starts with 3A + 2 &minus; d, where d is the number of rounds the sub-run's leaf takes from the erased block. In the run: A = 2, 3, 11, 30, 75, 225, 677, 1783, 5351, 13413, 40241, 120725, 362177, 1086533, 3259601 (step 2.04&middot;10<sup>13</sup>), with d = 5, 0, 5, 17, 2, 0, 250, 0, 2642 and then 0. For the usual parent <code>0 1 1 0 0 1 (10)<sup>c</sup> 0</code>, d depends on A only: d > 0 only on windows 10..25, 30..78, 83..221, 226..646, 651..1917, ... (one residue mod 3 each, d falling by 1 per step of 3 from 6, 17, 47, 141, 423, 1269) and at the values just after a window (6, 26, 79, 222, 647, 1918) the structure is rebuilt.</p>
+        <p class="where"><code>python3 py/msim.py epochs 3e13</code>, <code>python3 py/epochmap.py windows 2000</code></p>
+      </div>
+      <div class="card">
+        <h3>An exact accelerated simulator with the Lean jumps</h3>
+        <p><code>py/msim.py</code> crosses runs of <code>10</code>, <code>11</code>, <code>00</code> by shift rules and jumps countdowns with the three Lean jumps. It agrees with <code>tools/c/tmrun.c</code> at every visit of the right end it stops at up to 3&middot;10<sup>7</sup> steps, and has the same number of 1s (229,144) at step 25,902,095,093.</p>
+        <p class="where"><code>TMRUN=./tmrun python3 py/msim.py check 3e7</code>, <code>python3 py/msim.py ones 1e10</code></p>
+      </div>
+      <div class="card">
+        <h3>They cover the run to 1.37&middot;10<sup>16</sup> steps</h3>
+        <p>All 14,566 stretches of the run up to step 1.37&middot;10<sup>16</sup> are instances of the 180 rules; the list stopped growing (175 rules by 10<sup>9</sup> steps, 179 by 10<sup>11</sup>, 180 by 10<sup>13</sup>, none new after). So up to there the run is the three jumps and these rules, and none of them halts.</p>
+        <p class="where"><code>python3 py/glue.py collect 1e16</code>, <code>py/glue_rules.txt</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 1.09&times;10<sup>19</sup> steps (exact macro run)</h3>
         <p>The shared macro simulator with blocks of 6 cells ran from blank tape to step 10,875,900,254,680,900,458 without a halt (240 seconds). It counts every machine step, and at this block size it agrees with the direct simulator (state, head, whole tape) after 2,000,009,605 steps.</p>
         <p class="where"><code>py/deep.py</code>, <code>c/msim.c</code> of the folder 1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---</p>
@@ -209,13 +244,15 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The countdown is exact; what the sweep at the end of an epoch does to the left part, and so the epoch-to-epoch map, is not yet written down.</p>
+        <p>Not known. Up to 1.37&middot;10<sup>16</sup> steps the run is made of the three proved jumps and 180 proved rules. What is missing is a set of configurations at the checkpoints that contains the run's, is mapped into itself by the jumps and rules, and has a jump or rule at every member; a halt (C reading 0 with 1 0 to its right) could only come from a configuration with none.</p>
       </div>
     </div>
   </section>
   <section aria-labelledby="h-check">
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
+cd holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/py &amp;&amp; python3 msim.py epochs 3e13 &amp;&amp; python3 epochmap.py replay &amp;&amp; python3 epochmap.py windows 700
+cd holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/py &amp;&amp; python3 glue.py collect 1e16 &gt; glue_rules.txt &amp;&amp; python3 glue.py lean glue_rules.txt &gt; ../lean/Glue.lean
 holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/lean/check.sh
 cd holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/py &amp;&amp; python3 rules.py &gt; ../lean/Rules.lean
 gcc -O2 -o tmrun ../../../tools/c/tmrun.c &amp;&amp; TMRUN=./tmrun python3 bscheck.py 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB 10 E R 30000000

@@ -288,6 +288,13 @@ def _(M):
     return extract("xseq")
 
 
+@tech("zonelaw", "Zone number law (S16 style)", "structural screens", "2026-12-05",
+      "14 open Spaghetti machines, both ends", "holdouts/SPAGHETTI_CROSSINGS.md; tools/py/zonelaw/zonelaw.py",
+      "affine laws p/q <= 16 between consecutive end visits, fixed codes k <= 6 and run-length codes, 3e8 steps")
+def _(M):
+    return extract("zonelaw")
+
+
 # ---------------------------------------------------------------- acceleration (depth only)
 def _depth_tsv(name, col, status_col=None, extra=None):
     h, rows = tsv(os.path.join(FU, name))

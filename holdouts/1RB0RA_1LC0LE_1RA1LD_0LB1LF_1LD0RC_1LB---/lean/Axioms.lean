@@ -2,6 +2,7 @@ import Machine
 import Macro
 import Start
 import Reset
+import Carry
 
 /-! The axioms the main theorems rest on (`#print axioms`). -/
 
@@ -19,5 +20,6 @@ namespace H112769
 #print axioms resetB1
 #print axioms resetD0
 #print axioms resetD1
+#print axioms carry_run
 
 end H112769

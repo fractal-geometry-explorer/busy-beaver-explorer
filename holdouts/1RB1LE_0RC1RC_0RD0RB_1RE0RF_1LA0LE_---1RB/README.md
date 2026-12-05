@@ -53,9 +53,9 @@ So a countdown ends by wiping its own counter: where the run of 1s stood there i
 standing there (`0 1 1 0 0 1 (10)^c ...`), that one loses a copy of `10` and the head enters the gap in D
 (`outer_step`). The head then fills the gap in many short sweeps that do not reach the right end (5,000 steps for
 the 64-cell gap at the end of the epoch a = 30): it leaves new `(10)` runs with markers between them (8, 9 and 13
-copies there) and turns the solid block back into `0 0 0 1 (10)^75`, the next countdown. This filling of the gap is
-the part that is not decoded; it is where the "three times larger" comes from and where a halt would have to
-happen.
+copies there) and turns the solid block back into `0 0 0 1 (10)^75`, the next countdown. This filling of the gap
+(the *refill*) is decoded in the section "The refill" below: it is the same countdown, run by the units to the left
+with the gap and then the solid block as fuel.
 
 **Copies.** Write `[j,a]` for a countdown unit `0 1^(2j) 0 0 1 1 0 (10)^a` (`py/units.py`). At the start of the
 epochs the tape reads, after a fixed head H of about 80 cells,
@@ -68,13 +68,105 @@ epochs the tape reads, after a fixed head H of about 80 cells,
 with `M = [2,0] 00011010 [1,7] [1,1] [1,8]` and `m = [2,0] 00011010 [1,7] [1,1]`. So the left part of the tape is
 a row of copies of one motif, each closed by a unit `[4,k]` with its own k (6, 36, 2, 2, 14, 2); at visit 260 the
 second copy's last unit is still `[1,42]`. This is the "recursive copy structure" of the community note. How a
-copy is made, and what sets k, is part of the undecoded filling of the gap.
+copy is made, and what sets k, is part of the filling of the gap (see "The refill": the motif is what the fixed
+sub-run in the gap leaves behind).
 
 **Where it can halt.** Only F reading 0. F is entered only from D reading 1 (`0RF`), D only from C reading 0
 (`0RD`), C only from B: the machine halts exactly when **C reads a 0 and the two cells to its right are 1 0**
 (for example B stepping onto the 1 of `1 0 1 0`: in a `(10)` run the head must always arrive in the other phase).
 The closed tape language of windows of 6 closes but allows F0 in 970 abstract configurations (20 at the right
 edge); windows of 8 do not close in the search limit. So the halt is not confined.
+
+## The refill (decoded, December 2026)
+
+**One round, three kinds of fuel.** The countdown is a single round that reads only the marker `0 0 1`, the middle
+run, the right run and a few cells of *fuel* beyond:
+
+    L 0 0 1 (10)^(a+1) 0 0 (10)^b  fuel   ->   L 1 1 0 0 1 (10)^a 0 0 (10)^(b+r)  fuel'        4a + 8b + 34 steps
+
+| fuel | head at the fuel | r | used per round | Lean |
+|---|---|---|---|---|
+| the blank right end | `1 E> 0^inf` | 3 | 6 new cells | `blank_round`, `blank_jump` |
+| a gap of 0s | `A> 1 1 0 0 0 0 0 0 ...` | 3 | six 0s | `gap_round`, `gap_jump` |
+| a solid run of 1s | `E> 1 0 1 1 1 ...` | 1 | two 1s | `ones_round`, `ones_jump` |
+
+In every case the fuel cells become the new `10`s of the right run, cell for cell. `lean/Refill.lean` proves k
+rounds at once by induction on k, for every a, b and every tape L, R (the jumps; `gcost`, `ocost` give the steps,
+`k(4a + 8b + 30) + 14k^2 - 10k` and `k(4a + 8b + 30) + 6k^2 - 2k`).
+
+**What the refill is.** After the erase sweep the unit to the left (the *parent*) takes its step (`outer_step`) and
+the head enters the gap. From then on there is nothing new: the tape right of the parent is a stack of countdown
+units; only the last one (the *leaf*) uses fuel, first the gap (6 zeros a round), then, when the gap runs out, the
+solid block (2 ones a round). A leaf whose middle run is used up dies the way the top one did (three exit visits and
+an erase into a gap of zeros and a block of ones), and its parent takes a half step. A fresh unit `0 0 0 1 (10)^(a+1)`
+standing at a block `1 0 1^(2m+3)` turns the block into a new unit `0 0 0 1 (10)^(m+1)` at once. So every unit counts
+the deaths of its child, and fuel flows: zeros and ones become `10`s, dead units become zeros and ones again.
+
+**The sub-run in the gap is the same every time.** The refills after visits 106, 259 and 712 are the same, cell for
+cell at every right turn of the head, inside the first 60 cells of the gap, until the head reaches cell 60 (the end of
+the shortest gap); those after visits 712 and 5638 agree in the first 450 cells until the head reaches cell 448
+(`python3 py/epochmap.py replay`). The gap's length only decides where this one fixed run is cut off.
+
+**The epoch map.** A top countdown starts at the blank end as `0 0 0 1 (10)^A 1 E>` with an empty right run and ends
+after A rounds with right run 3A and a run of 2A + 2 ones; the erase makes that a gap of 2A + 2 zeros and a block of
+6A + 1 ones. The next top countdown starts with
+
+    A' = 3A + 2 - d
+
+where d counts the rounds that the leaf of the gap's sub-run takes from the block when the gap ends during its
+countdown (`py/msim.py epochs`, exact):
+
+| visit | 4 | 11 | 20 | 45 | 108 | 261 | 714 | 2071 | 5640 | 16345 | 43174 | 123659 | 365112 | 1089469 | 3262538 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | 2 | 3 | 11 | 30 | 75 | 225 | 677 | 1783 | 5351 | 13413 | 40241 | 120725 | 362177 | 1086533 | 3259601 |
+| d of the step to it | | 5 | 0 | 5 | 17 | 2 | 0 | 250 | 0 | 2642 | 0 | 0 | 0 | 0 | 0 |
+
+(the last one at step 2.04·10^13). For the usual parent `0 1 1 0 0 1 (10)^c 0` (with c large) d is a function of A
+alone, and it is regular (`python3 py/epochmap.py windows 2000`):
+
+| A | d |
+|---|---|
+| 10, 13, ..., 25 | 6, 5, ..., 1 |
+| 30, 33, ..., 78 | 17, 16, ..., 1 |
+| 83, 86, ..., 221 | 47, ..., 1 |
+| 226, 229, ..., 646 | 141, ..., 1 |
+| 651, 654, ..., 1917 | 423, ..., 1 |
+| 1922, 1925, ... | 1269, ... |
+| every other A | 0 |
+
+The window lengths 17, 47, 141, 423, 1269 are the countdowns of the fixed sub-run (three times longer each), and A
+falls in a window when the gap ends inside one of them on a round boundary (one residue of A mod 3 per window); then
+the leaf finishes its countdown in the block and d is the number of rounds it had left. At the values just after a
+window, A = 6, 26, 79, 222, 647, 1918, the gap ends on the death of a sub-run leaf: the parent's structure is rebuilt,
+a short top countdown (A = 2) comes first and the next one is longer than 3A + 2 (from A = 26: 2, then 105, then
+317 = 3·105 + 2; from A = 79: 2, then 354). The run from blank meets the usual parent at A = 30, 75, 225, 1783, 13413
+and the table above agrees with these windows; the deficits 250 (after 677) and 2642 (after 5351) come with other
+parents (`1 1 1 0 0 1 (10)^140 0 0 0 1 0`, `0 0 (10)^1134 1`), each with its own fixed sub-run.
+
+**The fuel changes, as proved rules.** Between two countdown jumps the run makes a short stretch: the end of a
+gap, the start of a block, a death and the parent's step, a spawn. Cut the run at three *checkpoints*: the head in E
+on blank tape right of the tape, in A on `1 1 0 0` (a gap ahead), in E on `1 0 1` (a block ahead). At every
+checkpoint where no jump applies, `py/glue.py` generalises the stretch to the next checkpoint: it grows the window
+of tape until the symbolic run touches nothing beyond it and makes every run length in it a variable with the least
+lower bound the run needs. **180 rules** cover all 14,566 stretches of the run up to step 1.37·10^16 (the list
+stopped growing: 175 rules by 10^9 steps, 179 by 10^11, 180 by 10^13, none new after). Each is proved in
+`lean/Glue.lean` (generated, 180 theorems, for all values of their counts and every tape beyond the window); the
+list with how often each rule was used is `py/glue_rules.txt`. Most are small: the most used, 333 times, is
+`L 0 0 E> 1 0 1 R  ->  L 1 A> 1 1 0 0 R`. So up to 1.37·10^16 steps the run is a sequence of the three jumps and these
+180 rules, and none of them halts.
+
+**What is left for the halting question.** A proof that this goes on for ever: a set of configurations at the
+checkpoints that contains the run's, is mapped into itself by the jumps and the 180 rules, and in which every
+configuration is the start of a jump or a rule (then the machine never halts; a configuration with no rule would
+be the only way to a halt). The tape at a checkpoint is a word of runs of `10`, `11`, `00` and short separators
+(e.g. `0 (11)^4 0 0 1 (10)^n`, `0 1 1 1 1 0 0 1`, `0 0 0 1`), so the natural candidate is a language of such words
+(k-grams of runs, run lengths capped), checked like a closed tape language with the rules as its steps.
+
+**An exact accelerated simulator.** `py/msim.py` keeps runs of `10`, `11` and `00` (crossed by shift rules) and
+jumps countdowns with the three Lean jumps. It agrees with the C simulator at every visit of the right end it stops at
+up to 3·10^7 steps (25 visits, after 67 jumps; `TMRUN=./tmrun python3 py/msim.py check 3e7`) and has the same number
+of 1s, 229,144, at step 25,902,095,093 (`python3 py/msim.py ones 1e10`, then `tmrun MACHINE 25902095093`). It runs to
+2·10^13 steps in about 15 seconds.
 
 ## Status
 
@@ -84,7 +176,17 @@ edge); windows of 8 do not close in the search limit. So the halt is not confine
 * **Lean**: `lean/Blank.lean`: the halting configurations; no halt in 10^4 steps (kernel), 10^7 (`native_decide`).
 * **Trusted**: `py/blocksim.py` (runs of `10` crossed by shift rules) agrees with the C simulator at every visit up
   to 3·10^7 steps (`py/bscheck.py`); the epoch table comes from it. No halt in 10^9 steps (direct C simulation).
-* **Open**: how the gap is filled, and so the map from one epoch to the next; whether `C> 0 1 0` is ever reached.
+* **Lean (kernel)**: `lean/Refill.lean`: the round on the three kinds of fuel (`blank_round`, `gap_round`,
+  `ones_round`, generated in `Rules.lean`) and k rounds at once (`blank_jump`, `gap_jump`, `ones_jump`), for all
+  counts and every tape L, R.
+* **Trusted**: `py/msim.py` (shift rules and the three jumps) agrees with the C simulator (see "The refill"); the
+  epoch map A' = 3A + 2 - d and the table of d for the usual parent come from it (`py/epochmap.py`).
+* **Lean (kernel)**: `lean/Glue.lean`, generated by `py/glue.py`: the 180 rules for the stretches between jumps
+  (fuel changes, deaths, spawns), for all counts and every tape beyond their window.
+* **Trusted**: every stretch of the run up to 1.37·10^16 steps is an instance of one of the 180 rules (`py/glue.py
+  collect`, on the exact run of `py/msim.py`).
+* **Open**: a set of checkpoint configurations closed under the jumps and the 180 rules (and so whether
+  `C> 0 1 0` is ever reached).
 * **Trusted**: no halt in 10^12 steps (`c/mrun.c` of the 1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB folder, a direct
   simulator on blocks of 16 cells; the tape then spans about 2.4 million cells).
 
@@ -92,12 +194,12 @@ edge); windows of 8 do not close in the search limit. So the halt is not confine
 
 * The copies: explain how a copy of the motif `M` is made and what sets the k of its closing unit `[4,k]`
   (6, 36, 2, 2, 14, 2 so far); `py/units.py` prints the tape in units at any visit.
-* The gap: follow the head from `... 1 1 1 0 D> 0^(2J) 1 1 0 0 1^(2B+1)` with J as a parameter. It is not one shift
-  rule (the symbolic run stops at the gap), so look for the inner loop: the visits of the gap's right edge, as was
-  done for the right end of the tape. If the filling is itself a countdown on the gap, the epochs are a recursion
-  (each epoch runs the earlier ones inside its gap) and the epoch map follows.
-* With the epoch map, look for a CTL with more context (windows of 7-8 seeded with the rules) that excludes
-  `C> 0 1 0`.
+* Closure: a language of checkpoint configurations (k-grams of runs of `10`, `11`, `00` and separators, counts
+  capped) mapped into itself by the jumps and the 180 rules of `Glue.lean`, with a rule or jump at every member.
+* The same table of d for the other parents (`epochmap.py next_A` takes the parent as an argument), and which
+  parents occur: with that the epoch map is complete.
+* Then look for a closed set of unit stacks (or a CTL with more context, windows of 7-8 seeded with the rules) that
+  excludes `C> 0 1 0`.
 
 ## Deep exact run (dedicated pass)
 
@@ -128,6 +230,10 @@ python3 rules.py > ../lean/Rules.lean                          # regenerate the 
 python3 rules.py show                                          # the rules as configurations
 python3 units.py 260 713 2070                                  # the tape at these visits in units [j,a]
 python3 deep.py verify && python3 deep.py run 240              # exact macro run: check, then 240 seconds
+python3 msim.py epochs 3e13                                     # the epochs, with the jumps of lean/Refill.lean
+TMRUN=./tmrun python3 msim.py check 3e7                         # msim against the C simulator
+python3 epochmap.py replay && python3 epochmap.py windows 2000  # the refill replays one run; the deficit d
+python3 glue.py collect 1e16 > glue_rules.txt && python3 glue.py lean glue_rules.txt > ../lean/Glue.lean
 gcc -O2 -o tmrun ../../../tools/c/tmrun.c && TMRUN=./tmrun python3 bscheck.py 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB 10 E R 30000000
 cd ../../../tools/py && python3 -m bbtools.ctl 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB 6
 ```

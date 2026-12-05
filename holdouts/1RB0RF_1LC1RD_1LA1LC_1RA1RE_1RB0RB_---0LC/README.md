@@ -36,10 +36,58 @@ renaming.
 **Halting.** The only halting transition F0 is reached from `A>1 0`. In 10^9 steps A reads a 1 138,854,484 times,
 always with a 1 on its right (`c/prehalt.c`).
 
+## The exact sweep map (5 December 2026)
+
+The "two codes" are not a translation done by single sweeps. They are a **recursion**, and in the bulk of the tape
+it is now decoded exactly and proved in Lean.
+
+**The list.** Read the tape left of the head as blocks `1^(3k+2) 0`, a list of numbers k_1 … k_n, followed by a
+tail `1^(3j+1)`. That is the right-end code. A **round trip** starts with the head in D on a gap of at least three 0s
+just right of the tail. The head fills three cells, runs left, does its work, and comes back in D three cells further
+right, after a tail of a single 1.
+
+**The map.** With the list written left to right (the last element is nearest the head):
+
+    W(Q, x, 0 | j) = Q, x+2, 0^j                                              21 + 6j steps
+    W(Q, x, m | j) = S_(m-1), 1, 0^j    (m ≥ 1)                               inner steps + 21 + 9m + 6j
+                     where S_0 = W(Q | x+1) and S_(i+1) = W(S_i | 0)
+
+So a round trip looks at the last element. If it is 0, it adds 2 to the element before it and stops. If it is m ≥ 1, it
+erases it, recurses on the list two elements shorter with tail x+1, and then makes m−1 more full round trips on the
+result. This is a nested carry, and its depth is not bounded.
+
+**The left-end code is the call stack.** While a round trip descends, every pending call (x, m) sits on the tape as
+its tail `1^(3(x+1)+1)` followed by its unfilled gap `0^(3m+2)`. That is exactly the left-end code
+`1^(3a+1) 0^(3b+2)` with (a, b) = (x+1, m). When a descent reaches the left end, the whole tape is in that code. The
+"rightward sweep" that turns it back into blocks is the stack unwinding: each frame makes its m−1 refills, and each
+refill is itself a round trip that may carry far left again (these are the zigzags).
+
+**What is proved** (`lean/Sweep.lean`, kernel only, no `native_decide`). `round_trip`: whenever the relation `Wrel S j S' n`
+(the map above) holds, the machine goes from the first tape to the second in exactly n steps, for every tape left
+and right of the part the recursion touches. The proof is by induction on the recursion. Its pieces are the descent
+(`descent`, 15 + 9m + 3j steps), the finishing pass over the old tail (`finalize`), and the round trips themselves.
+No halting configuration occurs in a covered round trip. 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD is this table with its states renamed, started in another state. The same theorem is proved for
+1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC and 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD in their folders.
+
+**What is checked by machine** (`../1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/py/sweepmap.py`, trusted). `test` compares W with direct simulation on 2,000
+random lists. The list, the tail and the step count agree in all 1,184 round trips that stay in the bulk, and
+the other 816 reach the left end in both. `validate` runs an exact simulator that replaces every bulk round trip by the
+map and steps the machine only where the recursion reaches the left end. After 2·10^6 steps its tape, head and state
+equal a plain simulation for all three machines.
+
+**Where the question now sits.** The map can never halt, so a halt can only come from a round trip that reaches the
+left end of the tape. There the leftmost block has length 3e, and the base cases change the alignment of the cells
+by one or two (a round trip can use four or five cells instead of three). Those cases are not decoded yet. They are
+rare: in the first 10^8 steps of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC, 98.7% of the steps are covered by the map
+(36,664 round trips jumped, 1.34·10^6 plain steps).
+
 ## For later
 
-Find the recursion behind the bursts (sizes 1,065·k) and the rule that maps the tape before a burst to the tape after
-it; that would turn the run into a sequence of bursts with an explicit map.
+Decode the left end: the base cases of the recursion, where the leftmost block `1^(3e)` is consumed and rebuilt and
+the cell alignment of the round trip shifts by one or two. A halt can only come from there. Useful starting points:
+`py/sweepmap.py run` (in 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC) steps the machine only in those places, and the
+base calls seen in the first 10^7 steps have e ∈ {1, 3, 5, …, 11} and at most one block between the leftmost block
+and the call. Then prove the base cases in Lean the way `lean/Sweep.lean` proves the bulk.
 
 ## Files
 
@@ -54,7 +102,8 @@ it; that would turn the run into a sequence of bursts with an explicit map.
 ## Status
 
 Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by
-the kernel, in 10,000,000 by `native_decide`; `lean/Rules.lean`: the sweep rules, kernel only. C (`tools/c/triage.c`): no halt in 1,000,000,000 steps.
+the kernel, in 10,000,000 by `native_decide`; `lean/Rules.lean`: the sweep rules, kernel only; `lean/Sweep.lean`: the exact sweep map in the bulk (`round_trip`), kernel only.
+C (`tools/c/triage.c`): no halt in 1,000,000,000 steps. The bulk of every sweep never halts; the left end is open.
 
 ## First look
 
@@ -91,6 +140,8 @@ of: D with 0 under the head, 1 right, 0 two right.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/check.sh
+python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/py/sweepmap.py test 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC
+python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/py/sweepmap.py validate 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC 2e6
 ```
 
 <!-- related machines: written by holdouts/related.py -->
