@@ -197,6 +197,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>gcc -O2 -o chunkrun holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/c/chunkrun.c && ./chunkrun 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- 180000000004</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>13</sup> steps (memoised chunks)</h3>
+        <p>The same exact simulator <code>c/chunkrun.c</code> (16-cell memoised chunks, checked against its single-step mode), continued under the checkpointed long-run job <code>1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB----chunkrun-1e13</code>, ran 10,000,000,000,000 steps from blank tape without a halt (4 December 2026); 3,660,048 cells between the outermost nonempty chunks at the end.</p>
+        <p class="where">longrun job <code>1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB----chunkrun-1e13</code> (final checkpoint 00000012-fbe3f6c8)</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same tapes at another pace, whatever the states, as 1 other holdout (listed on the explainer page).</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
