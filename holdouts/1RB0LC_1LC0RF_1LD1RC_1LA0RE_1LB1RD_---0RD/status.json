@@ -107,6 +107,12 @@
    "where": "<code>block_C</code>, <code>block_D</code>, <code>pair_D</code> in <code>lean/Sweep.lean</code> (written by <code>py/ca.py</code>); <code>right_sweep</code>, <code>left_sweep</code>, <code>outR_eq_LT</code>, <code>outWord_running_xor</code>, <code>round_trip</code> in <code>lean/Bulk.lean</code>"
   },
   {
+   "level": "trusted",
+   "title": "The two ends are coupled (on the run)",
+   "text": "The leftward sweep has two modes: it reads the blocks as (C-block, D-block) pairs or as (D-block, next C-block) pairs, with the same letters coming out on a grid two cells over. The mode is set at the right end, so each round trip one bit goes from the right end to the left end. A one-letter change 40 to 2,000 cells from the right end changed the leftmost 150 cells within one to five round trips in all 12 runs tried (<code>c/endpert.c</code>). The left end is also not a small machine fed by one bit: over 8,301 left visits in 2&middot;10<sup>9</sup> steps, the leftmost 80 cells at one visit leave up to eight possibilities for the leftmost 40 cells at the next (<code>c/leftvisits.c</code>). So the two ends cannot be decoded as separate small machines.",
+   "where": "<code>c/endpert.c</code>, <code>c/leftvisits.c</code>; README, \"The two ends are coupled\""
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. A proof would have to describe the block lengths well enough to show that A never reads 0 in front of <code>1 (1 0)^n 0</code>; how the lengths 4k+3 evolve is not understood. Window CTL up to 7 cells and n-gram CPS (widths up to 9, see the README for the larger runs) fail. <b>Next step (5 December 2026).</b> The random-tape screen shows a strong local signal: its own tape with one or three cells flipped never halts, and the gaps between defects are almost all even. Turn that into a closed language: blocks of 1s whose lengths are 3 mod 4 or close to it, separated by single 0s, checked against the halting family <code>A&gt;0 1 (1 0)<sup>n</sup> 0</code>. DeepMind's stack reduction (PR 57, compiled here) gives the block list as a stack, which is the natural carrier for that language.",

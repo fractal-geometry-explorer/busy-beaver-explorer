@@ -71,11 +71,37 @@ evolves by the XOR cellular automaton (rule 102). This is the same map as in the
 So the bulk is understood; halting is decided at the ends (A reads 0 only at the left end, in front of `1 1 1` or
 `1 1 0 1 1`; a halt needs `A>0 1 (10)^n 0`).
 
+## The two ends are coupled (5 December 2026)
+
+The next aim was to read each end as a small machine fed by the blocks, as for the right end of
+`1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---`. That does not work here: the ends are not decoupled from each other.
+
+* **The leftward pass has two modes.** In mode 1 it reads the blocks as (C-block, D-block) pairs (`pair_D`). In mode 2
+  it reads them as (D-block, next C-block) pairs:
+  `X 0 1 (0101)^b 0 1 1 1 (1111)^a 1 1 0 D> 1 1 0` to `X 0 D> 1 1 0 1 1 0 1 (1101)^b 1 1 1 (1111)^a 1`
+  (32a+8b+40 steps, found by `tools/py/bbtools/symtm.py`, not yet in Lean). The letters that come out are the same,
+  on a grid two cells over. The mode is set at the right end, and a pass keeps it almost always to the left end. So
+  each round trip one bit goes from the right end to the left end, although in the bulk the letters only carry
+  information rightwards (the running XOR starts at the left).
+* **A change near the right end reaches the left end within a few round trips** (`c/endpert.c`). One letter s was
+  turned into c by merging two blocks, 40, 400 or 2,000 cells from the right end, at a left visit after 3·10^7,
+  6·10^7, 10^8 or 1.5·10^8 steps. In all 12 runs the leftmost 150 cells differed by the 1st to 5th left visit after the
+  change.
+* **The left end is not a small machine fed by one bit per round trip** (`c/leftvisits.c`, 8,301 left visits in
+  2·10^9 steps). Take as key the head offset, the state and the leftmost w cells at a left visit, and count the
+  different leftmost w/2 cells at the next visit. At w = 80 there are 4,527 keys. Of these, 816 have two or more
+  outcomes and 89 have three to eight. So the cells within 80 of the left end receive more than one bit per trip.
+  At w = 120 almost every key occurs once, so the count no longer says anything.
+
+So a halts-iff in terms of two small end machines is not available: the left end is fed by the mode bit, whose value
+depends on the whole tape (the pairing of the blocks seen from the right end), and also by more than that bit.
+
 ## Open, and next steps
 
-Open. The map of one round trip on the list of blocks is proved (the running XOR above, `lean/Bulk.lean`). Next:
-decode the two end layers as small machines fed by the bulk (as was done for the right end of
-`1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---`), and see whether the walk `A>0 1 (10)^n` can only end in `1 1`.
+Open. The map of one round trip on the list of blocks is proved (the running XOR above, `lean/Bulk.lean`). The ends
+are coupled by the mode bit (above). Next: prove the mode-2 rule and the mode-2 leftward sweep in Lean (the same
+letters, two cells over), and describe the left end in letters, with the mode bit as an input. Then see whether the
+walk `A>0 1 (10)^n` can only end in `1 1`.
 
 ## Files
 
@@ -91,6 +117,8 @@ decode the two end layers as small machines fed by the bulk (as was done for the
 | `lean/Sweep.lean`, `py/ca.py` | the three macro rules of the round trip (kernel), generated |
 | `lean/Bulk.lean` | the round trip on any list of blocks is a running XOR (kernel) |
 | `py/xor_check.py` | the running-XOR rule checked letter by letter on the run (uses `tools/cafit/snapturn.c`) |
+| `c/endpert.c` | one letter changed near the right end: when the left end changes |
+| `c/leftvisits.c` | the leftmost cells at every left visit (the determinism count) |
 
 ## Deciders tried (F11, 13 November 2026)
 
