@@ -30,6 +30,55 @@ a time: in state E every `00100101` becomes `10101111`, in state D every `101001
 while the whole tape grows like the square root of the step count; most of the tape is right of the start, the
 left end barely moves.
 
+## The counter reading, and a shape screen (5 December 2026)
+
+**The same table as [`1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC`](../1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/README.md)**
+(started in another state), and its reading works here. Look at the tape every time the head, in state B, stands on
+the blank cell just right of the tape, read it in two-cell symbols P = `01`, Q = `11` aligned to the right end, and
+group it as P^p Q^q, written p.q. Then the tape is a short left part (`1.4` and a few groups) followed by a
+counter: the digits a = `2.5`, b = `2.1`, c = `3.4`, d = `4.3` and the walls `2.3` (rarely `3.5`), between runs
+of the background word W = `2.2` (`01011111`), and the end `1.0` or `3.0`. The two periodic regions of the first look
+are W (`11111010` read from another phase) and the word the leftward sweep turns it into; the defects are the
+digits and walls. A sample at 5.5·10^7 steps (`W5` = five copies of W):
+
+    1.4 a 2.3 b 2.3 2.4 b W1 3.5 W1 3.5 W4 d 2.3 W5 b W8 2.3 W5 c W20 2.3 W2 c W49 d W91 d W190 c W361 b W738 1.0
+    1.4 a 2.3 b 2.3 2.4 b W1 3.5 W1 3.5 W4 d 2.3 W5 b W8 2.3 W5 c W20 2.3 W2 c W49 d W91 d W190 c W361 c W737 3.0
+    1.4 a 2.3 b 2.3 2.4 b W1 3.5 W1 3.5 W4 d 2.3 W5 b W8 2.3 W5 c W20 2.3 W2 c W49 d W91 d W190 c W361 d W738 1.0
+    1.4 a 2.3 b 2.3 2.4 b W1 3.5 W1 3.5 W4 d 2.3 W5 b W8 2.3 W5 c W20 2.3 W2 c W49 d W91 d W190 d W361 a W738 3.0
+    1.4 a 2.3 b 2.3 2.4 b W1 3.5 W1 3.5 W4 d 2.3 W5 b W8 2.3 W5 c W20 2.3 W2 d W49 a W91 a W190 a W362 b W739 1.0
+
+The lowest digit steps a → b → c → d → a, a carry goes left on d → a and a → b, and the runs next to a digit
+that moves change by one: the passes of the sister machine. Up to 3·10^9 steps the left part takes 51 different
+forms. The head reaches the left end of the tape only in rare bursts (steps 3 to 2,699, then 89,810,
+29,550,873 and 875,073,355, the same six-step pattern each time), when a carry runs off the top digit. From about
+1.1·10^9 steps the walls stand between pairs of digits and some runs shrink (one run goes 899 → 759 copies between
+1.13·10^9 and 1.41·10^9 steps), so here too some runs are timers.
+
+**Shape screen** (`py/shape_screen.py`, trusted; lead 36 of the 5 December list asked for a closed set of defect
+configurations). The question is whether tapes of this shape halt when the lengths are not the ones the run
+produced. Unlike its neighbour 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB, where short-block counter tapes halt
+readily, **no tape of the counter shape halted**:
+
+| tapes | how many | steps each | halts |
+|---|---|---|---|
+| tapes of the run up to 10^9 steps, every W run reset to 1 or 2 copies, every digit after the first two groups replaced by a random digit | 800 | 5·10^7 | 0 |
+| random words `1.4 a` or `1.4 2.6 b`, then 20 tokens from a, b, c, d, `2.3`, `3.5`, runs of 0 to 3 copies, end 1.0 or 3.0 | 2,400 | 2·10^7 | 0 |
+| the same with 4 tokens, so that carries run off the top and the left end is rebuilt many times | 1,200 | 10^8 | 0 |
+| the same with `2.4`, `3.3`, `2.6` also allowed anywhere (12 tokens) | 600 | 2·10^7 | 10 |
+| `1.4 a 2.4` or `1.4 a 3.3`, then 12 tokens from a, b, c, d, `2.3` | 200 | 10^7 | 0 |
+
+All ten halts in the fourth row have several of `2.4`, `3.3`, `2.6` inside the counter body, where the run from
+blank tape never puts them (it shows them only in the left part, within the first six groups). So the counter body
+is robust: whatever the digits and however short the runs, no halt came from it. That points to a closed set of the form "one of finitely many left parts, then any word of digits, walls and
+W runs", with the whole difficulty in the left parts and in how a carry arriving from the counter changes them. (A
+closed set has to include the tapes in the middle of a pass too; the screen only tests tapes at pass boundaries.)
+
+**Generic tools find nothing**, as for the rest of the board: the run-list closed-set search `rwlcps` (words of 2 to 14
+cells, windows of 3 to 12 runs), cell-window CTL (`bbtools.ctl`, windows of 8, 12 and 16 cells) and a sampled
+closure of token n-grams (3-grams leak to a halting word; 5- and 7-grams were still growing after 400 rounds of 400
+passes, with no halt). A proof will need the pass written as a transducer on these tokens, the run lengths treated
+as symbols, and a hand-made language of left parts.
+
 ## Does it halt?
 
 The only halt is E reading 1, and E is entered only from D reading 1 (D1 = 1RE): the machine stops exactly when the
@@ -42,7 +91,12 @@ is regular (a counter) or chaotic, is not known.
 
 ## For later
 
-Stopped at: the two regions, the sweep rules and the halting condition in Lean, the plain run to 10^11 steps. Next:
+Since 5 December: the counter reading of the sister machine applies (digits, walls, W runs, read at B-at-the-right
+moments), and the shape screen found no halting tape of the counter shape. Next for a nonhalting proof: (a) the pass
+as a transducer on tokens, with run lengths as symbols (one rule per digit move and per wall move); (b) the list of
+left parts and what a carry arriving from the counter does to each (the left-end bursts); (c) a closed language
+"left part, then any counter word" checked by the Lean CTL module (`tools/lean/TM/CTL.lean` takes any automata).
+Earlier plan:
 (1) follow the defects from sweep to sweep (they are few: 21 to 48) and write their motion as rules; (2) find the
 law of the region sizes (a sampled series every 10^8 steps is cheap with `tmrun every`); (3) an accelerator that
 applies whole sweeps symbolically, so that the run can go beyond 10^11.
@@ -51,6 +105,8 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 
 - `lean/Rules.lean` (generated by `py/rules.py`): `sweepE`, `sweepD`, `halt11`, `halt11_stop`.
 - `py/regions.py`: counts the blocks of each length in tapes printed by `tools/c/tmrun MACHINE STEPS every N`.
+- `py/shape_screen.py`: the shape screen (random counter words, and tapes of the run with runs and digits
+  scrambled), run with `tools/c/batchrun.c`.
 
 ## Status
 
@@ -69,6 +125,9 @@ condition. C (`tools/c/tmrun.c`): no halt in 100,000,000,000 steps.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/check.sh
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA 100000000000
+gcc -O2 -o /tmp/batchrun tools/c/batchrun.c && gcc -O2 -o /tmp/tmrun tools/c/tmrun.c
+python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/shape_screen.py random 1 300 2e7 20 abcdwx 0 3 a,ub
+python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/shape_screen.py shrink 1 400 5e7 2 1e9
 ./tmrun 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA 1600000000 every 400000000 > every.txt && python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/regions.py every.txt
 ```
 

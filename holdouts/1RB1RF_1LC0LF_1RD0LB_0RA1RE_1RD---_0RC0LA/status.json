@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape consists of two periodic regions with a few dozen defects; the head converts one region into the other a word at a time (proved in Lean), and the sizes of the regions go up and down as the tape grows. The machine can only stop when the head in state D reads two 1s, which the sweeps never do. The C simulator runs 10<sup>11</sup> steps without a halt; the dynamics of the defects has not been worked out."
+  "<b>The question is open.</b> The tape is a binary counter written with four-valued digits on a periodic background (the reading of its same-table sister 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC), with a short irregular part at the left end that changes only when a carry runs off the top. Tapes of the counter shape did not halt in a screen of 4,400 scrambled and random tapes, so the open part seems to be the left end alone; no closed set has been found. The machine can only stop when the head in state D reads two 1s. No halt in 10<sup>11</sup> steps (plain run) or 2.17&middot;10<sup>13</sup> (accelerated)."
  ],
  "claims": [
   {
@@ -82,9 +82,27 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "heuristic",
+   "title": "A counter on a periodic background",
+   "text": "At every moment the head, in state B, is just right of the tape, the tape read in two-cell symbols (P = 01, Q = 11) is a short left part and then digits a = 2.5, b = 2.1, c = 3.4, d = 4.3 and walls 2.3 between runs of the word W = 2.2 (01011111): the picture of the same-table machine 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC. The lowest digit steps a &rarr; b &rarr; c &rarr; d &rarr; a and carries on d &rarr; a and a &rarr; b. The head reaches the left end only in rare bursts (steps 89,810, 29,550,873, 875,073,355). Checked by eye on the run to 3&middot;10<sup>9</sup> steps.",
+   "where": "<code>py/shape_screen.py</code> (its docstring), <code>tools/c/tmrun.c ... at B R</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No tape of the counter shape halted",
+   "text": "800 tapes of the run with every W run cut to 1 or 2 copies and every digit after the first two groups scrambled (5&middot;10<sup>7</sup> steps each), 2,400 random counter words of 20 tokens (2&middot;10<sup>7</sup> steps) and 1,200 of 4 tokens (10<sup>8</sup> steps, many carries off the top): no halt. Halts appear only when groups that the run shows only at the left end (2.4, 3.3, 2.6) are put into the counter body (10 of 600). Contrast: for 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB short-block counter tapes halt readily. This is a screen, not a proof: a closed set would also have to cover the tapes in the middle of a pass.",
+   "where": "<code>py/shape_screen.py</code>, <code>tools/c/batchrun.c</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Generic closed-set searches find nothing",
+   "text": "The run-list search <code>rwlcps</code> (words of 2 to 14 cells), cell-window CTL (<code>bbtools.ctl</code>, windows up to 16 cells) and a sampled closure of token n-grams (n = 3, 5, 7) give no closed set; the 3-gram language contains a halting tape.",
+   "where": "<code>/mnt/project-files/closedsets/rwlcps.cpp</code>, <code>tools/py/bbtools/ctl.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Whether the motion of the defects is regular (a counter) or chaotic, and whether it can ever put <code>1 1</code> under the head in state D, has not been worked out. <b>Next step (5 December 2026).</b> The bulk conversion between the two regions is proved, so only the few dozen defects carry the open part. Enumerate the defect types and their interactions as the sweep crosses them, and search for a closed set of defect configurations, as was done for the defect sea. DeepMind's one-sided word-stack reduction (PR 68, compiled here on 5 December) is new for this machine, and the lap-carry screen sees long carries (up to 126 letters), so the defects may act as a counter. The similar two-region machine 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB should be tried with the same tool, and its same-tapes partner 1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB--- answers with it.",
+   "text": "Not known. The counter body looks robust (no tape of its shape halted in the screen); what is open is the left end: the finitely many left parts seen so far, what a carry arriving from the counter does to them, and whether that can ever put <code>1 1</code> under the head in state D. <b>Next step (5 December 2026).</b> Decode the left end: list the left parts seen so far and what a carry arriving from the counter does to each. A finite set of left parts closed under the carries, together with the counter body, would prove that <code>1 1</code> never comes under the head in state D.",
    "where": ""
   },
   {
@@ -98,10 +116,11 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/check.sh",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA 100000000000",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA 1000000000",
+  "gcc -O2 -o /tmp/batchrun tools/c/batchrun.c && gcc -O2 -o /tmp/tmrun tools/c/tmrun.c && python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/shape_screen.py random 1 300 2e7 20 abcdwx 0 3 a,ub"
  ],
  "explainer": {
-  "lede": "Nobody knows. The tape of this machine is two repeating patterns side by side, with a few dozen irregular spots; the head keeps turning one pattern into the other. It has run 10<sup>11</sup> steps without stopping.",
+  "lede": "Nobody knows. The tape is a binary counter: digits that step a, b, c, d and pass carries left, sitting in long runs of one repeating 8-cell word, with a short irregular stretch at the left end that only changes when a carry runs off the top. Scrambled tapes of the same shape never halted in a screen, so the open question seems to live at the left end.",
   "facts": [
    {
     "level": "trusted",
@@ -122,6 +141,11 @@
     "level": "heuristic",
     "value": "21&ndash;48 defects",
     "text": "Irregular blocks in a tape of tens of thousands of cells."
+   },
+   {
+    "level": "trusted",
+    "value": "0 of 4,400",
+    "text": "Scrambled or random tapes of the counter shape that halted (runs cut to 1 or 2 words, digits random)."
    }
   ],
   "presets": [
@@ -138,7 +162,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> The bulk conversion between the two regions is proved, so only the few dozen defects carry the open part. Enumerate the defect types and their interactions as the sweep crosses them, and search for a closed set of defect configurations, as was done for the defect sea. DeepMind's one-sided word-stack reduction (PR 68, compiled here on 5 December) is new for this machine, and the lap-carry screen sees long carries (up to 126 letters), so the defects may act as a counter. The similar two-region machine 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB should be tried with the same tool, and its same-tapes partner 1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB--- answers with it.</p>"
+     "<p><b>Next step (5 December 2026).</b> Decode the left end: list the left parts seen so far and what a carry arriving from the counter does to each. A finite set of left parts closed under the carries, together with the counter body, would prove that <code>1 1</code> never comes under the head in state D.</p>"
     ]
    },
    {
@@ -156,10 +180,11 @@
    {
     "id": "regions",
     "eyebrow": "The structure",
-    "heading": "Two patterns and a few defects",
+    "heading": "A counter in disguise",
     "html": [
      "<p>Almost all of the tape is one of two periodic words: <code>00100101</code> (single 1s) and <code>11111010</code> (blocks of five 1s). At 1.6&middot;10<sup>9</sup> steps the tape is 62,321 cells long and holds 14,968 single 1s, 4,141 blocks of five and only 48 other blocks (of 3 to 13 ones).</p>",
-     "<p>Sweeping right in state E or D, the head turns <code>00100101</code> into a rotation of <code>11111010</code>, one word every 8 steps; Lean proves this for any number of words. The two regions grow and shrink in turn while the whole tape grows like the square root of the step count.</p>"
+     "<p>Sweeping right in state E or D, the head turns <code>00100101</code> into a rotation of <code>11111010</code>, one word every 8 steps; Lean proves this for any number of words. The two regions grow and shrink in turn while the whole tape grows like the square root of the step count.</p>",
+     "<p><b>What the defects are.</b> Read the tape each time the head, in state B, has just reached its right end, two cells at a time (<code>01</code> = P, <code>11</code> = Q), and group it as P<sup>p</sup>Q<sup>q</sup>. The long runs are the word W = PPQQ, and between them sit digits a = P<sup>2</sup>Q<sup>5</sup>, b = P<sup>2</sup>Q, c = P<sup>3</sup>Q<sup>4</sup>, d = P<sup>4</sup>Q<sup>3</sup> and walls P<sup>2</sup>Q<sup>3</sup>. Each pass of the head steps the lowest digit a &rarr; b &rarr; c &rarr; d &rarr; a and carries left on d &rarr; a and a &rarr; b: a binary counter with four-valued digits, as in the machine with the same table, <a href=\"../1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/explainer.html\">1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC</a>. A carry that runs off the top digit reaches a short irregular stretch at the left end of the tape (the head gets there only at steps 89,810, 29,550,873 and 875,073,355 in the first 3&middot;10<sup>9</sup>).</p>"
     ]
    },
    {
@@ -167,7 +192,9 @@
     "eyebrow": "Does it halt?",
     "heading": "Open",
     "html": [
-     "<p>The machine stops only when the head, in state D, reads two 1s in a row. The sweeps never do; a halt would have to come from one of the defects or from a turn at an end of the tape. The plain C simulator runs 10<sup>11</sup> steps without a halt. How the defects move has not been worked out.</p>"
+     "<p>The machine stops only when the head, in state D, reads two 1s in a row. The sweeps never do.</p>",
+     "<p><b>A shape screen.</b> If the counter could halt when its runs are short or its digits are different, no invariant that ignores the lengths would work (that is the case for the neighbour <a href=\"../1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/explainer.html\">1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB</a>, whose short counter tapes halt). Here, 4,400 tapes of the counter shape, made by cutting every run of the real tape to one or two words and scrambling the digits, or written at random, all ran 2&middot;10<sup>7</sup> to 10<sup>8</sup> steps without halting. Halts appeared only when groups that the run shows only at the left end were put into the middle.</p>",
+     "<p>So the counter itself looks harmless, and the open part is the left end: which short stretches can appear there, and what a carry arriving from the counter does to them. Generic closed-set searches did not find an invariant; one written by hand for the counter tokens is the next step. The plain C simulator runs 10<sup>11</sup> steps without a halt, the accelerated simulator 2.17&middot;10<sup>13</sup>.</p>"
     ]
    },
    {
@@ -182,5 +209,5 @@
    }
   ]
  },
- "summary": "The tape is two periodic regions (00100101 and 11111010) with a few dozen defects; rightward sweeps convert one into the other a word at a time (proved in Lean), the region sizes oscillate, the tape grows like sqrt(steps). Halts only if D reads 1 1. No halt in 10^11 steps. Accelerated run: no halt in 2.17e13 steps."
+ "summary": "A binary counter with four-valued digits on a periodic background (the reading of its same-table sister 1RB---_0RC1RA_...), plus a short left part changed only by carries off the top. Halts only if D reads 1 1. Shape screen: no halt in 4,400 scrambled or random counter tapes, so the open part looks like the left end alone; no closed set found. No halt in 10^11 steps; accelerated run: no halt in 2.17e13 steps."
 }
