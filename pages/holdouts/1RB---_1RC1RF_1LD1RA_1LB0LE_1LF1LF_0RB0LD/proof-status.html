@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The machine is a base-4 counter whose digits are defects in a periodic background. Lean proves its rounds for all block lengths; the collisions of digits, which happen because the blocks between them run out at a critical rate, are only described empirically, and a tape of the same shape is proved to halt, so a proof has to follow the block lengths exactly.</p>
+      <p>Lean proves that this machine halts from blank tape if and only if <a href="../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> does (<code>R04.halts_iff</code>): a joint machine with a third tape symbol for the cells where the two tapes differ runs both, step for step up to a three-step detour, so the two holdouts are one open question. The deepest run of the other machine, about 10<sup>70169</sup> steps without a halt (trusted Python), is therefore also a run of this one of about 3&middot;10<sup>70168</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -134,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The four sweeps</h3>
         <p>The pass to the right (state B) turns a block of the background into 1s; the pass back writes the background again in one of three phases, by its state: D writes 010, E writes 001, F writes 100. For all block lengths. The state of the pass back is how a carry (or its absence) travels to the left.</p>
         <p class="where"><code>sweep_right</code>, <code>sweep_left_D</code>, <code>sweep_left_E</code>, <code>sweep_left_F</code>, <code>lean/Rules.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Halts if and only if 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- halts</h3>
+        <p>With 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---'s states renamed F, A, B, C, D, E to A-F, the two tables differ only in C1 and E1. A joint machine runs <a href="../1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/explainer.html"><code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code></a> and <a href="../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> on one tape with a third symbol, a mark for a cell where the first has 1 and the second 0 (C reading 1 makes one; on the pass back E uses them up). Every step of it is one step of the first machine and one or three of the second, and a closed tape language (3-cell automata, 134 abstract configurations, checked by <code>decide</code>) shows that a mark is read only where the two agree, so the joint machine stops only where both halt. So the two holdouts are one question; the equal tapes at every left turn seen by the equivalence screen follow the same picture. Kernel only, no <code>native_decide</code>.</p>
+        <p class="where"><code>R04.halts_iff</code>, <code>holdouts/R04-pair/lean/Pair.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -181,11 +187,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran with blocks of 3 cells, from blank tape for 1201 seconds and reached step 3.19&times;10<sup>314</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 23 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD 3 1201</code>; <code>holdouts/regaccel.json</code></p>
       </div>
-      <div class="card">
-        <h3>Same tapes as 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- at every left turn</h3>
-        <p>At every left turn of the head (a new leftmost cell after a new rightmost one) the whole tape equals that of <a href="../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> at its corresponding turn (29 of 30 left turns, all but the first, through 2·10<sup>11</sup> steps of each machine; <code>tools/c/tapeeq.c</code>). The tables agree up to the renaming A→F, B→A, C→B, D→C, E→D, F→E except in C1 and E1, and both halt only on reading a 1 in corresponding states. If the relation holds forever, the two machines halt together and the 10<sup>70,169</sup>-step run of the other machine applies here. Observed, not proved.</p>
-        <p class="where"><code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code></p>
-      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -218,7 +219,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/lean/check.sh
 python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/rules.py   # re-proves the rounds (symtm)
-python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/counter.py 1e10   # the counter rule against the C simulator</code></pre>
+python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/counter.py 1e10   # the counter rule against the C simulator
+holdouts/R04-pair/lean/check.sh    # R04.halts_iff, the pair halts together
+node holdouts/R04-pair/py/check_layers.js    # the explainer&#x27;s four-layer panel: X, Y and J side by side, and the closed language</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean now proves whole rounds, not just sweeps: from a round start <code>A&gt; (10)^4 110 (10)^N 10010 T</code>, for every N in a residue class mod 4 and the short or long tail T, the machine reaches the next round start, with an exact step count (four branches: N &rarr; (3N+5)/2, 9N/4 + 24, 11N/4 + 47/2 (with the tail's length), (3N+10)/2). Chaining them from blank tape, Lean's kernel proves that the machine reaches the round with N = 19,199 at exactly step 1,842,640,229 without halting. The tail keeps changing shape (a new one appears at N = 19,199), so the rounds do not yet close into a single map whose orbit decides the question."
  ],
@@ -104,6 +104,12 @@
    "title": "No halt in the first 1.15&middot;10<sup>12,116</sup> steps (accelerated run, best mode)",
    "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with a back symbol, no Collatz rules from the start. It runs 4,215,000 macro steps from blank tape without a halt, in 48 seconds. That is more than 1.15&middot;10<sup>12,116</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
    "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- --replay '6b:c@0' --macro 4215000</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The fractal-in-bouncer recipe does not fit",
+   "text": "busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine (the mirror of 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---, same table) has neither. It crosses its whole tape 20 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700), and on the shared table the block family X(n) comes back by a fixed rule only for n = 0 mod 4; for half of the values of n up to 58 it does not come back within 3&middot;10<sup>11</sup> steps.",
+   "where": "<code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>xreturn.py</code>"
   },
   {
    "level": "open",

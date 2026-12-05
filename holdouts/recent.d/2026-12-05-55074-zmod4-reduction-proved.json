@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "reduction",
+ "title": "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA: a phase depends on z only through z mod 4 (Lean); no halt in 10<sup>319</sup> steps (kernel) and 10<sup>1763</sup> steps",
+ "text": "The stand-in zero block of the 900-phase run is now a theorem: the sweeps are proved for every k, and the phase end is a chain of moves none of which looks at k (bounded walks left of the block of 1s, passes over the whole block, F passes back as in a sweep), so one run of the walks on the stack decides the phase for every z of the residue. Chained from blank tape: 900 phases checked by Lean's kernel, 5000 phases by compiled code.",
+ "rests": "lean",
+ "machines": [
+  "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA"
+ ]
+}

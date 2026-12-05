@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Near the right end of the tape it runs a simple countdown that turns one block into another; each time the countdown ends, a long sweep sets up a new one about three times as long.</p>
-    <p class="asof">Status as of 15 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -181,6 +181,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>12</sup> steps</h3>
         <p>A direct C simulator on blocks of 16 cells (a full table for every block, state and side of entry; checked against <code>tools/c/tmrun.c</code>: the same number of 1s on the tape after 3·10<sup>8</sup> steps) runs 10<sup>12</sup> steps from blank tape without a halt; the tape then spans about 2.4 million cells.</p>
         <p class="where"><code>c/mrun.c</code> of 1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB</p>
+      </div>
+      <div class="card">
+        <h3>The fractal-in-bouncer recipe does not fit</h3>
+        <p>busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine has neither. It crosses its whole tape 5 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700): between full sweeps it works in a stack of countdown units at the right end. The number of runs on its tape only grows at every checkpoint, from 150 at 8.9&middot;10<sup>6</sup> steps to 471,016 at 3.8&middot;10<sup>28</sup>, so it never comes back to a family with a bounded number of blocks.</p>
+        <p class="where"><code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>runcount.py</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 1.09&times;10<sup>19</sup> steps (exact macro run)</h3>

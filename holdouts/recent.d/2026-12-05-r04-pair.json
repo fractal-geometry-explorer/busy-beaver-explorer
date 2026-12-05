@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "reduction",
+ "title": "R04: the base-4 counter pair halts together, proved in Lean",
+ "text": "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD halts from blank tape if and only if 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- does (<code>R04.halts_iff</code>, kernel only, <code>holdouts/R04-pair</code>). Renamed, the tables differ in two transitions. One joint machine runs both on a tape with a third symbol, a mark for each cell where the first has 1 and the second 0; each of its steps is one step of the first and one or three of the second, and a closed tape language with 134 abstract configurations shows that marks are read only where the two agree. The two holdouts are one open question, and the second machine's run to 10<sup>70169</sup> steps (trusted) now covers the first.",
+ "rests": "lean",
+ "machines": [
+  "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD",
+  "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---"
+ ]
+}

@@ -208,6 +208,10 @@ the kernel, in 10,000,000 by `native_decide`. Lean (`lean/Rules.lean`, kernel): 
 (`tools/c/triage.c`): no halt in 1,000,000,000 steps. Python (`py/accel.py`): no halt in 10^2000 steps; (`py/accel2.py`, same rules applied locally): no halt in 10^7387 steps; (`py/accel3.py`, lazy timers, checked against `accel2.py`): no halt in 10^70169 steps. Lean (`lean/Perturbed.lean`, `native_decide`): two
 tapes of the counter form with short timers halt, so the tape shape alone does not decide the question.
 
+## Halts together with `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD` (5 December 2026)
+
+`../R04-pair/lean/Pair.lean`, kernel only: this machine halts from blank tape if and only if `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD` does (`R04.halts_iff`; X = `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD`, Y = `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---`). With Y's states renamed F, A, B, C, D, E to A-F, the two tables differ only in C1 (`1RA` against `0RA`) and E1 (`1LF` against `1LD`). A joint machine on one tape with a third symbol, a *mark* for a cell where X has 1 and Y has 0, runs both: every step of it is one step of X and one or three of Y, and a closed tape language of 134 abstract configurations shows that marks are read only where the two machines agree, so the joint machine can stop only where both halt. The two holdouts are one open question, and this machine's run to 10^70,169 steps without a halt is now also a run of X of about 3·10^70,168 steps. See [`../R04-pair/README.md`](../R04-pair/README.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html`](../../pages/holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html)

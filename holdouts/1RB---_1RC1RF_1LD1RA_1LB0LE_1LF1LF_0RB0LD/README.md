@@ -140,6 +140,10 @@ python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/forecast.py test  
 python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/forecast.py run saved 36 3 3.3e6 900 out.pkl
 ```
 
+## Halts together with `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` (5 December 2026)
+
+`../R04-pair/lean/Pair.lean`, kernel only: this machine halts from blank tape if and only if `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` does (`R04.halts_iff`; X = `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD`, Y = `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---`). With Y's states renamed F, A, B, C, D, E to A-F, the two tables differ only in C1 (`1RA` against `0RA`) and E1 (`1LF` against `1LD`). A joint machine on one tape with a third symbol, a *mark* for a cell where X has 1 and Y has 0, runs both: every step of it is one step of X and one or three of Y, and a closed tape language of 134 abstract configurations shows that marks are read only where the two machines agree, so the joint machine can stop only where both halt. The two holdouts are one open question; so Y's run to about 10^70,169 steps without a halt (`py/accel3.py` in Y's folder, trusted) is also a run of this machine of about 3·10^70,168 steps (each step of the joint machine is one step of X and at most three of Y). See [`../R04-pair/README.md`](../R04-pair/README.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/explainer.html`](../../pages/holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/explainer.html)

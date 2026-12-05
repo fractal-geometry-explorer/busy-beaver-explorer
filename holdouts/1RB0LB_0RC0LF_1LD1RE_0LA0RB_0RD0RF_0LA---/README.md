@@ -277,6 +277,18 @@ The question looks like a property of exact arithmetic along the whole word, not
 <!-- T23b-junk-geometry:end -->
 
 
+## The six B1 variants (5 December 2026)
+
+The mutation map found six changes of B1 (a transition used all the time) that its cheap deciders leave open, more
+than for any other bulk transition but one. `py/b1variants.py` writes `lean/B1Variants.lean`, the visit law of each
+variant (Lean, 109 theorems). Only the digit rule and the `1011` rule use B1. With B1 = 0LD the law is this
+machine's. With B1 = 0LB, 1LD, 1LF, 1RD or 1RF a visit leaves `100` unchanged and passes on (`vis_100`: `100 s` →
+`100 s'`, not `000 s'`), so the blocks stop counting and the run becomes a sync bouncer counter. busycoq's BB6 branch
+decides all six (0LD equivalent to this machine, `Eqv_Misc.v` TM61; 0LB, 1LD, 1LF, 1RF never halt,
+`SBCv2_6x2_solved.v`; 1RD via `Eqv_v2.v` TM1275). No argument over the family covers this machine. Details and the
+D1 family of `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB`, which is the same kind of odometer with a base-3 digit:
+[bulk-variant-families.md](../recent-proofs/followup/bulk-variant-families.md).
+
 ## Events, third round
 
 The reference's event theorems (`../1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---/py/events.py`) prove here unchanged (`lean/Events.lean`,
@@ -302,6 +314,7 @@ A junk event after a digit needs geometry G and a count of 4 to 7 at its first b
 tools of the batch are in `../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/` (`gcc -O2 -o X X.c`): `ymax.c` (turns of
 the busiest cell between end extensions), `chg.c` (change counts per cell between events), `usage.c` (transition
 counts), `lockstep.c` (two machines side by side), `trlog.c` (every use of one transition), `longrun.c` (a long run).
+`py/b1variants.py` writes `lean/B1Variants.lean` (the visit laws of the six B1 variants, run from the repository root).
 
 
 ## First look

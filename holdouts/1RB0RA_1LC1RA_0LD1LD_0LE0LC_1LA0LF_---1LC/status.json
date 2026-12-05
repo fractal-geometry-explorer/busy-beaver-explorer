@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 12 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves, for every size and with any tape around them, the four moves of a unit <code>(10)^x 00 (10)^y 110 0 1^w 0</code>: its cycle with six blank cells to the left, its slower cycle against a wall of 1s, its turn into a wall when y is 0, and the return that makes a wall a unit again. What happens where two units meet is known only from simulation. An exact run-length simulator with phase jumps runs 5.1&middot;10<sup>36</sup> steps without a halt."
  ],
@@ -86,6 +86,12 @@
    "title": "Where units meet",
    "text": "How a unit is entered after a turn, how it freezes when its blank cells run out and when it goes on against the wall depend on a few cells at the joints. Classing every left turn of the head by the cell runs around it gives 387 classes in 1.5 million events up to 10<sup>28</sup> steps, the same 387 as up to 10<sup>20</sup>. They have not been written down as rules.",
    "where": "README, section &ldquo;Where units meet&rdquo;"
+  },
+  {
+   "level": "trusted",
+   "title": "The fractal-in-bouncer recipe does not fit",
+   "text": "busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine (the mirror of 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB, same table) has neither. It crosses its whole tape 6 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700), working between full sweeps in a counter at one end, and on the shared table the number of runs on the tape keeps growing (to 471,016 at 3.8&middot;10<sup>28</sup> steps), so no family with a bounded number of blocks recurs.",
+   "where": "<code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>runcount.py</code>"
   },
   {
    "level": "open",
