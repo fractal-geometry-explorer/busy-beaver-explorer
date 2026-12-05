@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "evidence",
+ "title": "The defect sea's end zone is not linear, so its copy bits are not a linear recurrence",
+ "text": "In both defect-sea machines the bulk is linear over GF(2) (V -> V/(1+z), Lean), and the machine halts only if the bulk sends the end zone 303 copy bits in a row. If the zone were affine too, the whole system would be linear and the run could be searched by polynomial powering. A superposition test on the real machines (flip two bulk slots, run the four combinations, XOR the tapes) says no: the XOR is 0 in the bulk in all 51 trials and nonzero in the zone in 50, usually two trips after the flips, and the higher differences are nonzero too. The cause is the tape length mod 3: the zone's next move depends on the received bit and on that phase, which earlier bits set.",
+ "rests": "computation (superposition test on the real machines, py/linearity.py)",
+ "machines": [
+  "1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD",
+  "1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC"
+ ]
+}
