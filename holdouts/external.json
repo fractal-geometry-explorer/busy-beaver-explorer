@@ -599,6 +599,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -2048,6 +2063,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -2160,6 +2190,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -3055,6 +3100,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -3082,6 +3142,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -3480,6 +3555,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -3595,6 +3685,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -4421,6 +4526,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -4714,6 +4834,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -5021,6 +5156,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -5178,6 +5328,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -5709,6 +5874,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -5776,6 +5956,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -5840,6 +6035,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -5862,6 +6072,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -6809,13 +7034,40 @@
    },
    "dm_onesided": {
     "pr": 68,
-    "commit": "32b72d0",
+    "commit": "89cebc9",
     "date": "5 December 2026",
     "path": "Accelerations/OneSidedWordStackReduction/M_1RB0RC_1LC1RF_1RE0LD_1LC1LA_HHH1RD_0RB0RA.lean",
-    "build_failed": {
+    "build_failed_at_first_head": {
      "lean": "v4.35.0-rc4",
      "date": "5 December 2026",
      "at": "32b72d0"
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "89cebc9",
+     "theorem": "BusyBeaver.M_1RB0RC_1LC1RF_1RE0LD_1LC1LA_HHH1RD_0RB0RA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "note": "The first head (32b72d0) did not build; DeepMind's fix 89cebc9 (an explicit tail argument in three noAdjNonPrim recursions) builds here.",
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -7652,6 +7904,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -8026,6 +8293,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -9002,6 +9284,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -9052,6 +9349,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -9345,6 +9657,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -9702,6 +10029,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -10408,6 +10750,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -10989,13 +11346,40 @@
    },
    "dm_onesided": {
     "pr": 68,
-    "commit": "32b72d0",
+    "commit": "89cebc9",
     "date": "5 December 2026",
     "path": "Accelerations/OneSidedWordStackReduction/M_1RB1LF_1LC0RD_HHH1LD_1RB1RE_1LA0LB_0LA0LE.lean",
-    "build_failed": {
+    "build_failed_at_first_head": {
      "lean": "v4.35.0-rc4",
      "date": "5 December 2026",
      "at": "32b72d0"
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "89cebc9",
+     "theorem": "BusyBeaver.M_1RB1LF_1LC0RD_HHH1LD_1RB1RE_1LA0LB_0LA0LE.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "note": "The first head (32b72d0) did not build; DeepMind's fix 89cebc9 (an explicit tail argument in three noAdjNonPrim recursions) builds here.",
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -11617,13 +12001,40 @@
    },
    "dm_onesided": {
     "pr": 68,
-    "commit": "32b72d0",
+    "commit": "89cebc9",
     "date": "5 December 2026",
     "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RA_1RCHHH_1RD0LD_1LE1RF_0RA1LD_0RC0LC.lean",
-    "build_failed": {
+    "build_failed_at_first_head": {
      "lean": "v4.35.0-rc4",
      "date": "5 December 2026",
      "at": "32b72d0"
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "5 December 2026",
+     "at": "89cebc9",
+     "theorem": "BusyBeaver.M_1RB1RA_1RCHHH_1RD0LD_1LE1RF_0RA1LD_0RC0LC.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "note": "The first head (32b72d0) did not build; DeepMind's fix 89cebc9 (an explicit tail argument in three noAdjNonPrim recursions) builds here.",
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -12665,6 +13076,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -12697,6 +13123,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -13380,6 +13821,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   },
@@ -13866,6 +14322,21 @@
       "Classical.choice",
       "Quot.sound"
      ]
+    },
+    "main": {
+     "commit": "ab67d84",
+     "merge": "ab67d84",
+     "date": "5 December 2026",
+     "identical": true,
+     "rechecked": {
+      "lean": "v4.35.0-rc4",
+      "date": "5 December 2026",
+      "axioms": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
     }
    }
   }
