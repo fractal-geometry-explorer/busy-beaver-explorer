@@ -23,21 +23,88 @@ step 600,057,656  ... a^772 0   a^501 1 a^1032 0^3 a^2540 1 a^1041 0^3 a^34 1^2
 step 600,076,460  ... a^772 0   a^501 1 a^1033 0   a^2539 1 a^1042 0^3 a^36 1^2
 ```
 
+## The counter (December 2026)
+
+**Same table as a decided machine, but for one transition.** busycoq's `Sk1Class2_v2.v` proves that
+1RB0LE_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- (its TM10, Skelet-1-like class 2) never halts. This machine differs from
+it only in A1 (0LC instead of 0LE). The holdout 1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA--- runs this same table
+from state D (mirrored, states renamed), so everything below holds for both; `py/counter.py check-pair` checks the
+correspondence of the tables.
+
+At each *K-configuration* (B on the blank cell right of the visited tape) the tape reads, left to right,
+
+```
+J  digit_{n-1} ... digit_1 digit_0  (10)^a 0 0 0 (10)^b  B>
+```
+
+with a left end J and digits `(10)^u 0 (10)^(v-1) 1` (a 1) or `(10)^u 0 0 0 (10)^(v-1) 1` (a 0), the least
+significant next to `(10)^a`. These are TM10's digits `d1 u v` and `d0 u v`. The digits are a binary counter, and one
+sweep adds one:
+
+- **Carry** (proved in Lean for every digit list, `carry` in `lean/Counter.lean`): the leading digits 1 become 0
+  (v loses one), the first digit 0 becomes 1 (u gains one, v loses one), a gains one and b gains two. It takes
+  exactly 32 + 8a + 8b + (8u + 4v for each passed digit) + 4v of the stopping digit steps. Hypotheses: every passed
+  digit has u >= 2 and v >= 2, and the stopping digit has v >= 2.
+
+That is TM10's rule `M_spec`, with one more hypothesis. **This is where the machines differ.** When the carry passes a
+digit 1 with u = 1, TM10 reads A1 = 0LE and goes on to the left. Here A1 = 0LC: C reads the next cell, a 1, and turns
+right. The digit acts as a *wall*: the counter below it overflows as if the tape ended there. TM10's own proof never
+meets this case, because in TM10 such digits are passed like any other.
+
+The other special sweeps are those of TM10:
+
+- **Drop**: the stopping digit has v = 1; it merges with the digit below it (TM10's `Mdrop_spec`).
+- **Overflow**: every digit is 1; the carry reaches the left end J, and a new digit list is written (TM10's
+  `O_spec`, with this machine's own J instead of TM10's fixed `1 0 0 1`).
+- **Rare**: a passed digit has v = 1. From A this happens 7 times, the last before 10^15 steps; from D it keeps
+  happening near the top of the tape.
+
+**Accelerated exact run.** `py/counter.py` runs the counter: it computes when the next special sweep comes (each digit
+flips on an arithmetic progression of sweeps), jumps there in closed form, step count included, and runs the special
+sweep on a run-length tape with the real transition table. On the first 2·10^9 steps it gives every K-configuration
+exactly as a direct simulation does, step counts included (`py/counter.py verify`, `c/ksim.c`), for both start
+states. In 15 minutes each:
+
+| start | machine | no halt in the first | digits at the end |
+|---|---|---|---|
+| A | 1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- | 2.6·10^1067 steps (2^1746 sweeps) | 1,769 |
+| D | 1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA--- | 2.2·10^691 steps (2^1131 sweeps) | about 1,150 |
+
+(`data/counter_runs.json` has the exact step counts.) These are bounded runs and prove nothing about later steps.
+
+**A counter of counters.** From A, after about 10^15 steps the left end is fixed,
+`J = 1 0 0 1 (10)^113 0 1 (10)^355 1`, and so are the six most significant digits, (0, 0, 159), (1, 1, 2621),
+(0, 41, 2529), (0, 1106, 3527), (0, 1958, 8620), (0, 847, 8508) as (bit, u, v). The digit (1, 1, 2621) is a wall.
+Below these, a few digits count slowly: over the 2,612 overflows after 10^40 steps in a two-minute run, they changed
+exactly once every 256 overflows of the counter below them. The halting transition F1 needs F to read a 1; in a
+carry sweep F only ever reads 0s (the Lean rule runs to its end), so a halt could only come in a special sweep.
+
+**Why busycoq's proofs of this class do not carry over.** `Sk1Class2_v4.v` (TM12) proves a *halt*: it runs a
+composition of one-call segments up to the halting call and checks it by computation. Nothing here points to a halt
+within reach. `Sk1Class2_v2.v` (TM10) proves non-halting with a closed invariant on the digit list (`INV`: fuel
+conditions v >= R + 1, where R counts the carries still to come, and parities). That is the right kind of proof, but
+its invariant assumes that every digit 1 can be passed. Here walls cut the counter into segments, and the overflow of
+a segment writes into the segment above it.
+
 ## Halting
 
 The only halting transition is F1. `bbtools.ctl` finds closed tape languages (windows of 2 to 6 cells) that cover the run but still allow halts, with only a local constraint near the head: at K = 6 the head cell and the cells to its right read `110101` or `110110`.
 
 ## Status
 
-**Open.** Lean: only the generated `lean/Blank.lean` (halting configurations; no halt in 10^4 steps by the kernel, 10^7 by `native_decide`).
+**Open.** Lean: the generated `lean/Blank.lean` (halting configurations; no halt in 10^4 steps by the kernel, 10^7 by
+`native_decide`), and the carry rule for every digit list (`lean/Counter.lean`, from the pieces in `lean/Pieces.lean`,
+generated by `lean/pieces.py`). The counter-level accelerator ran to 2.6·10^1067 steps without a halt.
 Deciders tried without success: `bbtools.ctl` with windows K = 2..6 (no closed language without halts), `ngramcps`
 with widths 2..6, plain and with `-H 2`, `-H 3`, `-U`.
 
 ## For later
 
-- Write the per-sweep rule as an operation on the segment list (marker toggles = binary increment, with the
-  fuel y of each segment), check it for many sweeps, then find what happens when a fuel runs out.
-- Look at which marker configuration would put F on a 1 followed by `10101`/`10110`.
+- Prove the drop, the wall and the overflow at this J in Lean, as `Mdrop_spec` and `O_spec` are in Sk1Class2_v2.
+- Find an invariant in the style of Sk1Class2_v2's `INV` that allows walls: per segment between walls, fuel
+  conditions like v >= R + 1 with R counted inside the segment, and a rule for what the overflow of a segment writes
+  into the segment above. `py/counter.py` gives the special sweeps to test candidates on.
+- From D, classify the rare sweeps near the top (a passed digit with v = 1); they keep happening there.
 
 ## Deep exact run
 

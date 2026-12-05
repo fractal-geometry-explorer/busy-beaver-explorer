@@ -57,9 +57,34 @@ follow the rule with exactly this step count. The other 330 are events:
 So the machine is a binary counter whose digits carry two block lengths. b counts how often a digit went 0 to 1, and
 c runs down each time it went 1 to 0. The events (merge and end) are rare and are what keep the list changing.
 
+## The counter, run far (December 2026)
+
+This machine's table is the table of 1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- with the tape mirrored and the
+states renamed (A→D, B→A, C→B, D→C), started in what is that machine's state D. So the two holdouts run the same
+counter from two different starts. The counter is worked out in
+[that machine's README](../1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/README.md#the-counter-december-2026). In this machine's orientation:
+
+- the tick above is that README's carry rule, proved there in Lean for every digit list (`H83065.carry` in
+  `../1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/lean/Counter.lean`, for the mirrored table; the renaming is checked by `py/counter.py check-pair`, not in
+  Lean);
+- the *merge* events are drops (a digit whose c runs out merges with its neighbour, busycoq Sk1Class2_v2's
+  `Mdrop_spec`);
+- the *end* events are overflows: the carry passes every digit, or reaches a *wall*, a digit 1 whose first block is a
+  single `10`. Busycoq's TM10 (Sk1Class2_v2), which differs from this table in one transition, passes such a digit;
+  this table turns the carry back there, and the digits below overflow as if the tape ended.
+
+`py/counter.py` in that folder jumps from special sweep to special sweep in closed form and runs each special sweep
+on the real table; it matches a direct simulation exactly to 2·10^9 steps. From this machine's start it ran 15
+minutes to **step 2.2·10^691 (2^1131 sweeps) without a halt** (`python3 holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/py/counter.py run D 900`;
+exact count in `../1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/data/counter_runs.json`). This is a bounded run and says nothing about later steps.
+
+Unlike the other start, here sweeps that pass a digit whose fuel is down to its last unit (rare events) keep happening near the far end of the
+tape all along. Neither busycoq proof of the class carries over directly: the halting method of `Sk1Class2_v4.v`
+needs a halt within reach, and the invariant of `Sk1Class2_v2.v` assumes that every digit 1 can be passed.
+
 ## Status
 
-**Open.** What the blocks do over many sweeps (where the units go, when the first block is cut off, and what happens when a block empties) has not been reduced to a rule. The machine can halt only in F reading 1 (`step_none_iff`); no configuration of the block list is known that leads there.
+**Open.** The tick is proved for every digit list (in the mirrored table, see above), and the events are classified (drop, overflow, wall, rare), but no invariant over all of them is known, and the overflow and wall events are not proved as rules. The machine can halt only in F reading 1 (`step_none_iff`); no configuration of the block list is known that leads there.
 
 ## Proved in Lean
 
