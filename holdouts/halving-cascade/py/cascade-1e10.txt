@@ -1,0 +1,24 @@
+1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF
+  first 3 big blocks: period 16 over 51488 sweeps, growth per period [[16, 4, 4, 51472]], last [53804, 13456, 13455]
+  first 4 big blocks: period 32 over 51488 sweeps, growth per period [[32, 8, 8, 4, 51456]], last [53804, 13456, 13455, 6768]
+  first 5 big blocks: period 64 over 51488 sweeps, growth per period [[64, 16, 16, 8, 4, 51424]], last [53804, 13456, 13455, 6768, 3370]
+  first 6 big blocks: period None over 51488 sweeps, growth per period None, last None
+  first 7 big blocks: period None over 51133 sweeps, growth per period None, last None
+  51488 sweeps; skeleton [14, 8, 9, 8, 5, 11, 'deep', 8, 5, 'deep', 8, 8, 14, 8, 'deep', 8] (agreement 1.000000); tail {15: 0.1875, 18: 0.1875, 22: 0.15625, 30: 0.08541796146674953, 50: 0.04288377874456184, 100: 0.011614356743318831, 150: 0.004253418272218769}
+  walls: {'0^2 from left': {'A': 247630, 'B': 238682}, '0^2 from right': {'A': 240, 'F': 33}, '0^3 from right': {'A': 155496}, '0^4 from right': {'A': 168, 'F': 24}}
+1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC
+  first 3 big blocks: period 16 over 42006 sweeps, growth per period [[16, 4, 4, 41990]], last [43868, 11004, 10960]
+  first 4 big blocks: period 32 over 42006 sweeps, growth per period [[32, 8, 8, 4, 41974]], last [43868, 11004, 10960, 5478]
+  first 5 big blocks: period 64 over 42006 sweeps, growth per period [[64, 16, 16, 8, 4, 41942]], last [43868, 11004, 10960, 5478, 2740]
+  first 6 big blocks: period 128 over 42006 sweeps, growth per period [[128, 32, 32, 16, 8, 8, 41878]], last [43868, 11004, 10960, 5478, 2740, 2893]
+  first 7 big blocks: period None over 41122 sweeps, growth per period None, last None
+  42006 sweeps; skeleton [14, 8, 9, 8, 5, 11, 'deep', 8, 5, 'deep', 8, 8, 14, 8, 'deep', 8] (agreement 1.000000); tail {15: 0.18749702423463316, 18: 0.18749702423463316, 22: 0.10155692043993715, 30: 0.07786982811979241, 50: 0.038946817121363615, 100: 0.007856020568490215, 150: 0.0028329286292434414}
+  walls: {'0^2 from left': {'A': 180323, 'D': 367755, 'F': 187398}, '0^2 from right': {'E': 12, 'F': 113}, '0^3 from left': {'D': 1, 'F': 1}, '0^3 from right': {'F': 112733}, '0^4 from right': {'E': 7, 'F': 64}, '0^5 from right': {'F': 2}}
+1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE
+  first 3 big blocks: period 16 over 51478 sweeps, growth per period [[16, 4, 4, 51462]], last [53800, 13426, 13428]
+  first 4 big blocks: period 32 over 51478 sweeps, growth per period [[32, 8, 8, 4, 51446]], last [53800, 13426, 13428, 6712]
+  first 5 big blocks: period 64 over 51478 sweeps, growth per period [[64, 16, 16, 8, 4, 51414]], last [53800, 13426, 13428, 6712, 3391]
+  first 6 big blocks: period None over 50735 sweeps, growth per period None, last None
+  first 7 big blocks: period None over 50149 sweeps, growth per period None, last None
+  51478 sweeps; skeleton [14, 8, 9, 8, 5, 11, 'deep', 8, 5, 'deep', 8, 8, 14, 8, 'deep', 8] (agreement 1.000000); tail {15: 0.18749757177823537, 18: 0.18749757177823537, 22: 0.15626092699794086, 30: 0.08865923307043785, 50: 0.046155639302226194, 100: 0.011597187147907844, 150: 0.00419596720929329}
+  walls: {'0^2 from left': {'A': 253486, 'F': 264269}, '0^2 from right': {'E': 3, 'F': 52}, '0^3 from right': {'F': 168834}, '0^4 from right': {'E': 2, 'F': 34}}

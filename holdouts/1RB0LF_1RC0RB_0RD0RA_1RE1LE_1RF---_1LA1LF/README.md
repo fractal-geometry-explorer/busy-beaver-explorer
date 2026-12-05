@@ -30,10 +30,25 @@ and whose low digits are a churning mess at the far end.
 ## What is proved
 
 - Lean, kernel only (`lean/Blank.lean`, generated): the halting configurations (`step_none_iff`) and no halt in the first 10,000 steps; with `native_decide`, none in the first 10<sup>7</sup>.
-- Lean, kernel only (`lean/Rules.lean`, written by `py/rules.py`): the shift rules of the leftward sweeps across `(10)^n` (state A) and `(01)^n` (state F) (`shift_l_A_10`, `shift_l_F_01`).
+- Lean, kernel only (`lean/Rules.lean`, written by `py/rules.py`): the shift and parity rules of the rightward sweeps and the start of a halt (section Decode), and the shift rules of the leftward sweeps across `(10)^n` (state A) and `(01)^n` (state F) (`shift_l_A_10`, `shift_l_F_01`).
 - C (`tools/c/triage.c`, trusted): no halt in the first 10<sup>9</sup> steps.
 
 Everything else above is measured on runs (heuristic), not proved.
+
+## Decode (5 December 2026)
+
+Shared write-up with 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC and 1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE: [`../halving-cascade/README.md`](../halving-cascade/README.md).
+The first five blocks of the cascade are an exact driver: at every sweep from step 2·10^7 to 10^10 their shape
+repeats every 64 sweeps and they grow by exactly 64, 16, 16, 8 and 4 cells per 64 sweeps (a binary counter whose
+digit j moves once every 2^j sweeps). The same driver, with the same 16-sweep pattern of where each sweep turns,
+runs in all three machines; 3 of every 16 sweeps go past it into the irregular end, and that is where the machines
+differ. Trusted computation (`holdouts/halving-cascade/py/cascade.py`), not proved.
+
+Moving right, B and C cross copies of `10` and each copy swaps them (`parity_B_10`, `parity_C_10`; A and B cross
+`01` the same way): a rightward sweep carries the parity of every block it crosses, which is why the sizes halve. A
+halt needs `C> 0 0 1`, so a rightward sweep entering a run of three or more 0s from its left end (`halt_B_wall3`:
+`B> 1 0 0 0 1`, `halt_A_wall4`: `A> 0 0 0 0 1`); in 10^10 steps that never happens, while such walls are hit from the
+right about 155,000 times.
 
 ## Open
 

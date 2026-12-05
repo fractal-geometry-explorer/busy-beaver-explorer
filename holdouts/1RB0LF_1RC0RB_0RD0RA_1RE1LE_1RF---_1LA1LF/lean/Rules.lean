@@ -24,4 +24,64 @@ theorem shift_l_F_01 (n : Nat) (L R : Tape) :
     cross_l trans c0 (n) (L) (R)
   exact steps_congr trans (a := (n) * 2) (by omega) (h0)
 
+/-- Shift rule: in state B the head crosses n copies of 1010 rightward, 4 steps per copy, leaving 0101 behind. -/
+theorem shift_r_B_1010 (n : Nat) (L R : Tape) :
+    steps (4 * n) ⟨L, rep (n) [true, false, true, false] (R), .B⟩ = some ⟨rep (n) [true, false, true, false] (L), R, .B⟩ := by
+  have c0 : ∀ L R : Tape, steps 4 ⟨app [] L, app [true, false, true, false] R, .B⟩ = some ⟨app [] (app [true, false, true, false] L), R, .B⟩ := fun _ _ => rfl
+  have h0 : steps ((n) * 4) ⟨L, rep (n) [true, false, true, false] (R), .B⟩ = some ⟨rep (n) [true, false, true, false] (L), R, .B⟩ :=
+    cross_r trans c0 (n) (L) (R)
+  exact steps_congr trans (a := (n) * 4) (by omega) (h0)
+
+/-- Shift rule: in state C the head crosses n copies of 1010 rightward, 4 steps per copy, leaving 0101 behind. -/
+theorem shift_r_C_1010 (n : Nat) (L R : Tape) :
+    steps (4 * n) ⟨L, rep (n) [true, false, true, false] (R), .C⟩ = some ⟨rep (n) [true, false, true, false] (L), R, .C⟩ := by
+  have c0 : ∀ L R : Tape, steps 4 ⟨app [] L, app [true, false, true, false] R, .C⟩ = some ⟨app [] (app [true, false, true, false] L), R, .C⟩ := fun _ _ => rfl
+  have h0 : steps ((n) * 4) ⟨L, rep (n) [true, false, true, false] (R), .C⟩ = some ⟨rep (n) [true, false, true, false] (L), R, .C⟩ :=
+    cross_r trans c0 (n) (L) (R)
+  exact steps_congr trans (a := (n) * 4) (by omega) (h0)
+
+/-- Shift rule: in state A the head crosses n copies of 0101 rightward, 4 steps per copy, leaving 1010 behind. -/
+theorem shift_r_A_0101 (n : Nat) (L R : Tape) :
+    steps (4 * n) ⟨L, rep (n) [false, true, false, true] (R), .A⟩ = some ⟨rep (n) [false, true, false, true] (L), R, .A⟩ := by
+  have c0 : ∀ L R : Tape, steps 4 ⟨app [] L, app [false, true, false, true] R, .A⟩ = some ⟨app [] (app [false, true, false, true] L), R, .A⟩ := fun _ _ => rfl
+  have h0 : steps ((n) * 4) ⟨L, rep (n) [false, true, false, true] (R), .A⟩ = some ⟨rep (n) [false, true, false, true] (L), R, .A⟩ :=
+    cross_r trans c0 (n) (L) (R)
+  exact steps_congr trans (a := (n) * 4) (by omega) (h0)
+
+/-- Shift rule: in state B the head crosses n copies of 0101 rightward, 4 steps per copy, leaving 1010 behind. -/
+theorem shift_r_B_0101 (n : Nat) (L R : Tape) :
+    steps (4 * n) ⟨L, rep (n) [false, true, false, true] (R), .B⟩ = some ⟨rep (n) [false, true, false, true] (L), R, .B⟩ := by
+  have c0 : ∀ L R : Tape, steps 4 ⟨app [] L, app [false, true, false, true] R, .B⟩ = some ⟨app [] (app [false, true, false, true] L), R, .B⟩ := fun _ _ => rfl
+  have h0 : steps ((n) * 4) ⟨L, rep (n) [false, true, false, true] (R), .B⟩ = some ⟨rep (n) [false, true, false, true] (L), R, .B⟩ :=
+    cross_r trans c0 (n) (L) (R)
+  exact steps_congr trans (a := (n) * 4) (by omega) (h0)
+
+/-- One copy of 10 crossed rightward in state B turns the head into state C (and C back into B): the rightward sweep leaves a block (10)^n in B or C according to the parity of n. -/
+theorem parity_B_10 (L R : Tape) :
+    steps (2) ⟨L, cons true (cons false (R)), .B⟩ = some ⟨cons true (cons false (L)), R, .C⟩ := by
+  have hn : 2 = 2 := by omega
+  have h0 : steps 2 ⟨L, cons true (cons false (R)), .B⟩ = some ⟨cons true (cons false (L)), R, .C⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+/-- One copy of 10 crossed rightward in state C: back to state B. -/
+theorem parity_C_10 (L R : Tape) :
+    steps (2) ⟨L, cons true (cons false (R)), .C⟩ = some ⟨cons true (cons false (L)), R, .B⟩ := by
+  have hn : 2 = 2 := by omega
+  have h0 : steps 2 ⟨L, cons true (cons false (R)), .C⟩ = some ⟨cons true (cons false (L)), R, .B⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+/-- Entering a run of exactly three 0s from the left in state B leads to E reading 1, the halting transition. -/
+theorem halt_B_wall3 (L R : Tape) :
+    steps (4) ⟨L, cons true (cons false (cons false (cons false (cons true (R))))), .B⟩ = some ⟨cons true (cons false (cons true (cons false (L)))), cons true (R), .E⟩ := by
+  have hn : 4 = 4 := by omega
+  have h0 : steps 4 ⟨L, cons true (cons false (cons false (cons false (cons true (R))))), .B⟩ = some ⟨cons true (cons false (cons true (cons false (L)))), cons true (R), .E⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+/-- Entering a run of exactly four 0s from the left in state A leads to E reading 1, the halting transition. -/
+theorem halt_A_wall4 (L R : Tape) :
+    steps (4) ⟨L, cons false (cons false (cons false (cons false (cons true (R))))), .A⟩ = some ⟨cons true (cons false (cons true (cons true (L)))), cons true (R), .E⟩ := by
+  have hn : 4 = 4 := by omega
+  have h0 : steps 4 ⟨L, cons false (cons false (cons false (cons false (cons true (R))))), .A⟩ = some ⟨cons true (cons false (cons true (cons true (L)))), cons true (R), .E⟩ := rfl
+  exact steps_congr trans hn (h0)
+
 end H129932

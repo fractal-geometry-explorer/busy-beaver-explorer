@@ -33,10 +33,29 @@ than 20. The width grows like 1.14·sqrt(t) (32,845 at step 8.0·10^8, 112,986 a
     L A> (0101010)^n R -> L (1010101)^n A> R
     L (101)^n F> 1 R -> L F> 1 (110)^n R
     L A> (1)^n R -> L (0)^n A> R
+    L A> (0101)^n R -> L (1010)^n A> R
+    L A> 0 1 R -> L 1 0 F> R,   L F> 0 1 R -> L 1 0 A> R      (parity of a crossed block)
+    L A> 0 0 0 1 R -> L 1 1 1 D> 1 R                          (the start of a halt)
 
 - Lean (`lean/Blank.lean`, generated): the halting configurations, no halt in 10^4 / 10^7 steps.
 
 Everything under "What it does" is observation from simulation, not proof.
+
+## Decode (5 December 2026)
+
+Shared write-up with 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF and 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC: [`../halving-cascade/README.md`](../halving-cascade/README.md).
+The first five blocks of the cascade are an exact driver: at every sweep from step 2·10^7 to 10^10 their shape
+repeats every 64 sweeps and they grow by exactly 64, 16, 16, 8 and 4 cells per 64 sweeps (a binary counter whose
+digit j moves once every 2^j sweeps). The same driver, with the same 16-sweep pattern of where each sweep turns,
+runs in all three machines; 3 of every 16 sweeps go past it into the irregular end, and that is where the machines
+differ. Trusted computation (`holdouts/halving-cascade/py/cascade.py`), not proved.
+
+Moving right, A and F cross copies of `01` and each copy swaps them (`parity_A_01`, `parity_F_01`): a rightward
+sweep carries the parity of every block it crosses, which is why the sizes halve. A halt needs D on a 1, which needs
+`A> 0 0 0 1` (`halt_A_wall3`): a rightward sweep entering a run of three or more 0s from its left end; in 10^10 steps
+that never happens, while walls are hit from the right about 169,000 times. From step 3·10^9 on, seven blocks are
+exact (period 1,024) with the same growth as in 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF, and the deep sweeps of
+the two machines agree more often than with 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC.
 
 ## Open
 

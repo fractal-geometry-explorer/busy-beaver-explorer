@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a geometric cascade: a block <code>(10)^B</code>, then blocks of about B/4, B/4, B/8, B/16, …, all growing in proportion to B, then an irregular end. The cascade is measured, not proved; the irregular end looks chaotic. Halting needs E on a 1; E is entered from D, and in the first 3·10<sup>6</sup> steps it never lands on a 1."
+  "<b>The question is open.</b> The tape is a cascade of blocks: <code>(10)^B</code> at the left end, then blocks of about B/4, B/4, B/8, B/16, …, then an irregular end. The first five blocks are an exact <em>driver</em>: their shape repeats every 64 sweeps and they grow by exactly 64, 16, 16, 8 and 4 cells per 64 sweeps, at every sweep through 10<sup>10</sup> steps; 3 of every 16 sweeps go on into the irregular end. The same driver runs in 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC and 1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE; the irregular ends differ. A halt needs a rightward sweep to enter a run of three or more 0s from its left end (proved rules plus the table); in 10<sup>10</sup> steps that never happens. See <code>holdouts/halving-cascade/README.md</code>."
  ],
  "claims": [
   {
@@ -82,9 +82,39 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "kernel",
+   "title": "The rightward sweep reads parities",
+   "text": "Moving right, B and C cross copies of <code>10</code> and every copy swaps them (<code>B&gt; 1 0</code> → <code>0 1 C&gt;</code>, <code>C&gt; 1 0</code> → <code>0 1 B&gt;</code>); A and B cross <code>01</code>: a rightward sweep leaves a block in one state or the other according to the parity of its length, which is what makes the block sizes halve. Proved for every count and every tape around.",
+   "where": "<code>shift_r_B_1010</code>, <code>shift_r_C_1010</code>, <code>shift_r_A_0101</code>, <code>shift_r_B_0101</code>, <code>parity_B_10</code>, <code>parity_C_10</code>, <code>lean/Rules.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "How a halt would start",
+   "text": "E reads a 1 only after <code>C&gt; 0 0 1</code>, and C is entered only from B reading 0, so a halt needs the rightward sweep to enter a run of at least three 0s from its left end. Lean: <code>B&gt; 1 0 0 0 1</code> and <code>A&gt; 0 0 0 0 1</code> both reach E on a 1.",
+   "where": "<code>halt_B_wall3</code>, <code>halt_A_wall4</code>, <code>lean/Rules.lean</code>; the rest is read off the table"
+  },
+  {
+   "level": "trusted",
+   "title": "An exact driver (10<sup>10</sup> steps)",
+   "text": "At the end of every sweep from step 2·10<sup>7</sup> to 10<sup>10</sup> (51,488 sweeps), the tape up to its fifth block (defects included, block sizes left out) repeats exactly every 64 sweeps, and the five sizes grow by exactly 64, 16, 16, 8, 4 cells per 64 sweeps: a binary counter whose digit j moves once every 2<sup>j</sup> sweeps, kept as a block length. At step ≈10<sup>10</sup>: 53,804 | 13,456 13,455 | 6,768 | 3,370. Also, seven blocks are exact from step 3·10<sup>9</sup> on (period 1,024; the sixth grows by 1/32 per sweep, the seventh by 3/128). The number of defects left of each sweep's turning point follows the same 16-sweep pattern in all three machines of the trio; 3 of every 16 sweeps leave the driver.",
+   "where": "<code>holdouts/halving-cascade/py/cascade.py</code>, <code>c/cascade.c</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Walls are met only from the right",
+   "text": "Runs of three or four 0s (walls) are hit about 155,000 times in 10<sup>10</sup> steps, all by the leftward sweep, which bounces off them. A head moving right steps onto a run of three or more 0s never in 10<sup>10</sup> steps.",
+   "where": "<code>holdouts/halving-cascade/py/cascade.py</code> (mode <code>walls</code>)"
+  },
+  {
+   "level": "heuristic",
+   "title": "The irregular end is fed by an exact clock",
+   "text": "Past the driver the tape is a growing heap of short blocks and walls that receives 3 of every 16 sweeps; how deep a sweep goes into it has a long tail (past 100 defects about once in 90 sweeps). This is where the three machines part, and where a halt would have to happen. No rule for it is known.",
+   "where": "<code>holdouts/halving-cascade/README.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The cascade suggests a binary counter whose low digits form the irregular end; halting would be decided there, in a region whose rules are not understood. <b>Next step (5 December 2026).</b> It shares its one-line description (a block (10)<sup>B</sup> copied down a cascade B/4, B/4, B/8, ...) with 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC. Run the reduced-equivalence screen on the pair, then write the cascade as a map on the list of block lengths and check it against the run. The random-tape screens already separate the two (Markov block resamples never halt here but halt 30 of 50 times for the partner), so expect the irregular ends to differ even if the cascades agree.",
+   "text": "Not known. The driver is exact (measured) and its parity rules are proved; halting is decided in the irregular end, which needs a rule of its own. <b>Next step (5 December 2026).</b> Find a rule for the irregular end that the exact driver feeds (3 of every 16 sweeps), aiming to prove that a rightward sweep never enters a wall of three or more 0s from its left, which Lean shows is the only way a halt can start. The driver is the same for all three machines of the trio (<code>holdouts/halving-cascade</code>).",
    "where": ""
   },
   {
@@ -135,6 +165,16 @@
   },
   "sections": [
    {
+    "id": "driver",
+    "eyebrow": "Decode, 5 December 2026",
+    "heading": "An exact driver and an irregular end",
+    "html": [
+     "<p>Moving right, B and C cross copies of <code>10</code> and every copy swaps them (<code>B&gt; 1 0</code> → <code>0 1 C&gt;</code>, <code>C&gt; 1 0</code> → <code>0 1 B&gt;</code>); A and B cross <code>01</code>. So a rightward sweep carries the parity of each block it crosses, and a block grows only when the parities before it let the sweep through: the sizes halve from one block to the next, like the place values of a binary number.</p>",
+     "<p>Measured at every sweep through 10<sup>10</sup> steps: the first five blocks (now 53,804 | 13,456 13,455 | 6,768 | 3,370) repeat their shape every 64 sweeps and grow by exactly 64, 16, 16, 8 and 4 cells in that time. Of every 16 sweeps, 13 turn back inside these blocks and 3 go on, in the same pattern in <a href=\"../1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC/explainer.html\">1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC</a> and <a href=\"../1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/explainer.html\">1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE</a>.</p>",
+     "<p>The 3 sweeps that go on enter an irregular heap of short blocks and walls (runs of 0s). E reads a 1 only after <code>C&gt; 0 0 1</code>, and C is entered only from B reading 0, so a halt needs the rightward sweep to enter a run of at least three 0s from its left end. Lean: <code>B&gt; 1 0 0 0 1</code> and <code>A&gt; 0 0 0 0 1</code> both reach E on a 1. The walls are hit about 155,000 times in 10<sup>10</sup> steps, always from the right. The whole question is whether a deep sweep ever walks into one from the left: open. Write-up: <code>holdouts/halving-cascade/README.md</code>.</p>"
+    ]
+   },
+   {
     "id": "cascade",
     "eyebrow": "Structure",
     "heading": "Blocks that halve",
@@ -157,7 +197,7 @@
     "eyebrow": "Halting",
     "heading": "What a halt would need",
     "html": [
-     "<p>The machine stops only in E reading a 1, and E is entered only from D. In the first 3·10<sup>6</sup> steps D hands over to E 3,250 times, and E always lands on a 0. A halt would have to come out of the irregular end, whose rules are not understood: open.</p>"
+     "<p>E reads a 1 only after <code>C&gt; 0 0 1</code>, and C is entered only from B reading 0, so a halt needs the rightward sweep to enter a run of at least three 0s from its left end. Lean: <code>B&gt; 1 0 0 0 1</code> and <code>A&gt; 0 0 0 0 1</code> both reach E on a 1. In 10<sup>10</sup> steps no rightward sweep enters such a run in a state that could halt (section above).</p>"
     ]
    },
    {
@@ -165,7 +205,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> It shares its one-line description (a block (10)<sup>B</sup> copied down a cascade B/4, B/4, B/8, ...) with 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC. Run the reduced-equivalence screen on the pair, then write the cascade as a map on the list of block lengths and check it against the run. The random-tape screens already separate the two (Markov block resamples never halt here but halt 30 of 50 times for the partner), so expect the irregular ends to differ even if the cascades agree.</p>"
+     "<p><b>Next step (5 December 2026).</b> Find a rule for the irregular end that the exact driver feeds (3 of every 16 sweeps), aiming to prove that a rightward sweep never enters a wall of three or more 0s from its left, which Lean shows is the only way a halt can start. The driver is the same for all three machines of the trio (<code>holdouts/halving-cascade</code>).</p>"
     ]
    },
    {
@@ -193,5 +233,5 @@
  },
  "family": "halving cascade of blocks with an irregular end",
  "decision": "open",
- "summary": "A big block (10)^B grows at the left end and is copied down a cascade of blocks of sizes about B/4, B/4, B/8, B/16, B/32, ..., which ends in an irregular region on the right that grows slowly. Accelerated run: no halt in 2.61e13 steps."
+ "summary": "A big block (10)^B grows at the left end and is copied down a cascade of blocks of sizes about B/4, B/4, B/8, B/16, B/32, ..., which ends in an irregular region on the right that grows slowly. Accelerated run: no halt in 2.61e13 steps. Driver: the first five blocks are exactly periodic (64 sweeps) through 1e10 steps; halting needs a rightward sweep to enter a run of three 0s, never seen."
 }
