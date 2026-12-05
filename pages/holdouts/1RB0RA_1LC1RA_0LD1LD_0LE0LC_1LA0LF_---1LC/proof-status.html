@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 12 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -166,6 +166,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 3.76&middot;10<sup>39</sup> steps (accelerated run, blocks of 2)</h3>
         <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,119,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 3.76&middot;10<sup>39</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC 2 1119600000</code></p>
+      </div>
+      <div class="card">
+        <h3>The fractal-in-bouncer recipe does not fit</h3>
+        <p>busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine (the mirror of 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB, same table) has neither. It crosses its whole tape 6 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700), working between full sweeps in a counter at one end, and on the shared table the number of runs on the tape keeps growing (to 471,016 at 3.8&middot;10<sup>28</sup> steps), so no family with a bounded number of blocks recurs.</p>
+        <p class="where"><code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>runcount.py</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
