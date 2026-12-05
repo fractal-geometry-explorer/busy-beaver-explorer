@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The sweep, the phase and the clean phase ends are proved in Lean for all values (kernel), and so are the phases in which the first level runs out (with y ≡ 1 or 2, and up to the start of the y ≡ 1 regime for y ≡ 0); blank tape reaches the clean regime at step 58,429 (<code>native_decide</code>). The exact cycle accelerator runs 10<sup>1000</sup> steps without a halt. Every other kind of phase is now decoded as a closed rule, checked by computation but not yet proved: the y ≡ 1 regime, the reset of the first level, a carry counter formed by the levels behind it, and the right end of the tape, which only ever takes four shapes. On these rules a run passes 800,000 phases (more than 10<sup>360,000</sup> steps) without a halt, using the exact machine only for the 13 phases of the start. A proof of non-halting now reduces to proving this finite list of rules for all values."
+  "<b>The question is open.</b> The sweep, the phase and the clean phase ends are proved in Lean for all values (kernel), and so are the phases in which the first level runs out (with y ≡ 1 or 2, and up to the start of the y ≡ 1 regime for y ≡ 0); blank tape reaches the clean regime at step 58,429 (<code>native_decide</code>). The exact cycle accelerator runs 10<sup>1000</sup> steps without a halt. The carry counter formed by the levels behind the first level is proved in Lean for any number of levels. Every other kind of phase is decoded as a closed rule, checked by computation but not yet proved: the y ≡ 1 regime, the reset of the first level, a carry counter formed by the levels behind it, and the right end of the tape, which only ever takes four shapes. On these rules a run passes 800,000 phases (more than 10<sup>360,000</sup> steps) without a halt, using the exact machine only for the 13 phases of the start. A proof of non-halting now reduces to proving this finite list of rules for all values."
  ],
  "claims": [
   {
@@ -62,6 +62,12 @@
    "title": "Phases in which the first level has run out",
    "text": "When the first level after the front has 0 or 1 <code>100</code> left, the phase end resets it: its <code>110</code>s become <code>100</code>s, it restarts from (110)<sup>6</sup> or (110)<sup>2</sup>, and the level after it ticks. For y ≡ 2 this is a full phase to N(p + 2, (4y − 2)/3); for y ≡ 1 it is a clean phase to N(p + 2, (4y − 4)/3) instead of the y ≡ 1 regime; for y ≡ 0 it runs up to the start of the y ≡ 1 regime (the same <code>cfgOne</code> as <code>cleanC</code>).",
    "where": "<code>resetA0</code>, <code>resetA1</code>, <code>resetB0</code>, <code>resetB1</code>, <code>resetD0</code>, <code>resetD1</code>, <code>lean/Reset.lean</code> (from <code>r2b0</code> ... <code>r0b1</code>, <code>lean/Rules.lean</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The carry counter, for any number of levels",
+   "text": "A carry into any list of levels, crossing every level (c + 6, 0) or (c + 6, 1) and ticking the first level with room (or the word 11 11 11 11 (100)^m), comes back with one of three signals and the finished levels given by a six-case left-step table; these are the cases of the decoded carry rule, for every list and every tape on either side.",
+   "where": "<code>carry_run</code>, <code>lean/Carry.lean</code> (pieces in <code>lean/CarryRules.lean</code>)"
   },
   {
    "level": "native",
