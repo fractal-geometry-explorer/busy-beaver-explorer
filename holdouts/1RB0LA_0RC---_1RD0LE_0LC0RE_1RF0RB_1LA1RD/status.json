@@ -10,7 +10,7 @@
  "intro": [
   "This six-state machine is a holdout of the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The right side of the tape behaves like a counter in base 3/2, the numeration of Collatz-like machines; the machine halts only if state B reads a 1. No halt in the first 10<sup>11</sup> steps."
  ],
@@ -70,9 +70,15 @@
    "where": "<code>README.md</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.6&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 3, 5 never halt (off the lattice 66% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts only if B reads a 1 (after A0 or E1); the right side looks like a base-3/2 counter, whose rules are not decoded.",
+   "text": "Not known. It halts only if B reads a 1 (after A0 or E1); the right side looks like a base-3/2 counter, whose rules are not decoded. <b>Next step (5 December 2026).</b> Decode the base-3/2 counter on the right: the right end grows by factors of 1.5 and every 3 cells take exactly 2/3 as many visits, so a rule of the form x &rarr; 3x/2 on the right part is the target. The level screen does not pass, so look for the rule directly as a Collatz-like map on the right part read at the right end, as was done for the family's other base-3/2 machines (family H, <code>FAMILIES.md</code>). The random-tape screen finds that defects on a lattice mod 2, 3 and 5 never halt, a hint that the right part's words come in fixed phases.",
    "where": ""
   },
   {
@@ -154,6 +160,14 @@
     "heading": "What would settle it",
     "html": [
      "<p>Find the digit values of the words <code>10</code>, <code>110</code>, <code>1110</code> and the carry rule of the right counter, and what a left-end visit does to it. If it is a base-3/2 counter fed by the left side, the halting question is likely a Collatz-like question about the parities met by repeated multiplication by 3/2.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Decode the base-3/2 counter on the right: the right end grows by factors of 1.5 and every 3 cells take exactly 2/3 as many visits, so a rule of the form x &rarr; 3x/2 on the right part is the target. The level screen does not pass, so look for the rule directly as a Collatz-like map on the right part read at the right end, as was done for the family's other base-3/2 machines (family H, <code>FAMILIES.md</code>). The random-tape screen finds that defects on a lattice mod 2, 3 and 5 never halt, a hint that the right part's words come in fixed phases.</p>"
     ]
    },
    {

@@ -11,7 +11,7 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "Its whole run is now known to be the orbit of an explicit map on two numbers, proved in Lean: a stack of <code>m</code> words <code>1011</code> and a block of <code>n</code> ones. The block grows like <code>8n/3</code> each phase while the stack loses one or two words; when the stack runs out the machine either halts or rebuilds a much larger stack and starts again. Whether it halts is a question about the residues mod 3 of a Collatz-like sequence, of the same kind as the famous cryptid Antihydra."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced to a Collatz-like map (kernel).</b> Lean proves that the machine halts from blank tape if and only if the orbit of <code>(14, 5)</code> under the map <code>next</code> below reaches a point <code>(1, n)</code> with <code>n % 3 = 1</code> (<code>halts_iff</code>, <code>lean/Map.lean</code>).",
   "<b>The first two cycles do not halt.</b> The orbit resets at phases 8 and 6,819; at phase 6,819 the stack has more than 10<sup>2900</sup> words, so the machine runs at least 10<sup>2899</sup> steps without halting (<code>runs_long</code>, <code>lean/Orbit.lean</code>, by <code>native_decide</code>). Deciding the third cycle needs about 5·10<sup>2901</sup> phases of the map: out of reach by simulation.",
@@ -85,9 +85,21 @@
    "where": "<code>py/m6check.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>81,027</sup> steps",
+   "text": "The best-mode accelerator <code>rleaccel_rec.py auto</code> (run-length blocks with proved cycle rules, every jump exact) ran 180 s on 5 December 2026 without a halt, ending at setting <code>4b2</code>.",
+   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA auto 180</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 10<sup>70,398</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). Order splits take the accelerator from 10<sup>5,804</sup> to 10<sup>5,804</sup> steps (<code>order-splits.tsv</code>). Drain jumps: 10<sup>5,804</sup> steps in 30 s (<code>drain-jumps.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 4b2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2 never halt (off the lattice 18% halt); 100% of the 76 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Equivalent to: does the orbit of <code>(14, 5)</code> under <code>next</code> ever reach <code>(1, n)</code> with <code>n ≡ 1 (mod 3)</code>? The third cycle starts with a stack of about 8.3·10<sup>2901</sup> words and is out of reach of computation; nothing like a proof for the residues is in sight (it is a Collatz-type question).",
+   "text": "Equivalent to: does the orbit of <code>(14, 5)</code> under <code>next</code> ever reach <code>(1, n)</code> with <code>n ≡ 1 (mod 3)</code>? The third cycle starts with a stack of about 8.3·10<sup>2901</sup> words and is out of reach of computation; nothing like a proof for the residues is in sight (it is a Collatz-type question). <b>Next step (5 December 2026).</b> Parked with family R15 (Collatz-like maps): halting is the proved question whether the orbit of (14, 5) reaches (1, n) with n &equiv; 1 (mod 3), and the third cycle needs about 5&middot;10<sup>2901</sup> phases of the map. Computation cannot get there and no residue argument is in sight, so nothing concrete is planned beyond keeping the page's heuristic estimate up to date.",
    "where": ""
   }
  ],
@@ -168,6 +180,14 @@
      "<p>From blank tape the orbit starts at <code>(14, 5)</code>. The stack of 14 drains in 8 phases (block: 5, 35, 115, 325, 885, 2371, 6341, 16931) and ends at <code>m = 1</code> with <code>r = 2</code>: a reset, to a stack of 11,292 words, at step 445,346,602.</p>",
      "<p>That stack drains in 6,811 phases, while the block grows to 2,903 digits. It ends at <code>m = 0</code>: a reset again, to a stack of about 8.3·10<sup>2901</sup> words. Draining that takes some 5·10<sup>2901</sup> phases, and nobody can compute that far. Lean checks the two cycles (by compiled evaluation) and concludes that the machine runs at least 10<sup>2899</sup> steps without halting.</p>",
      "<p>So the question is whether some future cycle ends in the bold cell, <code>m = 1</code> with <code>r = 1</code>. If the residues mod 3 behave like dice, a cycle ends that way with probability 1/5, and the machine eventually halts with probability 1, after a tower of exponentials of steps. This is the same kind of question as for the cryptid Antihydra: easy to state, hopeless to prove with current mathematics.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Parked with family R15 (Collatz-like maps): halting is the proved question whether the orbit of (14, 5) reaches (1, n) with n &equiv; 1 (mod 3), and the third cycle needs about 5&middot;10<sup>2901</sup> phases of the map. Computation cannot get there and no residue argument is in sight, so nothing concrete is planned beyond keeping the page's heuristic estimate up to date.</p>"
     ]
    },
    {

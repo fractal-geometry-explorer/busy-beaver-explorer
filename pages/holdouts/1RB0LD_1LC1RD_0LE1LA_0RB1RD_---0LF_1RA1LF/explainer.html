@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -236,7 +236,7 @@ Start: C(0, [0], [1]), reached after 19 raw TM steps</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#tape">What the tape is made of</a><a href="#round">One round: the gap steps one cell left</a><a href="#sweep">Even blocks split, the first odd block closes the gap</a><a href="#counter">A carry that rarely gets through</a><a href="#halt">Where it could halt: a power of two at the left end</a><a href="#proved">What is proved</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#tape">What the tape is made of</a><a href="#round">One round: the gap steps one cell left</a><a href="#sweep">Even blocks split, the first odd block closes the gap</a><a href="#counter">A carry that rarely gets through</a><a href="#halt">Where it could halt: a power of two at the left end</a><a href="#proved">What is proved</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -315,6 +315,11 @@ Start: C(0, [0], [1]), reached after 19 raw TM steps</pre>
     <div class="log" id="recs"></div>
   </div>
 </section>
+<section id="next">
+  <span class="eyebrow">Next</span>
+  <h2>What to try next</h2>
+<p><b>Next step (5 December 2026).</b> The question is reduced in Lean to whether a sweep carries a power of two to the left end. The level screen's histogram halves cleanly from one level to the next (42,742; 21,371; 16,026; 2,671; ...), the shape of a binary carry chain, so the carried values can be modelled as a counter: compute the distribution of carried values mod 2<sup>k</sup> over many sweeps and look for a residue class that powers of two can never enter. Even uniform random tapes never halt in the random-tape screen, which says that a halt needs a long-range coincidence, consistent with the power-of-two condition.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -376,7 +381,7 @@ Start: C(0, [0], [1]), reached after 19 raw TM steps</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -396,7 +401,8 @@ Start: C(0, [0], [1]), reached after 19 raw TM steps</pre>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/macro.py</code></div></div><div><b>The block machine agrees with the machine</b><p><code>py/macro.py check</code> runs the machine 10<sup>8</sup> steps and compares the whole tape and the step count at each of the 16,429 gap configurations with the block machine's prediction: all agree.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/sweeps.c</code></div></div><div><b>No halt in the first 10<sup>11</sup> sweeps</b><p>The block machine in C (one sweep at a time, step counts in 128 bits): no halt in 10<sup>11</sup> sweeps, 1.95&middot;10<sup>22</sup> machine steps. Only 17 sweeps reached the left end of the tape; they carried 3, 3, 7, 9, 25, 23, 26, 106, 1292, 649, 7148, 94000, 281084, 6578056, 283561618, 7939115926 and 10931368378 (the last at sweep 13,142,925,897), none a power of two. The tape then has 2 ones per sweep and 38 blocks.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>README.md</code></div></div><div><b>Why it probably never halts</b><p>A sweep reaches the left end only when every block it meets is even, like a carry running through every digit of a counter; such sweeps come ever more rarely (each between 1.4 and 30 times as many sweeps after the one before), and the block they carry grows like the number of sweeps. If its size behaves like a random number, the chance that it is a power of two is about log<sub>2</sub>v / v, and the expected number of halts still to come, with v already above 10<sup>10</sup>, is about 4&middot;10<sup>-9</sup>.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Open: equivalent (in Lean) to whether a sweep ever carries a power of two to the left end. The carried values depend on the parities of all blocks, a Collatz-like question with no visible invariant that excludes powers of two.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 4.6&middot;10<sup>11</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: not even uniform random tapes halt (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Open: equivalent (in Lean) to whether a sweep ever carries a power of two to the left end. The carried values depend on the parities of all blocks, a Collatz-like question with no visible invariant that excludes powers of two. <b>Next step (5 December 2026).</b> The question is reduced in Lean to whether a sweep carries a power of two to the left end. The level screen's histogram halves cleanly from one level to the next (42,742; 21,371; 16,026; 2,671; ...), the shape of a binary carry chain, so the carried values can be modelled as a counter: compute the distribution of carried values mod 2<sup>k</sup> over many sweeps and look for a residue class that powers of two can never enter. Even uniform random tapes never halt in the random-tape screen, which says that a halt needs a long-range coincidence, consistent with the power-of-two condition.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF 6 1000000000000000 run.ck 300</code></div></div><div><b>No halt in the first 6.35·10<sup>16</sup> steps (accelerated run)</b><p><code>tools/c/rleaccel.cpp</code>, the compiled port of the run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (same rules: blocks of 6 cells, runs crossed in one step, cycle jumps only after their one-cycle rule is proved symbolically; tested against the Python program by <code>tools/tests/test_rleaccel_cpp.py</code>), runs from blank tape without a halt to 6.35·10<sup>16</sup> machine steps (exact count; tape spanning 376,537,662 cells).  It ran about 30 minutes and was resumed from a checkpoint after interruptions, so its macro-step count (6,275,000,000) is not that of an uninterrupted run; the step count it reports is exact either way.</p></div></div>
 </section>
 <section id="check">

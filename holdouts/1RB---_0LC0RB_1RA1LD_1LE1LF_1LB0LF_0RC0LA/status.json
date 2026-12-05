@@ -10,7 +10,7 @@
  "intro": [
   "This six-state machine is a holdout of the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The machine moves numbers between binary counters, in nested loops that get deeper each epoch; it halts only if state A lands on a 1. No halt in the first 10<sup>11</sup> steps."
  ],
@@ -94,9 +94,15 @@
    "where": "<code>README.md</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.9&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 57).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts only if A reads a 1; the run is a growing nest of counter transfers whose epoch-to-epoch rule is not decoded.",
+   "text": "Not known. It halts only if A reads a 1; the run is a growing nest of counter transfers whose epoch-to-epoch rule is not decoded. <b>Next step (5 December 2026).</b> Decode the epoch map once, on its twin 1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE, then tie the two together: they have the same tape at every new cell, so a re-sync bisimulation (<code>tools/py/syncpair.py</code>, <code>TM.Sync.halts_iff</code>) would make one proof serve both. DeepMind's stack reduction (PR 57) covers both machines and is the place to write the map.",
    "where": ""
   },
   {
@@ -191,6 +197,14 @@
     "heading": "What would settle it",
     "html": [
      "<p>Write the epoch as a recursive program on the list of counters: what each separator does when a carry or borrow reaches it, and what the head writes at the two ends. Then the epoch-to-epoch map is a formula, and the halting question is whether some counter can reach a value that puts A on a 1.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Decode the epoch map once, on its twin 1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE, then tie the two together: they have the same tape at every new cell, so a re-sync bisimulation (<code>tools/py/syncpair.py</code>, <code>TM.Sync.halts_iff</code>) would make one proof serve both. DeepMind's stack reduction (PR 57) covers both machines and is the place to write the map.</p>"
     ]
    },
    {

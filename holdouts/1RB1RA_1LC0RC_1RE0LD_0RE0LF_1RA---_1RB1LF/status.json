@@ -13,7 +13,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open, but reduced to arithmetic.</b> Lean proves (kernel) that the machine halts from blank tape exactly when an explicit map on lists of numbers reaches <code>none</code>: when a carry wave arrives at the left end of the tape with the value 1, i.e. when the value carried onto the leftmost digit is of the form 2<sup>t</sup>&minus;1. Iterating the map exactly shows no halt for the first 9&middot;10<sup>52</sup> steps; heuristically the chance of a halt is negligible."
  ],
@@ -79,9 +79,15 @@
    "where": "<code>py/fast.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 5.0&middot;10<sup>11</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 3, 5 never halt (off the lattice 14% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 58).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Open: equivalent (Lean) to whether the digit iteration ever delivers 2<sup>t</sup>&minus;1 to the left end, a Collatz-like question about the binary digits of the carried values.",
+   "text": "Open: equivalent (Lean) to whether the digit iteration ever delivers 2<sup>t</sup>&minus;1 to the left end, a Collatz-like question about the binary digits of the carried values. <b>Next step (5 December 2026).</b> Halting is already reduced in Lean to an arithmetic iteration (a carry wave reaching the left end carrying 2<sup>t</sup> &minus; 1). Its same-tapes partner 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF writes the same tapes, so a re-sync proof between the two tables (<code>tools/py/syncpair.py</code>) would carry the reduction over and make it one question. Then iterate the list map further with big integers, past 9&middot;10<sup>52</sup> steps, and look for a parity or residue invariant on the carried values that rules out 2<sup>t</sup> &minus; 1.",
    "where": ""
   },
   {
@@ -167,6 +173,14 @@
     "heading": "The same tapes from another table",
     "html": [
      "<div class=\"col\"><p><code>1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF</code> is another holdout of the same group. Its table is different, but at every cycle start it has exactly the same tape (in state A instead of C, and a few hundred steps earlier). Its folder has the same reduction, proved in Lean with its own pieces: the same digit map decides both machines.</p></div>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Halting is already reduced in Lean to an arithmetic iteration (a carry wave reaching the left end carrying 2<sup>t</sup> &minus; 1). Its same-tapes partner 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF writes the same tapes, so a re-sync proof between the two tables (<code>tools/py/syncpair.py</code>) would carry the reduction over and make it one question. Then iterate the list map further with big integers, past 9&middot;10<sup>52</sup> steps, and look for a parity or residue invariant on the carried values that rules out 2<sup>t</sup> &minus; 1.</p>"
     ]
    },
    {

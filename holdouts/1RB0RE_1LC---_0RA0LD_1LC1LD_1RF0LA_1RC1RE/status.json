@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> A particle system on the background <code>(1110)<sup>n</sup></code>: walls drift left and become runners at the left end, the head shuttles between the left end and the first runner, runners pass walls and merge in pairs into new walls; a halt needs three 0s in a row inside the tape, never seen in 1.2·10<sup>11</sup> steps. Lean proves the sweep rules, the eleven one-cycle particle rules (for every gap size and every frozen tape to the right) and the only local pattern that leads to a halt; the missing piece is a closed list of the forms the frozen part of the tape can take."
  ],
@@ -82,9 +82,15 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.1&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 3, 5 never halt (off the lattice 92% halt); Markov resamples of its blocks never halt, i.i.d. ones do (92%), so the order of the blocks matters; 99% of the 114 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 58).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Whether it halts comes down to whether the particles can ever put two 0-blocks (runners fused with 1-walls) side by side where the rightward state reads them. The rules of single collisions are proved; what is missing is a closed description of the frozen part of the tape (see the next claim).",
+   "text": "Not known. Whether it halts comes down to whether the particles can ever put two 0-blocks (runners fused with 1-walls) side by side where the rightward state reads them. The rules of single collisions are proved; what is missing is a closed description of the frozen part of the tape (see the next claim). <b>Next step (5 December 2026).</b> First check equivalence with 1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC (same table, identical description), then build the particle model. The page says random tapes from neighbouring particle pairs do halt, but the December screen finds that defects placed on a lattice of period 2, 3 or 5 never halt and 99% of defect gaps are even, so the closed list of frozen forms should keep the parity of the gaps between particles, which the windowed languages tried so far did not.",
    "where": ""
   },
   {
@@ -181,6 +187,14 @@
    "steps": 20000
   },
   "sections": [
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> First check equivalence with 1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC (same table, identical description), then build the particle model. The page says random tapes from neighbouring particle pairs do halt, but the December screen finds that defects placed on a lattice of period 2, 3 or 5 never halt and 99% of defect gaps are even, so the closed list of frozen forms should keep the parity of the gaps between particles, which the windowed languages tried so far did not.</p>"
+    ]
+   },
    {
     "id": "shape",
     "eyebrow": "First look",

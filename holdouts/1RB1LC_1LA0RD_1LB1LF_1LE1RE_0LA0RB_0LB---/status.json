@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The left side is two big blocks of ones (at 10<sup>9</sup> steps <code>B&gt;0 1^37710 0 1^7702 0 1^138</code>); every cycle moves 18 cells out of one and 24 into the other, so the regimes grow by 4/3. Lean proves the 40 cycle rules used on the run to 10<sup>15</sup> steps; the accelerated run reaches 10<sup>40</sup> steps without a halt. Its regime lengths follow the same pattern as those of <code>1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---</code>."
  ],
@@ -70,9 +70,15 @@
    "where": "<code>py/cycles_rules.py</code> (the jumps)"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 10<sup>20,302</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 94% of the time (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Open: the end-of-regime rule is not extracted, so the halting transition (F reading 1) is not reduced to a condition on the map.",
+   "text": "Open: the end-of-regime rule is not extracted, so the halting transition (F reading 1) is not reduced to a condition on the map. <b>Next step (5 December 2026).</b> Extract the end-of-regime rule from the region-memo run, which went much deeper than the 4 December sweep: log each regime boundary (the two block lengths and the small tail blocks) and fit what the tail becomes when one block runs out. Its regime lengths follow the same 4/3 pattern as 1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---, so the rule found on one should be tried on the other. The random-tape screen says resampled blocks never halt, so the halt has to come from the tail, not the big blocks.",
    "where": ""
   },
   {
@@ -115,6 +121,14 @@
    "steps": 20000
   },
   "sections": [
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Extract the end-of-regime rule from the region-memo run, which went much deeper than the 4 December sweep: log each regime boundary (the two block lengths and the small tail blocks) and fit what the tail becomes when one block runs out. Its regime lengths follow the same 4/3 pattern as 1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---, so the rule found on one should be tried on the other. The random-tape screen says resampled blocks never halt, so the halt has to come from the tail, not the big blocks.</p>"
+    ]
+   },
    {
     "id": "shape",
     "eyebrow": "First look",

@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -176,6 +176,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From (p, 2, 3) the machine pushes p+2, merges back to (p+2, 6, 1) and returns to (p+6, 2, 3) in 2 sweeps: once (q, r) = (2, 3) occurs it never halts (a block-level translated cycler). (q, r) = (2, 2) halts after 21 steps. Nothing else ends a round.</p>
         <p class="where"><code>py/model.py</code></p>
       </div>
+      <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 10<sup>7,514</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). It finds 1 one-cycle Collatz rules (each checked against direct runs, no mismatch), which take a 30 s run from 10<sup>3,807</sup> to 10<sup>3,880</sup> steps (<code>collatz-rules.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 1b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -189,7 +194,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. It halts if and only if some round of the orbit from P(5) reaches (q, r) = (2, 2); it provably never halts if one first reaches (2, 3).</p>
+        <p>Not known. It halts if and only if some round of the orbit from P(5) reaches (q, r) = (2, 2); it provably never halts if one first reaches (2, 3). <b>Next step (5 December 2026).</b> Run the Lean-proved stack model with big integers far past the 650 rounds checked, watching for both endings, the halting pattern (q, r) = (2, 2) and the provably infinite loop (q, r) = (2, 3). Reaching (2, 3) first would prove that the machine never halts. DeepMind's Lean file (a stacked acceleration) is an independent check of the model.</p>
       </div>
     </div>
   </section>

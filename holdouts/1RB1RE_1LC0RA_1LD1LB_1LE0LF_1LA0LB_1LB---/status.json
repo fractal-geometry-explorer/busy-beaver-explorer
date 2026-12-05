@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> At a right turn the tape is a word over <code>100</code>, <code>10</code> and <code>10000</code> (at a left turn: blocks of 5 and 7 ones and the group <code>2 6 9</code>). All of it except a zone at the left end slides 9 cells to the right per round trip; the right end consumes the last run of <code>100</code>s, two per round trip. The left zone acts like a counter: usually a few hundred cells, it sometimes reaches thousands (carries). The sweep rules are proved in Lean.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (10,000 by the kernel alone); the C simulator finds none in 10<sup>9</sup>."
@@ -89,9 +89,15 @@
    "where": "<code>lean/Twin.lean</code> (step_tw, init_eq, halts_iff); the runs compared by <code>py/compare_starts.py</code> in the folder of 1RB0RC_1LC1LA"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.1&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: Markov resamples of its blocks never halt, i.i.d. ones do (12%), so the order of the blocks matters (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The right-end reader looks like a simple finite process on the runs it eats; the left engine is a counter-like zone whose output is not understood. A proof would describe both and show that the reader never meets a word that halts.",
+   "text": "Not known. The right-end reader looks like a simple finite process on the runs it eats; the left engine is a counter-like zone whose output is not understood. A proof would describe both and show that the reader never meets a word that halts. <b>Next step (5 December 2026).</b> Split the conveyor into its two halves. The right-end reader looks like a simple finite process on the runs of <code>100</code> it eats, so describe it first as a map on run lengths and check that it can only meet a halting word (<code>1 D&gt;1</code>) for a short list of inputs. Then the left engine only has to be shown never to write those inputs: log the words it emits per round trip and look for a carry rule in the zone at the left end, which sometimes reaches thousands of cells.",
    "where": ""
   },
   {
@@ -140,6 +146,14 @@
    "steps": 20000
   },
   "sections": [
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Split the conveyor into its two halves. The right-end reader looks like a simple finite process on the runs of <code>100</code> it eats, so describe it first as a map on run lengths and check that it can only meet a halting word (<code>1 D&gt;1</code>) for a short list of inputs. Then the left engine only has to be shown never to write those inputs: log the words it emits per round trip and look for a carry rule in the zone at the left end, which sometimes reaches thousands of cells.</p>"
+    ]
+   },
    {
     "id": "shape",
     "eyebrow": "First look",

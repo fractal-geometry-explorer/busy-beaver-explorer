@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The left side is a list of segments x<sup>n</sup> (x = 1110) separated by <code>1 0 11 0</code> and <code>00</code> markers. Lean proves the twelve shift rules the sweeps use; the cascade is only observed."
  ],
@@ -82,9 +82,15 @@
    "where": "the README, section &ldquo;Family screen&rdquo;"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 3.8&middot;10<sup>16</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 4b). Quick_Sim's proof system leaves it undecided (over_loops after 49,939 loops; <code>iqs-sweep.tsv</code>). The level screen passes: the run's history at a tape end compresses like a counter with levels (K = 4, deepest level 11, compression 38.3; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: 97% of the 102 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a one-sided word-stack reduction (PR 68, 5 December).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Open: the rule of the cascade is not proved and the halting transition (D reading 1) is not located in it.",
+   "text": "Open: the rule of the cascade is not proved and the halting transition (D reading 1) is not located in it. <b>Next step (5 December 2026).</b> Write the cascade in DeepMind's one-sided word-stack reduction (PR 68, compiled here), with x = 1110 as a stack letter and the markers 1 0 11 0 and 00 as separators, and fit how the walking 00 marker moves words from one side of a segment to the other. 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- has the same table (<code>holdouts/related.json</code>) and is the machine whose folder holds the F09 family screen; compare the two runs' segment lists before decoding them separately.",
    "where": ""
   },
   {
@@ -144,6 +150,14 @@
      "<p>The table is that of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- read in a mirror with the states renamed (<code>related.json</code>), started in another state. The two runs are different (the block lengths have nothing in common on this screen), so nothing is claimed about one from the other; what carries over is the table, and with it any sweep rule proved for all lengths.</p>",
      "<p>A few periodic blocks trading copies, with a bounded rest: the F01 shape.</p>",
      "<p><b>Next step.</b> Sample at the right-end records (state F), where the tape has 4 to 6 tokens, and find the map between consecutive ones; then the F01 closure test.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Write the cascade in DeepMind's one-sided word-stack reduction (PR 68, compiled here), with x = 1110 as a stack letter and the markers 1 0 11 0 and 00 as separators, and fit how the walking 00 marker moves words from one side of a segment to the other. 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- has the same table (<code>holdouts/related.json</code>) and is the machine whose folder holds the F09 family screen; compare the two runs' segment lists before decoding them separately.</p>"
     ]
    },
    {

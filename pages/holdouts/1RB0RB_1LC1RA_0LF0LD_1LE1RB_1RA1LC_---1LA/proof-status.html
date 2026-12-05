@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -166,6 +166,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 307,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 7.44&middot;10<sup>15</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA 6b 307000000</code></p>
       </div>
+      <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.6&middot;10<sup>12</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 6b3). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 3, 5 never halt (off the lattice 28% halt); 100% of the 76 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a word-run reduction (PR 61).</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -184,7 +189,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known: it halts iff some pass reaches the leftmost block while that block has length 1. The leftmost block is now <code>1^4</code>; nothing known prevents it from shrinking.</p>
+        <p>Not known: it halts iff some pass reaches the leftmost block while that block has length 1. The leftmost block is now <code>1^4</code>; nothing known prevents it from shrinking. <b>Next step (5 December 2026).</b> The halt needs a pass to reach the leftmost block while it has length 1, so look for a closed set of block lists that keeps the leftmost block at length 2 or more, written over DeepMind's word-run reduction (PR 61, compiled here). The random-tape screen shows a mod-2 lattice (every defect gap even), which suggests the invariant is a parity of block lengths or positions. Its partner in the lead, 1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC, has the mod-3 version of the same question.</p>
       </div>
     </div>
   </section>

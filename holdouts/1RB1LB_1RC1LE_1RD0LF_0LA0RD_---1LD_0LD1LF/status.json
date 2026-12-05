@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator finds none in 10<sup>11</sup>.",
   "<b>Reduced to one machine.</b> Lean proves this machine makes the same run as <code>1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF</code> until one of them halts; the C simulator shows they do not part in 10<sup>11</sup> steps. See that machine for the mechanism."
@@ -77,9 +77,15 @@
    "where": "<code>tmrun ... every</code>, snapshots"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 9.9&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 5 never halt (off the lattice 62% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts only where the shared part S stops on G0 (proved); whether T's run ever produces that pattern depends on the higher counter levels of T, whose rules are not known.",
+   "text": "Not known. It halts only where the shared part S stops on G0 (proved); whether T's run ever produces that pattern depends on the higher counter levels of T, whose rules are not known. <b>Next step (5 December 2026).</b> It makes the same run as 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF (Lean), so the work is on that base machine, whose binary-counter hierarchy has exactly doubling epochs: run it through the level-tower engine (<code>towerres.levels</code>) and look for a residue argument for the higher counter levels, which decide whether the shared part stops on G0. The same lead covers three more machines of G12 family 3.",
    "where": ""
   },
   {
@@ -174,6 +180,14 @@
     "heading": "What would settle it",
     "html": [
      "<p>A halt needs the pattern <code>0 1 0</code> where the head turns, which the low-level counter never produces. Whether a higher level ever produces it depends on rules that have not been decoded: how the middle unary numbers and the tail change at each stretch boundary. With those rules one could write the run as a map on a few numbers and either prove it never makes the pattern or find when it does. Until then there is no heuristic either way.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> It makes the same run as 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF (Lean), so the work is on that base machine, whose binary-counter hierarchy has exactly doubling epochs: run it through the level-tower engine (<code>towerres.levels</code>) and look for a residue argument for the higher counter levels, which decide whether the shared part stops on G0. The same lead covers three more machines of G12 family 3.</p>"
     ]
    },
    {

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. It is a close relative of <a href=\"../1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/explainer.html\">1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA</a>: the tape is blocks of 1s separated by single 0s, and each round turns the first block into <code>0 1</code> pairs that come back as gliders, each moving a hole 3 cells left. Rounds from a first block of even length are step for step the same as in that machine and are proved in Lean; rounds from an odd block differ, and that is also where a halt could happen."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves the whole round from an even first block and no halt in the first 10<sup>7</sup> steps. The machine halts exactly when F reads a 0; F is entered only from B reading a 1, and on the tapes seen that happens when a sweep that has passed an odd block meets a block of a single 1 (<code>C&gt;1 0 1 0</code> runs into F on a 0). In 10<sup>9</sup> steps no round after step 2,136 started with a block shorter than 12 cells."
  ],
@@ -88,9 +88,15 @@
    "where": "<code>py/rounds.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.7&middot;10<sup>16</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 30% of the time; its own tape with one or three cells flipped never halts (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The even rounds are proved; odd first blocks make the sweep pass through holes, and the machine would halt if such a sweep met a block of a single 1. A proof needs the odd rounds as rules and an invariant that keeps blocks long.",
+   "text": "Not known. The even rounds are proved; odd first blocks make the sweep pass through holes, and the machine would halt if such a sweep met a block of a single 1. A proof needs the odd rounds as rules and an invariant that keeps blocks long. <b>Next step (5 December 2026).</b> Write the odd rounds as rules and prove that blocks stay long: the halt needs a sweep that has passed an odd block to meet a block of a single 1, and no round after step 2,136 started with a block shorter than 12 cells. The random-tape screen supports a local invariant: no flip of one or three cells of its own tape and no resample of its blocks ever halts. Its twin 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA has the same even rounds, so work on the odd rounds can be shared.",
    "where": ""
   }
  ],
@@ -160,6 +166,14 @@
     "heading": "Why the width grows like t<sup>1/3</sup>",
     "html": [
      "<p>Each glider crosses the second block and E walks back over it, so a round from blocks [x, a] costs about 1.5·x·a steps, of the order of the width squared, and adds only a few ones (3 to 28). A constant gain per w<sup>2</sup> steps gives w<sup>3</sup> ~ t. After 10<sup>9</sup> steps the tape is 3,867 cells wide.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Write the odd rounds as rules and prove that blocks stay long: the halt needs a sweep that has passed an odd block to meet a block of a single 1, and no round after step 2,136 started with a block shorter than 12 cells. The random-tape screen supports a local invariant: no flip of one or three cells of its own tape and no resample of its blocks ever halts. Its twin 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA has the same even rounds, so work on the odd rounds can be shared.</p>"
     ]
    },
    {

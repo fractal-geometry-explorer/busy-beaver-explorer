@@ -192,13 +192,13 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA</p>
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
   <div class="col"><p class="lede">Nobody knows, and now we know exactly why. Lean proves that this machine's whole run is the orbit of a two-number map: a block of ones grows by a factor of about 8/3 each phase while a stack of <code>1011</code> words drains. It halts only if the stack runs out in one particular way, a residue question about a Collatz-like sequence. Twice it has not; the third chance comes after about 10<sup>2901</sup> phases.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>1.89&middot;10<sup>70,398</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>81,027</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>halts ⇔ map hits (1, n≡1)</b><span class="small">The run from blank tape is the orbit of an explicit map, proved in Lean.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>2899</sup> steps</b><span class="small">No halt: two full cycles of the map evaluated by compiled code.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>1/5 per cycle</b><span class="small">Chance that a cycle ends in a halt, if residues are random.</span></div>
@@ -242,7 +242,7 @@ Start: C(0, 0, 0, 0), reached after 2 raw TM steps</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">A stack, a block, and a bouncer</a><a href="#map">The map, case by case</a><a href="#rules">Exact tapes, exact step counts</a><a href="#cycles">Cycles, each astronomically longer than the last</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">A stack, a block, and a bouncer</a><a href="#map">The map, case by case</a><a href="#rules">Exact tapes, exact step counts</a><a href="#cycles">Cycles, each astronomically longer than the last</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -357,6 +357,11 @@ Start: C(0, 0, 0, 0), reached after 2 raw TM steps</pre>
 <p>That stack drains in 6,811 phases, while the block grows to 2,903 digits. It ends at <code>m = 0</code>: a reset again, to a stack of about 8.3·10<sup>2901</sup> words. Draining that takes some 5·10<sup>2901</sup> phases, and nobody can compute that far. Lean checks the two cycles (by compiled evaluation) and concludes that the machine runs at least 10<sup>2899</sup> steps without halting.</p>
 <p>So the question is whether some future cycle ends in the bold cell, <code>m = 1</code> with <code>r = 1</code>. If the residues mod 3 behave like dice, a cycle ends that way with probability 1/5, and the machine eventually halts with probability 1, after a tower of exponentials of steps. This is the same kind of question as for the cryptid Antihydra: easy to state, hopeless to prove with current mathematics.</p>
 </section>
+<section id="next">
+  <span class="eyebrow">Next</span>
+  <h2>What to try next</h2>
+<p><b>Next step (5 December 2026).</b> Parked with family R15 (Collatz-like maps): halting is the proved question whether the orbit of (14, 5) reaches (1, n) with n &equiv; 1 (mod 3), and the third cycle needs about 5&middot;10<sup>2901</sup> phases of the map. Computation cannot get there and no residue argument is in sight, so nothing concrete is planned beyond keeping the page's heuristic estimate up to date.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -369,7 +374,7 @@ Start: C(0, 0, 0, 0), reached after 2 raw TM steps</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -389,7 +394,9 @@ Start: C(0, 0, 0, 0), reached after 2 raw TM steps</pre>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>orbit_6819</code>, <code>orbit_stays</code>, <code>runs_long</code>, <code>lean/Orbit.lean</code></div></div><div><b>Two cycles without a halt; no halt in 10<sup>2899</sup> steps</b><p>Compiled evaluation of the map shows the orbit at phase 6,819 is <code>(M, 5)</code> with <code>M &gt; 10<sup>2900</sup></code> (2,902 digits). Each later phase removes at most two words of the stack and the map can only stop at <code>m = 1</code>, so the next 10<sup>2899</sup> phases exist, and the machine does not halt in its first 10<sup>2899</sup> steps.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/m6check.py</code>, <code>c/m6c.c</code></div></div><div><b>The map against the machine</b><p>Simulating the machine from <code>P m n</code> for 598 pairs (all <code>m ≤ 7</code> with <code>3 ≤ n &lt; 59</code>, and 150 random pairs up to <code>m = 60</code>, <code>n = 400</code>) gives the next phase start the map predicts, or a halt exactly at <code>m = 1</code>, <code>n ≡ 1 (mod 3)</code>; the run from blank tape passes through the phase starts the map predicts up to step 3.6·10<sup>9</sup>. (Lean proves the map for all values; this is an independent check.)</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/m6check.py</code></div></div><div><b>Halting probability 1/5 per cycle</b><p>Within a cycle the stack drops by 2 (when <code>r ≠ 0</code>) or 1 (<code>r = 0</code>); if the residues are like fair dice the stack lands on 1 with probability 3/5, and then halts with probability 1/3: 1/5 per cycle. Simulating 4,000 cycles of the map from random large starts gives 0.19 to 0.20. The machine would then halt with probability 1, but cycle <code>c+1</code> is about <code>(8/3)^(m_c/1.8)</code> times longer than cycle <code>c</code>.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Equivalent to: does the orbit of <code>(14, 5)</code> under <code>next</code> ever reach <code>(1, n)</code> with <code>n ≡ 1 (mod 3)</code>? The third cycle starts with a stack of about 8.3·10<sup>2901</sup> words and is out of reach of computation; nothing like a proof for the residues is in sight (it is a Collatz-type question).</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA auto 180</code></div></div><div><b>No halt in the first 10<sup>81,027</sup> steps</b><p>The best-mode accelerator <code>rleaccel_rec.py auto</code> (run-length blocks with proved cycle rules, every jump exact) ran 180 s on 5 December 2026 without a halt, ending at setting <code>4b2</code>.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 10<sup>70,398</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). Order splits take the accelerator from 10<sup>5,804</sup> to 10<sup>5,804</sup> steps (<code>order-splits.tsv</code>). Drain jumps: 10<sup>5,804</sup> steps in 30 s (<code>drain-jumps.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 4b2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2 never halt (off the lattice 18% halt); 100% of the 76 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Equivalent to: does the orbit of <code>(14, 5)</code> under <code>next</code> ever reach <code>(1, n)</code> with <code>n ≡ 1 (mod 3)</code>? The third cycle starts with a stack of about 8.3·10<sup>2901</sup> words and is out of reach of computation; nothing like a proof for the residues is in sight (it is a Collatz-type question). <b>Next step (5 December 2026).</b> Parked with family R15 (Collatz-like maps): halting is the proved question whether the orbit of (14, 5) reaches (1, n) with n &equiv; 1 (mod 3), and the third cycle needs about 5&middot;10<sup>2901</sup> phases of the map. Computation cannot get there and no residue argument is in sight, so nothing concrete is planned beyond keeping the page's heuristic estimate up to date.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>

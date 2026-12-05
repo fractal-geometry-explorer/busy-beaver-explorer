@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a list of pairs of numbers written as <code>1^a 0 (01)^b</code>; the sweep rules over the pieces are proved in Lean, but the evolution of the list has no known rule. No halt in 10<sup>10</sup> steps."
  ],
@@ -82,9 +82,15 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 10.0&middot;10<sup>7</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: 100% of the 77 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The pieces are crossed by proved rules, but how a round trip rewrites the list of pairs (a, b) is not understood; a proof needs an invariant of the list that keeps two 0s away from where E or F turn left.",
+   "text": "Not known. The pieces are crossed by proved rules, but how a round trip rewrites the list of pairs (a, b) is not understood; a proof needs an invariant of the list that keeps two 0s away from where E or F turn left. <b>Next step (5 December 2026).</b> DeepMind has a transducer acceleration for this machine, which fits the reading of the round trip as a cellular automaton on the pairs (a, b). Record the list of pairs after each round trip and fit the new pair at each position as a function of a bounded window of old pairs; if a window of two or three pairs suffices, the round trip is a transducer on pairs and a closed language over pairs that keeps two 0s away from where E or F turn left becomes a finite search.",
    "where": ""
   }
  ],
@@ -145,6 +151,14 @@
     "eyebrow": "Halting",
     "heading": "What a halt would need",
     "html": "<p>C0 is the only halting transition and C is entered only from B on a 0 (writing 1, moving left). B is entered from A0 and F0, both writing a 1 and moving right, so C then reads that 1; and from E0 and F1, both writing 0 and moving left. So a halt needs <code>0 0 E&gt;0</code> or <code>0 0 F&gt;1</code>: E or F turning left onto two 0s. At the right end the head always arrives in A or B after a 1, which is safe. In the first 10<sup>9</sup> steps C is entered 157,760,038 times and reads 1 every time; no halt in 10<sup>10</sup> steps.</p>"
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> DeepMind has a transducer acceleration for this machine, which fits the reading of the round trip as a cellular automaton on the pairs (a, b). Record the list of pairs after each round trip and fit the new pair at each position as a function of a bounded window of old pairs; if a window of two or three pairs suffices, the round trip is a transducer on pairs and a closed language over pairs that keeps two 0s away from where E or F turn left becomes a finite search.</p>"
+    ]
    },
    {
     "id": "shape",

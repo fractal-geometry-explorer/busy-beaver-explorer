@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>This six-state machine is a holdout of the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -171,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/</code><code>hist.c</code>, <code>ymax.c</code></p>
       </div>
       <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 3.3&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 58% of the time (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give an odometer reduction (PR 60).</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
         <h3>The two counters reproduce the run</h3>
         <p>A simulator that applies only these rules (with their proved step counts), started from the tape at step 9,021,183, agrees with the direct run cell for cell and step for step at all 466,024 events up to step 31,040,523, where H overflows.</p>
         <p class="where"><code>py/phase1.py</code></p>
@@ -213,7 +218,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. It halts only if B meets <code>1 1 1</code>; it has come close (E1) 13 times in 10<sup>9</sup> steps.</p>
+        <p>Not known. It halts only if B meets <code>1 1 1</code>; it has come close (E1) 13 times in 10<sup>9</sup> steps. <b>Next step (5 December 2026).</b> The left counter holds 3n in binary and the right one n in base 3, so overflow k happens at a known n near 2<sup>k</sup>/3; derive the junk each overflow writes into the base-3 side from the digits of n and jump straight to overflow k, checking each sweep after a left-end visit for three 1s. DeepMind's odometer reduction (PR 60, compiled here) is a Lean-proved system for the same counters, and the related table 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA (same rules, renamed) should yield to the same closed form.</p>
       </div>
       <div class="card open">
         <h3>Can a reset sweep find 1 1 1?</h3>

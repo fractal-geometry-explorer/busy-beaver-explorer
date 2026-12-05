@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -163,6 +163,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The closure search of <code>bbtools.ctl</code> with windows of 5 cells is closed but allows halts; the halting abstract configurations constrain the neighbourhood of a halt: a halt (A reading 1) needs <code>11010</code> or <code>11011</code> to the right of the head; any left side. A Python check, not a Lean certificate (the Lean library only has the right-edge and no-halt corollaries, which do not apply).</p>
         <p class="where"><code>python3 -m bbtools.ctl 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA 5</code></p>
       </div>
+      <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.5&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: Markov resamples of its blocks never halt, i.i.d. ones do (92%), so the order of the blocks matters (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -186,7 +191,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The machine halts on A reading 1. The closed tape language with windows of 5 cells (bbtools.ctl) allows that only with <code>11010</code> or <code>11011</code> to the right of the head; nothing tighter was found.</p>
+        <p>Not known. The machine halts on A reading 1. The closed tape language with windows of 5 cells (bbtools.ctl) allows that only with <code>11010</code> or <code>11011</code> to the right of the head; nothing tighter was found. <b>Next step (5 December 2026).</b> In the random-tape screen, Markov resamples of its own tape never halt while i.i.d. ones nearly always do: the order of the defects matters, so the invariant to look for is a constraint on neighbouring defects (which defect may follow which), not on single ones. Build that pair language from the run and test whether it is closed under the sweeps; the 5-cell closed language allows a halt only with <code>11010</code> or <code>11011</code> right of the head, which such a pair constraint could rule out.</p>
       </div>
     </div>
   </section>

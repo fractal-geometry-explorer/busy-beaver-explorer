@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>Open.</b> The tape is a list of segments, each with a two-state marker that toggles like a binary counter digit while shifting one pair of cells at a time; segment sizes run near powers of two (511, 1023, 2047, &hellip;). The left end grows only 69 cells in 10<sup>9</sup> steps."
  ],
@@ -65,9 +65,15 @@
    "hand": true
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.7&middot;10<sup>12</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. No closed rule set has been found; see the README for what a proof would need.",
+   "text": "Not known. No closed rule set has been found; see the README for what a proof would need. <b>Next step (5 December 2026).</b> Adapt busycoq's Sk1Class2_v4 method: compose one-call segments and replace the checkpoints by one boolean computation, as in the merged upstream proof of a machine of the same tracker class (Skelet 1-like Class 2). Its same-table partner 1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA--- is the other target of that lead. The region-memo accelerator, which reached 3.28&middot;10<sup>57</sup> steps here, is the way to check each segment rule against the run.",
    "where": ""
   },
   {
@@ -125,6 +131,14 @@
     "heading": "Where it could halt",
     "html": [
      "<p>The only halting transition is F reading 1. A closed tape language with windows of 6 cells (<code>bbtools.ctl</code>) covers the run but still allows halts, with only a local constraint near the head: the head cell and the cells to its right read 110101 or 110110 (a 1 under the head, then 1, 0, 1 ...). Nothing confines a halt to an edge.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Adapt busycoq's Sk1Class2_v4 method: compose one-call segments and replace the checkpoints by one boolean computation, as in the merged upstream proof of a machine of the same tracker class (Skelet 1-like Class 2). Its same-table partner 1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA--- is the other target of that lead. The region-memo accelerator, which reached 3.28&middot;10<sup>57</sup> steps here, is the way to check each segment rule against the run.</p>"
     ]
    },
    {

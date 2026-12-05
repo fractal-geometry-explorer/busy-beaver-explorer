@@ -186,7 +186,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -207,7 +207,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#twin">Same rounds as its twin</a><a href="#odd">Odd blocks, and a halt on a block of one</a><a href="#growth">Why the width grows like t&lt;sup&gt;1/3&lt;/sup&gt;</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#twin">Same rounds as its twin</a><a href="#odd">Odd blocks, and a halt on a block of one</a><a href="#growth">Why the width grows like t&lt;sup&gt;1/3&lt;/sup&gt;</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -304,6 +304,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h2>Why the width grows like t<sup>1/3</sup></h2>
 <p>Each glider crosses the second block and E walks back over it, so a round from blocks [x, a] costs about 1.5·x·a steps, of the order of the width squared, and adds only a few ones (3 to 28). A constant gain per w<sup>2</sup> steps gives w<sup>3</sup> ~ t. After 10<sup>9</sup> steps the tape is 3,867 cells wide.</p>
 </section>
+<section id="next">
+  <span class="eyebrow">Next</span>
+  <h2>What to try next</h2>
+<p><b>Next step (5 December 2026).</b> Write the odd rounds as rules and prove that blocks stay long: the halt needs a sweep that has passed an odd block to meet a block of a single 1, and no round after step 2,136 started with a block shorter than 12 cells. The random-tape screen supports a local invariant: no flip of one or three cells of its own tape and no resample of its blocks ever halts. Its twin 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA has the same even rounds, so work on the odd rounds can be shared.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -316,7 +321,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -337,7 +342,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/rounds.py</code></div></div><div><b>The even rounds follow the formula</b><p>All 329 rounds from an even first block in the first 10<sup>9</sup> steps follow [a+K, 3K+3+b, …] (x = 4K) or [a+K, 3K+6+b, …] (x = 4K+2).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: power/power</b><p>Left of the start, the visited part of the tape grows like a power of the step count other than 1/2 (fitted exponent 0.331). Right of the start it grows like a power of the step count other than 1/2 (fitted exponent 0.332).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/rounds.py</code></div></div><div><b>Why the width grows like t<sup>1/3</sup></b><p>As in the twin: about x/4 gliders each cross the second block and come back, so a round costs about 1.5·x·a ~ w<sup>2</sup> steps, and it adds 3 ones (x = 4K), 4 (x = 4K+2) or 4 to 28 (odd x). So w<sup>3</sup> ~ t.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The even rounds are proved; odd first blocks make the sweep pass through holes, and the machine would halt if such a sweep met a block of a single 1. A proof needs the odd rounds as rules and an invariant that keeps blocks long.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.7&middot;10<sup>16</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 30% of the time; its own tape with one or three cells flipped never halts (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The even rounds are proved; odd first blocks make the sweep pass through holes, and the machine would halt if such a sweep met a block of a single 1. A proof needs the odd rounds as rules and an invariant that keeps blocks long. <b>Next step (5 December 2026).</b> Write the odd rounds as rules and prove that blocks stay long: the halt needs a sweep that has passed an odd block to meet a block of a single 1, and no round after step 2,136 started with a block shorter than 12 cells. The random-tape screen supports a local invariant: no flip of one or three cells of its own tape and no resample of its blocks ever halts. Its twin 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA has the same even rounds, so work on the odd rounds can be shared.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>

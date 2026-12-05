@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The head sweeps between the ends and each sweep adds about one cell at an end, so time is about quadratic in the width. Lean proves the shift rules and that C meeting <code>1^(2n+2) 0</code> halts at once; the run has never met it in 10<sup>10</sup> steps, but the right end is not decoded."
  ],
@@ -82,9 +82,15 @@
    "where": "a Python run of <code>bbtools.machine.records</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 7.5&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (timed out after 25,218 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 3, 5 never halt (off the lattice 82% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt?",
-   "text": "Not known. What is left is the right end: whether a sweep ever brings C onto an even run of 1s followed by a 0 (or another E-on-0 pattern).",
+   "text": "Not known. What is left is the right end: whether a sweep ever brings C onto an even run of 1s followed by a 0 (or another E-on-0 pattern). <b>Next step (5 December 2026).</b> Lean already proves that C halts on meeting an even run of 1s followed by a 0, so the natural invariant is a parity one: every run of 1s that C can cross at the right end has odd length (or is not followed by a 0). Check that guess on the run's right-end words, then look for a closed language at the right end that keeps run lengths mod 2; the random-tape screen points the same way, since defects placed on a lattice of period 2, 3 or 5 never halt. 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF has the same table (<code>holdouts/related.json</code>) and a page with a row of unary counters, which may help read the right end.",
    "where": ""
   },
   {
@@ -149,6 +155,14 @@
     "html": [
      "<p>The only halt is E reading a 0, and E comes only from D reading a 0. Lean proves that C going right over an even, nonzero run of 1s followed by a 0 halts at once: C and A erase the ones in turn, C writes a 1 on the 0 and turns left as D, which finds the last erased cell and turns into E, which finds the one before. In the run, D found a 0 about 7 million times in 10<sup>9</sup> steps, and E always read a 1 after it.</p>",
      "<p>Whether the irregular right end ever sets up that pattern is the open question.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Lean already proves that C halts on meeting an even run of 1s followed by a 0, so the natural invariant is a parity one: every run of 1s that C can cross at the right end has odd length (or is not followed by a 0). Check that guess on the run's right-end words, then look for a closed language at the right end that keeps run lengths mod 2; the random-tape screen points the same way, since defects placed on a lattice of period 2, 3 or 5 never halt. 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF has the same table (<code>holdouts/related.json</code>) and a page with a row of unary counters, which may help read the right end.</p>"
     ]
    },
    {

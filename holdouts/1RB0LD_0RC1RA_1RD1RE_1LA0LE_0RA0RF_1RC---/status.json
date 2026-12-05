@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves the trip rule and the seven rules that end an epoch in the common cases, for every size (<code>lean/Rules.lean</code>). Followed with these rules, the run from blank tape has not halted in 10<sup>39,417</sup> steps: 37,692 epochs, all but one of which are instances of the proved rules. Whether it ever halts depends on the residues modulo 3 of numbers that grow by about 10/3 per epoch, a Collatz-like question."
  ],
@@ -70,9 +70,15 @@
    "where": "<code>py/stack.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 10<sup>75,410</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). It finds 0 one-cycle Collatz rules (each checked against direct runs, no mismatch), which take a 30 s run from 10<sup>42,215</sup> to 10<sup>40,013</sup> steps (<code>collatz-rules.tsv</code>). Order splits take the accelerator from 10<sup>53,012</sup> to 10<sup>53,557</sup> steps (<code>order-splits.tsv</code>). Drain jumps: 10<sup>47,650</sup> steps in 30 s (<code>drain-jumps.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 80% of the time; 100% of the 96 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The machine halts only when state F reads a 1; no proved rule does that, and plain simulation of all 8,064 event configurations with up to two small extra levels found no halt. A proof of non-halting would need rules for every case (the carries and small levels too) closing over all stacks that can arise; the order in which the cases come is set by sizes modulo 3.",
+   "text": "Not known. The machine halts only when state F reads a 1; no proved rule does that, and plain simulation of all 8,064 event configurations with up to two small extra levels found no halt. A proof of non-halting would need rules for every case (the carries and small levels too) closing over all stacks that can arise; the order in which the cases come is set by sizes modulo 3. <b>Next step (5 December 2026).</b> Close the case list: prove rules for the carries and the small levels, then check that the reachable stacks are covered by the proved cases, with the case order set by sizes mod 3. The region-memo accelerator already runs this machine past 10<sup>322,058</sup> steps, so a candidate case list can be tested on tens of thousands of epochs; the random-tape screen agrees that a halt is non-local (resamples of its own blocks never halt). Its three same-table relatives are listed under related machines and may share the trip rule.",
    "where": ""
   },
   {
@@ -122,6 +128,14 @@
    "steps": 20000
   },
   "sections": [
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Close the case list: prove rules for the carries and the small levels, then check that the reachable stacks are covered by the proved cases, with the case order set by sizes mod 3. The region-memo accelerator already runs this machine past 10<sup>322,058</sup> steps, so a candidate case list can be tested on tens of thousands of epochs; the random-tape screen agrees that a halt is non-local (resamples of its own blocks never halt). Its three same-table relatives are listed under related machines and may share the trip rule.</p>"
+    ]
+   },
    {
     "id": "shape",
     "eyebrow": "First look",

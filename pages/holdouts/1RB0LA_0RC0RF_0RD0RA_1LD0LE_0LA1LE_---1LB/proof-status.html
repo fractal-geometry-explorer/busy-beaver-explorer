@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. It is a close relative of <a href="../1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/explainer.html">1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA</a>: the tape is blocks of 1s separated by single 0s, and each round turns the first block into <code>0 1</code> pairs that come back as gliders, each moving a hole 3 cells left. Rounds from a first block of even length are step for step the same as in that machine and are proved in Lean; rounds from an odd block differ, and that is also where a halt could happen.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -167,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>All 329 rounds from an even first block in the first 10<sup>9</sup> steps follow [a+K, 3K+3+b, …] (x = 4K) or [a+K, 3K+6+b, …] (x = 4K+2).</p>
         <p class="where"><code>py/rounds.py</code></p>
       </div>
+      <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.7&middot;10<sup>16</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 30% of the time; its own tape with one or three cells flipped never halts (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -185,7 +190,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The even rounds are proved; odd first blocks make the sweep pass through holes, and the machine would halt if such a sweep met a block of a single 1. A proof needs the odd rounds as rules and an invariant that keeps blocks long.</p>
+        <p>Not known. The even rounds are proved; odd first blocks make the sweep pass through holes, and the machine would halt if such a sweep met a block of a single 1. A proof needs the odd rounds as rules and an invariant that keeps blocks long. <b>Next step (5 December 2026).</b> Write the odd rounds as rules and prove that blocks stay long: the halt needs a sweep that has passed an odd block to meet a block of a single 1, and no round after step 2,136 started with a block shorter than 12 cells. The random-tape screen supports a local invariant: no flip of one or three cells of its own tape and no resample of its blocks ever halts. Its twin 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA has the same even rounds, so work on the odd rounds can be shared.</p>
       </div>
     </div>
   </section>

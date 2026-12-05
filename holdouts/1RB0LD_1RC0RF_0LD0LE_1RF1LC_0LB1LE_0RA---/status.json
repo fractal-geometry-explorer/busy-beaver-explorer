@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a list of blocks <code>(010)^n</code> separated by short walls <code>(10)^s</code> (s = 4, 5, 6 or 8) and, near the right end, by single 1s. Each time the head comes back to the left end in state C, the first block has lost 4 copies and the <i>i</i>-th block 3&middot;4<sup><i>i</i>&minus;1</sup> copies: a counter in base 4 whose digits are whole blocks. When the first block is down to 5 copies, a wall phase of <i>s</i>&minus;1 visits eats 3 copies per visit from the second block, which then becomes the new first block (seen: 48 &rarr; 17; predicted next: 792 &rarr; 773). The tail at the right end runs a cycle of four visits that adds one block of 4<sup>k</sup>-sized length. Shift rules are proved in Lean; the list rule is checked against the run. The halting condition at the level of the list is not identified yet."
  ],
@@ -82,9 +82,15 @@
    "where": "README.md"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.1&middot;10<sup>13</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen passes: the run's history at a tape end compresses like a counter with levels (K = 3, deepest level 21, compression 56.5; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2 never halt (off the lattice 66% halt); 98% of the 127 gaps between defects of its own tape are multiples of 3 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The list rule is deterministic but has more cases than are written down here (a second form with (001)^n blocks, the walls of 5 and 6 near the tail); the halting condition at the level of the list is not identified.",
+   "text": "Not known. The list rule is deterministic but has more cases than are written down here (a second form with (001)^n blocks, the walls of 5 and 6 near the tail); the halting condition at the level of the list is not identified. <b>Next step (5 December 2026).</b> The level screen passes (K = 3, depth 21, compression 57), supporting the base-4 counter of blocks described above. Write all cases of the list rule (the second form with <code>(001)<sup>n</sup></code> blocks and the walls of 5 and 6 near the tail are missing), prove them with <code>symtm</code>, and then find where the halt sits in terms of the list. The region-memo accelerator, which reached 10<sup>139</sup> steps here, checks the list rule on deep runs; its same-table relatives 1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF and 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF should follow the same rule.",
    "where": "README.md, Further work"
   },
   {
@@ -140,6 +146,14 @@
      "<p>When the first block is down to 5, a <b>wall phase</b> starts: for <i>s</i>&minus;1 visits the second block loses 3 copies per visit while the wall in front of it wears down, and then that block (less one copy) becomes the new first block. In the run this happened with 48 &rarr; 17 (new first block = old second &minus; 3s &minus; 7), and the same rule predicts 792 &rarr; 773 next; both are 1 more than a multiple of 4, which the main phase needs to land on 5 again.</p>",
      "<p>At the right end the last block, separated by single 1s, goes through a cycle of four visits that ends with a new block 32 times the rate of the old last one, so the list keeps growing.</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visit</th><th>the run, 6.0&middot;10<sup>9</sup> to 1.5&middot;10<sup>10</sup> steps (first blocks and tail)</th></tr></thead><tbody><tr><td>6,024,967,865</td><td>13 | 816 | 2496 | 22272 | 19968 &middot; 12289 &middot; 12288</td></tr><tr><td>7,513,595,257</td><td>9 | 804 | 2448 | 22080 | 19200 &middot; 9217 &middot; 24577</td></tr><tr><td>15,391,174,905</td><td>5 | 792 | 2400 | 21888 | 18432 &middot; 6145 &middot; 12289 &middot; 49152</td></tr></tbody></table></div>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> The level screen passes (K = 3, depth 21, compression 57), supporting the base-4 counter of blocks described above. Write all cases of the list rule (the second form with <code>(001)<sup>n</sup></code> blocks and the walls of 5 and 6 near the tail are missing), prove them with <code>symtm</code>, and then find where the halt sits in terms of the list. The region-memo accelerator, which reached 10<sup>139</sup> steps here, checks the list rule on deep runs; its same-table relatives 1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF and 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF should follow the same rule.</p>"
     ]
    },
    {

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Between visits of the head the tape is a word over the two letters <code>1</code> and <code>10</code> (no two 0s side by side). Each sweep acts on it like one generation of a cellular automaton whose patterns look random. The run proceeds in waves: a chaotic region spreads from the left end across the whole tape and freezes behind a slower front; each wave starts with three quick bursts of growth at the left end. Successive waves take about 3.06 times longer. The bbchallenge wiki lists it as \"chaotic 1dCA in bell\"; the same table started in states C, D, E, F is four other holdouts."
  ],
@@ -94,9 +94,15 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 8.1&middot;10<sup>7</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: 100% of the 95 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 58).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Next step: Extract the cellular automaton (the map from the word over {1, 10} before a sweep to the word after), then study the left-end boundary rule: which contents can make A read 1 there.",
+   "text": "Not known. Next step: Extract the cellular automaton (the map from the word over {1, 10} before a sweep to the word after), then study the left-end boundary rule: which contents can make A read 1 there. <b>Next step (5 December 2026).</b> Extract the cellular automaton (the map from the word over {1, 10} before a sweep to the word after), then study the left-end boundary rule: which contents can make A read 1 there. DeepMind's stack reduction (PR 58, compiled here) is a Lean-proved reduced system to extract it from, and the same table started in states C to F (four other holdouts, family R05) runs the same automaton.",
    "where": "README.md, Further work"
   },
   {
@@ -163,6 +169,14 @@
      "<p>Whenever the head reaches the right end, the tape contains no <code>00</code> (except next to the head): it is a sequence of the letters <code>1</code> and <code>10</code>. The head crosses runs of 1s quickly and does real work only at the 0s, so a sweep acts like one generation of a cellular automaton on this sequence, and the patterns it makes look random.</p><p>The run goes in waves. A chaotic region (the speckled triangles) starts at the left end and spreads right to the growing end of the tape; behind it a front moves right and leaves a frozen pattern (vertical lines). Each wave begins when the left end grows in three quick bursts; the next wave starts before the front of the previous one has reached the right end. Each wave lasts about 3.06 times as long as the previous one:</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>wave starts at step</th><th>ratio</th></tr></thead><tbody><tr><td>643294</td><td>&ndash;</td></tr><tr><td>2108809</td><td>3.28</td></tr><tr><td>6495092</td><td>3.08</td></tr><tr><td>20126119</td><td>3.10</td></tr><tr><td>60650898</td><td>3.01</td></tr><tr><td>187352297</td><td>3.09</td></tr><tr><td>570905460</td><td>3.05</td></tr><tr><td>1767969175</td><td>3.10</td></tr></tbody></table></div>",
      "<p>A halt needs A to read a 1, which in practice means the right content arriving at the left end. With chaotic content, a halt would be a matter of chance per wave; since waves grow geometrically, even a likely halt could come impossibly late.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Extract the cellular automaton (the map from the word over {1, 10} before a sweep to the word after), then study the left-end boundary rule: which contents can make A read 1 there. DeepMind's stack reduction (PR 58, compiled here) is a Lean-proved reduced system to extract it from, and the same table started in states C to F (four other holdouts, family R05) runs the same automaton.</p>"
     ]
    },
    {

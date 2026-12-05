@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>Open.</b> The same kind of structure as 1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA: long blocks of a repeated word separated by digit-like separators that change near the left end every sweep and carry to the right."
  ],
@@ -59,9 +59,15 @@
    "hand": true
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.7&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. No closed rule set has been found; see the README for what a proof would need.",
+   "text": "Not known. No closed rule set has been found; see the README for what a proof would need. <b>Next step (5 December 2026).</b> Decode its separators as counter digits: log the separator words between the blocks of <code>10</code> after each sweep and look for a carry rule. The level screen's histogram has a halving ladder at the top (16004, 8007, ...), the same signature as the bouncer 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD, so a rule found on either should be tried on both.",
    "where": ""
   },
   {
@@ -124,6 +130,14 @@
     "heading": "Where it could halt",
     "html": [
      "<p>The only halting transition is B reading 1. A closed tape language with windows of 6 cells (<code>bbtools.ctl</code>) covers the run but still allows halts, with only a local constraint near the head: the cells left of the head read (outward) 111000, 111001, 111010 or 111101. Nothing confines a halt to an edge.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Decode its separators as counter digits: log the separator words between the blocks of <code>10</code> after each sweep and look for a carry rule. The level screen's histogram has a halving ladder at the top (16004, 8007, ...), the same signature as the bouncer 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD, so a rule found on either should be tried on both.</p>"
     ]
    },
    {

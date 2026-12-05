@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -217,7 +217,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#words">A tape of words</a><a href="#transfer">Moving one number into another</a><a href="#epochs">Epochs, each one level deeper</a><a href="#engine3">The transfer engine, for every size</a><a href="#halt">The halting transition</a><a href="#open">What would settle it</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#words">A tape of words</a><a href="#transfer">Moving one number into another</a><a href="#epochs">Epochs, each one level deeper</a><a href="#engine3">The transfer engine, for every size</a><a href="#halt">The halting transition</a><a href="#open">What would settle it</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -326,6 +326,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h2>What would settle it</h2>
 <p>Write the epoch as a recursive program on the list of counters: what each separator does when a carry or borrow reaches it, and what the head writes at the two ends. Then the epoch-to-epoch map is a formula, and the halting question is whether some counter can reach a value that puts A on a 1.</p>
 </section>
+<section id="next">
+  <span class="eyebrow">Next</span>
+  <h2>What to try next</h2>
+<p><b>Next step (5 December 2026).</b> Decode the epoch map once, on its twin 1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE, then tie the two together: they have the same tape at every new cell, so a re-sync bisimulation (<code>tools/py/syncpair.py</code>, <code>TM.Sync.halts_iff</code>) would make one proof serve both. DeepMind's stack reduction (PR 57) covers both machines and is the place to write the map.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -365,7 +370,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -387,7 +392,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: exp/exp</b><p>Left of the start, the visited part of the tape grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.08). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.047).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>README.md</code></div></div><div><b>Transfers between counters, nested</b><p>Read off the run: the engine moves 1 from a down-counting counter to an up-counting one at each visit; separators let carries through; each epoch adds a counter to the middle of the tape.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>README.md</code></div></div><div><b>The next epoch runs the same engine one level deeper</b><p>In the reference machine, at step 3&middot;10<sup>8</sup>, the tape reads <code>L1 i b e L2 i e i e x y d R</code> (L1 13 digits, L2 6 digits): the two-digit counter x y counts down every visit, L2 every fourth, and the right counter, now with a one-digit piece in front (<code>b/c e g &hellip;</code>), counts up. Not yet proved.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. It halts only if A reads a 1; the run is a growing nest of counter transfers whose epoch-to-epoch rule is not decoded.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.9&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 57).</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. It halts only if A reads a 1; the run is a growing nest of counter transfers whose epoch-to-epoch rule is not decoded. <b>Next step (5 December 2026).</b> Decode the epoch map once, on its twin 1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE, then tie the two together: they have the same tape at every new cell, so a re-sync bisimulation (<code>tools/py/syncpair.py</code>, <code>TM.Sync.halts_iff</code>) would make one proof serve both. DeepMind's stack reduction (PR 57) covers both machines and is the place to write the map.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/c/zvis.cpp</code>; README</div></div><div><b>One visit function, shared by four machines</b><p>A visit of E (the head at a cell in state E until it first steps left of it) on the mirrored tape (read right to left) uses only seven window rules in the run from blank tape, among them the doubler <code>1100 → 1100</code> with two visits passed on. The same seven rules come out for 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE, 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE and 1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE. No halt up to top visit 208 (tape 1,453,185 cells, visit counts up to 70,542 bits); the tape grows about 5% per top visit.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same tapes at another pace, whatever the states, as 1 other holdout (listed on the explainer page).</p></div></div>
 </section>

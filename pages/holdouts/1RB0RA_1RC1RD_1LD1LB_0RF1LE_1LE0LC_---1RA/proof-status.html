@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -152,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA 4 1000000000000000 run.ck 300</code></p>
       </div>
       <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.6&middot;10<sup>10</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (timed out after 37,582 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 3, 5 never halt (off the lattice 92% halt); Markov resamples of its blocks never halt, i.i.d. ones do (100%), so the order of the blocks matters; 98% of the 199 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 58).</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -174,7 +179,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The machine halts on F0, reached as <code>D&gt;0 0</code> (D reads 0, moves right onto a 0). The sweeps never produce it inside a domain or the comb; whether a defect or the tail ever does is open.</p>
+        <p>Not known. The machine halts on F0, reached as <code>D&gt;0 0</code> (D reads 0, moves right onto a 0). The sweeps never produce it inside a domain or the comb; whether a defect or the tail ever does is open. <b>Next step (5 December 2026).</b> DeepMind's stack reduction (PR 58, compiled here) carries the one invariant with arithmetic content among those files: every run of 0s has length 1 mod 3 (<code>followup/deepmind-pairstack.md</code>). The halt is D reading 0 and moving right onto another 0, so it needs a 0-run of length 4 or more under the head; show that the runs D reads are always single 0s, and with the mod-3 invariant that would close it. The random-tape screen agrees (single 0 gaps in the 01 domains, Markov resamples never halting), and the partner 1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA, same table and same mod-3 invariant, would follow the same way.</p>
       </div>
     </div>
   </section>

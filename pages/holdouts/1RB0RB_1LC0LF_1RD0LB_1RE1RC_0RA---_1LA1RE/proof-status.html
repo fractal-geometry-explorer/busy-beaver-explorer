@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -172,6 +172,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/nq.c</code></p>
       </div>
       <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.9&middot;10<sup>23</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). Affine (multiplying) cycle rules: 1 found (<code>affine-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2 never halt (off the lattice 72% halt); its own tape with one or three cells flipped never halts; 100% of the 85 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -194,7 +199,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known: whether the reset orbit ever reaches a halting y. The end of the top-level rounds is a theorem, including when a reset is over; what is not in Lean is the nested phase that follows a nested start N(P, M), so the reset map is a theorem only on the resets that do not nest.</p>
+        <p>Not known: whether the reset orbit ever reaches a halting y. The end of the top-level rounds is a theorem, including when a reset is over; what is not in Lean is the nested phase that follows a nested start N(P, M), so the reset map is a theorem only on the resets that do not nest. <b>Next step (5 December 2026).</b> The only gap in the reset map is the nested phase after a nested start N(P, M): prove that phase in Lean and the reset map becomes a theorem on every reset, so the orbit from blank tape (now past y = 39352) can be followed by the map alone, checking each y against the halting values 1461, 3158, 5834 and any larger ones the map finds. The busycoq reduction of the same machine with renamed states (<code>verify/M_1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB.v</code>, compiled here) has 28 macro rules and is a check on the nested phase. 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD has the same table and should get the same map.</p>
       </div>
     </div>
   </section>

@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -218,7 +218,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#runs">A period-7 word in many phases</a><a href="#dyn">What changes</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#runs">A period-7 word in many phases</a><a href="#dyn">What changes</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -309,6 +309,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h2>What changes</h2>
 <p>Each sweep moves the defects a little and the runs grow at the expense of their neighbours. New runs appear at the right end, where the bouncer adds cells, and the right side grows like the square root of the step count. The run lengths (302, 191, 1,341, 1,001, 731, 753, 3,767, 1,382 above) do not follow any visible rule.</p><p><b>What halting would need.</b> E reading a 0. This would be a defect arrangement that sends D onto a 0 next to a 0. The pattern resembles 1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC--- of the same batch (period 24). A shared method would be a CTL whose automaton reads the tape in words of the period and admits a finite list of defects.</p>
 </section>
+<section id="next">
+  <span class="eyebrow">Next</span>
+  <h2>What to try next</h2>
+<p><b>Next step (5 December 2026).</b> State the defect dynamics inside DeepMind's one-sided word-stack reduction (PR 68, compiled here): with the background word 0101111 as one stack letter in each of its seven phases, a defect is a short run of other letters, and a sweep should act on it as a bounded rewrite. The lap-carry screen is a hint that this works: its lap letters have no in or out conflicts once 16 cells of context are kept. The machine 1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD has the same table (<code>holdouts/related.json</code>) and also lays down a 7-cell word between short separators, so a defect rule found here should be tried there.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -347,7 +352,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -364,7 +369,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: power/sqrt</b><p>Left of the start, the visited part of the tape grows like a power of the step count other than 1/2 (fitted exponent 0.148). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.553).</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>b_cross</code>, <code>c_cross</code>, <code>lean/Rules.lean</code></div></div><div><b>Crossing a run</b><p><code>1 0 1 1 1 B&gt; (0111110)^n &rarr; 1 0 1 1 1 (1010111)^n B&gt;</code> and <code>1 0 1 1 1 0 C&gt; (1111100)^n &rarr; 1 0 1 1 1 (1010111)^n 0 C&gt;</code>, for every n.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tmrun M 1000000000 records</code></div></div><div><b>Runs and defects</b><p>At step 999,903,180 (66,332 cells) the tape is <code>(11110)^2 (1011110)^302 1^5 (0101111)^191 (0111101)^1341 (1010111)^1001 10 1^5 (0101111)^731 (01011)^2 (1101011)^753 11 (01)^4 (1110101)^3767 1^7 (0101111)^1382 01 01 11 0 C&gt;0</code>: nine runs of the same word, about 99.9% of the cells.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The machine halts only when E reads a 0. E is entered from D on a 0 (writing 1, moving right), and the sweeps run the zigzag D, C, A, E through the defects. A halt would need a defect shape not seen so far. Ruling it out needs the defect dynamics. CTL (windows of 2 to 5 cells) and NGramCPS (widths 2 to 8, history, LRU) fail.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 3.2&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (timed out after 42,037 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Reduced systems: DeepMind's Lean files, compiled here, give a one-sided word-stack reduction (PR 68, 5 December).</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The machine halts only when E reads a 0. E is entered from D on a 0 (writing 1, moving right), and the sweeps run the zigzag D, C, A, E through the defects. A halt would need a defect shape not seen so far. Ruling it out needs the defect dynamics. CTL (windows of 2 to 5 cells) and NGramCPS (widths 2 to 8, history, LRU) fail. <b>Next step (5 December 2026).</b> State the defect dynamics inside DeepMind's one-sided word-stack reduction (PR 68, compiled here): with the background word 0101111 as one stack letter in each of its seven phases, a defect is a short run of other letters, and a sweep should act on it as a bounded rewrite. The lap-carry screen is a hint that this works: its lap letters have no in or out conflicts once 16 cells of context are kept. The machine 1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD has the same table (<code>holdouts/related.json</code>) and also lays down a 7-cell word between short separators, so a defect rule found here should be tried there.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
 </section>
 <section id="check">

@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this machine halts from blank tape. Its run is built from doubling chains, like the Collatz-like sibling <code>1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD</code>: a block of 1s at the right end doubles again and again, paid for by a run of <code>10</code> pairs on its left, until the pairs run out. One chain step is a Lean theorem for all sizes; the bookkeeping at the end of a chain, which involves a whole stack of pair runs, is only observed.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -162,6 +162,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Of the 1,506 sample transitions in the first 10<sup>9</sup> steps, 229 stay in the final ones, 1,015 read into the last pair run, 115 into the run before it, 1 into the third, and 146 reach the left end of the tape. The run passes 51 times through the start of <code>absorb0</code> and 73 times through an E frame. So the samples are not a finite set of frames, and the whole-tape frame-map method does not apply as it is.</p>
         <p class="where"><code>py/ends.py</code>, <code>c/ev.c</code>, <code>c/end0.c</code></p>
       </div>
+      <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 5.6&middot;10<sup>13</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: Markov resamples of its blocks never halt, i.i.d. ones do (98%), so the order of the blocks matters (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -179,7 +184,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The chain step is proved; the missing piece is a map for the chain ends (a stack machine on the pair runs), and then the halting question for that map, which is probably Collatz-like.</p>
+        <p>Not known. The chain step is proved; the missing piece is a map for the chain ends (a stack machine on the pair runs), and then the halting question for that map, which is probably Collatz-like. <b>Next step (5 December 2026).</b> Build the stack machine for the chain ends: the chain step is proved for all parameters and one chain end at a 0 marker is proved, so record every chain end of the run (how deep it reaches into the pair runs, what it leaves) and fit the remaining cases as stack operations. Once the chain ends are a map, iterating it with big integers past the 4.56&middot;10<sup>25</sup> steps of the accelerated run is cheap, and its halting question can be studied as a Collatz-like map.</p>
       </div>
     </div>
   </section>

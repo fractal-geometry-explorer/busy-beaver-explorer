@@ -186,7 +186,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -207,7 +207,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#ends">What the tape looks like</a><a href="#halt">The one way to stop</a><a href="#blocks">A list of blocks</a><a href="#open">What a proof would need</a><a href="#sweeps">Blocks one way, alternations the other</a><a href="#parity">The parity of the gaps</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#ends">What the tape looks like</a><a href="#halt">The one way to stop</a><a href="#blocks">A list of blocks</a><a href="#open">What a proof would need</a><a href="#next">What to try next</a><a href="#sweeps">Blocks one way, alternations the other</a><a href="#parity">The parity of the gaps</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -323,6 +323,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <p>Not known. The block form would keep C from ever reading <code>0 1</code>; what is missing is a proof that the form is kept, or a closed set of configurations that contains the run. Since C has no near misses at all, a tape-language (CTL) proof with a language built on the blocks <code>1^(4m+2) 0</code> is a promising route.</p>
 <p>The basic moves are proved in Lean for every length (<code>lean/Rules.lean</code>: crossing a run of one word in a fixed number of steps per copy), so a proof would need only the rule of the counter on top of them.</p>
 </section>
+<section id="next">
+  <span class="eyebrow">Next</span>
+  <h2>What to try next</h2>
+<p><b>Next step (5 December 2026).</b> Prove the gap-parity law: a closed language that keeps each gap's length mod 4 together with the state that arrives at it. The search for a small automaton found none with at most 7 states, so write the language by hand from the block shapes (blocks <code>0 1<sup>a</sup></code> with a &equiv; 2 or 0 mod 4) and let a closure check find the missing cases at the two ends of the tape. Two other machines with the same table (<code>pattern-counts.md</code>) would be decided by the same language.</p>
+</section>
 <section id="sweeps">
   <span class="eyebrow">Mechanism</span>
   <h2>Blocks one way, alternations the other</h2>
@@ -342,7 +347,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -365,7 +370,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/gaps.c</code>: <code>./gaps M 3000000000</code></div></div><div><b>The gap-parity law</b><p>In 3·10<sup>9</sup> steps, each time the head moved right from a 1 onto a 0 inside the tape: A found a single 0 290,346,873 times, a run of length 2 mod 4 96,765,873 times and 0 mod 4 1,283 times, never 1 or 3 mod 4 (beyond the single 0); B found a single 0 48,384,348 times, a run of length 1 mod 4 96,764,414 times and 3 mod 4 1,632 times, never an even run. A gap of 3 before A or 2 before B halts. (Runs of 63 or more cells are lumped and not in these counts.)</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/far.c</code>: <code>./far M 7</code>, <code>./far M 7 m</code></div></div><div><b>No small finite-automata certificate</b><p>A finite-automata-reduction search (a DFA of n states on the left part of the tape, the least co-closed NFA on the rest) finds no certificate for any DFA of at most 7 states, with the DFA on the left part or on the right part. A search with closed tape languages whose automata are a hand-written grammar for each side (the blocks and the gaps above, lengths mod 4) times a window of up to 8 cells did not close either: the irregular cells at the two ends of the tape escape the grammar.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>c/at.c</code>: <code>./at M 300000000 E 0 1000</code></div></div><div><b>The shape of the tape</b><p>Sampled at every 1000th turn of state E on a 0 in the first 3·10<sup>8</sup> steps, the tape left of the head is a list of blocks <code>0 1^a</code> with a of length 2 mod 4 or (less often) 0 mod 4, the i-th block often of length exactly 4i (the first 40 kinds of exceptions to 2 mod 4 were all multiples of 4); right of the head a list of alternations <code>1 (0 1)^k</code> separated by gaps <code>0^(4j+2)</code>, except near the head and at the right end (a lone 1 and a gap of any length).</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Is the gap-parity law an invariant? A proof would be a closed language that keeps the gap lengths mod 4 and the arrival state together; it must also cover the two ends of the tape, which do not follow the pattern of the middle.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 7.1&middot;10<sup>7</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Is the gap-parity law an invariant? A proof would be a closed language that keeps the gap lengths mod 4 and the arrival state together; it must also cover the two ends of the tape, which do not follow the pattern of the middle. <b>Next step (5 December 2026).</b> Prove the gap-parity law: a closed language that keeps each gap's length mod 4 together with the state that arrives at it. The search for a small automaton found none with at most 7 states, so write the language by hand from the block shapes (blocks <code>0 1<sup>a</sup></code> with a &equiv; 2 or 0 mod 4) and let a closure check find the missing cases at the two ends of the tape. Two other machines with the same table (<code>pattern-counts.md</code>) would be decided by the same language.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced in Lean to a question about one carry chain.</b> The tape is a row of blocks of 1s with one moving gap; Lean proves (kernel) that the machine follows a block machine and halts <em>if and only if</em> the block machine halts (<code>halts_iff</code>), which happens exactly when a sweep reaches the left end of the tape carrying a block whose size is a power of two (<code>mstep_halt_iff</code>, <code>wall_chain</code>, <code>wall_odd</code>). With <code>native_decide</code>: no halt in the first 2.2&middot;10<sup>14</sup> steps. The block machine run in C: no halt in the first 10<sup>11</sup> sweeps (1.95&middot;10<sup>22</sup> steps); only 17 sweeps in all reached the left end, carrying 3, 3, 7, 9, 25, 23, 26, 106, 1292, 649, 7148, 94000, 281084, 6578056, 283561618, 7939115926, 10931368378, none a power of two."
  ],
@@ -82,9 +82,15 @@
    "where": "<code>README.md</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 4.6&middot;10<sup>11</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: not even uniform random tapes halt (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Open: equivalent (in Lean) to whether a sweep ever carries a power of two to the left end. The carried values depend on the parities of all blocks, a Collatz-like question with no visible invariant that excludes powers of two.",
+   "text": "Open: equivalent (in Lean) to whether a sweep ever carries a power of two to the left end. The carried values depend on the parities of all blocks, a Collatz-like question with no visible invariant that excludes powers of two. <b>Next step (5 December 2026).</b> The question is reduced in Lean to whether a sweep carries a power of two to the left end. The level screen's histogram halves cleanly from one level to the next (42,742; 21,371; 16,026; 2,671; ...), the shape of a binary carry chain, so the carried values can be modelled as a counter: compute the distribution of carried values mod 2<sup>k</sup> over many sweeps and look for a residue class that powers of two can never enter. Even uniform random tapes never halt in the random-tape screen, which says that a halt needs a long-range coincidence, consistent with the power-of-two condition.",
    "where": ""
   },
   {
@@ -130,6 +136,14 @@
    "steps": 20000
   },
   "sections": [
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> The question is reduced in Lean to whether a sweep carries a power of two to the left end. The level screen's histogram halves cleanly from one level to the next (42,742; 21,371; 16,026; 2,671; ...), the shape of a binary carry chain, so the carried values can be modelled as a counter: compute the distribution of carried values mod 2<sup>k</sup> over many sweeps and look for a residue class that powers of two can never enter. Even uniform random tapes never halt in the random-tape screen, which says that a halt needs a long-range coincidence, consistent with the power-of-two condition.</p>"
+    ]
+   },
    {
     "id": "shape",
     "eyebrow": "First look",

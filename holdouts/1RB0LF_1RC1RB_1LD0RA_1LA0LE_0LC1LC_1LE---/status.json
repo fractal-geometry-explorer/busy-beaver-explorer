@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The head sweeps the whole tape. Its background is <code>0111</code> (after a sweep to the right) or the period-8 word <code>01001111</code> (after a sweep to the left), and the sweeps over it in both directions are proved shift rules. A handful of short defects split the background into long domains, and how the defects move and grow has not been made into a rule. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps."
  ],
@@ -76,9 +76,15 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 9.2&middot;10<sup>14</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 6b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 4, 5, 6 never halt (off the lattice 76% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The machine halts on F1, reached as <code>1 A&gt;1</code> (A reads 1, moves left onto a 1). The sweeps over the background never produce it; a halt would have to come from a defect, and the defects have no known rule.",
+   "text": "Not known. The machine halts on F1, reached as <code>1 A&gt;1</code> (A reads 1, moves left onto a 1). The sweeps over the background never produce it; a halt would have to come from a defect, and the defects have no known rule. <b>Next step (5 December 2026).</b> Solve it together with 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- and 1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF, which have the same table started differently (<code>holdouts/related.json</code>); the first of them also turns blocks of 1110 into blocks of 10011110 and back on each sweep, the same background as here. The busycoq template scan reads the tape as two counters with the head bouncing between them, and in the random-tape screen defects placed on a lattice of period 4, 5 or 6 never halt; a rule for a defect's drift and growth per sweep, written over the words 0111 and 01001111, is the next thing to find, and the lattice signal suggests it keeps defects aligned mod 4.",
    "where": ""
   },
   {
@@ -157,6 +163,14 @@
     "heading": "One pattern at a defect",
     "html": [
      "<p>F1 is the only halting transition, reached as <code>1 A&gt;1</code>. Inside a domain the sweeps never do that, so a halt would have to happen at a defect or an end. That question is open.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Solve it together with 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- and 1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF, which have the same table started differently (<code>holdouts/related.json</code>); the first of them also turns blocks of 1110 into blocks of 10011110 and back on each sweep, the same background as here. The busycoq template scan reads the tape as two counters with the head bouncing between them, and in the random-tape screen defects placed on a lattice of period 4, 5 or 6 never halt; a rule for a defect's drift and growth per sweep, written over the words 0111 and 01001111, is the next thing to find, and the lattice signal suggests it keeps defects aligned mod 4.</p>"
     ]
    },
    {

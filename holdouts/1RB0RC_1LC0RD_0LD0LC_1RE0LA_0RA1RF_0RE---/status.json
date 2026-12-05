@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The machine is a base-5 counter written as walls in a sea of <code>1000</code> blocks (described below; its one-sweep and carry rules are proved in Lean). It can halt only during a rare event, the merger of two walls; every merger type tried symbolically (both walls in any of their six shapes, 0 to 2 blocks apart) ends without halting, and the C simulator finds no halt in the first 10<sup>10</sup> steps. A proof would have to cover every merger and edge event; that has not been done."
  ],
@@ -82,9 +82,15 @@
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE--- 4b 847400000</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.7&middot;10<sup>11</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 4b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen passes: the run's history at a tape end compresses like a counter with levels (K = 4, deepest level 13, compression 49.8; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 4 never halt (off the lattice 60% halt); Markov resamples of its blocks never halt, i.i.d. ones do (40%), so the order of the blocks matters (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It would halt only if some merger of walls (or edge event) put E on a 1 followed by a 1. The mergers tried never do, which suggests it never halts; a proof needs a closed description of every configuration between samples (a regular language over walls and gaps), which is the next thing to try.",
+   "text": "Not known. It would halt only if some merger of walls (or edge event) put E on a 1 followed by a 1. The mergers tried never do, which suggests it never halts; a proof needs a closed description of every configuration between samples (a regular language over walls and gaps), which is the next thing to try. <b>Next step (5 December 2026).</b> It is one of the 40 machines on the shared base-5 core of family R01 (<code>FAMILIES.md</code>), and its folder already has the family library (<code>lean/Family.lean</code>). The family plan is one invariant on the core: an F-event never reads 1, which comes down to the drift b(i+1) &minus; 5&middot;b(i) never being within a few hundred of 0 when a block runs out, and only drifts made at merges matter. So the next step is the merger analysis this page started (every merger type tried so far ends without halting), finished as a complete case list on the core so that it serves all 40 at once.",
    "where": ""
   },
   {
@@ -161,6 +167,14 @@
      "<p>A plain counter would be easy to prove non-halting. This one is not plain, because the walls move. Each time a wall goes round its cycle it shifts two blocks to the right, so a low digit drifts right faster than the digit after it and the run between them shrinks. When it is used up the two walls <b>merge</b>: for a few sweeps the wall is a longer word, then one ordinary wall is left and a new lowest digit is born at the left end. In 10<sup>10</sup> steps walls merged 13 times.</p>",
      "<p>When a merger happens, and with which shapes, depends on the whole history of the counter: it is the kind of arithmetic that makes these machines hard. State F is reached only through E reading a 1, which an ordinary sweep never does: in 10<sup>10</sup> steps it happened 5 times, never in an ordinary sweep or carry (their Lean proofs never pass through F) but in the rare events, and each time F read a 0 (<code>F0 → 0RE</code>).</p>",
      "<p>The variants of this family share states A to D and differ only in E and F, that is, only in what a merger does: <code>1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---</code>, <code>1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---</code>, <code>1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---</code>, <code>1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---</code>. Every merger tried by symbolic simulation (36 pairs of shapes, gaps of 0 to 2 blocks) ends in the ordinary form without a halt, which points to a machine that never halts. Turning that into a proof means describing every configuration, mergers and edge events included, by a finite set of patterns that the machine maps into itself.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> It is one of the 40 machines on the shared base-5 core of family R01 (<code>FAMILIES.md</code>), and its folder already has the family library (<code>lean/Family.lean</code>). The family plan is one invariant on the core: an F-event never reads 1, which comes down to the drift b(i+1) &minus; 5&middot;b(i) never being within a few hundred of 0 when a block runs out, and only drifts made at merges matter. So the next step is the merger analysis this page started (every merger type tried so far ends without halting), finished as a complete case list on the core so that it serves all 40 at once.</p>"
     ]
    },
    {

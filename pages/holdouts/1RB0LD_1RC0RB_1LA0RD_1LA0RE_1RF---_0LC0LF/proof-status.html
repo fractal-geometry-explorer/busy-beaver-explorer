@@ -84,7 +84,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p><p>Both ends of the tape grow logarithmically. The left end is a long run of <code>10</code> (<code>A&gt;0 1 0 1 &hellip;</code>, 45 copies at step 1,036,573,954, 47 at step 1,865,455,620). The right end is a run of <code>110</code>. In between lies a word of short digits (<code>110</code>, <code>1100</code>, <code>1110</code>) in no fixed order that changes at each pass, like the digits of a counter, and decides when the head next reaches the left end. It is the same kind of machine as <a href="../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/explainer.html">1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA</a>. No exact rule for the middle has been found.</p></p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -178,6 +178,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The machine halts (by the table) exactly when D reads a 1 with a 1 after it (D1 = 0RE, E1 halts). In 3&middot;10<sup>9</sup> steps this never happens (<code>evcov ... D:11</code>, 0 hits); the words of the tape (<code>1100</code>, <code>1110</code>, <code>10</code>, <code>100</code>) put a 0 after every 1 that D reads.</p>
         <p class="where"><code>c/evcov.c</code> of the batch</p>
       </div>
+      <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.1&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 3, 4 never halt (off the lattice 82% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -196,7 +201,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. D reads a 1 only at the second 1 of a word like <code>110</code> or at a lone 1, so far always followed by a 0; whether that always holds depends on the counter in the middle, whose rule is not found.</p>
+        <p>Not known. D reads a 1 only at the second 1 of a word like <code>110</code> or at a lone 1, so far always followed by a 0; whether that always holds depends on the counter in the middle, whose rule is not found. <b>Next step (5 December 2026).</b> Raise the coverage of the proved event rules (31 rules, 44.7% of events) by generalising over the hierarchical right counter: prove the crossing of the fixed word <code>1100 1010 (1001010)<sup>a</sup></code> for every a, then the change of the right counter as a carry over any number of 3-cell digits. The random-tape screen finds that defects on a lattice mod 3 and 4 never halt, consistent with the digit widths 3 and 4, so a closed language over these digits is the natural certificate that D never meets 11.</p>
       </div>
     </div>
   </section>

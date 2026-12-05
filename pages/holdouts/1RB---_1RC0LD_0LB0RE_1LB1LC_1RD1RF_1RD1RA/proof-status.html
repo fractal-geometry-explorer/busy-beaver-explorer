@@ -84,7 +84,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>Its tape is written in two words, <code>10</code> and <code>110</code>, and holds a few counters. For most of the time it runs a simple loop: each cycle moves the head across the tape and back, adds six <code>10</code>s to one block and one <code>110</code> to another, and removes two <code>10</code>s from a third. When the third block is empty, a messier transition phase sets up the next loop with blocks about 3.9 times longer.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -164,6 +164,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Halting needs C to read a 1 with three 1s to its right. In 10<sup>9</sup> steps C reads a 1 166,617,942 times; the run of 1s right of it has length 0 (214,443 times), 1 (166,260,677 times) or 2 (142,822 times), never 3.</p>
         <p class="where">windows when C and F read 1</p>
       </div>
+      <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s) did not finish its opening race (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 57).</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -177,7 +182,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The main loop is regular, but the transition between loops is not understood exactly.</p>
+        <p>Not known. The main loop is regular, but the transition between loops is not understood exactly. <b>Next step (5 December 2026).</b> Write the transition phase between main loops as a rule on the three counters, read off the phase boundaries of the run, and check that the resulting phase map keeps C away from four 1s in a row. DeepMind's stack reduction (PR 57, compiled here) gives a Lean-proved state space for the map. The best-mode accelerator timed out in its opening race on this machine, so the accelerated run at blocks of 6 remains the deepest.</p>
       </div>
     </div>
   </section>

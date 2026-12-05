@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The head sweeps between the ends over a background of <code>100</code> blocks, and the tape grows by 3 cells every few sweeps. A handful of short defects ride on the background, change phase each sweep and drift left at different speeds. Lean proves the shift rules over the background and the two halting patterns; the run has not halted in 10<sup>10</sup> steps, but the defects' interactions are not decoded."
  ],
@@ -88,9 +88,15 @@
    "where": "a Python run of <code>bbtools.machine.records</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.1&middot;10<sup>13</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen passes: the run's history at a tape end compresses like a counter with levels (K = 3, deepest level 21, compression 85.6; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2 never halt (off the lattice 54% halt); 97% of the 112 gaps between defects of its own tape are multiples of 3 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt?",
-   "text": "Not known. What is left is how the defects behave when they meet each other or the left end, and whether any meeting puts A on <code>11</code> or C on <code>01</code>.",
+   "text": "Not known. What is left is how the defects behave when they meet each other or the left end, and whether any meeting puts A on <code>11</code> or C on <code>01</code>. <b>Next step (5 December 2026).</b> Two machines with the same table are further along (<code>holdouts/related.json</code>): 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF is decoded as a base-4 odometer of walls (rules in Lean for every block length) and followed exactly to 10<sup>1520</sup> steps, and 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- has a block-list description. Try reading this run the same way, with the defects on the (100)<sup>n</sup> background as the odometer's walls; the random-tape screen's signal (97% of defect gaps divisible by 3, defects on a period-2 lattice never halt) fits a wall description on that background.",
    "where": ""
   },
   {
@@ -149,6 +155,14 @@
     "heading": "A on 11, or C on 01",
     "html": [
      "<p>The only halt is D reading a 1. D comes only from A reading a 1 (it writes 0 and moves right) or from C reading a 0 (it writes 1 and moves right), so the machine halts exactly when A meets <code>11</code> or C meets <code>01</code>. Defects such as <code>1110</code> contain <code>11</code>; the sweeps reach them in a phase where this does not happen. Whether a collision of defects, or a defect reaching the left end, can change that is the open question.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Two machines with the same table are further along (<code>holdouts/related.json</code>): 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF is decoded as a base-4 odometer of walls (rules in Lean for every block length) and followed exactly to 10<sup>1520</sup> steps, and 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- has a block-list description. Try reading this run the same way, with the defects on the (100)<sup>n</sup> background as the odometer's walls; the random-tape screen's signal (97% of defect gaps divisible by 3, defects on a period-2 lattice never halt) fits a wall description on that background.</p>"
     ]
    },
    {

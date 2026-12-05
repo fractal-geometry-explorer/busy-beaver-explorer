@@ -186,7 +186,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -207,7 +207,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#round">One b becomes ten 1s</a><a href="#phases">Phases and conversions</a><a href="#open">Where a halt would have to come from</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#round">One b becomes ten 1s</a><a href="#phases">Phases and conversions</a><a href="#open">Where a halt would have to come from</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -301,6 +301,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h2>Where a halt would have to come from</h2>
 <p>The only halting transition is F on a 0. F is entered only from E reading a 0, so a halt needs <code>0 0</code> with E arriving on the right-hand 0. The proved round never does that, so a halt could only come during a conversion. The next step is to list the gadgets and prove each conversion with symtm, which gives a map on the counts that can then be iterated (see the README).</p>
 </section>
+<section id="next">
+  <span class="eyebrow">Next</span>
+  <h2>What to try next</h2>
+<p><b>Next step (5 December 2026).</b> Reduce the conversions between phases to a map. Rounds are proved for all sizes, so log each conversion on the run (the block length m in, the counts of b and c out) and fit the gadget at the left end as a function of m mod 6 and m mod 5. The random-tape screen says defects on a lattice of period 3, 4 or 5 never halt, which suggests the conversions only depend on residues; that is the hypothesis to test first.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -313,7 +318,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -331,7 +336,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>round</code>, <code>lean/Rules.lean</code></div></div><div><b>One round of a phase</b><p>From state A at the left end of <code>1 0 0 b c b^(k+2) 0 0 1^m</code> (b = <code>1^6 0</code>, c = <code>1^5 0</code>) the machine reaches state A at the left end of <code>1 0 0 b c b^(k+1) 0 0 1^(m+10)</code> in 80k + 307 steps, for every k, m and every tape to the right.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>zig</code>, <code>cR1</code>, <code>cR2</code>, <code>dL</code>, <code>lean/Rules.lean</code></div></div><div><b>Half a round, and the sweeps</b><p>For any left part L, <code>L 1 1 1 0 C&gt; (1110111)^(n+1) 1 1 1 0 0 0 1^m</code> reaches <code>L A&gt; 1 0 0 1^6 (0111111)^n 0 0 0 1^(m+5)</code> (<code>zig</code>); three shift rules cross runs of 7-cell words.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>c/tok.c</code> (direct simulation, 2&middot;10<sup>9</sup> steps)</div></div><div><b>Phases and conversions</b><p>When a run b^k is used up, the block of 1s to its right is cut into copies of c (for example 1^40215 became c^6703 at step 1,046,735,917). The c's are then turned into b's and 1s (here b^3351 and 1^16752), and the next phase starts. Large conversions were seen with c^94, c^151, c^343, c^638, c^1064, c^2338, c^6703 and c^9773 (the last at step 1,834,926,828). The left end runs through several different gadgets on the way, and these control which conversion happens.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The halting transition is F0, and F is entered only from E reading a 0 (<code>1LF</code>), so a halt needs E to read a 0 with a 0 to its left. A round cannot do that, so a halt could only come during a conversion. The conversions have not been reduced to a map.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 7.8&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 3, 4, 5 never halt (off the lattice 100% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The halting transition is F0, and F is entered only from E reading a 0 (<code>1LF</code>), so a halt needs E to read a 0 with a 0 to its left. A round cannot do that, so a halt could only come during a conversion. The conversions have not been reduced to a map. <b>Next step (5 December 2026).</b> Reduce the conversions between phases to a map. Rounds are proved for all sizes, so log each conversion on the run (the block length m in, the counts of b and c out) and fit the gadget at the left end as a function of m mod 6 and m mod 5. The random-tape screen says defects on a lattice of period 3, 4 or 5 never halt, which suggests the conversions only depend on residues; that is the hypothesis to test first.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>
