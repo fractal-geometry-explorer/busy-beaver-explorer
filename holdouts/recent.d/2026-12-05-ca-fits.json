@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "evidence",
+ "title": "The chaotic 1dCA class sorted: 19 of 22 are the XOR rule in some encoding, and 174142's round trip is a running XOR",
+ "text": "A cellular-automaton fitter (tools/cafit) took the tape at each round trip of the 22 open machines of the classes 'Chaotic 1dCA-like in bouncer' and 'in bell' and looked for a fixed local rule on cells, forwards or backwards in time. 16 fit the same radius-2 backward rule, the running XOR on 4-cell letters 1110/1111 (the six rule-102 bouncers, the nine Pascal bells and 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD); 1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB fits the known single-cell XOR rule and the defect-sea pair its known bulk rule; three fit nothing up to radius 10 (run-length dynamics, parked). New: 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD, whose sweep map was open, is a running XOR, checked on 9.3 million letters over 2*10^8 steps with 6 exceptions next to the left-end layer. The linear rule is the bulk in every case; halting is decided by the ends, which are not linear.",
+ "rests": "computation (tools/cafit/cafit.py on 3*10^7 steps per machine; py/xor_check.py to 2*10^8 steps)",
+ "machines": [
+  "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD"
+ ]
+}

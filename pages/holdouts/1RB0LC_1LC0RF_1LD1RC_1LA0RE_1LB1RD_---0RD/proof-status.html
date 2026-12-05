@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> Lean proves the exact family of tapes on which it halts (<code>A&gt;0 1 (1 0)^n 0</code>) and the main shift rules; the C simulator finds no halt in the first 10<sup>11</sup> steps, and in that time A only ever reads its 0s in front of <code>1 1 1</code> or <code>1 1 0 1 1</code>.</p>
+      <p><b>The scrambling is decoded.</b> In 4-cell letters s = <code>1110</code> and c = <code>1111</code> (a block of 4k+3 ones and its 0 is c<sup>k</sup> s), the word before a round trip is the XOR of neighbouring letters of the word after it: one round trip is a running XOR, rule 102 backwards in time, as in <a href="../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/explainer.html">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</a>. Checked on the run (9.3 million letters, 2&middot;10<sup>8</sup> steps); not yet in Lean.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -176,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.2&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: its own tape with one or three cells flipped never halts; 97% of the 69 gaps between defects of its own tape are multiples of 2; 100% of the 21 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 57).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
+      <div class="card">
+        <h3>The round trip is a running XOR (on the run)</h3>
+        <p>At every left turn of the head in the first 2&middot;10<sup>8</sup> steps (4,608 round trips), the tape right of the left-end layer, read as 4-cell letters s = <code>1110</code> (= 1) and c = <code>1111</code> (= 0), satisfies z<sub>before</sub>(i) = z<sub>after</sub>(i+d) XOR z<sub>after</sub>(i+d&minus;1) for one shift d per stretch between defect blocks (blocks whose length is not 3 mod 4): 9,272,527 letters, 6 exceptions, all within eight letters of the left-end layer. Found by a cellular-automaton fit on cells (<code>tools/cafit/cafit.py</code>: radius 2, backwards in time, the same table as the rule-102 bouncers and the Pascal bells). The rightward sweep alternates two macro rules, <code>C&gt; 1^(4n+3) 0 &rarr; 1^(4n+2) 0 1 D&gt;</code> and <code>D&gt; 1^(4n+3) 0 &rarr; (0101)^n 0 1 1 1 C&gt;</code> (found by <code>symtm</code>, not yet in Lean); the leftward sweep zigzags two cells at a time.</p>
+        <p class="where"><code>py/xor_check.py</code>; <code>holdouts/recent-proofs/followup/ca-fits.md</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -203,7 +209,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD 1000000000
-python3 holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/py/route.py        # rewrites lean/Route.lean</code></pre>
+python3 holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/py/route.py        # rewrites lean/Route.lean
+python3 holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/py/xor_check.py 200000000   # the running XOR on the run</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

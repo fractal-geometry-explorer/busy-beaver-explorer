@@ -34,16 +34,39 @@ F0 is the only halting transition. F is entered only from B1 (`enter_F`). B is e
   `via_E_safe`, `achain`, `halt_chain`.
 - **Kernel** (`lean/Rules.lean`): `cright`, `cleft`, `dright`, `eright`.
 - **Kernel / native** (`lean/Blank.lean`): the halting configurations; no halt in 10^4 / 10^7 steps.
-- **Trusted** (C): no halt in 10^11 steps (`c/longrun.c`); what A sees when it reads 0 (`c/evt.c`).
+- **Trusted** (C): no halt in 10^11 steps (`c/longrun.c`); what A sees when it reads 0 (`c/evt.c`); the round trip is
+  a running XOR on 4-cell letters (`py/xor_check.py`, 2·10^8 steps).
 - **Heuristic**: the 4k+3 block form at the left end.
 - **Failed**: window CTL (K <= 7), n-gram CPS (`tools/c/ngramcps.c`): plain at widths 4, 6, 8, and with LRU history (`-U`) or fixed history 2 and 4
   (`-H`) at widths 3 to 9, all UNKNOWN or over the configuration limit; also `-U` at widths 10 and 12 and `-H 2` at width 10: UNKNOWN.
 
+## The round trip is a running XOR (5 December 2026)
+
+Read the blocks as 4-cell letters: s = `1110` and c = `1111`, so a block `1^(4k+3) 0` is the word c^k s (s = 1,
+c = 0). Then one round trip replaces the letter word z by its running XOR: the word before the trip is the XOR of
+neighbouring letters after it, `z_before(i) = z_after(i+d) xor z_after(i+d-1)`, i.e. backwards in time the list
+evolves by the XOR cellular automaton (rule 102). This is the same map as in the rule-102 bouncers
+(`1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---` and its five siblings, where it is proved in Lean), on a different table.
+
+* Found blind by a cellular-automaton fit on cells (`tools/cafit/cafit.py`; all 22 machines of the class in
+  `holdouts/recent-proofs/followup/ca-fits.md`): radius 2, backwards in time, `earlier[p] = 1 xor later[p-2] xor
+  later[p+2]`, the same 7-window table as the rule-102 bouncers and the Pascal bells.
+* Checked letter by letter (`py/xor_check.py`): 4,608 round trips in 2·10^8 steps, 9,272,527 letters, one shift d
+  per stretch between defect blocks (length not 3 mod 4; rare, seen coming from the left end), 6
+  mismatches, all within eight letters of the left-end layer.
+* Rightward sweep (symbolic runs, `tools/py/bbtools/symtm.py`; not yet in Lean): the head alternates between C and
+  D from block to block, `C> 1^(4n+3) 0 -> 1^(4n+2) 0 1 D>` (4n+6 steps) and `D> 1^(4n+3) 0 -> (0101)^n 0 1 1 1 C>`
+  (4n+8 steps), so the output records the parity of the blocks read so far. The leftward sweep zigzags (cycles
+  `C0L D1R E1R D0L A1L` and `C0L D0L A1L`, two cells per cycle) and rebuilds the blocks.
+
+So the bulk is understood; halting is decided at the ends (A reads 0 only at the left end, in front of `1 1 1` or
+`1 1 0 1 1`; a halt needs `A>0 1 (10)^n 0`).
+
 ## Open, and next steps
 
-Open. Next: find the map that one sweep pair applies to the list of block lengths k (the right-end form suggests
-each block is rewritten locally, with a carry), and see whether the walk `A>0 1 (10)^n` can only end in `1 1`.
-Later: the block lengths look irregular; if the sweep map is Collatz-like this will stay open.
+Open. The map of one round trip on the list of blocks is found (the running XOR above). Next: prove it in Lean
+(the leftward sweep's macro rules, then a `Bulk.lean` as for `1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---`), decode
+the left-end layer as a small machine fed by the bulk, and see whether the walk `A>0 1 (10)^n` can only end in `1 1`.
 
 ## Files
 
@@ -56,6 +79,7 @@ Later: the block lengths look irregular; if the sweep map is Collatz-like this w
 | `c/runhist.c` | the run lengths of the tape at every moment the head reaches a new cell |
 | `c/trfreq.c` | how often each transition is used |
 | `c/evt.c` | the tape around the head each time a given state reads a given symbol |
+| `py/xor_check.py` | the running-XOR rule checked letter by letter on the run (uses `tools/cafit/snapturn.c`) |
 
 ## Deciders tried (F11, 13 November 2026)
 
