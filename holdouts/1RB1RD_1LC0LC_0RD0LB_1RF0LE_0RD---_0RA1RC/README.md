@@ -123,3 +123,12 @@ the same zone counts at every R tried.
 lasted 17 sweeps. If the copy bits are like coin flips, 303 in a row is expected near 10^200 steps. Deciding it needs
 to know whether a Pascal triangle mod 2, fed by the zone, ever has a column with 303 zeros in a row. Still to do in
 Lean: the zone half (the 115,252-state closed set).
+
+## The end zone is not linear over GF(2) (5 December 2026)
+
+The superposition test of the main machine's folder (`py/linearity.py` in the folder of
+1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD, run on the mirror `1LB1LD_1RC0RC_0LD0RB_1LF0RE_0LD---_0LA1LC` with `only00`)
+gives the same answer here: XOR of the four runs x, x+d1, x+d2, x+d1+d2 is 0 in the bulk in all 15 trials and nonzero in
+the zone in 14 (median: 2 trips after the flips), 14 of them in clean lattice slots. So the zone is not an affine
+function of the bits it receives, and the copy-bit stream is not a linear recurrence. Details and the smallest example
+are in the main machine's README.

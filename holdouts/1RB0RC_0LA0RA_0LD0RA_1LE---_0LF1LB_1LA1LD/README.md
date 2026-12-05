@@ -58,6 +58,7 @@ defect alphabet rather than on cells).
 | `py/rules.py` | writes `lean/Rules.lean` with `tools/py/bbtools/symtm.py` |
 | `py/observe.py` | the observations above: turn tapes, block lists, shifted comparisons, head path, pre-halt counts |
 | `c/prehalt.c` | entries into the halting state over 10^9 steps |
+| `py/linearity.py`, `c/drec.c`, `c/prun.c` | the superposition test of the end zone (is it affine over GF(2)?), 5 December 2026 |
 
 ## Status
 
@@ -132,3 +133,39 @@ the same zone counts at every R tried.
 lasted 17 sweeps. If the copy bits are like coin flips, 303 in a row is expected near 10^200 steps. Deciding it needs
 to know whether a Pascal triangle mod 2, fed by the zone, ever has a column with 303 zeros in a row. Still to do in
 Lean: the zone half (the 115,252-state closed set).
+
+## The end zone is not linear over GF(2) (5 December 2026)
+
+Question: the bulk is linear (V ↦ V/(1+z)); if the end zone's injected bits were an affine function over GF(2) of the
+bits it receives, the whole system would be linear, the copy-bit stream a linear recurrence, and "303 copy bits in a
+row" a question of polynomial powers. Answer: **no, the zone is not affine, and not of low degree either.**
+
+**Test (`py/linearity.py superpose`, on the real machine, no model).** Take a real D-turn record x, flip two on-lattice
+bulk slots d1, d2 below the zone, run x, x+d1, x+d2, x+d1+d2 on the machine and XOR the four tapes (pairs read from the
+right end, 1 = defect). Any affine map, with any hidden linear state in the zone, gives 0.
+
+| machine | trials (D-turns 200 to 3,000) | XOR 0 in the bulk | XOR nonzero in the zone within 60 trips | seen in clean lattice slots |
+|---|---|---|---|---|
+| this machine | 36 | 36 | 36 (median: trip 2) | 35 |
+| 1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC (mirrored) | 15 | 15 | 14 (median: trip 2) | 14 |
+
+"Clean lattice slots": a trip at which all four tapes are on one lattice (no off-lattice defect, even length) below a
+nonzero XOR, so the nonlinearity shows up in the bulk's own coordinates, not as an artefact of how the zone is encoded.
+The bulk part is 0 in every trial, which is a fresh check of the bulk lemma. Higher differences after 30 trips
+(`degree`): order 2: 18 of 18 nonzero, order 3: 18 of 18, order 4: 13 of 18, order 5: 13 of 18. So the map from bulk
+digits to later tapes is not a polynomial of small degree.
+
+**The smallest example (`example ... 200 44 71`, D-turn 200).** The final state of the leftward sweep at the left
+end decides the growth (B: 3 pairs, F: 4 pairs with a defect on top, E: 2 pairs). Trip 0: the four runs end in B, F,
+F, B (affine: it is the parity bit). Trip 1: B, B, E, F. Runs x and x+d1 agree, so an affine rule would make x+d2
+and x+d1+d2 agree too; they do not. The reason is the length mod 3: the previous trip grew the tape by 3 or 4 pairs, so
+the top sits on one of three phases relative to the right-anchored lattice, and the next final state (and where the
+next defect is put) depends on the received bit *and* that phase. The phase is a mod-3 counter driven by the bits, and
+the injected defect is a product of a bit and a phase indicator.
+
+**What this means.** The copy-bit stream is not a linear recurrence in the bulk digits, so "303 in a row" cannot be
+found by polynomial powering. What remains linear: the bulk by itself, and so the bits arriving at a fixed slot as long
+as nothing below it is rewritten by the zone. The zone feeds the bulk through a finite-state, nonlinear boundary (it
+already has the explicit 115,252-state closed set for R ≤ 302); a proof still needs an argument about which bit
+sequences the bulk plus that boundary can produce.
+
