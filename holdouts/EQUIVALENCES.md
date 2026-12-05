@@ -49,6 +49,11 @@ Siblings that differ in one transition part exactly at the rare events that deci
   language pins down.
 - **F03.** `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---` and `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` re-sync only
   when a counter at F entry is in one residue class. There were 4 F events in 10⁹ steps.
+  **Update, 5 December 2026.** This pair halts together. DeepMind's word-run reductions of the two machines
+  (cryptids PR 61) are the same text: the same modes, tokens, invariant, start and macro step `stepMacro`; only the
+  machine, the F0 transition and one step count (6 against 8) in one soundness case differ. Each proof shows that its
+  machine halts exactly when the orbit of `stepMacro` from the start reaches `none`, so both questions are one. The
+  combining step is not yet one Lean theorem. See [`tools/deepmind/wordrun/`](../tools/deepmind/wordrun/README.md).
 - **F02.** `1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE` and `1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE` need "F reads 0
   only with a 1 to its left". That holds for 10⁸ steps, but no DFA invariant up to 8 × 8 states rules out the
   opposite.

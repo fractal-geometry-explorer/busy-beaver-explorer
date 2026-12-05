@@ -166,6 +166,12 @@
    "where": "observed over all simulated transients; not proved"
   },
   {
+   "level": "trusted",
+   "title": "Halts if and only if <code>1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---</code> halts",
+   "text": "DeepMind's word-run reductions of the two machines (cryptids PR 61, both compiled here) use the same definitions: modes, tokens, invariant, start and macro step are the same text; the proofs differ only in the machine, the F0 transition and one step count. Each proof shows that its machine halts exactly when the macro-step orbit from the start reaches <code>none</code>, so the two machines halt together. The combining step is checked by reading the two files, not yet by one Lean theorem.",
+   "where": "<code>tools/deepmind/wordrun/README.md</code> (the extracted macro steps, run against the 27 orbit checkpoints each proof states)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. By the Lean reduction it is enough to show that the complete macro map never fails on the run. Two steps stand between this and a proof. (1) Closed forms for the irregular stretches that <code>mstep</code> still simulates (160 of the 300 in the accelerated run). Unlike in the 0LC machine, a collision here does not clear the misaligned gap: it shortens the next gap by 3 to 7 cells, which is misaligned in turn, so gaps of every small length occur and each needs its own case; in several cases the head also goes back into the word. A finer description (the configurations with an empty low part that follow an F event) would probably give a few rules; each rule moves cases from <code>tstep</code> to <code>astep</code> without changing the reduction. (2) The size argument: every cascade of collisions ends before the word runs out. For the 0LC machine this is the only open part and it looks like a Collatz-type question; the same is to be expected here.",
