@@ -158,6 +158,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/analyse.py records</code></p>
       </div>
       <div class="card">
+        <h3>The particle model of the mirror machine reproduces this run</h3>
+        <p>Mirrored, the returns of this machine to its right end are configurations of 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB; that machine's particle model predicts every one of the 49,962 returns from step 629 to 10<sup>10</sup> exactly, and run on its own equals the exact macro simulator at 6,375 checkpoints up to 10<sup>16</sup> steps. Glider speeds and births are the same (43 births up to 10<sup>10</sup> steps).</p>
+        <p class="where"><code>holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/particles.py check mirror 1e10</code>, <code>far mirror 1e16</code></p>
+      </div>
+      <div class="card">
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.3&middot;10<sup>11</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (timed out after 42,583 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
@@ -185,7 +190,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Next step: Analyse 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB first; the glider catalogue and its rules carry over by the mirror symmetry. <b>Next step (5 December 2026).</b> Work on its mirror twin 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB first: the glider catalogue and its particle model carry over by the mirror symmetry, and only the start differs. Then check that the start here enters the same particle system.</p>
+        <p>Not known. Next step: The particle model of 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB applies unchanged (see there): it reduces the run to gliders, merges and births, each a short exact run. Show that the glider shapes that can occur form a finite set whose local runs do not halt (about 200 occur up to 10<sup>10</sup> steps), or find a merge that brings a defect into the left end's reaction zone.</p>
         <p class="where">README.md, Further work</p>
       </div>
     </div>
@@ -197,8 +202,8 @@ holdouts/1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF 1000000000
 python3 holdouts/1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF/py/rules.py      # rewrites lean/Rules.lean
 python3 holdouts/1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF/py/analyse.py image   # the defect picture
-python3 holdouts/1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF/py/rules.py      # rewrites lean/Rules.lean
-python3 holdouts/1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF/py/analyse.py image   # the defect picture</code></pre>
+python3 holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/particles.py check mirror 1e10
+python3 holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/particles.py far mirror 1e16</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine is a binary counter whose digits are pairs of blocks of <code>10</code>s. One sweep adds one to it, with an exact rule and an exact step count. That rule is checked against the machine on 24,787 sweeps, and its first two cases are proved in Lean for every size. Rare merge and end events change the list of digits, and they are only partly described."
+  "<b>The question is open.</b> The machine is a binary counter whose digits are pairs of blocks of <code>10</code>s. It runs the same table as 1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- from another state; there the tick is proved in Lean for every digit list, and the merge and end events are understood as drops, overflows and walls. An exact counter-level run reached step 2.2&times;10<sup>691</sup> without a halt."
  ],
  "claims": [
   {
@@ -82,9 +82,27 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "trusted",
+   "title": "The carry, for every digit list (proved for the mirrored table)",
+   "text": "This table is 1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---'s, mirrored and renamed, started in that machine's state D. The tick of this page is the carry rule proved there in Lean for every number of digits, with its exact step count (<code>H83065.carry</code>). The renaming and mirror are checked by a script, not in Lean.",
+   "where": "<code>holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/lean/Counter.lean</code>; <code>python3 holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/py/counter.py check-pair</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 2.2&times;10<sup>691</sup> steps (counter-level accelerator)",
+   "text": "The counter-level accelerator of the twin table (closed-form jumps between special sweeps, each special sweep run on the real table) reached step 2.2&times;10<sup>691</sup> (2<sup>1131</sup> sweeps) in 15 minutes from this machine's start without a halt. Check: on the first 2&middot;10<sup>9</sup> steps every K-configuration and its step number agree with a direct simulation. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/py/counter.py run D 900</code>; <code>verify D</code>; <code>holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/data/counter_runs.json</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Merge and end events explained",
+   "text": "The merge events are drops (a digit's fuel runs out and it merges with its neighbour). The end events are overflows: the carry passes every digit, or meets a <em>wall</em>, a digit 1 whose first block is a single <code>10</code>. busycoq's TM10 (Sk1Class2_v2), one transition away from this table, passes such a digit and is proved never to halt; here the carry turns back and the digits below the wall overflow. From this start, sweeps that pass a digit whose fuel is down to its last unit keep happening near the far end.",
+   "where": "<code>README.md</code>; <code>holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/README.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The block dynamics has not been reduced to a rule. <b>Next step (5 December 2026).</b> With 1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---, which has the same table (<code>holdouts/related.json</code>; the pair is discussed in <code>DEEPMIND_NEIGHBOURS.md</code>): adapt busycoq's Sk1Class2_v4 TM12 method (a composition of one-call segments and one boolean computation in place of checkpoints, already used for a merged halting proof in this class) rather than Sk1Class2_v2, which failed on a rule. The exact increment rule, checked on 24,787 sweeps, is the segment to start from; the merge and end events still need to be written as segments too.",
+   "text": "Not known. The counter's carry is proved for every digit list; what is missing is an invariant, in the style of busycoq's Sk1Class2_v2 (enough fuel for the carries still to come), that also survives walls, drops and overflows. <b>Next step (5 December 2026).</b> Find a fuel invariant in the style of busycoq's Sk1Class2_v2 that survives walls, drops and overflows. The other route is busycoq's Sk1Class2_v4 method (one-call segments composed with one boolean computation), with the proved carry as the first segment and the walls, drops and overflows still to be written as segments.",
    "where": ""
   },
   {
@@ -99,20 +117,24 @@
   "holdouts/1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA--- 1000000000",
   "gcc -O2 -o blocks holdouts/1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---/c/blocks.c && ./blocks 300000000 0 > blocks.txt",
-  "python3 holdouts/1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---/py/ticks.py blocks.txt"
+  "python3 holdouts/1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---/py/ticks.py blocks.txt",
+  "python3 holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/py/counter.py check-pair",
+  "gcc -O2 -o ksim holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/c/ksim.c && ./ksim 1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- 2000000000 D > k.txt",
+  "python3 holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/py/counter.py verify D k.txt",
+  "python3 holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/py/counter.py run D 900"
  ],
  "explainer": {
   "lede": "Nobody knows. The tape of this machine is a long list of blocks of <code>10</code>s with short separators. The head crosses the whole list on every sweep. On the way the first block grows, and single units of length pass from one block to the next, a little like carries in a counter.",
   "facts": [
    {
     "level": "trusted",
-    "value": "+1 per sweep",
-    "text": "Each sweep adds one to a binary counter written in block lengths, with an exact step count."
+    "value": "10<sup>691</sup> steps",
+    "text": "No halt in an exact counter-level run (15 minutes)."
    },
    {
     "level": "trusted",
-    "value": "10<sup>9</sup> steps",
-    "text": "No halt in the C simulator; 87,460 cells visited."
+    "value": "+1 per sweep",
+    "text": "Each sweep adds one to a binary counter written in block lengths, with an exact step count."
    },
    {
     "level": "native",
@@ -139,7 +161,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> With 1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---, which has the same table (<code>holdouts/related.json</code>; the pair is discussed in <code>DEEPMIND_NEIGHBOURS.md</code>): adapt busycoq's Sk1Class2_v4 TM12 method (a composition of one-call segments and one boolean computation in place of checkpoints, already used for a merged halting proof in this class) rather than Sk1Class2_v2, which failed on a rule. The exact increment rule, checked on 24,787 sweeps, is the segment to start from; the merge and end events still need to be written as segments too.</p>"
+     "<p><b>Next step (5 December 2026).</b> Find a fuel invariant in the style of busycoq's Sk1Class2_v2 that survives walls, drops and overflows. The other route is busycoq's Sk1Class2_v4 method (one-call segments composed with one boolean computation), with the proved carry as the first segment and the walls, drops and overflows still to be written as segments.</p>"
     ]
    },
    {
@@ -169,7 +191,8 @@
     "heading": "A binary counter in block lengths",
     "html": [
      "<p>Between the blocks of <code>10</code>s sit separators: a single <code>0</code> or a triple <code>0 0 0</code>. Read the blocks in pairs joined by a <code>1</code>, and the separator before each pair as a binary digit: <code>0</code> means 1 and <code>0 0 0</code> means 0. Each sweep adds one to this number, from the left. Every leading 1 becomes 0 and the first 0 becomes 1, exactly like counting in binary. The head only goes as far as the carry before turning back.</p>",
-     "<p>The digits also keep a tally. Each time a digit goes from 0 to 1, its first block grows by one <code>10</code>; each time it goes from 1 to 0, its second block shrinks by one. When a second block runs out, the digit merges with its neighbour. When the carry runs off the end, the first block of the tape is cut off and becomes a new digit. Those rare events are where a halt could hide, and they are not yet fully described.</p>"
+     "<p>The digits also keep a tally. Each time a digit goes from 0 to 1, its first block grows by one <code>10</code>; each time it goes from 1 to 0, its second block shrinks by one. When a second block runs out, the digit merges with its neighbour. When the carry runs off the end, the first block of the tape is cut off and becomes a new digit. Those rare events are where a halt could hide, and they are not yet fully described.</p>",
+     "<p><b>December 2026.</b> The same table, mirrored and renamed, is 1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---, started in another state. There the tick is proved in Lean for every number of digits, and the events are explained: a merge is a digit running out of fuel, an end event is an overflow, either of the whole counter or of the digits below a <em>wall</em> (a digit whose first block is a single <code>10</code>). busycoq proves that the machine one transition away, which passes walls, never halts. Jumping between these events in closed form, a program ran this machine to step 2.2&times;10<sup>691</sup> without a halt.</p>"
     ]
    },
    {
@@ -184,5 +207,5 @@
   ]
  },
  "family": "block list with carries (unclassified)",
- "summary": "A binary counter whose digits are pairs of 10-blocks, ticked once per sweep by an exact increment rule (checked on 24,787 sweeps, its first cases proved in Lean); rare merge and end events change the digit list."
+ "summary": "A binary counter whose digits are pairs of 10-blocks; the same table as 1RB0LC_1RC0RC (started in D, mirrored), where the tick is proved in Lean for every digit list. No halt to 2.2e691 steps (exact counter-level run)."
 }

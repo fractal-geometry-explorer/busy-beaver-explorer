@@ -232,6 +232,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 py/check_mstep.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- run 300</code> in 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---</p>
       </div>
       <div class="card">
+        <h3>Halts if and only if <code>1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---</code> halts</h3>
+        <p>DeepMind's word-run reductions of the two machines (cryptids PR 61, both compiled here) use the same definitions: modes, tokens, invariant, start and macro step are the same text; the proofs differ only in the machine, the F0 transition and one step count. Each proof shows that its machine halts exactly when the macro-step orbit from the start reaches <code>none</code>, so the two machines halt together. The combining step is checked by reading the two files, not yet by one Lean theorem.</p>
+        <p class="where"><code>tools/deepmind/wordrun/README.md</code> (the extracted macro steps, run against the 27 orbit checkpoints each proof states)</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same tapes at another pace, whatever the states, as 1 other holdout (listed on the explainer page).</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
