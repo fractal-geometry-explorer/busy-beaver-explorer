@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The head does not sweep the whole tape each time: it zigzags, rewriting the tape between two forms (blocks <code>1^a 0^b</code> at the left turn, blocks of ones of length 3k+2 separated by single 0s at the right turn). Turns at the left end are rare (9 in the first 3&middot;10<sup>6</sup> steps); the left end grows in bursts whose sizes are multiples of 1,065 cells, after which the first hundreds of cells of the tape are exactly as before. The sweep rules are proved in Lean; the burst mechanism is not understood.",
+  "<b>The question is open, but the bulk of the run is now an exact, proved map.</b> Read the tape as a list of numbers (blocks <code>1^(3k+2) 0</code>). Each round trip of the head from the right end applies a recursive map W: if the last number is 0, add 2 to the one before it; if it is m &ge; 1, erase it, recurse on the list two shorter, then repeat the whole round trip m&minus;1 more times. The left-end code <code>1^(3a+1) 0^(3b+2)</code> is the call stack of this recursion written on the tape. Lean proves every round trip covered by the map, with its exact step count, and the map never halts. A halt can only come from the left end of the tape, where the recursion bottoms out. That part is not decoded.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (10,000 by the kernel alone); the C simulator finds none in 10<sup>9</sup>."
  ],
  "claims": [
@@ -95,9 +95,21 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "kernel",
+   "title": "The exact sweep map in the bulk",
+   "text": "For every list S, tail j and result S&prime; related by the recursive map (<code>Wrel</code>: W(Q, x, 0 | j) = Q, x+2, 0<sup>j</sup> in 21+6j steps; W(Q, x, m | j) = S<sub>m&minus;1</sub>, 1, 0<sup>j</sup> with S<sub>0</sub> = W(Q | x+1), S<sub>i+1</sub> = W(S<sub>i</sub> | 0), in the inner steps plus 21+9m+6j), the machine goes from <code>L blocks(S) 1^(3j+1) D&gt;000 R</code> to <code>L blocks(S&prime;) 1 D&gt;R</code> in exactly that many steps, for all tapes L and R. The proof is by induction on the recursion, with no <code>native_decide</code>. So no round trip that stays in the bulk can halt.",
+   "where": "<code>round_trip</code>, <code>lean/Sweep.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The map against simulation",
+   "text": "On 2,000 random lists, direct simulation and the map agree on the list, the tail and the step count in all 1,184 round trips that stay in the bulk, and the other 816 reach the left end in both. An exact simulator that jumps over every bulk round trip and steps the machine only at the left end gives the same tape, head and state as plain simulation after 2&middot;10<sup>6</sup> steps. The map covers 98.8% of the first 10<sup>8</sup> steps (29,448 round trips jumped, 1.26&middot;10<sup>6</sup> plain steps).",
+   "where": "<code>python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/py/sweepmap.py test 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC</code>, <code>validate 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC 2e6</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The burst sizes suggest an exact recursive structure (multiples of 1,065 = 3&middot;5&middot;71), which has not been found. <b>Next step (5 December 2026).</b> It shares its two codes with 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC (the two tables differ only in state E), so write the zigzag as an exact map on the list of numbers for the three machines of the lead together. The left-end bursts in multiples of 1,065 cells, after which the first hundreds of cells are as before, should then show up as a carry of that list map reaching the left end.",
+   "text": "Not known. The proved map covers every round trip that stays away from the left end and never halts; what is open is the base of the recursion at the left end of the tape (the leftmost block <code>1^(3e)</code>, which is consumed and rebuilt, and shifts the cell alignment of the round trips by one or two). <b>Next step (5 December 2026).</b> Decode the left end, the base of the recursion: how the leftmost block <code>1^(3e)</code> is consumed and rebuilt and how it shifts the alignment of the round trips. With the proved bulk map, a rule for the left end would give a complete list system for the three machines of the lead (1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC, 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD), whose halting condition sits there.",
    "where": ""
   },
   {
@@ -110,13 +122,19 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/py/rules.py > holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/Rules.lean   # regenerate the sweep rules",
+  "python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/py/sweepmap.py test 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC && python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/py/sweepmap.py validate 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC 2e6",
   "holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC 1000000000",
   "python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/py/route.py        # rewrites lean/Route.lean"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "Nobody knows yet. Away from the left end of the tape, though, the machine is decoded exactly: it runs a recursive carry on a list of numbers, and the tape's \"second code\" is the recursion's call stack written out. Lean proves this part, and it never halts.",
   "facts": [
+   {
+    "level": "kernel",
+    "value": "exact map",
+    "text": "Every round trip away from the left end is a proved recursive map on a list of numbers; it never halts."
+   },
    {
     "level": "trusted",
     "value": "1.27&middot;10<sup>10</sup> steps",
@@ -152,7 +170,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> It shares its two codes with 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC (the two tables differ only in state E), so write the zigzag as an exact map on the list of numbers for the three machines of the lead together. The left-end bursts in multiples of 1,065 cells, after which the first hundreds of cells are as before, should then show up as a carry of that list map reaching the left end.</p>"
+     "<p><b>Next step (5 December 2026).</b> Decode the left end, the base of the recursion: how the leftmost block <code>1^(3e)</code> is consumed and rebuilt and how it shifts the alignment of the round trips. With the proved bulk map, a rule for the left end would give a complete list system for the three machines of the lead (1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC, 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD), whose halting condition sits there.</p>"
     ]
    },
    {
@@ -165,6 +183,18 @@
      "<p>After 10<sup>9</sup> steps the tape spans 65,159 cells (26,548 left of the start, 22,689 right), with a density of 1s of 0.726.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>584,624,461</td><td><code>A&gt;0 1 0^9 1^7 0^17 1^13 0^2 1^4 0^11 1^4 0^5 1^4 0^5 1^7 0^11 1^19 0^8 1^4 0^5 1^4 0^2 1^4 0^5 1^16 0^8 1^16 0^11 1^4 0^2 1^4 0^2 1^4 0^2 1^4 0^2 1^4 0^5 1^7 0^5 1^7 0^2 1^7 0^2 1^10 0^2 1^4 0^2 1^16 0^2 1^10 0^11 1^4 0^8 1^10 0^2 1^13 0^2 1^4 0^2 1^7 0^2 1^7 0^17 1^7 0^2 1^7 0^17 1^19 0^8 1^4 0^2 1^4 0^5 1^4 0^5 1^7 0^2 1^4 0^14 1^4 0^5 1^22 0^2 1^4 0^8 1^10 0^14 1^13 0^5 1^4 0^14 1^4 0^2 1^10 0</code></td></tr><tr><td>left</td><td>847,495,279</td><td><code>A&gt;0 1 0^9 1^7 0^17 1^13 0^2 1^4 0^11 1^4 0^5 1^4 0^5 1^7 0^11 1^19 0^8 1^4 0^5 1^4 0^2 1^4 0^5 1^16 0^8 1^16 0^11 1^4 0^2 1^4 0^2 1^4 0^2 1^4 0^2 1^4 0^5 1^7 0^5 1^7 0^2 1^7 0^2 1^10 0^2 1^4 0^2 1^16 0^2 1^10 0^11 1^4 0^8 1^10 0^2 1^13 0^2 1^4 0^2 1^7 0^2 1^7 0^17 1^7 0^2 1^7 0^17 1^19 0^8 1^4 0^2 1^4 0^5 1^4 0^5 1^7 0^2 1^4 0^14 1^4 0^5 1^22 0^2 1^4 0^8 1^10 0^14 1^13 0^5 1^4 0^14 1^4 0^2 1^10 0</code></td></tr><tr><td>left</td><td>937,230,700</td><td><code>A&gt;0 1 0^9 1^7 0^17 1^13 0^2 1^4 0^11 1^4 0^5 1^4 0^5 1^7 0^11 1^19 0^8 1^4 0^5 1^4 0^2 1^4 0^5 1^16 0^8 1^16 0^11 1^4 0^2 1^4 0^2 1^4 0^2 1^4 0^2 1^4 0^5 1^7 0^5 1^7 0^2 1^7 0^2 1^10 0^2 1^4 0^2 1^16 0^2 1^10 0^11 1^4 0^8 1^10 0^2 1^13 0^2 1^4 0^2 1^7 0^2 1^7 0^17 1^7 0^2 1^7 0^17 1^19 0^8 1^4 0^2 1^4 0^5 1^4 0^5 1^7 0^2 1^4 0^2 1^7 0^11 1^7 0^5 1^4 0^2 1^4 0^2 1^4 0^8 1^10 0^2 1^4 0^5 1^4 0^5 1^</code></td></tr><tr><td>right</td><td>792,563,988</td><td><code>1^9 0 1^2 0 1^8 0 1^2 0 1^2 0 1^5 0 1^5 0 1^11 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^14 0 1^2 0 1^14 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^11 0 1^5 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^14 0 1^8 0 1^5 0 1^2 0 1^5 0 1^14 0 1^2 0 1^8 0 1^8 0 1^8 0 1^2 0 1^5 0 1^17 0 1^11 0 1^2 0 1^2 0 1^2 0 1^5 0 1^5 0 1^2 0 1^2 0 1^11 0 1^5 0 1^2 0 1^2 0 1^8 0 1^2 0 1^11 0 1^2 0 1^2 0 1^2 0 1^2 0 1^8 0 1^2 0 1^8 0 1^5 0</code></td></tr><tr><td>right</td><td>808,222,587</td><td><code>1^9 0 1^2 0 1^8 0 1^2 0 1^2 0 1^5 0 1^5 0 1^11 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^14 0 1^2 0 1^14 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^11 0 1^5 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^14 0 1^8 0 1^5 0 1^2 0 1^5 0 1^14 0 1^2 0 1^8 0 1^8 0 1^8 0 1^2 0 1^5 0 1^17 0 1^11 0 1^2 0 1^2 0 1^2 0 1^5 0 1^5 0 1^2 0 1^2 0 1^11 0 1^5 0 1^2 0 1^2 0 1^8 0 1^2 0 1^11 0 1^2 0 1^2 0 1^2 0 1^2 0 1^8 0 1^2 0 1^8 0 1^5 0</code></td></tr><tr><td>right</td><td>823,887,051</td><td><code>1^9 0 1^2 0 1^8 0 1^2 0 1^2 0 1^5 0 1^5 0 1^11 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^14 0 1^2 0 1^14 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^11 0 1^5 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^14 0 1^8 0 1^5 0 1^2 0 1^5 0 1^14 0 1^2 0 1^8 0 1^8 0 1^8 0 1^2 0 1^5 0 1^17 0 1^11 0 1^2 0 1^2 0 1^2 0 1^5 0 1^5 0 1^2 0 1^2 0 1^11 0 1^5 0 1^2 0 1^2 0 1^8 0 1^2 0 1^11 0 1^2 0 1^2 0 1^2 0 1^2 0 1^8 0 1^2 0 1^8 0 1^5 0</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "recursion",
+    "eyebrow": "Decoded",
+    "heading": "A recursion written on the tape",
+    "html": [
+     "<p>Read the tape as a list of numbers: each block <code>1^(3k+2) 0</code> is the number k. A round trip starts with the head in D just right of the list, on fresh 0s, and ends there three cells further right. What it does to the list is a recursive map W, with the list written left to right:</p>",
+     "<pre>W(Q, x, 0)  =  Q, x+2\nW(Q, x, m)  =  apply W m-1 more times to W(Q | x+1), then append 1     (m &ge; 1)</pre>",
+     "<p>So the head looks at the last number. If it is 0, the round trip is short: it adds 2 to the number before it. Otherwise it erases the last number, goes deeper into the list with a longer tail, and when it comes back it repeats the whole round trip m&minus;1 more times. Each of those can go deep again. That is the zigzag motion of the head.</p>",
+     "<p>While it is deep, every pending call (x, m) is visible on the tape as <code>1^(3(x+1)+1) 0^(3m+2)</code>: exactly the \"left-end code\" <code>1^(3a+1) 0^(3b+2)</code>. So the two codes are one recursion: the list, and the list being processed with its call stack.</p>",
+     "<p><b>Proved in Lean</b> (<code>lean/Sweep.lean</code>, <code>round_trip</code>): every round trip covered by the map takes the tape exactly where the map says, in an exact number of steps, and never halts. <b>Open:</b> the bottom of the recursion at the left end of the tape. A halt can only come from there.</p>"
     ]
    },
    {
@@ -205,8 +235,8 @@
    }
   ]
  },
- "summary": "Zigzag rewriting between blocks 1^a 0^b and blocks 1^(3k+2) 0; the left end grows in rare bursts of multiples of 1,065 cells that rebuild the leftmost structure further left. Accelerated run: no halt in 1.27e10 steps.",
- "family": "zigzag rewriter with left-end bursts",
+ "summary": "Exact recursive sweep map proved in Lean for the bulk: each round trip from the right end is W(…, x, 0) = …, x+2 or, for m ≥ 1, erase m, recurse on the list two shorter, then m−1 more round trips; the left-end code is the call stack. Halting can only come from the left end, which is not decoded. Accelerated run: no halt in 1.27e10 steps.",
+ "family": "list-code recursion (nested carry), with 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC and 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD",
  "decision": "open",
  "sections": [
   {

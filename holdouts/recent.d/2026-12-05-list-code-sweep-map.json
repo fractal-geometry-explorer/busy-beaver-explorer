@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "structure",
+ "title": "The list-code machines run a recursive carry, proved in Lean for the bulk of the tape",
+ "text": "Read as a list of numbers (blocks 1^(3k+2) 0), every round trip of the head from the right end applies an exact recursive map: if the last number is 0 add 2 to the one before it, otherwise erase it, recurse on the list two shorter, then repeat the round trip m-1 times. The second run-length code seen at the left end is the call stack of this recursion. Lean proves the map with exact step counts for three holdouts (one table, and another table run from two start states), and the map never halts, so a halt can only come from the left end of the tape, which is not decoded yet.",
+ "rests": "kernel (the map); trusted computation (agreement with simulation)",
+ "machines": [
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC",
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC",
+  "1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD"
+ ]
+}
