@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 16 November 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine is a base-4 counter whose digits are defects in a periodic background. Lean proves its rounds for all block lengths; the collisions of digits, which happen because the blocks between them run out at a critical rate, are only described empirically, and a tape of the same shape is proved to halt, so a proof has to follow the block lengths exactly."
+  "<b>The question is open.</b> The machine is a base-4 counter whose digits are defects in a periodic background. Lean proves its rounds for all block lengths; the collisions of digits, which happen because the blocks between them run out at a critical rate, are only described empirically, and a tape of the same shape is proved to halt, so a proof has to follow the block lengths exactly.",
+  "Lean proves that this machine halts from blank tape if and only if <a href=\"../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html\"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> does (<code>R04.halts_iff</code>): a joint machine with a third tape symbol for the cells where the two tapes differ runs both, step for step up to a three-step detour, so the two holdouts are one open question. The deepest run of the other machine, about 10<sup>70169</sup> steps without a halt (trusted Python), is therefore also a run of this one of about 3&middot;10<sup>70168</sup> steps."
  ],
  "claims": [
   {
@@ -106,10 +107,10 @@
    "where": "<code>python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/forecast.py run STATE.pkl P 3 CYCLES SECONDS</code> (test: <code>... test 60</code>); README, section of 21 November 2026 (group C)"
   },
   {
-   "level": "trusted",
-   "title": "Same tapes as 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- at every left turn",
-   "text": "At every left turn of the head (a new leftmost cell after a new rightmost one) the whole tape equals that of <a href=\"../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html\"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> at its corresponding turn (29 of 30 left turns, all but the first, through 2·10<sup>11</sup> steps of each machine; <code>tools/c/tapeeq.c</code>). The tables agree up to the renaming A→F, B→A, C→B, D→C, E→D, F→E except in C1 and E1, and both halt only on reading a 1 in corresponding states. If the relation holds forever, the two machines halt together and the 10<sup>70,169</sup>-step run of the other machine applies here. Observed, not proved.",
-   "where": "<code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>"
+   "level": "kernel",
+   "title": "Halts if and only if 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- halts",
+   "text": "With 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---'s states renamed F, A, B, C, D, E to A-F, the two tables differ only in C1 and E1. A joint machine runs <a href=\"../1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/explainer.html\"><code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code></a> and <a href=\"../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html\"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> on one tape with a third symbol, a mark for a cell where the first has 1 and the second 0 (C reading 1 makes one; on the pass back E uses them up). Every step of it is one step of the first machine and one or three of the second, and a closed tape language (3-cell automata, 134 abstract configurations, checked by <code>decide</code>) shows that a mark is read only where the two agree, so the joint machine stops only where both halt. So the two holdouts are one question; the equal tapes at every left turn seen by the equivalence screen follow the same picture. Kernel only, no <code>native_decide</code>.",
+   "where": "<code>R04.halts_iff</code>, <code>holdouts/R04-pair/lean/Pair.lean</code>"
   },
   {
    "level": "open",
@@ -122,7 +123,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/lean/check.sh",
   "python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/rules.py   # re-proves the rounds (symtm)",
-  "python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/counter.py 1e10   # the counter rule against the C simulator"
+  "python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/counter.py 1e10   # the counter rule against the C simulator",
+  "holdouts/R04-pair/lean/check.sh    # R04.halts_iff, the pair halts together"
  ],
  "explainer": {
   "lede": "Nobody knows. The machine counts in base 4 with digits written as defects in a periodic background, and the empty stretches between digits run out at exactly the rate that makes digits collide.",

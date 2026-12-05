@@ -11,6 +11,12 @@ from blank tape if and only if `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA` does 
 [`F10-doubling/`](F10-doubling/README.md)). The first runs the second's run with every block of ones doubled; the
 proof gives both round trips as one map on lists of block lengths, since no local re-sync exists.
 
+**Update (5 December 2026).** A second pair is linked: `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD` halts from blank
+tape if and only if `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` does (`R04.halts_iff`, kernel only, in
+[`R04-pair/`](R04-pair/README.md)). The tapes differ by unbounded amounts during the right sweeps, so there is no re-sync
+on equal tapes; the proof runs both on one tape with a third symbol (a mark where the first has 1 and the second 0), and
+a 3-cell closed tape language shows a mark is read only where the two agree.
+
 ## Method
 
 **Re-sync bisimulation (`tools/lean/TM/Sync.lean`, `tools/py/syncpair.py`).** X and Y run on one tape. A *pair* (p, q)
