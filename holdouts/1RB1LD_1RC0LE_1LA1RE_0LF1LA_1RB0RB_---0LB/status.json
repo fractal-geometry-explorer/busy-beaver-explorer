@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> After 1.1&middot;10<sup>6</sup> steps the left end of the tape never moves again. The tape is a fixed left part, a reserve block <code>(011)^k</code>, a counter, and a block of ones at the right end. Each tick a hole runs across the ones and back, and the counter changes near its right end. The counter grows only like the logarithm of the time, and it grows by eating the reserve from the right (k = 481, 476, 472, 468 at 7&middot;10<sup>6</sup>, 4&middot;10<sup>7</sup>, 2&middot;10<sup>8</sup>, 10<sup>9</sup> steps). The two sweeps are proved in Lean. What happens when the reserve runs out is far beyond simulation."
+  "<b>The question is open.</b> The tape is a fixed left part, a reserve block <code>(011)^k</code>, a counter, and a block of ones at the right end. Each tick a hole runs across the ones and back, and the counter changes near its right end. The counter grows like the logarithm of the time by eating the reserve. When the reserve and the fixed part are used up, one carry runs to the left end of the tape: an <em>era change</em>. Six have already happened in the first 1.1&middot;10<sup>6</sup> steps. At each one, the block of ones became the next reserve. The present era should end at about 10<sup>99</sup> steps. In runs of the real counter with its reserve cut short, about one era change in three halts the machine, according to a parity at the left end that the chaotic counter decides."
  ],
  "claims": [
   {
@@ -70,10 +70,34 @@
    "where": "<code>holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/c/turns.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "An exact counter-level engine",
+   "text": "A turn (one turnaround to the next) changes the word left of the block only through N mod 6, adds 3 to N, and takes (8/3)N steps plus a part that depends on the word alone. The engine runs turns on the last k blocks of the word, memoized on that suffix and built from k&minus;1 blocks. It agrees exactly with direct simulation in tape, step count and N, and reaches 4.6&middot;10<sup>22</sup> steps in a few minutes. Its memo grows like the square root of the time, because the counter's digits are pseudo-random, so it cannot reach 10<sup>99</sup>.",
+   "where": "<code>counter/engine.py</code>, <code>counter/validate.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Six era changes so far",
+   "text": "At turns 2, 3, 6, 11, 28 and 541 (step 1,075,230), a carry reaches the left end of the tape, the left end grows by one cell, and the whole block of N ones (2, 1, 7, 13, 49, 1,537) becomes part of the word as the next era's reserve <code>(011)^(N/3)</code>. The block restarts at length 1. A cut-reserve run with the true block length N = 258,098,305 does the same: the block becomes <code>(0 1^2)^86,032,768</code>.",
+   "where": "<code>counter/early.c</code>, <code>counter/fastturn.c</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The left-end rule",
+   "text": "The carry's last sweep crosses the leftmost run of ones in states D and A. With an odd number of ones left of D's cell, <code>(11)^n 1 D&gt; 1</code> with blank tape to the left reaches F reading a blank cell in 2n+3 steps: the machine halts. With an even number, the sweep writes a 1 on the blank cell and turns right in state B. Both hold for every n.",
+   "where": "<code>left_end_odd</code>, <code>left_end_odd_halts</code>, <code>left_end_even</code>, <code>lean/LeftEnd.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Era changes in cut-reserve runs",
+   "text": "The real counter, taken when it first reaches k = 50 to 66 blocks (turns 3.3&middot;10<sup>4</sup> to 2.0&middot;10<sup>6</sup>), with its reserve cut to r = 0 to 7 units and run to its first era change: of 48 runs that got there within 7&middot;10<sup>8</sup> turns, 19 halted at the left end and 29 started a new era. The halts do not depend on the length of the block of ones (five rerun at four lengths). The samples all come from one trajectory and are not independent.",
+   "where": "<code>counter/mkcut.py</code>, <code>counter/fastturn.c</code>, <code>counter/blockcheck.py</code>, <code>counter/cut_results.json</code>"
+  },
+  {
    "level": "heuristic",
    "title": "When the reserve runs out",
-   "text": "The counter takes about 2 units of the reserve each time the time grows by a factor of about 2.4. At that rate the remaining 468 units last until about 10<sup>90</sup> steps. Only then does the counter reach the fixed left part, where something new must happen. The machine halts only when D reads 0 and the cell to its left is also 0 (F reading 0 is its only undefined transition). Before then, the counter's digits would have to produce the pattern, and their rules are not worked out.",
-   "where": ""
+   "text": "Fitting the 47 times the reserve shrank in an exact engine run to 1.6&middot;10<sup>21</sup> steps gives a factor of 1.2335 in turns per reserve unit. The reserve reaches 0 at about 10<sup>47</sup> turns. After crossing the fixed part (about 23 more units in the cut runs), the carry reaches the left end at about 10<sup>49</sup> turns, about 10<sup>99</sup> steps. This agrees with Racheline's 1.24<sup>530</sup> on the bbchallenge wiki.",
+   "where": "<code>counter/growth.py</code>, <code>counter/growth.json</code>"
   },
   {
    "level": "trusted",
@@ -84,7 +108,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The open part is the counter's carry rules, and what happens when the reserve block is used up. <b>Next step (5 December 2026).</b> The level screen passes on this machine (depth 30) and DeepMind's stack reduction (PR 58) is compiled here, so a counter-level engine is now within reach: build it on the levels the screen found and run it until the reserve <code>(011)<sup>k</sup></code> runs out, about 10<sup>90</sup> steps in. That exhaustion is the one decisive event: either it halts there or a new regime starts.",
+   "text": "Not known. It comes down to the parity at the left end at the end of the present era (about 10<sup>99</sup> steps), or at a later era change. Nobody has the counter's arithmetic that would give it.",
    "where": ""
   }
  ],
@@ -94,7 +118,7 @@
   "gcc -O2 -o turns holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/c/turns.c && ./turns 1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB 1000000000 100000 0"
  ],
  "explainer": {
-  "lede": "Nobody knows. After about a million steps the left end of this machine's tape stops moving. Between it and a growing block of ones sits a counter, which grows like the logarithm of the time and eats into a reserve block of the word 011. This page runs the real machine in your browser and explains the pieces. The sweeps are proved in Lean.",
+  "lede": "Nobody knows. After about a million steps the left end of this machine's tape stops moving. Between it and a growing block of ones sits a counter, which grows like the logarithm of the time and eats into a reserve block of the word 011. When the reserve is gone, a carry reaches the left end. Either the machine halts there or a new, far longer era begins. This page runs the real machine in your browser and explains the pieces.",
   "facts": [
    {
     "level": "trusted",
@@ -113,8 +137,18 @@
    },
    {
     "level": "heuristic",
-    "value": "~10<sup>90</sup>",
-    "text": "Steps until the counter could use up the reserve, at its present rate."
+    "value": "~10<sup>99</sup> steps",
+    "text": "Until the present era ends (fit of the exact engine run)."
+   },
+   {
+    "level": "trusted",
+    "value": "6 eras",
+    "text": "Era changes so far, all in the first 1.1&middot;10<sup>6</sup> steps."
+   },
+   {
+    "level": "trusted",
+    "value": "19 of 48",
+    "text": "Cut-reserve runs of the real counter that halt at their era change."
    }
   ],
   "presets": [
@@ -168,9 +202,11 @@
    {
     "id": "open",
     "eyebrow": "Where it gets hard",
-    "heading": "What would decide it",
+    "heading": "Eras, and where it can halt",
     "html": [
-     "<p>At the present rate the reserve lasts until about 10<sup>90</sup> steps, far beyond any simulation. To decide the machine one needs the counter's digits and carry rules. With those one can see whether some carry can create the halting pattern before the reserve is gone, and what the counter does once it reaches the fixed left part.</p>"
+     "<p>The end of the reserve is not new. It already happened six times, at turns 2, 3, 6, 11, 28 and 541. Each time, one carry ran to the left end of the tape and the whole block of ones became the next era's reserve <code>(011)^(N/3)</code>. The block then started again at length 1. The present era began at step 1,075,230 with a reserve of 512 and should end at about 10<sup>99</sup> steps. The next one would have a reserve of about 10<sup>49</sup>.</p>",
+     "<p>At the left end, the carry crosses the leftmost run of ones in states D and A, one cell a step. If it reaches the leftmost 1 in state A, the next two cells it reads are blank, D turns into F, and F reading 0 halts the machine. In state D it writes a new 1 and the era change goes on. This is proved in Lean for every run length.</p>",
+     "<p>The counter's digits look random, so no exact run reaches 10<sup>99</sup> steps. Instead, the real counter was taken at different times and its reserve cut short, so that it reaches the end quickly. Of 48 such runs, 19 halted at the left end and 29 started a new era. If the real counter behaves like these samples, the present era ends in a halt with probability around one third, at about 10<sup>99</sup> steps.</p>"
     ]
    },
    {
@@ -178,11 +214,12 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> The level screen passes on this machine (depth 30) and DeepMind's stack reduction (PR 58) is compiled here, so a counter-level engine is now within reach: build it on the levels the screen found and run it until the reserve <code>(011)<sup>k</sup></code> runs out, about 10<sup>90</sup> steps in. That exhaustion is the one decisive event: either it halts there or a new regime starts.</p>"
+     "<p><b>Done (5 December 2026).</b> The counter-level engine is built (<code>counter/engine.py</code>, exact against direct runs). It cannot reach the reserve's end, about 10<sup>99</sup> steps in, because the counter's digits look random and the memo grows like the square root of time. Instead, real counter states with the reserve cut short were run to their era change: 19 of 48 halted.</p>",
+     "<p><b>Next.</b> A proof either way needs a description of the counter's digits that is not pseudo-random, for example from DeepMind's stack reduction (PR 58). Without one, the honest summary is that the era change at the reserve's end halts with probability around one in three, and each later era gives another such chance.</p>"
     ]
    }
   ]
  },
- "summary": "A counter that grows leftward into a reserve block of 011s, updated once per tick, while a block of ones at the right end grows; the reserve lasts for about 10^90 steps. Accelerated run: no halt in 5.80e16 steps.",
+ "summary": "A chaotic counter eats a reserve of 011s beside a growing block of ones. When the reserve and the fixed part are gone (about 10^99 steps) an era change follows: either the machine halts, by a parity at the left end, or the block becomes the next, far larger reserve. Six era changes so far; in cut-reserve runs about one in three halts.",
  "family": "counter beside a growing block"
 }
