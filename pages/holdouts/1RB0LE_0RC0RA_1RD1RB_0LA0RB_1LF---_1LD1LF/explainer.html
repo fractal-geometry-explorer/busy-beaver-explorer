@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -238,7 +238,7 @@ Start: E([1], []), reached after 5 raw TM steps</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#halt">The one way to halt</a><a href="#right">The right side: runs of 01</a><a href="#left">The left side: units of 110100 and 010011</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#halt">The one way to halt</a><a href="#right">The right side: runs of 01</a><a href="#left">The left side: units of 110100 and 010011</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -337,6 +337,11 @@ Start: E([1], []), reached after 5 raw TM steps</pre>
 <p>a sequence of units <code>000 (110100)^k 110 (010011)^j 01</code> with k = 3 or 6 and j = 4 or 7 (and a few shorter units such as <code>000 110 (010011)^4 01</code>). As on the right, the lengths differ by multiples of 3 and no period is visible in their order.</p>
 <p>Nothing here is proved. A natural next step is to cut the run into round trips and find the rule by which the end run is split, which would give a substitution generating both sequences.</p>
 </section>
+<section id="next">
+  <span class="eyebrow">Next</span>
+  <h2>What to try next</h2>
+<p><b>Next step (5 December 2026).</b> Find the substitution that generates the unit sequences on each side (how the run at the right end is cut into units, and what chooses between 3, 12 and 21), then check that the head's passes over the units never produce <code>1 A&gt;1</code>. DeepMind's Lean file accelerates this machine with a transducer, which is close to the substitution wanted: read the substitution off that transducer.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -349,7 +354,7 @@ Start: E([1], []), reached after 5 raw TM steps</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -368,7 +373,8 @@ Start: E([1], []), reached after 5 raw TM steps</pre>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/haltwatch.c</code>, first 10<sup>8</sup> steps</div></div><div><b>A never reads 1 with a 1 to its left (so far)</b><p>The only halting entry is E reading a 1, and E is entered only from <code>A&gt;1</code> (write 0, move left): the machine halts exactly when <code>1 A&gt;1</code> occurs. In the first 10<sup>8</sup> steps E is entered 12,501,222 times, always onto a 0.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/snapshots.py</code></div></div><div><b>Two sequences of units</b><p>Right of the start the tape is a sequence of runs <code>(01)^k 0</code> with k = 12 most of the time, 3 or 21 now and then, and 9, 15 or 18 in the youngest part near the right end, which is a long run <code>(01)^126 (10)^16 1</code> at step 2&middot;10<sup>7</sup>. Left of the start it is a sequence of units <code>000 (110100)^k 110 (010011)^j 01</code> with k = 3 or 6 and j = 4 or 7. The settled lengths differ by multiples of 3, and no period is visible in the order of the units.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w">sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet</div></div><div><b>Regular-language deciders tried (F11)</b><p>None of these closes: each reaches a halting configuration in its abstraction, which says nothing about whether the machine halts. n-gram CPS (<code>tools/c/ngramcps.c</code>), equal widths on both sides: a halting local configuration is reached with plain up to width 24, history 1 up to width 24, history 2 up to width 24, history 3 up to width 24, LRU history up to width 11 (larger widths ran out of the 150 s or 60 million configuration budget). n-gram CPS with every cell tagged by its position mod p: fails for p = 2 up to width 20, p = 3 up to width 20, p = 4 up to width 20, p = 6 up to width 20. n-gram CPS where each side also carries the state of a small automaton that has read that side from the far end (every automaton with up to 3 states on both sides, or 4 states on one side), with position mod 1..4 and widths 4, 6, 8: no closed set without a halt in all 120 parameter sets. Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4). Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..7; n = 8 not finished in 150 s.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The unit sequences look like the fixed point of a substitution, generated one unit per sweep near each end; a proof would need that substitution (how the run at the right end is cut into units, and what decides between 3, 12 and 21), and then a check that the head's passes over the units never produce <code>1 A&gt;1</code>.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.3&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The unit sequences look like the fixed point of a substitution, generated one unit per sweep near each end; a proof would need that substitution (how the run at the right end is cut into units, and what decides between 3, 12 and 21), and then a check that the head's passes over the units never produce <code>1 A&gt;1</code>. <b>Next step (5 December 2026).</b> Find the substitution that generates the unit sequences on each side (how the run at the right end is cut into units, and what chooses between 3, 12 and 21), then check that the head's passes over the units never produce <code>1 A&gt;1</code>. DeepMind's Lean file accelerates this machine with a transducer, which is close to the substitution wanted: read the substitution off that transducer.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>

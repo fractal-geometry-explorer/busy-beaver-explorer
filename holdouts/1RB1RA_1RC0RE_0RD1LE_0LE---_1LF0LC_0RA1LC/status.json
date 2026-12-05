@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is made of the six-cell word <code>010111</code> in its rotations. The crossing moves of A and B over it are proved in Lean. On the left, the word is cut by single 1s into runs whose lengths are 2<sup>k</sup> &minus; 1 in 99.6% of samples, so two equal runs and the 1 between them make the next size, as in a binary carry. How the runs are created and merged is not proved, and the halting transition (D reading a 1) is not ruled out."
  ],
@@ -88,9 +88,15 @@
    "where": "the README, section &ldquo;Family screen&rdquo;"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 7.5&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 6b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 5 never halt (off the lattice 88% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 56).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The machine halts only when D reads a 1. D is entered from C on a 0 (writing 0, moving right), at the boundary of a run. A halt would need a run boundary of an unusual shape. No invariant ruling that out has been found. CTL (windows of 2 to 5 cells) and NGramCPS (widths 2 to 8, history, LRU) fail.",
+   "text": "Not known. The machine halts only when D reads a 1. D is entered from C on a 0 (writing 0, moving right), at the boundary of a run. A halt would need a run boundary of an unusual shape. No invariant ruling that out has been found. CTL (windows of 2 to 5 cells) and NGramCPS (widths 2 to 8, history, LRU) fail. <b>Next step (5 December 2026).</b> Make the binary-carry reading exact: log the run lengths of <code>010111</code> on the left at each left visit and check that two equal runs of 2<sup>k</sup> &minus; 1 and the 1 between them always merge into one of 2<sup>k+1</sup> &minus; 1, and what the 0.4% of other lengths are. Those exceptions are where an unusual run boundary, and so D reading a 1, could come from. DeepMind's stack reduction (PR 56, compiled here) is a reduced system in which the merge rule can be stated and proved.",
    "where": ""
   }
  ],
@@ -171,6 +177,14 @@
      "<p>At the records the tape is blocks of the rotations of one six-cell word (<code>110101</code>, <code>111010</code>, <code>010111</code>, <code>101011</code>), and many of the numbers of copies are one less than a power of two (7, 15, 31, 127, 1,023, 2,047), the same count repeated for the rotations of the word. With groups counted once the description is 32 to 52 level-2 tokens at the records from 2.6&middot;10<sup>8</sup> to 1.6&middot;10<sup>10</sup> steps; counted singly the blocks number 161 to 185 from 10<sup>9</sup> steps on, and the macro simulator (blocks of 6 cells) has up to 19,127 runs by 2&middot;10<sup>17</sup> steps.</p>",
      "<p>Blocks with 2^k &minus; 1 copies in a list that grows slowly are the levels of a binary counter: F06.</p>",
      "<p><b>Next step.</b> The carry rule that merges two blocks of 2^k &minus; 1 into one of 2^(k+1) &minus; 1, as an exact map on the list of block lengths.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Make the binary-carry reading exact: log the run lengths of <code>010111</code> on the left at each left visit and check that two equal runs of 2<sup>k</sup> &minus; 1 and the 1 between them always merge into one of 2<sup>k+1</sup> &minus; 1, and what the 0.4% of other lengths are. Those exceptions are where an unusual run boundary, and so D reading a 1, could come from. DeepMind's stack reduction (PR 56, compiled here) is a reduced system in which the merge rule can be stated and proved.</p>"
     ]
    },
    {

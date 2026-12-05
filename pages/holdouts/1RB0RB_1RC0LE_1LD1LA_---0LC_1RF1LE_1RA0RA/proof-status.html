@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -198,6 +198,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The map <code>F10.nxt</code> that both machines follow, iterated from <code>rd [3, 1]</code>, runs for 20,000 records without reaching a stop frame. The total length of the blocks is 40,004 at the end (it grew by exactly 2 per record), with 2,477 blocks. The map can stop only at a record whose blocks are all of length 1 (H1; <code>next_rec_none</code> in Lean) or at the wall: there, writing w = m + 3 for the block being halved, the rules R2 and R4 take w to w/2 while w is even, R3 ends the chain when w is odd, and the map stops at w = 4 (H2), so H2 needs a wall chain that starts at a power of two. In 20,000 records there are 625 wall chains, their starts reach 18,073, the most halvings in one chain is 8, and none starts at a power of two. The reading of H2 is from the rules, checked on these chains; it is not a Lean statement.</p>
         <p class="where"><code>holdouts/F10-doubling/py/listmap.py run 20000</code>, <code>node holdouts/F10-doubling/py/check_layers.js</code></p>
       </div>
+      <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 5.9&middot;10<sup>13</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). Order splits take the accelerator from 3.9&middot;10<sup>7</sup> to 1.5&middot;10<sup>8</sup> steps (<code>order-splits.tsv</code>). Drain jumps: 1.0&middot;10<sup>8</sup> steps in 30 s (<code>drain-jumps.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 5 never halt (off the lattice 30% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -221,7 +226,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Halting is equivalent (Lean) to the common map <code>F10.nxt</code> reaching a stop frame, which needs a wall chain starting at a power of two or a record made of blocks of one 1; the same question decides <code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code>. If the chain starts behave like random numbers of size N, the chance of a power of two is about log₂N/N per chain, and the starts grow, so the expected number of hits converges: probably never halts, but nothing here proves it.</p>
+        <p>Not known. Halting is equivalent (Lean) to the common map <code>F10.nxt</code> reaching a stop frame, which needs a wall chain starting at a power of two or a record made of blocks of one 1; the same question decides <code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code>. If the chain starts behave like random numbers of size N, the chance of a power of two is about log₂N/N per chain, and the starts grow, so the expected number of hits converges: probably never halts, but nothing here proves it. <b>Next step (5 December 2026).</b> Lean now proves that it halts exactly when 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA does (#804), and that both halt exactly when the common map F10.nxt reaches a stop frame, so work on the common map only. A concrete test: record the starts of the wall chains under F10.nxt and look for a congruence they all satisfy that no power of two satisfies, which would rule out the first way to stop; the second way, a record made of single 1s, needs its own bound.</p>
       </div>
     </div>
   </section>

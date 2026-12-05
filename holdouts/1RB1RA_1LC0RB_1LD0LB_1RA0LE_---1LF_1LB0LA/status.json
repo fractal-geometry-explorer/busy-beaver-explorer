@@ -13,7 +13,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The run is a sequence of phases whose length grows by a factor of about 9/4 each time, driven by a Collatz-like map z &rarr; about 3z/2 on one zero block. Simulating the phases with a reduced (small stand-in) zero block, no halt occurs in the first 900 phases, roughly 10<sup>319</sup> steps; that reduction is checked against full simulation for the first 25 phases but not proved."
  ],
@@ -109,9 +109,15 @@
    "where": "<code>py/drive.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 10<sup>44,052</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). It finds 18 one-cycle Collatz rules (each checked against direct runs, no mismatch), which take a 30 s run from 10<sup>20,184</sup> to 10<sup>19,424</sup> steps (<code>collatz-rules.tsv</code>). Order splits take the accelerator from 10<sup>28,659</sup> to 10<sup>31,438</sup> steps (<code>order-splits.tsv</code>). Drain jumps: 10<sup>27,909</sup> steps in 30 s (<code>drain-jumps.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: Markov resamples of its blocks never halt, i.i.d. ones do (68%), so the order of the blocks matters (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Halting needs state C on a 0 with <code>0 1</code> to its left. It would have to come from a phase end that walks unusually deep into the stack; no phase end has rewritten more than the last 7 blocks (106 cells) of it, and its first 60 cells have not changed since phase 5.",
+   "text": "Not known. Halting needs state C on a 0 with <code>0 1</code> to its left. It would have to come from a phase end that walks unusually deep into the stack; no phase end has rewritten more than the last 7 blocks (106 cells) of it, and its first 60 cells have not changed since phase 5. <b>Next step (5 December 2026).</b> Prove in Lean that only z mod 4 and the stack matter, that is, the reduced stand-in zero block used for the 900-phase run. That is a short proof and would turn the 10<sup>319</sup> bound into a checked claim and let phases run with symbolic z. The wall-capacity technique fails here because the halting branch is reachable, so the stack itself is the object to study: no phase end has rewritten more than its last 7 blocks.",
    "where": ""
   }
  ],
@@ -182,6 +188,14 @@
     "html": [
      "<p>Phases grow too fast for direct simulation (phase 26 is already about 10<sup>10</sup> steps). But a phase seems to depend on its zero block only through z mod 4, as long as z is larger than anything in P. So <code>py/drive.py</code> runs each phase with a small stand-in zero block of the right residue and carries the true z exactly as a big integer. The first 25 phases were also run full size and agree. In this way 900 phases ran without a halt, by then z has 160 digits and the machine has made about 10<sup>319</sup> steps.</p>",
      "<p>What is missing for a proof: (1) prove the phase-end walks for general z (a fixed number of shift rules per prefix shape), and (2) understand the stack well enough to show the halting pattern can never appear, which looks like a question about the coin-toss sequence z mod 4, the kind of question that is open for Collatz-like maps.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Prove in Lean that only z mod 4 and the stack matter, that is, the reduced stand-in zero block used for the 900-phase run. That is a short proof and would turn the 10<sup>319</sup> bound into a checked claim and let phases run with symbolic z. The wall-capacity technique fails here because the halting branch is reachable, so the stack itself is the object to study: no phase end has rewritten more than its last 7 blocks.</p>"
     ]
    },
    {

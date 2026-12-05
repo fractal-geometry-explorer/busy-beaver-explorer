@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -157,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC 4 1200</code>; <code>holdouts/regaccel.json</code></p>
       </div>
       <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.7&middot;10<sup>12</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen passes: the run's history at a tape end compresses like a counter with levels (K = 2, deepest level 21, compression 44.2; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -179,7 +184,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The machine halts only when D reads a 1. D is entered from C on a 0 (writing 1, moving right), next to a wall. A halt needs a wall shape or a pair of walls closer than any seen. The walls' dynamics is not known. CTL (windows of 2 to 5 cells) and NGramCPS (widths 2 to 8, history, LRU) fail.</p>
+        <p>Not known. The machine halts only when D reads a 1. D is entered from C on a 0 (writing 1, moving right), next to a wall. A halt needs a wall shape or a pair of walls closer than any seen. The walls' dynamics is not known. CTL (windows of 2 to 5 cells) and NGramCPS (widths 2 to 8, history, LRU) fail. <b>Next step (5 December 2026).</b> Write the wall dynamics as a rule: there are only about 13 walls, so record each wall's shape and position at every turn and fit how a sweep moves, creates and annihilates them, using DeepMind's transducer acceleration of this machine as the sweep. The random-tape screen sees a strong order effect (Markov block resamples halt 1 of 50 times, i.i.d. ones always), so some pair of walls never appears next to each other in the run, and that pair is the candidate invariant against D reading a 1. 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC, also open here, has the same table (<code>holdouts/related.json</code>).</p>
       </div>
     </div>
   </section>

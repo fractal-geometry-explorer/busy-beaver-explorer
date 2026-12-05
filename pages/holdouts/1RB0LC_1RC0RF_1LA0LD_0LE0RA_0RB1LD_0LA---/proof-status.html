@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. Almost the whole tape is <code>1 0 1 0 …</code>; one or two extra 1s sit inside it and cut it into pieces of nearly equal length, e.g. 890 and 887 copies of <code>10</code>, or 665, 662 and 441.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -151,6 +151,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At the side switches near 10<sup>9</sup> steps the tape is <code>(10)^n</code> with one or two marker 1s: at the right end <code>1 (10)^1776</code> (step 991,840,977), <code>1 (10)^890 1 (10)^888</code> (step 998,967,199), <code>1 (10)^665 1 (10)^662 1 (10)^441</code> (step 985,702,735); at the left end <code>0 10 0 (10)^1774 0 0 1</code> (step 991,844,534), <code>0 (10)^890 1 (10)^887 1</code> (step 998,960,084).</p>
         <p class="where"><code>py/shape.py</code>, <code>py/switches.py</code> on a <code>tmrun … records</code> log</p>
       </div>
+      <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 7.0&middot;10<sup>17</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2b2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 3, 5 never halt (off the lattice 40% halt); tapes resampled from its own blocks never halt, while uniform random tapes halt 100% of the time (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 57).</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -174,7 +179,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The stretch keeps its alternating shape in every case printed; how the markers move, and why B never reads a 1 next to a 1, are open.</p>
+        <p>Not known. The stretch keeps its alternating shape in every case printed; how the markers move, and why B never reads a 1 next to a 1, are open. <b>Next step (5 December 2026).</b> Describe how the marker 1s move: record the stretch at each turn of the head as the positions of the markers and look for the rule that cuts it in halves, thirds and back (the translated-cycle study found every length growing linearly for a while, so the cycles are long but regular). DeepMind's stack reduction (PR 57, compiled here) is a Lean-proved reduced system to state the rule in, and the halt needs B to read a 1 next to a 1, which an alternating stretch never offers.</p>
       </div>
     </div>
   </section>

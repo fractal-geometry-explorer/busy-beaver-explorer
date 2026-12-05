@@ -13,7 +13,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a list of blocks that the machine rewrites between a solid spelling (blocks of 1s) and a sparse one (runs of 10); the flip is understood, the reshuffling of the lengths in between is not."
  ],
@@ -79,9 +79,15 @@
    "where": "<code>lean/Shifts.lean</code> (written by <code>bbtools.symtm.prove</code>)"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 4.3&middot;10<sup>12</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen passes: the run's history at a tape end compresses like a counter with levels (K = 2, deepest level 21, compression 42.3; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: Markov resamples of its blocks never halt, i.i.d. ones do (76%), so the order of the blocks matters (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 58).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts exactly when state F reads a 1; whether the reshuffled lists ever produce that is the open question.",
+   "text": "Not known. It halts exactly when state F reads a 1; whether the reshuffled lists ever produce that is the open question. <b>Next step (5 December 2026).</b> Fit the reshuffle: the flip between the solid and sparse spellings is understood, so log the list of block lengths before and after each inner-bouncer pass and fit how the <code>00</code> marker changes them. The region-memo run reaches 4.79&times;10<sup>177</sup> steps, so plenty of passes are available. DeepMind's stack reduction (PR 58, compiled here) is a reduced system proved in Lean where the pass could be stated; its three same-table partners are worth screening for a shared map.",
    "where": ""
   },
   {
@@ -135,6 +141,14 @@
      "<p class=\"config\">0 (10)^1531 1 (10)^63 1 (10)^507 1 (10)^587 1 (10)^169 1 (10)^323 1 (10)^433 1 (10)^193 1 (10)^37 1 10 1 &nbsp;(step 7,310,065)</p>",
      "<p>That holds at all 12 such pairs of records in the first 3&middot;10<sup>7</sup> steps (for every block but the last, still being written). What happens next is a bouncer inside the bouncer: the head returns to the left end again and again while a marker <code>00</code> walks right through the runs of <code>10</code>, a few cells further each time; when it is done the list is spelled solid again, with new lengths. How the marker changes the lengths is the part not worked out yet.</p>",
      "<p>The left end of the tape grows like the square root of the steps; the right end barely moves (cell 25 after 10<sup>5</sup> steps, cell 36 after 3&middot;10<sup>6</sup>).</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Fit the reshuffle: the flip between the solid and sparse spellings is understood, so log the list of block lengths before and after each inner-bouncer pass and fit how the <code>00</code> marker changes them. The region-memo run reaches 4.79&times;10<sup>177</sup> steps, so plenty of passes are available. DeepMind's stack reduction (PR 58, compiled here) is a reduced system proved in Lean where the pass could be stated; its three same-table partners are worth screening for a shared map.</p>"
     ]
    },
    {

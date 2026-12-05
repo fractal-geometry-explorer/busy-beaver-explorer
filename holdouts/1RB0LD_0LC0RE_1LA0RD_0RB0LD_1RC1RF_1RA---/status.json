@@ -10,7 +10,7 @@
  "intro": [
   "This six-state machine is a holdout of the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> In its first regime the machine is exactly two counters fed by one engine: per pair of visits the left side gets 3 (binary) and the right side gets 1 (base 3); these event rules are proved in Lean for every size (kernel), and a simulator built on them reproduces the run step for step through the first regime (computed, <code>py/phase1.py</code>). Each overflow of the left counter changes the layout and writes junk into the base-3 side; halting needs one of the sweeps after an overflow to find three 1s, which has not happened in 2&middot;10<sup>11</sup> steps (24 close calls)."
  ],
@@ -76,9 +76,15 @@
    "where": "<code>README.md</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 3.3&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 58% of the time (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give an odometer reduction (PR 60).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts only if B meets <code>1 1 1</code>; it has come close (E1) 13 times in 10<sup>9</sup> steps.",
+   "text": "Not known. It halts only if B meets <code>1 1 1</code>; it has come close (E1) 13 times in 10<sup>9</sup> steps. <b>Next step (5 December 2026).</b> The left counter holds 3n in binary and the right one n in base 3, so overflow k happens at a known n near 2<sup>k</sup>/3; derive the junk each overflow writes into the base-3 side from the digits of n and jump straight to overflow k, checking each sweep after a left-end visit for three 1s. DeepMind's odometer reduction (PR 60, compiled here) is a Lean-proved system for the same counters, and the related table 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA (same rules, renamed) should yield to the same closed form.",
    "where": ""
   },
   {
@@ -200,6 +206,14 @@
     "heading": "What would settle it",
     "html": [
      "<p>Write the rules of all periods as one family (the boundary moves one symbol per visit, so the period number should be a parameter), decode what each reset sweep writes into <code>R</code>, and decode the change of epoch at step 1.064&middot;10<sup>11</sup>. Then the close calls become a statement about the junk, and halting asks whether a sweep ever lines up with <code>1 1 1</code>.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> The left counter holds 3n in binary and the right one n in base 3, so overflow k happens at a known n near 2<sup>k</sup>/3; derive the junk each overflow writes into the base-3 side from the digits of n and jump straight to overflow k, checking each sweep after a left-end visit for three 1s. DeepMind's odometer reduction (PR 60, compiled here) is a Lean-proved system for the same counters, and the related table 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA (same rules, renamed) should yield to the same closed form.</p>"
     ]
    },
    {

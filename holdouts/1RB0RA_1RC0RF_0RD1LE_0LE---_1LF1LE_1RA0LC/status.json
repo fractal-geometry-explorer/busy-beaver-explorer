@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a geometric cascade: a block <code>(10)^B</code>, then blocks of about B/4, B/4, B/8, B/16, …, all growing in proportion to B, then an irregular end. The cascade is measured, not proved; the irregular end looks chaotic. Halting needs D on a 1; D is entered only from C on a 0, and in the first 3·10<sup>6</sup> steps it never lands on a 1."
  ],
@@ -76,9 +76,15 @@
    "where": "direct simulation"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.9&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The cascade suggests a binary counter whose low digits form the irregular end; halting would be decided there, in a region whose rules are not understood.",
+   "text": "Not known. The cascade suggests a binary counter whose low digits form the irregular end; halting would be decided there, in a region whose rules are not understood. <b>Next step (5 December 2026).</b> With 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF: run the reduced-equivalence screen on the pair and decode the cascade as a halving map on the list of block lengths. In the random-tape screen every lattice-placed defect halts here and half the Markov resamples halt, unlike the partner, so the halt is decided in the irregular end; the cascade map is still the way to say which tapes that end receives.",
    "where": ""
   }
  ],
@@ -146,6 +152,14 @@
     "heading": "What a halt would need",
     "html": [
      "<p>The machine stops only in D reading a 1, and D is entered only from C reading a 0 (moving right). In the first 3·10<sup>6</sup> steps that happens 487,987 times, and D always lands on a 0. A halt would have to come out of the irregular end, whose rules are not understood: open.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> With 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF: run the reduced-equivalence screen on the pair and decode the cascade as a halving map on the list of block lengths. In the random-tape screen every lattice-placed defect halts here and half the Markov resamples halt, unlike the partner, so the halt is decided in the irregular end; the cascade map is still the way to say which tapes that end receives.</p>"
     ]
    },
    {

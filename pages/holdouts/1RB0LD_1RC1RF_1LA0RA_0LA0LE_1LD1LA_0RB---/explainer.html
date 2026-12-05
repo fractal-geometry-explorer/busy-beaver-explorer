@@ -198,7 +198,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB--- / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---</p>
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
@@ -276,7 +276,7 @@ Start: S0p(0, 1, 3), reached after 47 raw TM steps</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#tape">What the tape is made of</a><a href="#sweep">One sweep eats three 0s</a><a href="#rebuild">When the wall is gone it is rebuilt longer</a><a href="#collatz">A Collatz-like map with a counter</a><a href="#halt">Where it could halt</a><a href="#proved">What is proved</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#tape">What the tape is made of</a><a href="#sweep">One sweep eats three 0s</a><a href="#rebuild">When the wall is gone it is rebuilt longer</a><a href="#collatz">A Collatz-like map with a counter</a><a href="#halt">Where it could halt</a><a href="#proved">What is proved</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -354,6 +354,11 @@ Start: S0p(0, 1, 3), reached after 47 raw TM steps</pre>
     <div class="cap" id="recCap"></div>
     <div class="log" id="recs"></div>
   </div>
+</section>
+<section id="next">
+  <span class="eyebrow">Next</span>
+  <h2>What to try next</h2>
+<p><b>Next step (5 December 2026).</b> This is an Antihydra-type question, reduced in Lean to the orbit of an explicit map on (z, y), and it sits with the parked Collatz-like cryptids of family R15. The useful work left is a deeper exact run of the map with big integers (the region-memo accelerator stands at 10<sup>177,252</sup> steps) and a record of the drift of y, which makes a halt ever less likely as y grows. Its same-table relative 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB is worth comparing map for map.</p>
 </section>
 <section id="shape">
   <span class="eyebrow">First look</span>
@@ -437,7 +442,7 @@ Start: S0p(0, 1, 3), reached after 47 raw TM steps</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -461,7 +466,8 @@ Start: S0p(0, 1, 3), reached after 47 raw TM steps</pre>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/orbit.py</code>, <code>README.md</code></div></div><div><b>Why an exit looks hopeless</b><p>If z mod 3 behaves like a fair die, y is a random walk with steps +4, +6, &minus;1 (drift +3). From height y it ever reaches 0 with probability about 0.335<sup>y</sup>; y is 2,999,377 after 10<sup>6</sup> steps and was never below 4. Every exit would still have to halt from <code>C z 0</code>, which only some do (C 92 0 halts after 54,805 steps; C 8 0 does not in 10<sup>6</sup>).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: fixed/sqrt</b><p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.5). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).</p></div></div>
     <div class="litem" data-level="cited"><div><span class="ev x">Cited axiom</span><div class="w"><code>deepmind_halts_iff</code>, <code>DM.next</code>, <code>lean/DeepMindMap.lean</code> (from <code>tools/deepmind/axioms.py</code>)</div></div><div><b>Available in Lean here as a cited axiom: DeepMind's halts-iff map</b><p><code>deepmind_halts_iff</code> states on this repository's definitions what DeepMind's compiled theorem proves: the machine halts from blank tape if and only if the orbit of their map <code>next</code> from <code>start</code> reaches <code>none</code>. The map is copied from their file unchanged, and running the copy and theirs for 120 steps gives the same states. It is an axiom: nothing in this repository proves it, and the translation from DeepMind's definitions (Mathlib's Turing machines) to ours is not checked by Lean. <code>#print axioms</code> names it in every theorem that uses it.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does the orbit ever exit?</b><p>Not known: whether the orbit of (0, 0) ever has y = 0 with z not a multiple of 3 is a Collatz-type question about the digits of z in base 3, like Antihydra.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 10<sup>37,969</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). It finds 4 one-cycle Collatz rules (each checked against direct runs, no mismatch), which take a 30 s run from 10<sup>23,543</sup> to 10<sup>24,998</sup> steps (<code>collatz-rules.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: 98% of the 81 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does the orbit ever exit?</b><p>Not known: whether the orbit of (0, 0) ever has y = 0 with z not a multiple of 3 is a Collatz-type question about the digits of z in base 3, like Antihydra. <b>Next step (5 December 2026).</b> This is an Antihydra-type question, reduced in Lean to the orbit of an explicit map on (z, y), and it sits with the parked Collatz-like cryptids of family R15. The useful work left is a deeper exact run of the map with big integers (the region-memo accelerator stands at 10<sup>177,252</sup> steps) and a record of the drift of y, which makes a halt ever less likely as y grows. Its same-table relative 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB is worth comparing map for map.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
 </section>
 <section id="check">

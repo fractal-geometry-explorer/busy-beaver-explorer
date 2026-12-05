@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>Open.</b> The run is a sequence of cycles, from one block of n ones to the next: n = 2, 42, 160, &hellip;, 71,144,918 so far (14 cycles, no halt to 2.8&middot;10<sup>16</sup> steps). Proved in Lean for every size: the ones become copies of <code>01</code>, an inner counter eats them from the right (two copies and two ones become three copies, the ones are refilled from the copies), and at the end the copies become ones again. Between those, a cycle may pass through E-phases, in which the same kind of counter runs through a stretch of zeros and spawns sub-counters; that part is not decoded."
  ],
@@ -88,9 +88,15 @@
    "where": "<code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/c/wrsim.cpp</code>, <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/c/plainev.c</code>, <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/wrcheck.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.5&middot;10<sup>25</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). It finds 0 one-cycle Collatz rules (each checked against direct runs, no mismatch), which take a 30 s run from 1.6&middot;10<sup>25</sup> to 1.6&middot;10<sup>25</sup> steps (<code>collatz-rules.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 100% of the time; its own tape with one or three cells flipped never halts (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "The inner counter and the outer parts of a cycle are proved and cannot halt; the transitions at the left end are checked on the run. What is left is the E-phase: the head block running through a stretch of zeros, where each run-out of ones plants a new block of copies of <code>01</code> inside the zeros, on which a counter of the same kind runs, and so on. It is a recursive counter of the same family, and it is where a halt (D reads 1) could be.",
+   "text": "The inner counter and the outer parts of a cycle are proved and cannot halt; the transitions at the left end are checked on the run. What is left is the E-phase: the head block running through a stretch of zeros, where each run-out of ones plants a new block of copies of <code>01</code> inside the zeros, on which a counter of the same kind runs, and so on. It is a recursive counter of the same family, and it is where a halt (D reads 1) could be. <b>Next step (5 December 2026).</b> Decode the E-phase (the same counter running through a stretch of zeros and planting sub-counters), the only part of the cycle n to n&prime; not proved in Lean. With it as a rule the cycle map is complete and <code>c/wrsim.cpp</code> can run it far past the 14 known cycles. 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE has the same table and a reset map whose only gap is also a nested phase, so the two nested phases are probably one rule.",
    "where": ""
   },
   {
@@ -167,6 +173,14 @@
      "<h3>The cycles</h3>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>step</th><th>end of part 2</th><th>start of the next cycle</th></tr></thead><tbody><tr><td>2</td><td>&middot;</td><td><code>C&gt; 1^2</code></td></tr><tr><td>954</td><td><code>A&gt; 1 1 (01)^18</code></td><td><code>C&gt; 1^42</code></td></tr><tr><td>19,334</td><td><code>A&gt; 1 1 (01)^77</code></td><td><code>C&gt; 1^160</code></td></tr><tr><td>121,932</td><td><code>A&gt; 1 1 (01)^203</code></td><td><code>C&gt; 1^412</code></td></tr><tr><td>1,376,079</td><td><code>A&gt; 1 1 (01)^598</code></td><td><code>C&gt; 1^1,202</code></td></tr><tr><td>8,226,481</td><td><code>A&gt; 1 1 (01)^1,697</code></td><td><code>C&gt; 1^3,400</code></td></tr><tr><td>408,093,185</td><td><code>A&gt; 1 1 (01)^9,937</code></td><td><code>C&gt; 1^19,880</code></td></tr><tr><td>8,170,750,070</td><td><code>A&gt; 1 1 (01)^47,898</code></td><td><code>C&gt; 1^95,802</code></td></tr><tr><td>52,281,652,034</td><td><code>A&gt; 1 1 (01)^136,479</code></td><td><code>C&gt; 1^272,964</code></td></tr></tbody></table></div>",
      "<h3>The inner counter</h3><p>Once the ones are copies of <code>01</code>, a small head block appears at the right end: <code>1 B&gt; 1 (01)^q (11)^r</code>. Each round it eats two copies of <code>01</code> on its left and two of its own ones and grows by three copies: (p, q, r) &#8594; (p&minus;2, q+3, r&minus;1). When its ones are gone it turns its q copies into 2q+2 ones and starts again with q = 1, using one more copy on the left. So r goes 2, 8, 26, 80, &hellip; (r+1 triples) while the copies on the left are eaten, until fewer than two are left. Then the head runs to the left end, and depending on what is left there the counter starts again, the cycle ends, or an <b>E-phase</b> begins: the same head block now runs through a long stretch of zeros (eating two zeros per round), and every time its ones run out it plants a block of copies of <code>01</code> in the zeros, on which a counter of the same kind runs. That nesting is what is not decoded.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Decode the E-phase (the same counter running through a stretch of zeros and planting sub-counters), the only part of the cycle n to n&prime; not proved in Lean. With it as a rule the cycle map is complete and <code>c/wrsim.cpp</code> can run it far past the 14 known cycles. 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE has the same table and a reset map whose only gap is also a nested phase, so the two nested phases are probably one rule.</p>"
     ]
    },
    {

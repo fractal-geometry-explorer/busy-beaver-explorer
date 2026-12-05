@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -173,6 +173,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE--- 4b 847400000</code></p>
       </div>
       <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.7&middot;10<sup>11</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 4b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen passes: the run's history at a tape end compresses like a counter with levels (K = 4, deepest level 13, compression 49.8; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 4 never halt (off the lattice 60% halt); Markov resamples of its blocks never halt, i.i.d. ones do (40%), so the order of the blocks matters (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -184,7 +189,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. It would halt only if some merger of walls (or edge event) put E on a 1 followed by a 1. The mergers tried never do, which suggests it never halts; a proof needs a closed description of every configuration between samples (a regular language over walls and gaps), which is the next thing to try.</p>
+        <p>Not known. It would halt only if some merger of walls (or edge event) put E on a 1 followed by a 1. The mergers tried never do, which suggests it never halts; a proof needs a closed description of every configuration between samples (a regular language over walls and gaps), which is the next thing to try. <b>Next step (5 December 2026).</b> It is one of the 40 machines on the shared base-5 core of family R01 (<code>FAMILIES.md</code>), and its folder already has the family library (<code>lean/Family.lean</code>). The family plan is one invariant on the core: an F-event never reads 1, which comes down to the drift b(i+1) &minus; 5&middot;b(i) never being within a few hundred of 0 when a block runs out, and only drifts made at merges matter. So the next step is the merger analysis this page started (every merger type tried so far ends without halting), finished as a complete case list on the core so that it serves all 40 at once.</p>
       </div>
     </div>
   </section>

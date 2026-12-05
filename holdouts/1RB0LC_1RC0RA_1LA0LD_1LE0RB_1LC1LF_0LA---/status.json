@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a list of blocks <code>(10)^n</code> separated by single 1s. In the <b>right phase</b> each sweep (head at the right end in state B) takes one <code>10</code> off the first block and appends a block <code>(10)^3 1</code> at the right end; this rule is proved in Lean for every length. When the first block is used up, the <b>left phase</b> starts: the head bounces between the left end and a marker, the first block grows by 4 copies per two bounces while the block after the marker shrinks by 2, the marker moves through the list and rebuilds it (the left phase rules are also proved). Then a new right phase starts with a much longer first block (3,728 copies at 6.8&middot;10<sup>8</sup> steps, used up at 1.234&middot;10<sup>9</sup>). No closed map yet."
  ],
@@ -82,9 +82,15 @@
    "where": "README.md"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 5.6&middot;10<sup>10</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 58).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The two phases are understood one sweep at a time, but the rebuilding of the list in the left phase has not been reduced to a map.",
+   "text": "Not known. The two phases are understood one sweep at a time, but the rebuilding of the list in the left phase has not been reduced to a map. <b>Next step (5 December 2026).</b> Reduce the left phase's rebuilding of the list to a map, so that one right phase and one left phase become one step on the list of block lengths. The family R03 (one table core with cursors that triple blocks, 12 machines) shares the phases, and the same-table machines 1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---, 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB--- and 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC--- should share the map; DeepMind's stack reduction (PR 58, compiled here) is a Lean-proved starting point for it.",
    "where": "README.md, Further work"
   },
   {
@@ -142,6 +148,14 @@
      "<p>In the <b>right phase</b> the tape is <code>(10)^a 1 (10)^b 1 &hellip; 1 (10)^3 1 (10)^3 1 &hellip;</code>. Each sweep takes one <code>10</code> from the first block and appends a <code>(10)^3 1</code> on the right; the blocks in between are left as they are:</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>step</th><th>first block</th><th>list (compressed)</th></tr></thead><tbody><tr><td>8,470,124</td><td>626</td><td>485 24 83 264 [19,35]&times;15 &hellip; 3&times;427</td></tr><tr><td>679,059,433</td><td>3728</td><td>288 [541,917]&times;11 235 84 [323,163]&times;2 &hellip; 3&times;927</td></tr><tr><td>1,191,833,933</td><td>228</td><td>the same list, 3&times;4427</td></tr></tbody></table></div>",
      "<p>When the first block is empty, the head stops reaching the right end and the <b>left phase</b> starts: the head bounces between the left end and a marker (a single <code>0</code> or <code>1</code>), adding copies to the first block while taking them from the block behind the marker; the marker then moves on through the list, so the first block collects a share of every block. The next right phase starts with this long first block.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Reduce the left phase's rebuilding of the list to a map, so that one right phase and one left phase become one step on the list of block lengths. The family R03 (one table core with cursors that triple blocks, 12 machines) shares the phases, and the same-table machines 1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---, 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB--- and 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC--- should share the map; DeepMind's stack reduction (PR 58, compiled here) is a Lean-proved starting point for it.</p>"
     ]
    },
    {

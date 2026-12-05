@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a list of blocks <code>(01)^n</code> separated by single 0s, with a few markers (<code>00</code>, <code>10</code>, <code>110</code>). The head sweeps over the list and the left end grows by about one block per sweep; markers travel through the list, each passage changing the lengths of the blocks it crosses by small amounts (&plusmn;1, &plusmn;2 early on, &plusmn;15, &plusmn;30, &plusmn;90 later), while the blocks at the other end freeze. It is the mirror image of <code>1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB</code> with another start state. The shift rules over the background are proved in Lean; no macro map is known yet."
  ],
@@ -82,9 +82,15 @@
    "where": "the picture <code>defects.png</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.6&middot;10<sup>13</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The marker dynamics on the list has not been reduced to a map.",
+   "text": "Not known. The marker dynamics on the list has not been reduced to a map. <b>Next step (5 December 2026).</b> Reduce the marker dynamics to a map on the list of block lengths, once for this machine and its mirror image 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB (another start state), whose refresh says the same. The region-memo accelerator was started on 19 November and has no recorded result; finishing it gives a deep run to test a candidate map against.",
    "where": "README.md, Further work"
   },
   {
@@ -136,6 +142,14 @@
      "<figure style=\"margin:1em 0\"><img src=\"defects.png\" alt=\"defect picture of 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---\" style=\"width:100%;max-width:900px;image-rendering:pixelated;border:1px solid var(--line);background:#fff\"/><figcaption style=\"font-size:0.9em;color:var(--muted)\">Defect picture of the first 3&middot;10<sup>7</sup> steps (time runs down, rows at equal step spacing); white where the tape repeats with period 2, dark at markers and block boundaries.</figcaption></figure>",
      "<p>Read at the moments the head reaches the growing end, the tape is <code>(01)^n1 0 (01)^n2 0 &hellip;</code> with a handful of markers in place of some single 0s. The head crosses each block in two steps per copy (proved), and at a marker it turns or changes phase; each sweep moves markers by a block or so and changes the lengths of the blocks around them.</p>",
      "<p>Early on (up to about 2&middot;10<sup>6</sup> steps) the blocks change by &minus;1, +2, &minus;2, +2 on alternate passes, and all signs flip when the first block is absorbed at the end wall. Later a zone of active markers changes blocks by multiples of 15 while the rest of the list stays frozen. How these signals are generated and what they compute is the next thing to work out.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Reduce the marker dynamics to a map on the list of block lengths, once for this machine and its mirror image 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB (another start state), whose refresh says the same. The region-memo accelerator was started on 19 November and has no recorded result; finishing it gives a deep run to test a candidate map against.</p>"
     ]
    },
    {

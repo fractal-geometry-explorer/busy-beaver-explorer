@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced in Lean to a Collatz-like orbit.</b> The machine follows (Lean, kernel) the map (3k, y) &rarr; (4k+1, y+4), (3k+1, y) &rarr; (4k+5, y+6), (3k+2, y) &rarr; (4k+8, y&minus;1) on its walls, and never halts as long as that orbit, started at (0, 0), never reaches y = 0 with z not a multiple of 3 (<code>not_halts_of_orbit</code>). With <code>native_decide</code>: the first 10,000 macro steps stay inside the rules, so no halt in the first 10<sup>2400</sup> steps. In Python the orbit ran 10<sup>6</sup> macro steps (z has 124,940 digits) and y only grew, to 2,999,377; it never came below 4. The counter y behaves like a random walk with drift +3 per step, so an exit looks hopeless, but proving that is a Collatz-type problem, like bbchallenge's Antihydra."
  ],
@@ -100,9 +100,15 @@
    "where": "<code>deepmind_halts_iff</code>, <code>DM.next</code>, <code>lean/DeepMindMap.lean</code> (from <code>tools/deepmind/axioms.py</code>)"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 10<sup>37,969</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). It finds 4 one-cycle Collatz rules (each checked against direct runs, no mismatch), which take a 30 s run from 10<sup>23,543</sup> to 10<sup>24,998</sup> steps (<code>collatz-rules.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: 98% of the 81 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does the orbit ever exit?",
-   "text": "Not known: whether the orbit of (0, 0) ever has y = 0 with z not a multiple of 3 is a Collatz-type question about the digits of z in base 3, like Antihydra.",
+   "text": "Not known: whether the orbit of (0, 0) ever has y = 0 with z not a multiple of 3 is a Collatz-type question about the digits of z in base 3, like Antihydra. <b>Next step (5 December 2026).</b> This is an Antihydra-type question, reduced in Lean to the orbit of an explicit map on (z, y), and it sits with the parked Collatz-like cryptids of family R15. The useful work left is a deeper exact run of the map with big integers (the region-memo accelerator stands at 10<sup>177,252</sup> steps) and a record of the drift of y, which makes a halt ever less likely as y grows. Its same-table relative 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB is worth comparing map for map.",
    "where": ""
   },
   {
@@ -147,6 +153,14 @@
    "steps": 20000
   },
   "sections": [
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> This is an Antihydra-type question, reduced in Lean to the orbit of an explicit map on (z, y), and it sits with the parked Collatz-like cryptids of family R15. The useful work left is a deeper exact run of the map with big integers (the region-memo accelerator stands at 10<sup>177,252</sup> steps) and a record of the drift of y, which makes a halt ever less likely as y grows. Its same-table relative 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB is worth comparing map for map.</p>"
+    ]
+   },
    {
     "id": "shape",
     "eyebrow": "First look",

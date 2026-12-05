@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. At the left end its tape is two long blocks of 1s split by a single 0 (<code>0 0 1^1428 0 1^2925 0 1 1</code>); by the time the head reaches the right end, the left part has become a long run of 0s and the right part one long block of 1s (<code>1 1 1 1 0^476 1^3868 0 0</code>).</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -169,6 +169,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At the left-end side switches near 10<sup>9</sup> steps the tape is <code>0 0 1^x 0 1^y 0 1 1</code> (x, y = 1428, 2925 at step 993,152,325; 3993, 327 at step 980,400,468; 1374, 2907 at step 958,686,998); at the right-end switches it is <code>1 1 1 1 0^u 1^v 0 0 1 1 1 0</code> (u, v = 3828, 493 at step 980,513,054; 4043, 244 at step 966,274,903).</p>
         <p class="where"><code>py/shape.py</code>, <code>py/switches.py</code> on a <code>tmrun … records</code> log</p>
       </div>
+      <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.3&middot;10<sup>16</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 3b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 100% of the time (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -192,7 +197,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The shapes above hold at the switches printed; how the split point moves, and why D never stands on a 0 just right of a 1, are open.</p>
+        <p>Not known. The shapes above hold at the switches printed; how the split point moves, and why D never stands on a 0 just right of a 1, are open. <b>Next step (5 December 2026).</b> DeepMind's Lean file proves that this machine halts if and only if a Collatz-like map halts from its start (<code>isHalt_iff_acceleration</code>, compiled here), and the tracker lists it as a cryptid: the question has been reduced to a number-theory problem of the kind left parked in family R15. The useful work left is to run that map exactly much further (the accelerator here reaches 2.81&middot;10<sup>23</sup> steps, the map should go far deeper) and to record the map in this ledger in plain terms.</p>
       </div>
     </div>
   </section>

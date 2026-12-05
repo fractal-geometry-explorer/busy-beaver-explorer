@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape has three parts. On the left is a short control word, 50 to 115 cells long in the first 5&middot;10<sup>8</sup> steps. Next comes a block of about 150 copies of <code>1101</code> that has not changed since early in the run. On the right, copies of <code>1101</code> are added at a steady rate of one per sweep. The crossings of the right part are proved in Lean. The control word changes irregularly at each turn, and its dynamics are not understood, so the halting transition (F reading a 0) is not ruled out."
  ],
@@ -94,9 +94,15 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.2&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 4b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The machine halts only when F reads a 0. F is entered from B on a 1, which happens at the turns on the control word. The control word evolves irregularly and has no known invariant. CTL (windows of 2 to 5 cells) and NGramCPS (widths 2 to 8, history, LRU) fail.",
+   "text": "Not known. The machine halts only when F reads a 0. F is entered from B on a 1, which happens at the turns on the control word. The control word evolves irregularly and has no known invariant. CTL (windows of 2 to 5 cells) and NGramCPS (widths 2 to 8, history, LRU) fail. <b>Next step (5 December 2026).</b> Write a closed language for the control word alone, with the frozen block and the growing right part as (1101)<sup>*</sup>: the halt (F reading 0) can only happen at a turn on the control word. The random-tape screen supports this shape: tapes built from its own blocks almost never halt (0 of 50 i.i.d., 1 of 50 Markov) while uniform random tapes always do, so the halt needs a word the blocks do not make. The two machines with the same table, 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE and 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, should be run through the same search.",
    "where": ""
   },
   {
@@ -171,6 +177,14 @@
     "html": [
      "<p>At the left end the head turns on a word made of blocks <code>110</code>, <code>100110</code>, <code>1 00</code> and <code>101</code>:</p><pre>step  62,840,907   (110)^4 (100110)^2 (110)^4 (100110)^2 (110)^4 (100110)^2 (110)^2 (1110)^3 (110)^2\nstep  83,009,019   (101)^4 (001101)^2 (101)^2 00 (110)^9 1 00 (110)^3 1 00 (110)^3 (1110)^3 1 00\nstep 103,357,845   (100110)^2 (110)^4 (100110)^3 (110)^2 (100110)^3 (110)^2 1 00 (110)^3 (1110)^3 1 00</pre>",
      "<p>It is rewritten at every turn and its length wanders between about 50 and 115 cells, growing very slowly. This is the side that grows like a power of the step count other than 1/2. The block of 150 copies of <code>1101</code> between the two parts was laid down early and has not changed since.</p><p><b>What halting would need.</b> F reading a 0. F is entered from B reading a 1, which happens only at the control word. Deciding the machine means understanding the control word: as a counter, a finite system, or something chaotic.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Write a closed language for the control word alone, with the frozen block and the growing right part as (1101)<sup>*</sup>: the halt (F reading 0) can only happen at a turn on the control word. The random-tape screen supports this shape: tapes built from its own blocks almost never halt (0 of 50 i.i.d., 1 of 50 Markov) while uniform random tapes always do, so the halt needs a word the blocks do not make. The two machines with the same table, 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE and 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, should be run through the same search.</p>"
     ]
    },
    {

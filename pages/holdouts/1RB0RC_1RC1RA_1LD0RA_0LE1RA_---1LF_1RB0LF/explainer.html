@@ -186,7 +186,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -207,7 +207,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">A cycling left end, a periodic middle, an irregular right end</a><a href="#halting">C on an even run of 1s</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">A cycling left end, a periodic middle, an irregular right end</a><a href="#halting">C on an even run of 1s</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -299,6 +299,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <p>The only halt is E reading a 0, and E comes only from D reading a 0. Lean proves that C going right over an even, nonzero run of 1s followed by a 0 halts at once: C and A erase the ones in turn, C writes a 1 on the 0 and turns left as D, which finds the last erased cell and turns into E, which finds the one before. In the run, D found a 0 about 7 million times in 10<sup>9</sup> steps, and E always read a 1 after it.</p>
 <p>Whether the irregular right end ever sets up that pattern is the open question.</p>
 </section>
+<section id="next">
+  <span class="eyebrow">Next</span>
+  <h2>What to try next</h2>
+<p><b>Next step (5 December 2026).</b> Lean already proves that C halts on meeting an even run of 1s followed by a 0, so the natural invariant is a parity one: every run of 1s that C can cross at the right end has odd length (or is not followed by a 0). Check that guess on the run's right-end words, then look for a closed language at the right end that keeps run lengths mod 2; the random-tape screen points the same way, since defects placed on a lattice of period 2, 3 or 5 never halt. 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF has the same table (<code>holdouts/related.json</code>) and a page with a row of unary counters, which may help read the right end.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -337,7 +342,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -357,7 +362,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF 6b 2174000000</code></div></div><div><b>No halt in the first 3.94&middot;10<sup>10</sup> steps (accelerated run, blocks of 6 and a back symbol)</b><p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,174,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 3.94&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tools/py/bbtools/ctl.py</code></div></div><div><b>No closed tape language from windows up to 7</b><p><code>bbtools.ctl</code> with K = 2 to 7 closes but allows a halt (10 to 450 abstract halting configurations, E reading 0 inside the tape).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">a Python run of <code>bbtools.machine.records</code></div></div><div><b>Three parts of the tape</b><p>At the steps where F reaches a new cell on the left: the left end runs through a cycle of about ten prefixes (one new cell each), the middle is <code>(1 0 1 0^8)^k</code> with k growing by about one per cycle (16 blocks at step 19,164, 104 at 356,532, 497 at 6,664,000), and the right end, written with a = 10 and b = 110, is a string such as <code>0a000abbbbbbbbbbbbbbbbbbbbbbba0aa000abbbbbbbba00000aa000ab&hellip;</code> whose runs of b grow and collapse with no pattern decoded. Width 5,692 at step 6,664,000: about 0.2&middot;w<sup>2</sup> steps.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt?</b><p>Not known. What is left is the right end: whether a sweep ever brings C onto an even run of 1s followed by a 0 (or another E-on-0 pattern).</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 7.5&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (timed out after 25,218 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 3, 5 never halt (off the lattice 82% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt?</b><p>Not known. What is left is the right end: whether a sweep ever brings C onto an even run of 1s followed by a 0 (or another E-on-0 pattern). <b>Next step (5 December 2026).</b> Lean already proves that C halts on meeting an even run of 1s followed by a 0, so the natural invariant is a parity one: every run of 1s that C can cross at the right end has odd length (or is not followed by a 0). Check that guess on the run's right-end words, then look for a closed language at the right end that keeps run lengths mod 2; the random-tape screen points the same way, since defects placed on a lattice of period 2, 3 or 5 never halt. 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF has the same table (<code>holdouts/related.json</code>) and a page with a row of unary counters, which may help read the right end.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
 </section>
 <section id="check">

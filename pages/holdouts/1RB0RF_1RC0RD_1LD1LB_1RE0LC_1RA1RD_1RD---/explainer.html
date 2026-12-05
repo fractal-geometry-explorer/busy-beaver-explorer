@@ -186,7 +186,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD--- / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -208,7 +208,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#what">A periodic background with drifting defects</a><a href="#rules">The sweep rules</a><a href="#halt">What a halt would need</a><a href="#try-law">Play the block law</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#what">A periodic background with drifting defects</a><a href="#rules">The sweep rules</a><a href="#halt">What a halt would need</a><a href="#try-law">Play the block law</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -443,6 +443,11 @@ var BLAW = (function () {
 </script>
 
 </section>
+<section id="next">
+  <span class="eyebrow">Next</span>
+  <h2>What to try next</h2>
+<p><b>Next step (5 December 2026).</b> It has the same table as 1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC--- with a different start, and the same defect picture, so build the defect collision table once (defect kinds and speeds from the run, then symbolic runs of each meeting and each end) and apply it to both starts. The random-tape screen is unusually quiet here (single and triple flips never halt, uniform random tapes halt only 6 of 50 times), which makes a local invariant plausible.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -481,7 +486,7 @@ var BLAW = (function () {
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -503,7 +508,8 @@ var BLAW = (function () {
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">direct simulation</div></div><div><b>Right-end episodes</b><p>A visit usually adds 3 cells at the left end and 5 at the right; now and then the head stays near the right end for a long time and adds many cells there (11, 17, 27, ... and once 1,725 cells in one visit, near step 2.9·10<sup>7</sup>).</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w">direct simulation</div></div><div><b>The halting state is never close</b><p>F1 is the only halting transition and F is entered only by A1 (0RF), so a halt needs A on a 1 with another 1 right after it. In the first 10<sup>9</sup> steps F is entered 53,330,403 times and reads 0 every time.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>lean/Twin.lean</code> (step_tw, init_eq, halts_iff); the runs compared by <code>py/compare_starts.py</code> in the folder of 1RB0RC_1LC1LA</div></div><div><b>The same table as 1RB0RC_1LC1LA, a different start</b><p>Renaming the states A, B, C, D, E, F of this machine to E, A, B, C, D, F gives the transition table of <code>1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---</code> exactly (proved in <code>lean/Twin.lean</code>: the renaming commutes with every step, and <code>halts_iff</code> says this machine halts from blank tape exactly when that table halts from the other start). So this machine started on blank tape runs like that one started in state E instead of A. The shared table does not make the halting questions the same. The two machines start from different configurations, and their runs from blank tape never reach a common configuration (checked for the first 200,000 steps, up to the renaming). So one could halt and the other not; each is its own open question. What the two do share is every rule about the table: the sweeps, the background and the way defects move.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. A proof would have to control the defects: their kinds, speeds and what happens when they meet each other or an end. No closed language of the simple kinds found by the generic searches (windows of up to 11 cells, with run-length parity) contains the run.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.3&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 3, 5 never halt (off the lattice 10% halt); its own tape with one or three cells flipped never halts (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. A proof would have to control the defects: their kinds, speeds and what happens when they meet each other or an end. No closed language of the simple kinds found by the generic searches (windows of up to 11 cells, with run-length parity) contains the run. <b>Next step (5 December 2026).</b> It has the same table as 1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC--- with a different start, and the same defect picture, so build the defect collision table once (defect kinds and speeds from the run, then symbolic runs of each meeting and each end) and apply it to both starts. The random-tape screen is unusually quiet here (single and triple flips never halt, uniform random tapes halt only 6 of 50 times), which makes a local invariant plausible.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
 </section>
 <section id="check">

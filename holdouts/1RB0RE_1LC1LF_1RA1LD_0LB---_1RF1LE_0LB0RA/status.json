@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a list of blocks of the word <code>110</code>, and a zigzag at each block boundary moves units from one block to the next. Each time the head returns to the left end, block i (counted from the left, i = 0, 1, 2, ...) has lost about 4<sup>i</sup> words, so the list acts like a base-4 counter. Lean proves the two shift rules of a sweep. The map on lists, with its carries and new blocks, has not been worked out."
  ],
@@ -76,9 +76,15 @@
    "where": ""
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.3&middot;10<sup>11</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen passes: the run's history at a tape end compresses like a counter with levels (K = 3, deepest level 25, compression 4707.4; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: 96% of the 156 gaps between defects of its own tape are multiples of 3 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 58).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The machine halts if D reads a 1.",
+   "text": "Not known. The machine halts if D reads a 1. <b>Next step (5 December 2026).</b> It is in family R04 (base-4 counters with countdown timers; <code>FAMILIES.md</code>), where the method that worked is halt hunting with exact odometer jumps: b<sup>k</sup> ticks of the counter in one operation, then an exact executor up to the event, the PR 83 / PR 89 method. Derive the list map with its carries and new blocks from DeepMind's stack reduction (PR 58, compiled here), then run that hunt; in this family the decisions found so far were all halts. The random-tape screen sees 96% of defect gaps divisible by 3, consistent with the 110 words.",
    "where": ""
   }
  ],
@@ -123,6 +129,14 @@
      "<p>When the head is at the left end, the tape is <code>10 (110)^x0 1010 (110)^x1 1010 ... (110)^xr 10 11</code>. On the way right, the blocks are rewritten as words <code>100</code>; on the way left, they are turned back (<code>sweep_right</code> and <code>sweep_left</code> in Lean). At a boundary between two blocks the head zigzags. Each zigzag takes a little from the block on the left and adds one word to the block on the right.</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>step</th><th>x0, x1, ...</th></tr></thead><tbody><tr><td>1,369,502,933</td><td>117, 336, 50, 715, 5582, 17411</td></tr><tr><td>1,488,296,050</td><td>116, 332, 34, 651, 5326, 18435</td></tr><tr><td>1,657,141,917</td><td>115, 328, 18, 587, 5070, 17411, 4095</td></tr><tr><td>2,625,151,334</td><td>114, 324, 2, 523, 4814, 16386, 16387</td></tr></tbody></table></div>",
      "<p>From one row to the next, the blocks lose 1, 4, 16, 64, 256 and about 1024 words. This is a base-4 counter written in block lengths. The third block will soon run out (2 left), and what happens then, a refill whose size depends on the rest of the list, is the part not yet understood.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> It is in family R04 (base-4 counters with countdown timers; <code>FAMILIES.md</code>), where the method that worked is halt hunting with exact odometer jumps: b<sup>k</sup> ticks of the counter in one operation, then an exact executor up to the event, the PR 83 / PR 89 method. Derive the list map with its carries and new blocks from DeepMind's stack reduction (PR 58, compiled here), then run that hunt; in this family the decisions found so far were all halts. The random-tape screen sees 96% of defect gaps divisible by 3, consistent with the 110 words.</p>"
     ]
    },
    {

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is a few long alternating blocks <code>(10)^n</code> separated by single 1s. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 16 cells) finds no halt in the first 10<sup>12</sup> steps."
  ],
@@ -70,9 +70,15 @@
    "where": "<code>c/sstat.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 3.9&middot;10<sup>17</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2b3). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: Markov resamples of its blocks never halt, i.i.d. ones do (100%), so the order of the blocks matters (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 57).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known.",
+   "text": "Not known. <b>Next step (5 December 2026).</b> Port the Lean list map of the F10 doubling machines (halts iff the map on block lists from [3, 1] gets stuck) to this halving and merging, and check it against the block chains of the exact macro run. DeepMind's stack reduction (PR 57, compiled here) is a reduced system proved in Lean in which to state the map. Then run the equivalence screen against 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC and 1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB, which halve or cut blocks the same way.",
    "where": ""
   }
  ],
@@ -139,6 +145,14 @@
     "html": [
      "<p>The halting transition is D reading a 1. D is entered only from A reading a 1 (<code>1RD</code>), so a halt needs <code>A&gt;1 1</code>. In the first 10<sup>8</sup> steps D was entered 106,974 times, every time on a 0, and 105,807 of those times at least 7 cells from the left end.</p>",
      "<p>Whether A ever stands on <code>1 1</code> is open.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Port the Lean list map of the F10 doubling machines (halts iff the map on block lists from [3, 1] gets stuck) to this halving and merging, and check it against the block chains of the exact macro run. DeepMind's stack reduction (PR 57, compiled here) is a reduced system proved in Lean in which to state the map. Then run the equivalence screen against 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC and 1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB, which halve or cut blocks the same way.</p>"
     ]
    },
    {

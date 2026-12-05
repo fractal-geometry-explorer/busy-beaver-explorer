@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -157,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At the 4 records between 2.6&middot;10<sup>8</sup> and 1.6&middot;10<sup>10</sup> steps (first new leftmost or rightmost cell after each threshold 10<sup>6</sup>&middot;4^k) the tape has 114,381 to 6,668,265 visited cells and compresses to 6,654 to 387,336 level-2 tokens (repeats of a word of at most 40 cells, then repeats of groups of such tokens).</p>
         <p class="where"><code>python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/screen/screen.py 1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD</code>, saved in <code>screen.json</code> next to it</p>
       </div>
+      <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 8.3&middot;10<sup>7</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -179,7 +184,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. No macro rule has been proved for this machine yet; see the README's Later section for the next steps.</p>
+        <p>Not known. No macro rule has been proved for this machine yet; see the README's Later section for the next steps. <b>Next step (5 December 2026).</b> No macro rule is proved yet, so start with the README's plan: sample the tape at E-left and at the right end, write it as a list of (pair count, marker) with the two markers 1<sup>2</sup>0 and 10<sup>2</sup>, and fit the sweep rule. The place to look for a halt is a counter between markers reaching 0, the only place a double 0 could meet B. The random-tape screen says tapes built from its own blocks almost never halt (1 of 50 i.i.d., 0 of 50 Markov) while uniform random tapes halt 21 of 50 times, so a closed language over those block lists has a chance once the rule is known.</p>
       </div>
     </div>
   </section>

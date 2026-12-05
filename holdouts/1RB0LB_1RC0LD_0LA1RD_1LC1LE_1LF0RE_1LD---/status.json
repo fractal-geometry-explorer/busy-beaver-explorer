@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves two of the machine's fast moves and its halting situation (kernel) and no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in 10<sup>9</sup> steps.",
   "<b>What it does.</b> The tape has two regular parts. On the left a 26-cell word is repeated (<code>w = 1111 000 1 000 1 000 111111 0 1 000</code>), and the number of copies grows by one every few hundred thousand steps late in the run. On the right a finer pattern of short blocks grows too. Between them is an irregular boundary region where the head does its work in zig-zags of 50 to 100 cells; it never sweeps the whole tape in one go.",
@@ -84,9 +84,15 @@
    "where": "<code>py/turns.py 2e6 L</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.9&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (timed out after 45,127 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The next step is the rule by which the boundary region turns right-hand material into copies of w.",
+   "text": "Not known. The next step is the rule by which the boundary region turns right-hand material into copies of w. <b>Next step (5 December 2026).</b> Find the rule by which the boundary region turns right-hand material into copies of the 26-cell word w: list the tape around the boundary each time a copy of w is completed and look for a fixed rewrite. The lap-carry screen shows the carries through the boundary growing without bound (over 1,200 entries), so the boundary is not a bounded transducer; it most likely holds a counter, and the level screen's few deep entries point the same way. Its same-table relative 1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC behaves the same way and should be studied with it.",
    "where": ""
   },
   {
@@ -147,6 +153,14 @@
      "<p>and at the moments the head reaches a new cell on the left the tape starts <code>0 1 000 w<sup>n</sup></code>, with n = 14 after 1.2&middot;10<sup>6</sup> steps and 20 after 1.9&middot;10<sup>6</sup>. On the right the tape is a finer pattern of blocks <code>1000</code>, <code>11</code>, <code>11111</code> separated by <code>00</code>. Between the two is an irregular region a few dozen cells wide.</p>",
      "<p>The head never sweeps the whole tape. It works in zig-zags of 50 to 100 cells around the boundary, and every so often runs out to an end to add a cell there. Its fast moves are simple: E erases a run of 1s moving right (<code>erase</code>), and D moving left fills each <code>100</code> into <code>111</code> (<code>fill</code>).</p>",
      "<p>The machine halts only from <code>1 0 D&gt;1</code> (<code>halt_D</code>): D keeps the 1 and steps left in state E, E writes a 1 and steps left in state F, and F on a 1 has no transition. The pattern <code>1 0</code> to the left of D never occurs in the run. Showing why, through the exact rule of the boundary, is the open step.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Find the rule by which the boundary region turns right-hand material into copies of the 26-cell word w: list the tape around the boundary each time a copy of w is completed and look for a fixed rewrite. The lap-carry screen shows the carries through the boundary growing without bound (over 1,200 entries), so the boundary is not a bounded transducer; it most likely holds a counter, and the level screen's few deep entries point the same way. Its same-table relative 1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC behaves the same way and should be studied with it.</p>"
     ]
    },
    {

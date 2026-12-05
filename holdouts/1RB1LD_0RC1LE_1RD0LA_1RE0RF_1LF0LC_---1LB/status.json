@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> One round of a phase is proved in Lean for all sizes (<code>round</code> in <code>lean/Rules.lean</code>), and so are half a round for any left part and three shift rules. The conversions between phases go through several gadgets and are only described from simulation."
  ],
@@ -70,9 +70,15 @@
    "where": "<code>c/tok.c</code> (direct simulation, 2&middot;10<sup>9</sup> steps)"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 7.8&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 3, 4, 5 never halt (off the lattice 100% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The halting transition is F0, and F is entered only from E reading a 0 (<code>1LF</code>), so a halt needs E to read a 0 with a 0 to its left. A round cannot do that, so a halt could only come during a conversion. The conversions have not been reduced to a map.",
+   "text": "Not known. The halting transition is F0, and F is entered only from E reading a 0 (<code>1LF</code>), so a halt needs E to read a 0 with a 0 to its left. A round cannot do that, so a halt could only come during a conversion. The conversions have not been reduced to a map. <b>Next step (5 December 2026).</b> Reduce the conversions between phases to a map. Rounds are proved for all sizes, so log each conversion on the run (the block length m in, the counts of b and c out) and fit the gadget at the left end as a function of m mod 6 and m mod 5. The random-tape screen says defects on a lattice of period 3, 4 or 5 never halt, which suggests the conversions only depend on residues; that is the hypothesis to test first.",
    "where": ""
   }
  ],
@@ -134,6 +140,14 @@
     "heading": "Where a halt would have to come from",
     "html": [
      "<p>The only halting transition is F on a 0. F is entered only from E reading a 0, so a halt needs <code>0 0</code> with E arriving on the right-hand 0. The proved round never does that, so a halt could only come during a conversion. The next step is to list the gadgets and prove each conversion with symtm, which gives a map on the counts that can then be iterated (see the README).</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Reduce the conversions between phases to a map. Rounds are proved for all sizes, so log each conversion on the run (the block length m in, the counts of b and c out) and fit the gadget at the left end as a function of m mod 6 and m mod 5. The random-tape screen says defects on a lattice of period 3, 4 or 5 never halt, which suggests the conversions only depend on residues; that is the hypothesis to test first.</p>"
     ]
    },
    {

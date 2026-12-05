@@ -85,7 +85,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p><p>Seen when the head reaches a new cell on the right, the tape is often a list of numbers m written as blocks <code>1^(4m+2) 0</code>: two more than a multiple of four ones, each followed by a single 0. In the run of 2·10<sup>10</sup> steps 57 of the 143 new right cells reached in state D have exactly this form. The numbers range from 0 to about 10 with no evident order, and the last block grows by one 1 at each new right cell (four new cells per visit, in states A, B, C, D). The left end is short and changes little.</p></p>
     <p><p>The head works in sweeps. Moving right in states A and B (or E, B, C) it turns the alternation <code>1 0 1 0 1</code> back into solid blocks; moving left in E and F it turns a solid block into an alternation <code>1 0 1 0 ...</code>, and A erases runs of 1s. Between sweeps the tape left of the head is a list of blocks <code>0 1^a</code> of even length (mostly 2 mod 4) and right of the head a list of alternations <code>1 (0 1)^k</code> separated by gaps <code>0^(4j+2)</code>, with a few irregular cells at the two ends. The halt needs a right-moving A or B to land at the start of a gap of the wrong length: a gap of length 3 in front of A, or 2 in front of B.</p></p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -174,6 +174,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A finite-automata-reduction search (a DFA of n states on the left part of the tape, the least co-closed NFA on the rest) finds no certificate for any DFA of at most 7 states, with the DFA on the left part or on the right part. A search with closed tape languages whose automata are a hand-written grammar for each side (the blocks and the gaps above, lengths mod 4) times a window of up to 8 cells did not close either: the irregular cells at the two ends of the tape escape the grammar.</p>
         <p class="where"><code>c/far.c</code>: <code>./far M 7</code>, <code>./far M 7 m</code></p>
       </div>
+      <div class="card">
+        <h3>What the December screens found</h3>
+        <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 7.1&middot;10<sup>7</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p>
+        <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -197,7 +202,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Is the gap-parity law an invariant? A proof would be a closed language that keeps the gap lengths mod 4 and the arrival state together; it must also cover the two ends of the tape, which do not follow the pattern of the middle.</p>
+        <p>Is the gap-parity law an invariant? A proof would be a closed language that keeps the gap lengths mod 4 and the arrival state together; it must also cover the two ends of the tape, which do not follow the pattern of the middle. <b>Next step (5 December 2026).</b> Prove the gap-parity law: a closed language that keeps each gap's length mod 4 together with the state that arrives at it. The search for a small automaton found none with at most 7 states, so write the language by hand from the block shapes (blocks <code>0 1<sup>a</sup></code> with a &equiv; 2 or 0 mod 4) and let a closure check find the missing cases at the two ends of the tape. Two other machines with the same table (<code>pattern-counts.md</code>) would be decided by the same language.</p>
       </div>
     </div>
   </section>

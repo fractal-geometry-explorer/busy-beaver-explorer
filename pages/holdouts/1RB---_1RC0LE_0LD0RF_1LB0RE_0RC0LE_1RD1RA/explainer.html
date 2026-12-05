@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -222,7 +222,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#engine">Base 2 on the left, base 3 on the right</a><a href="#layout">Overflows and reorganizations</a><a href="#coverage">What is proved</a><a href="#halt">The one way to stop</a><a href="#open">What remains open</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#engine">Base 2 on the left, base 3 on the right</a><a href="#layout">Overflows and reorganizations</a><a href="#coverage">What is proved</a><a href="#halt">The one way to stop</a><a href="#open">What remains open</a><a href="#next">What to try next</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -343,6 +343,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h2>What remains open</h2>
 <p>Write the left-end visit as a rule (which layouts it produces, and the ratio of about 36 between visits), then prove that the sweeps never give C three 1s. That would turn the run into a statement about two counters and could decide the machine.</p>
 </section>
+<section id="next">
+  <span class="eyebrow">Next</span>
+  <h2>What to try next</h2>
+<p><b>Next step (5 December 2026).</b> Take DeepMind's odometer reduction (PR 60, compiled here; DeepMind's own file calls this machine an odometer cryptid) as the reduced system, and express the two counters of the engine in it. What is open is the irregular middle of the tape: the question is whether C, right after a turn at the left end, can ever find a third 1. The family R12 has the same two-word layout, and the related table 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- (same rules up to renaming) is also on DeepMind's odometer list, so a statement proved for one may transfer.</p>
+</section>
 <section id="related-machines">
   <span class="eyebrow">Family</span>
   <h2>Related machines</h2>
@@ -372,7 +377,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -396,7 +401,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/evcov.c</code> with <code>c/rules.txt</code></div></div><div><b>Coverage: 99.8% of the events</b><p>92,035,010 events in 3&middot;10<sup>9</sup> steps; the seven counter rules match 90,117,609 (97.9%), all 183 rules all but 158,814, which are events of the layout of steps 1.5&ndash;6.2&middot;10<sup>8</sup> whose digit words the miner did not generalize, and the reorganizations.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>evcov ... C:11</code></div></div><div><b>Where C meets 1 1</b><p>C has <code>1 1</code> ahead 9 times in 3&middot;10<sup>9</sup> steps: 7 before the first event (steps 37 to 590,829) and twice in unmatched events (step 2,425,727, cell 45; step 153,303,845, cell 63, the sweep of the left-end visit at event 71,014). Never inside a proved rule.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>c/ev.c</code> of the batch</div></div><div><b>Visits to the left end</b><p>Visits at events 1,972, 71,015 and 2,556,528 (steps 35,863,455, 153,303,963, 623,065,849), each time 2 new cells; the ratio is about 36, which puts the next one near event 9.2&middot;10<sup>7</sup> (step ~3&middot;10<sup>9</sup>). The base-3 counter gets a new digit at events 2&middot;3<sup>k</sup>+1 (55, 163, ..., 86,093,443).</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. Halting needs C to meet <code>1 1 1</code>, and the only places it meets <code>1 1</code> are right after the turns at the left end, where the third cell has always been a 0. Whether it always will depends on the irregular middle of the tape, whose rule is not known.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 6.5&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Reduced systems: DeepMind's Lean files, compiled here, give an odometer reduction (PR 60).</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. Halting needs C to meet <code>1 1 1</code>, and the only places it meets <code>1 1</code> are right after the turns at the left end, where the third cell has always been a 0. Whether it always will depends on the irregular middle of the tape, whose rule is not known. <b>Next step (5 December 2026).</b> Take DeepMind's odometer reduction (PR 60, compiled here; DeepMind's own file calls this machine an odometer cryptid) as the reduced system, and express the two counters of the engine in it. What is open is the irregular middle of the tape: the question is whether C, right after a turn at the left end, can ever find a third 1. The family R12 has the same two-word layout, and the related table 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- (same rules up to renaming) is also on DeepMind's odometer list, so a statement proved for one may transfer.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
 </section>
 <section id="check">

@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -234,7 +234,7 @@ Start: E([(1, false)], [(0, false)]), reached after 4 raw TM steps</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#walls">Domains and walls</a><a href="#dyn">Walls that move</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#walls">Domains and walls</a><a href="#dyn">Walls that move</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -324,6 +324,11 @@ Start: E([(1, false)], [(0, false)]), reached after 4 raw TM steps</pre>
   <h2>Walls that move</h2>
 <p>The tape grows (sqrt-like on the left, a smaller power on the right), but the number of walls does not: 12 to 14 in the samples between 2.45&middot;10<sup>8</sup> and 3&middot;10<sup>8</sup> steps. So the domains keep getting longer. Their lengths (2,426, 1,439, 206, 1,894, 50, ...) look irregular, like a small system of particles moving at different speeds that is fed new particles at the ends.</p><p><b>What halting would need.</b> D reading a 1, which would take an unusual wall or two walls very close together. Proving non-halting would mean classifying the walls and their collisions. A CTL over the alphabet {01, 10, wall types} could be a way in.</p>
 </section>
+<section id="next">
+  <span class="eyebrow">Next</span>
+  <h2>What to try next</h2>
+<p><b>Next step (5 December 2026).</b> Write the wall dynamics as a rule: there are only about 13 walls, so record each wall's shape and position at every turn and fit how a sweep moves, creates and annihilates them, using DeepMind's transducer acceleration of this machine as the sweep. The random-tape screen sees a strong order effect (Markov block resamples halt 1 of 50 times, i.i.d. ones always), so some pair of walls never appears next to each other in the run, and that pair is the candidate invariant against D reading a 1. 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC, also open here, has the same table (<code>holdouts/related.json</code>).</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -362,7 +367,7 @@ Start: E([(1, false)], [(0, false)]), reached after 4 raw TM steps</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -380,7 +385,8 @@ Start: E([(1, false)], [(0, false)]), reached after 4 raw TM steps</pre>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: power/sqrt</b><p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.596). Right of the start it grows like a power of the step count other than 1/2 (fitted exponent 0.237).</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>e_cross</code>, <code>a_cross</code>, <code>lean/Rules.lean</code></div></div><div><b>Crossing domains</b><p><code>E&gt; (01)^n &rarr; (10)^n E&gt;</code> and <code>A&gt; (10)^n &rarr; (01)^n A&gt;</code>, for every n.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tmrun M 300000000 at F L</code></div></div><div><b>A dozen walls</b><p>At every 300th visit of F to the left end, from step 2.45&middot;10<sup>8</sup> to 3&middot;10<sup>8</sup>, the tape (41,000 to 48,000 cells) has 12 to 14 places where two neighbouring cells are equal.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The machine halts only when D reads a 1. D is entered from C on a 0 (writing 1, moving right), next to a wall. A halt needs a wall shape or a pair of walls closer than any seen. The walls' dynamics is not known. CTL (windows of 2 to 5 cells) and NGramCPS (widths 2 to 8, history, LRU) fail.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.7&middot;10<sup>12</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen passes: the run's history at a tape end compresses like a counter with levels (K = 2, deepest level 21, compression 44.2; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The machine halts only when D reads a 1. D is entered from C on a 0 (writing 1, moving right), next to a wall. A halt needs a wall shape or a pair of walls closer than any seen. The walls' dynamics is not known. CTL (windows of 2 to 5 cells) and NGramCPS (widths 2 to 8, history, LRU) fail. <b>Next step (5 December 2026).</b> Write the wall dynamics as a rule: there are only about 13 walls, so record each wall's shape and position at every turn and fit how a sweep moves, creates and annihilates them, using DeepMind's transducer acceleration of this machine as the sweep. The random-tape screen sees a strong order effect (Markov block resamples halt 1 of 50 times, i.i.d. ones always), so some pair of walls never appears next to each other in the run, and that pair is the candidate invariant against D reading a 1. 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC, also open here, has the same table (<code>holdouts/related.json</code>).</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
 </section>
 <section id="check">

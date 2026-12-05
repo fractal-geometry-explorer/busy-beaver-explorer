@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is almost all 1s: a few long solid blocks separated by single 0s. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 12 cells) finds no halt in the first 10<sup>12</sup> steps."
  ],
@@ -70,9 +70,15 @@
    "where": "<code>c/sstat.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 3.9&middot;10<sup>16</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). Order splits take the accelerator from 5.1&middot;10<sup>15</sup> to 2.3&middot;10<sup>16</sup> steps (<code>order-splits.tsv</code>). Drain jumps: 1.6&middot;10<sup>16</sup> steps in 30 s (<code>drain-jumps.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 1b2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 90% of the time (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 58).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known.",
+   "text": "Not known. <b>Next step (5 December 2026).</b> Port the Lean list map of the F10 doubling machines (halts iff the map on block lists from [3, 1] gets stuck) to this 3 : 1 cutting, and check it against the block lists of the run. DeepMind's stack reduction (PR 58, compiled here) is a reduced system proved in Lean in which to state that map. The block-halving machines 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC and 1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE look like the same mechanism with ratio 1 : 1 and should be screened for equivalence with it.",
    "where": ""
   }
  ],
@@ -138,6 +144,14 @@
     "html": [
      "<p>The halting transition is C reading a 0. C is entered from B, reading 0 (<code>1LC</code>) or 1 (<code>0RC</code>). In the first 10<sup>8</sup> steps C was entered 16,645,884 times, every time on a 1, and 16,640,969 times at least 7 cells from the left end. A halt needs B to read a 0 or a 1 and then find a 0 where it lands: <code>0 B&gt;0</code> or <code>B&gt;1 0</code>, which never happened in the first 10<sup>8</sup> steps.</p>",
      "<p>Whether the cutting and merging ever produce that pattern is open.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> Port the Lean list map of the F10 doubling machines (halts iff the map on block lists from [3, 1] gets stuck) to this 3 : 1 cutting, and check it against the block lists of the run. DeepMind's stack reduction (PR 58, compiled here) is a reduced system proved in Lean in which to state that map. The block-halving machines 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC and 1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE look like the same mechanism with ratio 1 : 1 and should be screened for equivalence with it.</p>"
     ]
    },
    {

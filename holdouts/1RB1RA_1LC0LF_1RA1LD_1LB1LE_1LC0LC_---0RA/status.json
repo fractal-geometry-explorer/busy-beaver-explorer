@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>Open.</b> The tape is made of a periodic 9-cell pattern with many defects; the first stretch of the pattern grows steadily, the defects behind it look random. No macro structure has been found."
  ],
@@ -71,9 +71,15 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 8.9&middot;10<sup>7</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (timed out after 21,124 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 3, 4, 5 never halt (off the lattice 98% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. No closed rule set has been found; see the README for what a proof would need.",
+   "text": "Not known. No closed rule set has been found; see the README for what a proof would need. <b>Next step (5 December 2026).</b> The random-tape screen says defects placed on a lattice of period 3, 4 or 5 in the background never halt, which fits the 9-cell blocks (<code>011111011</code>, <code>111111100</code>). Use that: rewrite the tape in 9-cell (or 3-cell) words and search for a closed language over those words and the defects at the head, which the plain cell-level searches did not find. Its same-table partners 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC and 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD are spaghetti machines of the same kind and should be tried with the same alphabet.",
    "where": ""
   },
   {
@@ -137,6 +143,14 @@
     "heading": "Where it could halt",
     "html": [
      "<p>The only halting transition is F reading 0. A closed tape language with windows of 6 cells (<code>bbtools.ctl</code>) covers the run but still allows halts, with only a local constraint near the head: the head cell and the cells to its right read 001101 or 001111. Nothing confines a halt to an edge.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> The random-tape screen says defects placed on a lattice of period 3, 4 or 5 in the background never halt, which fits the 9-cell blocks (<code>011111011</code>, <code>111111100</code>). Use that: rewrite the tape in 9-cell (or 3-cell) words and search for a closed language over those words and the defects at the head, which the plain cell-level searches did not find. Its same-table partners 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC and 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD are spaghetti machines of the same kind and should be tried with the same alphabet.</p>"
     ]
    },
    {

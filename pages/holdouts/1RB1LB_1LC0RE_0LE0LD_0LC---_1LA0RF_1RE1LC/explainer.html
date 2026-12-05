@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -217,7 +217,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#screen">Which family it belongs to</a><a href="#shape">The shape of the run</a><a href="#tape">Segments and a walking marker</a><a href="#halt">Open</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#screen">Which family it belongs to</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#tape">Segments and a walking marker</a><a href="#halt">Open</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -307,6 +307,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <p>A few periodic blocks trading copies, with a bounded rest: the F01 shape.</p>
 <p><b>Next step.</b> Sample at the right-end records (state F), where the tape has 4 to 6 tokens, and find the map between consecutive ones; then the F01 closure test.</p>
 </section>
+<section id="next">
+  <span class="eyebrow">Next</span>
+  <h2>What to try next</h2>
+<p><b>Next step (5 December 2026).</b> Write the cascade in DeepMind's one-sided word-stack reduction (PR 68, compiled here), with x = 1110 as a stack letter and the markers 1 0 11 0 and 00 as separators, and fit how the walking 00 marker moves words from one side of a segment to the other. 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- has the same table (<code>holdouts/related.json</code>) and is the machine whose folder holds the F09 family screen; compare the two runs' segment lists before decoding them separately.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -356,7 +361,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -376,7 +381,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>/home/user/w/bin/side M 3e9 R 60</code></div></div><div><b>The counter on the right</b><p>The right side gains one cell at steps 3.0·10<sup>8</sup>, 4.9·10<sup>8</sup>, 7.6·10<sup>8</sup>, 1.11·10<sup>9</sup>, 1.61·10<sup>9</sup>, 2.41·10<sup>9</sup>: each record about 1.5 times later.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/screen/screen.py 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC</code>, saved in <code>screen.json</code> next to it</div></div><div><b>Size of the tape description (family screen)</b><p>At the 8 records between 2.6&middot;10<sup>8</sup> and 1.8&middot;10<sup>10</sup> steps (first new leftmost or rightmost cell after each threshold 10<sup>6</sup>&middot;4^k) the tape has 16,252 to 149,702 visited cells and compresses to 8 to 20 level-2 tokens (repeats of a word of at most 40 cells, then repeats of groups of such tokens).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">the README, section &ldquo;Family screen&rdquo;</div></div><div><b>Proposed family: F01, periodic blocks driven by a bounded engine</b><p>8 to 20 level-2 tokens at every record from 2.6&middot;10<sup>8</sup> to 1.8&middot;10<sup>10</sup> steps. In the macro simulator (blocks of 4 cells) the tape has 6 to 26 runs at the sampled right-end records up to 1.5&middot;10<sup>19</sup> steps. For example at step 18,119,743,260 the tape is <code>1 (1000)^5621 101 (0010)^25428 1 (0010)^4347 (0001)^1938 0^6 (1000)^88 100</code>: four long blocks, one of 88 copies and five short pieces. The table is that of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- read in a mirror with the states renamed (<code>related.json</code>), started in another state. The two runs are different (the block lengths have nothing in common on this screen), so nothing is claimed about one from the other; what carries over is the table, and with it any sweep rule proved for all lengths. A few periodic blocks trading copies, with a bounded rest: the F01 shape.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Open: the rule of the cascade is not proved and the halting transition (D reading 1) is not located in it.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 3.8&middot;10<sup>16</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 4b). Quick_Sim's proof system leaves it undecided (over_loops after 49,939 loops; <code>iqs-sweep.tsv</code>). The level screen passes: the run's history at a tape end compresses like a counter with levels (K = 4, deepest level 11, compression 38.3; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: 97% of the 102 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a one-sided word-stack reduction (PR 68, 5 December).</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Open: the rule of the cascade is not proved and the halting transition (D reading 1) is not located in it. <b>Next step (5 December 2026).</b> Write the cascade in DeepMind's one-sided word-stack reduction (PR 68, compiled here), with x = 1110 as a stack letter and the markers 1 0 11 0 and 00 as separators, and fit how the walking 00 marker moves words from one side of a segment to the other. 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- has the same table (<code>holdouts/related.json</code>) and is the machine whose folder holds the F09 family screen; compare the two runs' segment lists before decoding them separately.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
 </section>
 <section id="check">

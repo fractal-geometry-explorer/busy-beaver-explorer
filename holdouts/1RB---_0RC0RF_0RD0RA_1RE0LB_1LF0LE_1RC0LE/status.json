@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 November 2026.",
+ "asof": "Status as of 5 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Each sweep of the head lengthens a block of the background 1010&hellip; at the left end by one cell; behind it, a slowly growing region of defects is rearranged a cell at a time, and nobody has found the rule it follows."
  ],
@@ -70,9 +70,15 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "trusted",
+   "title": "What the December screens found",
+   "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.2&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 6b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.",
+   "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet.",
+   "text": "Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet. <b>Next step (5 December 2026).</b> It runs the same tapes as 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, up to one block of the sweep counter being 4 cells longer (<code>EQUIVALENCES.md</code>), so one decoding serves both. Write the defect region's change per sweep as a rewrite on the defects (the head moves them one cell at a time, so it has bounded reach) and test it against the run; the level screen's histogram falls off roughly by halves past depth 8 although it does not pass, which hints that the region counts.",
    "where": ""
   },
   {
@@ -134,6 +140,14 @@
     "html": [
      "<p>The tape is the pattern <code>1010&hellip;</code> almost everywhere, interrupted by short <em>defects</em> where two 0s stand together. Each time the head, in state F, is back at the left end, the first block of the pattern is one cell longer than the time before: the head runs across it and then works its way through the defects behind it, zig-zagging a few cells forward and back, moving one or two defects by a cell, before it comes back.</p>",
      "<p>The number of defects grows only about logarithmically (16 after 10<sup>5</sup> steps, 28 after 10<sup>9</sup>). The blocks right behind the first one wobble by one cell; the later ones change in no pattern found so far. Whether the defect field can ever produce the halting pattern (state A reading a 1) is open.</p>"
+    ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p><b>Next step (5 December 2026).</b> It runs the same tapes as 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, up to one block of the sweep counter being 4 cells longer (<code>EQUIVALENCES.md</code>), so one decoding serves both. Write the defect region's change per sweep as a rewrite on the defects (the head moves them one cell at a time, so it has bounded reach) and test it against the run; the level screen's histogram falls off roughly by halves past depth 8 although it does not pass, which hints that the region counts.</p>"
     ]
    },
    {
