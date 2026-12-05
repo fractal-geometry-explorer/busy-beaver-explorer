@@ -82,6 +82,12 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "trusted",
+   "title": "6.87&middot;10<sup>7</sup> list steps without a failure (long run)",
+   "text": "The same C++ list machine (<code>astep</code> of the Pascal table), started from the restart state W and continued under the checkpointed long-run job <code>1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE-pascal-list-1e8</code>, took 68,664,542 list steps without a failure of <code>astep</code> (previous bound 5.35&middot;10<sup>6</sup>); the zone then held 37,932,927 letters. The run was capped there on 5 December 2026 because it had slowed to about 1.5&middot;10<sup>6</sup> list steps per two hours; it resumes from its last checkpoint with <code>longrun.py retry</code>.",
+   "where": "longrun job <code>1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE-pascal-list-1e8</code> (stopped at 7&middot;10<sup>7</sup> cap; checkpoint generation 224)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The block list is rewritten in a way that looks chaotic; no round map and no invariant are known.",

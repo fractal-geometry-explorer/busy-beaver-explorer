@@ -171,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where">sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet</p>
       </div>
       <div class="card">
+        <h3>6.87&middot;10<sup>7</sup> list steps without a failure (long run)</h3>
+        <p>The same C++ list machine (<code>astep</code> of the Pascal table), started from the restart state W and continued under the checkpointed long-run job <code>1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE-pascal-list-1e8</code>, took 68,664,542 list steps without a failure of <code>astep</code> (previous bound 5.35&middot;10<sup>6</sup>); the zone then held 37,932,927 letters. The run was capped there on 5 December 2026 because it had slowed to about 1.5&middot;10<sup>6</sup> list steps per two hours; it resumes from its last checkpoint with <code>longrun.py retry</code>.</p>
+        <p class="where">longrun job <code>1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE-pascal-list-1e8</code> (stopped at 7&middot;10<sup>7</sup> cap; checkpoint generation 224)</p>
+      </div>
+      <div class="card">
         <h3>A Pascal list orbit after the twin's halt (3 December 2026)</h3>
         <p>Started in F, the Pascal table halts after 17,825,053 steps. This machine is its slow twin; it survives the twin's halt (a break: the twin halts on <code>B&gt; 1</code>, this machine writes 0 and goes on) and at step 26,845,278 stands at a right turn of list shape with a 3,979-letter zone. From there all of the next 28,672 list states of the Pascal machine's list program occur in its run, in order, up to step 10<sup>9</sup>; the list program ran 5,351,133 list steps from there without a failure (zone up to 3,359,151 letters, one crossing turn with blank end and no witness, at list step 4,012).</p>
         <p class="where"><code>tmfind</code> (with REFIND=1) and <code>lr</code> of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code>; start in <code>c/restart_eo.txt</code></p>
