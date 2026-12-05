@@ -165,6 +165,14 @@ by 3 interleaved with base-3 digits. That is the Collatz-like core. The turn rel
 machines' tapes encoded the same numbers at each turn, only grouped differently; testing that needs a decoder for
 whole tapes (the slot phase of each register changes at each sweep), which is the next step.
 
+Two follow-up measurements narrow this down. The inputs at the busiest cell between corresponding turns are not
+equal (`1RB0LD_...` gets 1.1 to 3.4 times as many as `1RB1LD_...`, the same factor as the step counts), so the two
+tapes do not hold the same number. What the turns share is simpler: the right end grows by one cell per turn in
+both, and the left end grows by 9 cells at most left turns and by 12 at turns 28, 34, 42 and 50, in both machines.
+At those turns the left block of `011` digits is about as long in both machines (4 and 4, 5 and 5, 10 and 10, 15
+and 16 digits) and gains a digit. So the shared quantity is the turn at which the left base-3 block overflows.
+Explaining why that turn is the same in both is the open part.
+
 Reproduce:
 
 ```
