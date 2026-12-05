@@ -1,4 +1,4 @@
-"""Generate lean/Sweep.lean for 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD: the three macro rules behind the
+"""Generate lean/Sweep.lean for 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD: the four macro rules behind the
 round trip of the list of 4k+3 blocks (README.md, "The round trip is a running XOR").  Proved along the symbolic
 run (tools/py/bbtools/symtm.py).
 
@@ -25,6 +25,10 @@ RULES = [
      'L 0 1 1 D> 1 1 0 1 1 (1111)^a 1 1 0 1 (1101)^b 1 1 R',
      'Leftward sweep, one pair: the outputs 1^(4a+2) 0 1 and (0101)^b 0 1 1 1 of a block read in C and the next block '
      'read in D are rewritten, and the head stops in D on the last cell of the pair before.'),
+    ('pair_D2', 'L 0 1 (0101)^b 0 1 1 1 (1111)^a 1 1 0 D> 1 1 0 R',
+     'L 0 D> 1 1 0 1 1 0 1 (1101)^b 1 1 1 (1111)^a 1 R',
+     'Leftward sweep in the other mode, one pair: the outputs (0101)^b 0 1 1 1 and 1^(4a+2) 0 1 of a block read in D '
+     'and the next block read in C are rewritten, and the head stops in D two cells into the pair before.'),
 ]
 
 

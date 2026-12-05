@@ -34,7 +34,8 @@ F0 is the only halting transition. F is entered only from B1 (`enter_F`). B is e
   `via_E_safe`, `achain`, `halt_chain`.
 - **Kernel** (`lean/Rules.lean`): `cright`, `cleft`, `dright`, `eright`.
 - **Kernel** (`lean/Sweep.lean`, `lean/Bulk.lean`): the round trip is a running XOR on 4-cell letters, away from the
-  ends (`block_C`, `block_D`, `pair_D`, `right_sweep`, `left_sweep`, `outR_eq_LT`, `outWord_running_xor`, `round_trip`).
+  ends, in both modes of the leftward sweep (`block_C`, `block_D`, `pair_D`, `pair_D2`, `right_sweep`, `left_sweep`,
+  `outR_eq_LT`, `outWord_running_xor`, `round_trip`, `left_sweep2`, `round_trip2`, `outWord2_running_xor`).
 - **Kernel / native** (`lean/Blank.lean`): the halting configurations; no halt in 10^4 / 10^7 steps.
 - **Trusted** (C): no halt in 10^11 steps (`c/longrun.c`); what A sees when it reads 0 (`c/evt.c`); the round trip is
   a running XOR on 4-cell letters (`py/xor_check.py`, 2·10^8 steps).
@@ -66,7 +67,9 @@ evolves by the XOR cellular automaton (rule 102). This is the same map as in the
   reads (`outR_eq_LT`). As letter words, blocks `0^a 1 0^b 1 ...` (s = `1110` = 1) come back as
   `0^(a+1) 1^(b+1) ...` (t = `0111` = 1, on a grid one cell over), and `outWord ps ++ [0] = 0 :: pxor 0 (inWord ps)`
   (`outWord_running_xor`). `round_trip` puts it together: given the turn at the right end (a hypothesis), the
-  round trip maps any list of blocks to the running XOR of its letter word. The two ends are not covered.
+  round trip maps any list of blocks to the running XOR of its letter word. The other mode of the leftward sweep
+  (below) is proved the same way (`pair_D2`, `left_sweep2`, `round_trip2`, `outWord2_running_xor`), so the bulk is
+  covered in both modes. The two ends are not covered.
 
 So the bulk is understood; halting is decided at the ends (A reads 0 only at the left end, in front of `1 1 1` or
 `1 1 0 1 1`; a halt needs `A>0 1 (10)^n 0`).
@@ -79,8 +82,10 @@ The next aim was to read each end as a small machine fed by the blocks, as for t
 * **The leftward pass has two modes.** In mode 1 it reads the blocks as (C-block, D-block) pairs (`pair_D`). In mode 2
   it reads them as (D-block, next C-block) pairs:
   `X 0 1 (0101)^b 0 1 1 1 (1111)^a 1 1 0 D> 1 1 0` to `X 0 D> 1 1 0 1 1 0 1 (1101)^b 1 1 1 (1111)^a 1`
-  (32a+8b+40 steps, found by `tools/py/bbtools/symtm.py`, not yet in Lean). The letters that come out are the same,
-  on a grid two cells over. The mode is set at the right end, and a pass keeps it almost always to the left end. So
+  (32a+8b+40 steps, `pair_D2` in `lean/Sweep.lean`). The letters that come out are the same, on a grid two cells
+  over; this mode is proved in Lean too (`left_sweep2`, `round_trip2`, `outWord2_running_xor` in `lean/Bulk.lean`:
+  pair (b, a) comes back as `(0111)^(b+1) (1111)^(a+1)`, and the word is the running XOR started from 1, since the
+  mode starts after an odd number of blocks). The mode is set at the right end, and a pass keeps it almost always to the left end. So
   each round trip one bit goes from the right end to the left end, although in the bulk the letters only carry
   information rightwards (the running XOR starts at the left).
 * **A change near the right end reaches the left end within a few round trips** (`c/endpert.c`). One letter s was
@@ -99,8 +104,8 @@ depends on the whole tape (the pairing of the blocks seen from the right end), a
 ## Open, and next steps
 
 Open. The map of one round trip on the list of blocks is proved (the running XOR above, `lean/Bulk.lean`). The ends
-are coupled by the mode bit (above). Next: prove the mode-2 rule and the mode-2 leftward sweep in Lean (the same
-letters, two cells over), and describe the left end in letters, with the mode bit as an input. Then see whether the
+are coupled by the mode bit (above). Both modes of the leftward sweep are proved. Next: describe the left end in letters, with the mode bit as
+an input. Then see whether the
 walk `A>0 1 (10)^n` can only end in `1 1`.
 
 ## Files
@@ -114,8 +119,8 @@ walk `A>0 1 (10)^n` can only end in `1 1`.
 | `c/runhist.c` | the run lengths of the tape at every moment the head reaches a new cell |
 | `c/trfreq.c` | how often each transition is used |
 | `c/evt.c` | the tape around the head each time a given state reads a given symbol |
-| `lean/Sweep.lean`, `py/ca.py` | the three macro rules of the round trip (kernel), generated |
-| `lean/Bulk.lean` | the round trip on any list of blocks is a running XOR (kernel) |
+| `lean/Sweep.lean`, `py/ca.py` | the four macro rules of the round trip, both modes (kernel), generated |
+| `lean/Bulk.lean` | the round trip on any list of blocks is a running XOR, in both modes (kernel) |
 | `py/xor_check.py` | the running-XOR rule checked letter by letter on the run (uses `tools/cafit/snapturn.c`) |
 | `c/endpert.c` | one letter changed near the right end: when the left end changes |
 | `c/leftvisits.c` | the leftmost cells at every left visit (the determinism count) |

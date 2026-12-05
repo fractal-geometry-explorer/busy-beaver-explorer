@@ -16,7 +16,9 @@ blocks `1^(4k+3) 0`.  Read as 4-cell letters, a block is `c^k s` with `c = 1111`
 As letter words (`s`, `t` = `true`), the pair list `[(a₁,b₁), (a₂,b₂), …]` is read as `0^a₁ 1 0^b₁ 1 0^a₂ 1 …`
 before the round trip and comes back as `0^(a₁+1) 1^(b₁+1) 0^(a₂+1) 1^(b₂+1) …`, which is the running XOR of the word
 before, moved one letter on (`outWord_running_xor`): run backwards, the round trip is the XOR cellular automaton
-(elementary rule 102), as for 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---.  The two ends of the tape (where the head
+(elementary rule 102), as for 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---.  The leftward sweep has a second mode,
+set at the right end, which pairs a block read in D with the next one (`pair_D2`, `left_sweep2`, `round_trip2`):
+the same letters come out, two cells over (`outWord2_running_xor`).  The two ends of the tape (where the head
 turns) are not covered here.
 
 Everything in this file is proved from the machine table by the kernel (no `native_decide`).
@@ -239,5 +241,168 @@ theorem outWord_running_xor (ps : List (Nat × Nat)) :
     rw [f1, f3, p1, List.append_assoc, List.append_assoc, ih]
     simp only [List.replicate_succ, List.cons_append, List.append_assoc, pxor_replicate_false, pxor,
       foldl_replicate_false, List.nil_append, Bool.false_xor]
+
+/-! ## The other mode of the leftward sweep
+
+Which blocks the leftward sweep takes together is decided at the right end.  Above (`pair_D`) it takes a block read
+in C with the next one, read in D.  In the other mode it takes a block read in D with the next one, read in C
+(`pair_D2`).  The letters that come out are the same, on a grid two cells over (`RT2_eq_lets`,
+`outWord2_running_xor`). -/
+
+/-- Blocks in pairs (the first read in D, the second in C), left to right. -/
+def bks2 : List (Nat × Nat) → Tape → Tape
+  | [], R => R
+  | (b, a) :: ps, R => B b (B a (bks2 ps R))
+
+/-- The left tape the rightward sweep leaves behind `X`, pairs read D then C. -/
+def outR2 : List (Nat × Nat) → Tape → Tape
+  | [], X => X
+  | (b, a) :: ps, X => outR2 ps (Cout a (Dout b X))
+
+/-- Steps of the rightward sweep over pairs read D then C. -/
+def rcost2 : List (Nat × Nat) → Nat
+  | [] => 0
+  | (b, a) :: ps => (4 * b + 8) + (4 * a + 6) + rcost2 ps
+
+/-- The rightward sweep, started in D. -/
+theorem right_sweep2 (ps : List (Nat × Nat)) :
+    ∀ X R : Tape, steps (rcost2 ps) ⟨X, bks2 ps R, .D⟩ = some ⟨outR2 ps X, R, .D⟩ := by
+  induction ps with
+  | nil => intro X R; rfl
+  | cons p ps ih =>
+    obtain ⟨b, a⟩ := p
+    intro X R
+    have h1 : steps (4 * b + 8) ⟨X, bks2 ((b, a) :: ps) R, .D⟩ = some ⟨Dout b X, B a (bks2 ps R), .C⟩ :=
+      block_D b X (B a (bks2 ps R))
+    have h2 : steps (4 * a + 6) ⟨Dout b X, B a (bks2 ps R), .C⟩ = some ⟨Cout a (Dout b X), bks2 ps R, .D⟩ :=
+      block_C a (Dout b X) (bks2 ps R)
+    exact steps_seq trans (steps_seq trans h1 h2) (ih _ R)
+
+/-- The left tape of the leftward sweep in the other mode, nearest pair first. -/
+def LT2 : List (Nat × Nat) → Tape → Tape
+  | [], Z => Z
+  | (b, a) :: qs, Z =>
+    app [true, true] (rep a cL (app [true, true, true, false] (rep b [true, false, true, false]
+      (app [true, false] (LT2 qs Z)))))
+
+/-- What the leftward sweep in the other mode writes for one pair, on the right tape. -/
+def DO2 (b a : Nat) (R : Tape) : Tape :=
+  app [true, true, false, true] (rep b [true, true, false, true] (app [true, true, true] (rep a cL (cons true R))))
+
+/-- The right tape it leaves, nearest pair first. -/
+def RT2 : List (Nat × Nat) → Tape → Tape
+  | [], R => R
+  | (b, a) :: qs, R => RT2 qs (DO2 b a R)
+
+/-- Steps of the leftward sweep in the other mode. -/
+def lcost2 : List (Nat × Nat) → Nat
+  | [] => 0
+  | (b, a) :: qs => (32 * a + 8 * b + 40) + lcost2 qs
+
+/-- The leftward sweep in the other mode, over any list of pairs, nearest pair first. -/
+theorem left_sweep2 (qs : List (Nat × Nat)) :
+    ∀ Z R : Tape, steps (lcost2 qs) ⟨cons false (LT2 qs Z), app [true, true, false] R, .D⟩ =
+      some ⟨cons false Z, app [true, true, false] (RT2 qs R), .D⟩ := by
+  induction qs with
+  | nil => intro Z R; rfl
+  | cons q qs ih =>
+    obtain ⟨b, a⟩ := q
+    intro Z R
+    have h1 : steps (32 * a + 8 * b + 40) ⟨cons false (LT2 ((b, a) :: qs) Z), app [true, true, false] R, .D⟩ =
+        some ⟨cons false (LT2 qs Z), app [true, true, false] (DO2 b a R), .D⟩ :=
+      pair_D2 a b (LT2 qs Z) R
+    exact steps_seq trans h1 (ih Z (DO2 b a R))
+
+theorem LT2_append (qs rs : List (Nat × Nat)) (Z : Tape) : LT2 (qs ++ rs) Z = LT2 qs (LT2 rs Z) := by
+  induction qs with
+  | nil => rfl
+  | cons q qs ih => obtain ⟨b, a⟩ := q; simp only [List.cons_append, LT2, ih]
+
+/-- The rightward sweep leaves exactly what the leftward sweep in the other mode reads. -/
+theorem outR2_eq_LT2 (ps : List (Nat × Nat)) :
+    ∀ Z : Tape, outR2 ps (app [true, false] Z) = app [true, false] (LT2 ps.reverse Z) := by
+  induction ps with
+  | nil => intro Z; rfl
+  | cons p ps ih =>
+    obtain ⟨b, a⟩ := p
+    intro Z
+    have e : Cout a (Dout b (app [true, false] Z)) = app [true, false] (LT2 [(b, a)] Z) := rfl
+    rw [outR2, e, ih, List.reverse_cons, LT2_append]
+
+/-- One pair comes back as `(0111)^(b+1) (1111)^(a+1)`, two cells over. -/
+theorem DO2_eq (b a : Nat) (R : Tape) :
+    DO2 b a (app [true, true] R) =
+      app [true, true] (rep (b + 1) [false, true, true, true] (rep (a + 1) cL R)) := by
+  have r1 : ∀ Y : Tape, app [false, true] (rep b [true, true, false, true] Y) =
+      rep b [false, true, true, true] (app [false, true] Y) :=
+    fun Y => rep_rotate b [false, true] [true, true, false, true] [false, true, true, true] rfl Y
+  have r2 : ∀ Y : Tape, app [true] (rep a cL Y) = rep a cL (app [true] Y) :=
+    fun Y => rep_rotate a [true] cL cL rfl Y
+  show app [true, true] (app [false, true] (rep b [true, true, false, true] (app [true, true] (app [true]
+    (rep a cL (app [true] (app [true, true] R))))))) = _
+  rw [r1, r2]
+  show app [true, true] (rep b [false, true, true, true] (app [false, true, true, true] (rep a cL (app cL R)))) = _
+  rw [rep_app_comm, rep_app_comm]
+
+/-- The letter word of pairs read D then C before the round trip. -/
+def inWord2 : List (Nat × Nat) → List Bool
+  | [] => []
+  | (b, a) :: ps => (List.replicate b false ++ [true]) ++ (List.replicate a false ++ [true]) ++ inWord2 ps
+
+/-- The letter word after it: pair `(b, a)` is `t^(b+1) c^(a+1)`. -/
+def outWord2 : List (Nat × Nat) → List Bool
+  | [] => []
+  | (b, a) :: ps => List.replicate (b + 1) true ++ List.replicate (a + 1) false ++ outWord2 ps
+
+theorem RT2_append (qs rs : List (Nat × Nat)) (R : Tape) : RT2 (qs ++ rs) R = RT2 rs (RT2 qs R) := by
+  induction qs generalizing R with
+  | nil => rfl
+  | cons q qs ih => obtain ⟨b, a⟩ := q; exact ih (DO2 b a R)
+
+theorem RT2_eq_lets (ps : List (Nat × Nat)) :
+    ∀ R : Tape, RT2 ps.reverse (app [true, true] R) = app [true, true] (lets (outWord2 ps) R) := by
+  induction ps with
+  | nil => intro R; rfl
+  | cons p ps ih =>
+    obtain ⟨b, a⟩ := p
+    intro R
+    rw [List.reverse_cons, RT2_append, ih, outWord2, lets_append, lets_append, lets_replicate, lets_replicate]
+    exact DO2_eq b a _
+
+/-- **The round trip in the other mode.**  Started in D after the first block (read in C) left the tape `1 0` +
+`Z`, with the turn at the right end as a hypothesis, the blocks come back as the letter word `outWord2 ps`, two
+cells over from the first mode. -/
+theorem round_trip2 (ps : List (Nat × Nat)) (Z R R' : Tape) (n : Nat)
+    (hturn : steps n ⟨app [true, false] (LT2 ps.reverse Z), R, .D⟩ =
+      some ⟨cons false (LT2 ps.reverse Z), app [true, true, false] (app [true, true] R'), .D⟩) :
+    steps (rcost2 ps + n + lcost2 ps.reverse) ⟨app [true, false] Z, bks2 ps R, .D⟩ =
+      some ⟨cons false Z, app [true, true, false] (app [true, true] (lets (outWord2 ps) R')), .D⟩ := by
+  have h1 := right_sweep2 ps (app [true, false] Z) R
+  rw [outR2_eq_LT2] at h1
+  have h3 := left_sweep2 ps.reverse Z (app [true, true] R')
+  rw [RT2_eq_lets] at h3
+  exact steps_seq trans (steps_seq trans h1 hturn) h3
+
+/-- **The other mode is also a running XOR.**  It starts after an odd number of blocks, so the running XOR starts
+from `true`. -/
+theorem outWord2_running_xor (ps : List (Nat × Nat)) :
+    outWord2 ps ++ [true] = true :: pxor true (inWord2 ps) := by
+  induction ps with
+  | nil => rfl
+  | cons p ps ih =>
+    obtain ⟨b, a⟩ := p
+    rw [outWord2, inWord2, pxor_append, pxor_append]
+    have f1 : (List.replicate b false ++ [true]).foldl (· ^^ ·) true = false := by
+      rw [List.foldl_append, foldl_replicate_false]; rfl
+    have f2 : (List.replicate a false ++ [true]).foldl (· ^^ ·) false = true := by
+      rw [List.foldl_append, foldl_replicate_false]; rfl
+    have f3 : (List.replicate b false ++ [true] ++ (List.replicate a false ++ [true])).foldl (· ^^ ·) true = true := by
+      rw [List.foldl_append, f1, f2]
+    have p1 : pxor false (List.replicate a false ++ [true]) = List.replicate a false ++ [true] := by
+      rw [pxor_append, pxor_replicate_false, foldl_replicate_false]; rfl
+    have p0 : pxor true (List.replicate b false ++ [true]) = List.replicate b true ++ [false] := by
+      rw [pxor_append, pxor_replicate_false, foldl_replicate_false]; rfl
+    rw [f1, f3, p0, p1, List.append_assoc, List.append_assoc, ih]
+    simp only [List.replicate_succ, List.cons_append, List.append_assoc, List.nil_append]
 
 end H174142
