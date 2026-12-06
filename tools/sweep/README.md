@@ -1,6 +1,6 @@
 # Sweep of the Lean-proved finite-variable maps
 
-36 open BB(6) holdouts have a Lean theorem `halts_iff`: the machine halts from blank tape if and only if the orbit of
+36 open BB(6) holdouts (37 since 6 December 2026, with 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA) have a Lean theorem `halts_iff`: the machine halts from blank tape if and only if the orbit of
 an explicit map on a fixed tuple of naturals (sometimes with a finite tag) reaches a halting case. This folder runs
 all 36 maps on one engine, far past their earlier bounds, and compares them with each other and with known problems.
 
@@ -9,6 +9,7 @@ all 36 maps on one engine, far past their earlier bounds, and compares them with
 | file | what it is |
 |---|---|
 | `engine.py` | the engine: loads `maps/<slug>.py`, iterates exactly (gmpy2 big integers), records branch counts and the closest approach to the halting case, checkpoints to JSON and resumes. `python3 engine.py list`, `run SLUG --seconds S --ckpt DIR`, `orbit SLUG N` |
+| `gmp/` | the same maps on a C engine: `gmp/gmc.py` compiles each module's own Python to bytecode and `gmp/gmpmap.c` runs it with GMP, with engine.py's checkpoint format and longrun support; `gmp/difftest.py` checks it against these modules (gmp/README.md) |
 | `maps/m_<machine>.py` | one module per machine (`---` written `ZZZ`): `MACHINE`, `LEAN` (file and theorem names), `VARS`, `START`, `HALT`, `KIND`, `BOUND` (the best run before this sweep), `step` (the Lean map, case for case), optional `margin` and `accel` (exact batching) |
 | `maps/_cycle.py` | exact batching of translation cycles for the frame maps given as data (keeps Lean's first-match order) |
 | `residue.py` | divide and conquer runner for "affine residue walks" (one big number x ↦ (A·x + B[x mod D]) / D and a small counter): K steps at once from x mod D^K in O(M(K) log K), special steps done by the module's own `step` |

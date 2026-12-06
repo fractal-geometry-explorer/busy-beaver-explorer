@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "One C engine runs every Lean-proved halts-iff map, from the maps' own source",
+ "text": "The 37 machines whose halting Lean reduces to an explicit map (tools/sweep/maps) now share one GMP engine, tools/sweep/gmp: a compiler turns each map module's own Python (the case-for-case transcription of the Lean map) into bytecode, and a C virtual machine runs it, so deep runs no longer depend on hand-written C ports. Compiled and Python maps agree on every orbit state, on 3,500 to 10,500 random states per map and on checkpoints handed between the two engines in both directions (0 mismatches); the engine is 1 to 23 times faster than the Python engine, reads the November sweep's checkpoints and runs under the project's long-run tool. The two-big-number map of 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA joins the shared modules, so the old redmaps.c port is fully replaced.",
+ "rests": "differential tests of the compiled maps against the Python map modules, which were checked against each machine earlier",
+ "machines": [
+  "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA"
+ ]
+}
