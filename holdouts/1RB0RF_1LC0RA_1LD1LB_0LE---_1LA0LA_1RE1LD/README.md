@@ -172,6 +172,43 @@ followed (29 cycles, 4.3·10³¹ steps).
   the transitions at the left end on all its events.
 * Lean (`lean/Blank.lean`): no halt in 10⁷ steps.
 
+## Near misses: distances to powers of 3
+
+A halt needs the head block to enter a block of zeros Z with an even number r of ones and Z = r + 2 (it then runs out
+of ones on `W 0 0`). In the far runs the gap Z − r is never below 5, and after the first cycles never below 19
+(`py/lrhand.py`, `runs/`). Where the numbers come from (`py/nearmiss.py`):
+
+* **Exit formula.** A block `(01)^m` planted in front of a fresh head block (q = 1, r = 0) is used up by the tripling
+  counter in stages with r = 2·3^k − 2 ones. With k the least k ≥ 1 such that m + k + 3 ≤ 3^(k+1), and
+  m_k = m − 3^k + k + 1 even, the head block leaves it with q = 1 + 3m_k/2 and **r = 3^(k+1) − (m + k + 3)**: the
+  distance from m + k + 3 up to the next power of 3. (Checked against the rules for every m < 5000; for m_k odd one
+  copy is left and r is one more.) Zero blocks are made from such r (a zero-making spawn leaves r − 1 zeros), so the
+  fatal coincidence is a relation between distances to powers of 3 of related block sizes, which is why it looks
+  Collatz-like.
+* **Why the small values repeat.** The near misses 33, 61, 97, 105, 123 and the spawn with r = 124 come from small
+  planted blocks (e.g. m = 8, 42, 66, 79 after the spawn with q = 541, r = 124) whose sizes are fixed by the small
+  germ that planted them, so the same chain of rules runs every time that germ recurs (2,880 times in the first 22
+  cycles). The run is a hierarchy: each new cycle adds new kinds of entries into zeros, and the new ones have larger
+  gaps (smallest new Z − r per cycle of first appearance: 5, 21, 19, 61, 487, 3,544, 12,940, 7·10⁶, 10⁵, 7.5·10⁸,
+  3.8·10⁸, 6.2·10⁸ for cycles 1 to 21; and from cycle 10 on the new gaps exceed r itself).
+* **What an invariant would need.** Not a bound on small numbers (the repertoire is finite and checked) but a statement
+  about the large ones: that whenever a block made from a large exit value meets a head block whose r is another
+  large exit value, the two powers-of-3 distances differ by more than 2. The numbers above suggest the gap grows with
+  the level, but nothing proves it; a proof would have to follow the ternary structure of the block sizes.
+
+* **Not a closed set (6 December 2026, `py/nearmiss.py --screen`).** Treated as block-rule states, the entries into
+  zeros do not close up: new distinct entries (Z, r) appear in every second cycle (1, 2, 15, 8, 18, 12, 56, 31, 61,
+  79, 31, 107, 80 new ones in cycles 1 to 23; 810 distinct ones in 30 cycles), each new batch with a larger smallest
+  gap. No simple invariant separates them from the halt either: over those entries Z − r takes every residue mod 2, 3,
+  4, 5, 7, 8, 9, 16, 27, 32, 64 and 81 (the same from starts C and E, up to small-sample gaps), so no congruence rules
+  out Z − r = 2, and Z against the planted block (01)^m eaten just before ranges from 0.19·m to 7·10¹⁰·m, so no linear
+  inequality does. A closed set of states that excludes the halt would have to carry the ternary arithmetic of the
+  exit formula exactly; the finite repertoire explains the small near misses but cannot be the certificate.
+* **The other route is quieter.** Every zero-making spawn away from the left end had r even (all three starts, 22
+  cycles), so r = 3 (which would leave Z2 and halt) never came up there; only start E had zero-making spawns with r
+  odd, at the left end, with r = 19,487 and 2,545,443. This is an observation, not a lemma: a head block with r odd
+  reaches a spawn site only if the blocks it crosses are small enough, so a proof again needs sizes, not parity.
+
 ## For later
 
 * A decision. The only halting round start found among small words is a stretch of exactly two zeros after a `1`
@@ -206,6 +243,7 @@ python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/counter.py ev.txt
 gcc -O2 -o plainev holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/c/plainev.c && ./plainev 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD 3000000000 100000 > p.txt
 ./wrsim 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD 01 3e9 100 100000 0 1000000000 > w.txt && python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/wrcheck.py w.txt p.txt
 python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/handsim.py 29 3600
+python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/nearmiss.py 22 && python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/nearmiss.py 22 --screen A
 gcc -O2 -o rtrace holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/c/rtrace.c && ./rtrace 28900000000 > rt.txt && python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/roundcheck.py rt.txt
 ./rtrace 1000000000 4 > rtE.txt && python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/roundcheck.py rtE.txt E
 python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/port_siblings.py && holdouts/1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB/lean/check.sh && holdouts/1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/lean/check.sh

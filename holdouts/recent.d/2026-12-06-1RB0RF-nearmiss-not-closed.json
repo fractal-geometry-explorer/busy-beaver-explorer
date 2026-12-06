@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RF_1LC0RA: the near misses are not a closed set",
+ "text": "For 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD the small near misses to the halting word (zero blocks 33, 61, 97, 105, 123 and the spawn with r = 124) recur in every cycle, but they are not the whole story: new kinds of entries into zeros appear in every second cycle, with larger gaps each time. The gap Z &minus; r takes every residue modulo every small modulus tried, and the zeros range from 0.19 to 7&middot;10<sup>10</sup> times the planted block before them, so no congruence or linear bound rules out the halt. A proof would have to follow the distances to powers of 3 exactly.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD",
+  "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB",
+  "1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE"
+ ]
+}
