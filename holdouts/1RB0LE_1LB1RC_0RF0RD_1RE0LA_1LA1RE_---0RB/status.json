@@ -186,7 +186,8 @@
      "<p>Lean proves that a round from P(n) ends at P(G(n)), where G(x) = (3x+7)/2 for odd x and G(x) = x + G(1 + G(x/2 &minus; 2)) for even x &ge; 8: the inner call is the block pushed on the stack and solved first, the outer call is the work that follows when it comes back. The machine halts exactly when this recursion meets G(4), and it is caught in an endless loop (proved) if it meets G(6) first.</p>",
      "<p>The halving step x &rarr; x/2 &minus; 2 is plain halving of x + 4, so G(4) is met exactly at an argument with x + 4 a power of 2, and G(6) at x + 4 = 5 times a power of 2. The arguments start as the huge current n, but each sub-problem is half the size of its parent, and a long chain of them can come down to small values.</p>",
      "<p>Measured on random starting values, the chance that a round ends in a halt drops slowly as n gets longer: 6 digits: 4.4% halt, 1.5% loop; 10 digits: 2.0%, 0.6%; 20 digits: 0.25%, 0.03%.</p>",
-     "<p>Lean has followed the run from blank tape for 1,500 rounds (n then has about 400,000 binary digits) and the C hunter for 6,448 (4,632,977 binary digits). Neither met either ending. A proof that it never halts would need to understand this recursion for all n, which nobody has done.</p>"
+     "<p>Lean has followed the run from blank tape for 1,500 rounds (n then has about 400,000 binary digits) and the C hunter for 6,448 (4,632,977 binary digits). Neither met either ending. A proof that it never halts would need to understand this recursion for all n, which nobody has done.</p>",
+     "<p><b><a href=\"recursion.html\">Open the recursion explorer</a></b>: the whole call tree of any round up to 696 (or of any n you type), drawn and clickable, with the factorization x + 4 = u&middot;2<sup>a</sup> of every call, how close each round comes to 2<sup>a</sup> and 5&middot;2<sup>a</sup>, the residues of x + 4 modulo 2<sup>k</sup>, and the call counts of all 6,448 rounds of the hunt.</p>"
     ]
    },
    {

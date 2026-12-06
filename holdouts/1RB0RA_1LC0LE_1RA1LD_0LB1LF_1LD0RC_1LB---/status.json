@@ -10,7 +10,7 @@
  "intro": [
   "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. A Lean proof in this repository shows that it never halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>It never halts.</b> Lean proves <code>never_halts</code> (kernel only; <code>#print axioms</code> lists <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>, no <code>native_decide</code>). Blank tape reaches the clean regime at step 58,429 (<code>decide +kernel</code>). From there every phase start lies in a closed family <code>Fam</code> of three shapes: the sweep configuration N(p, y) with a big front, the start of the y ≡ 1 regime, and the copy stage of that regime with its first level tracked; behind the front sit big levels and one of 32 fixed end words. <code>famStep</code> proves that each shape reaches the family again after a positive number of steps, for all values, through the sweeps, the clean phase ends, the carry counter, the second bouncer of the y ≡ 1 regime, the copy stage, the blocks it leaves and their absorption, and the E phase ends."
  ],
@@ -182,7 +182,8 @@
   "python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py levels 60000   # level rules vs exact (70 s)",
   "python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py gadget   # the four end-of-tape shapes (1 s)",
   "python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py dcount 1000000   # carry rule vs exact (15 s)",
-  "python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py lfdeep 800000   # no halt in 800,000 phases (7 min)"
+  "python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py lfdeep 800000   # no halt in 800,000 phases (7 min)",
+  "node holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_stepper.js   # the explainer's step-through panel: lemma jumps vs the plain run, Fam and the predicted next moments (2 s)"
  ],
  "explainer": {
   "lede": "It never halts, and Lean proves it. This machine builds a row of counters on its tape. The front counter grows by a factor of about 4/3 or 8/3 each round, and whether the count is divisible by 3 decides which, just like in the Collatz problem. Every kind of round is proved for all sizes, and the shapes the tape can take form a closed family, so the run never stops. This page runs it in your browser.",
@@ -280,6 +281,18 @@
      "<p>An E phase has to work through the front and then through its long twin, so it multiplies the front by about 8/3 instead of 4/3. From step 58,427: N(10, 226) → E(4, 224) → N(2, 734), and later E(2, 51476) → E(−1, 137368) → E(−1, 366328) → … These formulas hold on every phase of the exact run to 10<sup>1000</sup> steps that is not a level reset (1,983 of them); they are not yet proved.</p>",
      "<h3>When a level runs out</h3>",
      "<p>Write a level as (a, b): a words <code>110</code>, the marker <code>11</code>, b words <code>100</code>. Each phase ticks the first level L1 behind the front, (a, b) → (a + 2, b − 2). When L1 has only 0 or 1 <code>100</code> left, the next phase resets it, and this too follows closed rules: the front map runs as in the table above but on a count shifted by 2 (so a front with y ≡ 1 now gives a plain 4/3 phase, and one with y ≡ 0 starts the E regime), L1's old words all turn into <code>100</code>s and it starts again from 2, 4, 6, 8 or 10 words <code>110</code>, and the level after it ticks. The levels behind L1 work as a counter of their own: each reset of L1 sends it one carry, and a level either ticks, or resets and passes the carry on, or (when it has one <code>100</code> left and the next level would reset too) borrows: it stops and turns the next level into <code>100</code>s. This counter does not depend on the front at all, and at the right end of the tape it only ever takes four shapes. The reset of L1 in N phases is proved in Lean for all values; the rest is checked against the exact machine on thousands of cases.</p>"
+    ]
+   },
+   {
+    "id": "walk",
+    "eyebrow": "Step through the proof",
+    "heading": "The proof, step by step",
+    "html": [
+     "<p>The Lean proof has three parts. <a href=\"https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/lean/Start.lean\"><code>start</code></a> runs the machine from blank tape for 58,429 steps by kernel evaluation and reaches the phase start N(2, 72). <a href=\"https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/lean/OneRun.lean\"><code>Fam</code></a> is a <em>closed family</em> of configurations: phase starts N(p, y), starts of the y &equiv; 1 regime, and copy stages, each with a tape behind it made of big levels and one of 32 tape-end words, and a few inequalities between the sizes. <code>famStep</code> proves that from every member of <code>Fam</code> the machine reaches another member, without halting on the way. Since N(2, 72) is in <code>Fam</code>, <code>never_halts</code> follows: the run visits <code>Fam</code> again and again, forever.</p>",
+     "<p>The panel below runs the machine from blank tape in your browser and stops at every moment the proof talks about. Each sweep of a phase and each round of a copy stage is not simulated cell by cell: the panel rewrites the tape by the Lean theorem for it (<code>phase</code>, or <code>e_cpx</code>, <code>tickG</code> and <code>e_cpC</code>) and adds the theorem's exact step count; everything else runs cell by cell. At each moment it reads the tape back into Lean's terms, checks the conditions of <code>Fam</code>, names the case of <code>famStep</code> with the theorems it uses (each links to its line on GitHub), and computes the next moment from the Lean statements alone (<code>nres</code> with the carry through the levels). It then checks that against the simulated run. Layer 3 runs the carry counter behind the front by itself, so you can watch carries cross levels and meet the end of the tape.</p>",
+     "<div class=\"panel bbw\"></div>",
+     "<script src=\"stepper.js\"></script>",
+     "<p class=\"small\">Checked in Node by <code>py/check_stepper.js</code>. The run with the lemma jumps agrees with a plain cell-by-cell run at every recorded moment to 3&middot;10<sup>7</sup> steps. Blank tape is at N(2, 72) at step 58,429 and at N(10, 226) at step 399,523, as <code>start</code> and <code>clean_chain</code> state. Every one of the 27 predicted next moments up to a tape of 5.9 million cells equals the run (the other 6 are copy stages that end in a block front, which the panel does not predict). <code>py/check_stepper.py</code> also compares the carry counter with <code>py/carry.py</code>: 20,000 carries, including 43 that meet the end of the tape, give equal tapes.</p>"
     ]
    },
    {

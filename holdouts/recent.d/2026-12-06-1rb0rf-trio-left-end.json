@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "observation",
+ "title": "The 1RB0RF trio: the left-end words, the separator drift, and why the left-end plan fails",
+ "text": "At its returns to the left end, 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- cycles through four end words while the first block counts down; between two such returns every separator of the <code>(10)^a 0 (10)^b …</code> tape moves one block, odd ones left and even ones right, and all reverse when the first is absorbed at the end (all 78 return pairs to 1.97&times;10<sup>9</sup> steps, heuristic). After step 1,966,325,475 the left end is not visited again to 2&times;10<sup>10</sup> steps, and the two machines with the same table, 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB, abandon their fixed end too (after steps 717,192,620 and 1,402,328,250; trusted). Window languages refined with exact end words allow halts inside the tape, so a closed language for the left end alone cannot settle these machines; the separator collisions have to be handled.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---",
+  "1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---",
+  "1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB"
+ ]
+}

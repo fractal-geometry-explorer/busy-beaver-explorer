@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "The halt of G is not a congruence",
+ "text": "For 1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB the hoped-for 2-adic invariant of the recursion G does not exist in residue form. For every modulus N up to 65,535 dividing lcm(1..100)·2^30 (10,858 moduli), the first 690 rounds from P(5) reach an argument x + 4 congruent to a power of 2. Pairs (odd part mod N, 2-adic valuation) fail too: every x + 4 = u·2^a halts exactly when a reaches a depth h(u) that depends only on u, 907 odd u below 4,000 halt, and the run matches one of them modulo every odd N below 20,000 tested. The run avoids halting by size alone: its odd parts stay hundreds of bits long.",
+ "rests": "Exact Python evaluation of G (py/gresidue.py, same algorithm as greduce.py)",
+ "machines": [
+  "1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB"
+ ]
+}

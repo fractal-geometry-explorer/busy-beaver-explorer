@@ -122,6 +122,16 @@ gcc -O2 -o ghunt holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/c/ghunt.c -l
 - A faster evaluator for deep rounds: the cost is in additions of numbers with millions of bits, and the control
   flow only reads the low bits (2-adic valuations) and whether an odd part is 1 or 5.
 
+- **No residue invariant (checked, negative).** A set of classes mod N that holds every argument x + 4 of the
+  run and no power of 2 does not exist for any of the 10,858 moduli N ≤ 65,535 dividing lcm(1..100)·2^30: the
+  first 690 rounds already reach an argument in a 2^b class for each of them (`py/gresidue.py`). The sharper form
+  with a condition on the odd part fails too. Each x + 4 = u·2^a runs the same tower of sub-calls for its u,
+  whatever a is, so it halts exactly when a ≥ h(u). Here h(9) = h(17) = h(21) = 1, h(7) = 2, h(3) = 4, and 907 of
+  the odd u < 4,000 halt at some depth. For every odd N < 20,000 dividing that lcm, the run reaches some
+  (u mod N, a) that matches a halting pair. The arguments are spread evenly mod 2^k and mod small odd m. What
+  keeps the run from halting is size: its odd parts are hundreds of bits long and never come down to the small u
+  that halt. A proof will need a size or ordering argument, not a congruence.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/explainer.html`](../../pages/holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/explainer.html)

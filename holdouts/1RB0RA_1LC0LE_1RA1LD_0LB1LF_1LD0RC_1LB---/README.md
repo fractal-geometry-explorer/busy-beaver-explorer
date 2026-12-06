@@ -322,6 +322,9 @@ python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py 
 python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py gadget       # the four end-of-tape shapes (1 s)
 python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py dcount 1000000 # carry rule vs exact (15 s)
 python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py lfull 60000  # all rules vs exact (70 s)
+python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/gen_stepper.py      # writes the explainer's step-through panel (pages/.../stepper.js)
+node holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_stepper.js        # that panel: lemma jumps vs plain run, Fam, predicted next moments (2 s)
+python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_stepper.py     # the same, and its carry counter vs py/carry.py on 20,000 carries (2 s)
 ```
 
 ## Layout
@@ -351,8 +354,14 @@ python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py 
 | `py/lean_carry_model.py` | the Lean carry in Python, compared with `py/carry.py` on a 1,000,000-carry run of D (6 s) |
 | `py/carry.py` | the carry counter: `carry`, `absorbs`, `lstep_full` (the phase rule with every cascade), the end of the tape (`gadget_closure`) |
 | `py/check_frontmap.py` | checks of the front map and the level rules: `exact`, `synth`, `deep`, `resets`, `h2`, `levels`, `ldeep`, `lsynth`, `gadget`, `dcount`, `lfull`, `lfdeep`, `ddet` |
+| `py/stepper_src.js`, `py/gen_stepper.py` | the explainer's step-through panel: the run from blank tape with the Lean sweep and copy lemmas as jumps, read back into `Fam` at every left-end visit, the next moment predicted from the Lean statements; the carry counter run alone by `Carry.lean` and the 66 tape-end runs. `gen_stepper.py` writes `pages/holdouts/<machine>/stepper.js` |
+| `py/check_stepper.js`, `py/check_stepper.py` | tests of that panel in Node (and against `py/carry.py`) |
 
 ## Pages
+
+The explainer has a step-through of the proof ("The proof, step by step"): the run from blank tape at every moment
+the proof names, each with its case of `famStep`, the Lean theorems it uses and the next moment computed from them,
+and the carry counter behind the front run on its own.
 
 - [`pages/holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/explainer.html`](../../pages/holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/explainer.html)
 - [`pages/holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/proof-status.html`](../../pages/holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/proof-status.html)

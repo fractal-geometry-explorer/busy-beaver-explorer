@@ -185,6 +185,17 @@ The three runs (this table from A, from F, and mirrored from D) never share a co
 steps (translation-invariant hash at every sweep start, about 35 million in all): they are three halting questions
 with one mechanism, not one.
 
+## Frozen-part forms: a frozen `2 0` can lead to a halt (6 December 2026)
+
+Same table as [`1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE`](../1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/README.md#frozen-part-forms-a-frozen-2-0-can-lead-to-a-halt-6-december-2026), where
+the details are. `lean/Frozen.lean` (kernel, written by that machine's `py/frozen.py`) proves `frozen20_halts`: from
+the sweep-start tape `4 . 1 (4) 1 (2) 2 (4) 2 0 | R` (R any tape that starts with a 1), written with the states renamed (A→C, B→F, C→B, D→A, E→D, F→E) and left and right exchanged (the window lies left of the head, R further left), the
+machine halts after 2,986 steps. The chain: the first runner merges into the frozen `2`, leaving `1 0`; an emission in
+the next cycle freezes it; the next runner fuses with that 1-wall into `0 0`; another emission freezes that; the
+third runner meets `0 0`. A frozen `2 0` occurs in this machine's run from blank tape (first at step 357,548, in the
+particle model, which is exact against the machine to 10^8 steps), so a closed list of frozen-part forms with free
+gaps cannot exclude a halt; a proof has to keep the gaps that decide when emissions happen.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
