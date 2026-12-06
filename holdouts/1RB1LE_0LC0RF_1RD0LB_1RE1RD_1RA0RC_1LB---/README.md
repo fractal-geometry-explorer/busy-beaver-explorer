@@ -167,6 +167,33 @@ Since short gaps nest and each doubles the speed of what follows, G is not a fin
 small automaton describes the reachable tails. `endlaws.py bfs 1500000` (the round trip in C) reaches 1,500,000
 tails, 46 round trips deep, with every parity input and no halt.
 
+**Particles and fuses** (`py/fuses.py`, December 2026). Over 300,000 tails reached with every parity input (both
+tables give the same counts):
+
+- *Four particles.* At least 7 tokens from the end only regular groups, even groups, `3_0` and `3_2` occur, in a short
+  list of neighbourhoods: a `3_0` is always followed by an even group, a `3_2` by an odd group, and a `3_0` or `3_2`
+  in a second slot always has `1` as its partner (`fuses.py stats`, part 1). The other tokens (`1_0`, `1_2`, `1_5`,
+  `2_0`) occur only within 5 tokens of the end, or among the first two tokens of a short tail.
+- *Where the touching 1 is born.* A `1_0` (the halting ingredient of `2j 1_0`) appears when the sweep reaches end
+  forms such as `1 3_2 3_0 1$`, `e 1 3_0 1$`, `3_0 e 3_0 1$`, `1 3_0 2_0 1$`, and then sits as `... odd 1 1_0 1$`
+  until the next sweep that gets there; or, rarely, near the front when a fuse (below) runs into a `1 3_0` pair.
+  The nearest even group before a `1_0` is at least 5 tokens away.
+- *Fuses.* An even group e = 2 (mod 4) in a first slot followed by a group c = 3 (mod 4) writes `1^j 3_0 (c-1)`
+  with j = e/2 odd, so the `3_0` lands in a second slot behind a `1` and the pair `(1, 3_0)` doubles what follows;
+  the new even group c - 1 is again 2 (mod 4). So at the next visit the even group runs through the whole stretch
+  of groups = 3 (mod 4) after it in one visit, one nested double per group (`1 3_0 2 3 3 3 5 1 2$ -> 23 1 5 2$`).
+  It stops at the first group = 1 (mod 4). If that group is the `1` in front of a `1_0`, the machine halts
+  (`2 3 3 3 1 1_0 1$` halts two round trips later; `2 5 1 1_0 1$` does not). With e = 0 (mod 4) the `3_0` lands in
+  a first slot and the next visit turns `3_0 (c-1)` into `1 (c-2)`, ending the even group.
+- In the 300,000 tails no even group is followed by a run of groups = 3 (mod 4) and then `1 1_0` (part 4).
+
+So a halt needs a fuse aimed at a `1_0`, and whether a fuse can form depends on the sizes of the groups mod 4, not
+only on their parity. This is why coarser abstractions fail: replacing each run of regular groups by arbitrary odd
+groups, or keeping only token n-grams with sizes mod 4 (n up to 5), lets a search build such fuses and reach a halt.
+The search logs, and an end-zone closure that does close (the last 10 tokens, sizes mod 4, 64,922 zones for each
+table, no halt) when the left side is restricted to the token 5-grams seen in the search but whose 5-gram grammar
+itself keeps growing, are in the project notes `rule102-endlayer/NOTES.md`.
+
 ## Halting
 
 F1 is the only halting transition; F is entered only by B1 (write 0, move right), so the machine halts exactly when B reads a 1 followed by a
