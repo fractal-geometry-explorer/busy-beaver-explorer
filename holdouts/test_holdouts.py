@@ -72,6 +72,41 @@ class TestHoldouts(unittest.TestCase):
                 self.assertEqual(f.read(), build_pages.build_status.build(spec, spec.get("home", "../index.html")),
                                  name)
 
+    def test_decision_matches_verdict(self):
+        """A page's "decision" agrees with what its verdict says in words.
+
+        The bold lead of each verdict paragraph is read as a claim: one that starts "Open" or "The question is open"
+        says open, one that says the machine halts or never halts says decided. An undecided page may not lead
+        with a decided claim; a decided page must lead with its own claim and may not call the question open
+        (later paragraphs say "Without that proof, the question is open" for this repository's own work)."""
+        import re
+        opens = re.compile(r"^(the question is )?open\b", re.I)
+        never = re.compile(r"\b(never halts|does not halt|doesn't halt)\b", re.I)
+        halts = re.compile(r"(^|: )(it |the machine )?halts\b", re.I)
+
+        def said(lead):
+            if opens.search(lead):
+                return "open"
+            if never.search(lead):
+                return "nonhalting"
+            if halts.search(lead):
+                return "halts"
+            return None
+
+        pages = [(n, s) for n, s in build_pages.specs()] + [(f, s) for f, _, s in build_pages.studied_specs()]
+        for name, spec in pages:
+            dec = spec.get("decision", "open")
+            self.assertIn(dec, ("open", "halts", "nonhalting"), name)
+            leads = [re.sub(r"<[^>]+>", "", m.group(1)).strip()
+                     for p in spec.get("verdict", []) for m in [re.match(r"\s*<b>(.*?)</b>", p)] if m]
+            claims = [said(lead) for lead in leads]
+            if dec == "open":
+                self.assertFalse({"halts", "nonhalting"} & set(claims), (name, leads))
+            else:
+                self.assertTrue(claims and claims[0] == dec, (name, dec, leads[:1]))
+                self.assertNotIn("open", claims, (name, dec, leads))
+                self.assertNotIn("question is open", spec.get("summary", ""), name)
+
     def test_related_current(self):
         """The "Related machines" sections are the ones holdouts/related.py writes from related.json."""
         import related
