@@ -22,9 +22,23 @@ MODS="$1"; shift
 NAT="$DIR/out/native"
 rm -rf "$NAT"; mkdir -p "$NAT"
 export LEAN_PATH="$LEANLIB:$HERE/out:$DIR/out"
+# The object file of a module is kept in LEAN_CACHE (as for check.sh) under the module's build key with "native"
+# prefixed: the key covers the source and everything it imports, and the leanc flags are fixed here.
+if [ -z "$LEAN_CACHE" ] && [ -d /mnt/project-files/lean-cache ]; then LEAN_CACHE=/mnt/project-files/lean-cache; fi
+[ "$LEAN_CACHE" = off ] && LEAN_CACHE=
 cc() {  # cc SRC_DIR FILE NAME
+  local key="" c=""
+  key="$(cat "$1/out/${2%.lean}.olean.key" 2>/dev/null || true)"
+  if [ -n "$key" ] && [ -n "$LEAN_CACHE" ]; then
+    key="$(printf 'native -O3\n%s\n' "$key" | sha256sum | cut -c1-64)"; c="$LEAN_CACHE/${key:0:2}/$key.o.gz"
+    if [ -f "$c" ] && gzip -dc "$c" > "$NAT/$3.o.tmp" 2>/dev/null; then mv -f "$NAT/$3.o.tmp" "$NAT/$3.o"; touch "$c" 2>/dev/null || true; return 0; fi
+    rm -f "$NAT/$3.o.tmp"
+  fi
   (cd "$1" && $LEAN "$2" -c "$NAT/$3.c")
   "$LEANC" -c -O3 -DLEAN_EXPORTING -fvisibility=default "$NAT/$3.c" -o "$NAT/$3.o"
+  if [ -n "$c" ] && mkdir -p "$(dirname "$c")" 2>/dev/null; then
+    gzip -c "$NAT/$3.o" > "$c.tmp.$$" && mv -f "$c.tmp.$$" "$c" || rm -f "$c.tmp.$$"
+  fi
 }
 for f in Basic Fin CTL ListFrame Sync Insert Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun; do cc "$HERE" "TM/$f.lean" "TM_$f"; done
 cc "$HERE" TM.lean TM_all

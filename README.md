@@ -88,3 +88,8 @@ The shared library and the other machines: `tools/lean/check.sh`, `bb6-1RB1RA_1R
 `python3 tools/tests/test_tools.py` tests every tool (CI runs it on each pull request, `.github/workflows/tests.yml`).
 
 The two loop theorems in `bb6-holdout/lean/thm/` take 13 and 40 minutes; see `bb6-holdout/README.md`.
+
+`tools/lean/check.sh` does not compile a module again when its source and everything it imports are unchanged:
+it reuses the earlier `.olean` in `out/`, or one from a shared build cache directory named by `LEAN_CACHE`
+(keyed by a hash of the lean version, the source and its imports; see the comment at the top of the script).
+`LEAN_CACHE=off` compiles and checks every file again.

@@ -6,22 +6,90 @@
 #   DIR    the directory the files' module names are relative to (their .olean files go to DIR/out)
 #   FILE   paths relative to DIR, in dependency order
 # With no arguments it checks only the library and its tests.
+#
+# Build cache.  Each module gets a key: the SHA-256 of the lean version, the module name, the source file and the
+# keys of the modules it imports (so a change anywhere below a module changes its key).  A module is not compiled
+# again when
+#   - its .olean in out/ was built from the same key (out/<module>.olean.key), or
+#   - LEAN_CACHE names a directory holding <key>.olean.gz, which is then unpacked into out/.
+# A module compiled with LEAN_CACHE set is stored there if it is part of the library or took at least
+# LEAN_CACHE_MIN_SECONDS (default 3) to compile; quicker ones are not worth the space.  The key covers every input of the .olean, so a hit gives
+# the file lean would have written; the proof in the source was checked when that file was first built.
+# A hit touches the cached file, so tools/lean/cache_prune.sh can drop the least recently used entries first.
+# LEAN_CACHE defaults to /mnt/project-files/lean-cache when that directory exists; LEAN_CACHE=off turns off both
+# the shared cache and the out/ reuse, so every file is compiled and checked again.  A module that imports
+# something other than Init, Std, Lean, the library or an earlier FILE is always compiled.
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 LEAN=${LEAN:-lean}
 if [ -z "$LEANLIB" ]; then LEANLIB="$(dirname "$(command -v "$LEAN")")/../lib/lean"; fi
+if [ -z "$LEAN_CACHE" ] && [ -d /mnt/project-files/lean-cache ]; then LEAN_CACHE=/mnt/project-files/lean-cache; fi
+MINSEC=${LEAN_CACHE_MIN_SECONDS:-3}
+REUSE=1; if [ "$LEAN_CACHE" = off ]; then REUSE=0; LEAN_CACHE=; fi
 mkdir -p "$HERE/out/TM"
 export LEAN_PATH="$LEANLIB:$HERE/out"
+LEANVER="$($LEAN --version)"
+declare -A KEY  # module name -> key ("" if it cannot be cached)
+
+# build SRC_DIR FILE : compile SRC_DIR/FILE to SRC_DIR/out/<module>.olean, reusing a cached build when the key matches
+build() {
+  local dir="$1" f="$2" mod="${2%.lean}" key="" imp k ok=1
+  local name="${mod//\//.}" out="$1/out/${2%.lean}.olean"
+  for imp in $(sed -n 's/^import[[:space:]]\+//p' "$dir/$f"); do
+    case "$imp" in
+      Init|Init.*|Std|Std.*|Lean|Lean.*) k=core ;;
+      *) k="${KEY[$imp]}" ;;
+    esac
+    if [ -z "$k" ]; then ok=0; break; fi
+    key+="$imp=$k;"
+  done
+  if [ $ok = 1 ] && [ $REUSE = 1 ]; then
+    key="$( { printf '%s\n%s\n%s\n' "$LEANVER" "$name" "$key"; cat "$dir/$f"; } | sha256sum | cut -c1-64)"
+  else
+    key=""
+  fi
+  mkdir -p "$(dirname "$out")"
+  if [ -n "$key" ] && [ -f "$out" ] && [ "$(cat "$out.key" 2>/dev/null)" = "$key" ]; then
+    echo "   (unchanged, built before)"
+    KEY[$name]=$key; return 0
+  fi
+  rm -f "$out.key"
+  local c="$LEAN_CACHE/${key:0:2}/$key.olean.gz" tmp="$out.tmp.$$"
+  if [ -n "$key" ] && [ -n "$LEAN_CACHE" ] && [ -f "$c" ] && gzip -dc "$c" > "$tmp" 2>/dev/null; then
+    mv -f "$tmp" "$out"; echo "$key" > "$out.key"; touch "$c" 2>/dev/null || true
+    echo "   (from the build cache)"
+    KEY[$name]=$key; return 0
+  fi
+  rm -f "$tmp"
+  local t0=$SECONDS
+  (cd "$dir" && $LEAN "$f" -o "${out#$dir/}.tmp.$$")
+  mv -f "$tmp" "$out"
+  KEY[$name]=$key
+  if [ -n "$key" ]; then
+    echo "$key" > "$out.key"
+    if [ -n "$LEAN_CACHE" ] && { [ "$dir" = "$HERE" ] || [ $((SECONDS - t0)) -ge "$MINSEC" ]; } \
+        && mkdir -p "$LEAN_CACHE/${key:0:2}" 2>/dev/null; then
+      # write once under a temporary name, then rename, so a reader never sees a partial file
+      gzip -c "$out" > "$c.tmp.$$" && mv -f "$c.tmp.$$" "$c" || rm -f "$c.tmp.$$"
+      STORED=1
+    fi
+  fi
+}
+
+STORED=0
+# now and then, after storing, keep the shared cache under its size limit (LEAN_CACHE_MAX_MB, default 300)
+prune() { if [ $STORED = 1 ] && [ $((RANDOM % 20)) = 0 ]; then LEAN_CACHE="$LEAN_CACHE" "$HERE/cache_prune.sh" "${LEAN_CACHE_MAX_MB:-300}" || true; fi; }
+trap prune EXIT
 for f in Basic Fin CTL ListFrame Sync Insert Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun; do
   echo "== tools/lean/TM/$f.lean"
-  (cd "$HERE" && $LEAN TM/$f.lean -o out/TM/$f.olean)
+  build "$HERE" "TM/$f.lean"
 done
-(cd "$HERE" && $LEAN TM.lean -o out/TM.olean)
+build "$HERE" TM.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync; do
     echo "== tools/lean/Test/$f.lean"
-    (cd "$HERE" && $LEAN Test/$f.lean -o out/Test/$f.olean)
+    build "$HERE" "Test/$f.lean"
   done
   echo "ALL CHECKED"
   exit 0
@@ -30,9 +98,7 @@ DIR="$(cd "$1" && pwd)"; shift
 mkdir -p "$DIR/out"
 export LEAN_PATH="$LEAN_PATH:$DIR/out"
 for f in "$@"; do
-  mod="${f%.lean}"
-  mkdir -p "$DIR/out/$(dirname "$mod")"
   echo "== $f"
-  (cd "$DIR" && $LEAN "$f" -o "out/$mod.olean")
+  build "$DIR" "$f"
 done
 echo "ALL CHECKED"
