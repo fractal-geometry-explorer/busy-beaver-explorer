@@ -144,8 +144,9 @@ the run's last checkpoint (6.3755·10^13) runs 5·10^9 steps past the reported h
 accelerator agrees with it there. `trychunk` now checks that all 64 entries are single literal cells (it prints
 `stale lr` where the old code would have gone wrong).
 
-**Fixed run: no halt in the first 7.497·10^13 steps** (from the plain tape at 5·10^11;
-`evidence/bacc-fixed-5e11-to-7.50e13.txt`, one summary per 10^10 steps).
+**Fixed run: no halt in the first 8·10^13 steps** (from the plain tape at 5·10^11;
+`evidence/bacc-fixed-5e11-to-8.00e13.txt`, one summary per 10^10 steps). The run was stopped at the agreed cap of
+8·10^13 on 6 December 2026; its last checkpoint (at 7.9995·10^13) is kept, so it can be resumed by raising the cap.
 
 **Checked by plain simulation to 7.22·10^13 steps.** The fixed run kept a checkpoint about every 2·10^11 steps up to 7.22·10^13.
 `c/plainfrom.c` (a plain simulator that starts from a saved tape) runs from each kept checkpoint to the next and
@@ -155,8 +156,8 @@ accelerator agrees with it there. `trychunk` now checks that all 64 entries are 
 simulation of the first 7.22·10^13 steps, cut into pieces. Where the accelerator moves fast, a stretch can be much
 longer than 2·10^11 steps (the longest, from 3.17·10^13 to 3.59·10^13, is 4.2·10^12 steps); `plainfrom` then saves its
 tape every few minutes so that the stretch can be resumed after a restart.
-The plain check was stopped at 7.22·10^13 on 4 December 2026 to free cores; the accelerated run goes on alone to
-10^14 and keeps a checkpoint every 2·10^12 steps, so that a reported halt can be re-checked by a plain run of one stretch.
+The plain check was stopped at 7.22·10^13 on 4 December 2026 to free cores; the accelerated run went on alone to
+8·10^13, keeping a checkpoint every 2·10^12 steps, so that a reported halt can be re-checked by a plain run of one stretch.
 
 What the fixed run does after the second hand-over:
 
@@ -180,7 +181,9 @@ What the fixed run does after the second hand-over:
 | 6.42·10^13 to 6.755·10^13 | sixth hand-over: the left zone stays at `(100)^1262187` while the 5-word block (now read as `(11100)`) is used up, from about 786,000 words to nothing; a block of 13-cell words grows to 236,400 beside an irregular stretch of about 1.2 to 1.8 million cells |
 | 6.755·10^13 to 6.98·10^13 | left end fixed: `(100)^a` goes from 1,262,187 down to 1,058,669 while a new 5-word block grows from 0 to 203,504 words; the 13-word block stays at 236,400 and the irregular stretch shrinks from about 1.2 million to 800,000 cells |
 | 6.98·10^13 to 7.26·10^13 | seventh hand-over: the 13-word block is turned into an irregular stretch of about 3.9 million cells, then the new 5-word block (203,504 words) is turned into a new block of 101,752 thirteen-cell words; the accelerator is slow here |
-| 7.26·10^13 to 7.497·10^13 | left end fixed (still going): `(100)^a` goes from 1,058,669 down to about 801,000 while a new 5-word block grows to about 258,000 words; the 13-word block stays at 101,752 and the irregular stretch at about 3.0 to 3.5 million cells |
+| 7.26·10^13 to 7.498·10^13 | left end fixed: `(100)^a` goes from 1,058,669 down to 800,269 while a new 5-word block grows to 258,386 words; the 13-word block stays at 101,752 and the irregular stretch at about 3.0 to 3.5 million cells |
+| 7.498·10^13 to 7.563·10^13 | eighth hand-over: the 13-word block (101,752 words) is turned into one irregular stretch of about 4.37 million cells; `(100)^800269` and the 5-word block (258,387 words) stay as they are |
+| 7.563·10^13 to 8·10^13 | left end fixed (still going when the run was stopped): `(100)^a` goes from 800,269 down to 536,218 while the 5-word block grows to 522,432 words; the irregular stretch stays at about 3.8 to 4.4 million cells and the right tail `(01)^c` grows from 36,925 to 37,450 |
 
 Each cycle so far (left end fixed, then moving, then a block turned into irregular stretch) is two to three times
 the scale of the one before, with blocks 66,518 → 135,383 → 385,143 words.

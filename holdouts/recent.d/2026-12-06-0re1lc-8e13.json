@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC: no halt in 8&middot;10<sup>13</sup> steps (fixed accelerator, stopped at its cap)",
+ "text": "The fixed accelerator reached its agreed cap of 8&middot;10<sup>13</sup> steps with no halt; its checkpoint is kept so the run can be resumed. An eighth hand-over at about 7.5&middot;10<sup>13</sup> turned the 13-word block into an irregular stretch of about 4.4 million cells; since then the left end is fixed and the left zone (100)^a feeds the 5-word block (536,218 and 522,432 at 8&middot;10<sup>13</sup>).",
+ "rests": "computation",
+ "machines": [
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC"
+ ]
+}
