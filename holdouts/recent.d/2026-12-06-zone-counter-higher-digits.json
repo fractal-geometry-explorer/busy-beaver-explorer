@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "The zone counter's second digit, and random zones that never halt",
+ "text": "1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA: a new cycle map (c/cyclemap.c) runs the zone from one seven-trip cycle start to the next, exactly as the real run does, a million cycles a minute. Above the proved low digit, the last 21 cells of the zone loop in three or four cycles; the branch is read off one three-cell word 46 to 48 cells further in, 98.4% of the time. Above that there is no fixed rule. A carry rarely goes deep, so the zone's length drifts back to about 320 cells. Started from 1,100 uniformly random zones, 20,000 round trips each, the zone model never halts, so a proof could leave the zone's content unknown.",
+ "rests": "trusted computation (c/cyclemap.c, c/zonemodel.c, py/digits.py, py/randzones.py)",
+ "machines": [
+  "1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA"
+ ]
+}

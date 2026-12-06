@@ -92,6 +92,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <p><b>From this repository's own work alone, the question is open.</b> Lean proves the crossings of the body, a whole round trip through it for every length (kernel), the situations that lead to a halt, and no halt in the first 10<sup>7</sup> steps. The zone model (the real machine with its body kept short) finds no halt in 1.5&middot;10<sup>16</sup> steps of the real machine.</p>
       <p><b>What it does.</b> A zone of about 300 to 600 cells at the left end of the tape has no visible order. Everything right of it is one ten-cell word, <code>1011011011</code>, repeated. The head shuttles between the zone and the right end; each round trip adds a cell at the right end and moves the body one cell right. Now and then the zone extends the tape on the left, always by 30 cells at a time.</p>
       <p><b>The zone is a counter.</b> Its last 68 cells are the same at the start of every cycle of seven round trips; six trips turn back within 43 cells of the zone's edge and the seventh, the carry, goes deeper. Lean proves the six trips and the start of the carry for every rest of the zone and every body length. The rest of the zone loses three cells per cycle and gains 30 whenever a carry gets through it.</p>
+      <p><b>The higher digits.</b> Above the low digit, the last 21 cells of the zone loop in three or four cycles, the choice set (98.4% of the time) by one three-cell word further in; above that there is no fixed rule. A long zone rarely gets through and a short one often does, so the zone's length drifts back to about 320 cells. Started from 1,100 random zones, the zone model never halts: what the zone holds does not seem to matter.</p>
       <p><b>Why the zone is all that matters.</b> Lean's <code>trip</code> shows that a round trip through a body of <i>n</i>+1 words takes 70<i>n</i>+143 steps and gives back the same cells next to the zone for every <i>n</i>. The body never has two 0s side by side, and a halt needs <code>A&gt;0 1 0 0</code>, so a halt can only happen in the zone.</p>
     </div>
   </section>
@@ -199,6 +200,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/zonemodel.c</code> (TRIPS), <code>py/cycles.py</code></p>
       </div>
       <div class="card">
+        <h3>The cycle map</h3>
+        <p>From a cycle start <code>U LOW 11 body B&gt; 0</code>, running the real machine through the seven trips of a cycle gives the next cycle start <code>U' LOW 11 body' B&gt; 0</code>. Iterated from the first cycle start of the run (right record 293), this map gives exactly the upper zones the zone model finds at its first 26,443 cycle starts, in order; 10<sup>6</sup> cycles (about 7&middot;10<sup>6</sup> right records) take a minute and do not halt.</p>
+        <p class="where"><code>c/cyclemap.c</code></p>
+      </div>
+      <div class="card">
+        <h3>The higher digits</h3>
+        <p>In 10<sup>6</sup> cycles: U is <code>11</code> followed by three-cell words (7 words, 34 of the 49 pairs). The carry gets at least 44 cells deep, half the time 100. The chance of a left burst falls from 0.27 (U of 200 cells) to 0.006 (450 cells), so the length of U drifts back towards about 320. The last 21 cells of U loop through three or four values (the second digit); the branch is read off the word 46 to 48 cells from U's right end in 98.4% of the cases (<code>110</code>: three, <code>011</code>: four). The sequence of branches has no period and is not Sturmian.</p>
+        <p class="where"><code>py/digits.py</code> on <code>c/cyclemap.c iter</code></p>
+      </div>
+      <div class="card">
+        <h3>Random zones do not halt</h3>
+        <p>The zone model started from <code>w LOW 11 body B&gt; 0</code> with w uniformly random: 1,000 w of length below 400 and 100 of length up to 20,000, 20,000 right records each: no halt. Without <code>LOW</code> and the body the machine halts within 20,000 steps from a quarter of random half-tapes, so the protection comes from the structure right of U, not from what U holds.</p>
+        <p class="where"><code>py/randzones.py</code>, <code>c/zonemodel.c</code> (<code>INIT</code>)</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -216,7 +232,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape? (this repository’s own ledger)</h3>
-        <p>Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it never halts (see the verdict). From this repository's own work: it is the zone's question: a deterministic system of a few hundred cells with no visible order, beside a mirror. NGramCPS with n &le; 10 and window CTL with K &le; 7 leave it open. That every round trip has the form of <code>trip</code> is observed, not proved.</p>
+        <p>Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it never halts (see the verdict). From this repository's own work: it is the zone's question: a deterministic system of a few hundred cells beside a mirror, with a fixed low digit, a second digit of three or four cycles and no fixed rule above. Since random zones never halt, a closed set that leaves the zone unknown is the most promising route; one that keeps only the right half of the tape (n-grams up to 24) fails, and NGramCPS with windows up to 8/20 and with history augmentations leaves it open. That every round trip has the form of <code>trip</code> is observed, not proved.</p>
       </div>
     </div>
   </section>
@@ -224,7 +240,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA/lean/check.sh
-gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA 1000000000</code></pre>
+gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA 1000000000
+gcc -O3 -o cyclemap holdouts/1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA/c/cyclemap.c &amp;&amp; ./cyclemap iter 1000000 1000 | python3 holdouts/1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA/py/digits.py</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

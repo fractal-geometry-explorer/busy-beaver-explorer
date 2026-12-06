@@ -17,6 +17,8 @@
  * With the environment variable DUMP=r the program prints the cells of the tape at right record r (head at the
  * right end, in state B) and stops; py/trip_check.py uses it.  With CKPT=file the state is saved to that file every
  * 10 minutes (at a right record) and, if the file exists at the start, the run resumes from it.
+ * With INIT=w (a string of 0s and 1s) the run starts instead from the cycle start w LOW 1 1 (0110110111)^2 011011011 B> 0
+ * (LOW as in py/rules.py): an arbitrary upper zone w in front of the low digit; right records count from there.
  * Build: gcc -O3 -o zonemodel zonemodel.c        Trust level: trusted computation (our C), not a proof.
  */
 #include <stdio.h>
@@ -51,6 +53,17 @@ int main(int argc, char **argv) {
              else { fprintf(stderr, "bad checkpoint\n"); return 5; }
              fclose(f); } }
   const char *TL = "111011011011", *BW = "1110110110";
+  const char *INIT = getenv("INIT");
+  if (INIT) {                                     /* start from the cycle start INIT LOW 11 (0110110111)^2 011011011 B> 0 */
+    const char *LOWS = "01100101110110110010011011100110110110010010010011001001001101101101";
+    long k = p;
+    for (const char *c = INIT; *c; c++) tape[k++] = *c - '0';
+    for (const char *c = LOWS; *c; c++) tape[k++] = *c - '0';
+    tape[k++] = 1; tape[k++] = 1;
+    for (int w = 0; w < 2; w++) for (const char *c = "0110110111"; *c; c++) tape[k++] = *c - '0';
+    for (const char *c = "011011011"; *c; c++) tape[k++] = *c - '0';
+    p = hi = k; st = 1;
+  }
   for (;;) {
     int b = tape[p];
     if (NX[st][b] < 0) { printf("HALT at right record %lld, step %lld of this run, head %ld cells from the left end\n", nr, steps, p - lo); return 0; }
