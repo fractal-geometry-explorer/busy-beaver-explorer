@@ -142,7 +142,22 @@ DM_MORE = {
                     "valid states are fixed by finite local checks and at most one small automaton (48 states or fewer) "
                     "on one side, that side's stack keeps growing, and a state with no next macro step halts within "
                     "64 steps"),
+    "dm_segmented": ("A segmented reduction",
+                     "proves <code>IsSegmentedCryptid target</code>: from blank tape the run enters a closed family of "
+                     "configurations in which each half of the tape is split into at most three regions of fixed kinds "
+                     "(a list of words, a unary counter, a short fixed word); at least one half follows a strict "
+                     "pattern, the other may hold an arbitrary binary word, and every configuration in the family "
+                     "reaches another one or halts"),
 }
+
+
+def build_failed_text(b):
+    """Why a cryptids file in our records did not build here."""
+    if b.get("why") == "memory":
+        return (f"It did not build here: Lean {b['lean']} ran out of memory on its proof (more than the 15 GB this "
+                f"machine has) at their commit <code>{b['at']}</code> ({b['date']}). It is not known to be wrong.")
+    return (f"It did not build here: Lean {b['lean']} rejected its proof at their commit <code>{b['at']}</code> "
+            f"({b['date']}).")
 
 
 def dm_more_entry(r, name, what):
@@ -157,12 +172,14 @@ def dm_more_entry(r, name, what):
     c = r.get("compiled")
     if not c:
         return {"kind": "report", "title": f"Reported: {name.lower()} in DeepMind's Lean (halting stays open)",
-                "text": text + (f"It did not build here: Lean {r['build_failed']['lean']} rejected its proof at the pull "
-                                f"request's head (commit <code>{r['build_failed']['at']}</code>, {r['build_failed']['date']})."
-                                if r.get("build_failed") else "It has not been compiled here.")}
+                "text": text + (build_failed_text(r["build_failed"]) if r.get("build_failed")
+                                else "It has not been compiled here.")}
     return {"kind": "proof", "title": f"{name} in DeepMind's Lean, compiled here (halting stays open)",
-            "text": text + f"We built it with Lean {c['lean']} on {c['date']} at the pull request's head "
-                    f"(commit <code>{c['at']}</code>): the theorem <code>{html.escape(c['theorem'])}</code> rests only "
+            "text": text + (f"The version first submitted did not build here; DeepMind fixed it (commit "
+                            f"<code>{r['fixed']['commit']}</code>, {r['fixed']['date']}) and merged the fix. "
+                            if r.get("fixed") else "")
+                    + f"We built it with Lean {c['lean']} on {c['date']} at their commit "
+                    f"<code>{c['at']}</code>: the theorem <code>{html.escape(c['theorem'])}</code> rests only "
                     f"on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine. "
                     + main_text(r)}
 

@@ -232,6 +232,12 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 .ladder p{margin:.15rem 0}
 .ladder .arrow{font-size:.88rem;color:var(--fg2)}
 @media (max-width:560px){ .xrow,.xstages li{grid-template-columns:1fr} .xstages li p{grid-column:1} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -250,6 +256,10 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev n">native_decide</span><b>1.5&middot;10<sup>39</sup> steps</b><span class="small">No halt, by compiled evaluation of the cascade a period at a time (Lean).</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
+    <div class="proof wide"><strong>A segmented reduction in DeepMind's Lean, compiled here (halting stays open)</strong><a href="https://github.com/google-deepmind/cryptids/blob/6718bbb/BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_HHH1LA.lean">M_1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_HHH1LA.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/74">google-deepmind/cryptids pull request 74</a> (Tom Zahavy, commit <code>6718bbb</code>, 5 December 2026; open, not merged into their main branch) proves <code>IsSegmentedCryptid target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is split into at most three regions of fixed kinds (a list of words, a unary counter, a short fixed word); at least one half follows a strict pattern, the other may hold an arbitrary binary word, and every configuration in the family reaches another one or halts. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 6 December 2026 at their commit <code>6718bbb</code>: the theorem <code>BusyBeaver.M_1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_HHH1LA.is_segmented_cryptid</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. <details class="detail"><summary>Their description of the reduction</summary>
+<p><b>Busy Beaver Machine <code>1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA</code> — <code>IsSegmentedCryptid</code></b></p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/SegmentedReduction/M_1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_HHH1LA.lean</code> (commit <code>6718bbb</code>, 2026-12-05, 39 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Shift-overflow bouncer counter</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">
