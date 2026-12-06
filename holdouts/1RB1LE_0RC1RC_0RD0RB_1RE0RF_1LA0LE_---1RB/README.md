@@ -184,6 +184,19 @@ A halt needs a countdown to meet a block cut down to `1 0 1`, and the plain abst
 losing the comparison between a leaf's counter and its block. Proving that comparison always holds (the leftover is
 large) is the open step.
 
+**The order bit (December 2026).** `py/closure_bit.py` adds to `py/closure.py` the one fact the halts above
+violate, as an assumption: when a leaf on a block reaches counter 0 (`0 0 1 {0 0 | 1} (10)^b E> 1 0 1^n`), the
+block still holds n >= 5 ones. Every checkpoint of the real run to 10^14 steps satisfies it (5,060 windows; the dying
+leaves leave 5, 6, 8, 9, 16, 17 or a large number of ones). The script drops abstract configurations that break it
+and raises the lower bound of a large block where a leaf dies. With it, seeded with the run's windows to 10^9 steps,
+no halt is reachable in 1 million abstract configurations (the bit removed 225 and tightened 436). But the set does
+not close, and the bit barely changes its growth: 1,152,198 configurations seen after 1 million processed against
+1,152,205 without it, and still growing at 2.25 million (queue 312,447, 2,045 left and 686 right 4-grams). So the
+spurious halts are not what keeps the plain abstraction open; the growth comes from the far tape (new 4-grams of
+separators and small exact lengths), as with `closure2.py`. The bit is cheap to carry and is the right halting
+invariant, but a certificate also needs a coarser view of the tape away from the head, and a proof of the bit itself
+(a counting argument: the leaves' counters come from the gap, which holds about a third of what the block holds).
+
 **An exact accelerated simulator.** `py/msim.py` keeps runs of `10`, `11` and `00` (crossed by shift rules) and
 jumps countdowns with the three Lean jumps. It agrees with the C simulator at every visit of the right end it stops at
 up to 3·10^7 steps (25 visits, after 67 jumps; `TMRUN=./tmrun python3 py/msim.py check 3e7`) and has the same number
@@ -217,7 +230,8 @@ of 1s, 229,144, at step 25,902,095,093 (`python3 py/msim.py ones 1e10`, then `tm
 * The copies: explain how a copy of the motif `M` is made and what sets the k of its closing unit `[4,k]`
   (6, 36, 2, 2, 14, 2 so far); `py/units.py` prints the tape in units at any visit.
 * Closure: `py/closure.py` and `py/closure2.py` (see "The closure search") narrow a halt down to a countdown
-  meeting a block cut down to `1 0 1`; the open step is that a leaf finishing inside a block always leaves a large
+  meeting a block cut down to `1 0 1`, and `py/closure_bit.py` shows that assuming the order bit removes those halts
+  but does not make the set close; the open step is that a leaf finishing inside a block always leaves a large
   remainder (an invariant comparing the leaf's counter with the block), and a coarser view of the tape far from the
   head so that the abstract set closes.
 * The same table of d for the other parents (`epochmap.py next_A` takes the parent as an argument), and which
