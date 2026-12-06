@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "A recursion explorer for the block stack machine",
+ "text": "A new page draws the whole call tree of G for any round up to 696 of 1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB (or any n), with x + 4 = u·2^a for every call, the closest approach to the halting case 2^a and the looping case 5·2^a, residues of x + 4 mod 2^k between parent and child calls, and the call counts of all 6,448 hunted rounds. Its in-browser evaluator reproduces greduce.py's values and the hunter's call counts and depths for rounds 1 to 696. In those rounds every even call has an odd part u nearly as long as x + 4 (at most 18 factors of 2).",
+ "rests": "computation (BigInt evaluator checked against py/greduce.py and c/ghunt.c's log)",
+ "machines": [
+  "1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB"
+ ]
+}
