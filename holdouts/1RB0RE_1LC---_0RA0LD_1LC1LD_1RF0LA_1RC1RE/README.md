@@ -95,7 +95,7 @@ When no runner is left (the last two merged), the head sweeps the whole tape to 
 
 The machine halts only when B reads a 1, and Lean proves that the only way there is F reading `0 0 0 1` (`halt_needs_pattern`, `lean/Halt.lean`): in pairs, F reads `0 0`, switches to A, and A reads `0 1`. In block terms that is two 0-blocks in a row (three 0 cells) inside the stretch F crosses. A 0-block is a runner fused with a 1-wall and lasts one cycle (`runner_hits_1`, `runner_leaves_1`), and F turns at the first odd block, so a halt needs two fused runner-walls side by side, or a 0-block that rests in the frozen stretch next to another one when a runner arrives. In the first 1.2·10^11 steps F never reads `0 0 0` strictly inside the tape (`py/inside000.c`; F reads `0 0 0` only on blank cells past the ends, 31,214 times, where the next pair is blank too and the head turns); and at none of the 448,994 sweep starts of the first 10^9 steps are two 0-blocks adjacent anywhere inside the tape.
 
-**What a proof needs.** A list of the forms the frozen stretch can take (resting runners in every stage of passing a wall, the walls between them, the crystal and the right end), closed under one cycle, with no two 0-blocks adjacent. The rules above cover a runner meeting one wall or one resting runner across a gap of at least one background block; what is missing is every contact case with gap 0 (a runner arriving at a resting runner that is itself fused with a wall, `2 0`, `2 4`, `2 52`, …), the right end, and walls in contact (`55`, `7`). In the run the frozen stretch is far from arbitrary: random tapes built from the observed adjacent pairs of particles do reach `0 0 0` and halt, so the invariant has to remember more than neighbouring pairs.
+**What a proof needs.** (See "Frozen-part forms" below: with free gaps, such a list cannot exclude a halt.) A list of the forms the frozen stretch can take (resting runners in every stage of passing a wall, the walls between them, the crystal and the right end), closed under one cycle, with no two 0-blocks adjacent. The rules above cover a runner meeting one wall or one resting runner across a gap of at least one background block; what is missing is every contact case with gap 0 (a runner arriving at a resting runner that is itself fused with a wall, `2 0`, `2 4`, `2 52`, …), the right end, and walls in contact (`55`, `7`). In the run the frozen stretch is far from arbitrary: random tapes built from the observed adjacent pairs of particles do reach `0 0 0` and halt, so the invariant has to remember more than neighbouring pairs.
 
 **Attempts at a closed tape language (all failed, recorded here).** (1) Sliding windows of K cells (`tools/py/bbtools/ctl.py`, and a faster rewrite): the abstract closure produces `000` already at K = 6, 8, 10 (at K = 8: 121 left and 384 right windows, 1344 abstract configurations that can halt). Windows lose the difference between a tape and its copy shifted by one cell, which is exactly what a sweep does. (2) Windows over blocks, with runs of background blocks counted up to a cap T (`N` blocks of lookahead, N ≤ 8, T ≤ 4): the closure grows runs of 1s without bound. (3) K cells plus a summary of the far side (the last M particles with their gaps, the set of particle kinds present; `py/ctl_search.py`): fails within a few hundred abstract steps for K ≤ 10, M ≤ 2, gaps ≤ 2, because the summary cannot stop two 0-blocks from being guessed next to each other. (4) The abstract states actually visited in a run of 2·10^5 steps (K = 8, M = 2): 104,329 triples, and 45,278 abstract successors outside them, almost all left/right combinations not yet seen together, so a certificate of this kind would have millions of triples (too large for `TM.CTL.check` by `decide`, whose membership test is a list search).
 
@@ -117,6 +117,8 @@ Write the frozen stretch as a regular language of particles (resting runner in e
 - `py/ctl_search.py MACHINE K M GAPS SEEN`: the closed-tape-language search of attempt (3).
 - `py/passes.py blocks K | cross | back D | tape STEPS N`: two-cell behaviour of every state, the words crossed whole, the way back from a halt, run-length tapes.
 - `py/rules.py`: writes `lean/Rules.lean` and `lean/Halt.lean`.
+- `py/frozen.py [show]`: writes `lean/Frozen.lean` here and in the twin and mirror folders (a frozen `2 0` that leads to a halt), or prints the run.
+- `py/frozen_scan.c`: runs sweep-start tapes given in block notation and reports which halt (the scans of "Frozen-part forms").
 
 ## Deciders tried (F11, 13 November 2026)
 
@@ -143,6 +145,65 @@ of: C with 0 under the head, 0 right, 1 two right.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/lean/check.sh
 ```
+
+## Frozen-part forms: a frozen `2 0` can lead to a halt (6 December 2026)
+
+The plan above was to list the forms the frozen stretch can take, closed under one cycle, with no two 0-blocks side
+by side. That list cannot exist with free gaps: one form the run really produces leads to a halt when the particles
+left of it sit at suitable distances.
+
+**The halting tape** (Lean, kernel: `frozen20_halts`, `lean/Frozen.lean`, written by `py/frozen.py`). At a sweep
+start, the tape
+
+```
+4 . 1 (4) 1 (2) 2 (4) 2 0 | R          (R: any tape that starts with a 1)
+```
+
+halts after 2,986 steps, whatever R holds after its first cell: the head never goes past cell 60. Its pieces are the
+idle gadget, two 1-walls in the active stretch, the first runner, and a frozen `2 0`: a resting runner touching a
+runner fused with a 1-wall. One line per sweep start (`python3 py/frozen.py show`):
+
+```
+^4.1(4)1(2)2(4)20      the first runner heads for the frozen 2 0
+^2(4)1(8)220           it arrives
+^(4)5(9)10             it merges with the resting 2 into a 1-wall: 1 0, and the 0 is now the first runner
+^42(2)5(9)10           next cycle the gadget emits a runner (it had absorbed the first wall), so 1 0 is frozen
+^2(13)210              the new runner arrives at 1 0
+^(15)00                it fuses with the 1-wall: 0 0, two 0-blocks side by side
+^42(13)00              next cycle the gadget emits again (second wall), so 0 0 is frozen
+^4(13)200              the next runner arrives; F reads 0 0 0 1 and the machine halts
+```
+
+**The frozen `2 0` happens.** It is frozen when a runner is emitted in the cycle in which the first runner touches a
+fused runner-and-wall. In the run from blank tape it is first on the tape at step 1,979,130 (checked on the machine
+with `py/particles.py`: `...5(5)5(2)20(3)1(2)515.55...`). The other two runs of this table have it too (twin: step
+107,082; mirror: step 357,548). So any list of frozen forms that contains what the run produces contains `2 0`, and
+the walls and runners around it are the most common particles there are.
+
+**What saves the run so far is timing.** The chain needs two emissions, each in the cycle right after a contact at
+the same place. Scanning tapes of this shape (`4 D^d1 w1 D^d2 w2 D^e 2 D^f 2 0`, walls w1, w2 ∈ {1, 5}, d1, d2 ≤ 12,
+e ≤ 4, f ≤ 16; 36,864 tapes, `py/frozen_scan.c`), 47 halt, and every one meets arithmetic conditions: f = 2·d1 + 2
+when the first wall is a 1 (2·d1 + 3 when it is a 5), and d2 + e in one class mod 3 for each pair of walls. The family goes on for every
+d1. In the particle-model runs (computed, `particle-model/pmc_v1.cpp`, frozen states counted at the sweep starts that
+begin `4 2`, which undercounts emissions) the first step of the chain happens and the second never does:
+
+| run | steps | frozen `2 0` | window `1 0` (one coincidence from frozen `1 0`) | frozen `1 0` |
+|---|---|---|---|---|
+| this machine (start A) | 10^11 | 4 | 2 | 0 |
+| twin (start F) | 10^10 | 8 | 6 | 0 |
+| mirror (start D) | 10^11 | 7 | 2 | 0 |
+
+**Other searches.** Every frozen word of at most three particles from {0, 1, 2, 4, 5, 7, 9} with gaps 0 to 3, a
+runner arriving from the left (11,382 tapes): the only ones that halt hold `0 0` already. Of 19,544 random words of 2
+to 8 particles without `0 0`, 6 halt, all through `0 0` built as above (from a frozen `1 0`, or from `2 2 0`, a
+runner merging into a resting runner next to a `0`).
+
+**What a proof needs instead.** A description of the frozen stretch that keeps the distances that decide when walls
+reach the gadget, measured against the distances between frozen runners: emission times are set by the walls in the
+active stretch, which the runner itself put there while crossing older frozen walls (at 3/2 of their frozen gaps,
+since walls drift left at 1/2 while the runner moves right at 1). The question is whether two emissions can each fall
+one cycle after a contact at one frozen `2 0`; it looks like an arithmetic question about the gaps, not one about the
+shapes of particles.
 
 ## Write-only test at the right end (27 November 2026)
 

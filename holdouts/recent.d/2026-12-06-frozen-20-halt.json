@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "The (1110)^n particle machines: a frozen `2 0` can lead to a halt, so frozen-part forms alone cannot close",
+ "text": "The three holdouts that run the table of 1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE halt only through two 0-blocks side by side. The plan was a closed list of the forms the frozen part of the tape can take. Lean now proves (kernel, for every tape beyond the window) that the sweep-start tape 4 . 1 (4) 1 (2) 2 (4) 2 0 halts after 2,986 steps: a runner merges into a frozen 2 0 leaving 1 0, an emission freezes it, the next runner makes 0 0, another emission freezes that, and the next runner halts. A frozen 2 0 does occur in all three runs from blank tape (first at steps 1,979,130, 107,082 and 357,548), so any list of forms with free gaps contains a halting tape. The run survives because two emissions would each have to fall one cycle after a contact at the same place; in the particle model this happened once (2 to 6 times per run, to 10^10 or 10^11 steps) and twice never.",
+ "rests": "Lean kernel proof of the halting tape; machine and particle-model runs for the occurrences and counts",
+ "machines": [
+  "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE",
+  "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC",
+  "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---"
+ ]
+}
