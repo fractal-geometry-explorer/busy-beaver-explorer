@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>The question is open.</b> A long bouncer over a 1010… background growing to the right (fastest of the batch), with a nearly frozen left end that is reached rarely and grows by single cells; defects (00, 11) sit in the background; open.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 12 shift rules of the sweeps; the rest of the description below is observation of the run, marked as such."
@@ -101,9 +101,27 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "heuristic",
+   "title": "The left end: a cycle of four visits, and separators that drift",
+   "text": "Each return of the head to the left end after an excursion of more than 30 cells is one of four: C on <code># (10)^a 0 (10)^b …</code>, D on <code># 1 [0] 0 (10)^a …</code>, D on <code># 1 (10)^a …</code>, B on <code># 0 [0] 0 (10)^(a-2) …</code>. Between two C visits every block of the tape <code>(10)^a1 0 (10)^a2 0 …</code> changes by &minus;1, +2, &minus;2, +2, …: odd separators move one block left, even ones one block right. Checked on all 78 pairs of consecutive C visits to step 1.97&times;10<sup>9</sup>, except at the right end where separators are made, where a closing pair meets, and at the three absorptions at the left end (when a1 = 2 the first separator vanishes, blocks 1 and 2 merge, and every later separator reverses direction).",
+   "where": "<code>c/cvisits.c</code>, <code>py/cvisit_blocks.py</code>; README, The left end"
+  },
+  {
+   "level": "trusted",
+   "title": "The left end is not visited after step 1,966,325,475",
+   "text": "In a plain direct simulation to 2&times;10<sup>10</sup> steps, the head is within 1000 cells of the left end of the visited tape for the last time at step 1,966,325,475; in every window of 10<sup>9</sup> steps from 2&times;10<sup>9</sup> on it stays at least 97,414 cells away. The passes turn at separators deep in the tape instead. A bounded run: it does not show that the end is never visited again.",
+   "where": "<code>holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/c/endwatch.c 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- 20000000000 L 1000000000 1000</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Closed languages refined at the ends allow halts inside the tape",
+   "text": "The 7-cell window language of <code>bbtools.ctl</code> closes (10,676 abstract configurations) but allows a halt inside the tape (F reading 1, left window <code>0101001</code>), not only at the left end. <code>py/endctl.py</code> adds the exact last L cells before each blank end, remembered while the head is away: K = 5, L = 6 closes with 952 halting abstract configurations (896 inside the tape), K = 6, L = 8 with 5,850 (5,760 inside), and K = 7, L = 10 was still growing at 4.6 million. So a closed language for the left end alone cannot decide halting; the separator collisions in the bulk have to be controlled too. Searches, not certificates.",
+   "where": "<code>python3 -m bbtools.ctl 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- 7</code>; <code>python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/endctl.py 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- 6 8 6</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (5 December 2026).</b> The 5-cell closed language confines a halt to F reading 1 with 0101x or 01001 on the left and 10 on the right, and the left end, where such words could sit, is reached only rarely and grows one cell at a time. Sample the tape at each visit to the left end and write down how the end word changes between visits; a closed language for that end alone, with the right part as (10)<sup>*</sup> plus 00 and 11 defects, is then a small search. The machines with the same table, 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB (<code>holdouts/related.json</code>), should be run through the same search.",
+   "text": "Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (6 December 2026).</b> The left-end plan of 5 December does not work: the end words cycle through four simple forms, but the window languages refined at the ends still allow halts inside the tape, and after step 1,966,325,475 the left end is not visited at all (to 2&times;10<sup>10</sup>). The separator list is a particle system: drift by one block per cycle with alternating directions, mergers of closing pairs, absorption with a direction flip at the fixed end, creation at the growing end. State the drift as a block rule with symbolic gaps (from the shift rules of <code>lean/Sweeps.lean</code>), then list the merger, absorption and creation events symbolically and check that none can put <code>11</code> in front of A. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB, which abandon their fixed end too.",
    "where": ""
   },
   {
@@ -191,7 +209,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> The 5-cell closed language confines a halt to F reading 1 with 0101x or 01001 on the left and 10 on the right, and the left end, where such words could sit, is reached only rarely and grows one cell at a time. Sample the tape at each visit to the left end and write down how the end word changes between visits; a closed language for that end alone, with the right part as (10)<sup>*</sup> plus 00 and 11 defects, is then a small search. The machines with the same table, 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB (<code>holdouts/related.json</code>), should be run through the same search.</p>"
+     "<p><b>Next step (6 December 2026).</b> The left-end plan of 5 December does not work: the end words cycle through four simple forms, but the window languages refined at the ends still allow halts inside the tape, and after step 1,966,325,475 the left end is not visited at all (to 2&times;10<sup>10</sup>). The separator list is a particle system: drift by one block per cycle with alternating directions, mergers of closing pairs, absorption with a direction flip at the fixed end, creation at the growing end. State the drift as a block rule with symbolic gaps (from the shift rules of <code>lean/Sweeps.lean</code>), then list the merger, absorption and creation events symbolically and check that none can put <code>11</code> in front of A. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB, which abandon their fixed end too.</p>"
     ]
    },
    {

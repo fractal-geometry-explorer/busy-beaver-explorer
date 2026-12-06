@@ -40,6 +40,62 @@ Everything else here is observation of the run (heuristic) or a trusted computat
 python3 -m bbtools.ctl 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- 5                # (from tools/py) the closed language and its halts
 ```
 
+## The left end (6 December 2026)
+
+Work on the plan of 5 December: sample the tape at every visit to the left end, find how the end word changes, and
+search for a closed language for that end alone. The end words are simple; the plan itself does not work, and the
+left end stops being visited at all.
+
+**The visits come in a cycle of four** (heuristic, every visit to step 1.97·10^9). Each time the head comes back to
+the left end after an excursion of more than 30 cells, the tape reads, with the head on the first cell shown:
+
+    C:  # (10)^a 0 (10)^b 0 …          D:  # 1 [0] 0 (10)^a 0 …
+    D:  # 1 (10)^a 0 (10)^b 0 …        B:  # 0 [0] 0 (10)^(a-2) 0 …
+
+(`#` is blank tape). Between two C visits the first block `a` drops by one.
+
+**The separators drift, odd ones left and even ones right** (heuristic). At a C visit the whole tape is blocks
+`(10)^a1 0 (10)^a2 0 … 0 (10)^ak` followed by a short right-end region. Between two consecutive C visits every block
+changes by −1, +2, −2, +2, …: the i-th separator moves one block left if i is odd and one block right if i is even.
+`py/cvisit_blocks.py` checks this on all 78 pairs of consecutive C visits up to step 1.97·10^9 (`c/cvisits.c`): the
+rule holds for every block except the last one to five (the right end, where new separators are made), the blocks
+near a closing pair that meets (the gap between an even separator and the next odd one shrinks by 2 per cycle), and
+three absorptions at the left end. An absorption happens when `a1` reaches 2: the first separator vanishes into the
+end, blocks 1 and 2 merge (`[2, 40, 2] → [41, 4, 289]`, `[2, 82, 212] → [83, 213, 292]`), and since every separator
+is now one place lower in the list, every later separator reverses direction. The number of separators grows by one
+or two per cycle (8 at step 2·10^5, 94 at 1.96·10^9).
+
+**The left end is abandoned after step 1,966,325,475** (trusted, `c/endwatch.c`, plain direct simulation). That is
+the last step at which the head is within 1000 cells of the left end (cell −325, last new cell at step
+1,964,980,181). In every window of 10^9 steps from 2·10^9 to 2·10^10 the head stays at least 97,414 cells away. The
+passes now turn at separators deep in the tape in the same four-visit pattern (at step 3·10^9: cells 264,480 − 2k
+and 253,774 − k from the left end, alternately), so the left part of the tape is frozen for as long as no pass
+crosses that pair. Its two table-mates behave the same way (below).
+
+**A closed language for the left end alone cannot settle halting** (trusted searches, no certificate). The window
+language of `bbtools.ctl` with 7 cells closes (10,676 abstract configurations) but allows a halt *inside* the tape
+(F reading 1 with left window `0101001`, a separator four cells behind A), not only at the left end as the 5-cell
+language suggested; with 8 cells it does not close within 100 rounds. `py/endctl.py` refines the windows by the exact
+last L cells before each blank end, remembered while the head is away. With K = 5, L = 6 it closes with 952 halting
+abstract configurations, 896 of them inside the tape; with K = 6, L = 8 it closes with 5,850, of which 5,760 are inside
+the tape; with K = 7, L = 10 it was still growing at 4.6 million abstract configurations. So the halting pattern
+(A meeting `11`) is a local event that any part of the tape could produce in a window abstraction, and a proof has to
+control the separator collisions in the bulk as well as the ends.
+
+**What would work instead.** The separator list is a particle system with exact rules seen so far: drift by one block
+per cycle with alternating directions, a merger when a closing pair meets, an absorption with a global direction flip
+at the fixed end, and creation at the growing end. A proof would state the drift as a block rule with symbolic gaps
+(the shift rules in `lean/Sweeps.lean` are its pieces), then list the merger, absorption and creation events
+symbolically and check that none of them can put `11` in front of A.
+
+```sh
+gcc -O2 -o endwatch holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/c/endwatch.c
+./endwatch 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- 20000000000 L 1000000000 1000    # ~2.5 min
+gcc -O2 -o cvisits holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/c/cvisits.c
+./cvisits 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- 2000000000 > visits.txt && python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/cvisit_blocks.py visits.txt
+python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/endctl.py 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- 6 8 6         # ~1 min
+```
+
 ## For later
 
 Record the turning points of the passes and the defect positions; the t^0.6 growth suggests passes of geometrically distributed length.

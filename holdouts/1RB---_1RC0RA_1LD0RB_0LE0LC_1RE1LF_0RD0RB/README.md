@@ -63,6 +63,17 @@ in the wrong phase (mirrored for M2); no such configuration has been seen.
 
 Levels: kernel = checked by Lean's kernel; native = Lean with `native_decide`; trusted = a computation in this repository (C or Python) that is not formally verified; heuristic = an argument or an observation, not a proof.
 
+## The fixed end is abandoned (6 December 2026)
+
+The left end of the tape (cell -296) gets its last new cell at step 1,401,187,212 and the head is within
+1000 cells of it for the last time at step 1,402,328,250; in every window of 10^9 steps from 2·10^9 to 2·10^10 it stays
+at least 147,657 cells away (trusted, plain direct simulation,
+`holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/c/endwatch.c 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB 20000000000 L 1000000000 1000`). The same happens to the table-mate
+`1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---` after step 1,966,325,475, where the separators are seen to drift one block per cycle, odd ones toward the
+fixed end and even ones away from it, with all directions flipping when one is absorbed at the fixed end; see its
+README. A closed language for the fixed end alone cannot settle that machine (its window languages allow halts inside
+the tape), and the same is expected here.
+
 ## Further work
 
 Reduce the marker dynamics to a rule on the block list: which marker a sweep creates at the growing end, how a marker changes the blocks it passes, and when it freezes. With that, a list-level simulator would reach far beyond 10^11 steps and show whether a marker can ever meet A (M2: F) in the halting phase.
