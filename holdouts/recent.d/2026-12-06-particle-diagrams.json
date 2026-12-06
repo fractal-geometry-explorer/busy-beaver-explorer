@@ -1,0 +1,25 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "structure",
+ "title": "Particle diagrams for three families, drawn from their cycle-level models and checked against the machines",
+ "text": "tools/particles draws spacetime pictures of walls, runners, gliders and counter digits from the cycle-level models of the G01 glider pair, the (1110)^n particle system and the base-4 and base-5 wall counters, in one format with one viewer (pages/holdouts/particle-diagrams.html). For each of the 15 machines the model's rows equal a direct run of the machine at all 1,000 rows compared from step 10^6. The vsim.py model of the 0001-background counters turns out to be exact for the five base-5 wall-counter machines of leads item 10 as well, once the cost of crossing a background word is measured on their own tape.",
+ "rests": "computation (tools/particles/particles.py check; tools/tests/test_particles.py)",
+ "machines": [
+  "1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB",
+  "1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF",
+  "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE",
+  "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC",
+  "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---",
+  "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA",
+  "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---"
+ ]
+}

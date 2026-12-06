@@ -215,7 +215,15 @@ int main(int argc,char**argv){
     vector<ll> v=M.tokens(); data+=to_string(v.size()); for(ll x:v){ data+=' '; data+=to_string(x);} data+='\n';
     writeFile(ckdir+"/summary.txt",sums); writeFile(st,data);
     snprintf(buf,sizeof buf,"steps=%.4g cycles=%llu n000inside=%llu tokens=%zu\n",(double)M.steps,M.cycles,M.n000,v.size()); writeFile(ckdir+"/PROGRESS",buf); };
+  // optional frame dump for tools/particles (block lists at sweep starts): PMC_FRAMES=FILE, PMC_FRAME_FROM=STEPS,
+  // PMC_FRAME_EVERY=CYCLES, PMC_FRAME_MAX=N; each line "steps cycles ntokens tokens..." (tokens as in state.txt);
+  // the run stops after N frames.  Without PMC_FRAMES nothing changes.
+  const char* fr=getenv("PMC_FRAMES"); FILE* ff= fr? fopen(fr,"w") : 0;
+  double ffrom= getenv("PMC_FRAME_FROM")? atof(getenv("PMC_FRAME_FROM")) : 0;
+  u64 fevery= getenv("PMC_FRAME_EVERY")? strtoull(getenv("PMC_FRAME_EVERY"),0,10) : 1, fmax= getenv("PMC_FRAME_MAX")? strtoull(getenv("PMC_FRAME_MAX"),0,10) : 1000, fn=0, fseen=0;
   while((double)M.steps<target){
+    if(ff && (double)M.steps>=ffrom && fseen++%fevery==0){ vector<ll> v=M.tokens(); fprintf(ff,"%llu %llu %zu",M.steps,M.cycles,v.size()); for(ll x:v) fprintf(ff," %lld",x); fprintf(ff,"\n");
+      if(++fn>=fmax){ fclose(ff); printf("FRAMES %llu\n",fn); return 0; } }
     if((double)M.steps>=nextSum){ sums+=summary(M)+"\n"; nextSum*=pow(10.0,1.0/per); }
     if(!M.cycle()){ sums+="HALT in a local rule at cycle "+to_string(M.cycles)+" steps~"+to_string(M.steps)+"\n"; checkpoint(); writeFile(ckdir+"/RESULT.txt","HALT\n"); printf("HALT\n"); return 0; }
     if((M.cycles&1023)==0){ time_t now=time(0); if(now-lastck>=300 || now>=deadline-90){ checkpoint(); lastck=now; } }
