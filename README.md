@@ -42,6 +42,9 @@ Explorations of six-state Busy Beaver machines.
   attacks (`holdouts/rank.py`; the page, `RANKING.md` and `ranking.json` are built on main by the Pages workflow and
   not committed, like the holdout map, families and recent results: see
   [`holdouts/README.md`](holdouts/README.md#shared-pages-are-built-on-main-not-committed)).
+- [Equivalence map](https://fractal-geometry-explorer.github.io/busy-beaver-explorer/holdouts/equivalence-map.html): the
+  holdouts proved to halt together (with or without an open condition), the ties that failed, and the count of distinct
+  open questions left (`holdouts/equiv_map.py` from `holdouts/equivalences.json`; built on main, not committed).
 - [`tools/collatz/TRIAGE.md`](tools/collatz/TRIAGE.md): the 98 Collatz-like holdouts (family R15) sorted by their next
   step (halt hunt, outside proof, prove the map, decode, number theory), with long halt-hunt runs; interactive version
   with an in-browser map runner: [`pages/holdouts/collatz-family.html`](pages/holdouts/collatz-family.html).

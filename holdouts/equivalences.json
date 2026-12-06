@@ -1,0 +1,555 @@
+{
+ "_source": "Relations between BB(6) holdouts for the equivalence map (pages/holdouts/equivalence-map.html, built by holdouts/equiv_map.py). Each entry names machines whose halting questions are tied. kind: 'proved' (halt together, no condition), 'oneway' (one implies the other), 'conditional' (halt together under a stated open condition, the tie itself proved), 'parted' (a tie was tried and fails or cannot be proved from the tables), 'observed' (runs travel together, nothing proved). Mirrors holdouts/EQUIVALENCES.md; edit both. related.json adds same_run, slowed, same_tapes and same_table links as further evidence layers.",
+ "relations": [
+  {
+   "kind": "proved",
+   "machines": [
+    "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE",
+    "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC"
+   ],
+   "label": "F09 pair",
+   "how": "One tape is the other with one word inserted; a right-end window argument (RightEnd.lean) keeps the word out of the way.",
+   "rests": "Lean and Coq (busycoq PR #77)",
+   "date": "2026-11-17",
+   "src": "holdouts/EQUIVALENCES.md#pairs-whose-runs-differ-by-one-inserted-word-17-november-2026"
+  },
+  {
+   "kind": "proved",
+   "machines": [
+    "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
+    "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA"
+   ],
+   "label": "F10 doubling pair",
+   "how": "The first runs the second's run with every block of ones doubled; both round trips are one map on lists of block lengths.",
+   "rests": "Lean kernel (F10.halts_iff)",
+   "date": "2026-11",
+   "src": "holdouts/F10-doubling/README.md"
+  },
+  {
+   "kind": "proved",
+   "machines": [
+    "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD",
+    "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---"
+   ],
+   "label": "R04 pair",
+   "how": "Both run on one tape with a third symbol (a mark where one has 1 and the other 0); a 3-cell closed tape language shows a mark is read only where the two agree.",
+   "rests": "Lean kernel (R04.halts_iff); also Coq (Eqv_R04.v)",
+   "date": "2026-12-05",
+   "src": "holdouts/R04-pair/README.md"
+  },
+  {
+   "kind": "proved",
+   "machines": [
+    "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+    "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---"
+   ],
+   "label": "F03 pair",
+   "how": "DeepMind's word-run reductions of the two machines are the same text and the same macro step stepMacro; each machine halts exactly when the orbit of stepMacro reaches none.",
+   "rests": "Lean kernel on DeepMind's library with Mathlib (halts_iff_pair)",
+   "date": "2026-12-05",
+   "src": "tools/deepmind/wordrun/f03/README.md"
+  },
+  {
+   "kind": "oneway",
+   "machines": [
+    "1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---",
+    "1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---"
+   ],
+   "label": "one-way implication",
+   "how": "If the first halts, the second does (known before this search). Both are now decided: they halt.",
+   "rests": "Lean",
+   "date": "2026-11",
+   "src": "holdouts/EQUIVALENCES.md#count"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---",
+    "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---"
+   ],
+   "label": "T63 group (one_question)",
+   "how": "One table from four starts: the tapes differ only by periods 1010 at the left end, which the head crosses unchanged in C or D.",
+   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps.",
+   "rests": "Lean kernel (Lockstep.lean)",
+   "date": "2026-11-16",
+   "src": "holdouts/1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---/README.md"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---",
+    "1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---"
+   ],
+   "label": "T63 group (one_question)",
+   "how": "One table from four starts: the tapes differ only by periods 1010 at the left end, which the head crosses unchanged in C or D.",
+   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps.",
+   "rests": "Lean kernel (Lockstep.lean)",
+   "date": "2026-11-16",
+   "src": "holdouts/1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---/README.md"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---",
+    "1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---"
+   ],
+   "label": "T63 group (one_question)",
+   "how": "One table from four starts: the tapes differ only by periods 1010 at the left end, which the head crosses unchanged in C or D.",
+   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps.",
+   "rests": "Lean kernel (Lockstep.lean)",
+   "date": "2026-11-16",
+   "src": "holdouts/1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---/README.md"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---"
+   ],
+   "label": "F05 twin",
+   "how": "Same core, frame A, start A; the tables differ only in D1 and F0 (0LF / 0RE vs 0LF / 1LB), so the runs agree until D reads a 1, then meet again after 2 / 4 steps when the window 0 0 D>1 holds.",
+   "condition": "No F-entry outside the window 0 0 D>1 (every observed F-event is 1 0 0 0 D>1 1, to 10^200 steps).",
+   "rests": "Lean kernel (Twin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-twins-ten-pairs-with-one-question-each-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---"
+   ],
+   "label": "F05 twin",
+   "how": "Same core, frame A, start A; the tables differ only in D1 and F0 (0LF / 0LE vs 0LF / 1LA), so the runs agree until D reads a 1, then meet again after 22 / 2 steps when the window 1 0 0 0 D>1 1 holds.",
+   "condition": "No F-entry outside the window 1 0 0 0 D>1 1 (every observed F-event is 1 0 0 0 D>1 1, to 10^200 steps).",
+   "rests": "Lean kernel (Twin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-twins-ten-pairs-with-one-question-each-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---"
+   ],
+   "label": "F05 twin",
+   "how": "Same core, frame A, start A; the tables differ only in D1 and F0 (1LF / 0RE vs 1LF / 1LB), so the runs agree until D reads a 1, then meet again after 2 / 4 steps when the window 0 0 D>1 holds.",
+   "condition": "No F-entry outside the window 0 0 D>1 (every observed F-event is 1 0 0 0 D>1 1, to 10^200 steps).",
+   "rests": "Lean kernel (Twin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-twins-ten-pairs-with-one-question-each-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---"
+   ],
+   "label": "F05 twin",
+   "how": "Same core, frame A, start A; the tables differ only in D1 and F0 (1LF / 0LB vs 1LF / 1LD), so the runs agree until D reads a 1, then meet again after 4 / 2 steps when the window 0 0 D>1 holds.",
+   "condition": "No F-entry outside the window 0 0 D>1 (every observed F-event is 1 0 0 0 D>1 1, to 10^200 steps).",
+   "rests": "Lean kernel (Twin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-twins-ten-pairs-with-one-question-each-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---"
+   ],
+   "label": "F05 twin",
+   "how": "Same core, frame B, start C; the tables differ only in D1 and F0 (0LF / 1LB vs 1LF / 1RA), so the runs agree until D reads a 1, then meet again after 3 / 3 steps when the window 0 0 D>1 holds.",
+   "condition": "No F-entry outside the window 0 0 D>1 (every observed F-event is 1 0 0 0 D>1 1, to 10^200 steps).",
+   "rests": "Lean kernel (Twin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-twins-ten-pairs-with-one-question-each-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---"
+   ],
+   "label": "F05 twin",
+   "how": "Same core, frame B, start C; the tables differ only in D1 and F0 (0LF / 0LE vs 1LF / 0RC), so the runs agree until D reads a 1, then meet again after 16 / 2 steps when the window 1 0 0 0 D>1 1 holds.",
+   "condition": "No F-entry outside the window 1 0 0 0 D>1 1 (every observed F-event is 1 0 0 0 D>1 1, to 10^200 steps).",
+   "rests": "Lean kernel (Twin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-twins-ten-pairs-with-one-question-each-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---"
+   ],
+   "label": "F05 twin",
+   "how": "Same core, frame B, start C; the tables differ only in D1 and F0 (1LF / 0LB vs 1LF / 1LD), so the runs agree until D reads a 1, then meet again after 4 / 2 steps when the window 0 0 D>1 holds.",
+   "condition": "No F-entry outside the window 0 0 D>1 (every observed F-event is 1 0 0 0 D>1 1, to 10^200 steps).",
+   "rests": "Lean kernel (Twin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-twins-ten-pairs-with-one-question-each-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---"
+   ],
+   "label": "F05 twin",
+   "how": "Same core, frame G, start E; the tables differ only in D1 and F0 (0LF / 0LE vs 1LF / 0RC), so the runs agree until D reads a 1, then meet again after 16 / 2 steps when the window 1 0 0 0 D>1 1 holds.",
+   "condition": "No F-entry outside the window 1 0 0 0 D>1 1 (every observed F-event is 1 0 0 0 D>1 1, to 10^200 steps).",
+   "rests": "Lean kernel (Twin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-twins-ten-pairs-with-one-question-each-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---"
+   ],
+   "label": "F05 twin",
+   "how": "Same core, frame G, start E; the tables differ only in D1 and F0 (0LF / 0RE vs 0LF / 1LB), so the runs agree until D reads a 1, then meet again after 2 / 4 steps when the window 0 0 D>1 holds.",
+   "condition": "No F-entry outside the window 0 0 D>1 (every observed F-event is 1 0 0 0 D>1 1, to 10^200 steps).",
+   "rests": "Lean kernel (Twin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-twins-ten-pairs-with-one-question-each-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---"
+   ],
+   "label": "F05 twin",
+   "how": "Same core, frame G, start E; the tables differ only in D1 and F0 (1LF / 0LB vs 1LF / 1LD), so the runs agree until D reads a 1, then meet again after 4 / 2 steps when the window 0 0 D>1 holds.",
+   "condition": "No F-entry outside the window 0 0 D>1 (every observed F-event is 1 0 0 0 D>1 1, to 10^200 steps).",
+   "rests": "Lean kernel (Twin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-twins-ten-pairs-with-one-question-each-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---"
+   ],
+   "label": "F05 start twin",
+   "how": "One frame-A table started in A and in C; the start-C tape is the start-A tape with the word (10)^16 inside the first block, crossed unchanged twice a round.",
+   "condition": "RoundGood: the start-A run's first block never runs out during a round (at least 6 at all 505 left-end events checked, 278 F-events).",
+   "rests": "Lean kernel (StartTwin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---"
+   ],
+   "label": "F05 start twin",
+   "how": "One frame-A table started in A and in C; the start-C tape is the start-A tape with the word (10)^16 inside the first block, crossed unchanged twice a round.",
+   "condition": "RoundGood: the start-A run's first block never runs out during a round (at least 6 at all 524 left-end events checked, 200 F-events).",
+   "rests": "Lean kernel (StartTwin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---"
+   ],
+   "label": "F05 start twin",
+   "how": "One frame-A table started in A and in C; the start-C tape is the start-A tape with the word (10)^16 inside the first block, crossed unchanged twice a round.",
+   "condition": "RoundGood: the start-A run's first block never runs out during a round (at least 6 at all 520 left-end events checked, 292 F-events).",
+   "rests": "Lean kernel (StartTwin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---"
+   ],
+   "label": "F05 start twin",
+   "how": "One frame-A table started in A and in C; the start-C tape is the start-A tape with the word (10)^16 inside the first block, crossed unchanged twice a round.",
+   "condition": "RoundGood: the start-A run's first block never runs out during a round (at least 6 at all 577 left-end events checked, 192 F-events).",
+   "rests": "Lean kernel (StartTwin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---"
+   ],
+   "label": "F05 start twin",
+   "how": "One frame-A table started in A and in C; the start-C tape is the start-A tape with the word (10)^16 inside the first block, crossed unchanged twice a round.",
+   "condition": "RoundGood: the start-A run's first block never runs out during a round (at least 6 at all 566 left-end events checked, 240 F-events).",
+   "rests": "Lean kernel (StartTwin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---"
+   ],
+   "label": "F05 start twin",
+   "how": "One frame-A table started in A and in C; the start-C tape is the start-A tape with the word (10)^16 inside the first block, crossed unchanged twice a round.",
+   "condition": "RoundGood: the start-A run's first block never runs out during a round (at least 6 at all 546 left-end events checked, 193 F-events).",
+   "rests": "Lean kernel (StartTwin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---"
+   ],
+   "label": "F05 start twin",
+   "how": "One frame-A table started in A and in C; the start-C tape is the start-A tape with the word (10)^16 inside the first block, crossed unchanged twice a round.",
+   "condition": "RoundGood: the start-A run's first block never runs out during a round (at least 6 at all 58 (to 10^22 steps, `hybrid2.py`) left-end events checked, 21 F-events).",
+   "rests": "Lean kernel (StartTwin.lean, halt_together)",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE",
+    "1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA"
+   ],
+   "label": "F01 insertion pair",
+   "how": "One tape is the other with a word inserted (one copy of 1011011011 near the left end); the head crosses it unchanged.",
+   "condition": "GoodPair: the engine never eats back through all the blocks of the left part (94,671 crossings checked in 10^10 steps).",
+   "rests": "Lean kernel (TM/Insert.lean, halt_together)",
+   "date": "2026-11-17",
+   "src": "holdouts/EQUIVALENCES.md#pairs-whose-runs-differ-by-one-inserted-word-17-november-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
+    "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE"
+   ],
+   "label": "F11 insertion pair",
+   "how": "One tape is the other with a word inserted (01010101 about 440 cells from the right end); the head crosses it unchanged.",
+   "condition": "GoodPair: the word is never reached by the defect region (210,678 crossings checked in 10^10 steps).",
+   "rests": "Lean kernel (TM/Insert.lean, halt_together)",
+   "date": "2026-11-17",
+   "src": "holdouts/EQUIVALENCES.md#pairs-whose-runs-differ-by-one-inserted-word-17-november-2026"
+  },
+  {
+   "kind": "parted",
+   "machines": [
+    "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---",
+    "1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---"
+   ],
+   "label": "F08 insertion pair",
+   "how": "Inserted word 0101 in the tail of the pair counter. GoodPair fails at tail visit 101 (bounce 2.674·10^14). Both machines halt anyway (shok-ing/bb6, 1 Dec 2026).",
+   "rests": "computation",
+   "date": "2026-12-01",
+   "src": "holdouts/EQUIVALENCES.md#pairs-whose-runs-differ-by-one-inserted-word-17-november-2026"
+  },
+  {
+   "kind": "parted",
+   "machines": [
+    "1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---",
+    "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+   ],
+   "label": "F06 insertion pair",
+   "how": "One item 2 longer; the coupling breaks at sweep 72,734,792,369 (about 10^22 steps) in the item model, so GoodPair is false. Two questions again.",
+   "rests": "item model (not Lean)",
+   "date": "2026-11-17",
+   "src": "holdouts/EQUIVALENCES.md#trying-to-prove-goodpair-17-november-2026"
+  },
+  {
+   "kind": "parted",
+   "machines": [
+    "1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE",
+    "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD"
+   ],
+   "label": "mirror pair",
+   "how": "Pass maps agree except at odd events, where the halting tests run on different lists. Lean (Partner.lean) shows no argument from the tables alone can tie them.",
+   "rests": "Lean (Partner.lean)",
+   "date": "2026-11",
+   "src": "holdouts/EQUIVALENCES.md#the-mirror-pair-no-proof-from-the-tables"
+  },
+  {
+   "kind": "parted",
+   "machines": [
+    "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE",
+    "1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE"
+   ],
+   "label": "map pair",
+   "how": "Phase maps commute except at all-ones tapes, exactly where halting is decided, and the fatal lists never meet: at most one halts at a shared moment.",
+   "rests": "Lean (Phases.lean fatal lists)",
+   "date": "2026-11",
+   "src": "holdouts/EQUIVALENCES.md#trying-to-prove-goodpair-17-november-2026"
+  },
+  {
+   "kind": "parted",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---"
+   ],
+   "label": "F05 A/C pair (parts)",
+   "how": "Same first rounds as the start twins, but the start-A run's first block runs out and the runs part, so RoundGood is false and no StartTwin.lean exists.",
+   "rests": "computation",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
+  },
+  {
+   "kind": "parted",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---"
+   ],
+   "label": "F05 A/C pair (parts)",
+   "how": "Same first rounds as the start twins, but the start-A run's first block runs out and the runs part, so RoundGood is false and no StartTwin.lean exists.",
+   "rests": "computation",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
+  },
+  {
+   "kind": "parted",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---"
+   ],
+   "label": "F05 A/C pair (parts)",
+   "how": "Same first rounds as the start twins, but the start-A run's first block runs out and the runs part, so RoundGood is false and no StartTwin.lean exists.",
+   "rests": "computation",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
+  },
+  {
+   "kind": "parted",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---"
+   ],
+   "label": "F05 A/C pair (parts)",
+   "how": "Same first rounds as the start twins, but the start-A run's first block runs out and the runs part, so RoundGood is false and no StartTwin.lean exists.",
+   "rests": "computation",
+   "date": "2026-11-18",
+   "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
+  },
+  {
+   "kind": "observed",
+   "machines": [
+    "1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---"
+   ],
+   "label": "hash-screen pair",
+   "how": "Shared sampled tapes; ran together 3·10^5 steps, re-syncing locally after 1131 breaks. No closed re-sync language found.",
+   "rests": "evidence",
+   "date": "2026-11",
+   "src": "holdouts/EQUIVALENCES.md#results"
+  },
+  {
+   "kind": "observed",
+   "machines": [
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---"
+   ],
+   "label": "hash-screen pair",
+   "how": "Shared sampled tapes; ran together 3·10^5 steps, re-syncing locally after 2 breaks. No closed re-sync language found.",
+   "rests": "evidence",
+   "date": "2026-11",
+   "src": "holdouts/EQUIVALENCES.md#results"
+  },
+  {
+   "kind": "observed",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---"
+   ],
+   "label": "hash-screen pair",
+   "how": "Shared sampled tapes; ran together 3·10^5 steps, re-syncing locally after 1110 breaks. No closed re-sync language found.",
+   "rests": "evidence",
+   "date": "2026-11",
+   "src": "holdouts/EQUIVALENCES.md#results"
+  },
+  {
+   "kind": "observed",
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---"
+   ],
+   "label": "hash-screen pair",
+   "how": "Shared sampled tapes; ran together 3·10^5 steps, re-syncing locally after 1111 breaks. No closed re-sync language found.",
+   "rests": "evidence",
+   "date": "2026-11",
+   "src": "holdouts/EQUIVALENCES.md#results"
+  },
+  {
+   "kind": "observed",
+   "machines": [
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---"
+   ],
+   "label": "hash-screen pair",
+   "how": "Shared sampled tapes; ran together 3·10^5 steps, re-syncing locally after 2 breaks. No closed re-sync language found.",
+   "rests": "evidence",
+   "date": "2026-11",
+   "src": "holdouts/EQUIVALENCES.md#results"
+  },
+  {
+   "kind": "observed",
+   "machines": [
+    "1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD0LC_0RC---",
+    "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---"
+   ],
+   "label": "hash-screen pair",
+   "how": "Shared sampled tapes; ran together 3·10^5 steps, re-syncing locally after 136 breaks. No closed re-sync language found.",
+   "rests": "evidence",
+   "date": "2026-11",
+   "src": "holdouts/EQUIVALENCES.md#results"
+  },
+  {
+   "kind": "observed",
+   "machines": [
+    "1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD0LC_0RC---",
+    "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---"
+   ],
+   "label": "hash-screen pair",
+   "how": "Shared sampled tapes; ran together 3·10^5 steps, re-syncing locally after 25030 breaks. No closed re-sync language found.",
+   "rests": "evidence",
+   "date": "2026-11",
+   "src": "holdouts/EQUIVALENCES.md#results"
+  },
+  {
+   "kind": "observed",
+   "machines": [
+    "1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---",
+    "1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF"
+   ],
+   "label": "hash-screen pair",
+   "how": "Shared sampled tapes; ran together 3·10^5 steps, re-syncing locally after 31213 breaks. No closed re-sync language found.",
+   "rests": "evidence",
+   "date": "2026-11",
+   "src": "holdouts/EQUIVALENCES.md#results"
+  },
+  {
+   "kind": "observed",
+   "machines": [
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---",
+    "1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---"
+   ],
+   "label": "hash-screen pair",
+   "how": "Shared sampled tapes; ran together 3·10^5 steps, re-syncing locally after 25565 breaks. No closed re-sync language found.",
+   "rests": "evidence",
+   "date": "2026-11",
+   "src": "holdouts/EQUIVALENCES.md#results"
+  }
+ ]
+}

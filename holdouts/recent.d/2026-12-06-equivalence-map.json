@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "structure",
+ "title": "Equivalence map: which holdouts share one halting question",
+ "text": "A new page draws every tie of EQUIVALENCES.md as a graph: the four pairs proved to halt together (F09, F10, R04 and the new F03 pair), the ties proved under one open condition (F05 twins and start twins, the T63 group, the F01 and F11 insertion pairs) with their conditions, and the ties that failed. It counts from each holdout's current decision, including 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---: 496 open machines are 492 distinct questions, and 471 if the proved conditions hold.",
+ "rests": "bookkeeping over proved results (Lean kernel for the ties)",
+ "machines": [
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+  "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---"
+ ]
+}

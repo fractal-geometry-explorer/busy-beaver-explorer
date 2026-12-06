@@ -7,5 +7,6 @@ pages/holdouts/index.html
 pages/holdouts/families.html
 pages/holdouts/recent.html
 pages/holdouts/ranking.html
+pages/holdouts/equivalence-map.html
 holdouts/ranking.json
 holdouts/RANKING.md

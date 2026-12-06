@@ -129,7 +129,16 @@ class TestHoldouts(unittest.TestCase):
         build_pages.build_index()
         build_overview.build()
         rank.main()
-        for p in ("index.html", "families.html", "recent.html", "ranking.html"):
+        import equiv_map
+        listed = {r["machine"] for r in gen.load_triage()}
+        for r in equiv_map.load_relations():
+            self.assertIn(r["kind"], ("proved", "oneway", "conditional", "parted", "observed"), r["label"])
+            for k in ("label", "how", "rests", "src"):
+                self.assertIn(k, r, r["label"])
+            for M in r["machines"]:
+                self.assertTrue(M in listed, f"{r['label']}: {M} is not a holdout")
+        equiv_map.build()
+        for p in ("index.html", "families.html", "recent.html", "ranking.html", "equivalence-map.html"):
             self.assertTrue(os.path.getsize(os.path.join(build_pages.PAGES, p)) > 1000, p)
 
 

@@ -6,6 +6,10 @@ with another start, the same run, slowed copies, the same tapes up to a shift or
 No new pair could be proved cheaply, so 552 distinct open questions remain.** The tools stay in `tools/` for later
 use.
 
+The [equivalence map](https://fractal-geometry-explorer.github.io/busy-beaver-explorer/holdouts/equivalence-map.html)
+draws every tie on this page as a graph and keeps the count current (`holdouts/equiv_map.py`, from `holdouts/equivalences.json`;
+edit that file too when a tie is added here).
+
 **Update.** A later proof, not a cheap one, does link one pair: `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA` halts
 from blank tape if and only if `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA` does (`F10.halts_iff`, kernel only, in
 [`F10-doubling/`](F10-doubling/README.md)). The first runs the second's run with every block of ones doubled; the
