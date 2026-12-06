@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "The carry-junk pair runs to round 15,000,000 with no 111",
+ "text": "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB--- and 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---: the deficit word pass, run from round 12,000,000 to 15,000,000 as a restartable long-run job, meets no 111. Sixteen more junk events occurred, all of the safe shape (doubler, then 000 with 2 visits), making 82 in 15,000,000 rounds. The word is now 93,217,927 cells long.",
+ "rests": "trusted computation (c/piperun.c, c/piperun_driver.py)",
+ "machines": [
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---",
+  "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---"
+ ]
+}

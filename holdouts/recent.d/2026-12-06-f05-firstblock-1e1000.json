@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "The six F05 start-A runs to 10^1000 steps",
+ "text": "The six start-A machines of the F05 start-twin pairs were run with the exact block-list map to 10^1000 steps (about 2,500 to 3,000 returns to the left end each): no halt, every F-event of the proved harmless kind. The first block of the list, the quantity RoundGood depends on, stays fixed for hundreds of events at a time; it changed only when block 2 ran out, which with a first block of 8 or less happened just four times after the start: once in 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB--- (harmless), once in 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC--- (where the start twins part, near 10^335 steps) and twice in 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA--- (6 to 4 near 10^475, then 73,256,598 near 10^983). This agrees with a separate run by another method at every event named.",
+ "rests": "trusted computation (py/firstblock.py on py/hybrid.py, data/firstblock_1e1000.json)",
+ "machines": [
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---"
+ ]
+}

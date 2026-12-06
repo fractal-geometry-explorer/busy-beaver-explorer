@@ -458,6 +458,27 @@ shared list of event 2,898; `f05-roundgood/fwd2.py`; event numbers count the fir
 first block of 73 million that pair is safe for a very long time. The six pairs other than the 1LC--- one remain
 conditional, and their condition is open in the sense above.
 
+**The start-A runs alone to 10^1000 (6 December 2026).** A second, independent pass ran each of the six start-A
+machines with the exact block-list map (`py/hybrid.py`, through the resumable driver `py/firstblock.py`) to the first
+left-end event at or after 10^1000 steps, logging the first block and every round in which block 2 runs out
+(`data/firstblock_1e1000.json` in the 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA--- folder, `py/firstblock_summary.py`).
+None halts, and every F-event reads 0 in one of the two proved contexts (953 to 1,583 F-events per machine). Block 2
+runs out with a first block of 8 or less only at the events already listed above (counting the first event as 1):
+
+| start A | events to 10^1000 | first block (from event 15) | run-outs of block 2 with b1 ≤ 8 after event 15 |
+|---|---|---|---|
+| 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA--- | 2,557 | 6 throughout | none |
+| 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB--- | 2,623 | 9,078, then 9,074 from event 387 (10^141) | none |
+| 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB--- | 2,503 | 6, then 758 from event 33 | event 32 (b1 = 6, b2 = 4, merges) |
+| 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC--- | 2,872 | 4, then 223,588 from event 984 | event 983 (b1 = 4, b2 = 8: the parting) |
+| 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA--- | 2,973 | 6, 4 from event 1,386, 73,256,598 from event 2,913 | events 1,385 (b1 = 6, b2 = 18) and 2,912 (b1 = 4, b2 = 4) |
+| 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB--- | 2,782 | 310, 306 from event 41, 304 from event 163 | none |
+
+The two passes agree on every event named here (the event numbers, the lists at the parting, the 73,256,598). So to
+10^1000 the margin is: two pairs (0RA---, 1RA---) spend long stretches at a first block of 6 or 4, and in 10^1000
+steps block 2 ran out at such a small first block only four times in all six runs; the next one decides, by the
+residue table above.
+
 **What it means.** Like the ten twins above, these are conditional: `Halts X ↔ Halts Y` is proved under a condition on
 one run that is itself open. But the condition says only that the start-A run's first block never runs out during a
 round, a fact any non-halting proof along the F05 plan has to establish anyway. Two of the pairs join twin classes
