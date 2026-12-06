@@ -82,12 +82,37 @@ Lean also has: the halting configurations and 10^7 steps (`lean/Blank.lean`), an
 blocks of 1s in both directions, for any length (`lean/Shifts.lean`, kernel). Simulation: no halt in 10^11 steps
 (`tmrun`).
 
+## Is there a mod-2^t obstruction?
+
+A proof of non-halting along the lines "the value carried onto the leftmost digit is never 2^t - 1 because its low
+bits are constrained" would need the map to avoid all-ones residues for some structural reason. Tested with
+`py/obstruction.py` (6 December 2026); **no such reason shows up**:
+
+* **The real orbit.** Of the 29 values carried onto the leftmost digit (up to 9·10^52 steps), the numbers with at least
+  t = 1, 2, 3, 4, 5, 6 trailing 1s are 12, 8, 6, 2, 1, 0; a fair coin gives 14.5, 7.3, 3.6, 1.8, 0.9, 0.5. Nothing is
+  avoided; if anything there are slightly more trailing 1s than chance.
+* **The map from other starts.** From 1,081,878 random digit lists (1 to 5 digits of 1 to 200, up to 6 visits of the
+  left end each) the map halts 15,584 times; the coin model (a b-bit value is all ones with chance 2^-(b-1)) predicts
+  14,725. Halting values seen include 4095 and 16383. The trailing 1s of all 4.55 million values are geometric (each
+  count about half the previous one, up to 10 trailing 1s). Starts that are real-orbit configurations with one digit
+  moved by 1 to 5 give the same geometric law. So the map itself carries no residue constraint: any proof has to use
+  something special about this orbit.
+* **A second way not to halt, closed for this orbit.** In 37% of the random starts some digit becomes *stuck*: the wave
+  values arriving there become periodic and all even, so no wave passes it again and the start never halts (a finite,
+  checkable certificate). In the real orbit the wave values on each of the lowest 11 digits are periodic after a
+  short transient, with periods 4, 4, 4, 12, 28, 28, 28, 60, 132, 340, 700 (in waves) and about half of them odd in
+  each period (`py/obstruction.py periods`): the periods roughly double per digit, so a stuck digit higher up is not
+  to be expected either.
+
+The halting question therefore looks Collatz-like in the strict sense: the low bits of the carried values behave like
+coin flips, and the expected number of halts from now on is about 10^-8 (heuristic, as above).
+
 ## Next steps
 
 * `py/fast.py` runs out of memory after about 30 visits of the left end (the memo of the deep levels grows); a
   bounded memo would push the range further.
-* Look for structure in the values carried onto the leftmost digit (they are not random: the map is deterministic);
-  any invariant that keeps them away from `2^t - 1` would prove non-halting.
+* Structure in the values carried onto the leftmost digit: a residue obstruction is ruled out above, so an invariant
+  that keeps them away from `2^t - 1` would have to use more of this orbit than its residues.
 
 ## First look
 
@@ -110,6 +135,7 @@ start, 30,165 right), 42,644 ones.
 python3 holdouts/1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/py/rules.py > /tmp/Rules.lean   # regenerates lean/Rules.lean
 python3 holdouts/1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/py/model.py check 5e7           # the map against the run
 python3 holdouts/1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/py/fast.py 25                   # visits of the left end
+python3 holdouts/1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/py/obstruction.py orbit          # trailing 1s at the left end (also: random 60, periods)
 ```
 
 <!-- related machines: written by holdouts/related.py -->

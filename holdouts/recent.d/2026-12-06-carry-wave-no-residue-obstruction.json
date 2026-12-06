@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "negative",
+ "title": "Halving carry wave twins: no mod-2^t obstruction",
+ "text": "1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF and its twin 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF halt exactly when the value carried onto the leftmost digit is 2<sup>t</sup>&minus;1 (Lean). Tested whether those values avoid all-ones residues for a structural reason: they do not. The 29 values of the real orbit have coin-flip trailing 1s, and the same map started from 1,081,878 random digit lists halts 15,584 times where the coin model predicts 14,725. A second, provable way not to halt (a digit where every arriving wave is even) occurs in 37% of random starts, but the real orbit's lowest 11 digits are periodic with about half the waves odd (<code>py/obstruction.py</code>).",
+ "rests": "trusted",
+ "machines": [
+  "1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF",
+  "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF"
+ ]
+}

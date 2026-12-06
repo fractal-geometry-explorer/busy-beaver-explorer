@@ -40,6 +40,12 @@ step counts). Iterated with `py/fast.py`: 29 visits of the left end of the tape 
 the chance is below 2^-80. Also in Lean: the halting configurations and 10^7 steps (`lean/Blank.lean`) and the shift
 rules for blocks of 1s (`lean/Shifts.lean`).
 
+## Is there a mod-2^t obstruction?
+
+The digit map and its start are the twin's, so the test there applies unchanged: no residue obstruction (the values
+at the left end have coin-flip trailing 1s, random starts halt at the rate chance predicts). See
+[the twin's README](../1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/README.md#is-there-a-mod-2t-obstruction).
+
 ## Next steps
 
 As for the twin: structure in the values that reach the left end, or a longer run with a bounded memo.
