@@ -14,6 +14,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", "..", "..", ".."))
 A = "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---"
 B = "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---"
 PR61 = "https://github.com/google-deepmind/cryptids/pull/61"
+BUSYCOQ_PR = "https://github.com/ccz181078/busycoq/pull/131"
 SRC = "https://github.com/fractal-geometry-explorer/busy-beaver-explorer/tree/main/tools/deepmind/wordrun/f03"
 ASOF = "Status as of 5 December 2026."
 MARK = "<b>Update, 5 December.</b> Lean proves"
@@ -37,7 +38,9 @@ def section(me, other):
         f" only: F0 is <code>{f0}</code> here and <code>{f0o}</code> there. Lean proves that the two halting questions"
         f" are one question (<code>halts_iff_pair</code>, checked by Lean's kernel on DeepMind's library with"
         " Mathlib, standard axioms only). Neither question is answered yet. Whatever is proved about one machine"
-        " (that it halts, or that it never does) now holds for the other.</p>",
+        " (that it halts, or that it never does) now holds for the other. The same equivalence is also proved in"
+        " Rocq for the busycoq library (theorem <code>F03.eqv</code> in"
+        f" <code>verify/Eqv_F03.v</code>, <a href=\"{BUSYCOQ_PR}\">busycoq PR 131</a>, open as of 6 December 2026).</p>",
 
         "<p><b>A reduction by Google DeepMind.</b> The proof does not use the word-and-counter description above. It"
         f' reuses a reduction published by Google DeepMind in their <a href="{PR61}">cryptids repository, PR 61</a>'
