@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine is a base-5 counter written as walls in a sea of <code>1000</code> blocks (described below; its one-sweep and carry rules are proved in Lean). It can halt only during a rare event, the merger of two walls; every merger type tried symbolically (both walls in any of their six shapes, 0 to 2 blocks apart) ends without halting, and the C simulator finds no halt in the first 10<sup>10</sup> steps. A proof would have to cover every merger and edge event; that has not been done.",
+  "<b>The question is open.</b> The machine is a base-5 counter written as walls in a sea of <code>1000</code> blocks (described below; its one-sweep and carry rules are proved in Lean). It can halt only during a rare event, the merger of two walls; a merger is harmless when its neighbouring gaps are not small (next gap at least 4, left gap at least 12 blocks, by symbolic runs of every merger type), but the same mergers halt when a neighbour is close, so the question is whether two mergers ever happen close together, and the C simulator finds no halt in the first 10<sup>10</sup> steps. A proof would have to show that mergers never come close together; that has not been done.",
   "<b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 1.9&middot;10<sup>200</sup> steps without a halt."
  ],
  "claims": [
@@ -94,10 +94,16 @@
    "where": "<code>py/walls.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "Ten merger rules",
+   "text": "From each merger entry (first wall <code>1001</code> or <code>10010</code>, one block <code>1000</code>, second wall in any shape, then at least 8 blocks), for every length of the first run and of the next gap and every tape beyond, the machine runs 1 to 10 sweeps back to the ordinary wall form without a halt: 10 of the 12 entries. The other two (<code>1001 1000 10011</code>, <code>10010 1000 1001100</code>) also carry into the next wall; their symbolic runs are in the table but their Lean proofs take minutes each and are not in the file.",
+   "where": "<code>merge_w0_w0</code> &hellip; <code>merge_w4_z</code>, <code>lean/Mergers.lean</code>"
+  },
+  {
    "level": "trusted",
-   "title": "The mergers tried end without a halt",
-   "text": "A symbolic run (head, literal cells and repeated blocks with variable counts, any tape R beyond) from <code>0^&infin; D&gt; (1000)^(x+3) W₁ (1000)^g W₂ (1000)^(y+6) W₃ (1000)^(z+4) R</code>, for each of the 36 pairs of shapes W₁, W₂ and each gap g = 0, 1, 2: 108 of the 108 cases return to the ordinary form without a halt, and none halts. It is evidence, not a proof: mergers deeper in the tape have another wall near on the left, and the edge events (a wall reaching the right end, the overflow) are not covered.",
-   "where": "<code>py/collisions.py</code>"
+   "title": "The merger table: harmless only when the neighbours are far",
+   "text": "Symbolic runs (<code>py/merger_table.py in the folder of 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---</code>, bbtools.symtm; the gaps written as exact numbers or as N plus a symbolic count, any tape beyond) of a merger of two walls, for all 36 pairs of shapes, the walls 0 to 2 blocks apart and any of the six shapes beyond: with the merging pair at the left end, it returns to the ordinary wall form without a halt when the next gap is 4 or more blocks (648 of 648 cases for 4, 5, 6, 7 and for every gap of at least 8; at 3 blocks 4 cases halt); a merger deeper in the tape, with another wall on its left, is harmless when that wall is 12 or more blocks (1,296 of 1,296 cases for 12 to 15 and for every gap of at least 16; at 11 blocks 6 cases halt, at 9 blocks 78). Close neighbours do make it halt, and so do ordinary-looking tapes: random wall tapes with every gap at least 8 halt in 13 of 400 cases within 2&middot;10<sup>7</sup> steps, always through two mergers close together. So no table of single mergers can close: the machine halts only if some merger happens while a neighbouring gap is small, which is the family's drift condition (two exceptional events close together) in wall language.",
+   "where": "<code>py/merger_table.py in the folder of 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---</code> (<code>table</code>, <code>random</code>)"
   },
   {
    "level": "trusted",
