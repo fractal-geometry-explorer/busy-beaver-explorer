@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA: the Lean proof no longer needs native_decide",
+ "text": "nonhalt_kernel is the same proof as nonhalt with every computation checked by the Lean kernel alone: the twelve cycle rules, the arrival from blank tape (5,037,044 executor moves) and one period of the growth cycle (5,581,714 moves), in 2,125 pieces of at most 5,000 moves checked by decide +kernel and glued by run_trans. #print axioms: propext, Quot.sound. 72 minutes on 4 cores.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA"
+ ]
+}
