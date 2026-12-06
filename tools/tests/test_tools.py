@@ -29,6 +29,7 @@ import build_status  # noqa: E402
 import explainer_status  # noqa: E402
 import build_explainer  # noqa: E402
 import syncpair  # noqa: E402
+import dedupe_assets  # noqa: E402
 
 THIS = "1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB"
 HOLDOUT = "1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE"
@@ -820,6 +821,32 @@ class TestCjump(unittest.TestCase):
             self.assertEqual((d.steps, d.head, d.state), (st, h, s))
             self.assertEqual(d.seg(lo, lo + len(cells)), cells)
             self.assertFalse(any(d.seg(d.lo - 8, lo)) or any(d.seg(lo + len(cells), d.hi + 8)))
+
+
+class TestDedupeAssets(unittest.TestCase):
+    """tools/pages/dedupe_assets.py: shared inline blocks move to assets/, everything else stays as it was."""
+
+    def test_rewrite(self):
+        js, css = "var x = 1;" * 200, "body{color:red}" * 100
+        page = (f"<style>{css}</style><style media=print>{css}</style><!-- <script>{js}</script> -->"
+                f'<script type="application/json" id="d">{js}</script><script id="engine">{js}</script><p>x</p>')
+        with tempfile.TemporaryDirectory() as d:
+            for sub in ("a", "b/c", "b/e"):
+                os.makedirs(os.path.join(d, sub))
+                with open(os.path.join(d, sub, "p.html"), "w") as f:
+                    f.write(page)
+            dedupe_assets.main([d])
+            self.assertEqual(sorted(os.listdir(os.path.join(d, "assets"))),
+                             sorted([dedupe_assets.asset_name("script", js), dedupe_assets.asset_name("style", css)]))
+            with open(os.path.join(d, "b/c/p.html")) as f:
+                out = f.read()
+            self.assertIn(f'<script id="engine" src="../../assets/{dedupe_assets.asset_name("script", js)}"></script>', out)
+            self.assertIn(f'<link rel="stylesheet" href="../../assets/{dedupe_assets.asset_name("style", css)}">', out)
+            self.assertIn(f"<style media=print>{css}</style>", out)
+            self.assertIn(f"<!-- <script>{js}</script> -->", out)
+            self.assertIn(f'<script type="application/json" id="d">{js}</script>', out)
+            with open(os.path.join(d, "assets", dedupe_assets.asset_name("script", js))) as f:
+                self.assertEqual(f.read(), js)
 
 
 if __name__ == "__main__":

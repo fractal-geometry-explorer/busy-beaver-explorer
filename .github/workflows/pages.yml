@@ -30,6 +30,8 @@ jobs:
         run: |
           python3 holdouts/build_pages.py --index-only
           cp holdouts/RANKING.md holdouts/ranking.json pages/holdouts/
+      - name: Share the inline scripts and styles many pages repeat (about halves the upload)
+        run: python3 tools/pages/dedupe_assets.py pages
       - uses: actions/upload-pages-artifact@v4
         with:
           path: pages
