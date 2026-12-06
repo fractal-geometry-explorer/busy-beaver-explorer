@@ -104,9 +104,9 @@ FAMILIES = [
                    "(the detour through F) that reads a 1.",
          known="Lean proves the visit law, its closed form and a conservation law for all 40 on each machine's own "
                "table (`Family.lean` in each folder); the exact block-list map ran 37 of them to 10^200 steps, every "
-               "F-event reading 0. The same-run step is done: ten twin pairs and seven start-twin pairs "
-               "(`EQUIVALENCES.md`; `Twin.lean`, `StartTwin.lean`) put 31 of the 40 into 14 classes, so the 40 are "
-               "23 questions, and a recheck of all 40 block lists at every left-end event to 10^30 steps "
+               "F-event reading 0. The same-run step is done: ten twin pairs and six start-twin pairs "
+               "(`EQUIVALENCES.md`; `Twin.lean`, `StartTwin.lean`) put 29 of the 40 into 13 classes, so the 40 are "
+               "24 questions (a seventh start-twin pair parts at about 2.3·10^335 steps), and a recheck of all 40 block lists at every left-end event to 10^30 steps "
                "(21 November) found no further pair: the twelve start-E machines part from each other and from "
                "the start-A ones by the sixth left-end event.",
          technique="One invariant on the shared core: show that an F-event never reads 1, i.e. that the drift "
@@ -307,7 +307,7 @@ PENDING = dict(
 
 # One line per family for the ranking table.
 SHORT = {
-    "R01": "one drift invariant on the shared core (same-run step done: 40 machines, 23 questions)",
+    "R01": "one drift invariant on the shared core (same-run step done: 40 machines, 24 questions)",
     "R02": "automaton invariant for the word map P alone, plus the clock lemma in Lean",
     "R03": "shared Lean library for the core, then exact block-list runs to hunt halts",
     "R04": "halt hunting with exact odometer jumps (PR 83 / 89 method)",
@@ -495,7 +495,7 @@ def write_md(out, rows):
     n = {f["id"]: len(f["machines"]) for f in fams}
     w(f"2. **R01, the F05 core** ({n['R01']} machines). The largest family by far, with its whole macro structure already "
       "proved in Lean on all 40 core tables. One invariant on the drift settles all of them. The equivalence step is "
-      "done (the 40 are 23 questions); the invariant itself looks like a Collatz-type statement, so the odds are low.")
+      "done (the 40 are 24 questions); the invariant itself looks like a Collatz-type statement, so the odds are low.")
     w(f"3. **R02, clock and word** ({n['R02']} machines on six tables). The clock lemma is in Lean for six; what is left is "
       "a finite-state question about one word map per machine, which an automaton search on the word alone "
       "can answer far more cheaply than the whole-tape search that failed.")
