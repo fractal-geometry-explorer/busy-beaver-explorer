@@ -114,6 +114,10 @@ table `1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA`, started in state C, halts.
 How the 39 machines that DeepMind's stack reductions list as later decided were actually settled, and a recipe for taking
 a stack reduction to a decision: [`STACK_REDUCTION_TO_DECISION.md`](STACK_REDUCTION_TO_DECISION.md).
 
+What DeepMind's newer reductions (segmented, one-sided word-stack, word-run and odometer; 226 open holdouts) show: their
+shapes, how they match our families, a screen for machines with the same reduced system (one new candidate pair) and
+a plain-Lean simulator for 75 of them: [`DEEPMIND_NEW_REDUCTIONS.md`](DEEPMIND_NEW_REDUCTIONS.md).
+
 ## Proofs and labels from outside
 
 `external.json` holds, for every machine, what is known from outside its own ledger: Rocq proofs in open pull requests

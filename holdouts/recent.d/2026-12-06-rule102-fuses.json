@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "The rule-102 machines: a halt at the right end needs a fuse",
+ "text": "In the right-end layer of the six rule-102 machines, away from the last few tokens only four kinds of token occur, and the touching single 1 that a halt needs is only made at the very end. A halt needs a fuse: an even group of size 2 mod 4 runs, in one visit, through the groups of size 3 mod 4 after it and halts the machine if it stops on the 1 in front of a touching 1. In 300,000 tails reached with every parity input no fuse is lined up, so a proof has to track the group sizes mod 4.",
+ "rests": "Exhaustive breadth-first search of the right-end model (C round trip), 300,000 tails per table",
+ "machines": [
+  "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---",
+  "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE",
+  "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE",
+  "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---",
+  "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
+  "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---"
+ ]
+}

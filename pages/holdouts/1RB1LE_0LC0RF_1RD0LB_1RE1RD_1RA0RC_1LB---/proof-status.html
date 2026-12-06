@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 4 December 2026.</p>
+    <p class="asof">Status as of 6 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -172,6 +172,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/endlayer.py</code>, <code>c/endtails.c</code></p>
       </div>
       <div class="card">
+        <h3>Particles and fuses at the right end</h3>
+        <p>Over 300,000 tails reached from the start with every parity input (the same counts for both tables): at least 7 tokens from the end only four kinds of token occur (odd groups, even groups, <code>3_0</code>, <code>3_2</code>) in a short list of neighbourhoods; the touching single 1 that a halt needs is born only at the end (or near the front of a short tail) and the nearest even group before it is at least 5 tokens away. A halt needs a <i>fuse</i>: an even group of size 2 (mod 4) runs, in one visit, through the groups of size 3 (mod 4) after it (one nested double each) and halts the machine if it stops on the 1 in front of a touching 1. No such fuse is lined up in any of the 300,000 tails. So any invariant has to see the sizes of the groups mod 4.</p>
+        <p class="where"><code>py/fuses.py</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 36,588 cells have been visited and 21,207 of them hold a 1.</p>
         <p class="where"><code>holdouts/triage.json</code></p>
@@ -244,7 +249,8 @@ python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/ca.py | diff - hol
 python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/ca_check.py 200000000   # the XOR rule on the run, all six machines
 python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endrules.py | diff - holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/lean/EndRules.lean   # EndRules.lean is current
 python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlayer.py check 1e8   # the end-layer model on all six machines
-python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlaws.py check 30000   # the recursive laws of the round trip against G</code></pre>
+python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlaws.py check 30000   # the recursive laws of the round trip against G
+python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/fuses.py stats 300000   # particles, 1_0 births and fuses on all six machines</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB1LE_0RC1RC: the leaf-versus-block order bit removes the closure search's halts but does not close it",
+ "text": "The only halts the closure search finds come from a leaf countdown outlasting the block it uses. Assuming the order bit (a leaf that dies on a block leaves at least 5 ones, true at every checkpoint of the real run to 10^14 steps) removes all of them in 1 million abstract configurations, but the set still grows at the same rate as without the bit (2.25 million configurations, not closed). The growth comes from the far tape, so a certificate needs a coarser view there as well as a proof of the bit.",
+ "rests": "computation (py/closure_bit.py, an assumption-based search; not a proof)",
+ "machines": [
+  "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB"
+ ]
+}
