@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "The lone-top sibling's end of counter, proved in Coq",
+ "text": "For 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA, Coq now proves its own form of the one rule of busycoq's translated-counter argument that fails for it: the end of a lone counter needs 8 blank cells (busycoq's machine needs 7) and leaves 0^10 1^9 0 1^7. The other 31 tape rules are proved for this table too. A FAR certificate was tried and dropped: the best hand-built automaton has 1.1 million states and still reaches a false halt after 165 million events.",
+ "rests": "Coq (busycoq BB6 69c20cb, closed under the global context) for the rules; FAR closure runs for the negative result",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA"
+ ]
+}

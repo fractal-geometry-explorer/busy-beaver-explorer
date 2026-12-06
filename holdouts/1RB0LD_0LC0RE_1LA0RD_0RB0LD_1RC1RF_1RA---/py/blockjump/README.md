@@ -54,3 +54,6 @@ per near-miss with 12 cells before and 13 from the E cell, `JE1` the E1s inside 
 ```sh
 python3 run.py 1e300 log.txt results/tape_3.02e119.txt     # continue from the end of that run
 ```
+
+A copy that takes any machine as a parameter, and its run on all open holdouts, is in `tools/py/blockjump/`
+(`SWEEP.md` there).
