@@ -144,6 +144,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>If the twin's list machine never fails from the first right turn (the hypothesis of the twin's <code>not_halts_of_arun</code>), then neither this machine nor the twin halts from blank tape. The proof runs the twin's own list-machine files, copied unchanged, on a <em>watched twin</em>: the twin's table with a seventh state G after <code>B&gt; 0</code> that halts on a 1, so it halts exactly at a break. With <code>Twin.lean</code> (this machine follows the twin until a break), no break means no halt for either.</p>
         <p class="where"><code>not_halts_of_arun</code>, <code>noBreak_of_watched</code>, <code>lean/NoBreak.lean</code>; <code>lean/watch/*.lean</code> (written by <code>py/port_watch.py</code>)</p>
       </div>
+      <div class="card">
+        <h3>One bounce is one row of Pascal's triangle mod 2 (Lean, no assumption)</h3>
+        <p>Proved from this machine's own table, with no break hypothesis: at a right turn (E on a frozen block <code>1 1 1</code>, the zone of 4-cell letters u = <code>1110</code>, v = <code>1111</code> to its left), one bounce turns the zone into <code>tmap ws</code>, the running XOR of <code>ws 1</code>: the next row of Pascal's triangle mod 2, as for the twin. The leftward sweep carries a hole (B, C, D) where the twin walks in D; per letter 10, 4, 6 or 12 steps. The inner wall, frozen blocks and right end are not covered.</p>
+        <p class="where"><code>bounce</code>, <code>bounces</code>, <code>lean/Bounce.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

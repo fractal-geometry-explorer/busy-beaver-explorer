@@ -16,6 +16,18 @@
   "<b>What Lean proves.</b> The whole frame map: 6 tape shapes, 30 cases, each proved for all sizes by a symbolic run (<code>next_sound</code>), and the cases where the map is undefined halt (<code>none_halts</code>). So the machine halts from blank tape if and only if the map, iterated from the frame the run reaches after 1 steps, reaches one of those cases (<code>halts_iff</code>). By <code>native_decide</code> the first 10<sup>8</sup> frames (about 5.95&middot;10<sup>11</sup> machine steps) do not. Whether the orbit ever does is open.",
   "<b>The rules in Lean.</b> The wiki's recursion on the tapes A(a, b) is proved for all sizes from the frame map, so the machine halts if and only if the rules lead from A(2, 9) to some A(a, 3) (<code>halts_iff_rules</code>); by <code>native_decide</code> not in the first 10<sup>8</sup> visits (about 6.8&middot;10<sup>23</sup> machine steps). Iterated in C, up to 48 visits at a time with a block check proved sound in Lean (<code>block_ok</code>), the rules give no halt in the first 3.1&middot;10<sup>12</sup> visits (about 2.0&middot;10<sup>37</sup> steps). No congruence excludes the halt, and the orbit looks random: in that model it halts with probability 1, but only after many more decades."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "1: the halt was found (about 3.47*10^41 steps)",
+  "p_hunt": "done",
+  "outlook": "halt-found",
+  "route": "verify",
+  "target": "exact",
+  "model": "Visits with a even and b = a + 4 come about 0.11 per decade of visit index; the model's median was 2*10^18 visits.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status verdict: the C runs reach the halting visit at visit 79,859,656,218,973 (trusted, not yet a certificate)"
+ },
  "claims": [
   {
    "level": "kernel",

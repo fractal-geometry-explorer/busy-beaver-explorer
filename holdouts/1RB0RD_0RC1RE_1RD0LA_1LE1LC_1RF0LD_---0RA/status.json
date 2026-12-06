@@ -17,6 +17,18 @@
   "<b>The first two cycles do not halt.</b> The orbit resets at phases 8 and 6,819; at phase 6,819 the stack has more than 10<sup>2900</sup> words, so the machine runs at least 10<sup>2899</sup> steps without halting (<code>runs_long</code>, <code>lean/Orbit.lean</code>, by <code>native_decide</code>). Deciding the third cycle needs about 5·10<sup>2901</sup> phases of the map: out of reach by simulation.",
   "<b>Heuristically it halts, absurdly late.</b> If the residues mod 3 behave like coin flips, each cycle ends in a halt with probability 1/5 (simulated: 0.19 to 0.20 over 4,000 random cycles from large random starts), so the machine halts with probability 1, but each cycle is exponentially longer than the one before: a halt would come after a tower of exponentials of steps."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (1/5 per cycle)",
+  "p_hunt": "none: the third cycle needs about 5*10^2901 phases",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "Residues mod 3 decide where the stack lands: 1/5 halt per cycle (0.19 to 0.20 on random starts).",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "status claim 'Halting probability 1/5 per cycle'"
+ },
  "claims": [
   {
    "level": "kernel",

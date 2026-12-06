@@ -17,6 +17,18 @@
   "<b>Where a halt would come from.</b> From <code>B&gt;0 0 (10)^n</code> followed by blank tape the machine halts within a few steps (C and E zip right over the 10s and E reads a blank). That is the tape after a pass that ends with b = 0, which needs a coincidence of size about 1/width, and only in rare stretches where b is even.",
   "<b>Why it has not halted.</b> b is odd for long stretches (an odd b can never become 0), and the even stretches are short chains of doublings, each with a chance of order 1/width to hit 0. Iterating the map for 10<sup>8</sup> passes (tape width 2&middot;10<sup>8</sup>) gives no halt; the closest pass ended with b = 2. A proof would have to control this arithmetic coincidence, as for a Collatz-type problem."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not quantified (small)",
+  "p_hunt": "small: closest c = 2 in 2*10^10 pass starts",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "exact",
+  "model": "Each even-b stretch hits 0 with chance of order 1/width; no number has been worked out.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claims (no number)"
+ },
  "claims": [
   {
    "level": "kernel",

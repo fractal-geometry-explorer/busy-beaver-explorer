@@ -17,6 +17,18 @@
  "verdict": [
   "<b>The question is open, but reduced to arithmetic.</b> Lean proves (kernel) that the machine halts from blank tape exactly when an explicit map on lists of numbers reaches <code>none</code>: when a carry wave arrives at the left end of the tape with the value 1, i.e. when the value carried onto the leftmost digit is of the form 2<sup>t</sup>&minus;1. Iterating the map exactly shows no halt for the first 9&middot;10<sup>52</sup> steps; heuristically the chance of a halt is negligible."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -24,
+  "p_ever": "below 2^-80",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "The value carried onto the leftmost digit must be 2^t - 1; it gains a few bits per left-end visit.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "status claim 'Almost surely it never halts'"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, but it is now a question about numbers.</b> Lean proves (kernel only) that the machine halts from blank tape <i>if and only if</i> the orbit of 22 under an explicit map reaches a halt: <code>halts_iff</code> in <code>lean/Orbit.lean</code>. The map is N &rarr; 3N + 24 + 6j &minus; 20&middot;2<sup>j</sup>, and it halts exactly when the remainder m<sub>j</sub> = N + 10 &minus; 10&middot;2<sup>j</sup> + 2j is 0. 10<sup>6</sup> rounds of the map do not halt; no residue class rules a halt out, and the chance of a halt later is heuristically below 10<sup>&minus;200000</sup>."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -200000,
+  "p_ever": "below 10^-200,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "The remainder m_j is spread over about 10*2^j values; chance 1/(5*2^j) per round, j growing 0.67 per round.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claim 'Probviously nonhalting'"
+ },
  "claims": [
   {
    "level": "kernel",

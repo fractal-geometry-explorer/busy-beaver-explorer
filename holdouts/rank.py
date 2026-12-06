@@ -393,6 +393,7 @@ def rank():
             "kernel": kern, "map": ["", "iff", "conditional"][r["mt"]], "bound": r["bl"],
             "cryptid": crypt, "name": r["n"], "tc": r["tc"], "why": why, "next": nxt,
             "x": r["x"], "p": r["p"], "folder": r["f"],
+            "odds": s.get("halting_odds"),
         })
 
     out.sort(key=lambda x: (-x["score"], ORDER.index(x["stage"]), x["m"]))
@@ -407,6 +408,35 @@ def rank():
                         "best": min((x["rank"] for x in ms), default=None)})
     attacks.sort(key=lambda a: (a["best"] or 10**6, -len(a["machines"])))
     return out, attacks
+
+
+ODDS_ROUTE = {"verify": "certify the halt found", "hunt": "a halt hunt pays", "neither": "probably halts, out of reach",
+              "proof": "a proof is the only route", "decode": "decode first", "model": "work out the model"}
+
+
+def odds_md(out):
+    """The halts-iff machines by their heuristic halting odds (the halting_odds field of status.json)."""
+    rows = [x for x in out if x.get("odds")]
+    if not rows:
+        return []
+    order = ["verify", "hunt", "neither", "proof", "model", "decode"]
+    rows.sort(key=lambda x: (order.index(x["odds"]["route"]),
+                             -(x["odds"]["log10_p_ever"] if x["odds"]["log10_p_ever"] is not None else -1e12),
+                             {"power": 0, "exact": 1, "walk": 2}.get(x["odds"]["target"], 3), x["m"]))
+    L = ["## Halting odds of the halts-iff machines", "",
+         f"{len(rows)} undecided machines whose halting Lean reduces to an explicit map carry a `halting_odds` field "
+         "in `status.json`: the chance that the run ever halts if the map's residues behave like random numbers, "
+         "counted from the deepest point checked, and the chance of a halt within about 100 times the compute "
+         "already spent. Heuristics, not results. Machines with odds near 1 are where a halt hunt pays, if the halt "
+         "is in reach; machines with negligible odds can only be settled by a proof, which is most plausible where "
+         "the halting set is a residue condition (target `power`).", "",
+         "| route | machine | P(ever halts) | next 100x compute | halting target | rank |",
+         "|---|---|---|---|---|---:|"]
+    for x in rows:
+        o = x["odds"]
+        L.append(f"| {ODDS_ROUTE.get(o['route'], o['route'])} | `{x['m']}` | {o['p_ever']} | {o['p_hunt']} | "
+                 f"{o['target']} | {x['rank']} |")
+    return L + [""]
 
 
 def write_md(out, attacks):
@@ -444,6 +474,7 @@ def write_md(out, attacks):
         L.append(f"| {x['rank']} | `{x['m']}` | {x['score']} | {STAGES[x['stage']][1]} | {ROUTE[x['route']]} | "
                  f"{x['next'].replace('|', '/')} |")
     L += ["", f"The other {len(out) - 40} are in the page and in `ranking.json`.", ""]
+    L += odds_md(out)
     with open(os.path.join(HERE, "RANKING.md"), "w") as f:
         f.write("\n".join(L))
 

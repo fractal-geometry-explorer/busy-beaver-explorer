@@ -7,6 +7,9 @@ self-contained file in the style of busycoq's BB6 branch:
 Theorem halt : halts tm c0.        (* M_1RB1LE_0LC1RE_HHH1LD_0RD1LA_0RF1RF_1RA0LB.v *)
 ```
 
+This file is merged into busycoq's BB6 branch (ccz181078/busycoq, our commit edca3f4, PR #75); the maintainer
+later revised it there (808e238, reusing the simulated tail endpoint).
+
 `Print Assumptions halt` prints `Closed under the global context`. The only computation is one evaluation of
 the accelerated run, checked by Coq's kernel (`native_cast_no_check`, which falls back to the VM when the native
 compiler is not installed). The Lean proof in `../lean` uses `native_decide` for its runs; this proof does not

@@ -94,6 +94,12 @@
    "where": "longrun job <code>1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE-pascal-list-1e8</code> (stopped at 7&middot;10<sup>7</sup> cap; checkpoint generation 224)"
   },
   {
+   "level": "kernel",
+   "title": "One bounce is one row of Pascal's triangle mod 2 (Lean)",
+   "text": "This table is the table of the slow Pascal twin 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF with the states renamed (or read in a mirror; <code>is_map</code>). Its proof that one bounce turns the zone of 4-cell letters u = <code>1110</code>, v = <code>1111</code> into the next row of Pascal's triangle mod 2 (<code>lean/Bounce.lean</code> there, copied into <code>lean/P121862/</code>) holds for any zone and surrounding tape, so it holds here: the rule the CA fit found in the bell. The inner wall, frozen blocks and right end are not covered.",
+   "where": "<code>bounce</code>, <code>bounces</code>, <code>lean/TwinBounce.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The block list is rewritten in a way that looks chaotic; no round map and no invariant are known.",

@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB</p>
     <p class="stand here"><b>Decided: it halts</b><span>Proved in this repository, checked by Lean and by Coq. The ledger below says what each part rests on.</span></p>
     <p>This six-state, two-symbol Turing machine, one of the holdouts of the BB(6) search, halts when started on a blank tape, after about 1.27·10<sup>758</sup> steps. The exact step is known, and the halt is a Lean theorem: the rules of the machine's ladder of counters are proved for every size and every number of counters with Lean's kernel, and the long run itself is evaluated inside Lean by a function that is proved correct (compiled evaluation, <code>native_decide</code>).</p>
-    <p class="asof">Status as of 16 November 2026.</p>
+    <p class="asof">Status as of 6 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -129,8 +129,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card">
         <h3>The machine halts (Coq, on busycoq's definitions)</h3>
-        <p><code>halt : halts tm c0</code>, with busycoq's <code>TM</code>, <code>halts</code> and <code>c0</code>. The 16 level hits, the 9 halting hits and the two fronts are proved for every block count by busycoq's symbolic execution; <code>stack_run</code> (any number of hits on any ladder) and <code>loop_ok</code> (a shortcut run that keeps the levels as numbers and simulates only the tail cells, sound by construction) are ordinary proofs. The run from the blank tape, <code>loop 10000 true s0 = true</code>, is one evaluation checked by Coq's kernel (about 30 seconds; it makes no plain run of 27 million steps first and batches up to 64 tail hits per pass over the levels). <code>Print Assumptions halt</code>: closed under the global context. Coq 8.18.0, about 2 minutes for the file; too little fuel makes the check fail.</p>
-        <p class="where"><code>coq/M_1RB1LE_0LC1RE_HHH1LD_0RD1LA_0RF1RF_1RA0LB.v</code>, <code>coq/build.sh</code>, <code>coq/build.log</code></p>
+        <p><code>halt : halts tm c0</code>, with busycoq's <code>TM</code>, <code>halts</code> and <code>c0</code>. The 16 level hits, the 9 halting hits and the two fronts are proved for every block count by busycoq's symbolic execution; <code>stack_run</code> (any number of hits on any ladder) and <code>loop_ok</code> (a shortcut run that keeps the levels as numbers and simulates only the tail cells, sound by construction) are ordinary proofs. The run from the blank tape, <code>loop 10000 true s0 = true</code>, is one evaluation checked by Coq's kernel (about 30 seconds; it makes no plain run of 27 million steps first and batches up to 64 tail hits per pass over the levels). <code>Print Assumptions halt</code>: closed under the global context. Coq 8.18.0, about 2 minutes for the file; too little fuel makes the check fail. Merged into busycoq's BB6 branch (ccz181078/busycoq): our commit edca3f4 (PR #75), later revised there by the maintainer (808e238, which reuses the simulated tail endpoint).</p>
+        <p class="where"><code>coq/M_1RB1LE_0LC1RE_HHH1LD_0RD1LA_0RF1RF_1RA0LB.v</code>, <code>coq/build.sh</code>, <code>coq/build.log</code>, <code>verify/M_1RB1LE_0LC1RE_HHH1LD_0RD1LA_0RF1RF_1RA0LB.v</code> in busycoq BB6</p>
       </div>
       <div class="card">
         <h3>Levels are transparent: any list of levels, any number of hits</h3>

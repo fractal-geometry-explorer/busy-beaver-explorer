@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and it is a Collatz-type question.</b> Lean proves (kernel) that the machine halts from blank tape exactly when an explicit three-counter map, started at (1, 1, 4), reaches its halting case. The map has survived four refills of its budget; the fifth budget holds about 2<sup>1479</sup> pairs, far beyond any computation, and whether it survives depends on the parity of a number that behaves like a coin flip."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (1/2 per budget)",
+  "p_hunt": "none: the next decision is about 2^1478 rounds away",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "Each budget end halts if a residue mod 4 comes up 2: a fair coin per budget.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "status claim 'A coin flip per budget'"
+ },
  "claims": [
   {
    "level": "kernel",

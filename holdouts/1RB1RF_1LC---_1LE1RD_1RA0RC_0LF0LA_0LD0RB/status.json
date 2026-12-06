@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and Collatz-like.</b> Each time the head turns at the left end the tape is <code>1<sup>n</sup> (01)<sup>k</sup> 111</code> (or all ones), and the next such state is given by an explicit map on (state, n, k): while n is odd the ones are doubled at the cost of (n+5)/2 pairs <code>01</code>, or the pairs are doubled when that cannot be paid; when n is even the pairs are drained into ones. Lean's kernel proves that this map is what the machine does and that the machine halts if and only if the orbit of D(3, 0) reaches the halting row, a state with n odd and k = 1; along the orbit that means a doubling in state D leaving exactly one pair, D(n, k) with n odd and 2k = n+7. From blank tape the map has been iterated through 8,598 epochs, more than 10<sup>3,100</sup> steps, without a halt."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -14000,
+  "p_ever": "about 10^-14,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "Each doubling stage ends with a remainder up to n/2; exactly 1 halts: about 2/n per stage.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claim, evaluated after 40,000 epochs (N of 47,748 bits)"
+ },
  "claims": [
   {
    "level": "kernel",

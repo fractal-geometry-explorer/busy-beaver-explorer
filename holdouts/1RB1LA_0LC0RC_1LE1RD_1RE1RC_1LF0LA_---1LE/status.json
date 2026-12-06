@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and now provably equivalent to a question about one number sequence.</b> The tape is always <code>A&gt;0 1^p 0 1^q</code> at the sample point. Lean proves the whole map, with exact step counts: odd p: (p, q) → ((p−3)/2, q + (p+5)/2); even p: (p, q) → (3p/2 + q, 1); p = 0: (0, q) → (2, q−1); p = 1 halts. Lean proves that the machine halts from blank tape iff the orbit of (0, 2) under this map reaches p = 1, iff some sample K(p, 1) has p + 3 a power of two, and that a halt, if any, comes after more than 2<sup>2073</sup> steps (kernel; 2<sup>80181</sup> by compiled evaluation). Heuristically it never halts."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -120000000,
+  "p_ever": "about 10^-120,000,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "p + 3 must be a power of 2 at a chain start; chance about 1/X at size X.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "status claim, evaluated at the end of the 10^9-term run (401,523,017 bits)"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and is now a question about a simple map.</b> Lean proves (kernel only) that the machine halts from blank tape if and only if the orbit of (3, 1, R1) under the round map <code>next</code> reaches a pair with <i>i</i> = <i>j</i> or <i>i</i> + 1 = <i>j</i>. The map has been iterated for 10<sup>6</sup> rounds without that happening; heuristically the chance that it ever happens is negligible (a probviously non-halting cryptid)."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -1800000,
+  "p_ever": "about 10^-1,800,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "i - j looks like a random number of the size of i; a round with n-bit numbers hits with chance 2^-n.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claim, evaluated after 2*10^7 rounds (about 6.1*10^6 bits)"
+ },
  "claims": [
   {
    "level": "kernel",

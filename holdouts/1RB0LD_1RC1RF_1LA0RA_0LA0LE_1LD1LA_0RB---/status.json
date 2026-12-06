@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and reduced in Lean to a Collatz-like orbit.</b> The machine follows (Lean, kernel) the map (3k, y) &rarr; (4k+1, y+4), (3k+1, y) &rarr; (4k+5, y+6), (3k+2, y) &rarr; (4k+8, y&minus;1) on its walls, and never halts as long as that orbit, started at (0, 0), never reaches y = 0 with z not a multiple of 3 (<code>not_halts_of_orbit</code>). With <code>native_decide</code>: the first 10,000 macro steps stay inside the rules, so no halt in the first 10<sup>2400</sup> steps. In Python the orbit ran 10<sup>6</sup> macro steps (z has 124,940 digits) and y only grew, to 2,999,377; it never came below 4. The counter y behaves like a random walk with drift +3 per step, so an exit looks hopeless, but proving that is a Collatz-type problem, like bbchallenge's Antihydra."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -1420000,
+  "p_ever": "about 10^-1,420,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "walk",
+  "model": "y is a walk with steps +4, +6, -1 (drift +3); from height y it ever reaches 0 with chance 0.335^y.",
+  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
+  "basis": "status claim, at y = 2,999,377 after 10^6 macro steps (the map is proved in one direction only)"
+ },
  "claims": [
   {
    "level": "kernel",

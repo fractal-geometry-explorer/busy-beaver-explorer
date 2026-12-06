@@ -84,7 +84,7 @@ and 10^6 rounds (80,943,943 and about 2.8·10^31).
 | | rounds | evaluation | checked by | steps |
 |---|---|---|---|---|
 | Lean (`../lean/Halt.lean`) | 88.9 million | about 6 minutes | `native_decide` (trusts Lean's compiler) | not counted |
-| halting only (busycoq fork, commit 594cece; upstream busycoq PR #76) | 19.0 million | 160 s | `vm_compute` (Coq's kernel virtual machine) | not counted |
+| halting only (busycoq fork, commit 594cece; merged upstream as busycoq PR #76) | 19.0 million | 160 s | `vm_compute` (Coq's kernel virtual machine) | not counted |
 | this file | 19.0 million | about 490 s | `vm_compute` | exact |
 
 The block rules are the speed-up. Counting costs about 6 extra minutes, almost all of it the closed form of the

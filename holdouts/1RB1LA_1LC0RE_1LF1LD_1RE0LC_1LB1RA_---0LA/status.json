@@ -14,6 +14,18 @@
  "verdict": [
   "<b>Open, probably halting; reduced in Lean to an exact map.</b> The run is a sequence of phases. In a phase, a block of x ones grows to &lfloor;3x/2&rfloor;+7 while a counter c of copies of <code>01</code> counts down by 2. When c runs out the machine halts if x is in one residue class out of four, and otherwise starts a new phase with c about x. The step, the resets and <code>halts_iff</code> (halts iff the orbit of (4, 4, 3) under the map meets a halt) are proved in Lean for all x; phases 0, 1 and 2 are evaluated exactly and do not halt. The end of phase 3, after about 10<sup>203</sup> steps, depends on the residue mod 4 of a number with 10<sup>101</sup> digits. Heuristically each phase halts with chance 1/4."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (1/4 per phase)",
+  "p_hunt": "none: phase 3 needs a residue of a number with 10^101 digits",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "Each phase end halts for one residue class of x mod 4 out of four.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "status claim 'Probably halts, after an astronomical time'"
+ },
  "claims": [
   {
    "level": "kernel",

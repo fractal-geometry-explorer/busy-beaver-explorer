@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and reduced to a map.</b> Lean's kernel proves, with no extra assumption, that the machine halts from blank tape if and only if the orbit of an explicit two-variable map from (74, 30) reaches one of four exact differences. The orbit has been followed for 2&middot;10<sup>7</sup> rounds without halting; the numbers then have about 6&middot;10<sup>6</sup> bits, and the chance of a later hit is astronomically small, but no proof is known."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -1800000,
+  "p_ever": "about 10^-1,800,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "|c - a| must equal one of four small values; about 4/c per round.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claim, evaluated after 2*10^7 rounds (numbers of about 6.1*10^6 bits)"
+ },
  "claims": [
   {
    "level": "kernel",

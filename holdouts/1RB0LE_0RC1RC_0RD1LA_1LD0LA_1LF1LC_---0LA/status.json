@@ -15,6 +15,18 @@
   "<b>The question is open; the structure is partly known.</b> At the moments when the head is in state C at the right end on a 0, the tape is X(a, b) = <code>(10)^a 1^b C&gt; 0</code> or Y(a, b) = <code>(10)^a 1^b 0 C&gt; 0</code>. For a large enough, X(a, b) goes to X or Y (by the parity of b) with b&prime; = f(b) about 3.5b and a&prime; = a &minus; d(b), with f and d irregular but independent of a (checked for b &lt; 70); the run uses this until a cannot pay, and then the large b is turned back into a (for example X(127, 424) &rarr; X(318, 369)). The functions f, d and the turnover are not yet worked out.",
   "<b>Third pass.</b> No halt in 10<sup>18</sup> steps (macro simulation). Two inner loops of a round are identified; no pushdown certificate with a DFA of at most 6 states exists on either side."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "The b-map and the turnover are not worked out, so there is nothing to randomize yet.",
+  "proof": "No random model yet.",
+  "basis": "none"
+ },
  "claims": [
   {
    "level": "kernel",

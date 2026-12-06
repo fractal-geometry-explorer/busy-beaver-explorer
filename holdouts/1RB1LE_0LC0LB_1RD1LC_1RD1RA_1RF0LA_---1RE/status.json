@@ -15,6 +15,18 @@
   "<b>The question is open, and is now a question about a 3/2 map.</b> In configurations <code>X(k, m) = A&gt;0 0 (10)^k 1^m 0</code> (blank on both sides) the machine sends <i>k</i> to about 3<i>k</i>/2 and <i>m</i> down by 2 or 3 according to the parity of <i>k</i>. When <i>m</i> runs out the machine halts, runs right forever on blank tape, or starts a new epoch with <i>m</i> ≈ 3<i>k</i>.",
   "<b>Where the run is.</b> Exactly computed: epochs start with m = 6, 41, 16,169 and then a 1,139-digit number. The fourth epoch would take about 10<sup>1138</sup> macro steps, far out of reach, so the outcome cannot be computed. With fair-coin parities each epoch ends in a halt with probability 1/5, in a run to infinity with probability 3/10 and in a new epoch with probability 1/2: overall the machine halts with probability 2/5 (Racheline's estimate on the bbchallenge wiki, recovered here exactly)."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -0.4,
+  "p_ever": "about 0.4 (else a translated cycler, 0.6)",
+  "p_hunt": "none: the fourth epoch takes about 10^1138 macro steps",
+  "outlook": "coin-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "Parities of y -> ceil(3y/2) drive a countdown: per epoch halt 1/5, run away 3/10, new epoch 1/2.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "status claim 'Halts with probability 2/5'"
+ },
  "claims": [
   {
    "level": "kernel",

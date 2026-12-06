@@ -14,6 +14,18 @@
  "verdict": [
   "<b>Open, and probably never halting.</b> From step 18 the run is the orbit of an explicit map on (tail, n). The tail is 1, X<sub>k</sub>, Y<sub>k</sub> or Z<sub>k</sub>, and n is multiplied by 3/2 or 9/8 per pass. <b>The map is proved in Lean's kernel</b> for every tail and every n, except Z<sub>k</sub> with n &lt; 12k+12, the only place where a halt can come from. <b>That region is now mapped in Lean as well</b>: from Z<sub>k</sub> with n &lt; 12k+12 the machine halts in the pass exactly when k is odd and n = 12k+9, and otherwise reaches a next E-event with an explicit tail, which is in general a new word (a block followed by a short end word). Lean also checks the orbit: the first 3,000 passes from blank tape stay in the proved region (kernel; no halt in the first 10<sup>450</sup> steps), and so do the first 10<sup>5</sup> (native_decide; 10<sup>16000</sup> steps). The closest approach to the bad region was at pass 28 (n = 3,989, k = 5), still 55 times above the bound. <b>The exits of the region are closed for k &lt; 20</b> (native): each of the 2,502 starts halts (7 do) or reaches a tail of the map again within 12 passes, so halting is exactly the orbit of the extended map up to region starts with k &ge; 20. A non-halting proof would need a bound on k in terms of n along the whole orbit, which is a Collatz-type question."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -1000,
+  "p_ever": "below 10^-1000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "walk",
+  "model": "A halt needs the tail index k to catch up with n/12; chance about (n/12)^-1.2 per phase, and n has thousands of digits after 10^5 passes.",
+  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
+  "basis": "status claim 'Probviously non-halting', evaluated at the end of the 10^5 passes"
+ },
  "claims": [
   {
    "level": "kernel",

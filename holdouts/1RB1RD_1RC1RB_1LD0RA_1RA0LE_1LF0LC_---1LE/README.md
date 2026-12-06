@@ -115,7 +115,7 @@ over the odometer's levels proved by induction on V. The run carries its count a
 `run 2^25 start = RHalt K`.
 
 The evaluation is `vm_compute`, checked by Coq's kernel. It takes about 8.5 minutes. A version without step counts
-(busycoq fork, commit 594cece, submitted upstream as busycoq PR #76) takes 160 seconds; Lean's compiled run takes about 6 minutes. `py/coqsim.py` is the
+(busycoq fork, commit 594cece, merged upstream as busycoq PR #76, revised there in 964ce4e) takes 160 seconds; Lean's compiled run takes about 6 minutes. `py/coqsim.py` is the
 same algorithm in Python with step counts. See `coq/README.md`.
 
 ## How the step count was obtained and checked

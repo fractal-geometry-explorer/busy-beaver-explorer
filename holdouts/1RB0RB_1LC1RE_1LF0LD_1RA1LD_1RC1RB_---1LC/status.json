@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and reduced in Lean to a Collatz-like map.</b> Sampled with the head in D at the left end, the tape is a run of ones with one hole: p ones, the hole, r ones. Lean proves, for all p, r &ge; 1, that one sample leads to the next by an explicit map f (the hole's position roughly halved when it is odd, a jump of the hole to the right end when it is even) in an explicit number of steps, or halts (p = 1), and that the machine halts from blank tape <b>if and only if</b> the orbit of (2, 2) under f reaches p = 1. Following the proved map, the kernel shows no halt in the first 10<sup>3669</sup> steps. Whether the orbit ever reaches p = 1 is a Collatz-like question; heuristically the chance is a few in 10<sup>4</sup>."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -120000000,
+  "p_ever": "about 10^-120,000,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "A chain must start at a length 2^j - 1; chance about 2/N per chain.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "status claim (3*10^-4 from N of about 3*10^4), evaluated at the end of the 10^9-term run (401,522,426 bits)"
+ },
  "claims": [
   {
    "level": "kernel",

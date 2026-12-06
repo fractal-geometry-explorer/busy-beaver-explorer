@@ -1,0 +1,27 @@
+# Heuristic halting odds of the halts-iff machines
+
+`status.json` of every undecided machine whose halting is reduced in Lean (or Rocq) to an explicit map carries a
+`halting_odds` field: what a random model of the map says about a halt from the deepest point checked. It is a
+heuristic and never a result. `holdouts/rank.py` reads it into `ranking.json` and the table "Halting odds of the
+halts-iff machines" in `RANKING.md`.
+
+| key | meaning |
+|---|---|
+| `log10_p_ever` | log10 of the chance that the run ever halts in the model, from where it has been checked (0: about 1; `null`: no model) |
+| `p_ever` | the same in words |
+| `p_hunt` | the chance of a halt within about 100 times the compute already spent |
+| `outlook` | `halt-found`, `probably-halts-reachable`, `probably-halts-unreachable`, `coin-unreachable`, `unlikely`, `negligible`, `unknown` |
+| `route` | `verify` (certify the halt found), `hunt` (a halt hunt pays), `neither` (probably halts, out of reach), `proof` (only a proof can settle it), `model`, `decode` |
+| `target` | what a halt needs: `power` (a power of 2 or relative: a residue condition, where a structural invariant is most plausible), `exact` (two growing numbers coincide), `walk` (a drifting counter returns to 0), `coin` (a residue per epoch), `word` (a Markov word reaches a halting word), `unknown` |
+| `model`, `proof`, `basis` | the model in one sentence, what it says about a proof, and where the number comes from |
+
+`odds_data.py` holds one row per machine and `inject.py` writes the rows into the folders (idempotent):
+
+```sh
+python3 tools/halting-odds/inject.py .
+python3 holdouts/rank.py
+```
+
+Most numbers are the machine's own heuristic claims evaluated at the deepest point checked (a model of the form
+"chance 1/N per round" gives about 1/N at the last N reached); rows marked "new" in `basis` were worked out for this
+table.

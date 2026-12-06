@@ -97,6 +97,12 @@
    "where": "longrun job <code>1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE----chunkrun-1e13</code> (final checkpoint 00000013-1dd52c82)"
   },
   {
+   "level": "kernel",
+   "title": "The round trip is a running XOR (Lean)",
+   "text": "For any list of blocks 1<sup>4k+3</sup> 0 away from the ends, read as 4-cell letters s = <code>0111</code>, c = <code>1111</code>: the leftward sweep in E turns each block s c<sup>k</sup> into the group <code>1 (0101)^k 000</code>; the rightward sweep alternates C and D from group to group and writes the running XOR of the letter word it read (s = 1). So, backwards in time, one round trip is the XOR cellular automaton (rule 102), the rule the CA fit found. The ends of the tape are not covered.",
+   "where": "<code>left_sweep</code>, <code>right_sweep</code>, <code>outL_eq_pxor</code>, <code>lean/Bulk.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "where": "",
