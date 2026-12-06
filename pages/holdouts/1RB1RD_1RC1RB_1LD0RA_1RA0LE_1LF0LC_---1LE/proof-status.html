@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_---1LE</p>
     <p class="stand here"><b>Decided: it halts</b><span>Proved in this repository, checked by Lean and by Coq. The ledger below says what each part rests on.</span></p>
     <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. It halts: Lean and Coq each prove it, with a simulator that is proved correct and then evaluated from blank tape to the halting transition. The Coq proof also proves the exact number of steps. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 16 November 2026.</p>
+    <p class="asof">Status as of 6 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -135,8 +135,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The machine halts: a second proof, in Coq (busycoq)</h3>
-        <p><code>halts_172044 : halts tm c0</code> on the definitions of busycoq's BB6 branch, with no axioms. The same method as the Lean proof (the visit rule and the closed-form jump, proved for every zone; a run-length simulator proved to follow the machine) plus two block rules that cross a whole counter level in one round (D leftwards over <code>1 0 (011)<sup>k</sup> 1</code>, C rightwards over <code>(100)<sup>m</sup> 1 0 1 1 0</code>, proved for every k, m). They bring the run from 88.9 to 19.0 million rounds. The run from blank tape to F0 is evaluated by <code>vm_compute</code>, which the kernel checks: about 8.5 minutes with the step counts below (160 seconds without them, in an earlier version on the busycoq fork).</p>
-        <p class="where"><code>halts_172044</code>, <code>run_halts</code>, <code>coq/M_1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_HHH1LE.v</code></p>
+        <p><code>halts_172044 : halts tm c0</code> on the definitions of busycoq's BB6 branch, with no axioms. The same method as the Lean proof (the visit rule and the closed-form jump, proved for every zone; a run-length simulator proved to follow the machine) plus two block rules that cross a whole counter level in one round (D leftwards over <code>1 0 (011)<sup>k</sup> 1</code>, C rightwards over <code>(100)<sup>m</sup> 1 0 1 1 0</code>, proved for every k, m). They bring the run from 88.9 to 19.0 million rounds. The run from blank tape to F0 is evaluated by <code>vm_compute</code>, which the kernel checks: about 8.5 minutes with the step counts below (160 seconds without them, in an earlier version on the busycoq fork). The halting-only version is merged into busycoq's BB6 branch (ccz181078/busycoq): our commit 594cece (PR #76), later revised there by the maintainer (964ce4e, which checks the jump endpoints in their own coordinates). The step-count version is in this repository only.</p>
+        <p class="where"><code>halts_172044</code>, <code>run_halts</code>, <code>coq/M_1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_HHH1LE.v</code>, <code>verify/M_1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_HHH1LE.v</code> in busycoq BB6</p>
       </div>
       <div class="card">
         <h3>The exact number of steps: 8.53&middot;10<sup>131</sup></h3>
