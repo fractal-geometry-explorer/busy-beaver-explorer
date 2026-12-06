@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "The counter behind the frozen front has its own epoch map",
+ "text": "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE and its twin 1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA: behind a 90-cell front that never changes, the tape is a counter of digits and doublers. The front touches it only through a fixed set of calls each epoch, so the counter follows its own map, X' = V^253954(tail(V^2047(X))). The map is checked against the recursive program for epochs 7 to 29. A finite closure shows that tapes with one junction between token words never meet a halt window. What is still open is showing that each epoch's junction is flushed out before the next one is made.",
+ "rests": "trusted computation (py/epochmap.py)",
+ "machines": [
+  "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
+  "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA"
+ ]
+}

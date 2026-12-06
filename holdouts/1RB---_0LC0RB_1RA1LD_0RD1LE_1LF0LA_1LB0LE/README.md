@@ -162,6 +162,28 @@ Run: `zvis m:1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE F1B - run 0 1200` reaches
 long and the visit counts reach 70,542 bits. The tape grows by about 5% per top visit, so this engine cannot go much
 further; a tape kept as runs would be needed. Not decoded: the rule for one top visit, and which windows would halt.
 
+## The counter behind the frozen front (6 December 2026)
+
+From round 24 on, the tape of the recursive program at round 4e is `(00110)^(e-1) F0 X_e`, where the 90-cell front
+`F0 = 0011100 (1100)^8 0110 01 (0110)^11 0` never changes and `X_e` is a word of the tokens `a = 0110`, `b = 0010`
+(digits) and `D = 1100` (doublers). During an epoch the front touches `X` in only a few ways (`py/epochmap.py --iface E`):
+
+- In round 4e it makes 1024, 512, ..., 2, 1 visits at the first cell of `X` (2047 in all), then 2 and 124928 visits
+  at its second cell.
+- In round 4e+1 it makes 65536, 32768, ..., 2048 visits at the second cell.
+- Between those calls it reads only the first cell of `X`, which is always 0. Rounds 4e+2 and 4e+3 do not touch `X`.
+
+So the counter follows its own **epoch map**: `X_(e+1) = V^253954( tail( V^2047(X_e) ) )`, where `tail` drops the
+first cell. `python3 py/epochmap.py 7 29` checks the map against the recursive program for epochs 7 to 29. The
+counter is 15,539 cells long at epoch 29. The program is the same for the twin
+`1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA`, so the map is too.
+
+**One-junction lemma** (checked by a finite closure, `MODE=110 KMAX=2 python3 py/junctions.py`, and the same for `000`, `001`, `011`). Take a tape `N j Y`, where
+`N` and `Y` are token words and the junction `j` is one of `000`, `001`, `011`, `110`. Every visit maps such a tape to
+another tape of the same kind, and none of them meets a halt window. The open part is quantitative. `tail` creates a
+new junction every epoch, and the abstractions tried so far cannot show that the old junction has been flushed to the
+end of `X` before the next one is made. Tapes with two junctions can reach a window.
+
 ## Status
 
 Open. Lean, kernel only: the seven visit rules, the round law and the start of the run (`lean/Visits.lean`); the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
@@ -169,15 +191,18 @@ and one transfer step (`event_b`) (`lean/Rules.lean`). Every engine visit of the
 
 ## Next steps
 
-The epoch is now a recursive program (above). Next: find a language of tapes closed under the round law that never
-offers a visit one of the windows `10`, `111`, `1101` (not followed by `100`), `001111`, `0011101`; or show how one
-of them can arise behind the frozen front.
+The epoch is now a recursive program, and behind the frozen front it is a counter with its own epoch map (above).
+Next: show that the epoch map never offers a visit one of the windows `10`, `111`, `1101` (not followed by `100`),
+`001111`, `0011101`. The way in is to prove that each epoch's junction reaches the end of the counter before `tail` makes
+the next one; the one-junction lemma then covers everything else.
 
 ## Scripts
 
 `py/vx.py` runs the recursive program of the epoch section (`python3 py/vx.py 1 124`; `--check FILE` compares with
 the top visits of a direct run written by `c/topdump.c`, as `./topdump MACHINE 1100000000 F > tops.txt`;
 `c/runto.c` prints the configuration at a given step). `py/epochs.py N` prints the epoch table for both twins.
+`py/epochmap.py` checks the counter's epoch map (`--iface E` prints the front's calls into the counter).
+`py/junctions.py` is the junction calculus (one-junction lemma).
 `py/visits_lean.py MACHINE NAMESPACE OUT` writes `lean/Visits.lean`.
 `py/events.py` writes `lean/Events.lean` (`--coverage STEPS [SHOW]`: every engine visit of the run against the rules, with `c/xdump.c`).
 `py/rules.py` writes `lean/Rules.lean`; `py/g11rules.py` (shared by the batch) generates the rule files. The C tools
