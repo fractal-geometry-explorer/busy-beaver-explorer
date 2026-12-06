@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "What DeepMind's segmented, word-run, one-sided and odometer reductions show",
+ "text": "A study of DeepMind's 261 newer reductions (cryptids PRs 60, 61, 68, 70-74), which cover 226 open holdouts. Both half-tapes are restricted in 105 of the 168 open segmented machines, usually as lists of 0^z 1 blocks. Every cluster of near-identical reduced systems lies inside one of our families. A same-system screen finds the proved F03 word-run pair again, plus one new candidate pair whose proof files differ only in the table: 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- and its 1RC--- partner. Three same-table pairs share a step map but start differently, and their orbits do not meet. 75 step maps run in plain Lean without Mathlib, and none halts in 100,000 macro steps.",
+ "rests": "Reading DeepMind's Lean sources; Lean interpreter runs of their step maps",
+ "machines": [
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---"
+ ]
+}
