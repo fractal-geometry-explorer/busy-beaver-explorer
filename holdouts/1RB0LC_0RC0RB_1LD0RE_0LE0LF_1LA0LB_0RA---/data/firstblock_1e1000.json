@@ -1,0 +1,617 @@
+{
+ "what": "Start-A runs of the six F05 start-twin pairs to the first left-end event at or after 10^1000 steps, with py/firstblock.py (the exact block-list map of hybrid.py, resumable at left-end events; 6 longrun jobs, ~6.6 core-hours each). Events are 0-indexed (the 1-indexed numbers of EQUIVALENCES.md are one more). changes: (event, decimal digits of the step, first block before, after). block2_runouts: rounds that start with b2 <= 18 and do not end with b2 - 18; next = first three blocks of the next list, a negative entry is minus the number of digits of a block of 10^6 or more.",
+ "runs": {
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---": {
+   "events": 2556,
+   "last_step_digits": 1001,
+   "done": true,
+   "halted": null,
+   "min_first_from_event3": 6,
+   "first_event_at_min": 13,
+   "first_block_counts": [
+    [
+     6,
+     2543
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     16,
+     2
+    ]
+   ],
+   "changes (event, step digits, from, to)": [
+    [
+     3,
+     3,
+     13,
+     16
+    ],
+    [
+     5,
+     4,
+     16,
+     12
+    ],
+    [
+     6,
+     6,
+     12,
+     8
+    ],
+    [
+     13,
+     9,
+     8,
+     6
+    ]
+   ],
+   "block2_runouts": [
+    {
+     "event": 12,
+     "step_digits": 9,
+     "b1": 8,
+     "b2": 6,
+     "b2_mod18": 6,
+     "next": [
+      6,
+      936,
+      302
+     ]
+    }
+   ],
+   "f_events": 1440,
+   "f_reads_one": 0,
+   "f_contexts": [
+    [
+     0,
+     "010001000100[F]001010101010",
+     1001
+    ],
+    [
+     0,
+     "010001000100[F]001010110101",
+     439
+    ]
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---": {
+   "events": 2622,
+   "last_step_digits": 1001,
+   "done": true,
+   "halted": null,
+   "min_first_from_event3": 8,
+   "first_event_at_min": 6,
+   "first_block_counts": [
+    [
+     8,
+     7
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     9074,
+     2236
+    ],
+    [
+     9078,
+     364
+    ]
+   ],
+   "changes (event, step digits, from, to)": [
+    [
+     3,
+     3,
+     13,
+     16
+    ],
+    [
+     5,
+     4,
+     16,
+     12
+    ],
+    [
+     6,
+     5,
+     12,
+     8
+    ],
+    [
+     13,
+     9,
+     8,
+     10
+    ],
+    [
+     22,
+     12,
+     10,
+     9078
+    ],
+    [
+     386,
+     142,
+     9078,
+     9074
+    ]
+   ],
+   "block2_runouts": [
+    {
+     "event": 12,
+     "step_digits": 8,
+     "b1": 8,
+     "b2": 2,
+     "b2_mod18": 2,
+     "next": [
+      10,
+      154,
+      4028
+     ]
+    },
+    {
+     "event": 21,
+     "step_digits": 12,
+     "b1": 10,
+     "b2": 10,
+     "b2_mod18": 10,
+     "next": [
+      9078,
+      6542,
+      97794
+     ]
+    },
+    {
+     "event": 385,
+     "step_digits": 142,
+     "b1": 9078,
+     "b2": 8,
+     "b2_mod18": 8,
+     "next": [
+      9074,
+      620666,
+      -9
+     ]
+    }
+   ],
+   "f_events": 1042,
+   "f_reads_one": 0,
+   "f_contexts": [
+    [
+     0,
+     "010001000100[F]001010101010",
+     783
+    ],
+    [
+     0,
+     "010001000100[F]001010110101",
+     259
+    ]
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---": {
+   "events": 2502,
+   "last_step_digits": 1001,
+   "done": true,
+   "halted": null,
+   "min_first_from_event3": 6,
+   "first_event_at_min": 6,
+   "first_block_counts": [
+    [
+     6,
+     26
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     758,
+     2470
+    ]
+   ],
+   "changes (event, step digits, from, to)": [
+    [
+     3,
+     3,
+     13,
+     16
+    ],
+    [
+     5,
+     4,
+     16,
+     12
+    ],
+    [
+     6,
+     6,
+     12,
+     6
+    ],
+    [
+     32,
+     19,
+     6,
+     758
+    ]
+   ],
+   "block2_runouts": [
+    {
+     "event": 31,
+     "step_digits": 19,
+     "b1": 6,
+     "b2": 4,
+     "b2_mod18": 4,
+     "next": [
+      758,
+      479568,
+      596992
+     ]
+    }
+   ],
+   "f_events": 1583,
+   "f_reads_one": 0,
+   "f_contexts": [
+    [
+     0,
+     "010001000100[F]001010101010",
+     1302
+    ],
+    [
+     0,
+     "010001000100[F]001010110101",
+     281
+    ]
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---": {
+   "events": 2871,
+   "last_step_digits": 1001,
+   "done": true,
+   "halted": null,
+   "min_first_from_event3": 4,
+   "first_event_at_min": 6,
+   "first_block_counts": [
+    [
+     4,
+     977
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     223588,
+     1888
+    ]
+   ],
+   "changes (event, step digits, from, to)": [
+    [
+     3,
+     3,
+     13,
+     16
+    ],
+    [
+     5,
+     4,
+     16,
+     12
+    ],
+    [
+     6,
+     5,
+     12,
+     4
+    ],
+    [
+     983,
+     333,
+     4,
+     223588
+    ]
+   ],
+   "block2_runouts": [
+    {
+     "event": 982,
+     "step_digits": 333,
+     "b1": 4,
+     "b2": 8,
+     "b2_mod18": 8,
+     "next": [
+      223588,
+      -7,
+      -9
+     ]
+    }
+   ],
+   "f_events": 953,
+   "f_reads_one": 0,
+   "f_contexts": [
+    [
+     0,
+     "010001000100[F]001010101010",
+     758
+    ],
+    [
+     0,
+     "010001000100[F]001010110101",
+     195
+    ]
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---": {
+   "events": 2972,
+   "last_step_digits": 1001,
+   "done": true,
+   "halted": null,
+   "min_first_from_event3": 4,
+   "first_event_at_min": 1385,
+   "first_block_counts": [
+    [
+     4,
+     1527
+    ],
+    [
+     6,
+     1372
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     73256598,
+     60
+    ]
+   ],
+   "changes (event, step digits, from, to)": [
+    [
+     3,
+     3,
+     13,
+     16
+    ],
+    [
+     5,
+     4,
+     16,
+     12
+    ],
+    [
+     6,
+     5,
+     12,
+     10
+    ],
+    [
+     13,
+     12,
+     10,
+     6
+    ],
+    [
+     1385,
+     475,
+     6,
+     4
+    ],
+    [
+     2912,
+     983,
+     4,
+     73256598
+    ]
+   ],
+   "block2_runouts": [
+    {
+     "event": 12,
+     "step_digits": 12,
+     "b1": 10,
+     "b2": 8,
+     "b2_mod18": 8,
+     "next": [
+      6,
+      24696,
+      150958
+     ]
+    },
+    {
+     "event": 1384,
+     "step_digits": 475,
+     "b1": 6,
+     "b2": 18,
+     "b2_mod18": 0,
+     "next": [
+      4,
+      27472,
+      -8
+     ]
+    },
+    {
+     "event": 2911,
+     "step_digits": 983,
+     "b1": 4,
+     "b2": 4,
+     "b2_mod18": 4,
+     "next": [
+      -8,
+      -13,
+      -12
+     ]
+    }
+   ],
+   "f_events": 1367,
+   "f_reads_one": 0,
+   "f_contexts": [
+    [
+     0,
+     "010001000100[F]001010101010",
+     919
+    ],
+    [
+     0,
+     "010001000100[F]001010110101",
+     448
+    ]
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---": {
+   "events": 2781,
+   "last_step_digits": 1001,
+   "done": true,
+   "halted": null,
+   "min_first_from_event3": 10,
+   "first_event_at_min": 6,
+   "first_block_counts": [
+    [
+     10,
+     7
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     304,
+     2619
+    ],
+    [
+     306,
+     122
+    ],
+    [
+     310,
+     27
+    ]
+   ],
+   "changes (event, step digits, from, to)": [
+    [
+     3,
+     3,
+     13,
+     16
+    ],
+    [
+     5,
+     4,
+     16,
+     12
+    ],
+    [
+     6,
+     5,
+     12,
+     10
+    ],
+    [
+     13,
+     9,
+     10,
+     310
+    ],
+    [
+     40,
+     17,
+     310,
+     306
+    ],
+    [
+     162,
+     64,
+     306,
+     304
+    ]
+   ],
+   "block2_runouts": [
+    {
+     "event": 12,
+     "step_digits": 8,
+     "b1": 10,
+     "b2": 16,
+     "b2_mod18": 16,
+     "next": [
+      310,
+      476,
+      4574
+     ]
+    },
+    {
+     "event": 39,
+     "step_digits": 17,
+     "b1": 310,
+     "b2": 8,
+     "b2_mod18": 8,
+     "next": [
+      306,
+      2184,
+      311842
+     ]
+    },
+    {
+     "event": 161,
+     "step_digits": 64,
+     "b1": 306,
+     "b2": 6,
+     "b2_mod18": 6,
+     "next": [
+      304,
+      300902,
+      795938
+     ]
+    }
+   ],
+   "f_events": 972,
+   "f_reads_one": 0,
+   "f_contexts": [
+    [
+     0,
+     "010001000100[F]011010101010",
+     780
+    ],
+    [
+     0,
+     "010001000100[F]011010110101",
+     192
+    ]
+   ]
+  }
+ }
+}
