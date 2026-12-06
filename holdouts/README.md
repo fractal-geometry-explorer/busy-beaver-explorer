@@ -74,6 +74,11 @@ resolve it with `git rm --cached <file>` for each (the deletion wins) and carry 
 
 ## Families of the undecided machines
 
+[`ONE_LEMMA_AWAY.md`](ONE_LEMMA_AWAY.md) (6 December 2026) lists every open machine whose question is reduced to one
+stated condition (a structural lemma, a pair condition such as `GoodPair` or `RoundGood`, or a halts-iff orbit), with
+the condition in one sentence. Edit `one_lemma_away.json` and run `python3 holdouts/one_lemma_board.py`; `--check`
+fails if a listed machine has since been decided, so the board cannot silently go stale.
+
 [`FAMILIES.md`](FAMILIES.md) (21 November 2026) groups the 522 machines not yet decided here into families that one
 proof technique could settle together, from table distance (tables one transition apart, up to renaming and mirror)
 and shared mechanism, and ranks them. The outside proofs of busycoq PRs 43 to 68 were compiled on 21 November

@@ -35,6 +35,10 @@ Explorations of six-state Busy Beaver machines.
   studied in Thomas Reus's vampire-family repository): proved in Lean that each machine halts iff an explicit map on
   (context, n) reaches a halting entry, and 2^18 passes of that map without a halt
   ([`README.md`](bb6-vampire-family/README.md)).
+- [`holdouts/ONE_LEMMA_AWAY.md`](holdouts/ONE_LEMMA_AWAY.md): the "one lemma away" board (6 December 2026): every open
+  holdout whose halting question is reduced to one stated condition, the condition in one sentence, where the
+  reduction is proved, and a shortlist of the cheapest wins (`holdouts/one_lemma_board.py` from
+  `holdouts/one_lemma_away.json`).
 - [`holdouts/FAMILIES.md`](holdouts/FAMILIES.md): the 554 undecided holdouts regrouped (20 November 2026) into
   families that one proof technique could settle together, ranked, with the technique recommended for each.
 - [Ranking](https://fractal-geometry-explorer.github.io/busy-beaver-explorer/holdouts/ranking.html): every undecided

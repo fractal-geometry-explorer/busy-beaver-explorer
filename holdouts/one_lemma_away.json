@@ -1,0 +1,894 @@
+{
+ "_source": "Hand-curated from every open holdout's status.json, EQUIVALENCES.md and the work list leads-50-20261206 (6 December 2026, main at b5c58517). One entry per open question: the machines it covers, the one condition that would settle them, and where the reduction to that condition is proved. holdouts/one_lemma_board.py checks every machine name against BB6_holdouts_608.txt and drops nothing silently: a machine decided here or upstream makes it fail. Edit by hand, then run python3 holdouts/one_lemma_board.py to rewrite ONE_LEMMA_AWAY.md.",
+ "asof": "6 December 2026",
+ "tiers": {
+  "lemma": "A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins.",
+  "pair": "One condition makes two open questions one. Proving it does not decide either machine, but halves the work.",
+  "orbit": "A proved halts-iff for an explicit arithmetic orbit. The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it.",
+  "nearly": "One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier."
+ },
+ "entries": [
+  {
+   "tier": "lemma",
+   "title": "No 1 1 1 at a reset sweep",
+   "lead": [
+    4,
+    41,
+    45
+   ],
+   "machines": [
+    "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+   ],
+   "condition": "Whenever E reads a 1, no window 1 1 1 is on the tape: every 111 written into the base-3 side as junk after an overflow is erased before the next reset sweep.",
+   "proved": "halt_iff_2 (halts iff the run reaches B> 1 1 1) in lean/HaltPred.lean; the event rules in lean/Events.lean (kernel).",
+   "evidence": "No 111 in 3·10^10 steps (w111.c); 704 close calls to 3.02·10^119 steps, every one 1 1 0."
+  },
+  {
+   "tier": "lemma",
+   "title": "The Pascal list machine never fails",
+   "lead": [
+    8
+   ],
+   "machines": [
+    "1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF",
+    "1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF",
+    "1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB",
+    "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF"
+   ],
+   "condition": "The list machine arun of the Pascal holdout never fails; on the tape: at every right turn, the cells right of the head form a word in the 2-cell letters 11 and 01.",
+   "proved": "not_halts_of_arun (lean/End.lean of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF); NoBreak.lean for 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF (the same hypothesis gives neither it nor its twin halts); the mirror 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB and 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF are the same list program started from zone b a b a a a.",
+   "evidence": "Never broken in 10^10 machine steps nor in 2.35·10^8 list steps; perturbed list orbits fail at 0.5 to 1% per crossing, so this is the one lemma on the board that may be false.",
+   "note": "The first two machines need the lemma from the Pascal start EO [b, a]; the last two need it from the start EO [b, a, b, a, a, a]. The partners named in work-list item 8 halt (busycoq PRs 93 and 59) and are not listed."
+  },
+  {
+   "tier": "lemma",
+   "title": "DeepMind's rules, run from the other start",
+   "lead": [],
+   "machines": [
+    "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB"
+   ],
+   "condition": "DeepMind's macro rules for the table 1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA, which never get stuck from start state A (their nonhalting proof), also never get stuck from start state C.",
+   "proved": "TM.Sync.halts_iff (kernel): this machine halts iff 1RB0LD_1RC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB does, which is that table started in C.",
+   "evidence": "No halt in 10^11 steps. The rules are facts about the table, so only a run certificate from C is missing."
+  },
+  {
+   "tier": "lemma",
+   "title": "The round map is total (potential below 2)",
+   "lead": [],
+   "machines": [
+    "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+   ],
+   "condition": "In every round the potential Λ, the sum of 2^-height over the down steps of the round word read as a path, stays below 2, so the calls of the round reach every V and every token they need.",
+   "proved": "The clock and the round (Lean, every k and word): the machine never halts if the round map is defined on every round word.",
+   "evidence": "Defined through round 61 (past 10^22,682 steps); in the run Λ = 1 + 3·2^-a."
+  },
+  {
+   "tier": "lemma",
+   "title": "Every collision cascade ends before the word runs out",
+   "lead": [],
+   "machines": [
+    "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+    "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+    "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+    "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---",
+    "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+    "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---"
+   ],
+   "condition": "No race is lost: the word never runs out while a misaligned gap of the counter is still pending, so the macro map applies forever from step 27.",
+   "proved": "Non-halting reduced to the macro map, and halting needs a lost race (kernel, each of the six machines); halts_iff_pair makes 1RB0RF_..._0RB--- and 1RB0RF_..._1RC--- one question.",
+   "evidence": "Won by at least 9.3 bits in every simulated race of the 0RB/1RC pair; 1RB1RF_..._1RA--- loses the race 4 times without halting, so for it the lemma must be the weaker one that a lost race is harmless.",
+   "note": "Five questions for six machines; one argument on the shared regular part is expected to serve all of them."
+  },
+  {
+   "tier": "lemma",
+   "title": "No lone 1 is born in the rule-102 bulk",
+   "lead": [],
+   "machines": [
+    "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB"
+   ],
+   "condition": "After step 8.5·10^6 no lone 1 (a 10 defect) forms in the bulk before the turn, so the round trip stays the rule-102 automaton and no segment becomes all 110 words where a lone 1 could use it.",
+   "proved": "lean/Trip.lean (one round trip is c'[p] = 1 xor c[p] xor c[p+3] on tapes with no lone 1) and lean/Token.lean (with lone 1s, halting exactly when a hole chain meets a 0).",
+   "evidence": "The right 100 cells are a proved-closed 12-entry cycle followed from round trip 2,112; no lone 1 after 8.5·10^6 steps to 5.2·10^13 steps."
+  },
+  {
+   "tier": "lemma",
+   "title": "No inside 000 in the (1110)^n particle system",
+   "lead": [
+    11,
+    47
+   ],
+   "machines": [
+    "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE",
+    "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC",
+    "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---"
+   ],
+   "condition": "Three 0s in a row never appear inside the tape (for the third machine: state E never reads a 0 with 1 0 0 to its left); equivalently, a closed list of the forms the frozen part takes.",
+   "proved": "The sweep rules, the eleven one-cycle particle rules and the only halting pattern (kernel); for 1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB--- also: it never halts if the pattern never appears.",
+   "evidence": "Never seen in 1.2·10^11 direct steps; the cycle-level particle model reaches 10^15 steps with no near miss. Small block tapes do halt (111011 after 655 steps), so the invariant must use more than the tape's shape."
+  },
+  {
+   "tier": "lemma",
+   "title": "The rule-102 end layer never makes its halting pattern",
+   "lead": [
+    12
+   ],
+   "machines": [
+    "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---",
+    "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE",
+    "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE",
+    "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---",
+    "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
+    "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---"
+   ],
+   "condition": "The small machine at the far end of the tape, which learns one bit from the XOR bulk per round trip, never reaches its only halting pattern (an even group followed by a touching 1).",
+   "proved": "For 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---: the rule-102 bulk, the end-layer model and its halting pattern (Lean). For the other five the bulk is proved on that machine's tapes; their end layer is the same model by observation.",
+   "evidence": "No halt in 10^10 steps; the bulk checked on every letter of 2·10^8-step runs.",
+   "note": "One invariant of the reachable tails would serve all six; for the five others it also needs their end layer written as the same model in Lean."
+  },
+  {
+   "tier": "lemma",
+   "title": "The five halt windows are never met",
+   "lead": [
+    18
+   ],
+   "machines": [
+    "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
+    "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA"
+   ],
+   "condition": "No visit of the recursive program (a binary counter with doublers behind a front that repeats every four rounds) meets one of the five windows outside its seven visit rules.",
+   "proved": "Seven visit rules and the round law (Lean).",
+   "evidence": "No window up to round 148, about 10^1099 steps."
+  },
+  {
+   "tier": "lemma",
+   "title": "The block rules can be applied forever",
+   "lead": [
+    3
+   ],
+   "machines": [
+    "1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD",
+    "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB",
+    "1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE"
+   ],
+   "condition": "The run never reaches a round start that none of the 30 block rules covers: the powers-of-3 near misses form a closed set of block-rule states.",
+   "proved": "not_halts_of_blocks for 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD; the other two are its table in a mirror, started in E and in C (kernel), and busycoq PR 127 proves a halts-iff for them in Coq.",
+   "evidence": "29 cycles, no uncovered round start to 4.3·10^31 steps; the near misses repeat from a fixed finite list.",
+   "note": "Three starts of one table: one closed set per start, but one method."
+  },
+  {
+   "tier": "lemma",
+   "title": "Every carry comes back with a good signature",
+   "lead": [],
+   "machines": [
+    "1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---",
+    "1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---"
+   ],
+   "condition": "At every reset 0^inf 1 B>1 0 (10)^X T of the run, the carries into the tail T come back with signatures in the list Good, so X goes to floor(3X/2) + 1 or + 3 for ever.",
+   "proved": "reset_map and orbit (kernel); twin_halts_iff puts the mirrored machine on the same table started in D, at Reset 52 after 14,638 steps.",
+   "evidence": "387 crossing rules proved; the block macro machine agrees with direct simulation at all 15,144 records of 3·10^8 steps."
+  },
+  {
+   "tier": "lemma",
+   "title": "Each round's defect dies within one visit",
+   "lead": [],
+   "machines": [
+    "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF"
+   ],
+   "condition": "From round 9 on, each round's defect needs at most one visit of A (a number given by a short recursion over the round's starting tape).",
+   "proved": "Round law and visit functions (Lean): from round 9 (step 5,848) the machine never halts if that holds.",
+   "evidence": "The defect needs 3 or 4 visits and gets 2^(k/2) in 500,000 rounds; the induction that would make the exact top layers a floor loses a few heights in the worst case."
+  },
+  {
+   "tier": "lemma",
+   "title": "Every B-overflow transient recovers",
+   "lead": [],
+   "machines": [
+    "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+   ],
+   "condition": "After each B-overflow (once every second doubling) the clean-up loop brings the long block back to zeros, whatever base-3 digits the transient left behind.",
+   "proved": "Every sweep keeps the binary counter in its steady form except at a B-overflow (Lean); the first transient is evaluated.",
+   "evidence": "16 transients to 1.1·10^17 steps, all recovered. The digits left behind depend on the width in a number-theoretic way, so this is not a routine induction."
+  },
+  {
+   "tier": "lemma",
+   "title": "Every overflow cycle lands on another block list",
+   "lead": [],
+   "machines": [
+    "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE"
+   ],
+   "condition": "The overflow cycle from every reachable list of blocks of length 1 mod 3 ends in another such list or in the bouncer.",
+   "proved": "Counter rounds, the E-chain to the halting transition and the bouncer (Lean): from the second right-end visit the machine halts exactly when such a cycle halts.",
+   "evidence": "More than 120,000 lists tried, every residue of the top timer included.",
+   "note": "Its twin 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD is this table started in B (proved), a different run; the same lemma may serve it if that run enters the same lists."
+  },
+  {
+   "tier": "lemma",
+   "title": "The parity law of the 0-runs",
+   "lead": [],
+   "machines": [
+    "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE"
+   ],
+   "condition": "Moving right from a 1 onto 0s, A always finds a single 0 or an even run of 0s and B a single 0 or an odd run.",
+   "proved": "The machine halts exactly from C> 0 1, reached only when B meets 0 0 1 or A meets 0 0 0 1 moving right (the runs in Lean; that there is no other way in rests on reading the table).",
+   "evidence": "438 million right moves in 3·10^9 steps obey the law."
+  },
+  {
+   "tier": "lemma",
+   "title": "Cursors always arrive with an even gap",
+   "lead": [],
+   "machines": [
+    "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---"
+   ],
+   "condition": "Every cursor that reaches a stalled cursor arrives with an even gap, so the cell pattern 1111 (needed for A to read 1 with 1101 on its left) is never built.",
+   "proved": "Ten rewriting rules between visits of A and the halting shape (Lean); a collision can halt (the tape m+2 | a+2 \"0\" 1 \"1110\" | halts, Lean).",
+   "evidence": "No 1111 in 10^10 steps; no halt in 10^11."
+  },
+  {
+   "tier": "lemma",
+   "title": "Every pair of blocks stays neutral, or the charged pair is harmless",
+   "lead": [],
+   "machines": [
+    "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---"
+   ],
+   "condition": "The borrow never meets an empty block followed by a block with digit 0; since a halt needs a charged pair of neighbours, it is enough that the one charged pair the run has carried since round 49,668 never has its block run out first.",
+   "proved": "halts_iff_model with no hypothesis, and good_not_halt (kernel).",
+   "evidence": "33,199,619 rounds of the model (round-skipping, checked against the exact model) without a halt."
+  },
+  {
+   "tier": "lemma",
+   "title": "No round's cascade halts at the word's right end",
+   "lead": [],
+   "machines": [
+    "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---",
+    "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---",
+    "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---"
+   ],
+   "condition": "No visit meets 1011 or 111 two cells before the cell where the previous round's cascade stopped (for the 0LB machines: the junk 11 left when a count runs out next to the word end is always harmless).",
+   "proved": "The visit law and, for 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---, that the machine halts exactly when some round's cascade halts there (Lean); for the two 0LB machines the word computation is the machine (Lean).",
+   "evidence": "No halt to round 4,000,000 and 12,000,000 (accelerated); the three PR 59 machines with the same first rules halt at round 161,211."
+  },
+  {
+   "tier": "lemma",
+   "title": "The phase orbit stays covered",
+   "lead": [],
+   "machines": [
+    "1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---"
+   ],
+   "condition": "The orbit of the phase map M -> 8M/3 + c never meets the one uncovered stack shape (two ones left over and a block 0 1 1 that is not the last block).",
+   "proved": "not_halts_of_covered (kernel).",
+   "evidence": "Covered for 30,000 phases (past 10^25000 steps); the nearest halting class needs 108 prescribed residues mod 3 in a row, so this is close to the orbit tier."
+  },
+  {
+   "tier": "lemma",
+   "title": "The zone never reaches the right end",
+   "lead": [],
+   "machines": [
+    "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA"
+   ],
+   "condition": "The irregular left zone of the bit word never reaches the periodic right block, which always brings the pass back to a safe state within 10 bits.",
+   "proved": "The 4-state pass automaton (Lean): halts iff the orbit of the word 001 stops.",
+   "evidence": "The zone stays near 0.42 of the word in 10^6 round trips."
+  },
+  {
+   "tier": "lemma",
+   "title": "The Pascal bulk never sends 303 copy bits in a row",
+   "lead": [],
+   "machines": [
+    "1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD",
+    "1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC"
+   ],
+   "condition": "The Pascal-triangle bulk (slots divided by 1+z over GF(2) per sweep) never sends the end zone 303 or more copy bits in a row.",
+   "proved": "The bulk is Pascal's triangle mod 2 (Lean); with at most 302 copy bits the zone states form a closed set of 115,252 states with no halt; with 303 a halt is reachable.",
+   "evidence": "The bits look like coin flips (longest zone domain 17 sweeps in 3·10^10 steps), so a halt, if any, is near 10^200 steps: this is a cryptid stated as a lemma."
+  },
+  {
+   "tier": "lemma",
+   "title": "The F05 plan (base-5 marker counter)",
+   "lead": [
+    1
+   ],
+   "machines": [
+    "@F05"
+   ],
+   "condition": "Every entry into state F in the run is in the context 1 0 0 0 D>1 1, which Family.lean's fevent proves harmless (F then reads 0).",
+   "proved": "Visit rules, birth and fevent / fevent_reads_zero in lean/Family.lean of each machine (kernel); each machine's halts_iff onto its frame-A table.",
+   "evidence": "Every F-entry of all 39 runs to 10^200 steps is of that kind (278 entries for 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---). But a fifth pass (6 December, thread \"Prove the F05 plan invariant\") finds that the invariant is the whole non-halting question, not a smaller one: the conserved drifts avoid no residue (moduli up to 144), and the halting window is a near-cancellation of two drifts joined at a merge, a question of Collatz type.",
+   "note": "Listed last in this tier for that reason. It would still discharge the twin windows and RoundGood (the pair entries below) at once."
+  },
+  {
+   "tier": "pair",
+   "title": "RoundGood: seven start-twin pairs",
+   "lead": [
+    2,
+    40
+   ],
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---"
+   ],
+   "condition": "RoundGood at every left-end event of the start-A run: no round uses up the first block, i.e. the first block of the start-A run never drops below 6.",
+   "proved": "halt_together in each pair's lean/StartTwin.lean (kernel): under RoundGood the start-A and start-C machine halt together.",
+   "evidence": "The first block is at least 6 in all 505 to 577 events observed to 10^200 steps.",
+   "note": "Listed in consecutive pairs (start A, start C). Subsumed by the F05 plan."
+  },
+  {
+   "tier": "pair",
+   "title": "F05 twin windows: ten pairs",
+   "lead": [
+    1
+   ],
+   "machines": [
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---"
+   ],
+   "condition": "Every time D reads a 1, the window around it is 0 0 D>1 (seven pairs) or 1 0 0 0 D>1 1 (three pairs), where the two tables meet again.",
+   "proved": "TM.halt_together through each pair's lean/Twin.lean (kernel).",
+   "evidence": "Every F-event of the family to 10^200 steps is inside both windows.",
+   "note": "Listed in consecutive pairs. Subsumed by the F05 plan."
+  },
+  {
+   "tier": "pair",
+   "title": "GoodPair: two inserted-word pairs",
+   "lead": [],
+   "machines": [
+    "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
+    "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE",
+    "1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---",
+    "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+   ],
+   "condition": "GoodPair: the followed run of the shorter configuration never brings the head back to the inserted word (01010101 for the F11 pair, 0101 for the F06 pair) in a state other than the one it entered.",
+   "proved": "halt_together from TM/Insert.lean's halts_iff_of_good, in each machine's lean/Insert_<partner>.lean (kernel).",
+   "evidence": "GoodPair holds for 10^10 steps for both. The F08 pair of the same screen broke GoodPair at bounce 2.674·10^14, and in the F06 pair the longer item drifts toward the far end, so this coupling may break before it matters.",
+   "note": "Listed in consecutive pairs. A local window argument does not close; it needs a fact about the whole run."
+  },
+  {
+   "tier": "orbit",
+   "title": "Antihydra",
+   "lead": [],
+   "machines": [
+    "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA"
+   ],
+   "condition": "The walk (p, a) -> (p + 2, 3k + 4) for a = 2k + 1, (p - 1, 3k + 2) for a = 2k, started at (2, 7), reaches p = 0 with a even.",
+   "proved": "Halting is equivalent to the Antihydra walk (kernel, both directions)."
+  },
+  {
+   "tier": "orbit",
+   "title": "N is a power of two at a super step",
+   "lead": [],
+   "machines": [
+    "1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB"
+   ],
+   "condition": "N = 10 + Σ p_l·2^(m-l) (the blocks read as binary digits) is a power of two at some super step of the orbit from (1, 6).",
+   "proved": "The super step and the halts-iff (Lean, kernel).",
+   "evidence": "No halt in 2.7·10^49 steps (cycle-skipping, computed); 4.4·10^37 checked by the kernel."
+  },
+  {
+   "tier": "orbit",
+   "title": "A Euclid coincidence",
+   "lead": [],
+   "machines": [
+    "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA"
+   ],
+   "condition": "The orbit of the map (U, V) on (a, b) meets an event with a and b both even and b - a equal to 4 or -2.",
+   "proved": "halts_iff_coincidence (kernel); no congruence modulo any M ≤ 10,000 excludes it.",
+   "evidence": "No halt in 10^10000 steps."
+  },
+  {
+   "tier": "orbit",
+   "title": "A carry of value 2^t - 1 or 2^t - 2 at the end",
+   "lead": [
+    13
+   ],
+   "machines": [
+    "1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF",
+    "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF",
+    "1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD"
+   ],
+   "condition": "A carry wave leaves the last digit of the digit list with a value of the form 2^t - 1 (2^t - 2 for the mirror, 1RB0LC_1LC0RE_...).",
+   "proved": "HaltsFromBlank ↔ ∃ k, iter k = none for the digit map (kernel, each machine).",
+   "note": "The first two run the same digit map from [26, 13, 9, 6]; the third is its mirror with odd and even exchanged."
+  },
+  {
+   "tier": "orbit",
+   "title": "The orbit of 4 lands on 5·2^k - k - 6",
+   "lead": [],
+   "machines": [
+    "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE"
+   ],
+   "condition": "The macro orbit from P(4) stops; by the closed form (checked for n ≤ 200,000, not proved) that is the orbit landing exactly on some h_k = 5·2^k - k - 6.",
+   "proved": "The macro step from 21 symbolic rules and the halts-iff (kernel).",
+   "evidence": "2,000 map steps by native_decide (10^798 steps), 10^5 in Python; chance of a later halt about 10^-20,000."
+  },
+  {
+   "tier": "orbit",
+   "title": "A power of two reaches the left end",
+   "lead": [],
+   "machines": [
+    "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF"
+   ],
+   "condition": "A sweep reaches the left end of the tape carrying a block whose size is a power of two.",
+   "proved": "halts_iff, mstep_halt_iff, wall_chain, wall_odd (kernel).",
+   "evidence": "10^11 sweeps (1.95·10^22 steps): 17 sweeps reached the left end, carrying 3, 3, 7, ..., 10,931,368,378."
+  },
+  {
+   "tier": "orbit",
+   "title": "The recursion G meets G(4) before G(6)",
+   "lead": [
+    5,
+    39,
+    44
+   ],
+   "machines": [
+    "1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB"
+   ],
+   "condition": "The evaluation of G (G(x) = (3x+7)/2 for odd x, G(x) = x + G(1 + G(x/2 - 2)) for even x ≥ 8) meets an argument with x + 4 a power of 2 (halt) before one with x + 4 = 5·2^a (proved endless loop).",
+   "proved": "The round map and both endings (Lean).",
+   "evidence": "6,448 rounds (n has 4,632,977 bits); a 2-adic invariant of G would decide it (work-list item 5)."
+  },
+  {
+   "tier": "orbit",
+   "title": "DeepMind's map visits m = 3b + 1",
+   "lead": [],
+   "machines": [
+    "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---"
+   ],
+   "condition": "The orbit of C(m, k, b) = 0^∞ 1^m (10)^k C> 1^b 0^∞ from C(0, 0, 2) visits a state with m = 3b + 1.",
+   "proved": "Halts iff DeepMind's map stops, and that is exactly m = 3b + 1 (kernel, core Lean).",
+   "evidence": "1.81·10^24 map steps (9.16·10^36 machine steps); came within 1 of the line several times."
+  },
+  {
+   "tier": "orbit",
+   "title": "A zigzag starts on a halting row",
+   "lead": [],
+   "machines": [
+    "1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD"
+   ],
+   "condition": "The orbit of y(3, 0, 5) under the closed pass map lands on y(a, j, a/3 + 2) or Y(a, j, a/3 + 3) with a ≡ 1 mod 3.",
+   "proved": "halts_iff_row (lean/Close.lean, kernel).",
+   "evidence": "2.0·10^34 steps (closed pass map in C). A halt hunt runs in its own thread."
+  },
+  {
+   "tier": "orbit",
+   "title": "n + 2 a power of two",
+   "lead": [],
+   "machines": [
+    "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB"
+   ],
+   "condition": "The orbit of 4 under the pass map f (which depends on the power of two dividing n + 2) reaches an n with n + 2 a power of two.",
+   "proved": "halts_iff, f_none_iff (kernel).",
+   "evidence": "200,000 passes in exact arithmetic; chance of a halt about 2^-80,000."
+  },
+  {
+   "tier": "orbit",
+   "title": "p + 3 a power of two",
+   "lead": [],
+   "machines": [
+    "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE"
+   ],
+   "condition": "The orbit of (0, 2) under (p, q) -> ((p-3)/2, q + (p+5)/2) for odd p, (3p/2 + q, 1) for even p, reaches p = 1; equivalently some sample K(p, 1) has p + 3 a power of two.",
+   "proved": "The whole map with step counts and the halts-iff (kernel).",
+   "evidence": "No halt before 2^2073 steps (kernel), 2^80181 (compiled)."
+  },
+  {
+   "tier": "orbit",
+   "title": "F10's halving map reaches a critical frame",
+   "lead": [],
+   "machines": [
+    "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC",
+    "1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB",
+    "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE",
+    "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
+    "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA"
+   ],
+   "condition": "The block map on lists of block lengths reaches one of the machine's critical frames (3, 4 or 8 of them); in every run so far that needs a wall chain starting at a power of two.",
+   "proved": "Each machine halts iff its block map reaches a critical frame (kernel); the last two follow the one map F10.nxt and halt together.",
+   "evidence": "10^8 frames in Lean (native), 10^10 in C.",
+   "note": "Four questions for five machines."
+  },
+  {
+   "tier": "orbit",
+   "title": "Unary blocks used up together",
+   "lead": [],
+   "machines": [
+    "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB",
+    "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB",
+    "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA"
+   ],
+   "condition": "The orbit of the block-splitting map G reaches a halt: for the first two, every block left of the head is 111 at the same moment (a lone block of 3·(2^m - 1) ones); for the third, the head reaches the right end with a last block of 2^k - 1 ones.",
+   "proved": "Halts iff the orbit of G halts (kernel, each machine).",
+   "evidence": "10^9 applications (1.5·10^24 steps) for the first two, 2·10^10 (2.6·10^27 steps) for the third."
+  },
+  {
+   "tier": "orbit",
+   "title": "A term D_k is a power of two",
+   "lead": [],
+   "machines": [
+    "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD"
+   ],
+   "condition": "Some term of D_0 = 6, D_{k+1} = D_k + v + 3a (where D_k = 2^v(2a+1)) is a power of two.",
+   "proved": "halts_iff_pow2 (kernel).",
+   "evidence": "3·10^6 terms (C); the 2-adic valuation stays at most 24."
+  },
+  {
+   "tier": "orbit",
+   "title": "A phase ends in the halting residue",
+   "lead": [],
+   "machines": [
+    "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA"
+   ],
+   "condition": "When the counter c runs out, the block x is in the one halting residue class mod 4.",
+   "proved": "The phase step, the resets and halts_iff from (4, 4, 3) (Lean).",
+   "evidence": "Phases 0 to 2 evaluated; phase 3 ends after about 10^203 steps on the residue of a 10^101-digit number. Probably halting (chance 1/4 per phase)."
+  },
+  {
+   "tier": "orbit",
+   "title": "The two binary counters reach a corner",
+   "lead": [],
+   "machines": [
+    "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+    "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---",
+    "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---",
+    "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---"
+   ],
+   "condition": "For the first two: the round map from (2, 5) reaches a corner X = 2L, which needs rule R5 with the unread rest m equal to (2D+1)·2^s - 1. For the last two: the round map reaches an unmarked round (X odd, every 1 bit of X at an even position).",
+   "proved": "halts_iff_corner and halts_iff_r5_match (Coq, and Lean for the model); M1c_needs_unmarked and M1d_needs_unmarked (Coq, one direction).",
+   "evidence": "400,000 rounds (L up to 1.32·10^8) at least 0.47·L bits away; 10^9 rounds for the last two.",
+   "note": "Three questions for four machines: the first two are one Coq statement."
+  },
+  {
+   "tier": "orbit",
+   "title": "The fold map reaches a halt",
+   "lead": [],
+   "machines": [
+    "1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB",
+    "1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB"
+   ],
+   "condition": "The map that splits even blocks 1:3, glues odd ones and folds an odd left block 2 -> 3 reaches its halting configuration, which depends on remainders mod 4 of numbers multiplied by 3/4 and 3/2.",
+   "proved": "The rules for every size and the halts-iff (Lean, each machine).",
+   "evidence": "No halt before 10^1000003 and 10^13179 steps."
+  },
+  {
+   "tier": "orbit",
+   "title": "The remainder m_j is 0",
+   "lead": [],
+   "machines": [
+    "1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE"
+   ],
+   "condition": "The orbit of 22 under N -> 3N + 24 + 6j - 20·2^j reaches a step where m_j = N + 10 - 10·2^j + 2^j is 0.",
+   "proved": "halts_iff in lean/Orbit.lean (kernel).",
+   "evidence": "10^6 rounds; chance of a halt below 10^-200000."
+  },
+  {
+   "tier": "orbit",
+   "title": "The base 31/10 walk runs out at the wrong place",
+   "lead": [],
+   "machines": [
+    "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA"
+   ],
+   "condition": "The walk halts where the orbit of 22 under f(10a + d) = 31a + K[d/2] runs out of the 772-digit budget of level 2 (about 2·10^770 steps along it).",
+   "proved": "The whole first level with exact step counts and the halting criterion (Lean).",
+   "evidence": "10^8 exact steps of the orbit look like random digits."
+  },
+  {
+   "tier": "orbit",
+   "title": "A halting odd pool without a bracket",
+   "lead": [],
+   "machines": [
+    "1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE"
+   ],
+   "condition": "The doubling map in (u, v) reaches an odd pool A = 2^(k+2) - 2k - 3 with no bracket.",
+   "proved": "Both layers (kernel).",
+   "evidence": "10^11 operations (about 10^31 steps), 18 bracket-free odd pools, none halting; chance about 10^-11."
+  },
+  {
+   "tier": "orbit",
+   "title": "A reset with 2u = v",
+   "lead": [],
+   "machines": [
+    "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC"
+   ],
+   "condition": "The doubling map u -> 2u mod v (v growing by one per operation) makes a reset with 2u = v exactly.",
+   "proved": "The halts-iff for the exact map and from blank tape (kernel).",
+   "evidence": "10^11 operations, 54 resets, none halting; chance about 10^-10."
+  },
+  {
+   "tier": "orbit",
+   "title": "The orbit of 1 hits a threshold",
+   "lead": [],
+   "machines": [
+    "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE"
+   ],
+   "condition": "The orbit of 1 under n -> 3n - 2c_i + i + 3 (c_i < n < c_{i+1}, c_i = 10·2^i - i - 7) lands exactly on some c_{i+1}.",
+   "proved": "Halts iff the orbit reaches none (kernel, no native_decide).",
+   "evidence": "1,250,000 iterations (n has about 833,000 bits)."
+  },
+  {
+   "tier": "orbit",
+   "title": "A doubling leaves exactly one pair",
+   "lead": [],
+   "machines": [
+    "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB"
+   ],
+   "condition": "The orbit of D(3, 0) reaches D(n, k) with n odd and 2k = n + 7.",
+   "proved": "The map and the halts-iff (kernel).",
+   "evidence": "8,598 epochs (more than 10^3100 steps)."
+  },
+  {
+   "tier": "orbit",
+   "title": "Q = 3M - 1, or Q = 3P - 16 / 3P - 24",
+   "lead": [],
+   "machines": [
+    "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA",
+    "1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD"
+   ],
+   "condition": "The run reaches the shape H(P) with P odd, which needs the block counts on the line Q = 3M - 1 (first machine); or one of two shapes with Q = 3P - 16 or Q = 3P - 24, P odd and at least 21 (second machine).",
+   "proved": "halts_iff and halts_iff_lines by replay certificates (native_decide); the first is the second's table mirrored and started in D.",
+   "evidence": "No hit in about 10^95 and 10^111 steps (accelerated, exact).",
+   "note": "One table, two starts: two questions."
+  },
+  {
+   "tier": "orbit",
+   "title": "An overflow lands on (d, M, 2^(d+1) + 1)",
+   "lead": [],
+   "machines": [
+    "1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD"
+   ],
+   "condition": "Some overflow phase of the orbit from (0, 2, 2) returns (d, M, 2^(d+1) + 1) with d + 2 ≤ M.",
+   "proved": "halts_iff_stuck, halts_iff_family, halts_iff_lands (kernel)."
+  },
+  {
+   "tier": "orbit",
+   "title": "A near-power-of-2 chain",
+   "lead": [],
+   "machines": [
+    "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD"
+   ],
+   "condition": "A chain of C steps from (x, m, 0) satisfies x + k + 1 = (m+7)(2^(k+1) - 1)/2 for some k.",
+   "proved": "halts_iff for the orbit of (7, 1, 0) and the chain lemma (kernel)."
+  },
+  {
+   "tier": "orbit",
+   "title": "Z_k with k odd and n = 12k + 9",
+   "lead": [],
+   "machines": [
+    "1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD"
+   ],
+   "condition": "The orbit of the (tail, n) map meets Z_k with k odd and n = 12k + 9 (proved exact for region starts with k < 20).",
+   "proved": "halts_iff_blank up to region starts with k ≥ 20 (kernel).",
+   "evidence": "3,000 passes in the kernel stay in the proved region."
+  },
+  {
+   "tier": "orbit",
+   "title": "The counter a runs out",
+   "lead": [],
+   "machines": [
+    "1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB"
+   ],
+   "condition": "The counter a of E(a, m) (m -> about 4m/3, a changing by +6, -1 or +4 by m mod 3) comes back to 0.",
+   "proved": "The map from E(4, 124) and halts iff DeepMind's map stops (core Lean).",
+   "evidence": "20,000 map steps; a drifts up by 3 per step (chance of a halt about 10^-28,000), the same kind of question as Antihydra."
+  },
+  {
+   "tier": "orbit",
+   "title": "The wall counter y returns to 0 off a multiple of 3",
+   "lead": [],
+   "machines": [
+    "1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---"
+   ],
+   "condition": "The orbit of (0, 0) under (3k, y) -> (4k+1, y+4), (3k+1, y) -> (4k+5, y+6), (3k+2, y) -> (4k+8, y-1) reaches y = 0 with z not a multiple of 3.",
+   "proved": "not_halts_of_orbit (kernel); DeepMind's halts-iff cited.",
+   "evidence": "10^6 macro steps; y only grew, to 2,999,377."
+  },
+  {
+   "tier": "orbit",
+   "title": "Three- and four-counter budgets",
+   "lead": [],
+   "machines": [
+    "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA",
+    "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE"
+   ],
+   "condition": "The counter map reaches its halting case when a budget runs out: (a, c, b) = (2, 0, odd) from (1, 1, 4) for the first; a = 1, c = 1, b even from (15, 7, 7, 1) for the second.",
+   "proved": "Halts iff the map halts (kernel), with an invariant that the orbit never takes the uncovered cases.",
+   "evidence": "Four budgets survived each; the next has about 2^1479 pairs, and a 399,947-bit number of pairs."
+  },
+  {
+   "tier": "orbit",
+   "title": "Small reductions to a two- or three-number orbit",
+   "lead": [],
+   "machines": [
+    "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE",
+    "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---",
+    "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB",
+    "1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC",
+    "1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA",
+    "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB",
+    "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD",
+    "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC",
+    "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE",
+    "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD",
+    "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA",
+    "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE",
+    "1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA",
+    "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA"
+   ],
+   "condition": "In the order listed: some (seq A_i).K is even; a cascade runs past the last block with a carry that is a power of 2; the base-3 Doucette sequence ends at p = 2 with v + r ≡ 1 mod 3; the sequence (5, 2), (9, 1), (14, 1), ... reaches a power of two; the orbit of (14, 5) reaches (1, n) with n ≡ 1 mod 3; the orbit of (0, 5) reaches k odd with z = 0; the orbit of X(2, 0, 3) reaches Z(a, 2); the orbit of (8, 1) reaches (3t+2, 0); the orbit of (3, 1, R1) reaches a halting pair; the orbit from P 3 0 reaches u = v or u = v + 1; the orbit from Z 1 reaches Z k with k even; the orbit of (2, 1) reaches (p, p + 1); the orbit of z 44 reaches H (t + 2s + 11 = 2^(s+3) or d + s + 4 = 2^(s+2)); the orbit from (74, 30) reaches one of four exact differences.",
+   "proved": "A halts-iff for each (kernel; see each machine's status page for the theorem).",
+   "note": "Grouped only to keep the board short: fourteen separate questions."
+  },
+  {
+   "tier": "orbit",
+   "title": "E(x, 0) or E(x, 1)",
+   "lead": [],
+   "machines": [
+    "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE",
+    "1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE",
+    "1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE",
+    "1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE"
+   ],
+   "condition": "Some iterate of the machine's map is E(x, z) with z ≤ 1.",
+   "proved": "halts_iff (kernel, each machine).",
+   "note": "Four tables with the same shape of map; four questions."
+  },
+  {
+   "tier": "orbit",
+   "title": "Every run even",
+   "lead": [],
+   "machines": [
+    "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA"
+   ],
+   "condition": "The visit map from [12, 1, 1, 1, 1, 1, 1, 1, 1, 1] reaches a list in which every run is even (the whole stack of slower counters used up).",
+   "proved": "halts_iff (kernel).",
+   "evidence": "10^7 epochs (more than 10^3,521,825 steps)."
+  },
+  {
+   "tier": "orbit",
+   "title": "Event maps with a counter run-out",
+   "lead": [],
+   "machines": [
+    "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC",
+    "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF",
+    "1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC",
+    "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC",
+    "1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE",
+    "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD",
+    "1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC"
+   ],
+   "condition": "In the order listed: the first counter runs out in a halting residue (13-shape event map); the dealing meets a block of value 5 (event map, probably halting); a full carry ends in the halting one of the four end events (from the 8,072,508,943-digit counter, and from the 410,984-digit counter for the mirrored table); the frame map reaches a frame where next is none; the map reaches PS a c with c ≤ 1; the explicit map on C(k, a, b) halts.",
+   "proved": "A halts-iff for each (kernel).",
+   "note": "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF has its own thread (the 2^44 event map)."
+  },
+  {
+   "tier": "orbit",
+   "title": "Epoch maps that halt when m runs out",
+   "lead": [],
+   "machines": [
+    "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE",
+    "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC",
+    "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD"
+   ],
+   "condition": "An epoch's count m runs out in the halting parity (DeepMind's maps; the next epochs need about 10^1138 and 10^(2.5·10^7) macro steps for the first two; for the third an even visit Y(n) halts).",
+   "proved": "Halts iff DeepMind's map stops (core Lean here for the first and third; DeepMind's own Lean for the second).",
+   "evidence": "Exact runs through 3, 3 and 28 epochs; heuristically each epoch halts with chance 1/5, 1/3, and the third about 10^-4 overall."
+  },
+  {
+   "tier": "nearly",
+   "title": "Translated counters: the higher level",
+   "lead": [
+    6,
+    7
+   ],
+   "machines": [
+    "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA",
+    "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA",
+    "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC"
+   ],
+   "condition": "Missing: a level invariant of the higher counter (epochs, map n -> 2n + 8, the trail left of the wall). Halting is already proved equivalent to reaching D>0 0 1, C>1 0 1 or E>0 1 0.",
+   "proved": "The halting configuration (Lean); the lower counter is Coq-proved upstream."
+  },
+  {
+   "tier": "nearly",
+   "title": "Base-5 wall counter: the merger table",
+   "lead": [
+    10
+   ],
+   "machines": [
+    "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA",
+    "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---"
+   ],
+   "condition": "Missing: the list of every merger and edge event, closed in Lean; halts happen only at mergers and every merger type tried is harmless.",
+   "proved": "The sweep for every carry chain and every edge event seen (Lean)."
+  },
+  {
+   "tier": "nearly",
+   "title": "Closure with the leaf-versus-block bit",
+   "lead": [
+    9
+   ],
+   "machines": [
+    "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB"
+   ],
+   "condition": "Missing: one extra bit in the closure abstraction; the only spurious halt is a countdown meeting a block cut to 1 0 1.",
+   "proved": "The round rule and 180 stretch rules (Lean)."
+  },
+  {
+   "tier": "nearly",
+   "title": "A fitted map to prove",
+   "lead": [],
+   "machines": [
+    "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC",
+    "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA",
+    "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"
+   ],
+   "condition": "Missing: a proof of the round map, which is fitted from runs. With it the first halts iff the orbit of [1, 1, 1] meets [k, k], the second iff a run of odd rounds starts with x0 + 3 a power of two, the third iff a run of pushes starts with a + 3 a power of two.",
+   "proved": "Parts of each map (Lean): the start, the halting shapes, the odd branch."
+  },
+  {
+   "tier": "nearly",
+   "title": "Two global events",
+   "lead": [],
+   "machines": [
+    "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC"
+   ],
+   "condition": "Missing: a proof that the block of the bit-rewriting system never runs out and that the head never walks back to the start-up word (two conditions, both growth facts). Inside every round a halt is ruled out (computer check, trusted).",
+   "proved": "Every macro move and both sweeps (Lean)."
+  }
+ ],
+ "excluded": [
+  "Machines decided here or upstream (merged busycoq proofs, the 93 machines off the 515 list, the nine with pending busycoq pull requests): the board reads external.json and leaves them out.",
+  "The vampire orbit O4 pair (1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD with 1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA), parked on 5 December.",
+  "Machines whose only reduction is an opaque abstract machine (DeepMind's stack, segmented and one-sided reductions, Coq hybrid simulators) with no condition that fits in a sentence.",
+  "Proved equivalences between two open machines with no single condition yet (the R04 pair, the twins of 1RB0RC_1LC1LA, the shadow pairs of 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF): see EQUIVALENCES.md."
+ ],
+ "shortlist": [
+  [
+   "DeepMind's rules, run from the other start",
+   "the rules are already proved facts about the table; only a run certificate from state C is missing, the kind of check a closed-set search produces."
+  ],
+  [
+   "No 1 1 1 at a reset sweep",
+   "the event rules and the halting shape are in Lean; the lemma is a finite case analysis of where junk 111 is written and erased."
+  ],
+  [
+   "The block rules can be applied forever",
+   "the halts-iff is kernel-checked and the near misses form a fixed finite list: a closed set of block-rule states is a complete proof for three machines."
+  ],
+  [
+   "Every carry comes back with a good signature",
+   "387 crossing rules and the reset map are in Lean; the open part is that the list Good of carry signatures is closed, a finite check if the signatures stay bounded, and it covers two machines."
+  ],
+  [
+   "The five halt windows are never met",
+   "seven visit rules and the round law are in Lean; only window avoidance remains, for two machines."
+  ]
+ ]
+}
