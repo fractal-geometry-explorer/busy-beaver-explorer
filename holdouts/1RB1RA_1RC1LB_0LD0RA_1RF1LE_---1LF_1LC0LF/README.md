@@ -68,7 +68,8 @@ overflows (`py/check_accel.py`), and reaches, from blank tape (steps exact in th
 | 1.153e902 | [20, 35, 77, 151, 697, 1215, 3050, 5988] | overflow |
 | 8.868e1803 | [5, 14, 40, 225, 1525, 8815, 12596] | overflow |
 | 1.426e3793 | [5, 54, 1609, 3195, 18358, 25196] | overflow |
-| > 1e4300 | (run stopped) | no halt so far |
+| > 1e4300 | (run stopped: Python's limit on printing integers) | no halt so far |
+| ~1e86695 | start of the 16th counter phase in the mirrored coordinates of `1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA` | no halt (6 December 2026, see below) |
 
 Each epoch is: an even round `[.., Y, n] -> [.., Y-1, n-1, 3]`, odd rounds up to `2(n-1)+3`, and an overflow that takes
 about as long as all of that, so the step count roughly squares from epoch to epoch (the exponent doubles). No block of
@@ -116,6 +117,13 @@ python3 holdouts/1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF/py/overflow.py 8 24 9
 gcc -O2 -o tmrun tools/c/tmrun.c
 ./tmrun 1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF 30000000000 at C R 100000 | python3 holdouts/1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF/py/check_run.py
 ```
+
+**Further, through the same table (6 December 2026).** This table, mirrored and renamed, is the table of
+`1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA` (48098) started in state D (`related.json`; that machine's
+`lean/SameTable.lean`). That machine's `py/accel.py` (the same moves on a run-length tape) started in D gives the
+same 12 configurations at the same steps as `py/accel.py` here at the start of every counter phase (list ending in
+the block 3) up to 10^4300, and continues to phase 16, about 10^86,695 steps, in 6 minutes, no halt
+(`../1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA/py/results/phases_168016.txt`).
 
 Pages: [`explainer.html`](../../pages/holdouts/1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF/explainer.html),
 [`proof-status.html`](../../pages/holdouts/1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF/proof-status.html).

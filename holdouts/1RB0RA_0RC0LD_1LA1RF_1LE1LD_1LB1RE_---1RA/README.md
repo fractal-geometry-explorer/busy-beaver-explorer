@@ -66,6 +66,13 @@ Open.
   50 configurations at the same steps as `tools/c/tmrun.c` at every visit of the left end in state B in the first
   2·10⁹ steps; `py/resets.py` follows the run through 9 resets, to about 10^559 steps, with no halt. The step-count
   formula `TM(k) = 3·2^(k+2) − 6` is checked from the recursion for `k < 3000`.
+- Trusted computation (6 December 2026): `py/accel.py`, the same moves on a run-length tape with shift rules and
+  runs of `M` at once (a port of 168016's accelerator), agrees with `py/hybrid.py` at all 499 visits of the left end
+  in state B up to 10^60 steps (`py/check_accel.py`, both siblings), and reaches the start of counter phase 16, at
+  about **10^97,322 steps**, in 8 minutes, no halt (`py/results/phases_48098.txt`).
+- Lean, kernel (`lean/SameTable.lean`): `halts_iff_168016_F`, this machine halts from blank tape iff the table of
+  [`1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF`](../1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF/README.md) does when
+  started in state F (mirror, states renamed; `step_toH` maps every step). See "Same table as 168016" below.
 - `bbtools.ctl` up to K = 5 and `bbtools.invariants`: nothing.
 
 ## Scripts
@@ -73,6 +80,24 @@ Open.
 - `python3 py/hybrid.py 2e9` — the configurations at every visit of the left end in state B (compare with
   `tmrun M 2000000000 at B L 400`).
 - `python3 py/resets.py 600` — the resets up to 10^600 steps (about 25 minutes).
+- `python3 py/accel.py 16 [MACHINE] [SECONDS] [START]` — the list at the start of each counter phase (phase,
+  decimal digits of the step, number of blocks, list); phase 9 (10^559) in 0.1 s, phase 16 in 8 minutes.
+  `MACHINE` = the sibling `1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_---1RA` works too; `START` = D runs 168016 from blank.
+- `python3 py/check_accel.py 1e60 [MACHINE]`, `python3 py/check_accel_chain.py 1e60 [MACHINE]` — the checks above.
+
+## Same table as 168016
+
+Mirrored and with the states renamed A→F, B→C, C→D, D→A, E→B, F→E, this table is exactly the table of
+`1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF` (168016), so this machine is that table started in its state F
+(`related.json` lists the pair; `lean/SameTable.lean` proves the halting equivalence in the kernel). The two READMEs
+found the same system independently: the counter step `M_k` here is 168016's odd round `M 0 (2k+1)`, `G(r, k)` is
+its move `M r (2k+1)`, with the same step counts (`TG(r, k) = TM(r, k−1)` of 168016's `lean/Counter.lean`, checked
+for r < 40, k < 60), and the resets here are its overflows. Started from the same list, the two tables reach the
+same next list in the same number of steps (7 of 7 phases compared). Only the starting lists differ: from blank,
+168016's phases start at `[3, 4], [11, 8], [27, 17, 4], …` in this file's left-to-right order. `py/accel.py` with
+start state D follows 168016's own run; it gives the same 12 phase starts at the same steps as 168016's
+`py/accel.py` (whose run stops at 10^4300 for a printing limit) and goes on to phase 16, about 10^86,695 steps
+(`py/results/phases_168016.txt`).
 
 ## Next steps
 

@@ -70,6 +70,15 @@ Open.
   formula `TM(k) = 3·2^(k+2) − 6` is checked from the recursion for `k < 3000`.
 - `bbtools.ctl` up to K = 5 and `bbtools.invariants`: nothing.
 
+- Trusted computation (6 December 2026): the sibling's `py/accel.py` (run-length tape, the same moves, shift rules)
+  with `machine=1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_---1RA` agrees with `py/hybrid.py` at every visit of the left end
+  in state B up to 10^60 steps (the sibling's `py/check_accel.py`), and reaches the start of counter phase 16, about
+  **10^137,955 steps**, in 13 minutes, no halt (`../1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA/py/results/phases_54294.txt`).
+  The counter is that of [`1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF`](../1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF/README.md)
+  (same moves, same step counts: [HUB_SIGNATURE_SCREEN.md](../HUB_SIGNATURE_SCREEN.md)); unlike the sibling, this
+  table is not 168016's: from the same list the resets give different lists (for example `[5, 3]` gives `[23, 12]`
+  here and `[22, 9]` there).
+
 ## Scripts
 
 - `python3 ../1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA/py/hybrid.py 2e9 1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_---1RA` — the configurations at every visit of the left end in state B.

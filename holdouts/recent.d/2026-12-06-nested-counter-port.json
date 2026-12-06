@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "One fast accelerator for the three nested binary counters",
+ "text": "1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA is the table of 1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF mirrored and started in state F; Lean (kernel) now proves the halting equivalence, and from the same list of blocks the two reach the same next list in the same number of steps. A run-length port of 168016's accelerator, checked against the earlier simulator up to 10^60 steps, takes 48098 past 10^97,322 steps (from 10^559), its sibling 1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_---1RA (same counter, different resets) past 10^137,955 (from 10^75), and 168016 itself past 10^86,695 (from 10^4300), all without a halt. All three were already decided by DeepMind's outside Lean proof.",
+ "rests": "Lean kernel for the same-table equivalence; trusted Python for the runs (Lean-proved moves applied by a checked simulator)",
+ "machines": [
+  "1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA",
+  "1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_---1RA",
+  "1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF"
+ ]
+}
