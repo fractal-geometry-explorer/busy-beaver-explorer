@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "The translated-counter holdout's higher level is a walker system, not a level formula",
+ "text": "Every restart of 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA is the same 2-digit lone counter, so the run is a map on the marks to its right. Counters walk through those marks with busycoq's generic lemmas, leave new marks where they overflow, and follow a ruler pattern whose extra marks pile up; main epochs happen when a walker reaches the old counter's remains. At every counter jump to 3·10^8 macro steps the tape fits one small grammar, and random tapes from that grammar never halted or left it, which points to a closed-set proof whose one hard piece is the merge.",
+ "rests": "Simulation and random screens; no new proof",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "computation",
+ "title": "Closed blockjump jumps certify no holdout",
+ "text": "New tools/py/closedjump: blockjump without its bound. If the hub's configuration repeats, every block level is periodic with every return checked, and each side's tower of levels ends or repeats over blank tape, the machine never halts; the finder emits a JSON certificate and an independent checker (verify_cert.py) re-runs it. It certifies simple counters (tested on 600 random and cut machines, all certificates verified, none of them halts). On all 608 holdouts from blank tape to 4e6 steps it finds no certificate: in most attempts a block returns in a state that depends on more than its entry state, which is the information flowing back that the deciders already filter out.",
+ "rests": "computation (Python finder and independent checker)",
+ "machines": []
+}

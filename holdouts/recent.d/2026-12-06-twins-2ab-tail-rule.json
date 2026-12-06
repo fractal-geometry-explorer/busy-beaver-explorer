@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- and its twin: the tail is a base-3 counter",
+ "text": "The irregular tail right of the middle counter is a base-3 counter in 3-cell digits (000, 101, 001, plus a hole 100), least significant digit on the left, and each count of the middle counter adds one to it. Blocks (01)<sup>k</sup> in the tail are rows of markers 0101 that a carry passes through into the digits beyond. Lean proves the six cases of one read and the passage through a marker, for any carry length; in simulation all 30,714 reads sampled up to 2&middot;10<sup>10</sup> steps follow the rule.",
+ "rests": "kernel (one read of the tail, carry through a marker); trusted computation (each count makes one read)",
+ "machines": [
+  "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
+  "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---"
+ ]
+}
