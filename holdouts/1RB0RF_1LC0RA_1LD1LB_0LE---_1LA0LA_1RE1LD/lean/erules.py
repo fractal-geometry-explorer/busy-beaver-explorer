@@ -69,6 +69,9 @@ RULES = [
     ("spawn_end_even_ro", "0^inf 1 1 B> 1 (0101)^x 1 1 1 (11)^y 0^inf",
      "0^inf 1 0 1 0 1 0 1 0 (1010)^x 1 B> 1 0 1 1 1 (11)^y 0^inf",
      "spawn_end_even with an odd number of ones: $ 1, (2x, 2y+3) -> $ 1 P(2x+3) Z1, (1, 2y+2)."),
+    ("fatal", "L 1 0 0 1 B> 1 (01)^q 0^inf", "L D> 1 1 1 1 1 1 (11)^q 1 0^inf",
+     "No ones left and exactly two zeros before a 1 (W Z2 with W ending in 1 or in a copy of `01`): the head reaches "
+     "that 1 in state D, and D1 halts."),
     ("merge_zpz", "L 0 (01)^b 0 1 B> 1 (01)^q 1 1 R", "L 1 B> 1 (01)^q+b+2 R",
      "The head block meets a planted block `(01)^b 0` between zeros and swallows it."),
     ("merge_ppz", "L 0 1 0 1 1 (01)^b 0 1 B> 1 (01)^q 1 1 R", "L 1 B> 1 (01)^q+b+4 R",

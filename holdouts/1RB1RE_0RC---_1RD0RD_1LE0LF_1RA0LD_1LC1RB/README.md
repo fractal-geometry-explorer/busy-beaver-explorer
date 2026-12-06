@@ -130,6 +130,14 @@ gaps made by the run avoid it. CTL with windows of 2-5 cells and NGramCPS (width
 history and LRU variants) fail, as they must: a halting configuration of the shape above has only short-range
 patterns that occur in the run.
 
+**The block rules of 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD** (`lean/Mirror.lean`, kernel; written by `py/port_siblings.py` of that folder, its Lean
+files copied into `lean/P10442/`). This table is that machine's table in a mirror, so this run is its run started in
+state C (`halts_iff`). That run reaches the round start `$ 1 (01)^7 1 B> 1 01` at step 126, and from there every
+round is one of its block rules (README of 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD). `not_halts_of_blocks`: if the block rules can be applied forever
+from there, this machine never halts; `halts_of_blocks`: if they reach a fatal word `W 0 0 | (q, 0)` (W ending in 1),
+it halts; `halts_iff_blocks`: it halts if and only if they reach a word that no rule covers and the table halts from
+that word. Its `py/handsim.py` with START = C follows them (no uncovered word in its first cycles).
+
 ## For later
 
 1. `halts_iff_hybrid` has no hypothesis, but only through a fallback to machine steps. A real completion: add rules

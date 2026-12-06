@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is a word of blocks of 1s on the left and a binary counter on the right; the head rewrites the word by a fixed map and counts. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 22 November 2026.</p>
+    <p class="asof">Status as of 5 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean (kernel) proves the six regular macro steps and the two main shapes of the anomaly for all parameter values, and no halt in the first 10,000 steps (10<sup>7</sup> with <code>native_decide</code>). Lean also shows that the pattern of the word and of the gaps is not an invariant by itself: a short Q configuration of the same form halts after 190 steps. Non-halting therefore depends on sizes: every collision cascade must end before the word runs out. In the simulated run it is always won, by at least 9.3 bits. <b>Update, 12 November.</b> Lean now also proves this machine's own form of the anomaly with a one-unit counter, 6 collision rules, and a partial macro map (a function from one word-and-counter configuration to the next, proved to be followed by the machine wherever it is defined). The map is far from complete: of the 238 collisions in the simulated run, 88 follow a proved rule. For the sister machine 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- the map is complete; here the collisions have many more cases, and they keep a misaligned gap alive instead of clearing it. <b>Update, 22 November.</b> The macro map is now complete. Where no proved closed form applies, a checked cell-by-cell simulation of the irregular stretch takes over, and Lean proves: if this map can be applied for ever from the configuration at step 27, the machine never halts. That is the reduction already proved for the sister machine 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---, so all six machines of the family are now questions about one map each, with the same regular part. The map does not fail in 10<sup>7</sup> steps (Lean, compiled evaluation) nor at any of 300 anomalies and collisions of the accelerated run, of which 140 are proved closed forms and 160 simulated stretches.</p>
+      <p><b>The question is open.</b> Lean (kernel) proves the six regular macro steps and the two main shapes of the anomaly for all parameter values, and no halt in the first 10,000 steps (10<sup>7</sup> with <code>native_decide</code>). Lean also shows that the pattern of the word and of the gaps is not an invariant by itself: a short Q configuration of the same form halts after 190 steps. Non-halting therefore depends on sizes: every collision cascade must end before the word runs out. In the simulated run it is always won, by at least 9.3 bits. <b>Update, 12 November.</b> Lean now also proves this machine's own form of the anomaly with a one-unit counter, 6 collision rules, and a partial macro map (a function from one word-and-counter configuration to the next, proved to be followed by the machine wherever it is defined). The map is far from complete: of the 238 collisions in the simulated run, 88 follow a proved rule. For the sister machine 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- the map is complete; here the collisions have many more cases, and they keep a misaligned gap alive instead of clearing it. <b>Update, 22 November.</b> The macro map is now complete. Where no proved closed form applies, a checked cell-by-cell simulation of the irregular stretch takes over, and Lean proves: if this map can be applied for ever from the configuration at step 27, the machine never halts. That is the reduction already proved for the sister machine 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---, so all six machines of the family are now questions about one map each, with the same regular part. The map does not fail in 10<sup>7</sup> steps (Lean, compiled evaluation) nor at any of 300 anomalies and collisions of the accelerated run, of which 140 are proved closed forms and 160 simulated stretches. <b>Update, 5 December.</b> Lean proves that this machine halts if and only if 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- halts (<code>halts_iff_pair</code>): DeepMind's word-run reduction (cryptids PR 61) is the same for both, and the one transition where they differ, F0, is only read where both reach the same configuration. Both are still open, now as one question.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -175,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Every collision and the anomaly with a one-unit counter, split by the gaps behind into 69 cases, each a tape rule for all parameter values; with them a closed-form macro map <code>bstep</code> with no simulation. <code>bstep</code> is defined on every configuration with a valid word, a counter of at least 1 and at most one misaligned gap, and keeps these, unless the race is lost (the word has run out while a misaligned gap is pending). So if no configuration on the orbit of <code>bstep</code> from step 27 is a lost race, the machine never halts.</p>
         <p class="where"><code>xr_*</code>, <code>lean/XRules.lean</code>; <code>bstep_sound</code>, <code>lean/XMap.lean</code>; <code>inv_step</code>, <code>not_halts_of_races</code>, <code>lean/XRace.lean</code> (generated by <code>py/gen_xmap.py</code> in 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---)</p>
       </div>
+      <div class="card">
+        <h3>Halts if and only if <code>1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---</code> halts</h3>
+        <p>Lean proves <code>IsHalt</code> of one machine iff <code>IsHalt</code> of the other, from the blank tape. DeepMind's word-run reductions of the two machines (cryptids PR 61) share every definition: modes, tokens, invariant, start and macro step; only the machine, the F0 transition and one step count differ. The proof reuses the 0RB file whole, states the 1RC machine's soundness lemmas over the same definitions, and shows that each machine halts exactly when the one shared macro-step orbit reaches <code>none</code>. Built on DeepMind's library with Mathlib (Lean v4.35.0-rc4); standard axioms only.</p>
+        <p class="where"><code>halts_iff_pair</code>, <code>tools/deepmind/wordrun/f03/F03Pair.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -232,11 +237,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 py/check_mstep.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- run 300</code> in 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---</p>
       </div>
       <div class="card">
-        <h3>Halts if and only if <code>1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---</code> halts</h3>
-        <p>DeepMind's word-run reductions of the two machines (cryptids PR 61, both compiled here) use the same definitions: modes, tokens, invariant, start and macro step are the same text; the proofs differ only in the machine, the F0 transition and one step count. Each proof shows that its machine halts exactly when the macro-step orbit from the start reaches <code>none</code>, so the two machines halt together. The combining step is checked by reading the two files, not yet by one Lean theorem.</p>
-        <p class="where"><code>tools/deepmind/wordrun/README.md</code> (the extracted macro steps, run against the 27 orbit checkpoints each proof states)</p>
-      </div>
-      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same tapes at another pace, whatever the states, as 1 other holdout (listed on the explainer page).</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -280,7 +280,8 @@ python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/gen_collide.py 1RB
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/coverage.py
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/collision_table.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/check_mstep.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- run 300
-python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/gen_sim.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- 10000000 4   # regenerates lean/Sim.lean and lean/Bound.lean</code></pre>
+python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/gen_sim.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- 10000000 4   # regenerates lean/Sim.lean and lean/Bound.lean
+node tools/deepmind/wordrun/f03/js/check.js   # the JavaScript port of stepMacro on the explainer page</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

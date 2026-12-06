@@ -162,6 +162,28 @@ be the only way to a halt). The tape at a checkpoint is a word of runs of `10`, 
 (e.g. `0 (11)^4 0 0 1 (10)^n`, `0 1 1 1 1 0 0 1`, `0 0 0 1`), so the natural candidate is a language of such words
 (k-grams of runs, run lengths capped), checked like a closed tape language with the rules as its steps.
 
+**The closure search (December 2026): where a halt could come from.** `py/closure.py` is that search. An abstract
+configuration is a window of 12 items around the head (literal cells and runs of `10`, `11`, `00`), with every run
+length below 9 kept exact and every larger one kept only as "at least 9, this residue mod 3"; beyond the window the
+tape is described by the 4-grams of items seen there. From each abstract configuration the machine is run
+symbolically (`bbtools.symtm`, the larger lengths as variables) to the next checkpoint, splitting a length when the
+run needs to know it. Seeded with the run's own windows to 10^9 steps, it explored 2.8 million abstract
+configurations without closing (the set still grows), and every halt it found has the same shape: a countdown
+arrives at a block that has shrunk to exactly `1 0 1`, with no proper gap after it, so that `E> 1 0 1 0` leads to
+`F` on a 0 (five local patterns, e.g. `... 0 1 (10)^b E> 1 0 1 0 0 1 (11)^n ...`). The abstraction reaches it by
+letting a leaf's countdown and the block it uses run down together and forgetting which is longer: a leaf can then
+finish with the leftover block exactly `1 1`. In the real run that never happens: up to 10^13 steps every leaf that
+finishes inside a block leaves more than 40 ones there, except two early ones (9 and 31 ones).
+
+`py/closure2.py` keeps that missing relation: the large lengths of the 3 items on each side of the head carry their
+order, with each gap either exact (below 9) or large. With it no halt is reachable in 2.4 million abstract
+configurations (seeded the same way), but the set still does not close: it grows through new combinations of
+literal separators and small exact lengths beyond the core, and tracking the order of more counts (5 a side) makes it
+grow faster. So a finite closed set of this kind, if one exists, needs a coarser view of the tape far from the head.
+A halt needs a countdown to meet a block cut down to `1 0 1`, and the plain abstraction gets there only by
+losing the comparison between a leaf's counter and its block. Proving that comparison always holds (the leftover is
+large) is the open step.
+
 **An exact accelerated simulator.** `py/msim.py` keeps runs of `10`, `11` and `00` (crossed by shift rules) and
 jumps countdowns with the three Lean jumps. It agrees with the C simulator at every visit of the right end it stops at
 up to 3·10^7 steps (25 visits, after 67 jumps; `TMRUN=./tmrun python3 py/msim.py check 3e7`) and has the same number
@@ -194,8 +216,10 @@ of 1s, 229,144, at step 25,902,095,093 (`python3 py/msim.py ones 1e10`, then `tm
 
 * The copies: explain how a copy of the motif `M` is made and what sets the k of its closing unit `[4,k]`
   (6, 36, 2, 2, 14, 2 so far); `py/units.py` prints the tape in units at any visit.
-* Closure: a language of checkpoint configurations (k-grams of runs of `10`, `11`, `00` and separators, counts
-  capped) mapped into itself by the jumps and the 180 rules of `Glue.lean`, with a rule or jump at every member.
+* Closure: `py/closure.py` and `py/closure2.py` (see "The closure search") narrow a halt down to a countdown
+  meeting a block cut down to `1 0 1`; the open step is that a leaf finishing inside a block always leaves a large
+  remainder (an invariant comparing the leaf's counter with the block), and a coarser view of the tape far from the
+  head so that the abstract set closes.
 * The same table of d for the other parents (`epochmap.py next_A` takes the parent as an argument), and which
   parents occur: with that the epoch map is complete.
 * Then look for a closed set of unit stacks (or a CTL with more context, windows of 7-8 seeded with the rules) that

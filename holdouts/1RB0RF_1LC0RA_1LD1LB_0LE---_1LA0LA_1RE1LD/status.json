@@ -106,15 +106,27 @@
    "where": "<code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/handsim.py</code>, <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/roundcheck.py</code>, <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/c/rtrace.c</code>; found with <code>py/rulefind.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "The halting question as a statement about the block rules",
+   "text": "Words of blocks and (q, r) encode the round starts <code>0^inf W 1 B&gt; 1 (01)^q 1^r 0^inf</code>; the block rules are a Lean relation <code>Move</code>, each case proved to be a positive run of the machine (<code>Move.reaches</code>), and the run reaches the first round start (<code>1 (01)^3</code>, 1, 0) at step 39. <code>not_halts_of_blocks</code>: if the block rules can be applied forever from there (up to rewriting the word without changing the tape), the machine never halts. <code>halts_of_blocks</code>: if they reach a fatal word <code>W 0 0 | (q, 0)</code> with W ending in 1, it halts (4q+8 steps later). Exactly (<code>halts_iff_blocks</code>): the machine halts if and only if the rules from there reach a word that no rule covers and the machine halts from that word; the fatal words are such words. So a halt can only happen at an uncovered word. The same two theorems hold for the holdouts 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB and 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE (this table started in C and E, mirrored), from their round starts at steps 126 and 76.",
+   "where": "<code>lean/Blocks.lean</code>; <code>lean/Mirror.lean</code> of the two relatives, written by <code>py/port_siblings.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "37 cycles by the block rules, no uncovered word to 10<sup>42</sup> steps",
+   "text": "The block rules alone (<code>py/lrhand.py</code> under the longrun tool) run from the first round start through 37 cycles, the last C(n) with n = 5.4&middot;10<sup>20</sup> at step 2.3&middot;10<sup>41</sup>, 1.6&middot;10<sup>9</sup> rule applications and 10<sup>42</sup> steps, without a word that no rule covers. From the starts of the two same-table holdouts: 35 and 41 cycles, about 10<sup>41</sup> steps, the same. After the first cycles the block of zeros left when the ones run out is never below 33 (2 would halt) and a zero-making spawn never has fewer than 124 ones (3 would halt); these smallest values come from a few local configurations that recur identically in every cycle.",
+   "where": "<code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/lrhand.py</code>, <code>runs/blockrules-far-{A,C,E}.json</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Every round of the run is one of the proved block rules, and no rule can halt, so a halt could only come from a round start that no rule covers: a spawn with two ones left away from the left end, a lone <code>01</code> after fewer than 8 zeros, a merge whose left neighbour is too short, and the like. Deciding the machine means showing that the block system started from <code>1 (01)^3</code>, q = 1, r = 0 never reaches such a word (an invariant of the words and of the parities of their counts), or finding the first one it reaches. The only halting word found is a stretch of exactly two zeros reached with no ones left (<code>W Z2 | (q, 0)</code>, 12 steps to the halt). It arises from a zero-making spawn with exactly r = 3, or from a stretch of zeros entered with r even and exactly r+2 zeros: coincidences of the counts that no parity or size invariant excludes, which is what makes a proof hard. <b>Next step (5 December 2026).</b> Search the block system from <code>1 (01)^3</code>, q = 1, r = 0 for an invariant of the words and of the parities of their counts that excludes every uncovered round start, starting with the one halting word <code>W Z2 | (q, 0)</code>; the same invariant would decide the two same-table holdouts.",
+   "text": "Every round of the run is one of the proved block rules, and no rule can halt, so a halt could only come from a round start that no rule covers: a spawn with two ones left away from the left end, a lone <code>01</code> after fewer than 8 zeros, a merge whose left neighbour is too short, and the like. In Lean this is now an exact statement (<code>lean/Blocks.lean</code>, claim above). Deciding the machine means showing that the block system started from <code>1 (01)^3</code>, q = 1, r = 0 never reaches such a word (an invariant of the words and of the parities of their counts), or finding the first one it reaches. The only halting word found is a stretch of exactly two zeros reached with no ones left (<code>W Z2 | (q, 0)</code>, 4q+8 steps to the halt, proved: <code>fatal</code>). It arises from a zero-making spawn with exactly r = 3, or from a stretch of zeros entered with r even and exactly r+2 zeros: coincidences of the counts that no parity or size invariant excludes, which is what makes a proof hard.",
    "where": "the uncovered cases are those raising <code>Stuck</code> in <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/handsim.py</code>"
   },
   {
    "level": "trusted",
    "title": "The two holdouts with the same table run on the same rules",
-   "text": "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB and 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE are this table started in state C and in state E (mirrored and renamed). Their runs reach the round starts <code>1 (01)^7</code> and <code>1 (01)^5</code> (q = 1, r = 0) at steps 126 and 76, and from there they are runs of the same proved block rules: <code>py/handsim.py</code> with START = C or E reproduces their direct runs round by round to about 10<sup>9</sup> steps (<code>py/roundcheck.py</code>) and continues for 28 and 32 cycles without an uncovered round start. Deciding the block system from those starts would decide them too.",
+   "text": "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB and 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE are this table started in state C and in state E (mirrored and renamed). Their runs reach the round starts <code>1 (01)^7</code> and <code>1 (01)^5</code> (q = 1, r = 0) at steps 126 and 76, and from there they are runs of the same proved block rules: <code>py/handsim.py</code> with START = C or E reproduces their direct runs round by round to about 10<sup>9</sup> steps (<code>py/roundcheck.py</code>) and continues for 28 and 32 cycles without an uncovered round start. Deciding the block system from those starts would decide them too. In Lean, both implications of <code>lean/Blocks.lean</code> hold for them too (their <code>lean/Mirror.lean</code>).",
    "where": "<code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/handsim.py</code>, <code>py/roundcheck.py</code>, <code>c/rtrace.c</code>"
   },
   {
@@ -203,7 +215,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> Search the block system from <code>1 (01)^3</code>, q = 1, r = 0 for an invariant of the words and of the parities of their counts that excludes every uncovered round start, starting with the one halting word <code>W Z2 | (q, 0)</code>; the same invariant would decide the two same-table holdouts.</p>"
+     "<p><b>Next step (5 December 2026).</b> The E-phase is decoded and the cycle map is complete: the whole run is the 30 block rules, and Lean states the halting question exactly in terms of them (no halt if they apply forever from the round start at step 39, a halt if they reach <code>W 0 0 | (q, 0)</code>). What is left is to decide that system: either an invariant that keeps the counts away from the fatal coincidences (a zero-making spawn with exactly three ones, or a stretch of zeros entered with r even and exactly r+2 zeros), or a run of <code>py/handsim.py</code> that reaches one. The two holdouts with the same table (started in C and in E) ask the same question from other starting words.</p>"
     ]
    },
    {
@@ -240,6 +252,6 @@
    }
   ]
  },
- "summary": "Decoded as 30 block rules on the word left of a head block (all proved in Lean): cycles from n ones to n' ones, inner counters and recursive E-phases alike. 29 cycles by the rules, n up to 8e15, no halt to 4.3e31 steps; open: show the rules never reach an uncovered configuration. Accelerated run: no halt in 5.88e40 steps.",
+ "summary": "Decoded as 30 block rules on the word left of a head block (all proved in Lean): cycles from n ones to n' ones, inner counters and recursive E-phases alike. 37 cycles by the rules, n up to 5e20, no uncovered word to 1e42 steps; proved in Lean: it halts iff the rules reach an uncovered word that halts (W 0 0 | (q, 0) is one); open: decide which. Accelerated run: no halt in 5.88e40 steps.",
  "family": "nested counter: block of ones <-> copies of 01, an inner tripling counter, recursive E-phase; all as block rules"
 }

@@ -114,6 +114,15 @@ is a step of the machine, simulated in some block; a jump cannot pass a halt. De
   `110`; every base-3 digit begins with 0, so `011` is followed by 0 unless the next digit is junk (`110`, `101`,
   `100`, `111`). Windows `1 1 1` do exist on the tape at times, also far from the head (73 cells away by step
   10^9, `c/far111.c`), but not at any of the 200 jump ends, and no sweep has met one with B on its first cell.
+- **The rule as it stands (6 December, computed, not proved): a `1 1 1` window never exists while E1 fires.**
+  `c/w111.c` tracks every `1 1 1` window on the tape: in a direct run to 3·10^10 steps there is none at any of the 42
+  left-end visits and none at any of the 22 E1s, and every window that appears is gone within 1,184 steps (most
+  within 32; the long-lived ones only in the cascade right after a visit, at steps 1.1·10^8 and 9.9·10^8). Replaying
+  the direct stretch of each of the 200 overflows of the 3·10^119 run: no `1 1 1` anywhere on the tape at any of the
+  200 visits, nor at any of the 699 E1s met there (E1 never fires inside a jump). Halting needs exactly such a window
+  under E at an E1, so this is the statement a proof has to establish. It is not local: the windows come from the
+  machine's own writes (junk digit `111` in the base-3 side, a few events after a visit), so proving it needs a
+  description of the tape at every overflow that covers all epochs, which no one has yet; no Lean was added.
 
 ## Status
 

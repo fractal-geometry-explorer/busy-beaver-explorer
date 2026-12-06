@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open, probably never halting.</b> The tape is always a row of blocks of 1s separated by <code>00</code>, and the machine treats it as a stack. Lean proves that each round from P(n) = <code>E&gt; 00 1^n 01</code> ends at P(G(n)) for one recursive function: G(x) = (3x+7)/2 for odd x, G(x) = x + G(1 + G(x/2 &minus; 2)) for even x &ge; 8, G(2) = 10. The machine halts exactly when the evaluation meets G(4) (an argument with x + 4 a power of 2), and provably never halts if it meets G(6) (x + 4 = 5&middot;2<sup>a</sup>, a proved endless loop) first. Lean checks 1,500 rounds with neither (the run is then at P(g) with g &ge; 2<sup>397,875</sup>); the C hunter has done 5,793 rounds (n has 917,352 bits). A random start of d digits halts in its next round with a frequency that falls roughly like d<sup>&minus;2.3</sup>, so a halt later on looks unlikely; nothing proves it.</p>
+      <p><b>Open, probably never halting.</b> The tape is always a row of blocks of 1s separated by <code>00</code>, and the machine treats it as a stack. Lean proves that each round from P(n) = <code>E&gt; 00 1^n 01</code> ends at P(G(n)) for one recursive function: G(x) = (3x+7)/2 for odd x, G(x) = x + G(1 + G(x/2 &minus; 2)) for even x &ge; 8, G(2) = 10. The machine halts exactly when the evaluation meets G(4) (an argument with x + 4 a power of 2), and provably never halts if it meets G(6) (x + 4 = 5&middot;2<sup>a</sup>, a proved endless loop) first. Lean checks 1,500 rounds with neither (the run is then at P(g) with g &ge; 2<sup>397,875</sup>); the C hunter has done 6,448 rounds (n has 4,632,977 bits). A random start of d digits halts in its next round with a frequency that falls roughly like d<sup>&minus;2.3</sup>, so a halt later on looks unlikely; nothing proves it.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -177,8 +177,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt and no loop in the first 5,793 rounds (two-way hunt)</h3>
-        <p>The GMP program <code>c/ghunt.c</code> evaluates G with an explicit stack (the descent unrolled: an argument x with x + 4 = u&middot;2<sup>a</sup> goes straight to its odd bottom u &minus; 4) and stops at the first argument with x + 4 = 2<sup>a</sup> (halt) or 5&middot;2<sup>a</sup> (loop). Run as a long job from 5 December 2026: no halt and no loop in the first 5,793 rounds; n then has 917,352 bits. Round 5,794 is a deep recursion (more than 10,000 nested levels with numbers of about 1.5 million bits). Its first 1,500 rounds agree with the Lean evaluation, its first 400 with the sweep model.</p>
+        <h3>No halt and no loop in the first 6,448 rounds (two-way hunt)</h3>
+        <p>The GMP program <code>c/ghunt.c</code> evaluates G with an explicit stack (the descent unrolled: an argument x with x + 4 = u&middot;2<sup>a</sup> goes straight to its odd bottom u &minus; 4) and stops at the first argument with x + 4 = 2<sup>a</sup> (halt) or 5&middot;2<sup>a</sup> (loop). Run as a long job from 5 December 2026: no halt and no loop in the first 6,448 rounds; n then has 4,632,977 bits. Round 5,794 is the deepest so far (56 million calls, 11,713 nested levels) and takes n from 917,352 to 4,592,750 bits. Paused after 6,448 rounds (n has 4,632,977 bits) with no halt and no loop. Its first 1,500 rounds agree with the Lean evaluation, its first 400 with the sweep model.</p>
         <p class="where"><code>c/ghunt.c</code>, <code>py/greduce.py check 400</code>; longrun job <code>1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB-ghunt</code></p>
       </div>
       <div class="card">
@@ -209,7 +209,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. It halts if and only if the evaluation of the orbit G(5), G(G(5)), &hellip; meets an argument with x + 4 = 2<sup>a</sup>; it provably never halts if it first meets x + 4 = 5&middot;2<sup>a</sup>. A third way not to halt is a round whose recursion never ends. <b>Next step (5 December 2026).</b> Keep the GMP two-way hunt (<code>c/ghunt.c</code>) running past 5,793 rounds, watching for an argument with x + 4 = 2<sup>a</sup> (halt) or 5&middot;2<sup>a</sup> (never halts), and look for an invariant of the recursion G that rules one of them out.</p>
+        <p>Not known. It halts if and only if the evaluation of the orbit G(5), G(G(5)), &hellip; meets an argument with x + 4 = 2<sup>a</sup>; it provably never halts if it first meets x + 4 = 5&middot;2<sup>a</sup>. A third way not to halt is a round whose recursion never ends. <b>Next step (5 December 2026).</b> Keep the GMP two-way hunt (<code>c/ghunt.c</code>) (paused at 6,448 rounds; resumable with <code>longrun.py retry</code>) past 6,448 rounds, watching for an argument with x + 4 = 2<sup>a</sup> (halt) or 5&middot;2<sup>a</sup> (never halts), and look for an invariant of the recursion G that rules one of them out.</p>
       </div>
     </div>
   </section>

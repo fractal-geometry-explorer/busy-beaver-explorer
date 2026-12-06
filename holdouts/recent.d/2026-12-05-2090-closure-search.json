@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1LE_0RC1RC: a halt would need a countdown to meet a block cut down to 1 0 1",
+ "text": "A closure search over run-length windows (counts capped, kept mod 3, n-grams beyond the window, the machine run symbolically between checkpoints) finds halts of only one shape: a countdown arriving at a block shrunk to exactly 1 0 1. The abstraction gets there by forgetting whether a leaf's counter or its block is longer; in the real run a leaf that finishes inside a block leaves a large remainder. Keeping the order of the counts next to the head removes every halt in 2.4 million abstract configurations, but the set does not close yet. Open: prove the remainder is always large.",
+ "rests": "computation (py/closure.py, py/closure2.py; not a proof)",
+ "machines": [
+  "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB"
+ ]
+}

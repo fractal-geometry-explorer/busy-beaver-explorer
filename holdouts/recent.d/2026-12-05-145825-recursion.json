@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "reduction",
  "title": "A stack machine's rounds are one recursive function, proved in Lean; halting means meeting G(4)",
- "text": "For 1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB, Lean now proves that every round goes from P(n) to P(G(n)) with G(x) = (3x+7)/2 for odd x and G(x) = x + G(1 + G(x/2 - 2)) for even x, that meeting G(4) (an argument with x + 4 a power of 2) is a halt, and that meeting G(6) (x + 4 = 5 times a power of 2) is an endless loop, also proved. So one evaluation decides the machine either way if it ever meets one of them. The recursion is far faster than the sweep model: Lean checks 1,500 rounds with neither ending (was 650), and a GMP two-way hunt has done 5,793 (n of 917,352 bits).",
+ "text": "For 1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB, Lean now proves that every round goes from P(n) to P(G(n)) with G(x) = (3x+7)/2 for odd x and G(x) = x + G(1 + G(x/2 - 2)) for even x, that meeting G(4) (an argument with x + 4 a power of 2) is a halt, and that meeting G(6) (x + 4 = 5 times a power of 2) is an endless loop, also proved. So one evaluation decides the machine either way if it ever meets one of them. The recursion is far faster than the sweep model: Lean checks 1,500 rounds with neither ending (was 650), and a GMP two-way hunt has done 6,448 (n of 4,632,977 bits).",
  "rests": "kernel (the reduction and the loop), native_decide (1,500 rounds), trusted computation (5,793 rounds)",
  "machines": [
   "1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB"

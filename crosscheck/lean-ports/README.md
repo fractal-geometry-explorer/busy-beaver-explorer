@@ -30,6 +30,16 @@ No mismatch so far. Every row compares Lean's own evaluation of the map with the
 | 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF and its twin 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF | `next` (lean/Wave.lean of each) | py/fast.py (Hashlife-style memo, one jump per left-end visit; 9·10^52 steps); py/model.py | the digits after each of the first 3,000 cycles (model.py) and at the 8 fast.py events to cycle 125,871,769 | 0 | `fast_141118.py` |
 | 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC | `op` (lean/Rules.lean, the rules on A(a, b)) | c/abfast.c (blocks of up to 48 visits), behind the halt at visit 79,859,656,218,973 | 7 segments of 2·10^7 visits (from A(2, 9) and from six logged states with a + b near 10^14, where abfast takes blocks of 32 to 48), the state every 10^5 visits; the last logged visit before the halt and the halt itself | 0 | `abfast_8084.py` |
 | 1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA | `G` (lean/Map.lean) | c/gs.c (2.6·10^27 steps); `G` in py/gmap.py | 300,000 G steps (ones, blocks, mode, left blocks, head block after every step); the full node for the first 20,000 | 0 | `gs_139325.py` |
+| 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- | `f` (lean/Cascade.lean, SOC23 cascade rounds) | `round_map` in py/model23.py | 1,367 rounds (every L <= 9 with X < 2^(L+1), 1,000 random with L <= 18, within a fuel of 10^6 steps; 1,668 more ran out of fuel and are counted, not compared) | 0 | `cascade_soc23.py` |
+| 1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE | `next` (lean/Phases.lean); `Tent.op` (lean/Tent.lean) | c/framemap.c (2.9·10^21 frames; its cases generated from the Lean files, its sweep acceleration hand-written); c/rounds.c (2·10^13 rules) | every frame of the first 200,000 (`dump`); 1,002 checkpoints of the accelerated run to frame 3·10^7; the first 200,000 rules from B(1, 0) | 0 | `framemap_151878.py` |
+| 1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE, 1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE, 1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE, 1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE | `next` (lean/Phases.lean of each) | tools/c/doubling_phases.c (machines 1 to 4) | every phase below 10^5 and the state after 10^5, 3·10^5 and 10^6 phases, each machine | 0 | `doubling_phases.py` |
+| 1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD | `next` (lean/Phases.lean) | c/psq.c (10^11 phases) | every phase below 3·10^5; the phase after 10^6, 3·10^6 and 10^7 | 0 | `psq_149707.py` |
+| 1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA | `F` (lean/Map.lean) | c/orbit.c (10^8 returns) | every return to S up to 20,000 and every 1,000th to 3·10^6 (return count, X, node count) | 0 | `orbit_90097.py` |
+| 1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA | `visit` (lean/Visit.lean) | py/runstack.py with its bulk `sweep` (`visit.py epochs`, 100,000 epochs) | the run list at every visit to 30,000 (one visit at a time) and at the 44 visits the sweeping simulator stops at in that range | 0 | `visit_175628.py` |
+| 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD | `phase` (lean/Orbit.lean) | c/phasefast.c (10^10 overflows) | (M, j) and the whole string X at each of the first 5,000 overflows | 0 | `phasefast_140108.py` |
+| 1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB | `nxt` (lean/Era.lean) | c/erarun.c (10^10 eras) | the list after each of the first 300,000 eras | 0 | `erarun_110453.py` |
+| 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA, 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE, 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD, 1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE, 1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE | `mapc` (lean/Map.lean), `next` (lean/Round.lean), `next` (lean/Macro.lean), `f` (lean/Map.lean), `next` = `ph` (lean/Phase1.lean) | tools/c/redmaps.c (GMP; the long orbit runs of all five, 3·10^7 map steps for the fourth) | the state before each of the first 20,000 map steps, each machine; for the fifth only the first 31 steps (see note 5) | 0 | `redmaps_lean.py` |
+| 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE | `pstep` (lean/Macro.lean) | `closed` in py/macro.py (position and step count; `macro.py far 1e5`) | `pstep n` for every n <= 100,000 (position, steps, halts); the first 3,000 rounds of the orbit of 4 | 0 | `pstep_50372.py` |
 
 Notes.
 
@@ -43,6 +53,16 @@ Notes.
    bound uses `cf.steps` for them.
 3. A control is worth running once per script when it is changed: shifting the port's count by one (for example
    `evmap -n k+1` against Lean's k) must give mismatches everywhere, and does for `evmap_134427.py`.
+4. The sweeping run-stack simulator of 1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA stops at few visits (a sweep jumps
+   up to thousands at once), so `visit_175628.py` also compares the same simulator without sweeps at every visit.
+5. 1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE: Lean's `ph` recurses about n/4 deep, so it is evaluated only while
+   n < 10^7; the C program uses the closed form (`re1`), whose agreement with `ph` for every n is not what is
+   tested here beyond those 31 steps.
+6. Out of scope, with the reason. 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---: its round map F is in Coq (busycoq
+   PR 40), not Lean; `c/fq.c` was checked against `py/F25.py`. 1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC: the deep
+   run (`py/accel.py`, 10^210 steps) is a machine simulator with proved jumps, not a port of the Lean event map, so
+   comparing them is an engine cross-check. 1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---: its Lean folder does not
+   build with this toolchain (undefined `initialize_TM_MacroRules`). The vampire family (O1 to O4) is parked.
 
 ## Running
 
@@ -55,5 +75,5 @@ python3 crosscheck/lean-ports/superrun_1RB1RA_1RC1LB.py
 
 Each script prints one line per machine with the count of inputs compared and of mismatches (and the first few
 mismatches, if any). Building a machine's Lean folder takes from half a minute to seven minutes; run the builds one
-after another (each `check.sh` also rebuilds the shared `tools/lean/out`). The longest test here takes about eight
-minutes.
+after another (each `check.sh` also rebuilds the shared `tools/lean/out`). The longest tests here take about 25 minutes
+(`redmaps_lean.py` with all five maps; pass map names, e.g. `redmaps_lean.py 20000 re0,re1`, to split it).

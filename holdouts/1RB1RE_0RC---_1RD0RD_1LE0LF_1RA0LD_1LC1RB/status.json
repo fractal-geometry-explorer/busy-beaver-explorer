@@ -142,6 +142,12 @@
    "where": "<code>py/drain.py run 1e12</code>"
   },
   {
+   "level": "kernel",
+   "title": "The halting question as one about the block rules of 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD",
+   "text": "This table is the table of 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD in a mirror, states renamed, so the run from blank tape is that machine's run started in state C. That run reaches the round start <code>1 (01)^7 1 B&gt; 1 01</code> at step 126, and the block rules proved there apply: if they can be applied forever from it, this machine never halts (<code>not_halts_of_blocks</code>); if they reach a fatal word <code>W 0 0 | (q, 0)</code>, it halts (<code>halts_of_blocks</code>). Exactly (<code>halts_iff_blocks</code>): it halts if and only if those rules reach a word that no rule covers and the table halts from that word.",
+   "where": "<code>lean/Mirror.lean</code>, with <code>lean/P10442/</code> copied from 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD by its <code>py/port_siblings.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known, and Collatz-like. It halts if and only if a drain somewhere ends exactly three cells short of the block to its right; at the top level that cannot happen, so it needs one of the gaps the run makes to have a fatal size for a run started from scratch, and both sequences come from the same counter. The fatal sizes thin out while the gaps grow, so a hit looks unlikely; nothing proves it never comes. The rules are chained in Lean (<code>lean/Chain.lean</code>): the question is exactly whether the orbit of one explicit map reaches <code>halt</code>, given that it never reaches a node no rule covers; that hypothesis and the orbit itself are open. By <code>halts_iff_hybrid</code> the reduction to a map now has no hypothesis, at the price of a fallback to plain machine steps on nodes no rule covers.",

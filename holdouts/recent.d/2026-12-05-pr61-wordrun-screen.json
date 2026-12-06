@@ -2,9 +2,9 @@
  "date": "2026-12-05",
  "prs": [],
  "kind": "equivalence",
- "title": "Two F03 machines halt together: DeepMind's word-run reductions of them are the same",
- "text": "DeepMind's PR 61 proves word-run reductions for 23 open machines. Their macro steps, compiled from the proof files without Mathlib and checked against all 809 orbit checkpoints the proofs state, show that 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- and 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- have the same reduced system (same invariant, start and macro step), so they halt together. Screens on all 23: no halt in 0.6 to 100 million macro steps, no translated cycle, and wherever DeepMind's invariant can be evaluated it admits a halting state, so it does not prove non-halting by itself.",
- "rests": "reading two kernel-checked DeepMind proofs (the combining step is not one Lean theorem yet); computation for the screens (tools/deepmind/wordrun)",
+ "title": "Two F03 machines halt together (Lean): DeepMind's word-run reductions of them are the same",
+ "text": "DeepMind's PR 61 proves word-run reductions for 23 open machines. Their macro steps, compiled from the proof files without Mathlib and checked against all 809 orbit checkpoints the proofs state, show that 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- and 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- have the same reduced system (same invariant, start and macro step), so they halt together; Lean now proves it (halts_iff_pair, on DeepMind's library with Mathlib, standard axioms). Screens on all 23: no halt in 0.6 to 100 million macro steps, no translated cycle, and wherever DeepMind's invariant can be evaluated it admits a halting state, so it does not prove non-halting by itself.",
+ "rests": "Lean kernel proof on DeepMind's library (tools/deepmind/wordrun/f03); computation for the screens (tools/deepmind/wordrun)",
  "machines": [
   "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
   "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---"

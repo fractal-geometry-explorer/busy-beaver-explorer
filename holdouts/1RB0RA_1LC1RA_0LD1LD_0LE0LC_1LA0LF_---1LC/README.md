@@ -129,6 +129,15 @@ abstract runs, and apply the table to the abstract frames until nothing new appe
 halt, made of a left side and a right side that never occur together: n-grams forget how the two sides of a frame
 and the levels of the tape fit together, so this abstraction is too coarse to prove anything.
 
+Refined on 5 December: seeded only from frames after 10^12 steps (so the small shapes of the first phases stay out),
+with longer n-grams and run lengths kept modulo more than 2 (a cycle uses six blank cells, so a gap's length modulo 6
+matters). Lengths of 0s mod 6 alone, 6-grams: a halting abstract frame within minutes. 0s and 1s mod 6, pairs mod 3,
+6-grams: a halting abstract frame after 1.6 hours and 14,381 abstract frames, reached by a 17-step abstract path
+from a seed extended by n-grams (`jobs/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC-closure-z6o6t3-n6`, RESULT.txt in
+its last generation). 0s mod 12, 1s mod 4, 8-grams: no halting frame in 2.1 hours, but 24,383 abstract frames and
+the n-grams of the right side still growing when it was stopped (`...-closure-z12o4t2-n8`). Neither closed; a
+language that can close has to describe the levels themselves, not stretches of runs.
+
 **Halting.** The only missing transition is F reading 0. F is entered only from E reading 1, and E only from D
 reading 0. So a halt is a left sweep (C keeps a cell, D turns a 1 into 0, alternately) that finds `0 1 0` just left
 of a cell C passed: for example a sweep arriving in C on the right end of `(10)^2 1^m` with m odd. With m even

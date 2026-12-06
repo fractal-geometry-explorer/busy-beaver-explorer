@@ -518,6 +518,26 @@ theorem spawn_end_even_ro (x y : Nat) :
   have h10 : steps 9 ⟨cons true (cons false (rep (x) [false, true, false, true] (cons false (cons true (cons false (cons true (cons false (cons true (cons false (cons true (blank))))))))))), cons true (cons false (cons true (cons true (rep (y) [true, true] (blank))))), .E⟩ = some ⟨cons true (rep (x) [false, true, false, true] (cons false (cons true (cons false (cons true (cons false (cons true (cons false (cons true (blank)))))))))), cons true (cons false (cons true (cons true (cons true (rep (y) [true, true] (blank)))))), .B⟩ := rfl
   exact steps_congr trans hn (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 (steps_seq trans h5 (steps_seq trans h6 (steps_seq trans h7 (steps_seq trans h8 (steps_seq trans h9 (h10)))))))))))
 
+/-- No ones left and exactly two zeros before a 1 (W Z2 with W ending in 1 or in a copy of `01`): the head reaches that 1 in state D, and D1 halts. -/
+theorem fatal (q : Nat) (L : Tape) :
+    steps (4 * q + 8) ⟨cons true (cons false (cons false (cons true (L)))), cons true (rep (q) [false, true] (blank)), .B⟩ = some ⟨L, cons true (cons true (cons true (cons true (cons true (cons true (rep (q) [true, true] (cons true (blank)))))))), .D⟩ := by
+  have hn : 0 + ((q) * 2 + (3 + (0 + ((q) * 2 + (5))))) = 4 * q + 8 := by omega
+  have h0 : steps 0 ⟨cons true (cons false (cons false (cons true (L)))), cons true (rep (q) [false, true] (blank)), .B⟩ = some ⟨cons true (cons false (cons false (cons true (L)))), rep (q) [true, false] (cons true (blank)), .B⟩ := by
+    simp only [steps_zero, show cons true (rep (q) [false, true] (blank)) = rep (q) [true, false] (cons true (blank)) from
+      rep_rotate (q) [true] [false, true] [true, false] rfl (blank)]
+  have c1 : ∀ L R : Tape, steps 2 ⟨app [] L, app [true, false] R, .B⟩ = some ⟨app [] (app [true, false] L), R, .B⟩ := fun _ _ => rfl
+  have h1 : steps ((q) * 2) ⟨cons true (cons false (cons false (cons true (L)))), rep (q) [true, false] (cons true (blank)), .B⟩ = some ⟨rep (q) [true, false] (cons true (cons false (cons false (cons true (L))))), cons true (blank), .B⟩ :=
+    cross_r trans c1 (q) (cons true (cons false (cons false (cons true (L))))) (cons true (blank))
+  have h2 : steps 3 ⟨rep (q) [true, false] (cons true (cons false (cons false (cons true (L))))), cons true (blank), .B⟩ = some ⟨cons false (rep (q) [true, false] (cons true (cons false (cons false (cons true (L)))))), cons true (cons true (blank)), .C⟩ := rfl
+  have h3 : steps 0 ⟨cons false (rep (q) [true, false] (cons true (cons false (cons false (cons true (L)))))), cons true (cons true (blank)), .C⟩ = some ⟨rep (q) [false, true] (cons false (cons true (cons false (cons false (cons true (L)))))), cons true (cons true (blank)), .C⟩ := by
+    simp only [steps_zero, show cons false (rep (q) [true, false] (cons true (cons false (cons false (cons true (L)))))) = rep (q) [false, true] (cons false (cons true (cons false (cons false (cons true (L)))))) from
+      rep_rotate (q) [false] [true, false] [false, true] rfl (cons true (cons false (cons false (cons true (L)))))]
+  have c4 : ∀ L R : Tape, steps 2 ⟨app [false, true] L, app [true] R, .C⟩ = some ⟨L, app [true] (app [true, true] R), .C⟩ := fun _ _ => rfl
+  have h4 : steps ((q) * 2) ⟨rep (q) [false, true] (cons false (cons true (cons false (cons false (cons true (L)))))), cons true (cons true (blank)), .C⟩ = some ⟨cons false (cons true (cons false (cons false (cons true (L))))), cons true (rep (q) [true, true] (cons true (blank))), .C⟩ :=
+    cross_l trans c4 (q) (cons false (cons true (cons false (cons false (cons true (L)))))) (cons true (blank))
+  have h5 : steps 5 ⟨cons false (cons true (cons false (cons false (cons true (L))))), cons true (rep (q) [true, true] (cons true (blank))), .C⟩ = some ⟨L, cons true (cons true (cons true (cons true (cons true (cons true (rep (q) [true, true] (cons true (blank)))))))), .D⟩ := rfl
+  exact steps_congr trans hn (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 (h5))))))
+
 /-- The head block meets a planted block `(01)^b 0` between zeros and swallows it. -/
 theorem merge_zpz (b q : Nat) (L R : Tape) :
     steps (4 * b + 6 * q + 10) ⟨cons true (cons false (rep (b) [true, false] (cons false (L)))), cons true (rep (q) [false, true] (cons true (cons true (R)))), .B⟩ = some ⟨cons true (L), cons true (cons false (cons true (rep (b) [false, true] (cons false (cons true (rep (q) [false, true] (R))))))), .B⟩ := by
