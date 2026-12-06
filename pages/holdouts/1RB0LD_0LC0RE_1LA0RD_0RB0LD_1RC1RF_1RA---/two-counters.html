@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Two counters / 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---</title>
+<meta name="description" content="The binary and base-3 counters of the 6-state holdout 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---, read off every snapshot of a 3e10-step run, with junk digits and every 1 1 1 window highlighted.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --sunk:#eceef2; --line:#d9dce3; --line-strong:#b9bec9;
+  --fg:#14171d; --fg2:#4a505c; --muted:#7a808c; --accent:#2350a8; --accent-soft:#e3eaf8;
+  --ink:#1b2230; --cell0:#ffffff; --head:#d2551f;
+  --kernel:#1c7a4d; --kernel-bg:#e2f3ea; --native:#2350a8; --native-bg:#e3eaf8;
+  --computed:#9a6400; --computed-bg:#fbf0d9; --heur:#7a4fb5; --heur-bg:#efe8f8; --open:#b3363a; --open-bg:#f8e3e3;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#11141a; --surface:#181c24; --sunk:#0d1015; --line:#2a303b; --line-strong:#3c4452;
+  --fg:#e9ecf2; --fg2:#b4bac6; --muted:#858c99; --accent:#8fb0f0; --accent-soft:#1d2a44;
+  --ink:#dfe5f0; --cell0:#11141a; --head:#f08a55;
+  --kernel:#5cc893; --kernel-bg:#14301f; --native:#8fb0f0; --native-bg:#1d2a44;
+  --computed:#e7b453; --computed-bg:#33280f; --heur:#b99cf0; --heur-bg:#2a2040; --open:#f08488; --open-bg:#3a1c1e;
+  color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#11141a; --surface:#181c24; --sunk:#0d1015; --line:#2a303b; --line-strong:#3c4452;
+  --fg:#e9ecf2; --fg2:#b4bac6; --muted:#858c99; --accent:#8fb0f0; --accent-soft:#1d2a44;
+  --ink:#dfe5f0; --cell0:#11141a; --head:#f08a55;
+  --kernel:#5cc893; --kernel-bg:#14301f; --native:#8fb0f0; --native-bg:#1d2a44;
+  --computed:#e7b453; --computed-bg:#33280f; --heur:#b99cf0; --heur-bg:#2a2040; --open:#f08488; --open-bg:#3a1c1e;
+  color-scheme:dark; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.62 var(--body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 64px}
+.wrap{max-width:1080px;margin:0 auto}
+.col{max-width:68ch}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(1.9rem,4.6vw,3rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.4rem,3vw,1.85rem);font-weight:700;margin-bottom:.6rem}
+h3{font-size:1.08rem;font-weight:700;margin:1.3rem 0 .4rem}
+p{margin:.65rem 0}
+a{color:var(--accent);overflow-wrap:anywhere}
+code,.mono{font-family:var(--mono);font-size:.86em}
+code{background:var(--sunk);padding:.08em .32em;border-radius:4px;overflow-wrap:anywhere}
+section{padding-block:40px 8px;border-top:1px solid var(--line)}
+header.hero{padding-block:44px 24px}
+.crumb{font-size:.88rem;color:var(--muted);overflow-wrap:anywhere;margin:0 0 18px}
+.machine-id{font-family:var(--mono);font-size:clamp(.78rem,2.2vw,1rem);color:var(--fg2);word-break:break-all;margin:.8rem 0 0}
+.eyebrow{font:600 .74rem/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.7rem;display:block}
+.lede{font-size:1.12rem;color:var(--fg2)}
+.small{font-size:.88rem;color:var(--fg2)}
+.ev{display:inline-flex;align-items:center;gap:.35em;font:600 .72rem/1 var(--body);letter-spacing:.04em;text-transform:uppercase;padding:.32em .55em;border-radius:999px;white-space:nowrap;vertical-align:.12em}
+.ev.k{color:var(--kernel);background:var(--kernel-bg)} .ev.k::before{content:"\25C6"}
+.ev.c{color:var(--computed);background:var(--computed-bg)} .ev.c::before{content:"\25B2"}
+.ev.o{color:var(--open);background:var(--open-bg)} .ev.o::before{content:"?"}
+.tw{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.36rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--fg2);font-size:.78rem;letter-spacing:.03em}
+td.num,th.num{text-align:right}
+button,select,input[type=range]{font:inherit}
+button{background:var(--surface);color:var(--fg);border:1px solid var(--line-strong);border-radius:8px;padding:.35em .8em;cursor:pointer;font-size:.9rem}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.on{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.controls input[type=range]{flex:1 1 260px;accent-color:var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+/* roles: identity by label and position as well as colour */
+:root{--rH:#257de0;--rM:#6a4ce2;--rL:#00b894;--rP:#f2a600;--rD:#008a17;--rJ:#ee7fac;--rS:#9aa0aa;--rW:#ec4647}
+:root[data-theme="dark"]{--rH:#338ced;--rM:#9887ef;--rL:#00a888;--rP:#d28e05;--rD:#0aac23;--rJ:#e24d8b;--rW:#eb6263}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--rH:#338ced;--rM:#9887ef;--rL:#00a888;--rP:#d28e05;--rD:#0aac23;--rJ:#e24d8b;--rW:#eb6263} }
+.strip{display:flex;align-items:flex-start;gap:3px;overflow-x:auto;padding:8px 4px 6px;background:var(--sunk);border-radius:8px;scroll-behavior:smooth}
+.g{display:flex;flex-direction:column;align-items:center;flex:none}
+.g .cells{display:flex;gap:1px;padding-top:4px;border-top:4px solid var(--rS)}
+.g .lab{font:600 .68rem/1.2 var(--mono);color:var(--fg2);margin-top:3px;white-space:nowrap}
+.g.H .cells{border-top-color:var(--rH)} .g.M .cells{border-top-color:var(--rM)} .g.L .cells{border-top-color:var(--rL)}
+.g.P .cells{border-top-color:var(--rP)} .g.D .cells{border-top-color:var(--rD)} .g.J .cells{border-top-color:var(--rJ)}
+.g.J .lab{color:var(--fg);background:var(--open-bg);border-radius:3px;padding:0 3px}
+.cl{width:11px;height:15px;border-radius:2px;border:1px solid var(--line-strong);background:var(--cell0)}
+.cl.one{background:var(--ink);border-color:var(--ink)}
+.cl.w{box-shadow:0 0 0 2px var(--rW)}
+.cl.hd{outline:2px solid var(--head);outline-offset:2px}
+.cl.tri{box-shadow:0 0 0 2px var(--head)}
+.sep{width:2px;align-self:stretch;background:var(--head);margin:0 3px;border-radius:2px;flex:none}
+.legend{display:grid;gap:4px;font-size:.86rem;color:var(--fg2);margin:8px 0}
+.legend span{display:block}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:8px}
+.sym{font-family:var(--mono);font-size:.88rem;background:var(--sunk);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere;margin:10px 0}
+.sym .H{color:var(--rH)} .sym .L{color:var(--rL)} .sym .J{color:var(--open);font-weight:700} .sym .hd{color:var(--head);font-weight:700}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.readout div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.88rem}
+.readout b{display:block;font:600 .72rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.readout .v{font-family:var(--mono);overflow-wrap:anywhere}
+.ok{color:var(--kernel);font-weight:600} .bad{color:var(--open);font-weight:700}
+.periods{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.periods button{font-size:.78rem;padding:.25em .55em}
+.periods button .fit{color:var(--kernel)}
+.periods button.on .fit{color:var(--surface)}
+.big{font:700 1.3rem/1.2 var(--display)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / <a href="explainer.html">1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---</a> / two counters</p>
+  <span class="eyebrow">Holdout, open</span>
+  <h1>Two counters on one tape, and the window that would stop them</h1>
+  <p class="machine-id">1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---</p>
+  <p class="lede col">Left of a fixed cell the tape holds a number in binary; right of it, the same count in base 3. This page reads both counters off every snapshot of a 3&middot;10<sup>10</sup>-step run, marks the junk digits that pile up, and outlines every <code>1 1 1</code> on the tape in red, because the machine halts exactly when its head, in state B, steps onto one.</p>
+</header>
+
+<section id="read">
+  <span class="eyebrow">How to read it</span>
+  <h2>The tape at an event</h2>
+  <div class="col">
+  <p>An <em>event</em> is the head in state A on cell 65 (cells counted from the start cell). From step about 10<sup>6</sup> on, the tape at an event is, left to right:</p>
+  <div class="legend">
+    <span><i style="background:var(--rH)"></i>H: binary, 4-cell digits <code>0100</code> = 0, <code>0101</code> = 1, most significant first</span>
+    <span><i style="background:var(--rM)"></i>marker <code>0110</code></span>
+    <span><i style="background:var(--rL)"></i>low: binary, <code>1000</code> = 0, <code>1010</code> = 1, lowest digit next to the head</span>
+    <span><i style="background:var(--rS)"></i>stub: cells left of the head that are not a whole digit</span>
+    <span><i style="background:var(--rP)"></i>phase: 3 cells under and right of the head</span>
+    <span><i style="background:var(--rD)"></i>R: base 3, <code>001</code> = 0, <code>011</code> = 1, <code>010</code> = 2, lowest digit first</span>
+    <span><i style="background:var(--rJ)"></i>junk: <code>110</code> A, <code>101</code> B, <code>100</code> C, <code>111</code> D</span>
+    <span><i style="background:var(--rW)"></i>red ring: a cell of a <code>1 1 1</code> window (at a <code>111</code>-event the phase itself is one, under the head in state A, not B)</span>
+  </div>
+  <p>The page splits the cells left of the head into 2-cell symbols counted from the head and reads them with one rule for every snapshot: <code>1</code>, then H digits, then the marker, then low digits, and whatever is left is the stub. Right of the head: 3 phase cells, then 3-cell digits up to the end mark <code>0 1</code>. The counted part of R is the digits after the last junk digit.</p>
+  <h3>The right side is n in bijective base 3</h3>
+  <p>When every digit of R is a 2, the next increment does not carry into a new digit 1: R becomes all 0s with one more digit. So R with k digits stands for <b>n = R + (3<sup>k</sup> &minus; 1)/2</b>: add 1 to every digit and R is n written with the digits 1, 2, 3 (bijective base 3). In the first regime (left end at cell &minus;24, steps 9.0&middot;10<sup>6</sup> to 3.1&middot;10<sup>7</sup>) every pair of events adds 3 to <code>low</code> and 1 to n, and each wrap of <code>low</code> (16) adds 3 to H, so</p>
+  <p class="sym" style="text-align:center"><span class="H">16&middot;H</span> + 3&middot;<span class="L">low</span> &minus; 9&middot;n &nbsp;=&nbsp; constant</p>
+  <p>(one constant per phase): the left side holds 9n, that is 3n in units of a third of <code>low</code>'s digit, and the right side holds n. The viewer checks this at every snapshot and at every event it plays. The event rules behind it are theorems for all sizes in <code>lean/Events.lean</code> <span class="ev k">Lean kernel</span>; the identity itself is checked numerically here <span class="ev c">computed</span>.</p>
+  </div>
+</section>
+
+<section id="viewer">
+  <span class="eyebrow">Interactive</span>
+  <h2>The two counters, snapshot by snapshot</h2>
+  <p class="small col">1,222 snapshots from a C run to 3&middot;10<sup>10</sup> steps: every event up to event 300, the 40 events after each left-end visit, and events spaced 2.5% apart in between. <b>Play events</b> continues the machine in your browser from the snapshot shown, one real event at a time.</p>
+  <div class="panel">
+    <div class="periods" id="periods" aria-label="Periods between left-end visits"></div>
+    <div class="controls">
+      <button id="prev" aria-label="Previous snapshot">&larr;</button>
+      <input type="range" id="slider" min="0" max="0" value="0" aria-label="Snapshot">
+      <button id="next" aria-label="Next snapshot">&rarr;</button>
+    </div>
+    <div class="controls">
+      <button id="play">Play events</button>
+      <label class="small">speed <select id="speed"><option value="0">1 event / 0.4 s</option><option value="1" selected>1 event / frame</option><option value="8">8 / frame</option><option value="64">64 / frame</option><option value="512">512 / frame</option></select></label>
+      <span class="small" id="livestat"></span>
+    </div>
+    <div class="sym" id="sym"></div>
+    <div class="strip" id="strip"></div>
+    <div class="readout" id="readout"></div>
+  </div>
+</section>
+
+<section id="later">
+  <span class="eyebrow">After the first regime</span>
+  <h2>Every overflow shifts the layout, and junk piles up</h2>
+  <div class="col">
+  <p>When H overflows, the carry runs to the left end, the tape grows 2 cells there, and the sweep back to the right rewrites the start of R. Each such visit moves the H/low boundary one 2-cell symbol right, so <code>low</code> shrinks (4 digits, then 3, 3, 2, 2, 1, 1, 0) while junk digits collect at the low end of R. The same kind of identity holds in the periods up to the one ending at step 1.14&middot;10<sup>8</sup>, with other weights (table below). From step 1.14&middot;10<sup>8</sup> on, the junk itself is a small counter that changes from event to event, digits and junk interleave, and the simple reading of R stops giving a single identity; the viewer still shows every digit and every window.</p>
+  </div>
+  <div class="tw"><table id="ptab"></table></div>
+</section>
+
+<section id="no111">
+  <span class="eyebrow">The halting question</span>
+  <h2>Does B ever meet <code>1 1 1</code>?</h2>
+  <div class="col">
+  <p>The only halting transition is F reading 1, and F is entered only from E reading 1, which is entered only from B reading 1. So the machine halts exactly when the head is in state B on the first cell of a <code>1 1 1</code> window (both directions proved in <code>lean/HaltPred.lean</code> <span class="ev k">Lean kernel</span>). The question is therefore whether a <code>1 1 1</code> window ever sits where a sweep in state B arrives.</p>
+  <p>Windows do appear, millions of them, but almost every one lives exactly one step: the head writes the third 1 and changes a cell of the window on the next step. The table counts every window born in each period of the 3&middot;10<sup>10</sup>-step run by how long it lived <span class="ev c">computed</span>. None was on the tape at any of the 42 left-end visits or at any of the 22 times E read a 1.</p>
+  </div>
+  <div class="tw"><table id="wtab"></table></div>
+  <h3>The 22 close calls</h3>
+  <p class="small col">Each time E reads a 1, B read a 1 on the cell before one step earlier (and wrote 0 there, since B1 is <code>0RE</code>), and the next cell, which F would read, is a 0: the window was <code>1 1 0</code>, never <code>1 1 1</code>. Pick one to see the whole tape at that moment, with the three cells ringed in orange and any <code>1 1 1</code> windows in red.</p>
+  <div class="tw"><table id="etab"></table></div>
+  <div class="strip" id="estrip" style="margin-top:8px"></div>
+  <p class="small" id="estat"></p>
+  <h3>Windows that lived 32 steps or more</h3>
+  <div class="tw"><table id="ltab"></table></div>
+  <h3>Beyond 3&middot;10<sup>10</sup> steps</h3>
+  <p class="col">The block-cycle accelerator in <code>py/blockjump/</code> (checked against plain C at 13 of 13 jump ends) ran this machine to 3.02&middot;10<sup>119</sup> steps without a halt <span class="ev c">computed</span>. E read a 1 there 704 times, always followed by a 0, and no <code>1 1 1</code> window was on the tape at any of the 200 overflows it replayed directly. Whether that stays so forever is open <span class="ev o">open</span>: a proof needs a description of the tape at every overflow that covers all epochs, and the digit words keep changing (the engine itself moves right at step 1.06&middot;10<sup>11</sup>). See the <a href="explainer.html#overflows">explainer</a>.</p>
+</section>
+
+<section id="check">
+  <span class="eyebrow">Reproduce</span>
+  <h2>Where the data comes from</h2>
+  <pre class="sym" style="white-space:pre-wrap">cd holdouts/1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---
+gcc -O2 -o twocounter c/twocounter.c &amp;&amp; ./twocounter 30000000000 &gt; tc.txt      # 3.6 minutes
+python3 py/twocounter.py tc.txt &gt; ../../pages/holdouts/1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/two-counters.json</pre>
+  <p class="small col"><code>py/twocounter.py</code> also searches, per period, for weights &alpha;, &beta; with &alpha;&middot;H + low &minus; &beta;&middot;n constant over all decoded snapshots of each phase, and stores what it finds; the page re-checks it at every snapshot and played event.</p>
+</section>
+</div>
+<script>
+"use strict";
+const MACH='1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---', ENG=65;
+const TR=[];for(let s=0;s<6;s++){TR.push([]);for(let r=0;r<2;r++){const p=MACH.slice(s*7+r*3,s*7+r*3+3);TR[s].push(p[2]==='-'?null:{w:+p[0],m:p[1]==='R'?1:-1,n:p.charCodeAt(2)-65});}}
+const RD={'001':0,'011':1,'010':2}, JL={'110':'A','101':'B','100':'C','111':'D','000':'_'};
+const fmt=x=>x.toLocaleString('en-US');
+const $=id=>document.getElementById(id);
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
+function frac(n,d){if(d<0){n=-n;d=-d;}const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):n+'/'+d;}
+
+// decode the tape at an event. tape: string of cells from cell lo; head at ENG.
+function decode(tape,lo){
+  const h=ENG-lo, L=tape.slice(0,h); let R=tape.slice(h).replace(/0+$/,'');
+  const out={groups:[],ok:false};
+  let z=0; while(z<L.length&&L[z]==='0')z++;
+  if(z>0) out.groups.push({k:'Z',s:L.slice(0,z),lab:''});
+  const Ls=L.slice(z); const tok=[]; let i=Ls.length;
+  while(i>=2){tok.unshift(Ls.slice(i-2,i));i-=2;} if(i===1)tok.unshift(Ls.slice(0,1));
+  const sym=t=>({'00':'.','10':'x','01':'y','11':'#'}[t]||t);
+  let j=0, Hb='', lb='', okL=false;
+  if(tok.length&&tok[0]==='1'){
+    out.groups.push({k:'S',s:'1',lab:''}); j=1;
+    while(j+1<tok.length&&sym(tok[j])==='y'&&(sym(tok[j+1])==='.'||sym(tok[j+1])==='y')){const b=sym(tok[j+1])==='y'?'1':'0';Hb+=b;out.groups.push({k:'H',s:tok[j]+tok[j+1],lab:b});j+=2;}
+    if(j+1<tok.length&&sym(tok[j])==='y'&&sym(tok[j+1])==='x'){out.groups.push({k:'M',s:tok[j]+tok[j+1],lab:'|'});j+=2;
+      while(j+1<tok.length&&sym(tok[j])==='x'&&(sym(tok[j+1])==='.'||sym(tok[j+1])==='x')){const b=sym(tok[j+1])==='x'?'1':'0';lb+=b;out.groups.push({k:'L',s:tok[j]+tok[j+1],lab:b});j+=2;}}
+    okL=true;
+  }
+  const rest=tok.slice(j).join(''); let stub='';
+  if(rest){stub=tok.slice(j).map(sym).join('');out.groups.push({k:'S',s:rest,lab:okL?'stub':'?'});}
+  out.groups.push({k:'|'});
+  const ph=R.slice(0,3); out.groups.push({k:'P',s:ph,lab:'phase'});
+  const body=R.slice(3); let okR=false; const ds=[];
+  if(body.length>=2&&body.endsWith('01')&&(body.length-2)%3===0){
+    for(let q=0;q+3<=body.length-2;q+=3)ds.push(body.slice(q,q+3)); okR=true;
+  }
+  let last=-1; ds.forEach((d,q)=>{if(!(d in RD))last=q;});
+  const dig=ds.slice(last+1).map(d=>RD[d]);
+  if(okR){ds.forEach((d,q)=>out.groups.push(d in RD?{k:'D',s:d,lab:String(RD[d])}:{k:'J',s:d,lab:JL[d]||'?'}));out.groups.push({k:'S',s:'01',lab:'end'});}
+  else if(body) out.groups.push({k:'S',s:body,lab:'?'});
+  out.ok=okL&&okR;
+  out.Hb=Hb; out.lb=lb; out.ph=ph; out.stub=stub;
+  out.H=parseInt(Hb||'0',2); out.low=parseInt(lb||'0',2); out.w=lb.length;
+  out.junk=ds.slice(0,last+1).map(d=>d in RD?String(RD[d]):(JL[d]||'?')).join('');
+  out.dig=dig; out.k=dig.length;
+  out.R=dig.reduce((a,d,q)=>a+d*Math.pow(3,q),0);
+  out.n=out.R+(Math.pow(3,out.k)-1)/2;
+  return out;
+}
+function windows(tape){const w=new Set();for(let i=0;i+2<tape.length;i++)if(tape[i]==='1'&&tape[i+1]==='1'&&tape[i+2]==='1'){w.add(i);w.add(i+1);w.add(i+2);}return w;}
+const NAMES={H:'H',M:'marker',L:'low',P:'phase',D:'R digit',J:'junk',S:'',Z:''};
+function drawStrip(el,tape,lo,groups,head,ring){
+  const w=windows(tape); const frag=document.createDocumentFragment(); let c=0;
+  for(const g of groups){
+    if(g.k==='|'){const s=document.createElement('div');s.className='sep';s.title='head';frag.appendChild(s);continue;}
+    const d=document.createElement('div'); d.className='g '+g.k;
+    const cs=document.createElement('div'); cs.className='cells';
+    for(const ch of g.s){const sp=document.createElement('span');sp.className='cl'+(ch==='1'?' one':'')+(w.has(c)?' w':'')+(c+lo===head?' hd':'')+(ring&&ring.has(c+lo)?' tri':'');sp.title='cell '+(c+lo)+': '+ch;cs.appendChild(sp);c++;}
+    d.appendChild(cs); const lb=document.createElement('div'); lb.className='lab'; lb.textContent=g.lab||' ';
+    d.title=(NAMES[g.k]||'')+(g.lab&&NAMES[g.k]?' '+g.lab:''); d.appendChild(lb); frag.appendChild(d);
+  }
+  el.replaceChildren(frag); return w.size/3;
+}
+let D=null, idx=0, live=null, playing=false, timer=null;
+const fitFor=lo=>{const p=D.periods.find(p=>p.lo===lo);return p?p.fit:null;};
+function idCheck(dec,lo){
+  const f=fitFor(lo); if(!f||!dec.ok) return null;
+  const [an,ad]=f.alpha,[bn,bd]=f.beta;
+  const v=frac(an*bd*dec.H+ad*bd*dec.low-bn*ad*dec.n, ad*bd);
+  const c=f.const[dec.ph]; return {v, c, ok:c===undefined?null:v===c, f};
+}
+function show(t,ev,lo,tape,note){
+  const dec=decode(tape,lo);
+  const nw=drawStrip($('strip'),tape,lo,dec.groups,ENG,null);
+  const st=$('strip'); const hd=st.querySelector('.sep'); if(hd) st.scrollLeft=Math.max(0,hd.offsetLeft-st.clientWidth*0.55);
+  const sp=(c,s)=>'<span class="'+c+'">'+s+'</span>';
+  $('sym').innerHTML=dec.ok? '1 '+sp('H','H='+(dec.Hb||'&empty;'))+' | '+sp('L','low='+(dec.lb||'&empty;'))+(dec.stub?' '+dec.stub:'')+' '+sp('hd','&#9660;'+dec.ph)+' '+(dec.junk?sp('J',dec.junk)+' ':'')+'R='+(dec.dig.join('')||'&empty;')+' (lowest digit first)'
+     : 'This tape does not have the event shape yet (early run).';
+  const ic=idCheck(dec,lo);
+  let idtxt='no identity found for this period';
+  if(ic){const [an,ad]=ic.f.alpha,[bn,bd]=ic.f.beta; idtxt=frac(an,ad)+'&middot;H + low &minus; '+frac(bn,bd)+'&middot;n = '+ic.v+(ic.ok===true?' <span class="ok">&#10003; the period\'s constant</span>':ic.ok===false?' <span class="bad">&#10007; expected '+ic.c+'</span>':'');}
+  const cell=(b,v)=>'<div><b>'+b+'</b><span class="v">'+v+'</span></div>';
+  $('readout').innerHTML=
+    cell('step / event',fmt(t)+' / '+fmt(ev)+(note?' <span class="small">'+note+'</span>':''))+
+    cell('left end',lo+' (period '+(-Math.floor(lo/2))+')')+
+    cell('H',dec.ok?(dec.Hb||'0')+'<sub>2</sub> = '+fmt(dec.H):'&ndash;')+
+    cell('low ('+dec.w+' digits)',dec.ok?(dec.lb||'&empty;')+(dec.lb?'<sub>2</sub> = '+dec.low:''):'&ndash;')+
+    cell('junk at the low end of R',dec.ok?(dec.junk||'none'):'&ndash;')+
+    cell('R ('+dec.k+' digits)',dec.ok?fmt(dec.R)+'; n = R + (3<sup>'+dec.k+'</sup>&minus;1)/2 = '+fmt(dec.n):'&ndash;')+
+    cell('identity',dec.ok?idtxt:'&ndash;')+
+    cell('1 1 1 windows on the tape',nw?'<span class="bad">'+nw+'</span> (red rings)':'<span class="ok">none</span>');
+  return {dec,ic};
+}
+function showSnap(i){idx=Math.max(0,Math.min(D.snaps.length-1,i));$('slider').value=idx;const s=D.snaps[idx];show(s[0],s[1],s[2],s[3],'snapshot '+(idx+1)+' of '+D.snaps.length);markPeriod(s[2]);}
+function markPeriod(lo){for(const b of $('periods').children)b.classList.toggle('on',+b.dataset.lo===lo);}
+
+// live machine, started from a snapshot (state A on cell ENG)
+function startLive(){
+  const s=D.snaps[idx]; const N=1<<15, O=N>>1; const tp=new Uint8Array(N);
+  for(let i=0;i<s[3].length;i++)tp[O+s[2]+i]=s[3].charCodeAt(i)-48;
+  live={tp,O,pos:O+ENG,st:0,t:s[0],ev:s[1],lo:O+s[2],hi:O+s[2]+s[3].length-1,played:0,idok:0,idbad:0,e1:0,e1w:0,halt:false};
+}
+function liveEvent(){
+  const L=live, tp=L.tp; let guard=0;
+  do{const r=tp[L.pos], tr=TR[L.st][r];
+    if(!tr){L.halt=true;return false;}
+    if(L.st===4&&r===1){L.e1++; if(tp[L.pos+1])L.e1w++;}
+    tp[L.pos]=tr.w; L.pos+=tr.m; L.st=tr.n; L.t++;
+    if(L.pos<L.lo)L.lo=L.pos; if(L.pos>L.hi)L.hi=L.pos;
+    if(L.pos<8||L.pos>tp.length-8){L.halt=true;return false;}
+    if(++guard>2e8)return false;
+  }while(!(L.st===0&&L.pos===L.O+ENG));
+  L.ev++; L.played++; return true;
+}
+function liveShow(){
+  const L=live; let s=''; for(let i=L.lo;i<=L.hi;i++)s+=L.tp[i];
+  const lo=L.lo-L.O; const {ic}=show(L.t,L.ev,lo,s,'played');
+  $('livestat').innerHTML='played '+fmt(L.played)+' events'+(L.idok+L.idbad?', identity held at '+fmt(L.idok)+(L.idbad?', <span class="bad">failed at '+fmt(L.idbad)+'</span>':''):'')+(L.e1?', E read 1: '+L.e1+' times, '+(L.e1w?'<span class="bad">'+L.e1w+' with 1 1 1</span>':'always 1 1 0'):'');
+  markPeriod(lo);
+}
+function tick(){
+  if(!playing)return;
+  const n=+$('speed').value||1;
+  for(let i=0;i<n;i++){ if(!liveEvent()){stop();break;}
+    if(n>1&&i<n-1){ /* check identity quietly on skipped events */ let s='';const L=live;for(let q=L.lo;q<=L.hi;q++)s+=L.tp[q];const d=decode(s,L.lo-L.O);const c=idCheck(d,L.lo-L.O);if(c&&c.ok!==null)c.ok?L.idok++:L.idbad++; }
+  }
+  if(live){let s='';const L=live;for(let q=L.lo;q<=L.hi;q++)s+=L.tp[q];const d=decode(s,L.lo-L.O);const c=idCheck(d,L.lo-L.O);if(c&&c.ok!==null)c.ok?L.idok++:L.idbad++;}
+  liveShow();
+  if(live&&live.halt){$('livestat').innerHTML+=' <span class="bad">HALT</span>';stop();return;}
+  if(+$('speed').value===0) timer=setTimeout(()=>requestAnimationFrame(tick),400); else requestAnimationFrame(tick);
+}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='Play events';$('play').classList.remove('on');}
+function tables(){
+  const P=D.periods.filter(p=>p.lo!==undefined);
+  const firstSnap=lo=>D.snaps.find(s=>s[2]===lo);
+  $('periods').innerHTML='';
+  for(const p of P){const s=firstSnap(p.lo);const b=document.createElement('button');b.dataset.lo=p.lo;
+    b.innerHTML='end '+p.lo+' &middot; step '+(s[0]<1e6?fmt(s[0]):s[0].toExponential(2).replace('e+','e'))+(p.fit?' <span class="fit">&#10003;</span>':'');
+    b.title=p.fit?'identity found for this period':'no single identity';
+    b.onclick=()=>{stop();live=null;$('livestat').textContent='';showSnap(D.snaps.indexOf(s));};$('periods').appendChild(b);}
+  let h='<tr><th>left end</th><th class="num">snapshots</th><th class="num">low digits</th><th>identity (checked at every snapshot)</th></tr>';
+  for(const p of P){const s=firstSnap(p.lo);const dec=decode(s[3],s[2]);
+    let f='&ndash;';
+    if(p.fit){const [an,ad]=p.fit.alpha,[bn,bd]=p.fit.beta;f=frac(an,ad)+'&middot;H + low &minus; '+frac(bn,bd)+'&middot;n = const (at '+p.fit.checked+')';}
+    h+='<tr><td>'+p.lo+'</td><td class="num">'+p.snaps+'</td><td class="num">'+dec.w+'</td><td>'+f+'</td></tr>';}
+  $('ptab').innerHTML=h;
+  h='<tr><th>period (left end)</th><th class="num">windows born</th><th class="num">lived 1 step</th><th class="num">2&ndash;3</th><th class="num">4&ndash;31</th><th class="num">32&ndash;1023</th><th class="num">&ge;1024</th><th class="num">longest</th><th class="num">alive at visits</th><th class="num">alive at E1s</th></tr>';
+  let tot=[0,0,0,0,0,0];
+  for(const p of D.periods){ if(!p.born)continue; tot[0]+=p.born;p.hist.forEach((x,q)=>tot[q+1]+=x);
+    h+='<tr><td>'+(-2*p.k)+'</td><td class="num">'+fmt(p.born)+'</td>'+p.hist.map(x=>'<td class="num">'+fmt(x)+'</td>').join('')+'<td class="num">'+fmt(p.maxlife)+'</td><td class="num">'+p.atvisit+'</td><td class="num">'+p.atE1+'</td></tr>';}
+  h+='<tr><th>all</th>'+tot.map(x=>'<th class="num">'+fmt(x)+'</th>').join('')+'<th></th><th class="num">0</th><th class="num">0</th></tr>';
+  $('wtab').innerHTML=h;
+  h='<tr><th class="num">step</th><th class="num">events so far</th><th class="num">cells from left end</th><th>B read, E reads, F would read</th><th></th></tr>';
+  D.e1.forEach((e,q)=>{const [t,ev,pos,lo,tape]=e;const i=pos-lo;const tri='1 '+(tape[i]||'0')+' '+(tape[i+1]||'0');
+    h+='<tr><td class="num">'+fmt(t)+'</td><td class="num">'+fmt(ev)+'</td><td class="num">'+(pos-lo)+'</td><td class="mono">'+tri+'</td><td><button data-e="'+q+'">show</button></td></tr>';});
+  $('etab').innerHTML=h;
+  $('etab').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;showE1(+b.dataset.e);};
+  h='<tr><th class="num">born at step</th><th class="num">cell</th><th class="num">lived (steps)</th></tr>';
+  for(const w of D.longwins)h+='<tr><td class="num">'+fmt(w[0])+'</td><td class="num">'+w[1]+'</td><td class="num">'+(w[2]<0?'still alive':fmt(w[2]))+'</td></tr>';
+  $('ltab').innerHTML=h;
+}
+function showE1(q){const [t,ev,pos,lo,tape]=D.e1[q];
+  const groups=[{k:'S',s:tape.slice(0,pos-lo),lab:''},{k:'|'},{k:'S',s:tape.slice(pos-lo),lab:''}];
+  // label in 4-cell chunks for readability
+  const gs=[];const L=tape.slice(0,pos-lo-1), Rr=tape.slice(pos-lo-1);
+  for(let i=L.length;i>0;i-=4)gs.unshift({k:'S',s:L.slice(Math.max(0,i-4),i),lab:''});
+  gs.push({k:'|'});gs.push({k:'P',s:Rr.slice(0,3),lab:'B E F'});
+  for(let i=3;i<Rr.length;i+=3)gs.push({k:'S',s:Rr.slice(i,i+3),lab:''});
+  const nw=drawStrip($('estrip'),tape,lo,gs,pos,new Set([pos-1,pos,pos+1]));
+  const es=$('estrip'), sep=es.querySelector('.sep'); if(sep) es.scrollLeft=Math.max(0,sep.offsetLeft-es.clientWidth*0.5);
+  $('estat').innerHTML='Step '+fmt(t)+': E on cell '+pos+' reads 1; B read a 1 on cell '+(pos-1)+' one step earlier and wrote 0 there, F will read cell '+(pos+1)+' = '+(tape[pos-lo+1]||'0')+'. Windows <code>1 1 1</code> on the whole tape: '+(nw?'<span class="bad">'+nw+'</span>':'<span class="ok">none</span>')+'.';
+}
+fetch('two-counters.json').then(r=>r.json()).then(d=>{D=d;
+  $('slider').max=D.snaps.length-1;
+  tables();
+  const start=D.snaps.findIndex(s=>s[1]===13316); showSnap(start>=0?start:0); showE1(D.e1.length-1);
+  $('slider').oninput=e=>{stop();live=null;$('livestat').textContent='';showSnap(+e.target.value);};
+  $('prev').onclick=()=>{stop();live=null;$('livestat').textContent='';showSnap(idx-1);};
+  $('next').onclick=()=>{stop();live=null;$('livestat').textContent='';showSnap(idx+1);};
+  $('play').onclick=()=>{if(playing){stop();return;} if(!live)startLive(); playing=true;$('play').textContent='Pause';$('play').classList.add('on');tick();};
+}).catch(e=>{$('sym').textContent='Could not load two-counters.json: '+e;});
+</script>
+</body>
+</html>

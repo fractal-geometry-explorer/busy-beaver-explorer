@@ -16,6 +16,7 @@
   "<b>From this repository's own work alone, the question is open.</b> Lean proves the crossings of the body, a whole round trip through it for every length (kernel), the situations that lead to a halt, and no halt in the first 10<sup>7</sup> steps. The zone model (the real machine with its body kept short) finds no halt in 1.5&middot;10<sup>16</sup> steps of the real machine.",
   "<b>What it does.</b> A zone of about 300 to 600 cells at the left end of the tape has no visible order. Everything right of it is one ten-cell word, <code>1011011011</code>, repeated. The head shuttles between the zone and the right end; each round trip adds a cell at the right end and moves the body one cell right. Now and then the zone extends the tape on the left, always by 30 cells at a time.",
   "<b>The zone is a counter.</b> Its last 68 cells are the same at the start of every cycle of seven round trips; six trips turn back within 43 cells of the zone's edge and the seventh, the carry, goes deeper. Lean proves the six trips and the start of the carry for every rest of the zone and every body length. The rest of the zone loses three cells per cycle and gains 30 whenever a carry gets through it.",
+  "<b>The higher digits.</b> Above the low digit, the last 21 cells of the zone loop in three or four cycles, the choice set (98.4% of the time) by one three-cell word further in; above that there is no fixed rule. A long zone rarely gets through and a short one often does, so the zone's length drifts back to about 320 cells. Started from 1,100 random zones, the zone model never halts: what the zone holds does not seem to matter.",
   "<b>Why the zone is all that matters.</b> Lean's <code>trip</code> shows that a round trip through a body of <i>n</i>+1 words takes 70<i>n</i>+143 steps and gives back the same cells next to the zone for every <i>n</i>. The body never has two 0s side by side, and a halt needs <code>A&gt;0 1 0 0</code>, so a halt can only happen in the zone."
  ],
  "claims": [
@@ -104,10 +105,28 @@
    "where": "<code>c/zonemodel.c</code> (TRIPS), <code>py/cycles.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "The cycle map",
+   "text": "From a cycle start <code>U LOW 11 body B&gt; 0</code>, running the real machine through the seven trips of a cycle gives the next cycle start <code>U' LOW 11 body' B&gt; 0</code>. Iterated from the first cycle start of the run (right record 293), this map gives exactly the upper zones the zone model finds at its first 26,443 cycle starts, in order; 10<sup>6</sup> cycles (about 7&middot;10<sup>6</sup> right records) take a minute and do not halt.",
+   "where": "<code>c/cyclemap.c</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The higher digits",
+   "text": "In 10<sup>6</sup> cycles: U is <code>11</code> followed by three-cell words (7 words, 34 of the 49 pairs). The carry gets at least 44 cells deep, half the time 100. The chance of a left burst falls from 0.27 (U of 200 cells) to 0.006 (450 cells), so the length of U drifts back towards about 320. The last 21 cells of U loop through three or four values (the second digit); the branch is read off the word 46 to 48 cells from U's right end in 98.4% of the cases (<code>110</code>: three, <code>011</code>: four). The sequence of branches has no period and is not Sturmian.",
+   "where": "<code>py/digits.py</code> on <code>c/cyclemap.c iter</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Random zones do not halt",
+   "text": "The zone model started from <code>w LOW 11 body B&gt; 0</code> with w uniformly random: 1,000 w of length below 400 and 100 of length up to 20,000, 20,000 right records each: no halt. Without <code>LOW</code> and the body the machine halts within 20,000 steps from a quarter of random half-tapes, so the protection comes from the structure right of U, not from what U holds.",
+   "where": "<code>py/randzones.py</code>, <code>c/zonemodel.c</code> (<code>INIT</code>)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape? (this repository’s own ledger)",
    "where": "",
-   "text": "Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it never halts (see the verdict). From this repository's own work: it is the zone's question: a deterministic system of a few hundred cells with no visible order, beside a mirror. NGramCPS with n &le; 10 and window CTL with K &le; 7 leave it open. That every round trip has the form of <code>trip</code> is observed, not proved."
+   "text": "Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it never halts (see the verdict). From this repository's own work: it is the zone's question: a deterministic system of a few hundred cells beside a mirror, with a fixed low digit, a second digit of three or four cycles and no fixed rule above. Since random zones never halt, a closed set that leaves the zone unknown is the most promising route; one that keeps only the right half of the tape (n-grams up to 24) fails, and NGramCPS with windows up to 8/20 and with history augmentations leaves it open. That every round trip has the form of <code>trip</code> is observed, not proved."
   },
   {
    "level": "trusted",
@@ -119,7 +138,8 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA/lean/check.sh",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA 1000000000",
+  "gcc -O3 -o cyclemap holdouts/1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA/c/cyclemap.c && ./cyclemap iter 1000000 1000 | python3 holdouts/1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA/py/digits.py"
  ],
  "explainer": {
   "lede": "It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. Almost all of this machine's tape is one ten-cell word repeated; the only disorder is a zone of a few hundred cells at the left end, which the rest of the tape cannot influence. This page runs the machine in your browser and shows the zone.",
@@ -197,6 +217,21 @@
     ]
    },
    {
+    "id": "digits",
+    "eyebrow": "Inside the zone, higher up",
+    "heading": "The second digit, and a drift that keeps the zone small",
+    "html": [
+     "<p>Run the machine from one cycle start to the next and read off the zone above the low digit, U, each time (<code>c/cyclemap.c</code>: a million cycles a minute, exact against the real run). The seventh trip of each cycle, the <em>carry</em>, enters U from the right. A front moves left one cell a step, turning the sparse pattern of U into a dense one of long runs of 1s; at a <code>00</code> it pauses and sends the head back right for a while. Where it finally turns, a wave runs right and makes the dense part sparse again.</p>",
+     "<p><b>The second digit.</b> Just above the low digit, the last 21 cells of U take only six values at cycle starts, and go round a loop of three of them or a loop of four, always through the same branch point:</p>",
+     "<pre>short loop:  001101100100110010010 → 101100100100110010011 → 011011100100110110111 → back\nlong loop:   001101100100110010010 → 100101110110110010011 → 100100100110010010011\n                                   → 011001100100110110111 → back</pre>",
+     "<p>Which loop comes next is decided, 98.4% of the time, by the three cells 46 to 48 from U's right end: <code>110</code> gives the short loop, <code>011</code> the long one. One level higher the pattern breaks: between two long loops come 1, 2, 5, 6, 8 or 9 short ones, with no period. The higher digits of this counter have no fixed rule.</p>",
+     "<p><b>Why the zone stays small.</b> U loses three cells every cycle, and gains 30 (sometimes 60 or more) when a carry runs all the way through it. A carry rarely goes very deep, so the longer U is, the rarer the gain. The chance of a gain in one cycle:</p>",
+     "<svg viewBox=\"0 0 560 250\" role=\"img\" aria-label=\"chance of a left burst against the length of U\" style=\"width:100%;max-width:560px;height:auto;font:11px var(--mono);\"><line x1=\"60\" x2=\"540\" y1=\"210.0\" y2=\"210.0\" stroke=\"var(--line)\"/><text x=\"54\" y=\"214.0\" text-anchor=\"end\" fill=\"var(--muted)\">0.0</text><line x1=\"60\" x2=\"540\" y1=\"162.5\" y2=\"162.5\" stroke=\"var(--line)\"/><text x=\"54\" y=\"166.5\" text-anchor=\"end\" fill=\"var(--muted)\">0.1</text><line x1=\"60\" x2=\"540\" y1=\"115.0\" y2=\"115.0\" stroke=\"var(--line)\"/><text x=\"54\" y=\"119.0\" text-anchor=\"end\" fill=\"var(--muted)\">0.2</text><line x1=\"60\" x2=\"540\" y1=\"67.5\" y2=\"67.5\" stroke=\"var(--line)\"/><text x=\"54\" y=\"71.5\" text-anchor=\"end\" fill=\"var(--muted)\">0.3</text><line x1=\"60\" x2=\"540\" y1=\"20.0\" y2=\"20.0\" stroke=\"var(--line)\"/><text x=\"54\" y=\"24.0\" text-anchor=\"end\" fill=\"var(--muted)\">0.4</text><text x=\"96.9\" y=\"228\" text-anchor=\"middle\" fill=\"var(--muted)\">200</text><text x=\"170.8\" y=\"228\" text-anchor=\"middle\" fill=\"var(--muted)\">250</text><text x=\"244.6\" y=\"228\" text-anchor=\"middle\" fill=\"var(--muted)\">300</text><text x=\"318.5\" y=\"228\" text-anchor=\"middle\" fill=\"var(--muted)\">350</text><text x=\"392.3\" y=\"228\" text-anchor=\"middle\" fill=\"var(--muted)\">400</text><text x=\"466.2\" y=\"228\" text-anchor=\"middle\" fill=\"var(--muted)\">450</text><text x=\"540.0\" y=\"228\" text-anchor=\"middle\" fill=\"var(--muted)\">500</text><line x1=\"274.2\" x2=\"274.2\" y1=\"20\" y2=\"210\" stroke=\"var(--muted)\" stroke-dasharray=\"4 3\"/><text x=\"280.2\" y=\"32\" fill=\"var(--muted)\">drift 0 near 320</text><polyline points=\"77.7,34.4 114.6,81.9 151.6,117.5 188.5,140.5 225.4,158.8 262.3,172.9 299.3,183.4 336.2,191.4 373.1,198.5 410.0,202.8 447.0,206.0 483.9,207.2 520.8,208.9\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"2\"/><circle cx=\"77.7\" cy=\"34.4\" r=\"3\" fill=\"var(--accent)\"/><circle cx=\"114.6\" cy=\"81.9\" r=\"3\" fill=\"var(--accent)\"/><circle cx=\"151.6\" cy=\"117.5\" r=\"3\" fill=\"var(--accent)\"/><circle cx=\"188.5\" cy=\"140.5\" r=\"3\" fill=\"var(--accent)\"/><circle cx=\"225.4\" cy=\"158.8\" r=\"3\" fill=\"var(--accent)\"/><circle cx=\"262.3\" cy=\"172.9\" r=\"3\" fill=\"var(--accent)\"/><circle cx=\"299.3\" cy=\"183.4\" r=\"3\" fill=\"var(--accent)\"/><circle cx=\"336.2\" cy=\"191.4\" r=\"3\" fill=\"var(--accent)\"/><circle cx=\"373.1\" cy=\"198.5\" r=\"3\" fill=\"var(--accent)\"/><circle cx=\"410.0\" cy=\"202.8\" r=\"3\" fill=\"var(--accent)\"/><circle cx=\"447.0\" cy=\"206.0\" r=\"3\" fill=\"var(--accent)\"/><circle cx=\"483.9\" cy=\"207.2\" r=\"3\" fill=\"var(--accent)\"/><circle cx=\"520.8\" cy=\"208.9\" r=\"3\" fill=\"var(--accent)\"/><text x=\"300\" y=\"246\" text-anchor=\"middle\" fill=\"var(--muted)\">length of U (cells)</text></svg>",
+     "<p>Below about 320 cells U grows on average, above it shrinks: in a million cycles it stayed between 143 and 551 cells.</p>",
+     "<p><b>The zone's content does not seem to matter.</b> Replace U by random cells, something the machine never wrote, and run on: 1,100 such random zones, 20,000 round trips each, and the machine never halts (<code>py/randzones.py</code>). Take away the low digit and the body and it halts from a quarter of random tapes. A proof could therefore leave U unknown, but it has to remember what the bounces write.</p>"
+    ]
+   },
+   {
     "id": "halt",
     "eyebrow": "The halting condition",
     "heading": "Two 0s in the wrong place, and only in the zone",
@@ -229,7 +264,7 @@
    }
   ]
  },
- "summary": "A small irregular zone at the left end beside a long body of one period-10 word that Lean proves acts as a mirror; the zone is a counter with a fixed seven-trip low digit (proved) and chaotic higher digits. Decided outside: busycoq PR 117 (merged 27 Nov 2026) and cryptids PR 42 prove it never halts (both compiled here).",
+ "summary": "A small irregular zone at the left end beside a long body of one period-10 word that Lean proves acts as a mirror; the zone is a counter with a fixed seven-trip low digit (proved), a second digit that loops in three or four cycles, and no fixed rule above; random zones never halt. Decided outside: busycoq PR 117 (merged 27 Nov 2026) and cryptids PR 42 prove it never halts (both compiled here).",
  "family": "chaotic zone at the left end beside a period-10 body (F08)",
  "decision": "nonhalting",
  "decision_level": "outside"

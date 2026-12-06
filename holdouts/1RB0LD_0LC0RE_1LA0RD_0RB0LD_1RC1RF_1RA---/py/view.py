@@ -15,7 +15,7 @@ def fmt(line):
     return '%s %s %s %s | %s'%(c,t,lo,pairs(l),rtrip(r))
 if __name__=="__main__":
     a,b=int(sys.argv[1]),int(sys.argv[2]); every=int(sys.argv[3]) if len(sys.argv)>3 else 1
-    for i,line in enumerate(open('sys.argv[4] if len(sys.argv)>4 else 'events.txt'')):
+    for i,line in enumerate(open(sys.argv[4] if len(sys.argv)>4 else 'events.txt')):
         t=int(line.split()[1])
         if a<=t<=b and i%every==0: print(fmt(line))
         if t>b: break

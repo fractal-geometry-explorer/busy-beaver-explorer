@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Translated counter levels / 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA and its sibling</title>
+<meta name="description" content="Counter levels, wall and trail per round for the two translated-counter holdouts 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA and 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --sunk:#eceef2; --line:#d9dce3; --line-strong:#b9bec9;
+  --fg:#14171d; --fg2:#4a505c; --muted:#7a808c; --accent:#2350a8; --accent-soft:#e3eaf8;
+  --ink:#1b2230; --cell0:#ffffff; --head:#d2551f;
+  --kernel:#1c7a4d; --kernel-bg:#e2f3ea; --native:#2350a8; --native-bg:#e3eaf8;
+  --computed:#9a6400; --computed-bg:#fbf0d9; --heur:#7a4fb5; --heur-bg:#efe8f8; --open:#b3363a; --open-bg:#f8e3e3;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#11141a; --surface:#181c24; --sunk:#0d1015; --line:#2a303b; --line-strong:#3c4452;
+  --fg:#e9ecf2; --fg2:#b4bac6; --muted:#858c99; --accent:#8fb0f0; --accent-soft:#1d2a44;
+  --ink:#dfe5f0; --cell0:#11141a; --head:#f08a55;
+  --kernel:#5cc893; --kernel-bg:#14301f; --native:#8fb0f0; --native-bg:#1d2a44;
+  --computed:#e7b453; --computed-bg:#33280f; --heur:#b99cf0; --heur-bg:#2a2040; --open:#f08488; --open-bg:#3a1c1e;
+  color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#11141a; --surface:#181c24; --sunk:#0d1015; --line:#2a303b; --line-strong:#3c4452;
+  --fg:#e9ecf2; --fg2:#b4bac6; --muted:#858c99; --accent:#8fb0f0; --accent-soft:#1d2a44;
+  --ink:#dfe5f0; --cell0:#11141a; --head:#f08a55;
+  --kernel:#5cc893; --kernel-bg:#14301f; --native:#8fb0f0; --native-bg:#1d2a44;
+  --computed:#e7b453; --computed-bg:#33280f; --heur:#b99cf0; --heur-bg:#2a2040; --open:#f08488; --open-bg:#3a1c1e;
+  color-scheme:dark; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--body);padding:0 max(16px,env(safe-area-inset-left,0px)) 64px}
+.wrap{max-width:1080px;margin:0 auto}
+.col{max-width:70ch}
+h1,h2{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3.1rem)}
+h2{font-size:clamp(1.35rem,3vw,1.8rem);margin-bottom:.5rem}
+a{color:var(--accent);overflow-wrap:anywhere}
+code,.mono{font-family:var(--mono);font-size:.86em}
+code{background:var(--sunk);padding:.08em .32em;border-radius:4px;overflow-wrap:anywhere}
+section{padding-block:36px 6px;border-top:1px solid var(--line)}
+header{padding-block:44px 24px}
+.crumb{font-size:.88rem;color:var(--muted);margin:0 0 16px}
+.eyebrow{font:600 .74rem/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;display:block}
+.lede{font-size:1.1rem;color:var(--fg2)}
+.small{font-size:.88rem;color:var(--fg2)}
+.switch{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.switch button,.ctl button{font:500 .9rem var(--body);background:var(--surface);color:var(--fg);border:1px solid var(--line-strong);border-radius:8px;padding:7px 12px;cursor:pointer}
+.switch button{font-family:var(--mono);font-size:.8rem;text-align:left}
+.switch button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.switch button small{display:block;font-family:var(--body);color:var(--fg2);font-size:.78rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:22px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.fact b{display:block;font:700 1.35rem/1.2 var(--display)}
+.fact span{font-size:.85rem;color:var(--fg2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:14px}
+svg text{font-family:var(--body);fill:var(--fg2)}
+.ax line,.ax path{stroke:var(--line-strong)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;color:var(--fg2);margin:8px 2px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ctl input[type=range]{flex:1;min-width:180px}
+.info{font-size:.92rem;color:var(--fg2);margin-top:8px}
+.info b{color:var(--fg)}
+.strip{overflow-x:auto;padding-bottom:6px}
+.words{font-family:var(--mono);font-size:.78rem;background:var(--sunk);border-radius:8px;padding:8px 10px;margin-top:8px;max-height:9em;overflow:auto;overflow-wrap:anywhere}
+.words .w{color:var(--accent);font-weight:700}
+table{border-collapse:collapse;font-size:.9rem;margin-top:10px}
+td,th{border-bottom:1px solid var(--line);padding:5px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--fg2)}
+td.pk{font-family:var(--mono);font-size:.82rem}
+td.pk span{cursor:pointer;padding:0 2px;border-radius:3px}
+td.pk span:hover{background:var(--accent-soft)}
+td.pk span.sel{background:var(--accent);color:var(--surface)}
+.ok{color:var(--kernel);font-weight:600}.no{color:var(--open);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / translated counter levels</p>
+  <span class="eyebrow">Two G13 holdouts, one picture</span>
+  <h1>Translated counter levels</h1>
+  <p class="lede col">Both machines run busycoq's <em>translated base-4 counter</em>: a counter of n digits sits right of a solid wall,
+  counts up to its maximum, and then the run steps down and starts a new round. What separates them from the machine busycoq proved
+  is what is left behind. This page draws every level the counter reaches, the wall at that level, and the trail left of the wall,
+  for the first 1.7&middot;10<sup>9</sup> (holdout) and 4&middot;10<sup>8</sup> (sibling) jump-simulator macro steps.</p>
+  <div class="switch" id="switch"></div>
+  <div class="facts" id="facts"></div>
+</header>
+
+<section id="rounds">
+  <span class="eyebrow">Rounds</span>
+  <h2>The highest level of each round</h2>
+  <div class="col"><p>A round starts when the counter is rebuilt with two or three digits next to the fixed prefix
+  and ends when the next one starts. Each bar is one round; its height is the largest digit count n the counter reached in it
+  (log scale), its colour the counter's top block at that moment. Click a bar to open that round below.</p></div>
+  <div class="panel"><svg id="roundSvg" width="100%" height="260" role="img" aria-label="Peak level per round"></svg>
+    <div class="legend"><span><i style="background:var(--computed)"></i>lone top</span><span><i style="background:var(--heur)"></i>top digit D1</span><span><i style="background:var(--native)"></i>top digit D2 (busycoq's main counter)</span><span><i style="background:var(--line-strong)"></i>last round, cut off by the end of the run</span></div>
+  </div>
+  <div class="col"><p id="rulerText"></p></div>
+  <div style="overflow-x:auto"><table id="ruler"></table></div>
+</section>
+
+<section id="levels">
+  <span class="eyebrow">Inside one round</span>
+  <h2>Level by level</h2>
+  <div class="col"><p>Each point is a moment when the digit count changed. The counter climbs (it absorbs markers on its right
+  and counts across the gaps with busycoq's <code>count_max</code> jumps), reaches its peak, and then descends one digit at a time;
+  every descent step leaves a block <code>1^m 0 1^2 0</code> left of the new wall. Pick a point, or use the slider.</p></div>
+  <div class="panel"><svg id="levelSvg" width="100%" height="240" role="img" aria-label="Digit count over the round"></svg>
+    <div class="ctl"><button id="prev" aria-label="Previous event">&larr;</button><input type="range" id="slider" min="0" max="0" value="0" aria-label="Event in round"><button id="next" aria-label="Next event">&rarr;</button><button id="play">Play</button></div>
+    <div class="info" id="evInfo"></div>
+  </div>
+</section>
+
+<section id="tape">
+  <span class="eyebrow">The tape at this moment</span>
+  <h2>Trail, wall, counter and what lies ahead</h2>
+  <div class="col"><p>Left to right: the trail (everything left of the wall), the <b style="color:var(--accent)">wall</b>, the counter
+  (top block, then one cell per base-4 digit, highest first; m stands for &minus;1), the <b style="color:var(--head)">head</b>,
+  and the first 12 runs to its right. Run lengths are drawn on a log scale; black is a run of 1s, white a run of 0s.</p></div>
+  <div class="panel"><div class="strip"><svg id="tapeSvg" height="96" role="img" aria-label="Tape"></svg></div>
+    <div class="info" id="wallCheck"></div>
+    <div class="words" id="tapeWords"></div>
+  </div>
+</section>
+
+<section id="wall">
+  <span class="eyebrow">A law to prove</span>
+  <h2>Wall size against level</h2>
+  <div class="col"><p>Every level change of the run, as log<sub>2</sub> of the wall against the digit count n. The line is
+  2n+1: every time the counter drops one digit and lands on the full counter <code>1 2^(n-1)</code> with the lone top, the wall is
+  exactly <code>2^(2n+1) &minus; 3n &minus; 6</code>. In the data this holds at all 875 such steps of the holdout and all 579 of
+  the sibling (exactly where the simulator prints the number, to log<sub>2</sub> within 0.01 where it prints only the size).
+  The check under the tape above says whether the chosen moment is such a step. The selected round is drawn on top; the flat
+  runs are climbs, where the counter absorbs markers and gains digits while the wall stays put.</p></div>
+  <div class="panel"><svg id="wallSvg" width="100%" height="300" role="img" aria-label="Wall size against digit count"></svg>
+  <div class="legend"><span><i style="background:var(--line-strong)"></i>all rounds</span><span><i style="background:var(--accent)"></i>selected round</span><span><i style="background:var(--head)"></i>selected moment</span></div></div>
+</section>
+
+<section id="about">
+  <span class="eyebrow">Sources and status</span>
+  <h2>Where this comes from</h2>
+  <div class="col">
+  <p>The data is a trusted computation, not a proof. It comes from <code>busycoq/epochsim.cpp</code> in the holdout's folder, a
+  run-length simulator that jumps whole counting phases with the counting lemma; for these tops the lemma is proved in Coq for the
+  holdout (<code>busycoq/HoldCount.v</code>, <code>count_max</code>), and 35 of the 36 hypotheses of busycoq's general
+  argument hold for both machines (<code>busycoq/TCNeighbour.v</code>). A macro step is one step of that simulator, so one jump
+  can stand for an astronomical number of machine steps. <code>busycoq/levels.py</code> turns the trace into <a href="levels.json">levels.json</a>.</p>
+  <p>What a proof still needs is the <em>level invariant</em>: a description of the whole tape at the start of every round that
+  includes the trail drawn above and the marker trains to the right, kept by climb, peak, descent and sweep. For the sibling the
+  rounds follow the ruler pattern exactly and every restart replays the same seed; for the holdout the trail keeps a fixed
+  prefix and, after round 16 of the ruler, the peaks stop following it.</p>
+  <p id="links"></p>
+  </div>
+</section>
+</div>
+<script>
+const MACH = {
+  H: {name: "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA", role: "the holdout (bbchallenge 7846)", base: 6,
+      idx: j => (j % 2 === 1 ? (j + 1) / 2 : null),
+      ruler: "For the holdout every other round is a short replay that peaks at 6 digits; the others are numbered i = 1, 2, 3, ... in the table. Up to i = 16 the peak depends only on how often 2 divides i, like a ruler: 13 or 14 for odd i, then about 30, 52 to 59, 115, 238. After i = 16 the pattern breaks (94, 61 and 138 where about 30 is expected, and 30 where 59 or 115 is expected): the old markers on the right reshape later rounds."},
+  S: {name: "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA", role: "the sibling (bbchallenge 164904)", base: 0,
+      idx: j => (j >= 1 ? j : null),
+      ruler: "For the sibling the peak of round i depends only on how often 2 divides i, in every round of the run: 7 for odd i, 15 or 16, 31 to 34, 67, 136, and 139 for round 32, which the run cuts off while it is still climbing. The peak roughly doubles per level: a double-exponential binary counter of rounds."}
+};
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+const lg = v => typeof v === "number" ? Math.log2(v) : parseFloat(v.slice(1));
+const fmt = v => typeof v === "number" ? v.toLocaleString("en-US") : "≈2^" + parseFloat(v.slice(1)).toFixed(2);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const TOPC = {L: "--computed", "1": "--heur", "2": "--native"};
+const TOPN = {L: "lone top", "1": "top digit D1", "2": "top digit D2"};
+let DATA, M, key, rounds, selRound = 0, selEv = 0, timer = null;
+
+function prepare(d) {
+  const ev = d.events; let L = [];
+  const out = ev.map(e => {
+    const [t, n, tp, w, r, dg, k, Lf, Rf] = e; L = L.slice(0, k);
+    for (let i = 0; i < Lf.length; i += 2) L.push([Lf[i], Lf[i + 1]]);
+    const R = []; for (let i = 0; i < Rf.length; i += 2) R.push([Rf[i], Rf[i + 1]]);
+    return {t, n, tp, w, r, dg, L, R};
+  });
+  const rs = [];
+  out.forEach((e, i) => { (rs[e.r] = rs[e.r] || {r: e.r, ev: []}).ev.push(i); });
+  rs.forEach(x => { let b = x.ev[0]; x.ev.forEach(i => { if (out[i].n > out[b].n) b = i; }); x.peak = b; });
+  return {ev: out, rounds: rs};
+}
+
+function choose(k) {
+  key = k; M = MACH[k]; if (!DATA[k].prep) DATA[k].prep = prepare(DATA[k]);
+  rounds = DATA[k].prep.rounds;
+  document.querySelectorAll("#switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+  const ev = DATA[k].prep.ev; let pk = ev[0], wl = ev[0];
+  ev.forEach(e => { if (e.n > pk.n) pk = e; if (lg(e.w) > lg(wl.w)) wl = e; });
+  $("facts").innerHTML = [
+    [rounds.length, "rounds (the last one cut off)"], [pk.n + " digits", "highest level, in round " + pk.r],
+    ["2^" + lg(wl.w).toFixed(1), "largest wall, in cells"], [ev.length.toLocaleString("en-US"), "level changes drawn"]]
+    .map(([b, s]) => `<div class="fact"><b>${b}</b><span>${s}</span></div>`).join("");
+  drawRounds(); drawRuler();
+  // start at the round with the highest completed peak
+  let best = 0; rounds.slice(0, -1).forEach((x, i) => { if (ev[x.peak].n > ev[rounds[best].peak].n) best = i; });
+  pickRound(best, true);
+  history.replaceState(null, "", "#" + k);
+}
+
+function drawRounds() {
+  const svg = $("roundSvg"); svg.innerHTML = ""; const W = svg.clientWidth || 900, H = 260, pl = 38, pb = 26, pt = 10;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const ev = DATA[key].prep.ev, n = rounds.length, bw = (W - pl - 8) / n, ymax = Math.log2(256);
+  const y = v => H - pb - (Math.log2(v) / ymax) * (H - pb - pt);
+  const ax = el("g", {class: "ax"}, svg);
+  [2, 4, 8, 16, 32, 64, 128, 256].forEach(v => { el("line", {x1: pl, x2: W - 4, y1: y(v), y2: y(v), "stroke-dasharray": "2 4"}, ax); el("text", {x: pl - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 11}, ax, v); });
+  rounds.forEach((x, i) => {
+    const e = ev[x.peak], last = i === n - 1;
+    const r = el("rect", {x: pl + i * bw + 1, y: y(e.n), width: Math.max(1, bw - 2), height: H - pb - y(e.n), rx: 2,
+      fill: css(last ? "--line-strong" : TOPC[e.tp]), opacity: i === selRound ? 1 : .6, style: "cursor:pointer", stroke: i === selRound ? css("--fg") : "none"}, svg);
+    el("title", {}, r, `round ${i}: peak ${e.n} digits (${TOPN[e.tp]}), wall ${fmt(e.w)}${last ? ", cut off" : ""}`);
+    r.addEventListener("click", () => pickRound(i, true));
+    if (n <= 40 || i % 5 === 0) el("text", {x: pl + i * bw + bw / 2, y: H - 8, "text-anchor": "middle", "font-size": 10}, svg, i);
+  });
+  el("text", {x: pl + 4, y: H - pb - 6, "font-size": 11}, svg, "digits (log scale)");
+}
+
+function drawRuler() {
+  const ev = DATA[key].prep.ev, g = {};
+  rounds.forEach((x, j) => { const i = M.idx(j); if (i == null) return; let v = 0, q = i; while (q % 2 === 0) { q /= 2; v++; } (g[v] = g[v] || []).push([i, j, ev[x.peak].n]); });
+  $("rulerText").textContent = M.ruler;
+  $("ruler").innerHTML = "<tr><th>2 divides i</th><th>peaks (round i: digits); click to open</th></tr>" + Object.keys(g).sort((a, b) => a - b).map(v =>
+    `<tr><td>${v === "0" ? "not at all (i odd)" : v + (v === "1" ? " time" : " times")}</td><td class="pk">${g[v].map(([i, j, p]) => `<span data-j="${j}" title="round ${j}">${i}:${p}${j === rounds.length - 1 ? "…" : ""}</span>`).join(" ")}</td></tr>`).join("");
+  $("ruler").querySelectorAll("span").forEach(s => s.addEventListener("click", () => pickRound(+s.dataset.j, true)));
+}
+
+function pickRound(i, toPeak) {
+  selRound = i; const x = rounds[i];
+  $("slider").max = x.ev.length - 1;
+  selEv = toPeak ? x.ev.indexOf(x.peak) : 0;
+  drawRounds();
+  $("ruler").querySelectorAll("span").forEach(s => s.classList.toggle("sel", +s.dataset.j === i));
+  drawLevels(); pickEv(selEv);
+}
+
+let levelPts = [];
+function drawLevels() {
+  const svg = $("levelSvg"); svg.innerHTML = ""; const W = svg.clientWidth || 900, H = 240, pl = 38, pb = 24, pt = 10;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const ev = DATA[key].prep.ev, ids = rounds[selRound].ev, mx = Math.max(...ids.map(i => ev[i].n));
+  const X = k => pl + (ids.length === 1 ? 0 : k / (ids.length - 1)) * (W - pl - 12), Y = n => H - pb - (n / mx) * (H - pb - pt);
+  const ax = el("g", {class: "ax"}, svg);
+  const step = mx > 100 ? 50 : mx > 40 ? 20 : mx > 12 ? 5 : 1;
+  for (let v = 0; v <= mx; v += step) { el("line", {x1: pl, x2: W - 4, y1: Y(v), y2: Y(v), "stroke-dasharray": "2 4"}, ax); el("text", {x: pl - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11}, ax, v); }
+  let d = ""; ids.forEach((i, k) => { d += (k ? " H" + X(k) + " V" : "M" + X(k) + " ") + Y(ev[i].n) + (k ? "" : ""); });
+  d = ids.map((i, k) => (k ? `H${X(k)}V${Y(ev[i].n)}` : `M${X(k)} ${Y(ev[i].n)}`)).join("");
+  el("path", {d, fill: "none", stroke: css("--line-strong"), "stroke-width": 1.5}, svg);
+  levelPts = ids.map((i, k) => { const c = el("circle", {cx: X(k), cy: Y(ev[i].n), r: ids.length > 150 ? 2.5 : 4, fill: css(TOPC[ev[i].tp]), style: "cursor:pointer"}, svg);
+    el("title", {}, c, `${ev[i].n} digits, ${TOPN[ev[i].tp]}, wall ${fmt(ev[i].w)}`); c.addEventListener("click", () => pickEv(k)); return c; });
+  el("text", {x: W - 8, y: H - 6, "text-anchor": "end", "font-size": 11}, svg, "level changes in round " + selRound + " (in order)");
+}
+
+function wallLaw(e, p) {
+  if (!p || p.r !== e.r || p.n !== e.n + 1 || e.tp !== "L" || !/^12*$/.test(e.dg)) return null;
+  const want = 2n ** BigInt(2 * e.n + 1) - BigInt(3 * e.n + 6);
+  if (typeof e.w === "number") return BigInt(e.w) === want;
+  return Math.abs(lg(e.w) - (2 * e.n + 1)) < 0.01 ? "approx" : false;
+}
+
+function pickEv(k) {
+  const ids = rounds[selRound].ev; k = Math.max(0, Math.min(ids.length - 1, k)); selEv = k; $("slider").value = k;
+  levelPts.forEach((c, j) => { c.setAttribute("stroke", j === k ? css("--head") : "none"); c.setAttribute("stroke-width", 3); });
+  const e = DATA[key].prep.ev[ids[k]], prev = ids[k] > 0 ? DATA[key].prep.ev[ids[k] - 1] : null;
+  $("evInfo").innerHTML = `Round <b>${selRound}</b>, change <b>${k + 1}</b> of ${ids.length}: macro step <b>${e.t.toLocaleString("en-US")}</b>, <b>${e.n}</b> digits, ${TOPN[e.tp]}, wall <b>${fmt(e.w)}</b> cells, trail of ${e.L.length - 1} runs.`;
+  const ok = wallLaw(e, prev);
+  $("wallCheck").innerHTML = ok == null ? "Not a descent step (a descent step drops one digit and lands on the full counter <code>1 2^(n-1)</code> with the lone top), so the wall law does not apply here." :
+    ok === true ? `<span class="ok">Descent step:</span> the wall is exactly 2^${2 * e.n + 1} &minus; ${3 * e.n + 6} = ${fmt(e.w)}.` :
+    ok === "approx" ? `<span class="ok">Descent step:</span> the wall is about 2^${2 * e.n + 1} (the simulator prints only log<sub>2</sub> at this size).` :
+    `<span class="no">Descent step, but the wall is not 2^${2 * e.n + 1} &minus; ${3 * e.n + 6}.</span> No such step was seen in the data, so this would be new.`;
+  drawTape(e); drawWall(e);
+}
+
+function runW(v) { const l = lg(v); return typeof v === "number" && v <= 8 ? 5 * v : 40 + 9 * Math.log2(Math.pow(2, l) / 8); }
+function drawTape(e) {
+  const svg = $("tapeSvg"); svg.innerHTML = ""; let x = 4; const y = 30, h = 22;
+  const ink = css("--ink"), bg = css("--cell0"), line = css("--line-strong");
+  const lab = (xm, t, yy) => el("text", {x: xm, y: yy, "text-anchor": "middle", "font-size": 10}, svg, t);
+  el("text", {x: 4, y: 14, "font-size": 11}, svg, "trail");
+  e.L.forEach(([s, v], i) => { const w = runW(v), wall = i === e.L.length - 1;
+    el("rect", {x, y, width: w, height: h, fill: s ? (wall ? css("--accent") : ink) : bg, stroke: line, "stroke-width": .5}, svg);
+    if (typeof v !== "number" || v > 8) lab(x + w / 2, typeof v === "number" ? v : "2^" + lg(v).toFixed(1), i % 2 ? y + h + 24 : y + h + 12);
+    if (wall) el("text", {x, y: 14, "font-size": 11, fill: css("--accent")}, svg, "wall");
+    x += w; });
+  x += 10; el("rect", {x, y, width: 10, height: h, fill: bg, stroke: line, "stroke-width": .5}, svg); x += 14;
+  el("text", {x, y: 14, "font-size": 11}, svg, "counter");
+  const top = {L: "lone", "1": "D1", "2": "D2"}[e.tp];
+  el("rect", {x, y, width: 30, height: h, rx: 3, fill: css(TOPC[e.tp])}, svg); el("text", {x: x + 15, y: y + 15, "text-anchor": "middle", "font-size": 10, fill: css("--surface")}, svg, top); x += 33;
+  const DC = {m: "--open", "0": "--kernel", "1": "--heur", "2": "--native", "3": "--computed"};
+  const digs = e.dg.split("").reverse(); const cw = digs.length > 120 ? 6 : 11;
+  digs.forEach(c => { el("rect", {x, y, width: cw - 1, height: h, fill: css(DC[c]), opacity: .85}, svg); if (cw > 8) el("text", {x: x + cw / 2 - .5, y: y + 15, "text-anchor": "middle", "font-size": 9, fill: css("--surface")}, svg, c); x += cw; });
+  x += 4; el("path", {d: `M${x + 5} ${y - 8} l-5 -8 h10 z`, fill: css("--head")}, svg); el("rect", {x, y, width: 10, height: h, fill: bg, stroke: css("--head"), "stroke-width": 2}, svg);
+  el("text", {x, y: 14, "font-size": 11, fill: css("--head")}, svg, "head"); x += 14;
+  e.R.forEach(([s, v], i) => { const w = runW(v);
+    el("rect", {x, y, width: w, height: h, fill: s ? ink : bg, stroke: line, "stroke-width": .5}, svg);
+    if (typeof v !== "number" || v > 8) lab(x + w / 2, typeof v === "number" ? v : "2^" + lg(v).toFixed(1), i % 2 ? y + h + 24 : y + h + 12);
+    x += w; });
+  if (!e.R.length) el("text", {x: x + 4, y: y + 15, "font-size": 11}, svg, "blank");
+  svg.setAttribute("width", x + 60);
+  const word = ([s, v]) => s + (v === 1 ? "" : "^" + (typeof v === "number" ? v : "(" + fmt(v) + ")"));
+  $("tapeWords").innerHTML = "<b>left of the wall:</b> " + e.L.slice(0, -1).map(word).join(" ") + ` <span class="w">${word(e.L[e.L.length - 1])}</span> 0^2 <b>counter</b> ${top} ${digs.join("")} <b>head</b> ` + e.R.map(word).join(" ") + (e.R.length >= 12 ? " ..." : "");
+}
+
+function drawWall(sel) {
+  const svg = $("wallSvg"); svg.innerHTML = ""; const W = svg.clientWidth || 900, H = 300, pl = 44, pb = 28, pt = 10;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const ev = DATA[key].prep.ev, nmax = Math.max(...ev.map(e => e.n)), ymax = Math.max(...ev.map(e => lg(e.w))) + 4;
+  const X = n => pl + (n / nmax) * (W - pl - 12), Y = v => H - pb - (Math.max(0, v) / ymax) * (H - pb - pt);
+  const ax = el("g", {class: "ax"}, svg);
+  for (let v = 0; v <= ymax; v += 100) { el("line", {x1: pl, x2: W - 4, y1: Y(v), y2: Y(v), "stroke-dasharray": "2 4"}, ax); el("text", {x: pl - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11}, ax, "2^" + v); }
+  for (let n = 0; n <= nmax; n += 50) el("text", {x: X(n), y: H - 8, "text-anchor": "middle", "font-size": 11}, ax, n);
+  el("line", {x1: X(0), y1: Y(1), x2: X(nmax), y2: Y(2 * nmax + 1), stroke: css("--kernel"), "stroke-width": 1}, svg);
+  const g = el("g", {fill: css("--line-strong")}, svg);
+  ev.forEach(e => el("circle", {cx: X(e.n), cy: Y(lg(e.w)), r: 1.6}, g));
+  const g2 = el("g", {fill: css("--accent")}, svg);
+  rounds[selRound].ev.forEach(i => el("circle", {cx: X(ev[i].n), cy: Y(lg(ev[i].w)), r: 2.6}, g2));
+  el("circle", {cx: X(sel.n), cy: Y(lg(sel.w)), r: 6, fill: "none", stroke: css("--head"), "stroke-width": 2.5}, svg);
+  el("text", {x: W - 8, y: H - 8, "text-anchor": "end", "font-size": 11}, svg, "digits n");
+  el("text", {x: 4, y: 12, "font-size": 11}, svg, "wall (cells)");
+}
+
+$("prev").onclick = () => pickEv(selEv - 1); $("next").onclick = () => pickEv(selEv + 1);
+$("slider").oninput = e => pickEv(+e.target.value);
+$("play").onclick = () => { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "Play"; return; }
+  if (selEv >= rounds[selRound].ev.length - 1) pickEv(0);
+  $("play").textContent = "Pause"; timer = setInterval(() => { if (selEv >= rounds[selRound].ev.length - 1) { $("play").click(); return; } pickEv(selEv + 1); }, 160); };
+document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT" && e.target.type !== "range") return; if (e.key === "ArrowLeft") pickEv(selEv - 1); if (e.key === "ArrowRight") pickEv(selEv + 1); });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { drawRounds(); drawLevels(); pickEv(selEv); }, 150); });
+
+$("switch").innerHTML = Object.entries(MACH).map(([k, m]) => `<button data-k="${k}">${m.name}<small>${m.role}</small></button>`).join("");
+$("switch").querySelectorAll("button").forEach(b => b.onclick = () => choose(b.dataset.k));
+$("links").innerHTML = Object.values(MACH).map(m => `${m.name}: <a href="../${m.name}/explainer.html">explainer</a>, <a href="../${m.name}/proof-status.html">proof status</a>, <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/tree/main/holdouts/${m.name}">folder</a>`).join("<br>");
+fetch("levels.json").then(r => r.json()).then(d => { DATA = d; choose(location.hash === "#S" ? "S" : "H"); })
+  .catch(() => { $("facts").innerHTML = '<div class="fact">Could not load levels.json.</div>'; });
+</script>
+</body>
+</html>

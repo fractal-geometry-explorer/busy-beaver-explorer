@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Particle diagrams of the open BB(6) holdouts</title>
+<meta name="description" content="Spacetime pictures of walls, runners, gliders and digits, drawn from the cycle-level models of three families of six-state holdouts and checked against the machines.">
+<style>
+:root{--bg:#f5f6f8;--surface:#fff;--sunk:#eceef2;--line:#d9dce3;--fg:#14171d;--fg2:#4a505c;--muted:#6c727e;--accent:#2350a8;--tape:#eceef2;
+--body:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"SFMono-Regular",Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#11141a;--surface:#181c24;--sunk:#0d1015;--line:#2a303b;--fg:#e9ecf2;--fg2:#b4bac6;--muted:#8d94a1;--accent:#8fb0f0;--tape:#232833;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--body);padding:0 16px 64px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:1.9rem;line-height:1.2;margin:28px 0 6px}
+h2{font-size:1.2rem;margin:26px 0 8px}
+p{color:var(--fg2);margin:8px 0}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.86em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.92rem}
+select,button{font:inherit;font-size:.9rem;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg)}
+select{max-width:100%}
+button{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--fg2);margin:10px 0 4px}
+.legend label{cursor:pointer;display:flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px}
+.meta{font-size:.88rem;color:var(--muted)}
+.ok{color:var(--fg2)}
+#plotwrap{position:relative;overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+canvas{display:block;cursor:crosshair}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:.82rem;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;max-width:420px;z-index:5}
+#tip b{font-family:var(--mono);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta"><a href="index.html">Holdouts</a> / particle diagrams</p>
+<h1>Particle diagrams</h1>
+<p>Several families of open six-state holdouts are best read as particles on a periodic background: walls and runners on
+<code>(1110)^n</code>, gliders on <code>1^8 00</code>, the digits of a counter on <code>110</code>, <code>100</code> or <code>0001</code>.
+Each picture below has one row per cycle of the machine (a sweep, a return of the head, one increment), time running down.
+The background is the light band; every particle is a coloured bar at its place on the tape. The rows come from the
+family's cycle-level model, and each model was run against the machine itself from the same start: the line under the
+picture says how many rows were compared and whether they all agreed.</p>
+
+<div class="card">
+<div class="controls">
+<label>Diagram <select id="pick"></select></label>
+<label>x axis <select id="xmode"><option value="cells">cells</option><option value="frac">fraction of each row's tape</option><option value="log">log of the distance from the left end</option></select></label>
+<label>row height <select id="rowh"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>8</option></select></label>
+<button id="zin" type="button">zoom in</button><button id="zout" type="button">zoom out</button><button id="zreset" type="button">reset</button>
+</div>
+<div class="legend" id="legend"></div>
+<div id="plotwrap"><canvas id="cv" width="10" height="10" role="img" aria-label="particle spacetime diagram"></canvas></div>
+<p class="meta" id="meta"></p>
+<p class="meta ok" id="check"></p>
+</div>
+
+<h2>Kinds of particle in this diagram</h2>
+<div class="card"><table id="kinds"><thead><tr><th>kind</th><th>what it is</th><th class="n">bars drawn</th></tr></thead><tbody></tbody></table></div>
+
+<h2>How the pictures are made</h2>
+<div class="card">
+<p><code>tools/particles/particles.py</code> runs each family's own model and cuts each row into background and particles; with
+<code>--source machine</code> it cuts a direct run of the machine the same way, and <code>check</code> runs both from the same
+start and compares them row for row (the whole tape, and the step count where the model has one). The models are:</p>
+<table><thead><tr><th>family</th><th>machines</th><th>row</th><th>model</th></tr></thead><tbody>
+<tr><td>G01 glider collider</td><td class="mono">1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB, 1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF</td><td>return of the head to the left end</td><td class="mono">py/particles.py</td></tr>
+<tr><td>(1110)^n particle system</td><td class="mono">1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE, 1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC, 1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---</td><td>sweep start</td><td class="mono">particle-model/pmc.cpp</td></tr>
+<tr><td>base-4 wall counter</td><td class="mono">1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA, 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---</td><td>right-end sample (one increment)</td><td class="mono">py/digits.py</td></tr>
+<tr><td>base-5 wall counter on <code>0001</code></td><td class="mono">the eight 1RB0RC_1LC0RD_0LD0LC_1RE0LA_* machines with a model</td><td>left-end visit (one increment)</td><td class="mono">py/vsim.py</td></tr>
+</tbody></table>
+<p>Drag sideways to pan once zoomed; hover over a bar for its exact word and row.</p>
+</div>
+<div id="tip"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+let D = null, hidden = new Set(), zoom = 1, x0frac = 0, index = [];
+const cache = {};
+
+async function load(id) {
+  if (!cache[id]) cache[id] = await (await fetch("particles/" + id + ".json")).json();
+  return cache[id];
+}
+function big(t) { return String(t).length > 15 ? String(t).slice(0, 4).replace(/^(.)/, "$1.") + "·10^" + (String(t).length - 1) : Number(t).toLocaleString(); }
+function short(m) { return m.length > 30 ? m.slice(0, 30) + "…" : m; }
+
+async function init() {
+  index = await (await fetch("particles/index.json")).json();
+  const pick = $("pick");
+  let fam = null, grp = null;
+  for (const e of index) {
+    if (e.family_title !== fam) { grp = document.createElement("optgroup"); grp.label = e.family_title; pick.appendChild(grp); fam = e.family_title; }
+    const o = document.createElement("option");
+    o.value = e.id;
+    o.textContent = `${e.machine}, ${e.start.startsWith("state:") ? "from the saved state " + e.start.slice(6) : "from step " + Number(e.start).toExponential(0)}${e.every > 1 ? ", every " + e.every + "th row" : ""}`;
+    grp.appendChild(o);
+  }
+  const want = new URLSearchParams(location.search).get("d");
+  if (want && index.some(e => e.id === want)) pick.value = want;
+  pick.onchange = () => show(pick.value);
+  for (const id of ["xmode", "rowh"]) $(id).onchange = draw;
+  $("zin").onclick = () => { zoom *= 2; draw(); };
+  $("zout").onclick = () => { zoom = Math.max(1, zoom / 2); draw(); };
+  $("zreset").onclick = () => { zoom = 1; x0frac = 0; draw(); };
+  show(pick.value);
+}
+
+async function show(id) {
+  D = await load(id); hidden = new Set(); zoom = 1; x0frac = 0;
+  history.replaceState(null, "", "?d=" + encodeURIComponent(id));
+  const counts = D.kinds.map(() => 0);
+  for (const f of D.frames) for (const s of f.s) counts[s[2]]++;
+  const lg = $("legend"); lg.innerHTML = "";
+  D.kinds.forEach((k, i) => {
+    const l = document.createElement("label");
+    l.innerHTML = `<input type="checkbox" checked> <span class="sw" style="background:${dark ? k.dark : k.color}"></span>${k.name}`;
+    l.querySelector("input").onchange = e => { e.target.checked ? hidden.delete(i) : hidden.add(i); draw(); };
+    lg.appendChild(l);
+  });
+  const tb = $("kinds").querySelector("tbody"); tb.innerHTML = "";
+  D.kinds.forEach((k, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><span class="sw" style="background:${dark ? k.dark : k.color}"></span> ${k.name}</td><td>${k.desc}</td><td class="n">${counts[i].toLocaleString()}</td>`;
+    tb.appendChild(tr);
+  });
+  const f0 = D.frames[0], f1 = D.frames[D.frames.length - 1];
+  $("meta").innerHTML = `<b>${D.family_title}</b>, <span class="mono">${D.machine}</span>, ${D.source === "model" ? "drawn from the model" : "drawn from a direct run"}.
+    ${D.frames.length} rows, ${D.tnote}${D.every > 1 ? `, every ${D.every}th one` : ""}; rows ${f0.n.toLocaleString()} to ${f1.n.toLocaleString()} counted from the start
+    ${f0.t !== null ? `(step ${big(f0.t)}${f1.t ? " to " + big(f1.t) : ""})` : ""}. x axis: ${D.xnote}.`;
+  const c = D.check;
+  $("check").textContent = !c ? "No check stored for this diagram (its model was checked in the diagrams of the same machine from an earlier start)."
+    : c.ok ? `Checked: the model and a direct run of the machine agree at all ${c.compared.toLocaleString()} rows compared, from step ${Number(c.first_step).toLocaleString()} to ${Number(c.last_step).toLocaleString()}.`
+    : `Check FAILED: model and machine differ at step ${c.at_step} after ${c.compared} agreeing rows.`;
+  draw();
+}
+
+function geom() {
+  const W = Math.max(600, $("plotwrap").clientWidth - 2), rh = +$("rowh").value;
+  const frac = $("xmode").value === "frac";
+  const log = $("xmode").value === "log";
+  let xmin = Infinity, xmax = -Infinity, dmax = 1;
+  for (const f of D.frames) { xmin = Math.min(xmin, f.lo); xmax = Math.max(xmax, f.hi); dmax = Math.max(dmax, f.hi - f.lo); }
+  return { W, rh, frac, log, xmin, xmax, top: 4, ldmax: Math.log10(1 + dmax) };
+}
+function xmap(g, f, x) {
+  let u;
+  if (g.log) u = Math.log10(1 + x - f.lo) / g.ldmax;   // counters: the places of the digits grow geometrically
+  else u = g.frac ? (x - f.lo) / Math.max(1, f.hi - f.lo) : (x - g.xmin) / Math.max(1, g.xmax - g.xmin);
+  return (u - x0frac) * zoom * (g.W - 8) + 4;
+}
+function draw() {
+  if (!D) return;
+  const g = geom(), cv = $("cv"), dpr = window.devicePixelRatio || 1;
+  const H = g.top * 2 + g.rh * D.frames.length;
+  cv.style.width = g.W + "px"; cv.style.height = H + "px";
+  cv.width = Math.round(g.W * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cs = getComputedStyle(document.documentElement);
+  ctx.fillStyle = cs.getPropertyValue("--surface"); ctx.fillRect(0, 0, g.W, H);
+  const tape = cs.getPropertyValue("--tape"), cols = D.kinds.map(k => dark ? k.dark : k.color);
+  D.frames.forEach((f, i) => {
+    const y = g.top + i * g.rh, a = xmap(g, f, f.lo), b = xmap(g, f, f.hi);
+    ctx.fillStyle = tape; ctx.fillRect(a, y, Math.max(1, b - a), g.rh);
+    for (const s of f.s) {
+      if (hidden.has(s[2])) continue;
+      const p = xmap(g, f, s[0]), q = xmap(g, f, s[0] + s[1]);
+      if (q < 0 || p > g.W) continue;
+      ctx.fillStyle = cols[s[2]]; ctx.fillRect(p, y, Math.max(1.5, q - p), g.rh);
+    }
+  });
+}
+
+let drag = null;
+$("cv").addEventListener("mousedown", e => { drag = { x: e.clientX, f: x0frac }; });
+addEventListener("mouseup", () => { drag = null; });
+$("cv").addEventListener("mousemove", e => {
+  if (!D) return;
+  const g = geom(), r = $("cv").getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  if (drag && zoom > 1) { x0frac = Math.max(0, Math.min(1 - 1 / zoom, drag.f - (e.clientX - drag.x) / ((g.W - 8) * zoom))); draw(); return; }
+  const i = Math.floor((my - g.top) / g.rh), f = D.frames[i], tip = $("tip");
+  if (!f) { tip.style.display = "none"; return; }
+  let hit = null;
+  for (const s of f.s) {
+    if (hidden.has(s[2])) continue;
+    const p = xmap(g, f, s[0]), q = Math.max(p + 1.5, xmap(g, f, s[0] + s[1]));
+    if (mx >= p - 2 && mx <= q + 2) { hit = s; break; }
+  }
+  const row = `row ${f.n.toLocaleString()}${f.t ? ", step " + big(f.t) : ""}, tape ${f.lo}..${f.hi}`;
+  tip.innerHTML = hit ? `<b>${D.labels[hit[3]]}</b> (${D.kinds[hit[2]].name})<br>cells ${hit[0]}..${hit[0] + hit[1] - 1}<br>${row}${f.note ? "<br>" + f.note : ""}`
+                      : row + (f.note ? "<br>" + f.note : "");
+  tip.style.display = "block"; tip.style.left = (e.clientX + 14) + "px"; tip.style.top = (e.clientY + 12) + "px";
+});
+$("cv").addEventListener("mouseleave", () => { $("tip").style.display = "none"; });
+$("cv").addEventListener("wheel", e => {
+  if (!e.ctrlKey && !e.altKey) return;
+  e.preventDefault(); const g = geom(), r = $("cv").getBoundingClientRect();
+  const u = x0frac + (e.clientX - r.left - 4) / ((g.W - 8) * zoom);
+  zoom = Math.max(1, zoom * (e.deltaY < 0 ? 1.5 : 1 / 1.5));
+  x0frac = Math.max(0, Math.min(1 - 1 / zoom, u - (e.clientX - r.left - 4) / ((g.W - 8) * zoom))); draw();
+}, { passive: false });
+addEventListener("resize", draw);
+init();
+</script>
+</div></body>
+</html>

@@ -1068,7 +1068,8 @@ td.fm{white-space:nowrap;font-family:var(--mono);font-size:.75rem}
  The 40 machines already reduced to a question about a map are ranked by how likely a proof is on the
  <a href="number-theory.html">number-theory page</a>, and the open problem each one reduces to is written out on the
  <a href="open-problems.html">open-problems page</a>. The <a href="mutation-map.html">mutation map</a> shows, for each
- machine, which one-transition changes make it decidable by cheap deciders.</p>
+ machine, which one-transition changes make it decidable by cheap deciders. The <a href="equivalence-map.html">equivalence
+ map</a> draws the machines proved to halt together, with or without a condition, and counts the distinct questions left.</p>
  <div class="fams" id="fams"></div>
 </section>
 
@@ -1307,6 +1308,8 @@ def main(argv):
     build_overview.build()
     import rank  # noqa: E402  (ranking.html, RANKING.md and ranking.json, which read the index rows)
     rank.main()
+    import equiv_map  # noqa: E402  (equivalence-map.html, which reads the index rows and equivalences.json)
+    equiv_map.build()
 
 
 if __name__ == "__main__":

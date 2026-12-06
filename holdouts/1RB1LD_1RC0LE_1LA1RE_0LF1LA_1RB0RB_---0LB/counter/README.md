@@ -11,6 +11,12 @@ The present era ends at about 10^49 turns, about 10^99 steps, too far for an exa
 pseudo-random, so the engine below cannot compress the run. Instead I ran the same counter with its reserve cut
 short, so that it reaches the end soon. Of 48 such runs that reached their event, 19 halted there and 29 started a new era.
 
+**Update, 6 December 2026.** The counter's arithmetic is now known and proved in Lean: see `../runout/README.md`.
+The word is a binary counter of `011` (0) and `111` (1) blocks, each a two-state transducer, and the present era
+is that counter with 540 bits started at 0. Its bit model reproduces all 48 finished cut-reserve runs below to
+the turn and settles the 5 unfinished ones (20 halts in 53). Exact outcomes for reserve sizes 0 to 213 give 47%
+halts, not the one in three suggested below.
+
 ## The turn
 
 At every turnaround at the right end the tape is

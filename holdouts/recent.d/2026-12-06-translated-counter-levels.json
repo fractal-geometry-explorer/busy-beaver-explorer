@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "page",
+ "title": "A level page for the two translated-counter machines",
+ "text": "New page pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/levels.html draws, for 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA and 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA, the peak of every round, the climb and descent inside a round, the tape (trail, wall, counter digits, runs ahead) at each of 3,771 level changes, and the wall against the digit count. In both machines every descent step that lands on the full counter 1 2^(n-1) has the wall at exactly 2^(2n+1) - 3n - 6 (875 and 579 steps). The sibling's round peaks follow the ruler pattern throughout; the holdout's stop following it after its 16th large round (94, 61 and 138 digits where about 30 was expected).",
+ "rests": "jump simulation (epochsim, count_max jumps) for all data shown",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA",
+  "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA"
+ ]
+}

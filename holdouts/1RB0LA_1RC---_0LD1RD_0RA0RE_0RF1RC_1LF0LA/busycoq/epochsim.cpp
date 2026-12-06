@@ -1,7 +1,8 @@
 // Jump simulator for the translated-counter holdouts: run-length tape, uniform-run crossing, and count jumps by
 // count_max (HoldCount.v: busycoq's count_maxQ for tops TDig D2, TLone and TDig D1). C++ port of jumpsim.py plus D1 tops.
 // usage: epochsim TM MAXMACRO [flags]   flags: m (MAX lines: counter of >= 7 digits at its maximum), r (RESTART lines with
-//   the tape right of the head), n (a line whenever the digit count changes), x (exact numbers in RESTART lines)
+//   the tape right of the head), n (a line whenever the digit count changes), x (exact numbers in RESTART lines),
+//   t (with n: add the tape left of the counter, wall included, after "L:" and the first 60 runs right of the head after "R:")
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -199,7 +200,7 @@ static void print_side(const vector<Run> &S, bool rev, int maxr) {
 
 int main(int argc, char **argv) {
   const char *tm = argv[1]; uint64_t MAXM = strtoull(argv[2], 0, 10); const char *flags = argc > 3 ? argv[3] : "mrn";
-  bool fM = strchr(flags, 'm'), fR = strchr(flags, 'r'), fN = strchr(flags, 'n'); EXACT = strchr(flags, 'x');
+  bool fT = strchr(flags, 't'), fM = strchr(flags, 'm'), fR = strchr(flags, 'r'), fN = strchr(flags, 'n'); EXACT = strchr(flags, 'x');
   for (int q = 0; q < 6; q++) for (int b = 0; b < 2; b++) {
     const char *x = tm + q * 7 + b * 3;
     if (x[0] == '-') { T_h[q][b] = true; continue; }
@@ -217,7 +218,9 @@ int main(int argc, char **argv) {
           bool ismax = P.d0 == 1; for (int d : P.word) if (d != 2) ismax = false;
           if (fR && deb == 6 && havelast && lastdeb != 6) { printf("RESTART %llu n %d R:", (unsigned long long)macro, n); print_side(Rt, true, 120); printf("\n"); }
           if (fM && n >= 7 && ismax) printf("MAX macro %llu jumps %llu n=%d tp=%c wall=%s deb=%zu\n", (unsigned long long)macro, (unsigned long long)jumps, n, P.tp, fm(wall).c_str(), deb);
-          if (fN && n != lastn) { printf("N macro %llu n=%d tp=%c wall=%s deb=%zu digits=", (unsigned long long)macro, n, P.tp, fm(wall).c_str(), deb); printf("%c", "m0123"[P.d0 + 1]); for (int j = P.word.size() - 1; j >= 0; j--) printf("%c", "m0123"[P.word[j] + 1]); printf("\n"); }
+          if (fN && n != lastn) { printf("N macro %llu n=%d tp=%c wall=%s deb=%zu digits=", (unsigned long long)macro, n, P.tp, fm(wall).c_str(), deb); printf("%c", "m0123"[P.d0 + 1]); for (int j = P.word.size() - 1; j >= 0; j--) printf("%c", "m0123"[P.word[j] + 1]);
+            if (fT) { printf(" L:"); vector<Run> W(Lt.begin(), Lt.begin() + zi); print_side(W, false, 1000); printf(" R:"); print_side(Rt, true, 60); }
+            printf("\n"); }
           lastn = n; lastdeb = deb; havelast = true;
           fflush(stdout);
         }

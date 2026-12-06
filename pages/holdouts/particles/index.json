@@ -1,0 +1,297 @@
+[
+ {
+  "id": "glider-1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB-model-1e+06-1",
+  "family": "glider",
+  "family_title": "G01 glider collider",
+  "machine": "1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1003759,
+   "last_step": 8930717
+  }
+ },
+ {
+  "id": "glider-1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB-model-1e+09-25",
+  "family": "glider",
+  "family_title": "G01 glider collider",
+  "machine": "1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB",
+  "source": "model",
+  "start": "1000000000",
+  "every": 25,
+  "rows": 400,
+  "check": null
+ },
+ {
+  "id": "glider-1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF-model-1e+06-1",
+  "family": "glider",
+  "family_title": "G01 glider collider",
+  "machine": "1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1002855,
+   "last_step": 8525099
+  }
+ },
+ {
+  "id": "ps1110-1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE-model-1e+06-1",
+  "family": "ps1110",
+  "family_title": "(1110)^n particle system",
+  "machine": "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1000615,
+   "last_step": 1363523
+  }
+ },
+ {
+  "id": "ps1110-1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE-model-1e+10-1",
+  "family": "ps1110",
+  "family_title": "(1110)^n particle system",
+  "machine": "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE",
+  "source": "model",
+  "start": "10000000000",
+  "every": 1,
+  "rows": 400,
+  "check": null
+ },
+ {
+  "id": "ps1110-1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC-model-1e+06-1",
+  "family": "ps1110",
+  "family_title": "(1110)^n particle system",
+  "machine": "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1000067,
+   "last_step": 1376896
+  }
+ },
+ {
+  "id": "ps1110-1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB----model-1e+06-1",
+  "family": "ps1110",
+  "family_title": "(1110)^n particle system",
+  "machine": "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1000084,
+   "last_step": 1422879
+  }
+ },
+ {
+  "id": "wc4-1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA-model-1e+06-1",
+  "family": "wc4",
+  "family_title": "base-4 wall counter",
+  "machine": "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1000133,
+   "last_step": 6413274
+  }
+ },
+ {
+  "id": "wc4-1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA-model-state3.55e38-1",
+  "family": "wc4",
+  "family_title": "base-4 wall counter",
+  "machine": "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA",
+  "source": "model",
+  "start": "state:state_3.55e38.json",
+  "every": 1,
+  "rows": 400,
+  "check": null
+ },
+ {
+  "id": "wc4-1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC----model-1e+06-1",
+  "family": "wc4",
+  "family_title": "base-4 wall counter",
+  "machine": "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1000080,
+   "last_step": 5750653
+  }
+ },
+ {
+  "id": "wc4-1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC----model-state2.88e90-1",
+  "family": "wc4",
+  "family_title": "base-4 wall counter",
+  "machine": "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---",
+  "source": "model",
+  "start": "state:state_2.88e90.json",
+  "every": 1,
+  "rows": 250,
+  "check": null
+ },
+ {
+  "id": "wc5-1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD----model-1e+06-1",
+  "family": "wc5",
+  "family_title": "base-5 wall counter on 0001",
+  "machine": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1000644,
+   "last_step": 4866145
+  }
+ },
+ {
+  "id": "wc5-1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD----model-1e+09-1",
+  "family": "wc5",
+  "family_title": "base-5 wall counter on 0001",
+  "machine": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---",
+  "source": "model",
+  "start": "1000000000",
+  "every": 1,
+  "rows": 400,
+  "check": null
+ },
+ {
+  "id": "wc5-1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB----model-1e+06-1",
+  "family": "wc5",
+  "family_title": "base-5 wall counter on 0001",
+  "machine": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1000754,
+   "last_step": 2962943
+  }
+ },
+ {
+  "id": "wc5-1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB----model-1e+06-1",
+  "family": "wc5",
+  "family_title": "base-5 wall counter on 0001",
+  "machine": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1000134,
+   "last_step": 4834243
+  }
+ },
+ {
+  "id": "wc5-1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE----model-1e+06-1",
+  "family": "wc5",
+  "family_title": "base-5 wall counter on 0001",
+  "machine": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1000846,
+   "last_step": 4774823
+  }
+ },
+ {
+  "id": "wc5-1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA----model-1e+06-1",
+  "family": "wc5",
+  "family_title": "base-5 wall counter on 0001",
+  "machine": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1002321,
+   "last_step": 5228548
+  }
+ },
+ {
+  "id": "wc5-1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA----model-1e+06-1",
+  "family": "wc5",
+  "family_title": "base-5 wall counter on 0001",
+  "machine": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1001215,
+   "last_step": 6223904
+  }
+ },
+ {
+  "id": "wc5-1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC----model-1e+06-1",
+  "family": "wc5",
+  "family_title": "base-5 wall counter on 0001",
+  "machine": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1001057,
+   "last_step": 5270142
+  }
+ },
+ {
+  "id": "wc5-1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA----model-1e+06-1",
+  "family": "wc5",
+  "family_title": "base-5 wall counter on 0001",
+  "machine": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---",
+  "source": "model",
+  "start": "1000000",
+  "every": 1,
+  "rows": 400,
+  "check": {
+   "ok": true,
+   "compared": 1000,
+   "first_step": 1000557,
+   "last_step": 6293786
+  }
+ }
+]
