@@ -160,6 +160,23 @@ same seed, since every other `C>1` reading meets a 1 or a long gap. The irregula
 yet: their values (2^15+736, 2^15-164, 2^15-2864, 2^33-272, 2^33+1276, 2^33-4916, ...) come from the peak walls and need
 the climb's exact counter arithmetic.
 
+### `exhaust` in Coq, and no small FAR certificate (6 December 2026, thread "Prove the lone-top counter sibling")
+
+- **The end of a lone counter, proved.** `busycoq/Exhaust.v` (built by `busycoq/check.sh`, busycoq BB6 69c20cb,
+  Coq 8.20.1) proves this machine's form of `exhaust` with busycoq's tactic: from
+  `l 110 0 11 0 1110 111011110 10 C> 0^8 r` it reaches `l 110 A> 0^10 1^9 0 1^7 r`. It needs **8** blank cells, one
+  more than busycoq's machine (7); the holdout `1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA` needs 9 (by simulation). The
+  file also proves the other 31 tape rules of `Section Gen` for this table on their own, all closed under the global
+  context. So busycoq's `s2end` (which hands `exhaust` exactly `0^7 r`) has to be restated with one more blank cell before
+  anything after it can be reused.
+- **FAR.** busycoq's FAR closure (`verify/CTL.v`, ported in `tools/far/farclosure.h`) was run with a hand-built
+  automaton for the left side: run-length tokens (exact below 64, mod 3 above), a grammar for trail blocks, wall, base
+  and digits, and windows of the last 6 to 24 tokens in different regions. The best setting has no false halt up to
+  134 million events, with the automaton saturated at about 1.1 million states, but reaches one at 165 million events;
+  smaller windows fail within 1.4 to 24 million events. Even a closing certificate of that size would be far larger
+  than anything checked in Coq for FAR so far (busycoq's Spaghetti S16: about 43,000 states, 1.9 million events), so
+  this route was dropped. The rounds have to be handled by a level invariant, as for the holdout.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html)
@@ -170,6 +187,7 @@ the climb's exact counter arithmetic.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/lean/check.sh
+sh holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/busycoq/check.sh /path/to/busycoq      # Coq: exhaust and 31 rules, ~8 min
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py laws 2e7       # restart seed, descent and trail laws, ~10 s
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py restarts 2e7   # the packet stack at every restart
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py nearmiss 2e9   # every C>1 with a 0 next to it, ~25 min

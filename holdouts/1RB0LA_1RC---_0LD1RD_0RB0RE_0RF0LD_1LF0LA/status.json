@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. It is one of three G13 holdouts with the same behaviour (the others are <code>1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA</code> and <code>1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC</code>): a solid wall of 1s that grows to the right by 3 cells every time the head comes back to it, and in front of it a short list of blocks of 1s that the head rewrites on every pass, following a recursive rule found from the simulation and checked on more than a million passes. This page says what that rule is, what is checked, and what is still open."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>The question is open, and now has a precise shape.</b> The run is a binary counter of epochs: each epoch restarts from the same seed on a blank left half, climbs a translated base-4 counter through a stack of gap &ldquo;packets&rdquo; right of the head, peaks, descends and sweeps a new packet onto the stack. Epoch j peaks at a counter whose length depends only on how often 2 divides j (7, 15, 7, 31, 7, 16, 7, 67, &hellip;, 136 digits), checked by jump simulation through 32 epochs (not a proof). Lean proves the bounded runs and that the machine halts if and only if the run reaches <code>C&gt;1 0 1</code>; outside the fixed seed that never happens in the simulation."
  ],
@@ -101,6 +101,21 @@
    "title": "35 of the 36 hypotheses of busycoq's translated-counter proof hold",
    "text": "busycoq's <code>PR_TranslatedCounter.v</code> proves the neighbour <code>1RB0LA_1RC---_0LD1RD_1RA0RE_0RF1RC_1LF0LA</code> never halts from a generic section with 36 hypotheses. For this machine Coq proves 35 of them with busycoq's own parameters and tactics. Not proved: <code>exhaust</code>, the end of an epoch, where this machine leaves a different word, and the start-up run (a premise of the final theorem, not checked). A proof needs the epoch arithmetic redone for that word.",
    "where": "<code>holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/TCNeighbour.v</code> (needs busycoq BB6 69c20cb)"
+  },
+  {
+   "level": "kernel",
+   "title": "The end of a lone counter, in this machine's form",
+   "text": "The one hypothesis of busycoq's translated-counter argument that fails here, <code>exhaust</code>, holds in a changed form: from the end of a lone counter the machine needs 8 blank cells (busycoq's machine needs 7) and leaves <code>0^10 1^9 0 1^7</code> right of the head in state A (busycoq's leaves <code>0^10 1^12 0 1^3</code>). Coq proves this rule and the other 31 tape rules of the argument for this machine with busycoq's own tactic, closed under the global context. The later steps of the argument (the sweep, the restart and the level arithmetic) still have to be redone for this word.",
+   "where": "<code>exhaust_ours</code>, <code>busycoq/Exhaust.v</code> (<code>sh busycoq/check.sh BUSYCOQ</code>, busycoq BB6 69c20cb, Coq 8.20.1)",
+   "hand": true,
+   "addon": true
+  },
+  {
+   "level": "heuristic",
+   "title": "No small FAR certificate found",
+   "text": "busycoq's FAR closure with a hand-built automaton (run-length tokens, the wall and trail-block grammar, windows of recent tokens) has no false halt up to 134 million events at about 1.1 million automaton states, but reaches one at 165 million; smaller windows reach false halts within 1.4 to 24 million events. A certificate of that size would be far beyond what Coq has checked for FAR (busycoq's Spaghetti S16 certificate: about 43,000 states and 1.9 million events). Notes and code in the project's lone-top folder.",
+   "where": "FAR closure of busycoq <code>verify/CTL.v</code>, ported in <code>tools/far/farclosure.h</code>",
+   "hand": true
   },
   {
    "level": "trusted",
