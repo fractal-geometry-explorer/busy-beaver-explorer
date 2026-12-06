@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---: one whole cycle in Lean, and walls that nest",
+ "text": "Lean now proves the four turns of 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- at the left end for every size of the first two blocks, and chains them with the eight passes into one whole cycle: with the right end as hypotheses, the left end <code>G (a+1) b</code> becomes <code>G a (b+2)</code> and every bulk pair moves by &minus;2, +2 (kernel); for the right end <code>(10)^(c+4) 1</code> the hypotheses are proved too. Mergers are not covered, and they are recursive: a merger leaves a <code>1 1</code> wall that acts as a moving left end (symbolic run, trusted), and the zone behind it runs its own cycles, mergers and walls for hundreds of thousands of steps (heuristic).",
+ "rests": "kernel",
+ "machines": ["1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---"]
+}

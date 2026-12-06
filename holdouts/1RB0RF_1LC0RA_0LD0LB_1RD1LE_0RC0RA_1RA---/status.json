@@ -13,7 +13,7 @@
  "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>The question is open.</b> A long bouncer over a 1010… background growing to the right (fastest of the batch), with a nearly frozen left end that is reached rarely and grows by single cells; defects (00, 11) sit in the background; open.",
-  "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 12 shift rules of the sweeps, and the drift of block pairs through the eight passes of a cycle (the ends not covered); the rest of the description below is observation of the run, marked as such."
+  "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 12 shift rules of the sweeps, and one whole cycle between two visits of the left end, for any bulk without a merger (the right end as hypotheses, discharged for one right-end shape); the rest of the description below is observation of the run, marked as such."
  ],
  "claims": [
   {
@@ -137,9 +137,27 @@
    "where": "README, The drift rule in Lean, and the other events"
   },
   {
+   "level": "kernel",
+   "title": "One whole cycle, left end included, with the right end as hypotheses",
+   "text": "The four turns at the left end are proved for every length of the first two blocks, and chained with the eight passes and the glue identities: if the four turns at the right end hold (for any tape to their left), the start of pass R1 with left end <code>G (a+1) b</code> and bulk pairs <code>(p+6, q+4)</code> leads to the start of the next R1 with <code>G a (b+2)</code> and pairs <code>(p+4, q+6)</code>, for every a, b and every list of pairs. <code>cycle_example</code> proves the right turns for the right end <code>(10)^(c+4) 1</code> followed by blank tape (seen in the run with c + 4 = 32), for every c, so for that shape the cycle is proved outright. Cycles with a merger (a bulk pair with p &lt; 6) or another right end are not covered, so this does not decide halting.",
+   "where": "<code>lean/Cycle.lean</code> (from <code>py/gen_cycle.py</code>): <code>lturn0</code>&ndash;<code>lturn3</code>, <code>cycle</code>, <code>cycle_drift</code>, <code>cycle_example</code>; <code>lean/check.sh</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A wall is a moving left end",
+   "text": "A merger leaves a <code>1 1</code> where a separator was, and passes from the right turn there with the same D/E bounce as at the left end. From a made-up visit of C with an odd block of one <code>10</code>, <code>py/wall_cycle.py</code> runs the zone right of the wall symbolically from step 5,740 with the two blocks left of the wall as variables and an unknown tape beyond: one cycle takes 2,050 steps for all values, never reads the unknown tape, and shortens the block next to the wall by one. A symbolic run of one start, not a lemma about all walls.",
+   "where": "<code>python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/wall_cycle.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Mergers nest: zones with their own walls",
+   "text": "From made-up visits of C with an odd block of 0, 1 or 2 between two blocks, the next visit of C comes after 0.6 to 3.1 million steps instead of about 8,000 (18 starts), and the blocks right of the merger come back rearranged; a second wall forms inside the zone of the first. So the separator events are recursive (zones inside zones), which is why the left end of the blank-tape run is visited ever more rarely and not at all after step 1,966,325,475.",
+   "where": "<code>python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/merger_survey.py</code>; README, The ends in Lean, and walls"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (6 December 2026).</b> The bulk drift is now proved in Lean for any list of block pairs, but the separator-particle plan of 6 December does not close: mergers can create walls that reflect passes like a new left end, and the left end itself is not visited after step 1,966,325,475 (to 2&times;10<sup>10</sup>). Treat the wall as a particle with its own bounce rule (the D/E bounce of the left end), prove the end turns in Lean as was done for the passes, and check that no wall, merger, absorption or creation event can put <code>11</code> in front of A. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB.",
+   "text": "Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (6 December 2026).</b> One whole cycle is now proved in Lean, left end included, for any bulk without a merger and any right end that satisfies four turn hypotheses (proved for the right end <code>(10)^(c+4) 1</code>). Mergers are the open part, and they are recursive: a merger leaves a <code>1 1</code> wall that acts as a moving left end, whose counter is the block on its left, and the zone right of the wall runs its own cycles, mergers and walls. A proof would state the cycle of <code>lean/Cycle.lean</code> with a wall in place of the left end, prove the wall's birth and death symbolically, and then argue by induction over nested zones that A never meets <code>11</code>. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB.",
    "where": ""
   },
   {
