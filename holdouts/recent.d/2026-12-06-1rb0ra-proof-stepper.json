@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "page",
+ "title": "Step through the Lean proof of 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---",
+ "text": "The explainer of the newest full decision now has a step-through of never_halts. The machine runs from blank tape in the browser, with each phase's sweeps and each copy round applied by its Lean theorem and exact step count. At every moment the proof names, the panel reads the tape back into the closed family Fam, checks its conditions, names the case of famStep with links to the theorems, and computes the next moment from the Lean statements (nres with the carry through the levels). The simulated run agrees every time. The carry counter behind the front, with its 32 tape-end words and 66 proved tape-end runs, can be run on its own.",
+ "rests": "page and Node checks (py/check_stepper.js: lemma jumps equal the plain run to 3e7 steps, 27 of 27 predicted moments equal the run; the carry counter equals py/carry.py on 20,000 carries); the proof itself is the existing Lean kernel proof",
+ "machines": [
+  "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---"
+ ]
+}

@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---</p>
     <p class="stand here"><b>Decided: it never halts</b><span>Proved in this repository, checked by Lean. The ledger below says what each part rests on.</span></p>
     <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. A Lean proof in this repository shows that it never halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 6 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -269,7 +269,8 @@ python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py 
 python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py levels 60000   # level rules vs exact (70 s)
 python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py gadget   # the four end-of-tape shapes (1 s)
 python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py dcount 1000000   # carry rule vs exact (15 s)
-python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py lfdeep 800000   # no halt in 800,000 phases (7 min)</code></pre>
+python3 holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_frontmap.py lfdeep 800000   # no halt in 800,000 phases (7 min)
+node holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/py/check_stepper.js   # the explainer&#x27;s step-through panel: lemma jumps vs the plain run, Fam and the predicted next moments (2 s)</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>
