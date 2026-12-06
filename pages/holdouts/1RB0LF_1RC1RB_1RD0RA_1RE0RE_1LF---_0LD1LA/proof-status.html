@@ -144,6 +144,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>E on a 1 halts; E is entered only from D moving right, and D from C on a 0 moving right or from F on a 0 moving left (then E lands on the 0 F wrote). So it halts iff C reads a 0 with a 1 two cells to its right: <code>C&gt; 0 0 1</code> and <code>C&gt; 0 1 1</code> reach E on a 1 in 2 steps (the converse by reading the table, not formalized).</p>
         <p class="where"><code>halt_shape0</code>, <code>halt_shape1</code>, <code>halt_after_shape</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>One bounce is one row of Pascal's triangle mod 2 (Lean)</h3>
+        <p>This table is the table of the slow Pascal twin 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF with the states renamed (or read in a mirror; <code>is_map</code>). Its proof that one bounce turns the zone of 4-cell letters u = <code>1110</code>, v = <code>1111</code> into the next row of Pascal's triangle mod 2 (<code>lean/Bounce.lean</code> there, copied into <code>lean/P121862/</code>) holds for any zone and surrounding tape, so it holds here: the rule the CA fit found in the bell. The inner wall, frozen blocks and right end are not covered.</p>
+        <p class="where"><code>bounce</code>, <code>bounces</code>, <code>lean/TwinBounce.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

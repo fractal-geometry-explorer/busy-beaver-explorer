@@ -106,6 +106,12 @@
    "where": "<code>c/watch.c</code>"
   },
   {
+   "level": "kernel",
+   "title": "One bounce is one row of Pascal's triangle mod 2 (Lean, no assumption)",
+   "text": "Proved from this machine's own table, with no break hypothesis: at a right turn (E on a frozen block <code>1 1 1</code>, the zone of 4-cell letters u = <code>1110</code>, v = <code>1111</code> to its left), one bounce turns the zone into <code>tmap ws</code>, the running XOR of <code>ws 1</code>: the next row of Pascal's triangle mod 2, as for the twin. The leftward sweep carries a hole (B, C, D) where the twin walks in D; per letter 10, 4, 6 or 12 steps. The inner wall, frozen blocks and right end are not covered.",
+   "where": "<code>bounce</code>, <code>bounces</code>, <code>lean/Bounce.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Both machines now hang on one question: whether the twin's list machine (its <code>End.lean</code>) ever fails. A proof that it never fails settles both; a failure is where a halt or break could come from.",

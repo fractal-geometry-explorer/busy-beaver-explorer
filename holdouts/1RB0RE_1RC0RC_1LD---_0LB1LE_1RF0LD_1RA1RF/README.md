@@ -130,6 +130,18 @@ This machine is the twin table started in A; its right turns are the list states
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/lean/check.sh
 ```
 
+## One bounce is one row of Pascal's triangle mod 2, from this table alone (`lean/Bounce.lean`)
+
+Added 6 December 2026 (CA-fit hits to proofs). `Twin.lean` follows the twin only up to the first break; `Bounce.lean`
+proves the bulk directly from this machine's table, with no hypothesis: `bounce` takes a right turn (E on a frozen
+`1 1 1`, zone `ws` of 4-cell letters `u = 1110`, `v = 1111` to the left, prefix `p`) to the next right turn with zone
+`tmap ws` (the running XOR of `ws 1`, one row of Pascal's triangle mod 2) and the frozen block two cells shorter;
+`bounces` iterates it over a block of `2k + 1` cells. The list functions are those of `watch/Pascal.lean`, so Lucas'
+closed form applies unchanged. The only difference from the twin is the leftward sweep: this machine carries a hole
+(a 0) left in B, C, D and fills it when the walk ends, so at even parity the head is in B with the hole to its right
+(`msweep1`: D on u 10 steps, D on v 4, B on u 6, B on v 12). The four bells with this table get the theorem through
+`tools/cafit/twinport.py`. Kernel only; the wall, the frozen blocks and the right end are not covered.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

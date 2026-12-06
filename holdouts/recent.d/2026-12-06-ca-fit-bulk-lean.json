@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "proof",
+ "title": "Every CA-fit hit has its linear bulk proved in Lean: nine more machines",
+ "text": "The cellular-automaton fits found a linear rule on 19 sweeping machines. Ten already had the bulk in Lean; now the other nine do too, kernel only. On the five rule-102 bouncers one round trip replaces the word of 4-cell letters by its running XOR (generated from each table by tools/cafit/xorbulk.py, carried through a mirror for two of them). For the slow Pascal twin 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF one bounce is one row of Pascal's triangle mod 2, now proved from its own table with no break hypothesis, and carried to the four bells that share its table. The ends of the tape, where any halt would come from, remain open.",
+ "rests": "Lean (kernel)",
+ "machines": [
+  "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
+  "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
+  "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---",
+  "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE",
+  "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE",
+  "1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF",
+  "1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD",
+  "1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD",
+  "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA",
+  "1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE"
+ ]
+}

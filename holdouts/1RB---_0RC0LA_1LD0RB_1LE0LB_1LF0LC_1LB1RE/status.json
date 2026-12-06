@@ -91,6 +91,12 @@
    "where": "longrun job <code>1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE-chunkrun-1e13</code> (final checkpoint 00000011-f3862752)"
   },
   {
+   "level": "kernel",
+   "title": "The round trip is a running XOR (Lean, in a mirror)",
+   "text": "This table is the table of 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- read in a mirror (<code>is_mirror</code>), whose round trip is proved to be the running XOR on 4-cell letters (s = <code>0111</code>, c = <code>1111</code>; its <code>lean/Bulk.lean</code>, copied into <code>lean/P139962/</code>). Both sweep theorems carry over with left and right exchanged: backwards in time the letter word evolves by rule 102, the rule the CA fit found. The ends of the tape are not covered.",
+   "where": "<code>left_sweep_mirror</code>, <code>right_sweep_mirror</code>, <code>lean/XorMirror.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The list of blocks behaves like the state of a cellular automaton; window closed-tape languages (K&le;7) and run-length languages with lengths mod 4 both still allow a halt.",

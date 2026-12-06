@@ -53,6 +53,31 @@ either kind of snapshot. Their READMEs describe run-length dynamics with unbound
 between solid and alternating forms; pairs `1^a 0 (01)^b` whose two numbers trade places), which no bounded window
 on cells can express. They are not linear cellular automata in this sense; parked as the lead says.
 
+## The bulk of every hit, in Lean (6 December 2026)
+
+Every additive rule the fitter found now has a kernel-checked Lean proof of the bulk on every machine it was found on
+(19 of 19). Ten had one already: 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- and 174142 (running XOR), the Pascal table
+1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF and its three table-mates (`Pascal.lean`, `Mirror.lean`), the defect sea pair
+(`Bulk.lean`), and 696 (`Xor.lean`). The nine others, added here:
+
+| machines | how | files |
+|---|---|---|
+| 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---, 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---, 1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE--- | the running-XOR proof generated from each table (`tools/cafit/xorbulk.py`: finds the three sweep states, proves the three macro rules along the symbolic run, instantiates `xorbulk_Bulk.lean.tmpl`) | `lean/Sweep.lean`, `lean/Bulk.lean` |
+| 1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE, 1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE | mirrors of the first two tables: proof copied, carried over with the mirror lemmas (`tools/cafit/xorport.py`) | `lean/XorMirror.lean` |
+| 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF (slow Pascal twin) | one bounce = one row of Pascal's triangle mod 2, proved from its own table with no break hypothesis (the leftward sweep carries a hole; per letter 10, 4, 6 or 12 steps) | `lean/Bounce.lean` |
+| 1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD, 1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD, 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA, 1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE | the twin's table renamed (one mirrored): `Bounce.lean` carried over (`tools/cafit/twinport.py`) | `lean/TwinBounce.lean` |
+
+As said above, none of this decides a machine: halting is decided at the ends (right-end layer, inner wall, frozen
+blocks), which these files do not cover. What they give is the exact input those ends receive: one parity bit per
+round trip from a proved linear bulk.
+
+```sh
+python3 tools/cafit/xorbulk.py 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---     # rewrites lean/Sweep.lean, lean/Bulk.lean
+python3 tools/cafit/xorport.py 1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---
+python3 tools/cafit/twinport.py 1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD
+. /etc/profile.d/lean.sh && holdouts/<machine>/lean/check.sh
+```
+
 ## Reproduce
 
 ```sh
