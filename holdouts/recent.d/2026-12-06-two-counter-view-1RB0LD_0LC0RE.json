@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "page",
+ "title": "A two-counter view of 1RB0LD_0LC0RE, and its right side is bijective base 3",
+ "text": "A new page reads the binary counter left of the engine and the base-3 counter right of it off 1,222 snapshots of a 3e10-step run of 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---, marks the junk digits and every 1 1 1 window, and plays the machine event by event from any snapshot. The base-3 side gains a digit by resetting to all 0s, so it holds n in bijective base 3; with that, 16H + 3 low - 9n is constant through the first regime. 2.1e9 windows 1 1 1 appeared in the run, all but 10 for a single step, none at a left-end visit or when E read a 1.",
+ "rests": "computed (C run to 3e10 steps; identity checked at every snapshot and played event); event rules in Lean",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+ ]
+}

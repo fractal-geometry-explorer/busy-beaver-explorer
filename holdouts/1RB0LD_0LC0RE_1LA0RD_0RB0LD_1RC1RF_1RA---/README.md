@@ -85,6 +85,18 @@ event on the left counter, one on both) one engine further right, but not with t
 recoding of the old ones (so that the epoch repeats the first at a larger scale) is the next thing to check: find the
 digit words of the new right part from the change counts per cell, then run `py/events.py`'s rule shapes with them.
 
+## The right side is n in bijective base 3 (6 December)
+
+When every digit of `R` is a 2, the next increment makes all digits 0 and adds one digit (no carry into a 1). So `R`
+with k digits stands for n = R + (3^k - 1)/2 (bijective base 3, digits +1). With that, in the first regime
+16·H + 3·low - 9·n is constant (one constant per phase) at all 185 snapshots of the period from step 9.02M, and at
+every event the page `two-counters.html` plays; the periods before and the one after (left end -18 to -26, up to
+step 1.14·10^8) have the same kind of identity with other weights (alpha·H + low - beta·n). From step 1.14·10^8 on
+the junk at the low end of `R` is itself a small counter and no single identity holds (`py/twocounter.py` records
+which). Windows `1 1 1` in the 3·10^10-step run (`c/twocounter.c`): 2,142,857,081 born, all but 10 live exactly
+one step, the longest 1,184 steps; none on the tape at any of the 42 left-end visits or the 22 E1s. Computed, not
+proved.
+
 ## Overflow after overflow (block-cycle accelerator, 5 December)
 
 The idea of computing each overflow in closed form (left side 3n in binary, right side n in base 3, so overflow k at
@@ -171,6 +183,7 @@ start, 132 right), 70 ones.
 
 - [`pages/holdouts/1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/explainer.html`](../../pages/holdouts/1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/explainer.html)
 - [`pages/holdouts/1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/proof-status.html`](../../pages/holdouts/1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/proof-status.html)
+- [`pages/holdouts/1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/two-counters.html`](../../pages/holdouts/1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/two-counters.html): the two-counter view (data: `c/twocounter.c`, `py/twocounter.py`)
 
 ## Check
 
