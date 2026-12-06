@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "The base-5 wall counters: a merger is harmless unless a neighbour is close",
+ "text": "For the five wall-counter machines 1RB0RC_1LC0RD_0LD0LC_1RE0LA_*, symbolic runs of every merger of two walls (36 shape pairs, any shape beyond) show that a single merger returns to the ordinary wall form without a halt whenever its neighbouring gaps are not small (for 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---: next gap at least 4 blocks, left gap at least 12), and Lean now proves ten of the twelve merger entries for that machine. Below those gaps mergers do halt, and random ordinary wall tapes halt too, always through two mergers close together: no table of single mergers can close, and the open question is whether mergers ever come close together (the F05 drift condition in wall language).",
+ "rests": "Lean kernel for ten merger rules; symbolic runs (bbtools.symtm) for the table and its thresholds",
+ "machines": [
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---"
+ ]
+}
