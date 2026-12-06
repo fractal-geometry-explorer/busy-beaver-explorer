@@ -8,12 +8,12 @@
  "home": "../index.html",
  "source": "holdouts/1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE---/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its run is a <em>clock</em>: a block of 1s at the left end grows by two cells per tick, and tick k rewrites the word to the right of the block by applying one fixed map P to it exactly 2<sup>k</sup> times. P is a single trip of the head into the word and back. This page lists what has been established, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; an outside Lean proof has since shown that it never halts when started on a blank tape. Its run is a <em>clock</em>: a block of 1s at the left end grows by two cells per tick, and tick k rewrites the word to the right of the block by applying one fixed map P to it exactly 2<sup>k</sup> times. P is a single trip of the head into the word and back. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>Decided by an outside Lean proof: it never halts.</b> DeepMind's cryptids repository proves this in Lean, and we compiled that proof here: it uses only the standard axioms, and its transition table matches this machine. It is their proof, on their definitions of a machine and of halting. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
-  "<b>The question is open.</b> The clock is proved in Lean for every k and every word: if P takes the word through 2<sup>k</sup> trips, the tick happens, in an exactly known number of steps. What P does to the word over many trips, and what happens when a trip does not come back (the end of a phase), is not proved. An exact accelerated simulator, checked against the direct one at every visit of the left end in the first 2·10<sup>10</sup> steps, follows the run through 19 phases to 2.419·10<sup>242</sup> steps without a halt."
+  "<b>From this repository's own work alone, the question is open.</b> The clock is proved in Lean for every k and every word: if P takes the word through 2<sup>k</sup> trips, the tick happens, in an exactly known number of steps. What P does to the word over many trips, and what happens when a trip does not come back (the end of a phase), is not proved. An exact accelerated simulator, checked against the direct one at every visit of the left end in the first 2·10<sup>10</sup> steps, follows the run through 19 phases to 2.419·10<sup>242</sup> steps without a halt."
  ],
  "claims": [
   {
@@ -96,8 +96,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "A normal tick cannot halt (the clock theorem). Halting needs a P-step that does not come back — that happens only at the end of a phase — followed by C on a 1 followed by another 1 (<code>C&gt;1 1</code>). Open: what P does over 2<sup>k</sup> trips (a counter in the word), what a phase end builds, and whether one ever reaches the halting configuration.",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided outside: an outside Lean proof shows that it never halts (see the verdict). From this repository's own work: a normal tick cannot halt (the clock theorem). Halting needs a P-step that does not come back — that happens only at the end of a phase — followed by C on a 1 followed by another 1 (<code>C&gt;1 1</code>). Open: what P does over 2<sup>k</sup> trips (a counter in the word), what a phase end builds, and whether one ever reaches the halting configuration.",
    "where": ""
   }
  ],
@@ -109,7 +109,7 @@
   "python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/sweeps.py 1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE---"
  ],
  "explainer": {
-  "lede": "Nobody knows whether it halts. Started on a blank tape, this machine runs a clock: a block of 1s at the left end grows by two cells per tick, and tick k applies one map P to the word beside the block 2<sup>k</sup> times. The clock is proved in Lean for every tick whose 2<sup>k</sup> trips all return; an exact accelerated run follows it through 19 phases to 2.419·10<sup>242</sup> steps.",
+  "lede": "It never halts: an outside Lean proof settles it (see the ledger). What follows is what this repository found on its own. Started on a blank tape, this machine runs a clock: a block of 1s at the left end grows by two cells per tick, and tick k applies one map P to the word beside the block 2<sup>k</sup> times. The clock is proved in Lean for every tick whose 2<sup>k</sup> trips all return; an exact accelerated run follows it through 19 phases to 2.419·10<sup>242</sup> steps.",
   "facts": [
    {
     "level": "kernel",

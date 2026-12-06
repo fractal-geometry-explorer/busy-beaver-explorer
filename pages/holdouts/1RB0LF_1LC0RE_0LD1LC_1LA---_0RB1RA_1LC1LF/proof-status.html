@@ -82,14 +82,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h1>What is known about 1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_1LC1LF</h1>
     <p class="machine">1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_1LC1LF</p>
     <p class="stand merged"><b>Decided by an outside Rocq proof: it never halts</b><span>A Rocq proof in busycoq pull request 54 (merged into busycoq's BB6 branch on 2026-11-27) was compiled here, on busycoq's own definitions, with no axioms beyond Coq's own. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
-    <p>Nobody knows whether this six-state machine halts from blank tape. Seen from the left end, its tape is mostly two long runs of the word <code>11010</code> with a marker between them; seen from the right end, it is one long run of <code>11000</code> with about as many words, after a short disordered stretch. Its near-twin <code>1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_0LE1LF</code> does the same.</p>
-    <p class="asof">Status as of 21 November 2026.</p>
+    <p>This six-state machine was one of the holdouts left open by the bbchallenge project; an outside Rocq proof has since shown that it never halts from blank tape. Seen from the left end, its tape is mostly two long runs of the word <code>11010</code> with a marker between them; seen from the right end, it is one long run of <code>11000</code> with about as many words, after a short disordered stretch. Its near-twin <code>1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_0LE1LF</code> does the same.</p>
+    <p class="asof">Status as of 6 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Decided by an outside Rocq proof: it never halts.</b> Busycoq pull request 54 (Alex Havrilla of DeepMind, 2026-11-03) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer has not yet reviewed it. Everything else on this page is what this repository found on its own, which by itself leaves the question open.</p>
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator shows none in 10<sup>9</sup>. How the disordered stretch evolves is not yet understood.</p>
+      <p><b>Decided by an outside Rocq proof: it never halts.</b> Busycoq pull request 54 (Alex Havrilla of DeepMind, 2026-11-03) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer merged it into the BB6 branch on 27 November 2026 (commit 7e0d441), after rewriting it; the merged version was rebuilt here too. Everything else on this page is what this repository found on its own, which by itself leaves the question open.</p>
+      <p><b>From this repository's own work alone, the question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator shows none in 10<sup>9</sup>. How the disordered stretch evolves is not yet understood.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -183,8 +183,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
-        <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The run structure holds at the switches printed; what the disordered stretch does, and whether it can produce the halting pattern, are open.</p>
+        <h3>Does it halt from blank tape? (this repository’s own ledger)</h3>
+        <p>Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it never halts (see the verdict). From this repository's own work: the run structure holds at the switches printed; what the disordered stretch does, and whether it can produce the halting pattern, are open.</p>
       </div>
     </div>
   </section>

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LF_1RC0RB_0RD1LE_0LE0RA_1LC1LA_0LD---</p>
     <p class="stand merged"><b>Decided by an outside Rocq proof: it never halts</b><span>A Rocq proof in busycoq pull request 87 (merged into busycoq's BB6 branch on 2026-11-27) was compiled here, on busycoq's own definitions, with no axioms beyond Coq's own. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
     <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; an outside Rocq proof has since shown that it never halts when started on a blank tape. The head sweeps across the whole tape, which is written in four-cell words. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 18 November 2026.</p>
+    <p class="asof">Status as of 6 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Decided by an outside Rocq proof: it never halts.</b> Busycoq pull request 87 (Alex Havrilla of DeepMind, 2026-11-17) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer has not yet reviewed it. Everything else on this page is what this repository found on its own, which by itself leaves the question open.</p>
+      <p><b>Decided by an outside Rocq proof: it never halts.</b> Busycoq pull request 87 (Alex Havrilla of DeepMind, 2026-11-17) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer merged it into the BB6 branch on 27 November 2026 (commit e759b6d), after rewriting it; the merged version was rebuilt here too. Everything else on this page is what this repository found on its own, which by itself leaves the question open.</p>
       <p><b>What this repository found on its own.</b> Lean proves the exact way a halt would happen (<code>1 1 E&gt;1</code>), that the other way into A is harmless, and how the sweeps cross the four-cell words; the C simulator finds no halt in the first 10<sup>11</sup> steps. How the list of counters evolves was not worked out here. The proof reads the tape differently, as a crystal and a long word that both grow every cycle (see the explainer).</p>
     </div>
   </section>

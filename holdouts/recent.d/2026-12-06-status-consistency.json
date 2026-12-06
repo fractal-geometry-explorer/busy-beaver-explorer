@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "correction",
+ "title": "Every page's verdict now agrees with its recorded decision",
+ "text": "A new check in test_holdouts.py reads the bold lead of each verdict paragraph and compares it with the page's decision. It found three kinds of disagreement, now fixed. 1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA was recorded as decided (DeepMind's Lean proof and busycoq's Rocq proof, both compiled here) but its verdict still opened with \"The question is open\"; it now leads with the outside Lean proof. 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC said \"It halts\" (after about 3.47e41 steps, by exact computation) while its record said open; it is now listed as computed, not proved, like the other halts found by computation. On 58 pages decided by an outside proof or a computation, the paragraph on this repository's own work began \"The question is open\"; it now says \"Without that proof, the question is open\" (or \"In Lean\" for the two computed pages).",
+ "rests": "Text and records only; no new mathematics",
+ "machines": [
+  "1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA",
+  "1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC"
+ ]
+}

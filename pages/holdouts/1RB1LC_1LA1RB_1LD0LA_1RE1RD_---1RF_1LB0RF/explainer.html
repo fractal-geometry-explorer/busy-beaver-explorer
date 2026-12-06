@@ -192,11 +192,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LC_1LA1RB_1LD0LA_1RE1RD_---1RF_1LB0RF / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 26 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 6 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LC_1LA1RB_1LD0LA_1RE1RD_---1RF_1LB0RF</p>
   <p class="stand merged"><b>Decided by an outside Rocq proof: it never halts</b><span>A Rocq proof in busycoq pull request 43 (merged into busycoq's BB6 branch on 2026-11-26) was compiled here, on busycoq's own definitions, with no axioms beyond Coq's own. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
-  <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>11</sup> steps without stopping, and a simulator built from rules proved in Lean follows it, still without a halt, to about 10<sup>83</sup> steps. Underneath, a binary counter adds one to a binary number at every tick. This page runs the real machine in your browser, explains the counter, and lists what is known.</p></div>
+  <div class="col"><p class="lede">It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. Started on a blank tape, this Turing machine has run for 10<sup>11</sup> steps without stopping, and a simulator built from rules proved in Lean follows it, still without a halt, to about 10<sup>83</sup> steps. Underneath, a binary counter adds one to a binary number at every tick. This page runs the real machine in your browser, explains the counter, and lists what is known.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>11</sup> steps</b><span class="small">No halt in the C simulator; 288 cells visited.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>13 rules</b><span class="small">Every rule of the counter is proved in Lean.</span></div>
@@ -356,7 +356,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 26 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 6 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>

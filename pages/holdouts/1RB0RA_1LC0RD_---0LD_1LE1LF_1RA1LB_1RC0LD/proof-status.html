@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD</p>
     <p class="stand merged"><b>Decided by an outside Rocq proof: it never halts</b><span>busycoq's maintainer proved it in Rocq directly in the BB6 branch (commit 69c20cb, 2026-12-02), and the proof was compiled here on busycoq's own definitions, with no axioms beyond the standard ones for Coq's machine integers and arrays. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
     <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 2 December 2026 busycoq's maintainer settled it with a Rocq proof merged straight into the BB6 branch: it never halts. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 6 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -198,8 +198,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
-        <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The uniform block is harmless (its sweeps are proved); everything depends on the binary zone, whose rewriting has no known description, and on the interface between the two.</p>
+        <h3>Does it halt from blank tape? (this repository’s own ledger)</h3>
+        <p>Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it never halts (see the verdict). From this repository's own work: the uniform block is harmless (its sweeps are proved); everything depends on the binary zone, whose rewriting has no known description, and on the interface between the two.</p>
       </div>
     </div>
   </section>

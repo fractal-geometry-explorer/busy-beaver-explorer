@@ -82,14 +82,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h1>What is known about 1RB0RD_1RC1RB_1LD0LA_1LE0RA_0LF---_0LA0LC</h1>
     <p class="machine">1RB0RD_1RC1RB_1LD0LA_1LE0RA_0LF---_0LA0LC</p>
     <p class="stand merged"><b>Decided by an outside Rocq proof: it never halts</b><span>A Rocq proof in busycoq pull request 55 (merged into busycoq's BB6 branch on 2026-11-26) was compiled here, on busycoq's own definitions, with no axioms beyond Coq's own. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
-    <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 21 November 2026.</p>
+    <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; an outside Rocq proof has since shown that it never halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on.</p>
+    <p class="asof">Status as of 6 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Decided by an outside Rocq proof: it never halts.</b> Busycoq pull request 55 (Alk, 2026-11-03) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer has not yet reviewed it. Everything else on this page is what this repository found on its own, which by itself leaves the question open.</p>
-      <p><b>The question is open.</b> A region at the fixed end is ticked once per sweep of a growing wall of 8-cell words (the wall crossings are proved in Lean); the tick rule has not been extracted yet.</p>
+      <p><b>Decided by an outside Rocq proof: it never halts.</b> Busycoq pull request 55 (Alk, 2026-11-03) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer merged it into the BB6 branch on 26 November 2026 (commit 765f97f). Everything else on this page is what this repository found on its own, which by itself leaves the question open.</p>
+      <p><b>From this repository's own work alone, the question is open.</b> A region at the fixed end is ticked once per sweep of a growing wall of 8-cell words (the wall crossings are proved in Lean); the tick rule has not been extracted yet.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -173,8 +173,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
-        <h3>Does it halt from blank tape?</h3>
-        <p>Not known. It depends on the tick rule of the right region, not yet extracted.</p>
+        <h3>Does it halt from blank tape? (this repository’s own ledger)</h3>
+        <p>Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it never halts (see the verdict). From this repository's own work: it depends on the tick rule of the right region, not yet extracted.</p>
       </div>
     </div>
   </section>

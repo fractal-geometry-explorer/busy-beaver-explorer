@@ -186,11 +186,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 3 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 6 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE</p>
   <p class="stand merged"><b>Decided by an outside Lean proof: it never halts</b><span>An open pull request (37) to DeepMind's cryptids repository proves it in Lean, and the proof was compiled here with only the standard axioms. It is their proof, on their definitions, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
-  <div class="col"><p class="lede">Nobody knows yet, but the question has been boiled down. This machine is a doubly exponential counter: a block of 1s on the left and blocks on the right wear each other down two by two, units merge into blocks twice as big, and each epoch <code>1^N F&gt;0 0 1^3</code> leads to a new one with N about 2<sup>&radic;N/3</sup>. Lean proves it halts exactly when a left block of four meets nothing but single 1s, which happens when N is one of 6, 20, 50, 112, 238, ... = 2<sup>n+4</sup> &minus; 2n &minus; 10. The orbit 10, 27, 60, ..., 17220, 8534636888060 has missed them all.</p></div>
+  <div class="col"><p class="lede">It never halts: an outside Rocq proof settles it (see the ledger). Before that proof, the question has been boiled down. This machine is a doubly exponential counter: a block of 1s on the left and blocks on the right wear each other down two by two, units merge into blocks twice as big, and each epoch <code>1^N F&gt;0 0 1^3</code> leads to a new one with N about 2<sup>&radic;N/3</sup>. Lean proves it halts exactly when a left block of four meets nothing but single 1s, which happens when N is one of 6, 20, 50, 112, 238, ... = 2<sup>n+4</sup> &minus; 2n &minus; 10. The orbit 10, 27, 60, ..., 17220, 8534636888060 has missed them all.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>5.14&middot;10<sup>48,250</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls).</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>454</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
@@ -348,7 +348,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 3 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 6 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -372,7 +372,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/outer.py</code></div></div><div><b>Where an epoch halts</b><p>For 5 &le; N &le; 3000 the epoch from <code>1^N F&gt;0 0 1^3</code> halts iff N = 2<sup>n+4</sup> &minus; 2n &minus; 10 for some n; otherwise it reaches the next outer configuration. (Now proved for every N, <code>halts_iff_outer</code>.)</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>README.md</code>, <code>py/outer.py</code></div></div><div><b>The inner epochs</b><p>After the doubling passes the units in front of a stored block feed inner epochs: X<sub>j</sub> = 24&middot;2<sup>j</sup> &minus; 3 becomes X<sub>j+1</sub>, using j + 4 units, in 1152&middot;4<sup>j</sup> &minus; 216&middot;2<sup>j</sup> + 10 steps. Found from the run and checked for j &lt; 400, not proved; so N' is about 2<sup>c&radic;N</sup> with c about 1/3.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>README.md</code></div></div><div><b>Why it probably never halts</b><p>The halting set has one element per doubling of N, so a random N of its size lies in it with chance about 1/N; the orbit is already at 8.5&middot;10<sup>12</sup> and grows doubly exponentially, so the chance of a later hit is negligible.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Open: it halts iff the outer orbit hits 2<sup>n+4</sup> &minus; 2n &minus; 10 (both directions proved in Lean, <code>outer_halts</code> and <code>halts_iff_outer</code>). The map N &rarr; N' depends on the remainder of the doubling passes, a Collatz-like question.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape? (this repository’s own ledger)</b><p>Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it never halts (see the verdict). From this repository's own work: open: it halts iff the outer orbit hits 2<sup>n+4</sup> &minus; 2n &minus; 10 (both directions proved in Lean, <code>outer_halts</code> and <code>halts_iff_outer</code>). The map N &rarr; N' depends on the remainder of the doubling passes, a Collatz-like question.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>

@@ -8,12 +8,12 @@
  "home": "../index.html",
  "source": "holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; an outside Rocq proof has since shown that it halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
-  "<b>Decided by an outside Rocq proof: it halts.</b> Busycoq pull request 111 (Alex Havrilla, 2026-11-23) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch (33209bc): it uses no axioms (<code>Print Assumptions</code>), <code>coqchk</code> accepts it, and its transition table is this machine. It halts after about 1.87·10<sup>54</sup> steps, at the left end (E on a 0), as this repository's Lean reduction required. The proof runs a run-length simulator with binary counts (motif tokens on both sides, counts up to 2<sup>85</sup>), proved sound, with 44 symbolic rules and 7 closed-form quadratic countdown eras, for 467,147 macro steps evaluated by <code>vm_compute</code>. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer has not yet reviewed it. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
-  "<b>The question is open, but it is reduced to the left end.</b> Lean proves from a closed tape language (windows of 4 cells) that any halt from blank tape happens with blank tape to the left of the head. By hand and in simulation, the only way there is F reaching the leftmost written cell, which it has never done in 10<sup>10</sup> steps (it came to the second cell 4 times and read a 1 each time)."
+  "<b>Decided by an outside Rocq proof: it halts.</b> Busycoq pull request 111 (Alex Havrilla, 2026-11-23) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch (33209bc): it uses no axioms (<code>Print Assumptions</code>), <code>coqchk</code> accepts it, and its transition table is this machine. It halts after about 1.87·10<sup>54</sup> steps, at the left end (E on a 0), as this repository's Lean reduction required. The proof runs a run-length simulator with binary counts (motif tokens on both sides, counts up to 2<sup>85</sup>), proved sound, with 44 symbolic rules and 7 closed-form quadratic countdown eras, for 467,147 macro steps evaluated by <code>vm_compute</code>. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer merged it into the BB6 branch on 27 November 2026 (commit f717dc9), after rewriting it; the merged version was rebuilt here too. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
+  "<b>From this repository's own work alone, the question is open, but it is reduced to the left end.</b> Lean proves from a closed tape language (windows of 4 cells) that any halt from blank tape happens with blank tape to the left of the head. By hand and in simulation, the only way there is F reaching the leftmost written cell, which it has never done in 10<sup>10</sup> steps (it came to the second cell 4 times and read a 1 each time)."
  ],
  "claims": [
   {
@@ -90,8 +90,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt?",
-   "text": "Not known. What is left is whether the few cells at the left end ever let F reach the leftmost cell (or the second cell on a 0).",
+   "title": "Does it halt? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it halts (see the verdict). From this repository's own work: what is left is whether the few cells at the left end ever let F reach the leftmost cell (or the second cell on a 0).",
    "where": ""
   }
  ],
@@ -101,7 +101,7 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "It halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
     "level": "trusted",

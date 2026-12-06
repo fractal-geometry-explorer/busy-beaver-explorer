@@ -8,12 +8,12 @@
  "home": "../index.html",
  "source": "holdouts/1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; an outside Rocq proof has since shown that it never halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 21 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
-  "<b>Decided by an outside Rocq proof: it never halts.</b> Busycoq pull request 55 (Alk, 2026-11-03) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer has not yet reviewed it. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
-  "<b>The question is open.</b> The tape is a string of words <code>(10)^d 0 1</code>, read as digits d (mostly 1 to 4). The head never makes a long straight run. After step 3.3&middot;10<sup>6</sup> it makes no run of 10 or more cells, and after step 2,791,354 it never again crosses the whole tape. It zigzags over the right part, rewriting digits as it goes. The first ~1,900 cells have not changed since step 3.3&middot;10<sup>6</sup>. Lean proves two shift rules. The rewriting rule on digits has not been found."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> Busycoq pull request 55 (Alk, 2026-11-03) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer merged it into the BB6 branch on 26 November 2026 (commit 765f97f). Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
+  "<b>From this repository's own work alone, the question is open.</b> The tape is a string of words <code>(10)^d 0 1</code>, read as digits d (mostly 1 to 4). The head never makes a long straight run. After step 3.3&middot;10<sup>6</sup> it makes no run of 10 or more cells, and after step 2,791,354 it never again crosses the whole tape. It zigzags over the right part, rewriting digits as it goes. The first ~1,900 cells have not changed since step 3.3&middot;10<sup>6</sup>. Lean proves two shift rules. The rewriting rule on digits has not been found."
  ],
  "claims": [
   {
@@ -66,8 +66,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. The machine halts if C reads a 1.",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it never halts (see the verdict). From this repository's own work: the machine halts if C reads a 1.",
    "where": ""
   },
   {
@@ -83,7 +83,7 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. This machine does not sweep. Its head inches along in short zigzags, rewriting a string of digits written as words (10)^d 0 1. The left part of the tape stopped changing long ago, while the right part keeps changing and growing.",
+  "lede": "It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. This machine does not sweep. Its head inches along in short zigzags, rewriting a string of digits written as words (10)^d 0 1. The left part of the tape stopped changing long ago, while the right part keeps changing and growing.",
   "facts": [
    {
     "level": "trusted",

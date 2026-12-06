@@ -8,9 +8,9 @@
  "home": "../index.html",
  "source": "holdouts/1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC---/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; Lean proves here that it never halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>It does not halt</b>, proved in Lean with <code>native_decide</code> for the long fixed computations. The configuration <code>C k = 0^inf A&gt; 0 (1010001000100)^k X</code>, with X a fixed stretch of 222,182 cells, goes to <code>C (k+1)</code> in 184k + 3,029,040 steps for every k &ge; 1, and the run from blank tape reaches C 7 at step 16,730,681,219 (checked chunk by chunk with a block simulator proved correct in Lean). Theorem <code>nonhalting</code> in <code>lean/Reach.lean</code>."
  ],
