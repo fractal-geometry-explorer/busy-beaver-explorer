@@ -52,6 +52,15 @@ from the bbchallenge wiki.
    of an entry of [`recent.json`](recent.json)). Do not edit `recent.json` itself: a file per result means parallel
    pull requests never touch the same lines. `build_overview.py` merges both into `pages/holdouts/recent.html`.
 
+## Keeping pages in step with upstream decisions
+
+`external.json` records what bbchallenge, busycoq and DeepMind's cryptids have decided (the daily upstream watch keeps
+it current). `python3 holdouts/upstream_sync.py` compares every machine's `status.json` with it and lists pages that are
+behind (an outside verdict but no `decision`), contradict it, still call a merged proof open or unreviewed, or, once
+decided, still say "Nobody knows" or keep an open ledger claim that does not say it is about this repository's own
+work; it exits 1 only for the first two. `--fix` rewrites the stale wording that can be fixed mechanically and prints the
+`build_pages.py` command for the touched machines.
+
 ## Shared pages are built on main, not committed
 
 `pages/holdouts/index.html`, `families.html`, `recent.html`, `ranking.html`, `holdouts/RANKING.md` and

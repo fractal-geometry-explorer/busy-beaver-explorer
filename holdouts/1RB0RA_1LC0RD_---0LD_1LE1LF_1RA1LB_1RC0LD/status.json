@@ -10,7 +10,7 @@
  "intro": [
   "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 2 December 2026 busycoq's maintainer settled it with a Rocq proof merged straight into the BB6 branch: it never halts. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>Decided by an outside Rocq proof: it never halts.</b> busycoq's maintainer added <code>verify/SpaghettiS16FAR.v</code> to the BB6 branch (<a href=\"https://github.com/ccz181078/busycoq/commit/69c20cb\">commit 69c20cb</a>, 2 December 2026, \"Prove Spaghetti S16 nonhalting with a generated FAR classifier\"). Its theorem <code>SpaghettiS16.nonhalt : ~ halts tm c0</code> is stated for <code>1LB0LA_1RC0LD_---0RD_1RE1RF_1LA1RB_1LC0RD</code>, the mirror image of this machine (left and right swapped), which halts exactly when this machine does. We compiled it on 3 December 2026 with Coq 8.20.1 at that commit (46 s): <code>Print Assumptions</code> lists only Coq's primitive machine integers and arrays (PrimInt63/Uint63, PArray), and its final check uses <code>native_cast_no_check</code>, which Coq's bytecode machine evaluated here because the native compiler was off. The proof is a finite-automata reduction (FAR): a generated automaton over the tape, keyed by pairs of machine integers, recognises a set of configurations that contains the start, is closed under the machine's steps and contains no halting configuration. It is their proof, not one written in this repository; everything else on this page is what this repository found on its own."
  ],
@@ -101,8 +101,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. The uniform block is harmless (its sweeps are proved); everything depends on the binary zone, whose rewriting has no known description, and on the interface between the two.",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it never halts (see the verdict). From this repository's own work: the uniform block is harmless (its sweeps are proved); everything depends on the binary zone, whose rewriting has no known description, and on the interface between the two.",
    "where": ""
   }
  ],
@@ -114,7 +114,7 @@
   "python3 holdouts/1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD/py/route.py        # rewrites lean/Route.lean"
  ],
  "explainer": {
-  "lede": "Nobody knows. Three quarters of the tape is one repeated word that the head crosses without effort; the last quarter is a binary word that changes every round trip like a cellular automaton. This page shows both and what a halt would need.",
+  "lede": "It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. Three quarters of the tape is one repeated word that the head crosses without effort; the last quarter is a binary word that changes every round trip like a cellular automaton. This page shows both and what a halt would need.",
   "facts": [
    {
     "level": "trusted",

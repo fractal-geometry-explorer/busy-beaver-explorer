@@ -8,12 +8,12 @@
  "home": "../index.html",
  "source": "holdouts/1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE/status.json",
  "intro": [
-  "Nobody knows whether this six-state machine halts from blank tape. Its tape has just two parts: a solid block of 1s and a stretch of alternating <code>1 0 1 0 …</code>. On every trip to the left end the machine carries the solid block across the alternating stretch, so the two swap sides; on the way back their sizes change. The sizes jump around without an obvious pattern, while the total width creeps up."
+  "This six-state machine was one of the holdouts left open by the bbchallenge project; an outside Rocq proof has since shown that it halts from blank tape. Its tape has just two parts: a solid block of 1s and a stretch of alternating <code>1 0 1 0 …</code>. On every trip to the left end the machine carries the solid block across the alternating stretch, so the two swap sides; on the way back their sizes change. The sizes jump around without an obvious pattern, while the total width creeps up."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>Decided by an outside Rocq proof: it halts.</b> Busycoq pull request 60 (Yeyito, 2026-11-07) proves this in Rocq (the Lopsided Camper; it halts after about 8.3&middot;10<sup>41</sup> steps), and we compiled all of it here on 21 and 22 November 2026: Coq 8.20.1 with native compilation on busycoq's BB6 branch, all 523 <code>native_compute</code> jobs (split over 8 containers) and the final chaining file. <code>Print Assumptions</code> lists only the 14 axioms and specifications of Coq's primitive integers, and its transition table is this machine (an audit file restates it on busycoq's own <code>halts</code>). The jobs run under <code>native_compute</code>, so OCaml's native compiler is trusted along with the kernel, as in Coq-BB5. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer has not yet reviewed it. Everything else on this page is what this repository found on its own.",
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps. The C simulator shows the two-part tape at every one of the 1,139 side switches after step 10<sup>4</sup>, up to 10<sup>9</sup> steps, and the block carried across intact all 569 times. How the trip back sets the new sizes is not yet known."
+  "<b>From this repository's own work alone, the question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps. The C simulator shows the two-part tape at every one of the 1,139 side switches after step 10<sup>4</sup>, up to 10<sup>9</sup> steps, and the block carried across intact all 569 times. How the trip back sets the new sizes is not yet known."
  ],
  "claims": [
   {
@@ -84,8 +84,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. The two-part shape and the carrying of the block hold in every case seen; the map from one block length to the next, and why it never produces F on a 1 next to a 0, are open.",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it halts (see the verdict). From this repository's own work: the two-part shape and the carrying of the block hold in every case seen; the map from one block length to the next, and why it never produces F on a 1 next to a 0, are open.",
    "where": ""
   }
  ],
@@ -96,7 +96,7 @@
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE 1000000000 records 100000 > rec.txt && python3 holdouts/1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE/py/phases.py rec.txt"
  ],
  "explainer": {
-  "lede": "Nobody knows. The tape is a solid block of 1s next to an alternating stretch <code>1 0 1 0 …</code>, and the machine keeps carrying the block from one side of the stretch to the other, which costs about twice the product of their lengths. That is about the width squared per trip, for a few cells of growth: the width grows like the cube root of the time.",
+  "lede": "It halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. The tape is a solid block of 1s next to an alternating stretch <code>1 0 1 0 …</code>, and the machine keeps carrying the block from one side of the stretch to the other, which costs about twice the product of their lengths. That is about the width squared per trip, for a few cells of growth: the width grows like the cube root of the time.",
   "facts": [
    {
     "level": "trusted",

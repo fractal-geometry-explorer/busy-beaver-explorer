@@ -186,11 +186,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 24 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 6 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC</p>
   <p class="stand merged"><b>Decided by an outside Rocq proof: it halts</b><span>A Rocq proof in busycoq pull request 111 (merged into busycoq's BB6 branch on 2026-11-27) was compiled here, on busycoq's own definitions, with no axioms beyond Coq's own. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
-  <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.</p></div>
+  <div class="col"><p class="lede">It halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>10</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>9</sup> steps</b><span class="small">No halt in the C simulator; 37,093 cells visited.</span></div>
@@ -328,7 +328,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 24 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 6 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -349,7 +349,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">a Python run of <code>bbtools.machine.records</code></div></div><div><b>Layers that grow about 2.8 times per epoch</b><p>At the left-end records, with t = 1110 and u = 111100, the tape is a short left prefix and then layers of periodic words, the outer one with period <code>u t^15 u t</code> and an inner one with period <code>u t u t^2 u u t^4</code>. Their repeat counts at the records from step 225,725 on: 2, 5, 15, 40, 114 and 6, 19, 56, 159, 446; width 597, 1533, 4173, 11509, 31981 (ratio about 2.76); the time between records grows about 7.7 times.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/screen/screen.py 1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC</code>, saved in <code>screen.json</code> next to it</div></div><div><b>Size of the tape description (family screen)</b><p>At the 6 records between 2.6&middot;10<sup>8</sup> and 1.6&middot;10<sup>10</sup> steps (first new leftmost or rightmost cell after each threshold 10<sup>6</sup>&middot;4^k) the tape has 23,445 to 186,485 visited cells and compresses to 24 to 72 level-2 tokens (repeats of a word of at most 40 cells, then repeats of groups of such tokens).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">the README, section &ldquo;Family screen&rdquo;</div></div><div><b>Proposed family: F01, periodic blocks driven by a bounded engine</b><p>With repeats of single words only the tape looks irregular (33,389 level-1 tokens for 186,485 cells at 1.6&middot;10<sup>10</sup> steps), but the words repeat in groups: with groups counted once the description is 24 to 72 level-2 tokens at every record from 2.6&middot;10<sup>8</sup> to 1.6&middot;10<sup>10</sup> steps. For example at the left-end record at step 5,128,930,040 the whole tape is <code>0 1^9 0 (0111)^25 [100 1^3 0 1^4 0 (0111)^16]^316 100 1^3 0 1^4 0 (0111)^11 100 1^3 0 1^4 0 (0111)^4 1 [0 (0111)^3 100 1^4 0 (0111)^5 100 1^3 0 1^4]^1245 00 111</code>: two layers and about twenty short pieces. A few periodic blocks of long period (76 and 52 cells in the example; 28 cells for a third layer seen at the right-end records) and a bounded rest is the F01 shape. The README's layers that grow about 2.8 times per epoch are these blocks.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt?</b><p>Not known. What is left is whether the few cells at the left end ever let F reach the leftmost cell (or the second cell on a 0).</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt? (this repository’s own ledger)</b><p>Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it halts (see the verdict). From this repository's own work: what is left is whether the few cells at the left end ever let F reach the leftmost cell (or the second cell on a 0).</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>

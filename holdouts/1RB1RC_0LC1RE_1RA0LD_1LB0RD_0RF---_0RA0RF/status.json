@@ -11,12 +11,12 @@
  "home": "../index.html",
  "source": "holdouts/1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RF---_0RA0RF/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; an outside Rocq proof has since shown that it never halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>Decided by an outside Rocq proof: it never halts.</b> Busycoq pull request 46 (Alk, 2026-11-03) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer merged it into the BB6 branch (commit 9c078ca) on 26 November 2026. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
-  "<b>The question is open.</b> Every visit of the right end is one leftward sweep and one rightward refill. Lean proves how the sweep treats each block (for every length), that it can halt only at an odd block behind a single 0, and the whole ordinary visit, which decrements the counter, for any number of blocks. What is missing is an invariant: a description of the tapes that the rare reload visits produce, closed under every kind of visit. Simple local descriptions (which pairs or triples of neighbouring blocks occur) are not closed, so it must carry longer-range information."
+  "<b>From this repository's own work alone, the question is open.</b> Every visit of the right end is one leftward sweep and one rightward refill. Lean proves how the sweep treats each block (for every length), that it can halt only at an odd block behind a single 0, and the whole ordinary visit, which decrements the counter, for any number of blocks. What is missing is an invariant: a description of the tapes that the rare reload visits produce, closed under every kind of visit. Simple local descriptions (which pairs or triples of neighbouring blocks occur) are not closed, so it must carry longer-range information."
  ],
  "claims": [
   {
@@ -99,8 +99,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. A halt needs a sweep to reach an odd block behind a single 0 (or the refill to meet <code>0 1 1</code>). The ordinary decrement never does that; the reload visits would need an exact rule and an invariant closed under all visits.",
+   "title": "Does it halt from blank tape? (this repository\u2019s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it never halts (see the verdict). From this repository's own work: a halt needs a sweep to reach an odd block behind a single 0 (or the refill to meet <code>0 1 1</code>). The ordinary decrement never does that; the reload visits would need an exact rule and an invariant closed under all visits.",
    "where": ""
   }
  ],
@@ -112,7 +112,7 @@
   "python3 holdouts/1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RF---_0RA0RF/py/visits.py ar.txt"
  ],
  "explainer": {
-  "lede": "Nobody knows. This machine keeps a binary counter in the gaps between its blocks of 1s, two 0s for a 0 digit and three for a 1, and counts it down by one every time the head comes back to the right end. Lean now proves that ordinary step for any number of blocks; the open part is what happens in the rare visits where the counter runs out and reloads itself.",
+  "lede": "It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. This machine keeps a binary counter in the gaps between its blocks of 1s, two 0s for a 0 digit and three for a 1, and counts it down by one every time the head comes back to the right end. Lean now proves that ordinary step for any number of blocks; the open part is what happens in the rare visits where the counter runs out and reloads itself.",
   "facts": [
    {
     "level": "trusted",

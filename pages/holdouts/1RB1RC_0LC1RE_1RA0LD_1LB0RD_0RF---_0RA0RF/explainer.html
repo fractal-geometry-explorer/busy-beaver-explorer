@@ -192,11 +192,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RF---_0RA0RF / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 26 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 6 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RF---_0RA0RF</p>
   <p class="stand merged"><b>Decided by an outside Lean proof: it never halts</b><span>An open pull request (37) to DeepMind's cryptids repository proves it in Lean, and the proof was compiled here with only the standard axioms. It is their proof, on their definitions, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
-  <div class="col"><p class="lede">Nobody knows. This machine keeps a binary counter in the gaps between its blocks of 1s, two 0s for a 0 digit and three for a 1, and counts it down by one every time the head comes back to the right end. Lean now proves that ordinary step for any number of blocks; the open part is what happens in the rare visits where the counter runs out and reloads itself.</p></div>
+  <div class="col"><p class="lede">It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. This machine keeps a binary counter in the gaps between its blocks of 1s, two 0s for a 0 digit and three for a 1, and counts it down by one every time the head comes back to the right end. Lean now proves that ordinary step for any number of blocks; the open part is what happens in the rare visits where the counter runs out and reloads itself.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>4.04&middot;10<sup>16</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 4, back symbol).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>dec_general</b><span class="small">The ordinary visit (counter minus one), proved for any number of blocks.</span></div>
@@ -348,7 +348,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 26 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 6 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -370,7 +370,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/visits.c</code></div></div><div><b>One visit is one sweep and one refill</b><p>Up to 10<sup>9</sup> steps (36,752 visits of a new cell at the right end) the rightward pass never turns back before it reaches the end: C never reads a 1 straight after A, and B never reads a 0 straight after A inside the tape.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/visits.py</code></div></div><div><b>Which visits the theorems cover</b><p>Of the 36,790 visits of the right end up to 10<sup>9</sup> steps (as <code>tmrun ... at A R</code> lists them), 18,360 are instances of <code>dec_last</code> and 18,244 of <code>dec_general</code>. The other 186 are the reload events: 114 sweeps stop at an even block, 48 at an odd block with short blocks behind it, 16 with the last block too short, 8 at the left end. None reaches the halting case.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/visits.py</code>; searches described in the README</div></div><div><b>No small local invariant</b><p>Reading the tape as tokens (block length up to 8 exactly, longer ones by parity, and the gap after it), the sets of neighbouring pairs and triples seen in the run are not closed: running one visit on words built from them produces new pairs and triples, and repeating this soon reaches words that halt. Closed tape languages from windows of cells, of run-length tokens with parity, and with depth from the end were also tried and allow a halt. So a proof needs an invariant that sees further than a few blocks.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. A halt needs a sweep to reach an odd block behind a single 0 (or the refill to meet <code>0 1 1</code>). The ordinary decrement never does that; the reload visits would need an exact rule and an invariant closed under all visits.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape? (this repository’s own ledger)</b><p>Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it never halts (see the verdict). From this repository's own work: a halt needs a sweep to reach an odd block behind a single 0 (or the refill to meet <code>0 1 1</code>). The ordinary decrement never does that; the reload visits would need an exact rule and an invariant closed under all visits.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>

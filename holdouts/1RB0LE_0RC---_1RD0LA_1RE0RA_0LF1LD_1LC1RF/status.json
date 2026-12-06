@@ -8,12 +8,12 @@
  "home": "../index.html",
  "source": "holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; an outside Rocq proof has since shown that it halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>Decided by an outside Rocq proof: it halts.</b> Busycoq pull request 45 (Alk, 2026-11-05) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer merged it into the BB6 branch (commit 9c078ca) on 26 November 2026. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
-  "<b>The question is open.</b> The head shuttles out from the left end over the background word <code>100110001001</code>, turning back or passing at each defect depending on its shape (so the defects act as the digits of a counter), and rewriting the background as <code>(01)^4 1^4</code> going right and back going left (proved in Lean). Defects of the background move as gliders from a gun at the left end to a few nearly stationary defects near the right end, which grows in rare bursts. No macro map is known."
+  "<b>From this repository's own work alone, the question is open.</b> The head shuttles out from the left end over the background word <code>100110001001</code>, turning back or passing at each defect depending on its shape (so the defects act as the digits of a counter), and rewriting the background as <code>(01)^4 1^4</code> going right and back going left (proved in Lean). Defects of the background move as gliders from a gun at the left end to a few nearly stationary defects near the right end, which grows in rare bursts. No macro map is known."
  ],
  "claims": [
   {
@@ -78,8 +78,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. Next step: Catalogue the glider shapes, speeds and merge rules and the two right-end reactions, then accelerate the run as a particle system.",
+   "title": "Does it halt from blank tape? (this repository\u2019s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it halts (see the verdict). From this repository's own work: next step: Catalogue the glider shapes, speeds and merge rules and the two right-end reactions, then accelerate the run as a particle system.",
    "where": "README.md, Further work"
   }
  ],
@@ -93,7 +93,7 @@
   "python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF/py/analyse.py image   # the defect picture"
  ],
  "explainer": {
-  "lede": "Nobody knows. The tape of this machine is one 12-cell word repeated, with a handful of defects that move like particles: a gun at the left end shoots gliders that slow down, merge and pile up near the right end, which grows only in rare bursts.",
+  "lede": "It halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. The tape of this machine is one 12-cell word repeated, with a handful of defects that move like particles: a gun at the left end shoots gliders that slow down, merge and pile up near the right end, which grows only in rare bursts.",
   "facts": [
    {
     "level": "trusted",

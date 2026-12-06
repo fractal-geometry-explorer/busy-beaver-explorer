@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RD_0LC0LB_0RE0LD_1LB0RB_1RF---_0RA0RC</p>
     <p class="stand merged"><b>Decided by an outside Rocq proof: it halts</b><span>A Rocq proof in busycoq pull request 89 (merged into busycoq's BB6 branch on 2026-11-27) was compiled here, on busycoq's own definitions, with no axioms beyond Coq's own. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
     <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; an outside Rocq proof has since shown that it halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 18 November 2026.</p>
+    <p class="asof">Status as of 6 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Decided by an outside Rocq proof: it halts.</b> Busycoq pull request 89 (Alex Havrilla of DeepMind, 2026-11-17) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer has not yet reviewed it. Everything else on this page is what this repository found on its own, which by itself leaves the question open.</p>
+      <p><b>Decided by an outside Rocq proof: it halts.</b> Busycoq pull request 89 (Alex Havrilla of DeepMind, 2026-11-17) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer merged it into the BB6 branch on 27 November 2026 (commit 54c11d3), after rewriting it; the merged version was rebuilt here too. Everything else on this page is what this repository found on its own, which by itself leaves the question open.</p>
       <p><b>What this repository found on its own.</b> The machine runs a base-7 odometer whose step and carry are proved in Lean for all block lengths; a halt needs F on <code>1 0 1</code> (proved in Lean), a misaligned carry sweep. Perturbing the block lengths of a real configuration (even keeping them mod 7) makes it halt, so the outcome depends on the arithmetic of the lengths. What happens when a block runs out was described here from simulation only; the proof computes it exactly and finds the misaligned sweep after about 4.9&middot;10<sup>601</sup> steps.</p>
     </div>
   </section>

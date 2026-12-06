@@ -186,11 +186,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RC_1RC---_1LD1RE_1LE0LD_1RA0LF_0RC0RB / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 26 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 6 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0RC_1RC---_1LD1RE_1LE0LD_1RA0LF_0RC0RB</p>
   <p class="stand merged"><b>Decided by an outside Lean proof: it never halts</b><span>An open pull request (37) to DeepMind's cryptids repository proves it in Lean, and the proof was compiled here with only the standard axioms. It is their proof, on their definitions, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
-  <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.</p></div>
+  <div class="col"><p class="lede">It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>1.68&middot;10<sup>10,050</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls).</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>9</sup> steps</b><span class="small">No halt in the C simulator; 13,850 cells visited.</span></div>
@@ -319,7 +319,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 26 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 6 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -339,7 +339,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tools/py/bbtools/ctl.py</code></div></div><div><b>No closed tape language from windows up to 7</b><p><code>bbtools.ctl</code> with K = 2 to 7 closes but allows a halt (6 to 1,344 abstract halting configurations); n-gram CPS (widths 3 to 7, -H, -U) fails.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/c/tokrun.c</code></div></div><div><b>The stack map</b><p>At the 69 samples to 2.9&middot;10<sup>10</sup> steps (head in E on a 0 at the left end, c = 1110, a = 10, b = 110) the tape is <code>1^X c</code>, then either nothing (empty stack) or <code>0000 a^s1 b a^s2 b &hellip;</code>. Empty stack: X &equiv; 0 (mod 4) gives X' = 3X/2 + 2, empty (1424 &rarr; 2138, 4240 &rarr; 6362); X &equiv; 2 gives X' = X/2 + 3 with stack [(X&minus;2)/4] (76,954 &rarr; 38,480, [19,238]); 20 of 20 cases from X = 18 on. Non-empty stack, X &equiv; 0 (mod 4): X' = X/2, push X/4, top minus 1 (1072 [534] &rarr; 536 [268, 533] &rarr; 268 [134, 267, 533] &rarr; 134 [67, 133, 267, 533]); every case. Non-empty stack, X &equiv; 2: the stack is folded back into a larger X (for one entry, X' = X + 3s + 5: 12,118 [6,057] &rarr; 30,294), not decoded in general.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/c/tm.h</code> (transition counts)</div></div><div><b>Where a halt would come from</b><p>The halt is B reading a 1. B is entered from F reading a 1 (about 125 million times in 10<sup>9</sup> steps) or from A reading a 0; in all of them B read a 0.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt?</b><p>Not known. The fold of a non-empty stack, and which configurations of the map can put B on a 1, are open.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt? (this repository’s own ledger)</b><p>Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it never halts (see the verdict). From this repository's own work: the fold of a non-empty stack, and which configurations of the map can put B on a 1, are open.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>

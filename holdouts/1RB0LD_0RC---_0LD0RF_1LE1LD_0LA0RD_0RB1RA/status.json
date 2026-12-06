@@ -8,12 +8,12 @@
  "home": "../index.html",
  "source": "holdouts/1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA/status.json",
  "intro": [
-  "Nobody knows whether this six-state machine halts from blank tape. Seen from the left end, its tape is mostly two long runs of the word <code>100 / 1100</code> with a marker between them; seen from the right end, it is one long run of <code>1100</code> with about as many words, after a short disordered stretch. Its near-twin <code>1RB0LF_1LC0RD_1LA1LC_---0RE_0RB1RA_1LC1LF</code> does the same."
+  "This six-state machine was one of the holdouts left open by the bbchallenge project; an outside Rocq proof has since shown that it never halts from blank tape. Seen from the left end, its tape is mostly two long runs of the word <code>100 / 1100</code> with a marker between them; seen from the right end, it is one long run of <code>1100</code> with about as many words, after a short disordered stretch. Its near-twin <code>1RB0LF_1LC0RD_1LA1LC_---0RE_0RB1RA_1LC1LF</code> does the same."
  ],
- "asof": "Status as of 21 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
-  "<b>Decided by an outside Rocq proof: it never halts.</b> Busycoq pull request 54 (Alex Havrilla of DeepMind, 2026-11-03) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer has not yet reviewed it. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator shows none in 10<sup>9</sup>. How the disordered stretch evolves is not yet understood."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> Busycoq pull request 54 (Alex Havrilla of DeepMind, 2026-11-03) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer merged it into the BB6 branch on 27 November 2026 (commit 7e0d441), after rewriting it; the merged version was rebuilt here too. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
+  "<b>From this repository's own work alone, the question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator shows none in 10<sup>9</sup>. How the disordered stretch evolves is not yet understood."
  ],
  "claims": [
   {
@@ -78,8 +78,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. The run structure holds at the switches printed; what the disordered stretch does, and whether it can produce the halting pattern, are open.",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it never halts (see the verdict). From this repository's own work: the run structure holds at the switches printed; what the disordered stretch does, and whether it can produce the halting pattern, are open.",
    "where": ""
   }
  ],
@@ -90,7 +90,7 @@
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA 1000000000 records 100000 > rec.txt && python3 holdouts/1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA/py/shape.py rec.txt c=1100,b=100 && python3 holdouts/1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA/py/switches.py rec.txt c=1100,b=100"
  ],
  "explainer": {
-  "lede": "Nobody knows. The head shuttles between the ends, rewriting runs of <code>100 / 1100</code> into one run of <code>1100</code> and back; a trip costs about the width squared, for a few cells of growth, so the width grows like the cube root of the time.",
+  "lede": "It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. The head shuttles between the ends, rewriting runs of <code>100 / 1100</code> into one run of <code>1100</code> and back; a trip costs about the width squared, for a few cells of growth, so the width grows like the cube root of the time.",
   "facts": [
    {
     "level": "trusted",

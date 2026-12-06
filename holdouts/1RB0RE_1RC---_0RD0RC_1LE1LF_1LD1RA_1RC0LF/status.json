@@ -8,9 +8,9 @@
  "home": "../index.html",
  "source": "holdouts/1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine is one of the holdouts left open by the bbchallenge project. An exact computation finds that it halts, astronomically late; that is not yet a proof. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>Halts, by computation; not yet proved.</b> This machine is on the same orbit of the vampire family map as <a href=\"../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/explainer.html\"><code>1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</code></a>, whose orbit was run exactly to the halting rule <code>1111011</code> (with &lceil;n/2&rceil; odd) at pass 731,899,010,930, matching Thomas Reus's report. Lean proves (kernel only, <code>bb6-vampire-family/lean/Orbits.lean</code>) that the maps of the variants agree after a shift of n, so this machine's orbit meets the same contexts and the same halting entry, at its pass 731,899,010,930; the same holds for <a href=\"../1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA/explainer.html\"><code>1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA</code></a>. So the three machines halt together, at the trust level of that one computation (all 87 contexts it visits are in the proved table). A Lean proof of the halt needs one long run of the proved-sound 2-adic checker, on any of the three.",
   "<b>The question is open.</b> The run is a sequence of phases; in each, rounds (proved in Lean) move two <code>10</code>s from a stack into a growing gap of 0s, and at the end the gap is turned back into a stack about 3/2 times as large. The phase map, checked by simulation for every x ≤ 120 in the decoded cases, takes the blank-tape orbit through 63 phases, to P(1, 2,162,240,868,156,300); the next phase is in the case x ≡ 4 (mod 8) with the leading 1, which splits further by higher powers of 2 (e.g. 32i + 20 → 243i + 202) and was not decoded."

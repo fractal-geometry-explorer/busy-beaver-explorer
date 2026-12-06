@@ -10,10 +10,10 @@
  "intro": [
   "This six-state machine is a holdout of the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on: the structure of its run (two counters ticking together), the rules proved in Lean, and the open question."
  ],
- "asof": "Status as of 21 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
-  "<b>Decided by an outside Rocq proof: it halts.</b> Busycoq pull request 59 (Alk, 2026-11-06) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer has not yet reviewed it. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
-  "<b>The question is open.</b> The machine runs two binary counters off one engine, one of them with stretches of junk between its digits. It can halt only if a carry finds a 1 where it has found a 0 every time so far. No halt in the first 10<sup>11</sup> steps."
+  "<b>Decided by an outside Rocq proof: it halts.</b> Busycoq pull request 59 (Alk, 2026-11-06) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer merged it into the BB6 branch on 26 November 2026 (commit 1ff6eba), after rewriting it; the merged version was rebuilt here too. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
+  "<b>From this repository's own work alone, the question is open.</b> The machine runs two binary counters off one engine, one of them with stretches of junk between its digits. It can halt only if a carry finds a 1 where it has found a 0 every time so far. No halt in the first 10<sup>11</sup> steps."
  ],
  "claims": [
   {
@@ -114,8 +114,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts only if F reads a 1, i.e. only if after D1 (0RF) only the head finds a 1; it never has, and the layout of the junk, which would decide it, is not decoded.",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it halts (see the verdict). From this repository's own work: it halts only if F reads a 1, i.e. only if after D1 (0RF) only the head finds a 1; it never has, and the layout of the junk, which would decide it, is not decoded.",
    "where": ""
   },
   {
@@ -131,7 +131,7 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC--- 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this machine builds two binary counters that tick together, one on each side of an engine. The left one runs with clockwork regularity; the right one has stretches of junk between its digits, and that is where the open question lives. It would halt only if a carry ever found a 1 where it has always found a 0.",
+  "lede": "It halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. Started on a blank tape, this machine builds two binary counters that tick together, one on each side of an engine. The left one runs with clockwork regularity; the right one has stretches of junk between its digits, and that is where the open question lives. It would halt only if a carry ever found a 1 where it has always found a 0.",
   "facts": [
    {
     "level": "trusted",

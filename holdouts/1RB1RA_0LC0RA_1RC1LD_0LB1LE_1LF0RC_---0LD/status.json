@@ -8,12 +8,12 @@
  "home": "../index.html",
  "source": "holdouts/1RB1RA_0LC0RA_1RC1LD_0LB1LE_1LF0RC_---0LD/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; an outside Lean proof has since shown that it never halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>Decided by an outside Lean proof: it never halts.</b> DeepMind's cryptids repository proves this in Lean, and we compiled that proof here: it uses only the standard axioms, and its transition table matches this machine. It is their proof, on their definitions of a machine and of halting. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
-  "<b>The question is open.</b> The run is a sequence of rounds, each starting from <code>W (100)<sup>k</sup> 10 (110)<sup>N</sup> 111 B&gt;</code> with a short word W. Lean proves the sweep rules the rounds are built from; a symbolic run in Python checks the inner period of a round for all sizes. The round map itself is found by simulation only, and no rule that decides it is known."
+  "<b>From this repository's own work alone, the question is open.</b> The run is a sequence of rounds, each starting from <code>W (100)<sup>k</sup> 10 (110)<sup>N</sup> 111 B&gt;</code> with a short word W. Lean proves the sweep rules the rounds are built from; a symbolic run in Python checks the inner period of a round for all sizes. The round map itself is found by simulation only, and no rule that decides it is known."
  ],
  "claims": [
   {
@@ -114,8 +114,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. A proof would need the round map on (W, k, N) in closed form and then an argument about its orbit; neither is done.",
+   "title": "Does it halt from blank tape? (this repository\u2019s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided outside: an outside Lean proof shows that it never halts (see the verdict). From this repository's own work: a proof would need the round map on (W, k, N) in closed form and then an argument about its orbit; neither is done.",
    "where": ""
   }
  ],
@@ -127,7 +127,7 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RA_0LC0RA_1RC1LD_0LB1LE_1LF0RC_---0LD 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. This machine works in rounds: it keeps two runs of three-cell words, 100s on the left and 110s on the right, and in each round a small marker sweeps through the 110s, converting them in batches of 27. Round after round the numbers grow, and sometimes the 100s are all used up and the count restarts. This page runs the real machine, shows a round, and lists what is known.",
+  "lede": "It never halts: an outside Lean proof settles it (see the ledger). What follows is what this repository found on its own. This machine works in rounds: it keeps two runs of three-cell words, 100s on the left and 110s on the right, and in each round a small marker sweeps through the 110s, converting them in batches of 27. Round after round the numbers grow, and sometimes the 100s are all used up and the count restarts. This page runs the real machine, shows a round, and lists what is known.",
   "facts": [
    {
     "level": "trusted",

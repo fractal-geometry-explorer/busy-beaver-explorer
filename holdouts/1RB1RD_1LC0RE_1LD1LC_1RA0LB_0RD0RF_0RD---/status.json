@@ -8,11 +8,11 @@
  "home": "../index.html",
  "source": "holdouts/1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0RD---/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; an outside Rocq proof has since shown that it halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 18 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
-  "<b>Decided by an outside Rocq proof: it halts.</b> Busycoq pull request 93 (Alex Havrilla of DeepMind, 2026-11-17) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer has not yet reviewed it. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
+  "<b>Decided by an outside Rocq proof: it halts.</b> Busycoq pull request 93 (Alex Havrilla of DeepMind, 2026-11-17) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer merged it into the BB6 branch on 27 November 2026 (commit cff3d2d), after rewriting it; the merged version was rebuilt here too. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
   "<b>What this repository found on its own.</b> A bouncer over the 9-cell word 110101010 on the left; the slow right side is a list of blocks 1^(6j+1) 00, mostly sorted by length, through which waves of rewriting pass. Same mechanism as 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF (and probably the part03 twin).",
   "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 8 shift rules of the sweeps; the rest of the description below is observation of the run, marked as such."
  ],
@@ -91,8 +91,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. F reading 1 halts. The 5-cell closed language allows that with <code>0011x</code> on the left and any right window starting with 1.",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided outside: an outside Rocq proof shows that it halts (see the verdict). From this repository's own work: f reading 1 halts. The 5-cell closed language allows that with <code>0011x</code> on the left and any right window starting with 1.",
    "where": ""
   },
   {

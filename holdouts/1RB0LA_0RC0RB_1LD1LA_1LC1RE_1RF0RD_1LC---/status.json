@@ -8,9 +8,9 @@
  "home": "../index.html",
  "source": "holdouts/1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine is one of the holdouts left open by the bbchallenge project. An exact computation finds that it halts, astronomically late; that is not yet a proof. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 29 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>Halts, by computation; not yet proved.</b> Iterating the map exactly, the halting rule <code>1111011</code> with &lceil;n/2&rceil; odd applies at pass 731,899,010,930 (0-based, from the first E-event at step 153). That is the pass Thomas Reus reported (his Bell 731,899,010,932), so two independent programs agree. The orbit visits 87 contexts up to the halt, all already in the Lean table; a Lean proof now needs only one long run of the proved-sound 2-adic checker. Background: At each E-pass the run is a pair (context word c, block length n): n &rarr; (3n+&delta;)/2 and c &rarr; c', decided by c and n mod 4. The arithmetic is now derived from the machine and proved in Lean for every context and every n; the context is rewritten like a binary counter read from the right. Two rules halt (<code>11111</code> and <code>1111011</code> with &lceil;n/2&rceil; odd; proved). The bits &lceil;n/2&rceil; mod 2 are provably uniform over residues of n, so halting has a fixed rate of 8.9&middot;10<sup>&minus;13</sup> per pass: a halt is expected after about 1.1&middot;10<sup>12</sup> passes. No halt in the first 4.3&middot;10<sup>9</sup> passes (2<sup>18</sup> of them proved in Lean, more than 10<sup>45000</sup> steps)."
  ],

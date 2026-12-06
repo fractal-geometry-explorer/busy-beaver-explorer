@@ -10,7 +10,7 @@
  "intro": [
   "This six-state, two-symbol Turing machine, one of the holdouts left open by the bbchallenge project, <b>halts</b> when started on a blank tape, after 346,613,804,468,191,894,895,080,818,748,230,768,977,389 &asymp; 3.47&middot;10<sup>41</sup> steps. Its tape is mostly two blocks: an alternating block <code>(10)^x</code> followed by a solid block <code>1^y</code>. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>It halts.</b> The rules on A(a, b), proved in Lean (<code>halts_iff_rules</code>: the machine halts if and only if they lead from A(2, 9) to some A(a, 3)), reach A(139754396279488, 139754396279492) at visit 79,859,656,218,973: a even and b &minus; a = 4, so the next visit is A(279508792558980, 3) and the machine halts after 346,613,804,468,191,894,895,080,818,748,230,768,977,389 &asymp; 3.47&middot;10<sup>41</sup> steps. The orbit was followed in C three ways (blocks proved sound in Lean, one visit at a time in 80 segments with exact step counts, and the old runner over the last stretch), all agreeing.",
   "<b>What Lean proves.</b> The whole frame map: 6 tape shapes, 30 cases, each proved for all sizes by a symbolic run (<code>next_sound</code>), and the cases where the map is undefined halt (<code>none_halts</code>). So the machine halts from blank tape if and only if the map, iterated from the frame the run reaches after 1 steps, reaches one of those cases (<code>halts_iff</code>). By <code>native_decide</code> the first 10<sup>8</sup> frames (about 5.95&middot;10<sup>11</sup> machine steps) do not. Whether the orbit ever does is open.",
@@ -391,5 +391,7 @@
   ]
  },
  "family": "doubling between an alternating and a solid block",
- "summary": "Its tape is an alternating block followed by a solid block; the rules on A(a, b) (proved in Lean) are a doubling map, and their orbit reaches the halting case A(a, a + 4), a even, at visit 79,859,656,218,973: the machine halts after 346,613,804,468,191,894,895,080,818,748,230,768,977,389 &asymp; 3.47&middot;10<sup>41</sup> steps. Deepest run so far: no halt in 3.5&middot;10<sup>41</sup> steps."
+ "summary": "Its tape is an alternating block followed by a solid block; the rules on A(a, b) (proved in Lean) are a doubling map, and their orbit reaches the halting case A(a, a + 4), a even, at visit 79,859,656,218,973: the machine halts after 346,613,804,468,191,894,895,080,818,748,230,768,977,389 &asymp; 3.47&middot;10<sup>41</sup> steps. Deepest run so far: no halt in 3.5&middot;10<sup>41</sup> steps.",
+ "decision": "halts",
+ "decision_level": "trusted"
 }
