@@ -9,13 +9,14 @@
  "source": "holdouts/1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---/status.json",
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
-  "Mirrored and with its states renamed, this machine has the engine of 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- and the F02 two-word sweepers: a base-3 counter N with 3-cell digits at the right end (the wall of <code>110</code>s of the first look is made of its top digits), binary counters with 4-cell digits on the left, and an undecoded middle between them. The laws of N and of the binary streams are proved in Lean for every size."
+  "Mirrored and with its states renamed, this machine has the engine of 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- and the F02 two-word sweepers: a base-3 counter N with 3-cell digits at the right end (the wall of <code>110</code>s of the first look is made of its top digits), binary counters with 4-cell digits on the left, and a middle between them that is the stage layout of the family. The laws of N and of the binary streams are proved in Lean for every size."
  ],
- "asof": "Status as of 16 November 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>The question is open.</b> No halt in LONGRUN_STEPS steps of the C simulator; Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and the laws of the outer parts of the tape for every size.",
+  "<b>Followed much further (trusted).</b> The middle is the stage layout of the family; the stage law follows the run through 365 stages, about 10<sup>280</sup> events, with no halt (every event run cell by cell follows the law; the law is proved in Lean only for siblings with a different E1).",
   "<b>Where a halt would come from.</b> Only F1 halts and F is entered only from D reading 1 (<code>0LF</code>), millions of times (3,571,420 in 10<sup>8</sup> steps), always with a 0 left of D. The rare transition is E1 (66 times in 10<sup>8</sup> steps), the counterpart of the rare D1 events of its relative.",
-  "<b>What is missing.</b> The rules of the middle part, and an invariant explaining why D never reads 1 next to a 1."
+  "<b>What is missing.</b> The stage law in Lean for this table, the changes of stage, and an invariant explaining why D never reads 1 next to a 1."
  ],
  "claims": [
   {
@@ -85,9 +86,21 @@
    "where": "<code>holdouts/related.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in about 10<sup>280</sup> events (stage law)",
+   "text": "Mirrored and renamed, the table is 1RB0LE_1LC0RE_0RA0LD_1LA1RB_0LC0RF_0LC---. The family's stage follower runs 10<sup>8</sup> steps cell by cell, then follows 365 stages of the stage layout (base-3 words parted by <code>1010</code>, an event cell, the chain of binary words): about 10<sup>280</sup> events, no halt; 5,639 consecutive pairs of events run cell by cell follow the ported Lean law <code>chain_event</code> and none fail it; 24,310 spot-check events, 0 mismatches; every change of stage is run cell by cell. The law is proved in Lean for siblings whose D1, E1 and F0 differ, so here it is observed, and events inside a jump are not run.",
+   "where": "<code>stagerun.py</code> of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---, log <code>stagerun/stagerun_365.txt</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The block-cycle accelerator does not apply",
+   "text": "The blockjump accelerator of 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- makes jumps of only about 3,000 steps here (87 jumps to 3&middot;10<sup>7</sup> steps): it assumes one return state per entry state on each side, and the base-3 counter N returns in A without a carry and in D with one.",
+   "where": "<code>py/blockjump</code> of 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Needed: the rules of the middle part and of the rare E1 events, then why D never reads 1 next to a 1.",
+   "text": "Not known. Needed: the stage law in Lean for this table, the changes of stage and the rare E1 events, then why D never reads 1 next to a 1.",
    "where": ""
   },
   {
@@ -105,8 +118,13 @@
   "gcc -O2 -o vislaws holdouts/1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---/c/vislaws.c && ./vislaws 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- 43905102 R 126 3"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this machine runs a base-3 counter at its right end and binary counters at its left, both proved in Lean, with a middle part between them that nobody has decoded yet. This page runs the real machine in your browser and lists what is known.",
+  "lede": "Nobody knows. Started on a blank tape, this machine runs a base-3 counter at its right end and binary counters at its left, both proved in Lean, with the stage layout of its family between them, followed by an observed law to about 10<sup>280</sup> events with no halt. This page runs the real machine in your browser and lists what is known.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "10<sup>280</sup> events",
+    "text": "No halt over 365 stages followed by the family's stage law, every event run cell by cell matching it."
+   },
    {
     "level": "trusted",
     "value": "1.23&middot;10<sup>10</sup> steps",
@@ -129,8 +147,8 @@
    },
    {
     "level": "open",
-    "value": "The middle",
-    "text": "Where the time goes and the rare events start; not decoded."
+    "value": "The stage law",
+    "text": "Observed here; proved in Lean only for siblings with a different E1."
    }
   ],
   "presets": [
@@ -149,6 +167,15 @@
     "html": [
      "<p>Mirror the tape and rename the states (C, A, B, E, D, F as A, B, C, D, E, F): the table becomes 1RB0LE_1LC0RE_0RA0LD_1LA1RB_0LC0RF_0LC---, which shares the prefix 1RB0LE_1LC0RE_0RA0LD_1LA with 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- and the F02 two-word sweepers. So it is the same cascade of counters, seen in a mirror: the base-3 counter at the right end and the binary streams on the left. The crossing profile (<code>c/cross.c</code>, 10<sup>9</sup> steps, cells -46 to 192):</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><tr><th>cells at 10<sup>9</sup> steps</th><th>crossings</th><th>part</th></tr><tr><td>about 149 to 191</td><td>×1/3 every 3 cells going right (6,052,568 at 149, 2,017,523 at 152 … 1 at 191)</td><td><b>N</b>, a base-3 counter, 15 digits</td></tr><tr><td>62 to 149</td><td>up to 36 million, no simple pattern</td><td>the <b>middle</b>, not decoded</td></tr><tr><td>22 to 62</td><td>×2 every 4 cells going right (1,883 at 22 … 1,563,086 at 62)</td><td>binary counters with 4-cell digits</td></tr><tr><td>-46 to 22</td><td>a few hundred, falling to 1 at the left end</td><td>runs of <code>01</code> growing at rare left-end events</td></tr></table></div>"
+    ]
+   },
+   {
+    "id": "stages",
+    "eyebrow": "Trusted",
+    "heading": "The middle is the stage layout",
+    "html": [
+     "<p>Mirrored and renamed, the table is 1RB0LE_1LC0RE_0RA0LD_1LA1RB_0LC0RF_0LC---, and the stage follower of the two-word sweeper family runs on it unchanged: after 10<sup>8</sup> steps the middle has the stage layout (base-3 words parted by <code>1010</code>, an event cell in state A on a 0, the chain of binary words), and the run was followed through 365 stages, about 10<sup>280</sup> events, with no halt. 5,639 consecutive pairs of events run cell by cell follow the ported Lean law and none fail it; 24,310 spot-check events, 0 mismatches.</p>",
+     "<p>The law is proved in Lean for siblings whose D1, E1 and F0 differ from this table's, so here it is observed, not proved, and the events inside a jump are not run one by one.</p>"
     ]
    },
    {
@@ -180,8 +207,8 @@
     "eyebrow": "Open",
     "heading": "What is left",
     "html": [
-     "<ul><li>Decode the middle (cells 62 to 149 at 10<sup>9</sup> steps).</li><li>Why D never reads 1 with a 1 to its left (millions of times per 10<sup>8</sup> steps): a local invariant that no CTL window up to 8 cells captures; it should follow from the decoded layout.</li></ul>",
-     "<ul><li>Direct C simulation (<code>c/longrun.c</code>): 30,000,000,000 steps, no halt; at the end cells -50 to 213 (264 cells), 118 ones.</li><li>No macro-level accelerator: the time is spent in the undecoded middle.</li></ul>"
+     "<ul><li>(Done: the middle is the stage layout.) The stage law in Lean for this table.</li><li>Why D never reads 1 with a 1 to its left (millions of times per 10<sup>8</sup> steps): a local invariant that no CTL window up to 8 cells captures; it should follow from the decoded layout.</li></ul>",
+     "<ul><li>Direct C simulation (<code>c/longrun.c</code>): 30,000,000,000 steps, no halt; at the end cells -50 to 213 (264 cells), 118 ones.</li><li>Stage law (December 2026): 365 stages, about 10<sup>280</sup> events, no halt.</li></ul>"
     ]
    },
    {
@@ -208,5 +235,5 @@
   ]
  },
  "family": "F02 engine with a different D1/F path: counters behind a growing middle",
- "summary": "The mirror image of a relative of 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---: a base-3 counter at the right end and binary counters at the left (both proved in Lean for every size), with an undecoded middle. Accelerated run: no halt in 1.23e10 steps."
+ "summary": "The mirror image of a relative of 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---: a base-3 counter at the right end and binary counters at the left (both proved in Lean for every size), with the stage layout of the family in the middle. Stage law (observed for this table): no halt in about 1e280 events."
 }

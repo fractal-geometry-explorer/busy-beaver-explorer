@@ -15,7 +15,10 @@ bbchallenge id 55410. One of the six-state holdouts whose halting from blank tap
 
 Open. Proved in Lean (kernel): the halting configurations and the first 10,000 steps (`lean/Blank.lean`, 10^7 with
 `native_decide`), and the laws of two of the three parts of the tape for every size (`lean/Counter.lean`,
-`lean/Stream.lean`, below). Not decoded: the middle part of the tape. C: no halt in 30,000,000,000 steps.
+`lean/Stream.lean`, below). Trusted (6 December 2026): the middle is the stage layout of the two-word sweeper family,
+as in its relative 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---, and with the stage law the run was followed through 365
+stages, about 10^280 events (so at least that many steps), with no halt (section "The middle is the stage layout").
+Before: 1.23·10^10 steps of the run-length accelerator, 3·10^10 steps of C.
 
 ## What it does
 
@@ -53,14 +56,41 @@ is E1 (`1LA`, the renamed D1 = `1RB`): 66 times in 10^8 steps, the counterpart o
 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---. `holdouts/related.json` already notes that most of this machine's
 configurations in its first 10^7 steps also occur, mirrored, in the run of that machine.
 
+## The middle is the stage layout (December 2026)
+
+Mirrored and renamed (C, A, B, E, D, F as A, B, C, D, E, F), this machine is
+1RB0LE_1LC0RE_0RA0LD_1LA1RB_0LC0RF_0LC---, and the stage follower of the family runs on that table unchanged:
+
+```sh
+python3 holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/stagerun.py 1RB0LE_1LC0RE_0RA0LD_1LA1RB_0LC0RF_0LC--- 100000000 1000
+```
+
+It runs 10^8 steps cell by cell, then finds the event cell (state A on a 0, base-3 words parted by `1010` on one side,
+the chain of binary words on the other), runs every event of each stage cell by cell and checks it against the
+ported Lean law (`chain_event`), jumps over many events by the law iterated with random spot checks, and runs every
+change of stage cell by cell. Stopped by a 25-minute limit at stage 365 (`stagerun/stagerun_365.txt`): about 10^280
+events, no halt; 5,639 consecutive pairs of events run cell by cell follow the law and none fail it; 24,310
+spot-check events, 0 mismatches. The mirror and the renaming are exact, so these are this machine's steps.
+
+What this rests on is weaker than for the relative: the law was proved in Lean for siblings whose D1, E1 and F0
+differ from this table's (here, renamed, D1 = `1RB`, E1 = `0RF` then F0 = `0LC`), so for this table it is an
+observed law, checked on every event run cell by cell and on the spot checks, and the events inside a jump are not
+run. A halt inside a jumped event that no check sampled is not excluded.
+
+**Blockjump does not apply here.** The block-cycle accelerator of
+1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- (`py/blockjump` of that machine, with the table made a parameter) made
+jumps of only about 3,000 steps (87 jumps to 3·10^7 steps, no faster than direct simulation): it assumes that
+each side returns the head in one state per entry state, and the base-3 counter N returns in A without a carry and in
+D with one, so the first block of N's side fails on the fifth visit at every hub tried.
+
 ## How far it was run
 
 - Direct C simulation (`c/longrun.c`): 30,000,000,000 steps, no halt; at the end cells -50 to 213 (264 cells), 118 ones.
-- No macro-level accelerator: the time is spent in the undecoded middle.
+- Stage law (December 2026, above): 365 stages, about 10^280 events, no halt.
 
 ## Open questions
 
-- Decode the middle (cells 62 to 149 at 10^9 steps).
+- (Done: the middle is the stage layout.) The stage law in Lean for this table (renamed E1 = `0RF`, F0 = `0LC`).
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 

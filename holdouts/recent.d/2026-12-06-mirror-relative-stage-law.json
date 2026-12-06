@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "The mirror relative follows the stage law to 10^280 events",
+ "text": "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---, mirrored and renamed, runs under the stage follower of the two-word sweeper family unchanged: its undecoded middle is the stage layout, and the run was followed through 365 stages, about 10^280 events, with no halt (before: 1.23e10 steps). Every event run cell by cell matches the ported law; the law is proved in Lean only for siblings with a different E1. The blockjump accelerator does not apply: the base-3 counter's carry returns break its one-return-per-entry-state assumption.",
+ "rests": "stage law observed for this table (ported Lean law of siblings, every event run cell by cell checked, spot checks)",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+ ]
+}
