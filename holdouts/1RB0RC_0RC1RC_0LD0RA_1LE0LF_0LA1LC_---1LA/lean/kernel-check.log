@@ -1,0 +1,11 @@
+Kernel-only check of nonhalt_kernel (check_kernel.sh, the same steps run as the longrun job
+1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA-kernel-check), Lean 4.34.0, 6 December 2026, 4 cores:
+55 part files (2,125 pieces of at most 5,000 executor moves, 10,819,765 moves), 05:54 to 07:06 UTC (72 minutes).
+KR8_00.lean alone: 195 s (201,007 moves).
+
+== KRules.lean (34 s)
+== KArrive.lean (1 s)
+== KPeriod.lean (1 s)
+== KReplay.lean (1 s)
+== KAxioms.lean (0 s)
+'H65826.nonhalt_kernel' depends on axioms: [propext, Quot.sound]

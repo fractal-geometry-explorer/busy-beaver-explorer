@@ -46,8 +46,21 @@ PAIRS = [
     ("1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---", "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---"),
     ("1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---", "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---"),
 ]
-# how far the two runs' block lists were compared (start_twins_check.py, or data/f05_run.json for hybrid2 runs)
+# how far the two runs' block lists were compared (start_twins_check.py, or data/f05_run.json for hybrid2 runs;
+# 10^600 with fast.py on 6 December 2026)
 REACH = {"1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---": "22"}
+DEFAULT_REACH = "600"
+# Pairs whose runs part later: RoundGood is false at some left-end event of the start-A run, so `halt_together`
+# holds but its condition does not, and the two machines are separate questions.  The Lean file is still written
+# (the theorem is true); the records say the condition fails.  Found by comparing the block lists at every left-end
+# event with py/fast.py (and hybrid.py): (left-end event, start-A step, start-A lists before/after, start-C lists).
+PARTED = {
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---": {
+        "event": 983, "step": "2.3&middot;10<sup>335</sup>", "step_md": "2.3·10^335",
+        "a": ("[4, 8, 223624, 2351242, ...]", "[223588, 2351026, 202007938, ...]"),
+        "c": ("[20, 8, 223624, 2351242, ...]", "[16, 223572, 2350954, 202007578, ...]"),
+    },
+}
 NX, NY = 284, 1241          # frame-A steps to the fourth left-end event from A and from C
 FUEL = 10000
 
@@ -435,12 +448,14 @@ def event_table_html(x, y):
 
 def records(x, y):
     import json
-    e = REACH.get(x, "200")
+    e = REACH.get(x, DEFAULT_REACH)
+    pt = PARTED.get(x)
     lean = f"holdouts/{x}/lean/StartTwin.lean"
     for m, other in ((x, y), (y, x)):
         claim = {
-            "level": "kernel", "tag": "F05-start-twin",
-            "title": "One question with its start twin " + other,
+            "level": "trusted" if pt else "kernel", "tag": "F05-start-twin",
+            "title": (f"Its start twin {other} parts at about {pt['step']} steps" if pt
+                      else "One question with its start twin " + other),
             "text": (f"<code>{x}</code> and <code>{y}</code> are one frame-A table started in A and in C. At their fourth "
                      f"left-end event (step {NX} from A, {NY} from C) the block lists are [16] and [32]: the second tape "
                      f"is the first with the word (10)<sup>16</sup> inserted in the first block. <code>event_rel</code> "
@@ -449,7 +464,16 @@ def records(x, y):
                      f"next) keeps the word inside the first block, wherever it sits there (<code>RoundGood</code>, a "
                      f"condition on one run's left-end events), the two machines halt together. The condition fails only "
                      f"if a round uses up the start-A run's first block; the two runs' block lists agree at every "
-                     f"left-end event to 10<sup>{e}</sup> steps, and the coupling holds cell by cell for 10<sup>10</sup> steps."),
+                     f"left-end event to 10<sup>{e}</sup> steps, and the coupling holds cell by cell for 10<sup>10</sup> steps." + (f" <b>For this pair the condition fails.</b> The start-A run's first block is 4 from the seventh "
+                       f"left-end event on; at left-end event {pt['event']} (start-A step about {pt['step']}) block 2 runs "
+                       f"out and uses up the first block: the start-A list goes {pt['a'][0]} &rarr; {pt['a'][1]}, while the "
+                       f"start-C list goes {pt['c'][0]} &rarr; {pt['c'][1]}. From there the two runs differ, so "
+                       f"<code>halt_together</code> gives nothing and the two machines are separate questions "
+                       f"(<code>py/fast.py</code>, checked with <code>py/hybrid.py</code>)." if pt else
+                       f" The condition is not local: it says that block 2 of the start-A run never runs out while the first "
+                       f"block is small (4 to 8) and block 2 has one of a few bad residues mod 18, a question about the "
+                       f"residues and drifts made at merges over the whole run (EQUIVALENCES.md). One pair of the seven "
+                       f"does part, at about 2.3&middot;10<sup>335</sup> steps.")),
             "where": f"<code>halt_together</code>, <code>event_rel</code>, <code>good_of_lists</code>, <code>{lean}</code>; "
                      f"<code>TM.good_of_rounds</code>, <code>tools/lean/TM/Rounds.lean</code>; "
                      f"<code>TM.halts_iff_of_good</code>, <code>tools/lean/TM/Insert.lean</code>; "
@@ -470,26 +494,38 @@ def records(x, y):
                    f"every place in it and every tape after it. <code>halt_together</code> says the two machines halt "
                    f"together if every round of the start-A run keeps the word inside the first block "
                    f"(<code>RoundGood</code>, checked round by round with <code>TM.good_of_rounds</code>). That fails "
-                   f"only if a round uses up the start-A run's first block. In the runs the lists agree for 10<sup>{e}</sup> "
-                   f"steps, and on random block lists every failure was of exactly that kind.</p>"]}
+                   f"only if a round uses up the start-A run's first block. " + (
+                       f"For this pair that happens: the start-A run's first block is 4 from the seventh left-end "
+                       f"event on, and at left-end event {pt['event']} (start-A step about {pt['step']}) block 2 runs "
+                       f"out and takes the first block with it. The start-A list goes {pt['a'][0]} &rarr; {pt['a'][1]}, "
+                       f"the start-C list {pt['c'][0]} &rarr; {pt['c'][1]}, and the two runs differ from there on. "
+                       f"So the two machines are separate questions after all.</p>" if pt else
+                       f"In the runs the lists agree for 10<sup>{e}</sup> steps, and on random block lists every failure "
+                       f"was of exactly that kind.</p>")]}
         sp = os.path.join(ROOT, m, "status.json")
         spec = json.load(open(sp))
+        old = [n for n, c in enumerate(spec["claims"]) if c.get("tag") == "F05-start-twin"]
         cl = [c for c in spec["claims"] if c.get("tag") != "F05-start-twin"]
-        k = max([n + 1 for n, c in enumerate(cl) if c.get("tag") in ("F05", "F05-twin")] or [min(3, len(cl))])
+        k = old[0] if old else max([n + 1 for n, c in enumerate(cl) if c.get("tag") in ("F05", "F05-twin")]
+                                   or [min(3, len(cl))])
         spec["claims"] = cl[:k] + [claim] + cl[k:]
+        old = [n for n, q in enumerate(spec["explainer"]["sections"]) if q.get("id") == "f05-start-twin"]
         ss = [q for q in spec["explainer"]["sections"] if q.get("id") != "f05-start-twin"]
-        k = max([n + 1 for n, q in enumerate(ss) if q.get("id") in ("f05", "f05-twin")] or [0])
+        k = old[0] if old else max([n + 1 for n, q in enumerate(ss) if q.get("id") in ("f05", "f05-twin")] or [0])
         spec["explainer"]["sections"] = ss[:k] + [sec] + ss[k:]
         note = (f"<b>Start twin.</b> Proved in Lean to share one question with <code>{other}</code> (the same table "
                 f"from another start), under a condition on the block lists of one run.")
-        spec["verdict"] = [v for v in spec.get("verdict", []) if not v.startswith("<b>Start twin.</b>")] + [note]
+        if pt:
+            note = (f"<b>Start twin that parts.</b> The same table as <code>{other}</code> from another start; the two "
+                    f"runs agree up to about {pt['step']} steps and then differ, so they are separate questions.")
+        spec["verdict"] = [v for v in spec.get("verdict", []) if not v.startswith("<b>Start twin")] + [note]
         line = f"python3 {SHARED}/py/gen_starttwins.py --check    # the start relation and the first rounds"
         spec["check"] = [c for c in spec.get("check", []) if "gen_starttwins.py" not in c] + [line]
         with open(sp, "w") as f:
             json.dump(spec, f, indent=1, ensure_ascii=False)
             f.write("\n")
         block = "\n".join([
-            "<!-- F05 start twin -->", "", "## Start twin: one question with " + other, "",
+            "<!-- F05 start twin -->", "", ("## Start twin that parts: " if pt else "## Start twin: one question with ") + other, "",
             f"[`{x}`](../{x}/README.md) and [`{y}`](../{y}/README.md) are one frame-A table started in A and in C. "
             f"From the fourth left-end event on (step {NX} from A, {NY} from C), the start-C run's block list is the "
             f"start-A run's with the first block 16 longer, so its tape is the other with the word `(10)^16` inserted "
@@ -498,8 +534,13 @@ def records(x, y):
             f"`halt_together` in [`lean/StartTwin.lean`](../{x}/lean/StartTwin.lean) (kernel; `event_rel` is the lemma "
             f"about block lists, `TM.good_of_rounds` in `tools/lean/TM/Rounds.lean` joins the rounds): if every round "
             f"of the start-A run keeps the word inside the first block (`RoundGood`), the two machines halt together. "
-            f"That fails only if a round uses up the first block; the two runs' block lists agree at every left-end "
-            f"event to 10^{e} steps. See also [EQUIVALENCES.md](../EQUIVALENCES.md).", "",
+            f"That fails only if a round uses up the first block; " + (
+                f"**for this pair it does**: the start-A first block is 4 from the seventh left-end event on, and at "
+                f"left-end event {pt['event']} (start-A step about {pt['step_md']}) block 2 runs out and uses it up "
+                f"(start-A {pt['a'][0]} → {pt['a'][1]}, start-C {pt['c'][0]} → {pt['c'][1]}). The runs differ "
+                f"from there on, so the two machines are separate questions. " if pt else
+                f"the two runs' block lists agree at every left-end event to 10^{e} steps. ") +
+            "See also [EQUIVALENCES.md](../EQUIVALENCES.md).", "",
             "<!-- end F05 start twin -->"])
         q = os.path.join(ROOT, m, "README.md")
         text = open(q).read()

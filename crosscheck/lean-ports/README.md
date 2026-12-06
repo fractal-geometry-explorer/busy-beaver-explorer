@@ -40,6 +40,32 @@ No mismatch so far. Every row compares Lean's own evaluation of the map with the
 | 1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB | `nxt` (lean/Era.lean) | c/erarun.c (10^10 eras) | the list after each of the first 300,000 eras | 0 | `erarun_110453.py` |
 | 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA, 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE, 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD, 1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE, 1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE | `mapc` (lean/Map.lean), `next` (lean/Round.lean), `next` (lean/Macro.lean), `f` (lean/Map.lean), `next` = `ph` (lean/Phase1.lean) | tools/c/redmaps.c (GMP; the long orbit runs of all five, 3·10^7 map steps for the fourth) | the state before each of the first 20,000 map steps, each machine; for the fifth only the first 31 steps (see note 5) | 0 | `redmaps_lean.py` |
 | 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE | `pstep` (lean/Macro.lean) | `closed` in py/macro.py (position and step count; `macro.py far 1e5`) | `pstep n` for every n <= 100,000 (position, steps, halts); the first 3,000 rounds of the orbit of 4 | 0 | `pstep_50372.py` |
+| 1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB--- | `bounceM`, `runM` (lean/Model.lean) | `bounce_lean` and `jump` in py/model.py (behind skip.py, cycle.py, aphase.py, rightpart.py: 1.9·10^10 rounds) | every bounce of the orbit to 50,000; 20,000 random single bounces (1,564 halts); 19,160 jumps of 2 to 2,000 bounces | 0 | `model_40361.py` |
+| 1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB and 1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC | `f`, `cost`, `orb` (lean/Map.lean of each) | `rule` and `hmap` in py/holemap.py (30,000 map steps) | 22,500 rule-table entries each (50 and 150 halting); the orbit at every n to 30,000 (N with about 1,850 digits) | 0 | `holemap_pair.py` |
+| 1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA | `next` (lean/Blocks.lean) | `nxt2` in py/blockmap.py (10^8 frames; the reference of the zigzag C run) | the frame after every map step to 20,000 and every 1,000th to 2·10^6 (21,980 frames); one step from 30,000 random frames (5,537 critical) | 0 | `blockmap_15414.py` |
+| 1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD | `mstep`, `orbit` (lean/MapThm.lean) | `step` and the accelerated `orbit` in py/samplemap.py (10,000 rounds) | 435 orbit samples to round 30; 39,953 accelerated states to round 10,000; 28,800 grid values; 17,940 B-phase shortcuts | 0 | `samplemap_26350.py` |
+| 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB | `emap`, `ostep` (lean/Map.lean, lean/Orbit.lean) | `step` in py/emap.py (`far`, 10^6 map steps) | 40,000 grid values; 2,580 orbit points from (4, 124, 9008) to E-step 60,000, the run's start among them | 0 | `emap_48788.py` |
+| 1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA--- | `F`, `orbit` (lean/Cascade.lean) | c/cascade.c (6·10^10 rounds) | the list after every map step to 10^5 and every 1,000th to 10^7 (109,900 lists) | 0 | `cascade_95916.py` |
+| 1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE | `F` (lean/Map.lean) | c/fast.c (10^11 operations) | every visit to 20,000 and every 100th to 60,000 (20,400 visits) | 0 | `fast_21883.py` |
+| 1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC | `op`, `opIter` (lean/Doubling.lean) | c/odo.c (10^11 operations, 54 resets) | every visit to 10^5 and every 100th to 5·10^6 (149,000 visits) | 0 | `odo_50923.py` |
+| 1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD | `nxt`, `orbit` (lean/Model.lean) | c/xyz.c (9,500 rounds; bulk rules as whole runs) | 118,158 jump states (from the start and 40 jumps from each of 3,000 random states), each one a state Lean's `nxt` passes; 10 round values | 0 | `xyz_28830.py` |
+| 1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC | DeepMind's `next` (lean/DMMap.lean) | `F` in py/map.py (3·10^8 iterations) | 102,900 orbit states (every one to 10^5, every 1,000th to 3·10^6); 69,620 single steps (59 halting) | 0 | `dmmap_113170.py` |
+| 1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC | DeepMind's `next` iterated over a round (lean/DMMap.lean) | `next_round` in py/roundmap.py (10^6 rounds) | 27 rounds of the orbit (3·10^7 DM steps); 42,500 single rounds (497 halting) | 0 | `roundmap_135376.py` |
+| 1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE | `next` = `phase 1`, `orbit` (lean/Orbit.lean) | `step` in py/orbit.py, a closed form (10^6 rounds) | 204,992 single rounds (every N from 8 to 200,000 and 5,000 random N of up to 4,000 bits; 14 halting); 5,000 rounds of the orbit (N of 3,351 bits) | 0 | `orbit_167198.py` |
+| 1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC | `next`, `orbit` (lean/Round.lean) | `orbit` in py/orbit.py (10^6 rounds) | `orbit N` for every N to 2,000 and N = 10^4, 3·10^4, 10^5, 3·10^5 | 0 | `round_91443.py` |
+| 1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB | `next`, `orbit` (lean/Macro.lean) | `next_` in py/orbit.py (the fuel criterion, 138 applications) | 160,000 grid values; 30,000 orbit steps | 0 | `macro_48709.py` |
+| 1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA | `next`, `orbit` (lean/Map.lean) | `nxt` and the stretch-accelerated `orbit` in py/map.py (four budgets) | 321,239 single maps and stretches; 61 cycles of the orbit (3·10^7 map steps) | 0 | `map_74998.py` |
+| 1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE | `next`, `orbit` (lean/Map.lean) | `nxt` and the jumping `orbit` in py/map.py (four budget ends) | 129,600 grid values (11,091 stuck, 87 halting); 138 orbit states with a <= 3 (3·10^7 rounds) | 0 | `map_20053.py` |
+| 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB | `emap`, `orbit` (lean/Map.lean) | c/emap.c (40,000 epochs; drain runs at once) | 119,547 jump states (from D(3, 0) and 40 jumps from each of 3,000 random states), Lean after exactly the C program's step count; 12 epoch values | 0 | `emap_132148.py` |
+| 1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD | `F` (lean/Collatz.lean) | c/doucette.c (3·10^6 terms, multi-precision) | every term to 20,000 and every 1,000th to 3·10^5 (low 64 bits, bit length, largest v so far) | 0 | `doucette_101957.py` |
+| 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF | `mstep`, `mcost` (lean/Macro.lean, lean/Reduce.lean) | c/sweeps.c (10^11 sweeps) | every sweep to 200,000 (step count, block count, first three blocks) and the final block list | 0 (see note 7) | `sweeps_141594.py` |
+| 1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD | `roundMap`, `orbit` (lean/Reduction.lean) | `tail_map` in py/zonemap.py and the table py/gentab.py writes for c/r3orbit.c (2^32 rounds) | 53,661 table entries of the first 20,000 rows (17,887 tails, 12 halting), Lean against tail_map and the table against tail_map; the orbit from (11, empty tail) for 40,000 rounds | 0 | `zonemap_176107.py` |
+| 1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC | `stepMap` (lean/Reduction.lean); `mstepN`, `morbit` (lean/Model.lean) | `step_map` in py/zonemap.py (40,000 steps); `stepN` in py/stackmodel.py (3·10^6 steps) | every step of the step map to 40,000; the model orbit at every step to 20,000 and every 100th to 3·10^5 (22,800 states) | 0 | `stepmap_3292.py` |
+| 1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD | `next` (lean/Wave.lean) | `cycle` in py/model.py (10^7 cycles) | the digit list after every cycle to 10^5 and every 1,000th to 3·10^6 (102,900 lists); one cycle from 50,000 random lists | 0 | `wave_100296.py` |
+| 1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA | `phase`, `phaseSteps` (lean/Resets.lean); `fd` (lean/DigitMap.lean) | `step` in py/m7map.py (level 1, 2177 phases); py/orbitfast.py (the orbit of 22, 10^8 steps) | 61,995 phase-table entries with their step counts (28,005 more are `none` in Lean); all 2,177 phases of level 1 with the summed step count (n to 772 digits); the digit orbit of 22 for 10^5 steps (every r, x mod 10^20 at every 1,000th) | 0 | `phase_66813.py` |
+| 1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD | `bounceM`, `runM` (lean/Counter.lean, lean/Model.lean) | `bounce` and `jump` in py/model.py (`far`, about 10^89 bounces) | every bounce of the orbit to 20,000; 1,415 jumps of 1 to 1,000 bounces (at orbit states to 2,000); 50,000 random single bounces (617 halt, 19,619 stuck) | 0 | `gaps_58767.py` |
+| 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- | `ordinary` (lean/Macro.lean) | `step` in py/counters.py (longrun.py: 10^8 visits; accel.py: 10^1757) | every visit of the run to 3·10^5 and 88,374 random lists: `none` exactly at the 24,476 rebuilds, the same list at the 363,898 ordinary visits | 0 | `counters_16609.py` |
+| 1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA (Antihydra) and 1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA | `nxt`, `orbit` (lean/Macro.lean); `next`, `orbit` (lean/Macro.lean, lean/Reduction.lean) | `nxt` in py/walk.py (10^6 walk steps); the loop of py/orbit.py (10^5 rounds) | every point of both walks to 3·10^5 (exact to 3,000, then mod 10^12 with parity and counter exact; numbers to about 53,000 digits); `orbit 2000` evaluated directly | 0 | `antihydra_pair.py` |
 
 Notes.
 
@@ -63,6 +89,35 @@ Notes.
    run (`py/accel.py`, 10^210 steps) is a machine simulator with proved jumps, not a port of the Lean event map, so
    comparing them is an engine cross-check. 1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---: its Lean folder does not
    build with this toolchain (undefined `initialize_TM_MacroRules`). The vampire family (O1 to O4) is parked.
+7. **Finding (harmless): c/sweeps.c of 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF counts one step too few.** It
+   starts its count at 6 at the first gap, which the machine reaches after 7 steps (`init_gap`, kernel; a direct run
+   agrees: the end of sweep 0 is step 33, sweeps.c says 32). Every later count carries the same offset, so its bound
+   "no halt in 1.95·10^22 steps" is one step short of what was run: conservative, nothing to retract.
+   `sweeps_141594.py` compares the C count plus one.
+8. Normal forms and correspondences, each an equality of tapes or of the maps' own coordinates, stated in the
+   script's docstring: Lean's block lists may end in empty blocks (`blk (L ++ [0]) = blk L`) that blockmap.py drops
+   (`blockmap_15414.py`); DeepMind's states A(a, b), B(a, b, c) against map.py's lists, with the intermediate
+   A(a, 0) stepped over (`dmmap_113170.py`); the nodes `rs n` of Lean's orbit that fast.c folds into its visits
+   (`fast_21883.py`); stackmodel.py keeps the top of its stack last (`stepmap_3292.py`); Antihydra's variant writes
+   Z k as (k - 1, -1) in py/orbit.py (`antihydra_pair.py`). Where a port prints only statistics (cascade.c, xyz.c,
+   emap.c, doucette.c) the script compiles a copy with one added print line and checks with difflib that nothing
+   else changed; where a Python orbit loop is inline (samplemap.py, both map.py, orbit.py of the variant) it is
+   transcribed line for line.
+9. 1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD: on random gap lists where the scan runs off the end of the list,
+   model.py's `bounce` raises an error and Lean's `bounceM` says `stuck`; both stop the run, and the run never
+   gets there. 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---: Lean proves only the ordinary visits (`ordinary` is
+   `none` at the rebuilds, and the script checks that it is `none` exactly there); counters.py's rebuild rules and
+   its step counts were checked against the machine (README of the machine), not against Lean.
+10. Out of scope in batch 3, with the reason (engines are cross-checked elsewhere, not ported maps):
+    the deepest bounds of both Antihydras (region-memo engine regaccel.py; `antihydra_pair.py` tests only their
+    walks); 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE (lean/TimerMap.lean is arithmetic on a fitted timer map; the
+    deep runs are msim.c and the condition-macro engine); 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD (lean/Edge.lean
+    is a closed tape language, chain.py has no Lean counterpart) and its two siblings ending ---0RC and ---1RE (no
+    Lean map); 1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA and 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- (their
+    Sweeps.lean files are rule theorems, the runs are macro4.py, msim.c and regaccel.py);
+    1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD (c/orbit.c and c/yorbit.c simulate the machine on run-length tapes,
+    not DeepMind's map); the machines run by mrun.c and reduced.c (macro simulators);
+    1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA (no deep bound rests on its map).
 
 ## Running
 
@@ -77,3 +132,6 @@ Each script prints one line per machine with the count of inputs compared and of
 mismatches, if any). Building a machine's Lean folder takes from half a minute to seven minutes; run the builds one
 after another (each `check.sh` also rebuilds the shared `tools/lean/out`). The longest tests here take about 25 minutes
 (`redmaps_lean.py` with all five maps; pass map names, e.g. `redmaps_lean.py 20000 re0,re1`, to split it).
+`antihydra_pair.py 300000` (its row in the table) took 40 minutes, so its default is 10^5; `sweeps_141594.py` takes 15
+minutes. One `#eval` over very many inputs slows down more than linearly, so `counters_16609.py` sends its inputs
+to Lean in chunks of 20,000.

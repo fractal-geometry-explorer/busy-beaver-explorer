@@ -1,7 +1,9 @@
 # 1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA
 
-bbchallenge id 65826. **It does not halt: Lean theorem `nonhalt` (`lean/Replay.lean`), level native** (the kernel
-plus two long computations and twelve short ones evaluated by `native_decide`). From step 1,818,198,163,340,705 on, the run is a *growth cycle*: the
+bbchallenge id 65826. **It does not halt: Lean theorem `nonhalt_kernel` (`lean/KReplay.lean`), level kernel**: the
+same proof as `nonhalt` (`lean/Replay.lean`, the kernel plus two long computations and twelve short ones evaluated
+by `native_decide`), with every computation checked by the Lean kernel alone; axioms `propext` and `Quot.sound` only
+(see *Kernel-only proof* below). From step 1,818,198,163,340,705 on, the run is a *growth cycle*: the
 configuration
 
     C(r) = E> 0 (1011001)^59 1011 00000 1101100110110 (011)^16 001101100110 (011)^r        (rest of the tape blank)
@@ -18,6 +20,8 @@ What rests on what:
 * the cycle (`grow_cyc`: C(65 + 2x) reaches C(65 + 2(x + 160,521,464)) for every x) and the arrival (`reach_cyc`: blank
   tape reaches C(16,797,709)): two runs of that executor, 5.6 and 5.0 million moves, and one run for each of its twelve
   cycle rules, evaluated by `native_decide` (`lean/Period.lean`, `lean/Arrive.lean`, `lean/ExecData.lean`);
+* the same runs checked by the Lean kernel alone, in pieces of at most 5,000 moves glued by `run_trans`
+  (`lean/KReplay.lean`, `nonhalt_kernel`; about 3 CPU-hours, `lean/check_kernel.sh`);
 * the numbers of steps and events quoted here: computed by `py/closure/accel.py`, `py/replay/engine.py` and
   `verify/sim3.cpp`, which agree; trusted code, not part of the Lean statement.
 
@@ -203,3 +207,21 @@ python3 holdouts/1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA/py/rules.py > holdout
 ## Coq (busycoq) proof
 
 `coq/` holds a second, independent-kernel proof of the same statement on top of [busycoq](https://github.com/meithecatte/busycoq): `nonhalt : ~ halts tm c0` in `coq/H65826.v`, no axioms (`Print Assumptions` says closed under the global context), all runs evaluated by `vm_compute`. Build: `sh coq/build_H65826.sh /path/to/busycoq` (Coq 8.18.0, about 40 s). Details: [coq/README.md](coq/README.md).
+
+## Kernel-only proof
+
+`nonhalt_kernel` (`lean/KReplay.lean`) is `nonhalt` with no `native_decide`: `#print axioms` gives
+`[propext, Quot.sound]` (`lean/KAxioms.lean`, log in `lean/kernel-check.log`). Same executor, same soundness theorem,
+same runs; only the evaluator differs.
+
+* `lean/KChain.lean`: `run_trans` (a run of a moves then b moves is a run of a + b moves) and `run_glue`.
+* `lean/KRules.lean`: the twelve cycle rules by `decide +kernel` (`rule8`, 201,007 moves, in 41 pieces), `T_ok_kernel`.
+* The arrival (5,037,044 moves) and one period (5,581,714 moves) in 1,008 and 1,117 pieces of at most 5,000 moves,
+  each piece `run T k s_i = some s_(i+1)` by `decide +kernel` (about 1 ms of kernel time per move), 40 pieces per
+  part file, glued in `KArrive.lean` and `KPeriod.lean`.
+* The part and glue files (2 MB) are not in git: `lean/check_kernel.sh` writes them from the configurations that
+  `py/kernel/GenStates.lean` prints (compiled evaluation, untrusted: the kernel rechecks every piece) with
+  `py/kernel/gen_parts.py` and `py/kernel/gen_glue.py`, then checks everything, 4 files at a time
+  (72 minutes on 4 cores, 2 GB of memory per process). `py/kernel/longrun_kdrive.py` is the same check as a
+  resumable job for `tools/longrun`.
+

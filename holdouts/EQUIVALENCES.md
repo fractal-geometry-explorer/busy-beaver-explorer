@@ -59,6 +59,12 @@ Siblings that differ in one transition part exactly at the rare events that deci
   machine halts exactly when the orbit of `stepMacro` from the start reaches `none`, so both questions are one.
   Lean proves it (`halts_iff_pair`, kernel, on DeepMind's library with Mathlib; standard axioms only): see
   [`tools/deepmind/wordrun/f03/`](../tools/deepmind/wordrun/f03/README.md).
+- **G12 1a/1b.** `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---` and `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---` halt
+  together. Coq showed it first (`halts_iff_corner`, one model map for both tables, in the machine's `coq/` folder).
+  **6 December 2026:** also in Lean on DeepMind's library. DeepMind's segmented reductions of the two (cryptids PRs 71
+  and 72) are the same text apart from F0; their case analysis, written out as one map `next`, gives
+  `halts_iff_pair` and `halts_iff_next`: see
+  [`tools/deepmind/segmented/pair-1RB1LA/`](../tools/deepmind/segmented/pair-1RB1LA/README.md).
 - **F02.** `1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE` and `1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE` need "F reads 0
   only with a 1 to its left". That holds for 10⁸ steps, but no DFA invariant up to 8 × 8 states rules out the
   opposite.
@@ -381,13 +387,14 @@ differently. In the real runs:
 | 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA--- | 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD--- | 505 | 278 | all |
 | 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB--- | 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE--- | 524 | 200 | all |
 | 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB--- | 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE--- | 520 | 292 | all |
-| 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC--- | 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA--- | 577 | 192 | all |
+| 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC--- | 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA--- | 577 | 192 | all, but they part at event 983 (about 2.3·10^335 steps; see below) |
 | 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA--- | 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD--- | 566 | 240 | all |
 | 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB--- | 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE--- | 546 | 193 | all |
 | 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD--- | 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB--- | 58 (to 10^22 steps, `hybrid2.py`) | 21 | all |
 
-(`py/start_twins_check.py`; both runs have the same numbers, and the first block of the start-A run stays at 6 or
-more.)
+(`py/start_twins_check.py`; both runs have the same numbers. From the 15th left-end event on, the first block of the
+start-A run is at least 6 in the first, third and fifth pair, at least 10 in the second and at least 304 in the sixth;
+in the fourth it is 4 from the seventh event on, and that pair parts later, see below.)
 
 The coupling itself (`tools/c/inscheck.c`, the rules of `TM.tnext` exactly) holds cell by cell for 10^10 steps for all
 seven pairs, and `gen_starttwins.py --check` checks `RoundGood` for every place of the word on the first three rounds.
@@ -402,13 +409,63 @@ event (step 90,636; the start-A list goes [12, 16, 44] → [3, 116, 50, 176]),
 2.1·10^69; [4, 18, 10822, ...] → [3, 10728, ...]). For these the condition is false and `StartTwin.lean` is not
 generated.
 
+**Deeper (6 December 2026): the condition is global, and one pair parts.** At the left-end events the start-A
+run's first block is even and stays fixed while the rest of the list counts down (block i loses 18·5^(i-2) per
+event). It changes only when block 2 runs out before block 3 (8 → 6 at event 13 of
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---), or when such a run-out merges it with the blocks behind it (6 → 758 at
+event 32 of 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---). Block 2 runs out first when its drift b3 − 5·b2 is positive;
+drifts and the residue of b2 mod 18 change only at merges, where they are made from deeper blocks. Whether a run-out
+of block 2 keeps the pair together depends on the first block b1 and on the value r (2 to 18) that block 2 has at the
+start of the round in which it runs out, i.e. on b2 mod 18. Started by hand from a real list with only b1 and r
+changed (`f05-roundgood/resid.py` and `residues.txt` in the project files; one tail, three rounds):
+
+| b1 | r that part the pair (the six tables tried; not 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---) |
+|---|---|
+| 4 | 6, 8, 12, 14, 18 |
+| 6 | 8, 12, 14 for 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---, 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---, 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---, 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---; 8, 14 for 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA--- and 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB--- |
+| 8 | 12 for 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB--- and 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---; none for the others |
+| 10 to 14 | none |
+
+So `RoundGood` at every event says that block 2 never runs out with (b1, b2 mod 18) in this small set: a statement
+about the residues and drift signs made at merges, of the same Collatz-like kind as the halting condition itself
+(compare the danger sets of `py/f05_danger.py`), and not something a local invariant on one round can give. It can
+fail: in the random-drift picture block 2 runs out again and again, and with b1 at 4 or 6 a bad residue comes up
+sooner or later. Comparing the block lists of both runs at every left-end event with `py/fast.py` (`f05-roundgood/cmp.py` in the project files):
+
+| start A | start C | left-end events compared | result |
+|---|---|---|---|
+| 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA--- | 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD--- | 1,513 (10^600 steps) | agree; first block 6 |
+| 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB--- | 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE--- | 1,570 (10^600 steps) | agree; first block 9,074 or more after event 22 |
+| 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB--- | 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE--- | 1,499 (10^600 steps) | agree; first block 758 after event 32 |
+| 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC--- | 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA--- | 1,064 (10^360 steps) | **part at event 983** |
+| 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA--- | 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD--- | 1,748 (10^600 steps), then on to event 2,939 (10^990) | agree; first block 4 from event 1,386, 73,256,598 from event 2,913 |
+| 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB--- | 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE--- | 1,657 (10^600 steps) | agree |
+| 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD--- | 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB--- | (hybrid2, slow) | agree to 10^22 as before |
+
+The parting: in 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC--- the first block is 4 from event 7 on. At event 983
+(start-A step about 2.28·10^335) the list is [4, 8, 223624, 2351242, ...]; block 2 runs out during that round and
+the next list is [223588, 2351026, 202007938, ...], while the start-C run goes from [20, 8, 223624, 2351242, ...] to
+[16, 223572, 2350954, 202007578, ...]. From there the two runs differ, so `RoundGood` is false at that event and
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC--- and 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA--- are **two separate
+questions**. `halt_together` stays a true theorem; its condition just does not hold. (Block 2 ran out at r = 8 with
+b1 = 4, a bad pair in the table above; `py/hybrid.py` run from the list at event 983 gives the same two next lists.)
+
+The 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA--- pair came close: its first block dropped from 6 to 4 at event
+1,386 (about 10^474 steps), and block 2 ran out again in the round from event 2,912 (about 10^983 steps), this time
+with r = 4, which is safe: the first blocks merge with block 3 and become 73,256,598 and 73,256,614, still 16 apart, and the lists
+agree afterwards (the start-A run computed separately to event 2,821, then both runs on past the run-out from the
+shared list of event 2,898; `f05-roundgood/fwd2.py`; event numbers count the first left-end event as 1). With a
+first block of 73 million that pair is safe for a very long time. The six pairs other than the 1LC--- one remain
+conditional, and their condition is open in the sense above.
+
 **What it means.** Like the ten twins above, these are conditional: `Halts X ↔ Halts Y` is proved under a condition on
 one run that is itself open. But the condition says only that the start-A run's first block never runs out during a
 round, a fact any non-halting proof along the F05 plan has to establish anyway. Two of the pairs join twin classes
 of the previous section: 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB--- links the twins 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---
 and 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE--- into one class of four (with 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---),
 and 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE--- joins the twins 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE--- /
-1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---. Together the twins and start twins put **31 machines into 14 questions**.
+1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---. Together the twins and start twins put **29 machines into 13 questions**
+(31 into 14 before the 1LC--- pair was found to part on 6 December 2026).
 
 ```sh
 python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_starttwins.py --check    # start relation, first rounds
@@ -422,9 +479,9 @@ gcc -O2 -o inscheck tools/c/inscheck.c && NOEXC=1 ./inscheck 1RB0LC_0RC0RB_1LD0R
 
 Of the 552 open holdouts, none are newly proved equivalent here. The one-way implication
 `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---` ⇒ `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---` was already known, and
-both machines are claimed halting upstream. **552 distinct open questions remain.** Ten F05 twin pairs and seven F05
-start-twin pairs (above) now share questions under proved conditions: 31 machines in 14 classes, so for planning
-purposes they count as 14 questions, not 31. The relations in `related.json`
+both machines are claimed halting upstream. **552 distinct open questions remain.** Ten F05 twin pairs and six F05
+start-twin pairs (above; a seventh parts) now share questions under proved conditions: 29 machines in 13 classes, so
+for planning purposes they count as 13 questions, not 29. The relations in `related.json`
 still say which questions are likely to have the same answer and should be attacked together, but none of them is a
 proved equivalence.
 

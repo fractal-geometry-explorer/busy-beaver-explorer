@@ -1,0 +1,17 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "evidence",
+ "title": "No residue invariant keeps any of 37 halts-iff maps away from its halt",
+ "text": "A new symbolic screen (tools/hpre/absfix.py) abstracts each count of a Lean halts-iff map to its value below a threshold or its residue mod M above it, and computes the reachable abstract states as isl Presburger sets, forward from the start or backward from the halt. On 37 maps (the 31 of the first halting-preimage run plus six new ones, three parsed automatically from DeepMind-style Lean maps) and 3,170 abstractions with moduli up to 2^16, none closed; on 28 maps a modulus of 64 or more still reaches the halt. A second screen compares the residue cells the real orbit visits with the exact k-step halting preimages: every orbit visits cells holding states a few steps from a halt, and the depth of that meet grows with the modulus (9, 9, 15, 100 steps back at m = 8, 16, 32, 64 on 1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD), the Collatz signature rather than an invariant.",
+ "rests": "isl (islpy) computations, with toy controls and the halting machine 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC as a control; the six new models agree with their Python steppers on a box and along their orbits",
+ "machines": [
+  "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD",
+  "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---",
+  "1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB",
+  "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC",
+  "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE",
+  "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC",
+  "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA"
+ ]
+}

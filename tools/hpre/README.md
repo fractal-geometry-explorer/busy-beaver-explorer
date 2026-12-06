@@ -88,6 +88,62 @@ cards). This is a negative result for item 18 on counter maps.
 - `B_k` as data: for maps whose halting set grows polynomially, the printed pieces are the exact list of states
   that halt within k macro steps; they could seed the halt hunt (H1) for orbits that pass near a family.
 
+## 6. Larger moduli, the halting preimage against the orbit, and six more maps (6 December 2026)
+
+Item 31 of `leads-50-20261206`: compute preimages of the halting condition k steps back and test whether they are
+unreachable mod small moduli, for every halts-iff map. **Result: no map closed, and no modulus looks promising.**
+Raw results are in the project folder `modscreen-31/`; the per-map summary is [`modscreen.json`](modscreen.json).
+
+### New tools
+
+| file | what it does |
+|---|---|
+| `absfix.py` | the residue-cell abstraction done symbolically: `alpha` maps each count to itself below T and to T + (x mod M) above, the abstract map `alpha^-1 ; R ; alpha` is one isl relation on a finite box, and reachable sets are Presburger sets iterated to a fixpoint. Forward from the start or backward from the halt (the k-step halting preimage taken mod M). Sound: a CLOSED answer is a residue invariant that misses the halt. Any modulus costs the same as long as the reachable set has a short description, so M = 2^16 is as cheap as M = 16 when the classes are regular |
+| `absfix_controls.py` | the toy controls of `controls.py`: the parity shield, the mod-3 shield and the widening toy close; the two halting toys never close; forward and backward agree on every toy |
+| `grid.py` | every map × 90 to 100 abstractions: uniform T in {3, 8} with M in {2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 27, 32, 36, 48, 64, 81, 128, 243, 256, 1024, 4096, 65536} forward, M ≤ 16 also backward, and one count left completely free (M = 1) with M in {2, ..., 4096} on the others; one process per run, 15 s each |
+| `empres.py` | the halting preimage against the real orbit: exact k-step preimages B_k (isl, k up to 40 to 60) and, for T in {0, 4} and m in {2, 3, 4, 8, 9, 16, 27, 32, 64}, the first k at which a residue cell visited by the orbit (first 3,000 map steps) contains a state of B_k. If the orbit's cells avoided every B_k, that modulus would be the one to try to prove an invariant for |
+| `lean2isl.py` | reads a DeepMind-style Lean `next` (`| .Ctor pats => some (.Ctor exprs)` or `none`, first match wins) and writes the isl relation, halt set and start, plus a Python stepper evaluated from the same clauses |
+| `newmodels.py`, `valnew.py` | six maps not in the 31: three parsed from `lean/DMMap.lean` (1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---, 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB, 1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC) and three by hand (DMMap.lean of 1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE and 1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC, `mapc` of 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA). `valnew.py`: the isl relation and the stepper agree on every point of a box and along 300 orbit steps, 0 mismatches on all six |
+| `summarize_ms.py` | writes `modscreen.json` from the two result files |
+
+### Results (37 maps, 3,170 abstract runs)
+
+- **Abstract runs (`grid.py`): 0 closed.** 2,355 reached a halting cell, 736 hit the time or piece limit and 79 stopped
+  on isl internal errors (`coalesce`), which decide nothing. On 28 of the 37 maps a uniform abstraction with
+  M ≥ 64 still reached the halt, on 9 of them with M = 4096 or 65536; on the others the large moduli timed out.
+  The deepest abstract path to a halt per map is 7 to 79 steps; finer moduli push the halt further back but do
+  not stop it.
+- **Orbit against the halting preimage (`empres.py`, the 28 maps with a stepper): every orbit visits residue cells
+  that contain states a few steps from a halt.** The largest first-meet depth over all 18 abstractions is 0 to 7 for
+  22 maps and 21 to 35 for five (four of them DeepMind maps whose steps count down one cell at a time);
+  1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC timed out (400 s). In the 3,000-step sample three
+  cells seemed to avoid the preimage at m = 16 or 64; longer orbits meet it too: 1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA
+  (T = 4, m = 16) at k = 16 after 30,000 steps, 1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE (m = 64) at k = 4 after
+  30,000 steps, 1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD (m = 64) at k = 100 after 100,000 steps.
+- The pattern on every map is the Collatz one: the first-meet depth grows with the modulus (for example 9, 9, 15,
+  then 100 steps back at m = 8, 16, 32, 64 on 1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD), because each step of a
+  `3⌊x/2⌋ + c` branch needs one more bit of the input to fix one bit of the output. A residue invariant would show the
+  opposite (a modulus beyond which the halting classes are never visited). This matches `no_cong_ever` in
+  CongAll.lean of 1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE, which proves it for one map.
+- Halting conditions that compare two counts (A(a, a) of 1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC, c − a in {10, 12}
+  of 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA) meet at k = 0 for every modulus: each residue cell of the pair
+  contains states on the diagonal, so only an exact (non-modular) bound on the difference could separate them.
+  The orbit of `mapc` keeps c ≡ 0 (mod 3) after its start, but the four halting differences cover all three classes of a.
+- Control: 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC is known to halt (visit 79,859,656,218,973); none of its runs closed.
+- The DeepMind maps that count down one cell per step need long samples: at 3,000 steps several of their cells
+  avoided B_40. Rerun with 300,000 steps and B_60: on 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB the first meet is at
+  k = 3, 3, 11, 16, 16 for m = 2, 4, 8, 16, 32 (T = 4: 8, 9, 12, 17, 17) and beyond 60 for m = 27 and 64; on
+  1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE it is 0 to 12 at m = 2 to 4, 52 to 60 at m = 8 and beyond 60 at
+  m = 16, 32, 64. 60 micro-steps back is only a few macro steps, so these say nothing either way at m ≥ 16; the
+  growth with the modulus is the same as everywhere else. For the second map the macro form makes the reason
+  plain: with a ∈ {0, 1} after the countdown, A0(c, d) and A1(c, d) spend a budget d by 1 or 2 per step while
+  c grows by 3/2, and each epoch ends on the parity of c (halt, run forever, or a new budget 3c + 4 or 3c + 6), the same
+  coin flip per epoch as Antihydra. 1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC (12 micro-step modes) did not
+  finish the long rerun.
+
+So for these maps, invariants like those wanted in items 5 and 13 are not residue classes of the counts; a proof
+needs sizes, digit expansions or exact differences, as section 4 already concluded with smaller moduli.
+
 ## Reproduce
 
 ```
@@ -99,4 +155,9 @@ python3 hp.py [machine...]       # exact preimages + closures -> results/ (about
 python3 widen.py [machine...]    # widened preimages -> results/ (about 2 min per map)
 NPROC=4 python3 absgrid.py       # residue-cell grid -> results/absgrid.json (about 25 min on 4 cores)
 python3 summarize.py             # summary.json
+python3 absfix_controls.py       # toy controls of the symbolic abstraction
+python3 valnew.py                # the six new models: isl against the stepper
+NPROC=4 TL=15 python3 grid.py grid.jsonl        # 3,170 abstract runs, about 80 min on 4 cores (resumable)
+python3 empres.py empres.jsonl   # orbit against the halting preimage, about 40 min
+python3 summarize_ms.py grid.jsonl empres.jsonl > modscreen.json
 ```

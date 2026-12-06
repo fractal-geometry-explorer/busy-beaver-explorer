@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "One F05 start-twin pair parts at 2.3·10^335 steps; RoundGood is a global condition",
+ "text": "The start-twin coupling of 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC--- and 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA--- breaks at left-end event 983, about 2.3·10^335 steps: the start-A run's first block is 4, block 2 runs out with a bad residue, and the two block lists differ from there on. So the two machines are separate questions again (halt_together is still true, its RoundGood condition is not). The start-A first block changes only when block 2 runs out before block 3; whether such a run-out parts a pair depends on the first block (4, 6 or 8) and on block 2 mod 18, which are made at merges, so RoundGood for the other six pairs is a global, Collatz-like condition rather than a local lemma. 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA--- came close: its first block fell to 4 at 10^474 steps and block 2 ran out again at 10^983 steps with a safe residue, leaving a first block of 73 million. Five pairs agree at every left-end event to 10^600 steps or more.",
+ "rests": "exact block-list map (py/fast.py, cross-checked with py/hybrid.py); Lean kernel for halt_together itself",
+ "machines": [
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---"
+ ]
+}
