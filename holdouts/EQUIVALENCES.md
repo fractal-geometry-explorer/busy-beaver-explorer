@@ -59,6 +59,12 @@ Siblings that differ in one transition part exactly at the rare events that deci
   machine halts exactly when the orbit of `stepMacro` from the start reaches `none`, so both questions are one.
   Lean proves it (`halts_iff_pair`, kernel, on DeepMind's library with Mathlib; standard axioms only): see
   [`tools/deepmind/wordrun/f03/`](../tools/deepmind/wordrun/f03/README.md).
+- **G12 1a/1b.** `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---` and `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---` halt
+  together. Coq showed it first (`halts_iff_corner`, one model map for both tables, in the machine's `coq/` folder).
+  **6 December 2026:** also in Lean on DeepMind's library. DeepMind's segmented reductions of the two (cryptids PRs 71
+  and 72) are the same text apart from F0; their case analysis, written out as one map `next`, gives
+  `halts_iff_pair` and `halts_iff_next`: see
+  [`tools/deepmind/segmented/pair-1RB1LA/`](../tools/deepmind/segmented/pair-1RB1LA/README.md).
 - **F02.** `1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE` and `1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE` need "F reads 0
   only with a 1 to its left". That holds for 10⁸ steps, but no DFA invariant up to 8 × 8 states rules out the
   opposite.

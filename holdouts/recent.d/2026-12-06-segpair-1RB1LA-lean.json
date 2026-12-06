@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "equivalence",
+ "title": "The 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF pair halts together, now also in Lean on DeepMind's segmented reductions",
+ "text": "DeepMind's segmented-reduction proofs of 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- and 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC--- (cryptids PRs 71 and 72) are the same text apart from the F0 transition, but they only say that each valid state reaches some valid state. Written out as one map next from their case analysis, with their step lemmas restated to name that state, they give halts_iff_pair (IsHalt A <-> IsHalt B) and halts_iff_next (each halts iff the orbit of next reaches none) in Lean. The Coq halts_iff_corner already implied that the two halt together; this is an independent proof on DeepMind's definitions.",
+ "rests": "Lean kernel proof on DeepMind's library with Mathlib (tools/deepmind/segmented/pair-1RB1LA)",
+ "machines": [
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---"
+ ]
+}

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. It belongs to a family of four holdouts that share their first four states, and works as two binary counters, one counting down in the blocks left of the head and one counting up in the gaps right of it. This page lists what is established, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean now proves the counter itself: read the tape as two binary numbers, E in the odd blocks left of the head and N in the gaps right of it, and every countdown of E, for every size of E and N, runs as the counter says (<code>run3</code>, <code>run5</code>). Lean also proves that the blank-tape run enters this counter after 160 steps and runs its first countdown. The pass rules (including the halting one) are proved too.",
   "Coq now proves that halting is <em>equivalent</em> to a question about one explicit map, for 1a and 1b at once: the machine halts if and only if the round map of a closed counter model, iterated from (2, 5), reaches a corner X = 2<sup>L</sup> (<code>halts_iff_corner</code>). The second-overflow cascade is proved too, and it narrows the door to one equation: a corner comes only from rule R5 with the unread rest m of the right counter equal to (2D + 1)&middot;2<sup>s</sup> &minus; 1, D being how far the left counter is below full (<code>halts_iff_r5_match</code>, also in Lean for the model). Whether the orbit ever meets it is open; in 400,000 rounds (L up to 132 million) it stayed at least 0.47&middot;L bits away."
@@ -75,6 +75,12 @@
    "title": "The cascade lemma in Lean",
    "text": "<code>lean/Cascade.lean</code> copies the model step <code>f</code> of <code>SOC23Model.v</code> case for case and proves the same lemmas for the model alone: <code>doom_step</code>, <code>bad0_step</code>, and <code>corner_iff_r5</code>, the orbit from <code>cfgL 2 0 5</code> reaches a corner if and only if it reaches an R5 configuration with m + 1 = (2D + 1)&middot;2<sup>3a+3</sup>. It takes as a hypothesis that every step keeps the invariant P, which Coq proves (<code>f_spec</code>); the link to the machines (<code>halts_iff_corner</code>) is in Coq. Core Lean 4.34, no Mathlib, no <code>sorry</code>.",
    "where": "<code>corner_iff_r5</code>, <code>holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/lean/Cascade.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "It halts if and only if 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- halts (Lean, on DeepMind's library)",
+   "text": "<code>halts_iff_pair : IsHalt target_A &harr; IsHalt target_B</code> for 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- (A) and 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC--- (B), and <code>halts_iff_next</code>: both halt exactly when the orbit of one map <code>next</code> from <code>s0</code> reaches <code>none</code>. DeepMind's segmented reductions of the two machines (cryptids PRs 71 and 72) are the same text apart from the F0 transition; they show that every valid state reaches <em>some</em> valid state or a halt. <code>next</code> writes their case analysis out as a function, the step lemmas are restated with these explicit targets (DeepMind's proofs, with the target equations added) and run once for each table. Lean v4.35.0-rc4 with Mathlib, cryptids <code>6718bbb</code>; axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>. An independent proof of what the Coq <code>halts_iff_corner</code> already gives for the pair.",
+   "where": "<code>halts_iff_pair</code>, <code>halts_iff_next</code>, <code>tools/deepmind/segmented/pair-1RB1LA/SegPair1RB1LA.lean</code>"
   },
   {
    "level": "native",
