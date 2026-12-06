@@ -136,10 +136,51 @@ is a step of the machine, simulated in some block; a jump cannot pass a halt. De
   machine's own writes (junk digit `111` in the base-3 side, a few events after a visit), so proving it needs a
   description of the tape at every overflow that covers all epochs, which no one has yet; no Lean was added.
 
+## Every halt goes through a long P2 window (6 December)
+
+**Twelve ways to write a window, one dangerous.** A `1 1 1` window is written by a 1 written over a 0 (A0, C0, E0,
+F0) at one of three offsets. `c/w111kinds.c` counts each kind with the state that next reads a window cell and the
+transition that erases it. Eleven kinds are harmless for a local reason:
+
+- the window lies left of the head: the head can only come back into it moving left, so in A, C or D, and all of
+  these erase a 1;
+- the head stands on it in a state that erases it on the next step (A, C or D on the first cell, not E or F in
+  the middle).
+
+The twelfth kind is **P2**: C reads 0 at cell `a` with `a+1`, `a+2` already 1, writes 1 and moves left. The window
+then lies right of the head. It halts the machine exactly if the head comes back into `a` from the left in B, E or
+F. C is entered only from E0 (or from B0, which would have left `a+1` = 0), so at a P2 the cells `a-1`, `a-2` are
+`1 0`. Then:
+
+- **short P2** (`a-3` = 0): the run `C0 A1 D0 B0 C0 A0 B1 E0` brings C back onto `a` after 8 steps, a harmless
+  position again;
+- **long P2** (`a-3` = 1): A erases `a-3` and the head goes on a carry into the left counter (up to 17,492 steps
+  and 119 cells left in the far run), coming back to `a-1` from the left.
+
+**Lean, kernel only (`lean/No111.lean`).** `Good` is the invariant above, plus F reads 0, E has a 0 on its left and
+does not stand on `1 1`, and C at a P2 has `1 0` on its left. It holds on blank tape and is kept by every step but a
+P2 (`good_step`), it rules out halting (`good_no_halt`), and a short P2 returns to it after 8 steps (`short_p2`).
+Together: `halts_needs_long_p2`. If the machine halts from blank tape, its run reaches a configuration with C on a 0,
+`1 1` to its right and `1 0 1` (nearest first) to its left. `not_halts_of_no_long_p2` is the same statement the other
+way round. Axioms: `propext`, `Classical.choice`, `Quot.sound` (no `native_decide`).
+
+**Every P2 in the far run comes back in C.** The blockjump job `1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA----no111-far`
+(`py/blockjump/lrjob111.py`, the accelerator with a window logger on every direct stretch) ran from blank tape to
+5.41·10^279 steps (511 jumps, left end at cell −960, 2,252 E1s, no halt). It found 149 P2 windows, 93 short and 56
+long. The head came back to every one in C, after 64 to 17,492 steps for the long ones. No P2 was still open when a
+jump started, and no jump contains an E1, so a halt inside a jump is excluded anyway. The list with the left context
+of each is in `py/blockjump/results/p2_1e279.txt`. In the direct run to 3·10^10 steps (`c/p2.c`) there are 7 P2
+windows, 2 of them long (steps 114,227,730 and 994,668,576).
+
+**What is left.** Show that after a long P2 the head comes back to `a` in C. The excursion is a carry into the left
+counter and depends on the left tape. Over arbitrary left words it fails: an enumeration of all 2^16
+prefixes before `1 1 0 1` gives B about a third of the time. So the proof needs a description of the left counter's
+words at an overflow sweep, and the 56 logged contexts are the cases it has to cover.
+
 ## Status
 
 Open. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
-(`lean/Rules.lean`), the event rules of the first regime for all sizes (`lean/Events.lean`), and where it can halt: exactly from `B> 1 1 1`, two steps before (`lean/HaltPred.lean`). `native_decide`: 10^7
+(`lean/Rules.lean`), the event rules of the first regime for all sizes (`lean/Events.lean`), and where it can halt: exactly from `B> 1 1 1`, two steps before (`lean/HaltPred.lean`); a halt needs a long P2 window first (`lean/No111.lean`). `native_decide`: 10^7
 steps. C: no halt in 4·10^11 steps. Exact block-cycle accelerator (checked against C): no halt in 3.02·10^119 steps,
 704 near-misses, all `1 1 0` (`py/blockjump/`).
 
@@ -162,6 +203,8 @@ statement about the junk, and halting asks whether a sweep ever finds `1 1 1`.
   `c/events.c` (`gcc -O2 -o events c/events.c && ./events M 31100000 65 A > EVENTS`).
 - `c/visits.c M STEPS`: the events around each left-end visit and every E1, with the tape (`py/view.py` prints them
   in the 2-cell / 3-cell notation used above: `pairs`, `rtrip`).
+- `c/w111kinds.c STEPS`: every `1 1 1` window by kind; `c/p2.c STEPS`: every P2 window and how the head comes back;
+  `py/blockjump/lrjob111.py`: the accelerator as a `longrun` job with the P2 logger.
 - `py/blockjump/run.py TMAX LOG [START]`: the block-cycle accelerator (a `J` line per jump, a `T` line with the
   whole tape, an `E1` line per near-miss with its context); `py/blockjump/lrjob.py` is the same as a `longrun` job;
   `py/blockjump/nearmiss.py LOG` sorts the near-misses by visit. `c/tapeat.c M T1 T2 ...` prints the tape at given

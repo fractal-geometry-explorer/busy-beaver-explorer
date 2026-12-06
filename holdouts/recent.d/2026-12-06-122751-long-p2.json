@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0LD_0LC0RE: every halt goes through one kind of 111 window",
+ "text": "Of the twelve ways 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- writes a 1 1 1 window, eleven are harmless by a local invariant. The twelfth (C writes the left cell and walks off left) is harmless after 8 steps when the cell three to the left is 0. Lean now proves that a halting run must reach the remaining case, a long P2. In a blockjump run from blank tape to 5.4e279 steps the head came back to all 149 P2 windows (56 long) in state C. The open question is now only how the left counter's carry returns after a long P2.",
+ "rests": "Lean kernel for the reduction; exact block-cycle accelerator for the far-run data",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+ ]
+}
