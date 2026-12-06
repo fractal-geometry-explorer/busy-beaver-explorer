@@ -13,7 +13,7 @@
  "asof": "Status as of 6 December 2026.",
  "verdict": [
   "<b>The question is open.</b> A long bouncer over a 1010… background growing to the right (fastest of the batch), with a nearly frozen left end that is reached rarely and grows by single cells; defects (00, 11) sit in the background; open.",
-  "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 12 shift rules of the sweeps; the rest of the description below is observation of the run, marked as such."
+  "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 12 shift rules of the sweeps, and the drift of block pairs through the eight passes of a cycle (the ends not covered); the rest of the description below is observation of the run, marked as such."
  ],
  "claims": [
   {
@@ -119,9 +119,27 @@
    "where": "<code>python3 -m bbtools.ctl 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- 7</code>; <code>python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/endctl.py 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- 6 8 6</code>"
   },
   {
+   "level": "kernel",
+   "title": "The drift rule in the bulk: every pair of blocks moves by &minus;2, +2 per cycle",
+   "text": "A cycle between two visits of C to the left end is eight passes. For each pass, <code>pass_X</code> states for any list of block pairs and any parameters what the pass leaves behind and how many steps it takes (induction over the list from one generated rule per pair); <code>glue_X_Y</code> and <code>glueL_X_Y</code> show that each pass leaves exactly the next pass's input after a fixed word at the turning end. Followed through the cycle, a pair <code>(10)^p 0 (10)^(q+1) 0</code> comes back as <code>(10)^(p-2) 0 (10)^(q+3) 0</code> for p &ge; 6. The turns at the two ends, and pairs with p &lt; 6, are not covered, so this does not decide halting.",
+   "where": "<code>lean/Drift.lean</code> (from <code>py/gen_drift.py</code>), <code>lean/Glue.lean</code>; 48 theorems, <code>lean/check.sh</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Whole cycles run with symbolic block lengths",
+   "text": "<code>py/cycle_symbolic.py</code> takes a real C visit, makes every block of at least T pairs a free variable, runs the cycle symbolically to the next C visit and checks the result and the step formula against the real run. At step 19,806,862 (22 variables) the cycle takes 20&Sigma;x<sub>even</sub> + 28&Sigma;x<sub>odd</sub> + 3932 steps and changes the blocks by &minus;1, +2, &minus;2, +2, &hellip; for all values. Of the 78 cycles to step 1.97&times;10<sup>9</sup>, 51 go through with T between 6 and 30; the other 27 stop on a case split.",
+   "where": "<code>python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/cycle_symbolic.py visits.txt 18 6</code> (visits from <code>c/cvisits.c</code>)"
+  },
+  {
+   "level": "heuristic",
+   "title": "Mergers make new walls, so the separator events do not form a finite list",
+   "text": "Absorption at the fixed end had one shape in all three cases seen. Mergers of a closing pair are not one event: depending on the small block that is left, a merger can leave a defect such as <code>1 1 0 0</code> that acts as a wall, where passes turn with the same D/E bounce as at the left end (first at step 20,217,021 near cell 10,706); the stretch behind it is then visited rarely. Creation at the right end follows a right-end word that changes from cycle to cycle and was not listed. The case check of these events is open.",
+   "where": "README, The drift rule in Lean, and the other events"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (6 December 2026).</b> The left-end plan of 5 December does not work: the end words cycle through four simple forms, but the window languages refined at the ends still allow halts inside the tape, and after step 1,966,325,475 the left end is not visited at all (to 2&times;10<sup>10</sup>). The separator list is a particle system: drift by one block per cycle with alternating directions, mergers of closing pairs, absorption with a direction flip at the fixed end, creation at the growing end. State the drift as a block rule with symbolic gaps (from the shift rules of <code>lean/Sweeps.lean</code>), then list the merger, absorption and creation events symbolically and check that none can put <code>11</code> in front of A. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB, which abandon their fixed end too.",
+   "text": "Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (6 December 2026).</b> The bulk drift is now proved in Lean for any list of block pairs, but the separator-particle plan of 6 December does not close: mergers can create walls that reflect passes like a new left end, and the left end itself is not visited after step 1,966,325,475 (to 2&times;10<sup>10</sup>). Treat the wall as a particle with its own bounce rule (the D/E bounce of the left end), prove the end turns in Lean as was done for the passes, and check that no wall, merger, absorption or creation event can put <code>11</code> in front of A. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB.",
    "where": ""
   },
   {
