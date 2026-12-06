@@ -84,3 +84,31 @@ python3 upass.py upass.json                       # recurrence profiles of the s
 python3 drun.py CANDIDATES det.jsonl              # substitution search, about 20 min for 47 machines
 python3 validate.py det.jsonl                     # chains
 ```
+
+## Widened search (item 28 of the 6 December leads, 6 December 2026)
+
+Item 28 asked to turn each morphic hit into a closure proof. There were no hits to prove, so this pass instead widened
+the search on the same 47 candidates to cover the main limits listed above (`tools/morphic/wide.py`):
+
+- views: single cells and blocks of 2, 3 and 4 cells at every offset, read in both directions (18 views, up from 5);
+- images up to 12 letters (single cells) or 8 blocks, P and Q up to about 8 cells, length ratio 1.15 to 10;
+- a hit must be a **primitive** substitution (the letter graph a → letters of σ(a) is strongly connected, so it is
+  not a bulk-copy with defects) and must **iterate**: σ applied to the target snapshot is again a later snapshot of
+  the same record key, up to 16 cells of end junk.
+
+Snapshots: `msnap` to 2·10^9 steps or a 4,000-cell span, as before. Each machine tried up to 150 source/target pairs
+per phase (40 for the five slowest: 1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA,
+1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB, 1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF,
+1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF, 1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD).
+
+**Result: 0 of 47 machines have a primitive substitution that iterates.** Without the primitivity test the search
+returns many chains, all of the kind "periodic bulk (10)* plus a defect block whose image is a longer stretch of
+bulk" (for example 00 → 0101011001010101, 01 → 10, 10 → 10 on 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---). Those are
+bouncers with growing defects, not D0L systems, and belong to the run-length tools. Positive controls (`ctl.py`):
+Thue-Morse is found as 01 → 0110, 10 → 1001 on 2-blocks and Fibonacci as 0 → 01, 1 → 0, both with chains of 5 or
+more. So item 28 has nothing to prove: no machine in this set is morphic at record moments under these bounds.
+
+```
+python3 ctl.py /tmp/ctl && MORPH_SNAPS=/tmp/ctl python3 wide.py CTLTM     # positive controls
+MORPH_SNAPS=SNAPDIR python3 wide.py MACHINE                                # about 1 to 15 min per machine
+```
