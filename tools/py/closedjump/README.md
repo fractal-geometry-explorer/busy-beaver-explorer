@@ -45,5 +45,5 @@ closes for some hub in 246 machines, but never both. The commonest failure (31,5
 **mismatch**: a block leaves inwards in a state other than the one the level inside assumed, i.e. the return of a
 visit depends on more than its entry state, so information flows back from far out. That is the expected boundary:
 the holdouts are past bbchallenge's deciders, and a closed jump is a finite-state certificate of exactly the kind
-those deciders already cover (a counter whose digits never talk back). Next: try it at the jump ends of the generic
-sweep (`jumpcert.py` on its `results.json`).
+those deciders already cover (a counter whose digits never talk back). At the jump ends of the generic blockjump sweep (`tools/py/blockjump`, all 469 open machines with recorded tapes,
+`jumpcert.py` on every recorded tape line) there is none either.
