@@ -191,6 +191,37 @@ stepped them one increment at a time and seemed to stall in a slow bouncer.
   hierarchy whose depth keeps growing, and those rules are not known. What is proved in Coq here is the counting
   step (`count_max`) for all three tops, plus busycoq's bounded rules (35 of 36 hold, `TCNeighbour.v`).
 
+### The higher level as walkers, and a grammar invariant (6 December 2026)
+
+Tools in `higher/` (`sim2.cpp` = `busycoq/epochsim.cpp` plus starting from any configuration and dumping each jump).
+
+- **One restart configuration.** From macro step 13,213 on, every restart has exactly the same left part
+  `1^3 0 1^2 0 1^5 0 1^17 0^2 1^3 0 1^3 0 1^2 0 1^3 0 1^3 0 1`, head in C: busycoq's
+  `RecT (P 0 1^17) TLone [D2] D1 r`, a 2-digit lone counter at its maximum. The run is a map on the right side r.
+- **r is a list** of marks `0^g 1^6`, staircase ends `0^6 1^12 0^2 1^4` and, at the far right, the remains of the last
+  main counter. `higher/groups.py` prints it with S_j for busycoq's staircase `SG j` (gaps 2·4^k − 2).
+- **Walkers.** Between restarts a counter walks right: it counts through gaps (`count_maxQ`), absorbs each mark it
+  meets (`recT_absorb`), and when a lone counter reaches its maximum it drops its top digit and leaves an S2T block in
+  its wall (`s2_det`, `s2_phase`). When it has no digits left the sweep turns those blocks back into marks and the run
+  restarts at the prefix. All of this is busycoq's generic Gen machinery; only `seed` (restart on blank tape) differs.
+- **The higher counter.** With no remains on the right, the largest counter per round follows a ruler pattern
+  (6, 13, 6, 27, 6, 14, 6, 59, ...), like a binary counter whose digits are staircases of heights about 6, 14, 29, 59,
+  120. Some carries leave a mark behind; these pile up at fixed scales (gaps about 4^14.5 and 4^30.5, six of each by
+  2.25·10^9 macro steps), which is what breaks the ruler pattern. A main epoch happens when a walker reaches the old
+  counter's remains and merges with them. Nothing new by 6·10^9 macro steps: the run is then crossing a 4^238.9 gap
+  toward the 238-digit remains.
+- **So there is no LevD-style level formula** to find: the epoch map depends on the growing debris. Instead, at every
+  counter jump to 3·10^8 macro steps (6,900 jumps) the tape fits one grammar:
+  `P T* (F T*)? | counter (lone, D1 or D2 top) | (0^g 1^6 | E)* (0^g REM)?`
+  (T = S2T trail block, F = one frozen counter, only during a merge). Screens: 600 random mark lists with first gap
+  at least 40 and any later gaps (odd ones included) never halt in 3·10^6 macro steps (`higher/fuzz2.py`; a first
+  gap of 16 does halt in the startup), and 40 random lists with staircase ends stay inside the grammar for 10^6
+  macro steps (`higher/closefuzz.py`).
+- **Proof plan:** a closed-set argument over this grammar. The walker steps are busycoq's generic lemmas; new pieces
+  are absorbing at both gap parities and through E, the restart at P for any r (replacing `seed`), the startup when
+  the first mark is at least 40 away, and the merge of a lone counter of any state with the remains. The merge is the
+  one hard piece.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html)
