@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-06",
+ "prs": [],
+ "kind": "progress",
+ "title": "The log-growth counter is a chain of two-state transducers, proved in Lean for the whole present era",
+ "text": "Read in 3-cell blocks (011 = 0, 111 = 1), the word of 1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB is a binary counter whose blocks answer the leftward sweeps (A, D, F) as two-state transducers, with one F fed in per tick. Lean proves the block rules, both turns and the ticks, so from turn 543 the machine is a 540-bit counter started at 0 that halts exactly when a D or F overflows its fixed top. The era's outcome depends only on the reserve size: computed exactly for sizes 0 to 213 (101 halt), but the real size 512 needs about 10^21 operations.",
+ "rests": "Lean kernel for the rules and ticks; compiled evaluation (native_decide) for the first 1,081,420 steps; C programs for the outcomes by reserve size, cross-checked against direct runs",
+ "machines": [
+  "1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB"
+ ]
+}
