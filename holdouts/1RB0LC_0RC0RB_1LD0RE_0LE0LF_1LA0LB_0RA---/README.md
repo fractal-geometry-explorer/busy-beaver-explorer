@@ -246,6 +246,25 @@ as the one at event 6,022, and (b) the merges of the shallow, frozen blocks, the
 far beyond any simulation (about 10^17000 steps). A next step for (a) is to study the birth values: which differences
 from the 5:1 ratio the last two blocks can have when a birth freezes them.
 
+### Is there one invariant for the F05 plan? (fifth pass, 6 December 2026)
+
+The *F05 plan* asks for one invariant showing that every entry into F is the `1 0 0 0 D>1 1` context of `fevent`.
+Since F1 is the only halt and `fevent_reads_zero` covers that context, such an invariant is exactly a proof that
+the family never halts; it is not a smaller question. Two screens on this machine's exact run to 10^300 steps
+(762 left-end events, `py/drift_origin.py`) say that it cannot be a congruence:
+
+- **No residue is avoided.** The conserved drifts take every residue modulo 7, 8, 9, 11, 13, 16, 25, 27, 32, 64, 81,
+  125 and 144 that their parity allows, and on the run to 10^150 the pairs (block mod 18, drift mod 18) of the middle blocks take 80 of
+  the 81 classes, including all six classes of the halting window found by `f05_danger.py`.
+- **Merges add drifts.** Of the new drifts that are neither a small correction of an old one (369) nor made at the
+  tail (2,108, where the last block grows and is born), 203 are the sum of the two drifts around the block that ran
+  out, up to a small offset (mostly +12, +14, -14, +2, +18). A merge joins a negative drift (the block runs out
+  before its left neighbour) and a positive one (before its right neighbour), so the halting window, a drift within
+  10 of 0, is a near-cancellation of two large numbers of opposite sign.
+
+So the open question is a cancellation question of Collatz type, as the first four passes concluded; a proof along
+the F05 plan would have to control the sizes of the drifts made at merges and births, not their residues.
+
 ## What is established
 
 | level | claim | where |
