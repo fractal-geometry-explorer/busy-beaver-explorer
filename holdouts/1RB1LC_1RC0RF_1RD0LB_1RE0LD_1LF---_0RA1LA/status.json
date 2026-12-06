@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and it is a Collatz-like one.</b> The run from blank tape is proved in Lean, with exact step counts, through the whole first level (more than 10<sup>1543</sup> steps) to the first configuration of the second level. Every reset at a short tail is a theorem for every n, and the list of short tails closes up after a third level: two classes halt, 29 classes loop forever, and the others start a new level or a new phase. Every level runs a prefix of one orbit of one digit map, f(10a + d) = 31a + K[d/2] from 22, and Lean proves the machine halts exactly when the walk halts where that orbit runs out of the 772-digit budget of level 2: about 2&middot;10<sup>770</sup> steps along it, with no closed form known. The orbit is the rational base 31/10 expansion of 22, whose digits re-encode every digit of the start (a theorem), and 10<sup>8</sup> exact steps of it look like random digits."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -1.2,
+  "p_ever": "about 0.06",
+  "p_hunt": "none: level 2 ends after about 10^770 phases",
+  "outlook": "coin-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "A level ends in a proved loop 59.7%, a new level 22.8% or 12.1%, a halt 5.4% (measured on the real orbit's digits).",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "status claim 'How a level ends'"
+ },
  "claims": [
   {
    "level": "kernel",

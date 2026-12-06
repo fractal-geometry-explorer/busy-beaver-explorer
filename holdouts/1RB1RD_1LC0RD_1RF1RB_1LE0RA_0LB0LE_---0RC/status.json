@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open; it is now, provably, a question about one explicit map.</b> Lean's kernel proves that the machine halts from blank tape if and only if the orbit of an explicit map on C(k, a, b) = <code>0^&infin; (10101)^k C&gt; 0 1 0 1^a 0 1^b 0^&infin;</code> from C(0, 2, 0) reaches a halting case (<code>halts_iff</code>, <code>lean/DMMap.lean</code>). The map is the one DeepMind's cryptids repository proves with Mathlib; the proof here is a separate one, on this repository's machine semantics, with core Lean only. Iterating the equivalent round map from blank tape gives no halt in 1,000,000 rounds (the block then has about 205,000 digits); a halt needs a number on the orbit to be a base-6 repunit or the like, which is astronomically unlikely but not excluded."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -205000,
+  "p_ever": "about 10^-205,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "The block must be a base-6 repunit (or a nested variant): chance 6^-D for D base-6 digits.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "status claim 'Why a halt is unlikely', at the block of about 205,000 digits after 10^6 rounds"
+ },
  "claims": [
   {
    "level": "kernel",

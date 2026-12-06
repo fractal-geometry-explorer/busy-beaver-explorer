@@ -14,6 +14,18 @@
  "verdict": [
   "<b>Open, probviously halting.</b> The run alternates between two kinds of sweep that multiply a count k of copies of <code>10</code> by about 3/2 per half-phase (the zigzag is proved in Lean). A short word w at the left end is a memory: the next w and the exact correction depend only on w and the parity of k, by a table read off simulation. The machine halts exactly when w reaches a pattern with four ones in a row together with the wrong parity of k. The orbit avoids it for 2,000,005 half-phases; with random parities it is reached after about 2<sup>40</sup> half-phases."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (halts with probability 1)",
+  "p_hunt": "high: the vampire Markov model expects the halt near 10^12 half-phases",
+  "outlook": "probably-halts-reachable",
+  "route": "hunt",
+  "target": "word",
+  "model": "Word states on the tape follow a Markov chain driven by the parities of a 3/2 counter; one word, about 42 parities deep, halts: hazard about 8.9e-13 per pass.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "status claim 'Probviously halting' and tools/collatz/triage.json"
+ },
  "claims": [
   {
    "level": "kernel",

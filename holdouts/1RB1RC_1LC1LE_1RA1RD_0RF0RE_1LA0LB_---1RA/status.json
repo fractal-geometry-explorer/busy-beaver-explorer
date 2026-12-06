@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and reduced to an Antihydra-like map.</b> Lean's kernel proves that the machine halts from blank tape iff the orbit of an explicit map (<code>n ↦ 3n/2 + 2</code>, counter <code>+2</code>, for even <code>n</code>; <code>n ↦ (3n+7)/2</code>, counter <code>−1</code>, for odd <code>n</code>) drives the counter below zero, and that the first 10,000 rounds do not. In 10<sup>5</sup> rounds the counter never goes below 1; a random-walk model gives a chance of about 10<sup>−11</sup> that it ever does."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -10400,
+  "p_ever": "about 10^-10,400",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "walk",
+  "model": "The counter walks +2 / -1 by parity (drift +1/2); it falls from m with chance phi^-(m+2).",
+  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
+  "basis": "status claim (10^-11 after 100 rounds), evaluated at the counter 50,008 after 10^5 rounds"
+ },
  "claims": [
   {
    "level": "kernel",

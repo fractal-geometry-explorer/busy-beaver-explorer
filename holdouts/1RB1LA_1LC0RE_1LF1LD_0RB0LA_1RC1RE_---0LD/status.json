@@ -16,6 +16,18 @@
   "<b>The question is open, and equivalent to a question about a simple sequence.</b> Lean proves, checked by the kernel alone, that the machine halts from blank tape if and only if some term of the sequence D<sub>0</sub> = 6, D<sub>k+1</sub> = D<sub>k</sub> + v + 3a, where D<sub>k</sub> = 2<sup>v</sup>(2a+1), is a power of two (<code>halts_iff_pow2</code>).",
   "<b>None of the first 300,000 terms is</b> (Lean, <code>native_decide</code>; the first 20,000 by the kernel), nor of the first 3&middot;10<sup>6</sup> (C). The terms grow by a factor of about 1.92 per step and their number of factors 2 stays small (at most 24 so far), so a power of two would be an extraordinary coincidence: the machine is <em>probviously</em> non-halting. A proof would need control of the 2-adic valuations of a sequence defined by additions, which is beyond current methods."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -2800000000,
+  "p_ever": "about 10^-2,800,000,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "A term of Doucette's sequence must be a power of 2; about 2^-n for an n-bit term.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "status claim, evaluated at the end of the 10^10-term run (9,411,461,282 bits)"
+ },
  "claims": [
   {
    "level": "kernel",

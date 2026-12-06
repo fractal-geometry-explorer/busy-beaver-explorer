@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and reduced to a map on one number.</b> Lean proves (kernel, no <code>native_decide</code>) that the machine halts from blank tape if and only if the orbit of 1 under the map <code>next</code> reaches <code>none</code>. In closed form the map is n → 3n − 2c<sub>i</sub> + i + 3 for c<sub>i</sub> &lt; n &lt; c<sub>i+1</sub>, with c<sub>i</sub> = 10·2<sup>i</sup> − i − 7, and it halts exactly when n = c<sub>i+1</sub>. Iterated 1,250,000 times, the orbit never lands on a threshold; n then has about 833,000 binary digits. A probability argument says a hit is ever less likely (about 1/2<sup>i</sup> per step), so the machine is expected never to halt, but no proof is known."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -1600000,
+  "p_ever": "about 10^-1,600,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "The offset d in level i must land on the level's end: chance 1/(10*2^i) per step.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claim, evaluated after 8*10^6 steps (n of 5,332,435 bits)"
+ },
  "claims": [
   {
    "level": "kernel",

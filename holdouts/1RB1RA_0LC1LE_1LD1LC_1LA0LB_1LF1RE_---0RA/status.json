@@ -16,6 +16,18 @@
   "<b>The question is open, and is now a question about numbers.</b> Lean proves (<code>halts_iff</code>, kernel) that the machine halts from blank tape if and only if the orbit of (2, 7) under the map <i>(p, a) ↦ (p + 2, 3k + 4)</i> for <i>a = 2k + 1</i>, <i>(p − 1, 3k + 2)</i> for <i>a = 2k</i> ever meets an even <i>a</i> with <i>p = 0</i>.",
   "<b>Why nobody expects a halt.</b> The parity of <i>a</i> behaves like a fair coin, so <i>p</i> is a random walk with steps +2 and −1 and an upward drift of ½ per step. After 10<sup>6</sup> steps of the walk (a computation, not a proof) <i>p</i> is 498,505; a walk of that kind started at height <i>p</i> ever reaches −1 with probability about 0.618<sup><i>p</i>+1</sup>. Deciding it would need control of the parity sequence of <i>⌊3x/2⌋</i> iterates, a famously hard problem (Mahler's 3/2 problem is of this kind)."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -104000,
+  "p_ever": "about 10^-104,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "walk",
+  "model": "p walks +2 / -1 by the parity of floor(3x/2) iterates; from p it reaches -1 with chance 0.618^(p+1).",
+  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
+  "basis": "status claim, at p = 498,505 after 10^6 steps"
+ },
  "claims": [
   {
    "level": "kernel",

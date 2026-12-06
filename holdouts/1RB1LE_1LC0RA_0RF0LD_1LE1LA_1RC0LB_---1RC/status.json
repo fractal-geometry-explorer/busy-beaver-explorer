@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and Collatz-like.</b> Write <code>a = 10</code>, <code>b = 110</code>. At the moments the head, in B, extends the tape to the left, the tape is <code>B&gt; 0 0 a^k b a^m 1</code> (two blocks, one marker) or <code>B&gt; 0 0 a^k b a^m b a^n 1</code> (three blocks). The first block doubles, k &rarr; 2k + 3, and takes k + 2 pairs from the second block each time; when the second block is too short the marker runs off the end and the blocks are rebuilt from what is left. All of this is one explicit map on the lists [k, m] and [k, m, n] (eight cases, below). The map is <b>fitted</b>: it agrees with a direct run of the machine on 1,053 small lists and with the run from blank tape at all 214 marker moments of the first 3.7&middot;10<sup>7</sup> steps, but it is not proved. Proved in Lean: blank tape reaches the list [1, 1, 1] at step 72, and a block with no marker halts whatever its length. By the map, a block with no marker is produced exactly from two equal blocks [k, k], so the machine halts if and only if the orbit of [1, 1, 1] ever meets [k, k]. It has not in 3&middot;10<sup>8</sup> iterations, where the blocks are numbers of about 1,000 bits; no residue pattern excludes it. The community tracker lists this machine as a cryptid (halting reduces to a Collatz-like question), which is what this map shows."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -300,
+  "p_ever": "about 10^-300 (on the fitted map)",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "Each two-block resolution [k, m] with m <= k+1 halts iff m = k: chance 1/(k+2) at a resolution.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "new: hazard summed along the fitted map (py/hazard.py): 0.42 in the first 3*10^6 iterations, k at resolutions reaches about 1,000 bits by 3*10^8; the map is fitted, not proved"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -16,6 +16,18 @@
   "<b>The question is open.</b> The run from blank tape has been followed exactly, on a run-length simulator tested against the plain one, to step 1.88&middot;10<sup>18</sup> and through the visits Y(n) for n = 2, 5, 8, 14, 39, 110, 232, 357, 1064, 1614, 4539, 13610, 23544, 67275, 201818, 576606, 1243308, 1864956, 2797428, 4196136, 8162799, 24488390, 37736994, 129867393, 389602172, 584403252, 876604872, 1397089014 without a halt.",
   "<b>Why it is hard.</b> An even n halts with a probability that falls slowly with n (13% of even n below 64, 1% around 2,000, 0.1% around 100,000), so the run has survived real risks; along the orbit the chance of a future halt is small (heuristically of order 10<sup>&minus;4</sup>), but the map is a Collatz-like map with infinitely many residue classes and no proof method is known."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -4.9,
+  "p_ever": "about 10^-5",
+  "p_hunt": "about 10^-5 for 100 times the compute spent",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "exact",
+  "model": "The share of even n whose step halts falls like n^-0.5 (0.1% near 10^5); n doubles per visit, so the sum is about 3.4 times the next term.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "new: the status claim's fit evaluated at n = 7.86*10^9 (the deepest visit run)"
+ },
  "claims": [
   {
    "level": "kernel",

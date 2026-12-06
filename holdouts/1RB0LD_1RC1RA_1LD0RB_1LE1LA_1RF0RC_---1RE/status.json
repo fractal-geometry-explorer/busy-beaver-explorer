@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and reduced to a parity question about one fixed integer sequence.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> some epoch ends with an even number of <code>1 0</code> pairs (<code>halts_iff</code>), and (<code>native_decide</code>) that the first three epochs end odd, so a halt can come at the end of the fourth epoch at the earliest, after more than 10<sup>79,981</sup> steps; its outcome depends on the parity of a term of the sequence with an index of 39,991 digits, which nobody can compute."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (1/2 per epoch)",
+  "p_hunt": "none: epoch 4 ends after more than 10^(10^39,989) steps",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "The parity of K at the end of each epoch decides: a fair coin per epoch.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "status claim 'Probably halts, unimaginably late'"
+ },
  "claims": [
   {
    "level": "kernel",

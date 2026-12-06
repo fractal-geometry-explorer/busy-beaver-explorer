@@ -14,6 +14,18 @@
  "verdict": [
   "<b>Open, reduced (kernel) to an arithmetic iteration.</b> Lean proves that the machine halts from blank tape exactly when an explicit map on lists of numbers reaches <code>none</code>. At the visits of the head to the left end the tape is a list of digits (blocks of 1s). Each cycle runs two carry waves to the right: a wave on an even value leaves about half of it and carries the rest into the next digit, a wave on an odd value stops. The machine halts exactly when a wave leaves the right end of the tape with a value of the form 2<sup>t</sup> &minus; 2. This is the mirror image of the reduction of 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF (odd and even exchanged; 2<sup>t</sup> &minus; 1 there). Whether such a value ever occurs is a question about binary digits of large numbers, like the Collatz problem."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not computed (likely negligible, as its mirror)",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "power",
+  "model": "A wave must leave the right end with a value 2^t - 2: the mirror of the carry machines above.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "none"
+ },
  "claims": [
   {
    "level": "kernel",

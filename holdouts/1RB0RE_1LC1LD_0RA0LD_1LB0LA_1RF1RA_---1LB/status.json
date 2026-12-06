@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and reduced exactly to a question about numbers.</b> Lean proves (kernel) that the machine halts from blank tape if and only if the orbit of (0, 5) under an explicit map <code>next</code> on pairs of numbers reaches <code>none</code> (<code>halts_iff</code>, <code>lean/Macro.lean</code>). The orbit passes through the rounds with fuel 5, 14 and 185 without halting; the fourth round has fuel 22,205,951,667,644,132,025,548 and decides on the parity of a 3/2-map iterated about 10<sup>22</sup> times, out of reach of any computation. Heuristically each round halts with probability about 1/3, so the machine probably halts, but after a number of steps with about 10<sup>21</sup> digits."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (1/3 per round)",
+  "p_hunt": "none: round 4 needs the parity of a 3/2 map iterated about 10^22 times",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "A round with fuel z halts when z equals the fuel spent before some odd u: 33.6% of values.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "status claim 'Each round halts with chance about 1/3'"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and reduced exactly to a three-counter map.</b> Every time the head turns left into D the tape is <code>X(a,b,c) = 1^a 0 (10)^b 1 D&gt; 0 1^c</code>, the same with <code>00</code> (Y), or <code>Z(a,c) = 1^a 0 D&gt; 0 1^c</code>. Lean proves the 20 rules that take each shape to the next, for all values, and (kernel only, <code>halts_iff</code> in <code>lean/Model.lean</code>) that the machine halts from blank tape exactly when the orbit of X(2,0,3) reaches some Z(a,2). That needs a run of the Y rule whose middle block empties exactly when the right block holds 3 ones: impossible by parity in the doubling stage of a round, a chance of about 1/N elsewhere. 2,000 rounds of the map (N about 10<sup>756</sup>, about 10<sup>1511</sup> steps) show no halt."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -7000,
+  "p_ever": "about 10^-7,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "c - b must equal 3 exactly at a Y run outside the doubling stage: about 1/N per run.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claim 'Almost surely nonhalting', evaluated after the 9,500 GMP rounds (about 10^7170 steps)"
+ },
  "claims": [
   {
    "level": "kernel",

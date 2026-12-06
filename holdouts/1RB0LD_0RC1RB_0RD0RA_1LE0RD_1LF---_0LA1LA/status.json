@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator shows none in 10<sup>9</sup>. How the split point moves is not yet understood."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "DeepMind has a halts-iff map for this machine; no random model of it has been written here.",
+  "proof": "No random model yet.",
+  "basis": "none"
+ },
  "claims": [
   {
    "level": "kernel",

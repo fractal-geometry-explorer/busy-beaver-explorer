@@ -15,6 +15,18 @@
   "<b>The question is open.</b> Every time the head reaches a new cell on the right in state B the tape is <code>S(c, a, b) = (10)^c 1^a 0 (10)^b 1 B&gt;0</code>, and a three-line rule (checked against direct simulation) gives the next one: the right block doubles while the pool can pay, a carry turns a pair of the left block into pool, and when the left block is empty the pool becomes the new left block (a reset). With u = b + 1 and v = a/2 + b + 2 this is exactly a doubling map, u ↦ 2u modulo v, whose modulus grows by one at every operation; c counts the wrap-arounds left before the next reset. The machine halts iff a reset happens with 2u = v exactly, and this equivalence is now a theorem checked by Lean's kernel, for the exact map and from blank tape, with nothing about the run assumed.",
   "<b>Why a halt is unlikely.</b> The exact map run for 10<sup>11</sup> operations (5·10<sup>10</sup> visits, far beyond 10<sup>30</sup> machine steps) makes 54 resets, none halting; the left block now has tens of billions of pairs. At a reset 2u − v is spread over about v/2 values and one of them halts; the moduli grow geometrically from reset to reset, so the chance of any later halt is about 10<sup>−10</sup>. That same growth makes resets logarithmically rare (reset k needs about 1.47<sup>k</sup> operations), and the doubling map has no known shortcut or invariant, so neither a much longer run nor a proof is in sight."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -10,
+  "p_ever": "about 10^-10",
+  "p_hunt": "below 10^-10",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "At a reset 2u - v is one of about v/2 values; moduli at resets grow by about 1.47.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claim 'A later halt has probability about 10^-10'"
+ },
  "claims": [
   {
    "level": "kernel",

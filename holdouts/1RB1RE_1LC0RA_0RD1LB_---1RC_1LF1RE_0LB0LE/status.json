@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and reduced to a map on pairs of numbers.</b> Lean proves (kernel, no <code>native_decide</code>) that the machine halts from blank tape if and only if the orbit of (2, 1) under the map <i>f</i> below reaches a pair with r = p + 1. Iterating the map 3,000,000 times, the orbit never does; by then p and r have about 650,000 binary digits, so the machine has run for more than 2<sup>650000</sup> steps. A probability argument says a hit becomes ever less likely (the chance at each decision is about 1/p), so the machine is expected never to halt, but no proof is known."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -1960000,
+  "p_ever": "about 10^-1,960,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "At the end of a doubling run r is spread over about 2p values; r = p + 1 halts.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claim, evaluated after 3*10^7 map steps (about 6.5*10^6 bits)"
+ },
  "claims": [
   {
    "level": "kernel",

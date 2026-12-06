@@ -16,6 +16,18 @@
   "<b>What Lean proves.</b> The whole frame map: 11 tape shapes, 66 cases, each proved for all sizes by a symbolic run (<code>next_sound</code>), and the cases where the map is undefined halt (<code>none_halts</code>). So the machine halts from blank tape if and only if the map, iterated from the frame the run reaches after 6 steps, reaches one of those cases (<code>halts_iff</code>). By <code>native_decide</code> the first 10<sup>8</sup> frames (about 9.7&middot;10<sup>11</sup> machine steps) do not. Whether the orbit ever does is open.",
   "<b>The frame map run far.</b> <code>c/framemap.c</code> iterates the same Lean map in C (its cases generated from the Lean files), jumping over whole sweeps by the Lean lemma <code>sweep</code>. In 62 minutes on one core it went 2.9&middot;10<sup>21</sup> frames (10<sup>11</sup> rounds, 1.5&middot;10<sup>32</sup> machine steps) without reaching a halting case. Seen from the rule form, the map is the tent map on u = 2x/(2x + y), and a halt is the orbit landing exactly on the middle; the closest tapes that could have halted (y odd) were 2 away, such as B(31690290, 63380583)."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (0.26 expected hits per tenfold growth of x)",
+  "p_hunt": "about 0.15 for 100 times the 10^11 rounds run",
+  "outlook": "probably-halts-reachable",
+  "route": "hunt",
+  "target": "exact",
+  "model": "u = 2x/(2x+y) follows the tent map; B(x, 2x+1), its exact middle, halts.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claim 'A tent map' (one expected hit per 10^4-fold growth of x); new: per 100x compute with width ~ t^(1/3)"
+ },
  "claims": [
   {
    "level": "kernel",

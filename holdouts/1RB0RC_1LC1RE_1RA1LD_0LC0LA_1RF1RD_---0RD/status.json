@@ -15,6 +15,18 @@
   "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps; the jump map in C finds no halt in the first 8.1&middot;10<sup>29</sup> steps, and the pass map in C none in the first 6.5&middot;10<sup>32</sup>, and the closed pass map in C none in the first 2.0&middot;10<sup>34</sup>.",
   "<b>What Lean proves.</b> The whole frame map: 8 tape shapes, 78 cases, each proved for all sizes by a symbolic run (<code>next_sound</code>), and the cases where the map is undefined halt (<code>none_halts</code>). So the machine halts from blank tape if and only if the map, iterated from the frame the run reaches after 2 steps, reaches one of those cases (<code>halts_iff</code>). By <code>native_decide</code> the first 10<sup>8</sup> frames (about 4.5&middot;10<sup>11</sup> machine steps) do not. With whole sweeps taken as one jump (<code>lean/Jump.lean</code>), <code>native_decide</code> extends this to 1.5&middot;10<sup>14</sup> frames, and five halting rows are proved: a halt needs a zigzag to start exactly on one of them. <code>lean/Pass.lean</code> proves the whole pass from one zigzag start to the next as one affine map away from those rows, and extends the check to 3.9&middot;10<sup>15</sup> frames. <code>lean/Close.lean</code> closes the pass map: every pass near the boundary is one of 89 more affine cases or a halting row, so <b>the machine halts iff the orbit of <code>y(3, 0, 5)</code> under one total map on three numbers lands on <code>y(a, j, a/3 + 2)</code> or <code>Y(a, j, a/3 + 3)</code> with <code>a &equiv; 1 mod 3</code></b> (<code>halts_iff_row</code>). Whether it ever does is open."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (0.24 expected hits per tenfold of passes)",
+  "p_hunt": "about 0.4 for 100 times the 10^11 passes run; median halt near 10^14 passes",
+  "outlook": "probably-halts-reachable",
+  "route": "hunt",
+  "target": "exact",
+  "model": "x = a/(a+j+r) follows x -> 4x/3 or 4x - 3; a halt needs x to land on 3/4 to the cell, uniform at the cell scale (285 starts within 16 of it in 10^11 passes, 290 expected).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claim 'A halt is expected, around 10^14 passes'"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,18 @@
  "verdict": [
   "<b>Open, and probably never halting.</b> The run from blank tape is, provably, the orbit of a Collatz-like map E(a, m) &rarr; E(a', m') with m' &asymp; 4m/3 and a counter a that changes by +6, &minus;1 or +4 according to m mod 3 (Lean, kernel-checked for all a &ge; 1 and m &ge; 2). The machine can only halt if the counter runs out; Lean checks that it does not in the first 20,000 map steps (more than 10<sup>5000</sup> machine steps). The counter drifts up by 3 per step, so the chance that it ever comes back down to 0 is about 10<sup>&minus;28,000</sup>: the same kind of question as Antihydra."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -28700,
+  "p_ever": "about 10^-28,700",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "walk",
+  "model": "Counter steps +6, -1, +4 by m mod 3 (drift +3); it ever falls by d with chance 0.33489^d.",
+  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
+  "basis": "status claim, from the counter 60,462 where Lean leaves it"
+ },
  "claims": [
   {
    "level": "kernel",

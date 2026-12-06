@@ -18,6 +18,18 @@
   "<b>Why it has not halted.</b> All-ones moments are rare: in the first 10<sup>9</sup> steps the tape was <code>1^n C&gt;0</code> at n = 2, 5, 10, 71, 279, 466, 763 and 3002, and between 10<sup>9</sup> and 10<sup>15</sup> steps only at n = 5882, 10234, 12114, 24455, 37818, 48395, 53042 and 405563. None is in the list. The machine very probably never halts, but nothing here proves it.",
   "<b>The recurrence, in closed form (24 November 2026).</b> Lean proves (<code>lean/Doubling.lean</code>) that at its left and right stops the run is the doubling map s &#8614; 2s mod L, with a modulus L that grows by 2 a stop; the all-ones tapes of the fatal parity reached from a stop come only from its midpoint 2s = L + 2, and have length L &minus; 4. A halt needs that midpoint exactly when L = 32&middot;2<sup>k</sup> &minus; 2k &minus; 8 (the only other source of all-ones tapes, an all-ones tape straight after another one, gives lengths that are never fatal, checked for n &lt; 3&middot;10<sup>5</sup>). A residue search on the whole phase map (moduli up to 48, and 2-adic up to 256) finds no congruence that rules this out, and in the doubling coordinates there can be none."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -10,
+  "p_ever": "below 10^-10",
+  "p_hunt": "below 10^-10",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "An all-ones tape must have its midpoint at a fatal modulus L = 32*2^k - 2k - 8: chance 1/L at each stop.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claim 'The chance of a halt from here on' (10^11 phases run)"
+ },
  "claims": [
   {
    "level": "kernel",

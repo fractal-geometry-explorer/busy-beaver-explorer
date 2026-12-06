@@ -14,6 +14,18 @@
  "verdict": [
   "<b>Open, probably never halting.</b> The tape is always a row of blocks of 1s separated by <code>00</code>, and the machine treats it as a stack. Lean proves that each round from P(n) = <code>E&gt; 00 1^n 01</code> ends at P(G(n)) for one recursive function: G(x) = (3x+7)/2 for odd x, G(x) = x + G(1 + G(x/2 &minus; 2)) for even x &ge; 8, G(2) = 10. The machine halts exactly when the evaluation meets G(4) (an argument with x + 4 a power of 2), and provably never halts if it meets G(6) (x + 4 = 5&middot;2<sup>a</sup>, a proved endless loop) first. Lean checks 1,500 rounds with neither (the run is then at P(g) with g &ge; 2<sup>397,875</sup>); the C hunter has done 6,448 rounds (n has 4,632,977 bits). A random start of d digits halts in its next round with a frequency that falls roughly like d<sup>&minus;2.3</sup>, so a halt later on looks unlikely; nothing proves it."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -10,
+  "p_ever": "about 10^-10",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "A random d-digit start halts in its next round with frequency about 0.044*(d/6)^-2.3 (x + 4 a power of 2); the loop G(6) (x + 4 = 5*2^a) is about as likely, and would prove non-halting.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "new: the status fit evaluated at the 6,448th round (4,632,977 bits), summed over later rounds with d growing linearly in the round count"
+ },
  "claims": [
   {
    "level": "kernel",

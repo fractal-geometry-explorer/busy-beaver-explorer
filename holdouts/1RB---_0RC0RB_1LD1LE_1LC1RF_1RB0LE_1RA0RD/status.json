@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and it is a Collatz-type question.</b> The run is a sequence of phases: a counter n becomes about 3n/2 each phase, and the parity of n edits a short word P on the tape. One word, reached after a particular run of 42 parities, halts. Lean proves the phase rounds for all lengths, and for P empty whole phases for every n: (&epsilon;, 2m + 2) &rarr; (&epsilon;, 3m + 9) and (&epsilon;, 2m + 1) &rarr; (<code>1</code>, 3m + 6); the word dynamics is measured by simulation and checked against the real run."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (halts with probability 1)",
+  "p_hunt": "high: an outside repository reports the halt near 1.9e12 passes",
+  "outlook": "probably-halts-reachable",
+  "route": "hunt",
+  "target": "word",
+  "model": "Word states on the tape follow a Markov chain driven by the parities of a 3/2 counter; one word, about 42 parities deep, halts: hazard about 8.9e-13 per pass.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "status claims and tools/collatz/triage.json (vampire orbit O4)"
+ },
  "claims": [
   {
    "level": "kernel",

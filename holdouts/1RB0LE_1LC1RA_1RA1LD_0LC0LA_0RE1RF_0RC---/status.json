@@ -15,6 +15,18 @@
   "<b>The question is open, and it is now exactly a question about one orbit of a three-number map.</b> Lean proves (kernel, core Lean) that the machine halts if and only if DeepMind's map on C(m, k, b) = 0<sup>&infin;</sup> 1<sup>m</sup> (10)<sup>k</sup> C&gt; 1<sup>b</sup> 0<sup>&infin;</sup> stops, and that this happens exactly when the orbit visits a state with m = 3b + 1.",
   "<b>Where the run is.</b> Iterated from C(0, 0, 2) for 1.81&middot;10<sup>24</sup> steps of the map (9.16&middot;10<sup>36</sup> machine steps): no halt. Sizes reach about 7&middot;10<sup>12</sup>. The orbit came within 1 of the halting line m = 3b + 1 several times (m &minus; 3b = 0 or 2), last at m &asymp; 1.3&middot;10<sup>11</sup>; about 3.3 hits were expected so far if m &minus; 3b behaved like a random number of the size of b, and none came. Heuristically each new decade of sizes has a chance of about 0.28 of a halt, so a halt may well come, far out of reach."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (about 0.27 hits per decade of size)",
+  "p_hunt": "about 0.2 for 100 times the compute spent (one more decade of size)",
+  "outlook": "probably-halts-reachable",
+  "route": "hunt",
+  "target": "exact",
+  "model": "d = m - 3b at sweep starts is flat near 1 (about 0.27 sweep starts per value per decade of b); d = 1 halts.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "new: rate read off the status claim 'Near misses' (669 starts with |d-1| <= 100); map steps grow like size^2"
+ },
  "claims": [
   {
    "level": "kernel",
