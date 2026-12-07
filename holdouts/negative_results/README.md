@@ -14,7 +14,7 @@ Outcome classes: `closed` (decided it), `nothing` (searched its whole stated spa
 reaches a halt at every setting tried), `limit` (stopped at a budget, inconclusive), `depth` (simulation only, no halt
 to the stated depth), `candidate` (a screen flagged it). No entry means the technique was not run on that machine.
 
-## Sources (23 techniques, 4 December 2026)
+## Sources (32 techniques, 7 December 2026)
 | family | techniques | log |
 |---|---|---|
 | standard deciders | cyclers 2e9, backward reasoning, n-gram CPS, RepWL | `deciders_rerun/results.json` (257 unfamilied machines) |
@@ -25,14 +25,27 @@ to the stated depth), `candidate` (a screen flagged it). No entry means the tech
 | | contract SAT | `extracts/contractsat.tsv` (from `contractsat/screen-n8-w12.tsv`) |
 | | token grammar, return shape | `recent-proofs/followup/token-grammar-sweep.tsv`, `return-shape-sweep.txt` |
 | | remainder shields (modrle 1-3) | `extracts/modrle.tsv` (from `remainder-shields/sweep{1,2,3}.txt`) |
+| | ARMC FAR generator at larger sizes (7 Dec) | `extracts/armc_big.tsv` (from `notes/armc-big-open-20261207-results.txt`) |
+| | closed blockjump jumps (6 Dec) | `extracts/closedjump.tsv` (from `lead26-closedjump/holdouts_blank_pass2.jsonl`, `holdouts_fail_reasons.jsonl`) |
 | structural screens | whole-tape translated cycles, iterated quick simulation | `recent-proofs/followup/globcycle-sweep.tsv`, `iqs-sweep.tsv` |
 | | crossing sequences (xseq) | `extracts/xseq.tsv` (from `notes/xseq-screen-608-20261203.txt`, `xseq-bounded-open-20261203.txt`) |
-| acceleration | rleaccel.cpp, auto mode, back symbol, affine rules, Collatz rules, order splits, checked rsim, deepest claim | `recent-proofs/followup/*-sweep.tsv`, `accel_runs.json` |
+| | morphic tapes, with the 6 Dec widened pass on 47 candidates | `extracts/morphic.tsv` (from `morphic-detector/all.jsonl`, `item28/cand.txt`) |
+| | cellular-automaton fits of the bulk (5 Dec) | `tools/cafit/results-20261205.jsonl` |
+| reduced maps | halting preimages, exact and widened (4 Dec); residue invariants by absfix on 37 maps (6 Dec) | `tools/hpre/summary.json`, `tools/hpre/modscreen.json` |
+| acceleration | blockjump, 120 s per machine (6 Dec) | `tools/py/blockjump/sweep.tsv` |
+| | rleaccel.cpp, auto mode, back symbol, affine rules, Collatz rules, order splits, checked rsim, deepest claim | `recent-proofs/followup/*-sweep.tsv`, `accel_runs.json` |
 
 Notes on reading it:
 - The two IQS "formal inductive proofs" (1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- and
   1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---) are false halts of its abstraction (iterated-quick-sim.md), recorded as `halt`.
 - FAR with mxdys's lists tried only a few dozen of 29,860 actions per machine, so it is `limit`, not `nothing`.
+- ARMC (7 Dec) is `halt` where both configurations stopped at halt-cut (the abstraction admits a configuration that
+  halts within D steps), `limit` where at least one stopped at time, state cap or timeout. 0 of 496 closed.
+- absfix is `halt` where none of the machine's abstractions closed and more reached the halt than timed out, `limit`
+  where time-outs were the majority; none of the 3,170 abstractions closed.
+- A CA fit is a `candidate`: it gives the bulk rule (proved in Lean for all 19), but halting is decided at the ends.
+- closedjump also found no certificate at the jump ends of the blockjump sweep (469 machines with recorded tapes); that
+  pass has no per-machine log, so the rows show the blank-tape pass only.
 - The xseq "candidate" list is a screen (crossing sequences that look closed at 1e8 steps), not a result.
 
 ## Not yet included

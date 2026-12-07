@@ -1,16 +1,16 @@
 {
- "_source": "Hand-curated from every open holdout's status.json, EQUIVALENCES.md and the work list leads-50-20261206 (6 December 2026, main at b5c58517). One entry per open question: the machines it covers, the one condition that would settle them, and where the reduction to that condition is proved. holdouts/one_lemma_board.py checks every machine name against BB6_holdouts_608.txt and drops nothing silently: a machine decided here or upstream makes it fail. Edit by hand, then run python3 holdouts/one_lemma_board.py to rewrite ONE_LEMMA_AWAY.md.",
- "asof": "6 December 2026",
+ "_source": "Hand-curated from every open holdout's status.json, EQUIVALENCES.md and the work list leads-50-20261206 (6 December 2026, main at b5c58517), refreshed 7 December (main at 0fb58ec6) for leads-50-20261207 item 39. One entry per open question: the machines it covers, the one condition that would settle them, and where the reduction to that condition is proved. holdouts/one_lemma_board.py checks every machine name against BB6_holdouts_608.txt and drops nothing silently: a machine decided here or upstream makes it fail. Edit by hand, then run python3 holdouts/one_lemma_board.py to rewrite ONE_LEMMA_AWAY.md.",
+ "asof": "7 December 2026",
  "tiers": {
   "lemma": "A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins.",
   "pair": "One condition makes two open questions one. Proving it does not decide either machine, but halves the work.",
-  "orbit": "A proved halts-iff for an explicit arithmetic orbit. The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it.",
+  "orbit": "A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it.",
   "nearly": "One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier."
  },
  "entries": [
   {
    "tier": "lemma",
-   "title": "No 1 1 1 at a reset sweep",
+   "title": "The carry after a long P2 returns in C",
    "lead": [
     4,
     41,
@@ -19,9 +19,10 @@
    "machines": [
     "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
    ],
-   "condition": "Whenever E reads a 1, no window 1 1 1 is on the tape: every 111 written into the base-3 side as junk after an overflow is erased before the next reset sweep.",
-   "proved": "halt_iff_2 (halts iff the run reaches B> 1 1 1) in lean/HaltPred.lean; the event rules in lean/Events.lean (kernel).",
-   "evidence": "No 111 in 3·10^10 steps (w111.c); 704 close calls to 3.02·10^119 steps, every one 1 1 0."
+   "condition": "After every long P2 window (C writes the third 1 of a 1 1 1 at cell a with 1 0 1 to its left, so A erases a-3 and carries into the left counter), the head comes back to a in state C, not in B, E or F.",
+   "proved": "halts_needs_long_p2 and not_halts_of_no_long_p2 in lean/No111.lean (kernel): eleven of the twelve ways to write 1 1 1 are harmless by the invariant Good, a short P2 returns to Good after 8 steps, so the machine halts only through a long P2; halt_iff_2 (halts iff the run reaches B> 1 1 1) in lean/HaltPred.lean; event rules in lean/Events.lean.",
+   "evidence": "Blockjump with a window logger to 5.41·10^279 steps: 149 P2 windows, 56 long, the head came back to every one in C (after 64 to 17,492 steps); contexts in py/blockjump/results/p2_1e279.txt. Over arbitrary left words the carry fails about a third of the time (all 2^16 prefixes), so the proof needs the left counter's words at an overflow sweep.",
+   "note": "Narrowed on 6 December from the no-111 lemma (every 111 erased before the next reset sweep) to this one case."
   },
   {
    "tier": "lemma",
@@ -91,7 +92,7 @@
    "evidence": "The right 100 cells are a proved-closed 12-entry cycle followed from round trip 2,112; no lone 1 after 8.5·10^6 steps to 5.2·10^13 steps."
   },
   {
-   "tier": "lemma",
+   "tier": "orbit",
    "title": "No inside 000 in the (1110)^n particle system",
    "lead": [
     11,
@@ -102,9 +103,10 @@
     "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC",
     "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---"
    ],
-   "condition": "Three 0s in a row never appear inside the tape (for the third machine: state E never reads a 0 with 1 0 0 to its left); equivalently, a closed list of the forms the frozen part takes.",
-   "proved": "The sweep rules, the eleven one-cycle particle rules and the only halting pattern (kernel); for 1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB--- also: it never halts if the pattern never appears.",
-   "evidence": "Never seen in 1.2·10^11 direct steps; the cycle-level particle model reaches 10^15 steps with no near miss. Small block tapes do halt (111011 after 655 steps), so the invariant must use more than the tape's shape."
+   "condition": "Three 0s in a row never appear inside the tape (for the third machine: state E never reads a 0 with 1 0 0 to its left). A frozen 2 0 occurs in all three runs and can lead to a halt, so this comes down to a timing coincidence: two emissions each falling one cycle after a contact at the same place.",
+   "proved": "The sweep rules, the eleven one-cycle particle rules and the only halting pattern (kernel); for 1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB--- also: it never halts if the pattern never appears. New 6 December (kernel, every tape beyond the window): the sweep-start tape 4 . 1 (4) 1 (2) 2 (4) 2 0 halts after 2,986 steps through a frozen 2 0.",
+   "evidence": "Never seen in 1.2·10^11 direct steps; the cycle-level particle model reaches 10^15 steps with no near miss. A frozen 2 0 first appears at steps 1,979,130, 107,082 and 357,548 of the three runs; one emission one cycle after a contact happened 2 to 6 times per run (to 10^10 or 10^11 steps), two at the same place never.",
+   "note": "Moved from the lemma tier on 7 December: the frozen 2 0 halt shows that any list of frozen-part forms with free gaps contains a halting tape, so the planned closed list cannot exist; what is left is how often the particle run lines up two emissions, a question about the whole run."
   },
   {
    "tier": "lemma",
@@ -140,7 +142,7 @@
    "evidence": "No window up to round 148, about 10^1099 steps."
   },
   {
-   "tier": "lemma",
+   "tier": "orbit",
    "title": "The block rules can be applied forever",
    "lead": [
     3
@@ -150,10 +152,10 @@
     "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB",
     "1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE"
    ],
-   "condition": "The run never reaches a round start that none of the 30 block rules covers: the powers-of-3 near misses form a closed set of block-rule states.",
+   "condition": "The run never reaches a round start that none of the 30 block rules covers; the near misses to that event are set by the distances of the zero blocks to powers of 3.",
    "proved": "not_halts_of_blocks for 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD; the other two are its table in a mirror, started in E and in C (kernel), and busycoq PR 127 proves a halts-iff for them in Coq.",
-   "evidence": "29 cycles, no uncovered round start to 4.3·10^31 steps; the near misses repeat from a fixed finite list.",
-   "note": "Three starts of one table: one closed set per start, but one method."
+   "evidence": "29 cycles, no uncovered round start to 4.3·10^31 steps. The small near misses (zero blocks 33, 61, 97, 105, 123 and the spawn with r = 124) recur in every cycle, but new kinds of entry into zeros appear every second cycle with larger gaps; the gap Z − r takes every residue modulo every small modulus tried and the zeros range from 0.19 to 7·10^10 times the planted block, so no finite near-miss list, congruence or linear bound closes it (6 December).",
+   "note": "Three starts of one table. Moved from the lemma tier on 7 December: the near misses are not a closed set, and a proof would have to follow distances to powers of 3 exactly."
   },
   {
    "tier": "lemma",
@@ -282,7 +284,7 @@
    "evidence": "The bits look like coin flips (longest zone domain 17 sweeps in 3·10^10 steps), so a halt, if any, is near 10^200 steps: this is a cryptid stated as a lemma."
   },
   {
-   "tier": "lemma",
+   "tier": "orbit",
    "title": "The F05 plan (base-5 marker counter)",
    "lead": [
     1
@@ -293,11 +295,11 @@
    "condition": "Every entry into state F in the run is in the context 1 0 0 0 D>1 1, which Family.lean's fevent proves harmless (F then reads 0).",
    "proved": "Visit rules, birth and fevent / fevent_reads_zero in lean/Family.lean of each machine (kernel); each machine's halts_iff onto its frame-A table.",
    "evidence": "Every F-entry of all 39 runs to 10^200 steps is of that kind (278 entries for 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---). But a fifth pass (6 December, thread \"Prove the F05 plan invariant\") finds that the invariant is the whole non-halting question, not a smaller one: the conserved drifts avoid no residue (moduli up to 144), and the halting window is a near-cancellation of two drifts joined at a merge, a question of Collatz type.",
-   "note": "Listed last in this tier for that reason. It would still discharge the twin windows and RoundGood (the pair entries below) at once."
+   "note": "Moved from the lemma tier on 7 December: the invariant is the whole non-halting question, a near-cancellation of two drifts joined at a merge. It would still discharge the twin windows and RoundGood at once."
   },
   {
-   "tier": "pair",
-   "title": "RoundGood: seven start-twin pairs",
+   "tier": "orbit",
+   "title": "RoundGood: six start-twin pairs",
    "lead": [
     2,
     40
@@ -309,8 +311,6 @@
     "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---",
     "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
     "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
-    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
-    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---",
     "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
     "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
     "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
@@ -318,10 +318,10 @@
     "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---",
     "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---"
    ],
-   "condition": "RoundGood at every left-end event of the start-A run: no round uses up the first block, i.e. the first block of the start-A run never drops below 6.",
+   "condition": "RoundGood at every left-end event of the start-A run: the first block of the start-A run never drops below 6. It moves only when block 2 runs out, by +2, -2, -4 or a reset to a huge value by a rule in block 2 mod 18, so RoundGood fails exactly when that walk hits bottom before a reset.",
    "proved": "halt_together in each pair's lean/StartTwin.lean (kernel): under RoundGood the start-A and start-C machine halt together.",
-   "evidence": "The first block is at least 6 in all 505 to 577 events observed to 10^200 steps.",
-   "note": "Listed in consecutive pairs (start A, start C). Subsumed by the F05 plan."
+   "evidence": "All six start-A runs to 10^1000 steps (2,500 to 3,000 left-end events each): the first block changed only at block-2 run-outs. 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA--- came close (6 to 4 near 10^475, then 73,256,598 near 10^983). Heuristic parting odds under uniform residues: about 0.5 for the 0RA--- pair (first block 6), 10^-20 or less for the four pairs whose first block is now 304 or more.",
+   "note": "Listed in consecutive pairs (start A, start C). Moved from the pair tier on 7 December: block 2 mod 18 and the first block are made at merges, so RoundGood is a global, Collatz-like condition, not a local lemma (proving it would merge each pair, not decide it). The seventh pair, 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC--- with 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---, parts at left-end event 983 (about 2.3·10^335 steps) and does not re-couple under a shifted relation, so it is dropped: the two are separate questions again (both remain under the F05 plan)."
   },
   {
    "tier": "pair",
@@ -354,7 +354,7 @@
    "condition": "Every time D reads a 1, the window around it is 0 0 D>1 (seven pairs) or 1 0 0 0 D>1 1 (three pairs), where the two tables meet again.",
    "proved": "TM.halt_together through each pair's lean/Twin.lean (kernel).",
    "evidence": "Every F-event of the family to 10^200 steps is inside both windows.",
-   "note": "Listed in consecutive pairs. Subsumed by the F05 plan."
+   "note": "Listed in consecutive pairs. Subsumed by the F05 plan (in the orbit tier since 7 December)."
   },
   {
    "tier": "pair",
@@ -816,8 +816,8 @@
    "proved": "The halting configuration (Lean); the lower counter is Coq-proved upstream."
   },
   {
-   "tier": "nearly",
-   "title": "Base-5 wall counter: the merger table",
+   "tier": "orbit",
+   "title": "Base-5 wall counters: two mergers close together",
    "lead": [
     10
    ],
@@ -825,8 +825,10 @@
     "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA",
     "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---"
    ],
-   "condition": "Missing: the list of every merger and edge event, closed in Lean; halts happen only at mergers and every merger type tried is harmless.",
-   "proved": "The sweep for every carry chain and every edge event seen (Lean)."
+   "condition": "No two wall mergers ever happen close together (a single merger with its neighbouring gaps not small returns to the ordinary wall form without a halt); the F05 drift condition in wall language.",
+   "proved": "The sweep for every carry chain and every edge event seen (Lean). For the sibling table 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD--- Lean proves ten of the twelve single-merger rules (6 December). No halts-iff onto the merger condition is proved yet.",
+   "evidence": "Symbolic runs of every merger of two walls (36 shape pairs) on the five 1RB0RC_1LC0RD_0LD0LC_1RE0LA_* wall counters: harmless when the next gap is at least 4 blocks and the left gap at least 12; below that mergers do halt, and random ordinary wall tapes halt too, always through two mergers close together.",
+   "note": "Moved from 'one named piece missing' on 7 December: no table of single mergers can close, so the merger table is not the missing piece. The 6 December measurements are on the 1RB0RC_1LC0RD_0LD0LC_1RE0LA_* tables (three of them are F05 machines); the two machines listed here share the wall counter."
   },
   {
    "tier": "nearly",
@@ -875,12 +877,8 @@
    "the rules are already proved facts about the table; only a run certificate from state C is missing, the kind of check a closed-set search produces."
   ],
   [
-   "No 1 1 1 at a reset sweep",
-   "the event rules and the halting shape are in Lean; the lemma is a finite case analysis of where junk 111 is written and erased."
-  ],
-  [
-   "The block rules can be applied forever",
-   "the halts-iff is kernel-checked and the near misses form a fixed finite list: a closed set of block-rule states is a complete proof for three machines."
+   "The carry after a long P2 returns in C",
+   "Lean already reduces every halt to a long P2 window; the 56 long P2 contexts of the far run are the cases a description of the left counter's words at an overflow sweep has to cover."
   ],
   [
    "Every carry comes back with a good signature",
@@ -889,6 +887,10 @@
   [
    "The five halt windows are never met",
    "seven visit rules and the round law are in Lean; only window avoidance remains, for two machines."
+  ],
+  [
+   "The parity law of the 0-runs",
+   "the law rules out both ways into the halt (B meeting 0 0 1, A meeting 0 0 0 1), and abstracting the machine's rewriting rules to run parities is a finite check."
   ]
  ]
 }
