@@ -49,6 +49,12 @@ proved. Following the orbit to the halt is computation, done three ways:
   segment and its steps, and the total above is their sum plus 52.
 - `c/abrun.c` (the earlier 128-bit runner) redid the last stretch, from visit 7.985*10^13 to the halt, and agrees.
 
+The same orbit is checked in Coq in this repository's busycoq pull request 120
+(https://github.com/ccz181078/busycoq/pull/120, opened 25 November 2026, open and not reviewed as of 7 December):
+400 segments `J000.v` to `J399.v` in `verify/M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC/`, each evaluated with
+`native_compute`, so the proof trusts Coq's native compiler as well as its kernel. Until it is merged the halt is
+not an upstream decision.
+
 The halting visit is the 44th near visit (1 <= b - a <= 8) of the orbit and the first with a even and b - a = 4. Its
 index, about 8*10^13, is well within what the random model of the visits allowed (about 0.11 such visits per decade).
 

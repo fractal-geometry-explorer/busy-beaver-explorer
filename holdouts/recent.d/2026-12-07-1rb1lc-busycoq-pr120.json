@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "correction",
+ "title": "1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC: its page now cites the Coq check in busycoq pull request 120",
+ "text": "The page and the halting-odds table said the halt of 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC rested only on C runs. This repository's busycoq pull request 120 (25 November 2026) already checks the orbit to the halt in Coq, in 400 segments evaluated with <code>native_compute</code> (which trusts Coq's native compiler). It is open and not yet reviewed; the page now says so.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC"
+ ]
+}

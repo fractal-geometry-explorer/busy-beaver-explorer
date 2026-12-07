@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 6 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 7 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC</p>
   <p class="stand computed"><b>Computed, not proved: it halts</b><span>An exact accelerated computation in this repository finds this. It is not a Lean proof of the whole run; the ledger below says what each part rests on.</span></p>
@@ -485,7 +485,7 @@ Start: B(5, 0, 1), reached after 12 raw TM steps</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 6 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 7 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -519,6 +519,7 @@ Start: B(5, 0, 1), reached after 12 raw TM steps</pre>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>c/abdig.c</code></div></div><div><b>A doubling map in disguise</b><p>With s = a + b as the clock, the swap is a &#8614; 2a &minus; s + 1 and the growing rules a &#8614; 2a + 4 or 2a + 3: x = a/s follows x &#8614; 2x mod 1 up to O(1/s). The swap/grow digits are its binary expansion; their blocks of 12 are equidistributed over the first 10<sup>9</sup> visits (chi-square 3,956 on 4,095 degrees of freedom). The halt asks for one exact point of this map.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>c/abstat.c</code>, <code>c/abrand.c</code></div></div><div><b>The halting visit looks like a rare random event</b><p>Visits with a even and b &minus; a = g, for each small even g, come about 0.11 times per decade of visit index, steadily from 10<sup>5</sup> to 10<sup>10</sup> and flat in g (<code>c/abstat.c</code>). For g = 4 that predicts about 1.3 halts in the 12 decades run, so none is unremarkable. Of 9,000 orbits from random A(a, b) with a, b &lt; 10<sup>9</sup>, run 10<sup>6</sup> visits each, 5 halt by this rule (<code>c/abrand.c</code>; for example A(264421744, 92483937) reaches A(358606020, 3) after 485,721 visits). In that model the run halts with probability 1, with a median of about 2&middot;10<sup>18</sup> visits (about 10<sup>55</sup> steps).</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/abseg_log.txt</code>, <code>c/abfast_log.txt</code></div></div><div><b>It halts from blank tape after 3.47&middot;10<sup>41</sup> steps</b><p>The orbit of the rules from A(2, 9) reaches A(139754396279488, 139754396279492) (a even, b &minus; a = 4) at visit 79,859,656,218,973 and A(279508792558980, 3) at the next, so by <code>halts_iff_rules</code> the machine halts: after exactly 346,613,804,468,191,894,895,080,818,748,230,768,977,389 steps (52 to reach A(2, 9), the exact step counts of the rules, and 11 at the end). <code>c/abfast.c</code> found it; <code>c/abseg.c</code> redid all 79,859,656,218,974 visits one at a time with the full rules in 80 segments, each ending at the next checkpoint, and summed the steps in 256-bit; <code>c/abrun.c</code> redid the last 9.66&middot;10<sup>9</sup> visits.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>verify/M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC/</code> in ccz181078/busycoq, pull request 120</div></div><div><b>The halting orbit checked in Coq (busycoq pull request 120, open)</b><p>This repository's pull request 120 to ccz181078/busycoq (opened 25 November 2026) proves in Coq that the machine halts: it follows the A(a, b) orbit from A(2, 9) to the halting visit in 400 segments, <code>J000.v</code> to <code>J399.v</code>, each evaluated with <code>native_compute</code>. That trusts Coq's native compiler as well as its kernel, so it is listed as trusted here. The pull request has no review yet and is not merged, so the halt is not yet an upstream decision.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>
