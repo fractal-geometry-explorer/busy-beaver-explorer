@@ -279,6 +279,16 @@ non-halting proof now needs (1) the closed form above in Lean (the E-mode odomet
 carry automaton, (3) the end counter and its row, including what an arriving `2 1` does to it, and (4) whatever
 happens when the end counter runs out. A halt, if any, is past w = 2,359.
 
+**The collision (7 December 2026).** `py/epochproof.py` is the epoch-level model that the Lean proof follows
+(window counts from the orbits, the clean-up as the T3 map, travel, arrival by symbolic sends, visits by the
+counter's cycle). It reproduces `results/rlmodel-w13-2359.txt` (zero run, counter words, row lengths) and runs to
+w = 2,359 in seconds (`results/epochproof-w13-2359.txt`). From w = 36 on the zero run in front of the end counter
+stays at Z = 40,722,649,898 words (an arriving `2 1` turns into two of its own zero words), while the number that
+E-mode writes into the block has about 0.63 (w + 1) base-3 digits. Near **w = 6.45 * 10^10** the number reaches the
+end counter. In a small test (three digits 2 in front of the 3-word counter) an A-send carries into the counter and
+comes back in B, but what the following epochs do is not known. So the pieces above can at best prove that no halt
+happens below that width; a full proof needs this sixth regime.
+
 ## Evidence
 
 * `c/visits.c` simulates the machine, parses every visit and checks every consecutive pair against the rule:
@@ -369,6 +379,9 @@ starts a transient that the steady words do not describe:
   s, it hands the head back to L in B or D), from the flip of width w (`Lf w`) the first 3·2^w bounces are entered
   in A and the next 3·2^w in E, and then L is at the flip of width w + 1. Stated for any invariant `P k R` of the
   right side that each bounce keeps.
+* `lean/Chain.lean` (by hand, kernel): the block lemmas as counted chains of sends (`Sends`): `asends`,
+  `one_stepN`, **`cleanupN`** (the clean-up with its exact number of E-sends `cnt`, where it stops `fate` and how
+  many digits it takes off `stp`), `travelN`.
 * `lean/Blank.lean`: the halting configurations (only F reading 0 halts), no halt in 10^7 steps.
 
 No `sorry`; `#print axioms nonhalting_of_transients` lists only `propext`, `Classical.choice`, `Quot.sound` and the
