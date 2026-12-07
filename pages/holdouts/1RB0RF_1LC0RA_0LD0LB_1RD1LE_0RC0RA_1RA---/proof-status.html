@@ -171,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>For a wall born from a pair with first block 0, once its counter is used up (the frozen tape's two trailing <code>10</code>s count as part of it): pass L2 still turns at the wall and erases its <code>1 1</code>, pass L3 turns there once more, and the next pass L2 goes straight through as the enclosing zone's own pass L2, which was frozen when the wall was born. It runs on to the left end and turns, so the machine is at the start of the enclosing zone's pass R3, with the dead zone's blocks read back one block earlier. The dying zone's right turns are hypotheses.</p>
         <p class="where"><code>death</code>, <code>BW_W0</code>, <code>lean/Death.lean</code> (from <code>py/gen_death.py</code>)</p>
       </div>
+      <div class="card">
+        <h3>A zone behind a wall keeps cycling when its first block runs short</h3>
+        <p>The cycle of the zone behind a wall (counter and first block lose one, second block gains two) also holds for first blocks 1 to 6, where <code>wall_cycle</code>'s local lemmas do not apply: one pair of turn lemmas for each length. A zone whose first block runs out therefore keeps cycling until the first block is 0; what happens then (a pass of a new kind, seen in a symbolic run) is open.</p>
+        <p class="where"><code>wall_small0</code> to <code>wall_small5</code>, <code>H_HZ</code>, <code>lean/Death.lean</code> (from <code>py/gen_death.py</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

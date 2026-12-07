@@ -312,8 +312,17 @@ hypotheses. Checked step by step against the traced run `wall_birth.py trace 10 
 counter 0 at step 43857, the wall erased at 47388, the pass going through at about 54154).
 
 Not in Lean yet: the death of walls born from first blocks 1 and 2 (their frozen tapes `BWp`, `BWt` end differently,
-and the enclosing zone was frozen in pass L3 or L4), and the death when the zone's first block runs out before the
+and the enclosing zone was frozen in pass L3 or L4), and what happens when the zone's first block runs out before the
 counter (traced: `wall_birth.py trace 10 10 40 40 0 12 40 40 300`).
+
+**A short first block is not a death** (kernel, `wall_small0` to `wall_small5`, `H_HZ` in `lean/Death.lean`). Write
+the zone at the start of pass R2 as `HZ W n m B` (counter `n`, first block `(10)^m`, second block `(01)^B`), so that
+`H W n a b = HZ W n (a+4) (b+10)`. `wall_cycle` covers `m >= 7`; `wall_small k` does the same cycle for `m = k+1`,
+`k = 0..5` (one pair of local turn lemmas for each `k`): `HZ W (n+1) (k+1) (b+2)` goes to `HZ W n k (b+4)`. So the
+zone keeps cycling until its first block is 0. At `m = 0` the turn at the end of pass L2 changes (symbolic run): the
+second block is rewritten to `(10)^B`, and the head leaves rightwards in state A carrying `1 1 0 1 0 1 0` over pairs in
+R3 form, which it rewrites as `0 1 0 1 0 1 0 1 (01)^p 0 0 1 0 1 0 (10)^q`, a pass type that is not among the eight.
+How this ends is not worked out yet.
 
 ```sh
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_death.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/Death.lean

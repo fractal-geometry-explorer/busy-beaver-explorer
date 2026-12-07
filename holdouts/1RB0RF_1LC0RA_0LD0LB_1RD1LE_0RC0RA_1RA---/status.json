@@ -197,6 +197,12 @@
    "where": "<code>death</code>, <code>BW_W0</code>, <code>lean/Death.lean</code> (from <code>py/gen_death.py</code>)"
   },
   {
+   "level": "kernel",
+   "title": "A zone behind a wall keeps cycling when its first block runs short",
+   "text": "The cycle of the zone behind a wall (counter and first block lose one, second block gains two) also holds for first blocks 1 to 6, where <code>wall_cycle</code>'s local lemmas do not apply: one pair of turn lemmas for each length. A zone whose first block runs out therefore keeps cycling until the first block is 0; what happens then (a pass of a new kind, seen in a symbolic run) is open.",
+   "where": "<code>wall_small0</code> to <code>wall_small5</code>, <code>H_HZ</code>, <code>lean/Death.lean</code> (from <code>py/gen_death.py</code>)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (7 December 2026).</b> One whole cycle is proved for a zone bounded by the left end and for a zone behind a wall, the birth of a wall from a pair with first block 0, 1 or 2, one cycle of a pair with first block 3, 4 or 5 (it comes back 2 less), and the death of a wall born from first block 0 when its counter runs out. Still to do in Lean: short neighbouring blocks, the other deaths (walls born from first blocks 1 and 2, and a zone whose first block runs out first; traced), walls born inside wall zones, and then the induction over nested zones showing that no pass in state A reaches a <code>1 1</code> from the left. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB.",

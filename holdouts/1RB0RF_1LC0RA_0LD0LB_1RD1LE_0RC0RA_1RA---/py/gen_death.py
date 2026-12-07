@@ -14,7 +14,8 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools', 'py'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bbtools.symtm import prove, tokens, left_term, right_term  # noqa: E402
+from bbtools.symtm import prove, tokens, left_term, right_term, Config, run, TouchContext  # noqa: E402
+from gen_wallcycle import strip_unroll  # noqa: E402
 from gen_cycle import S, m, lchain, rchain  # noqa: E402
 
 F21 = '(fun pq : Nat × Nat => (pq.1 + 2, pq.2 + 1))'
@@ -184,7 +185,97 @@ theorem death (c d x a b : Nat) (A ws : List (Nat × Nat)) (R0 R1 R2 R3 : Tape) 
 
 end H118323
 """
+    out = out.replace('\nend H118323\n', small() + '\nend H118323\n')
     open(path, 'w').write(out)
+
+
+def _go(st):
+    c = Config.parse(st)
+    try:
+        run(m, c, lambda c: False, max_moves=10 ** 6)
+    except TouchContext:
+        return c
+    raise RuntimeError(st)
+
+
+def small():
+    """Wall cycles with a short first block: HZ W (n+1) (k+1) (b+2) -> HZ W n k (b+4), k = 0..5."""
+    s21, s32, s23 = S['R2L2'], S['R3L3'], S['L2R3']
+    S6 = '001010'
+    PULL = """  have pull : ∀ (x y : Bool) (n : Nat) (s : Tape), rep n [x, y] (cons x (cons y s)) = cons x (cons y (rep n [x, y] s)) :=
+    fun x y n s => (rep_rotate n [x, y] [x, y] [x, y] rfl s).symm
+"""
+    F32 = '(fun pq : Nat × Nat => (pq.1 + 3, pq.2 + 2))'
+    out = [f"""
+/-! ## Wall cycles with a short first block
+
+`HZ W n m B` is the zone behind a wall at the start of pass R2 with counter `n`, first block `(10)^m` and second
+block `(01)^B`: `H W n a b = HZ W n (a + 4) (b + 10)` (`H_HZ`). `wall_cycle` needs `m >= 7`; `wall_small k` does the
+same cycle for `m = k + 1 <= 6` (local lemmas for each `k`): counter and first block lose one, the second block gains
+two, exactly as in `wall_cycle`. A zone whose first block runs out therefore keeps cycling down to `m = 0`. -/
+
+def HZ0 (W : Tape) (n m B : Nat) : Tape := rep B [true, false] (rep m [false, true] (cons false (cons false (cons true (cons true (rep n [false, true] W))))))
+
+def HZ (W : Tape) (n m B : Nat) : Tape := {lchain(s21, 'HZ0 W n m B')}
+
+theorem H_HZ (W : Tape) (n a b : Nat) : H W n a b = HZ W n (a + 4) (b + 10) := by
+{PULL}  simp only [H, HZ, HZ0, rep_succ, app_cons, app_nil, pull]
+"""]
+    for k in range(6):
+        pairs = ' '.join(['1 0'] * (k + 1))
+        a = f'L (10)^n+1 1 1 0 0 {pairs} (01)^b+2 B> 0 0 0 1 0 1 0 1 T'
+        c = _go(a)
+        assert 'ABCDEF'[c.state] == 'F'
+        ta, fa = prove(m, f'ws{k}a_gen', a, c)
+        mid = strip_unroll(c.left[1:], S['R3L3'])
+        M = 'L ' + ' '.join(map(str, mid))
+        bst = M + ' B> 0 0 0 1 0 1 0 T'
+        c2 = _go(bst)
+        assert 'ABCDEF'[c2.state] == 'A'
+        tb, fb = prove(m, f'ws{k}b_gen', bst, c2)
+        out.append(ta)
+        out.append(tb)
+        out.append(f"""
+def WM{k} (L : Tape) (n b : Nat) : Tape := {left_term(tokens(M))}
+
+theorem ws{k}a (L : Tape) (n b : Nat) (T : Tape) :
+    ∃ j, steps j ⟨HZ0 L (n + 1) {k + 1} (b + 2), cons false ({rchain(s23, 'T')}), .B⟩ = some ⟨U_R3 ({lchain(s32, f'WM{k} L n b')}), T, .F⟩ := by
+{PULL}  have h := ws{k}a_gen b n L T
+  simp only [HZ0, WM{k}, U_R3, rep_succ, rep_zero, app_cons, app_nil, pull] at h ⊢
+  exact ⟨_, h⟩
+
+theorem ws{k}b (L : Tape) (n b : Nat) (T : Tape) :
+    ∃ j, steps j ⟨WM{k} L n b, cons false ({rchain(S6, 'T')}), .B⟩ = some ⟨U_R2 (HZ L n {k} (b + 4)), T, .A⟩ := by
+{PULL}  have h := ws{k}b_gen b n L T
+  simp only [HZ, HZ0, WM{k}, U_R2, rep_succ, rep_zero, app_cons, app_nil, pull] at h ⊢
+  exact ⟨_, h⟩
+
+/-- One cycle of the zone behind a wall with first block {k + 1}. -/
+theorem wall_small{k} (W : Tape) (n b : Nat) (ws : List (Nat × Nat)) (R0 R1 R2 : Tape) (k2 k3 : Nat)
+    (h2 : ∀ t, steps k2 ⟨U_R2 ({lchain(s21, 't')}), R0, .A⟩ = some ⟨t, cons false ({rchain(s23, 'R1')}), .B⟩)
+    (h3 : ∀ t, steps k3 ⟨U_R3 ({lchain(s32, 't')}), R1, .F⟩ = some ⟨t, cons false ({rchain(S6, 'R2')}), .B⟩) :
+    ∃ j, steps j ⟨U_R2 (HZ W (n + 1) {k + 1} (b + 2)), inL_R2 (ws.map {F32}) R0, .A⟩
+      = some ⟨U_R2 (HZ W n {k} (b + 4)), inL_R2 (ws.map {F14}) R2, .A⟩ := by
+  have e : ws.map {F32} = (ws.map {F21}).map {F11} := by
+    simp only [List.map_map, Function.comp_def]
+  rw [e]
+  have e1 := pass_R2 ((ws.map {F21}).map {F11}) (HZ W (n + 1) {k + 1} (b + 2)) R0
+  rw [HZ, glueL_R2_L2 (ws.map {F21})] at e1
+  have e2 := h2 (inL_L2 (ws.map {F21}).reverse (HZ0 W (n + 1) {k + 1} (b + 2)))
+  have e3 := pass_L2 (ws.map {F21}).reverse (HZ0 W (n + 1) {k + 1} (b + 2)) ({rchain(s23, 'R1')})
+  rw [glueL_L2_R3, List.reverse_reverse] at e3
+  obtain ⟨j4, e4⟩ := ws{k}a W n b (inL_R3 (ws.map {F21}) R1)
+  have e5 := pass_R3 (ws.map {F21}) ({lchain(s32, f'WM{k} W n b')}) R1
+  rw [glueL_R3_L3 ws] at e5
+  have e6 := h3 (inL_L3 ws.reverse (WM{k} W n b))
+  have e7 := pass_L3 ws.reverse (WM{k} W n b) ({rchain(S6, 'R2')})
+  rw [glueL_L3_R2, List.map_reverse, List.reverse_reverse] at e7
+  obtain ⟨j8, e8⟩ := ws{k}b W n b (inL_R2 (ws.map {F14}) R2)
+  rw [HZ]
+  exact ⟨_, steps_seq trans e1 (steps_seq trans e2 (steps_seq trans e3 (steps_seq trans e4
+    (steps_seq trans e5 (steps_seq trans e6 (steps_seq trans e7 e8))))))⟩
+""")
+    return '\n'.join(out)
 
 
 if __name__ == '__main__':
