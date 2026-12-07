@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- and its twin: what an overflow does at the left end",
+ "text": "An overflow of the left counter is a fixed walk at the left end, proved in Lean for every counter length: the end grows by two cells and the ones become zeros. The overflows alternate between two cases. When the tail starts with a two and a marker, those become a one and the next increment starts: the whole overflow is proved. When it starts with a one, the walk ends by starting an unusual read of the tail, which simulation reproduces exactly but which is not yet described in general.",
+ "rests": "kernel (both left-end walks); simulation (the read after an overflow that meets a one)",
+ "machines": [
+  "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
+  "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---"
+ ]
+}
