@@ -181,6 +181,16 @@ machines whose two halves are both restricted.
    every valid state, not just on the orbit. Any such proof settles both machines of a pair.
 4. **Reduced-level halt hunts.** Run the 75 computable maps far deeper. A compiled Lean executable would be faster
    than the interpreter. Compare the depth reached with our accelerators.
+   **Run, 7 December 2026:** the 69 open machines with a computable map, compiled natively, ran 900 s (17 machines)
+   or 300 s (52) each: 2.3·10^9 to 1.8·10^10 macro steps (median 6.4·10^9), and none reached `none`
+   ([`dm_stepmaps_deep.json`](dm_stepmaps_deep.json)). Deeper runs with near-miss logging continue in another thread.
+5. **Lead 2 triage (7 December 2026).** Of the open segmented machines with both halves restricted, 70 have tokens
+   that carry a natural number (a zero-run length). A token automaton on them is a cell automaton in unary, where
+   `satctl` already finds nothing up to 11 states. 24 have finite token types, but none of them has a computable
+   step map, and most are binary counters closed by arithmetic conditions (for example `rem w ≥ 2^|z|`) that no
+   finite automaton states. So a blanket token-level DFA search is unlikely to pay off; targeted orbit invariants
+   (such as the twin cases in `tools/deepmind/segmented/pair-1RB1LA/split/README.md`) are the better use. A first
+   try there failed: windows of 3 to 5 tokens over the right stack do not exclude the parting case.
 
 ## Build check
 
