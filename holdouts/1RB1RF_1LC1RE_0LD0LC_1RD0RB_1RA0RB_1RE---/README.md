@@ -179,7 +179,7 @@ python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/cascade_epochs.py 
 ## For later
 
 - Replace simulated stretches of `mstep` by closed forms. The quickest route is probably not more cases of the present form but a description of the configurations with an empty low part that follow an F event (`... 0 0 B>0 ...`), from which every collision and the one-unit anomaly should follow by a few rules. Each new rule goes into `TABLES` of `py/gen_collide.py` in 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- (then gen_collideq.py, gen_full.py); `Sim.lean` needs no change.
-- The size argument is done for this machine up to one orbit condition (`lean/Cascade.lean`): the counter is never exactly 2^(B−1) at a one-block anomaly. The same invariant, with one more clause for a word whose last block is even, is now proved for 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---, 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- and 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- (their own `lean/Cascade.lean`); 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- should follow the same way; 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA--- loses races without halting and needs a different invariant.
+- The size argument is done for this machine up to one orbit condition (`lean/Cascade.lean`): the counter is never exactly 2^(B−1) at a one-block anomaly. The same invariant, with one more clause for a word whose last block is even, is now proved for 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---, 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- and 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- (their own `lean/Cascade.lean`), and the invariant itself for 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---; 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA--- loses races without halting and needs a different invariant.
 
 ## Pages
 
