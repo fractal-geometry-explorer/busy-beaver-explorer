@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "progress",
+ "title": "The G recursion: each odd part has a halting depth h(u), and the run never comes near a small one",
+ "text": "For 1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB, an argument with x + 4 = u·2^a halts exactly when a reaches a depth h(u) that depends on the odd part u alone; Lean proves that halting and the endless loop are upward closed in a. h is tabulated for every odd u below a million (30% halt by depth 40, h up to 40). It follows no 3-adic rule and only a weak 2-adic bias; the halting set is a backward tree like a Collatz tree. For random u of b bits the chance of halting falls about 5.5% per bit. In the run, odd parts of at most 40 bits appear only in rounds 3 to 31 (four calls one level short of a halt), and since then the smallest odd part of a round stays within 189 bits of n over 5,793 rounds (n now has 917,352 bits). A proof would need a bound on that dip.",
+ "rests": "Lean kernel (lean/Depth.lean) for the depth lemmas; exact evaluation for the table and the orbit (py/hdepth.py, c/gdip.c); heuristic size law",
+ "machines": [
+  "1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB"
+ ]
+}
