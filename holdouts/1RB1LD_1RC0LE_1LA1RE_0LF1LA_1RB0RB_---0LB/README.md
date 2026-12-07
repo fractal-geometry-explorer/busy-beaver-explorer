@@ -119,3 +119,4 @@ gcc -O2 -o /tmp/turns holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/c/turns
 
 - [`pages/holdouts/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB/explainer.html`](../../pages/holdouts/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB/explainer.html)
 - [`pages/holdouts/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB/proof-status.html`](../../pages/holdouts/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB/proof-status.html)
+- [`pages/holdouts/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB/counter.html`](../../pages/holdouts/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB/counter.html) (interactive, written by `runout/counter_page.py`)

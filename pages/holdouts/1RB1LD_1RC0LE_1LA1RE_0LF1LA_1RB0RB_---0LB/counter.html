@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The counter / 1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB</title>
+<meta name="description" content="The six-state holdout 1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB is a 540-bit counter in 3-cell blocks: signals A, D and F, eras at the left end, and the outcome g(R) for every reserve size R up to 213.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --sunk:#eceef2; --line:#d9dce3; --line-strong:#b9bec9;
+  --fg:#14171d; --fg2:#4a505c; --muted:#7a808c; --accent:#2350a8; --accent-soft:#e3eaf8;
+  --ink:#1b2230; --cell0:#ffffff; --head:#d2551f;
+  --kernel:#1c7a4d; --kernel-bg:#e2f3ea; --native:#2350a8; --native-bg:#e3eaf8;
+  --computed:#9a6400; --computed-bg:#fbf0d9; --heur:#7a4fb5; --heur-bg:#efe8f8; --open:#b3363a; --open-bg:#f8e3e3;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#11141a; --surface:#181c24; --sunk:#0d1015; --line:#2a303b; --line-strong:#3c4452;
+  --fg:#e9ecf2; --fg2:#b4bac6; --muted:#858c99; --accent:#8fb0f0; --accent-soft:#1d2a44;
+  --ink:#dfe5f0; --cell0:#11141a; --head:#f08a55;
+  --kernel:#5cc893; --kernel-bg:#14301f; --native:#8fb0f0; --native-bg:#1d2a44;
+  --computed:#e7b453; --computed-bg:#33280f; --heur:#b99cf0; --heur-bg:#2a2040; --open:#f08488; --open-bg:#3a1c1e;
+  color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#11141a; --surface:#181c24; --sunk:#0d1015; --line:#2a303b; --line-strong:#3c4452;
+  --fg:#e9ecf2; --fg2:#b4bac6; --muted:#858c99; --accent:#8fb0f0; --accent-soft:#1d2a44;
+  --ink:#dfe5f0; --cell0:#11141a; --head:#f08a55;
+  --kernel:#5cc893; --kernel-bg:#14301f; --native:#8fb0f0; --native-bg:#1d2a44;
+  --computed:#e7b453; --computed-bg:#33280f; --heur:#b99cf0; --heur-bg:#2a2040; --open:#f08488; --open-bg:#3a1c1e;
+  color-scheme:dark; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.62 var(--body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 64px}
+.wrap{max-width:1080px;margin:0 auto}
+.col{max-width:68ch}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(1.9rem,4.6vw,3rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.4rem,3vw,1.85rem);font-weight:700;margin-bottom:.6rem}
+h3{font-size:1.08rem;font-weight:700;margin:1.3rem 0 .4rem}
+p{margin:.65rem 0}
+a{color:var(--accent);overflow-wrap:anywhere}
+code,.mono{font-family:var(--mono);font-size:.86em}
+code{background:var(--sunk);padding:.08em .32em;border-radius:4px;overflow-wrap:anywhere}
+section{padding-block:40px 8px;border-top:1px solid var(--line)}
+header.hero{padding-block:44px 24px}
+.crumb{font-size:.88rem;color:var(--muted);overflow-wrap:anywhere;margin:0 0 18px}
+.machine-id{font-family:var(--mono);font-size:clamp(.78rem,2.2vw,1rem);color:var(--fg2);word-break:break-all;margin:.8rem 0 0}
+.eyebrow{font:600 .74rem/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.7rem;display:block}
+.lede{font-size:1.12rem;color:var(--fg2)}
+.small{font-size:.88rem;color:var(--fg2)}
+.ev{display:inline-flex;align-items:center;gap:.35em;font:600 .72rem/1 var(--body);letter-spacing:.04em;text-transform:uppercase;padding:.32em .55em;border-radius:999px;white-space:nowrap;vertical-align:.12em}
+.ev.k{color:var(--kernel);background:var(--kernel-bg)} .ev.k::before{content:"\25C6"}
+.ev.c{color:var(--computed);background:var(--computed-bg)} .ev.c::before{content:"\25B2"}
+.ev.o{color:var(--open);background:var(--open-bg)} .ev.o::before{content:"?"}
+.tw{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.36rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--fg2);font-size:.78rem;letter-spacing:.03em}
+td.num,th.num{text-align:right}
+button,select,input[type=range]{font:inherit}
+button{background:var(--surface);color:var(--fg);border:1px solid var(--line-strong);border-radius:8px;padding:.35em .8em;cursor:pointer;font-size:.9rem}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.on{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.controls input[type=range]{flex:1 1 260px;accent-color:var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+
+.bits{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end;margin:10px 0}
+.bt{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;user-select:none}
+.bt .c3{display:flex;gap:1px}
+.bt .c3 i{display:block;width:9px;height:15px;border-radius:2px;border:1px solid var(--line-strong);background:var(--cell0)}
+.bt .c3 i.o{background:var(--ink);border-color:var(--ink)}
+.bt .v{font:600 .72rem var(--mono);color:var(--fg2)}
+.bt.top .c3{box-shadow:0 -3px 0 var(--computed)}
+.bt.hit .c3{box-shadow:0 -3px 0 var(--accent)}
+.sg{font:700 .8rem var(--mono);min-height:1.1em;text-align:center}
+.sg.A{color:var(--kernel)} .sg.D{color:var(--heur)} .sg.F{color:var(--open)}
+.tt td,.tt th{text-align:center} .tt td{font-family:var(--mono)}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
+.readout div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.88rem}
+.readout b{display:block;font:600 .72rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.readout .v{font-family:var(--mono);overflow-wrap:anywhere}
+canvas{display:block;width:100%;background:var(--sunk);border-radius:8px}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(15px,1fr));gap:2px;margin:12px 0}
+.strip span{height:22px;border-radius:3px;cursor:pointer;font:600 .6rem/22px var(--mono);text-align:center;color:transparent}
+.strip span.H{background:var(--open)} .strip span.e{background:var(--kernel)}
+.strip span.q{background:var(--sunk);border:1px dashed var(--line-strong);color:var(--fg2)}
+.strip span.sel{outline:2px solid var(--fg);outline-offset:1px}
+.ok{color:var(--kernel);font-weight:600} .bad{color:var(--open);font-weight:700}
+.word{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;margin:8px 0}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:.86rem;color:var(--fg2)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+input[type=number]{font:inherit;width:6em;background:var(--surface);color:var(--fg);border:1px solid var(--line-strong);border-radius:8px;padding:.25em .5em}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / <a href="explainer.html">1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB</a> / the counter</p>
+  <span class="eyebrow">Holdout, open</span>
+  <h1>A 540-bit counter that decides on a coin flip</h1>
+  <p class="machine-id">1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB</p>
+  <p class="lede col">For its whole present era, this machine is a binary counter written in 3-cell blocks. Every other turn it adds 1, with a strange carry rule. When a carry finally runs off the top, at about 10<sup>99</sup> steps, the signal that leaves decides the era. A means a new era. F or D means the machine halts. Which one leaves is a fixed function g(R) of the number R of zero bits under the top. For R = 0 to 213 it halts 101 times. The real era has R = 512, and nobody has computed g(512).</p>
+</header>
+
+<section id="blocks">
+  <span class="eyebrow">Bits</span>
+  <h2>Three cells, one bit, three signals</h2>
+  <div class="col">
+  <p>Left of the growing block of ones, read the tape in 3-cell blocks: <code>011</code> is bit 0 and <code>111</code> is bit 1, with the lowest bit next to the block of ones. On each turn the head sweeps leftward into this word in state A, D or F. Each block reacts on its own, rewrites itself or not, and passes a signal on to the block on its left, or swallows it. Then the head runs back right in state E. This table is proved in Lean for every block (<code>blk_absorb</code>, <code>blk_emit</code>, <code>blk_cross</code> in <code>lean/Counter.lean</code>):</p>
+  </div>
+  <div class="tw"><table class="tt">
+    <tr><th>block</th><th>signal A arrives</th><th>signal D arrives</th><th>signal F arrives</th></tr>
+    <tr><td><code>011</code> = 0</td><td>swallowed</td><td>passes F</td><td>becomes <code>111</code>, passes A</td></tr>
+    <tr><td><code>111</code> = 1</td><td>passes D</td><td>passes A</td><td>becomes <code>011</code>, passes F</td></tr>
+  </table></div>
+  <div class="col"><p>So F is an ordinary binary carry: it clears 1s and sets the first 0, which turns it into A. An A then walks over the run of ones above, alternating A, D, A, D. If it meets the 0 above the run as A (an even run), it is swallowed. As D (an odd run), it passes that 0 as F, which adds 1 just above it. Every other turn feeds one F into the lowest bit, so two turns make one <em>tick</em>: add 1, with an extra +1 above every odd run of ones that the carry lands under.</p></div>
+
+  <div class="panel">
+    <h3 style="margin-top:0">Try it: send one signal through a word</h3>
+    <p class="small">Click a block to flip its bit. The signal enters at the right (the lowest bit) and moves left; the letter under each block is the signal it passes on.</p>
+    <div class="controls"><button data-s="F" class="on">send F</button><button data-s="A">send A</button><button data-s="D">send D</button><button id="sgrand">random word</button></div>
+    <div class="bits" id="sgbits"></div>
+    <p class="small" id="sgstat"></p>
+  </div>
+</section>
+
+<section id="ticks">
+  <span class="eyebrow">Interactive</span>
+  <h2>The counter, tick by tick</h2>
+  <div class="col"><p>A small counter of the same kind, started at 0. Each tick feeds one F at the right. The spacetime picture below the bits has one row per tick (newest at the bottom) and shows bit values in dark and light. A blue mark shows how far each tick's signal reached. Carries that reach far back are rare: reaching bit <i>j</i> gets about &radic;5 &minus; 1 = 1.236 times rarer for each bit.</p></div>
+  <div class="panel">
+    <div class="controls"><label class="small" for="kbits">bits</label><input type="number" id="kbits" min="6" max="48" value="24">
+      <button id="tk1">+1 tick</button><button id="tk10">+10</button><button id="tkplay">Play</button><button id="tk0">Reset to 0</button></div>
+    <div class="bits" id="tkbits"></div>
+    <div class="readout">
+      <div><b>ticks</b><span class="v" id="tk_n"></span></div>
+      <div><b>this tick's signal</b><span class="v" id="tk_s"></span></div>
+      <div><b>farthest reach so far</b><span class="v" id="tk_far"></span></div>
+    </div>
+    <canvas id="tkst" height="220" aria-label="counter spacetime"></canvas>
+  </div>
+</section>
+
+<section id="real">
+  <span class="eyebrow">The machine itself</span>
+  <h2>The real machine is this counter</h2>
+  <div class="col"><p>At step 1,081,420 (turn 543), the 540 blocks left of the block of ones read the fixed top <code>aabbabbaabbbbaaaaaaaaaaaaaab</code> (a = 0, b = 1, written from the left) above 512 zero bits: the counter is 0 (<code>era_start</code>). From there on, <code>present_era_reach</code> and <code>present_era_halts</code> in <code>lean/Era.lean</code> say the machine follows the counter and halts exactly when a D or F overflows its top. The button runs the Turing machine itself in your browser and reads the word off the tape at every turnaround at the right end, then compares it with the bit model.</p></div>
+  <div class="panel">
+    <div class="controls"><button id="rmrun">Run the machine to step 1,081,420</button><button id="rmmore" disabled>Then 2,000 ticks more (about 6&middot;10<sup>7</sup> steps)</button></div>
+    <p class="small" id="rmstat">Not run yet.</p>
+    <div class="word" id="rmword"></div>
+  </div>
+</section>
+
+<section id="eras">
+  <span class="eyebrow">The left end</span>
+  <h2>Eras: what happens when a carry runs off the top</h2>
+  <div class="col">
+  <p>When a signal leaves the top of the word, the head reaches the left end of the tape crossing the leftmost run of ones in state D or A. <code>lean/LeftEnd.lean</code> proves both cases for every run length:</p>
+  <ul>
+    <li><b>A leaves the top</b> (<code>left_end_even</code>): the tape grows by one cell on the left and the head turns right. The whole block of ones, N cells, becomes <code>(011)<sup>N/3</sup></code>, the zero bits of a new, much longer counter, and a new block of ones starts at length 1. That is a new <em>era</em>.</li>
+    <li><b>D or F leaves the top</b> (<code>left_end_odd_halts</code>): two blank cells are read in states D and F, and F on a blank halts.</li>
+  </ul>
+  <p>Era changes have already happened six times, all in the first 1.1&middot;10<sup>6</sup> steps (<code>counter/early.c</code>). Each era's reserve is a third of the block of ones at the previous change:</p>
+  </div>
+  <div class="tw"><table><tr><th class="num">turn</th><th class="num">step</th><th class="num">block of ones N</th><th class="num">next era's zero bits &asymp; N/3</th></tr><tbody id="eratab"></tbody></table></div>
+  <div class="col"><p>The present era started with 512 zero bits. It ends when a carry first gets through all 540 bits: about 1.236<sup>540</sup> &asymp; 10<sup>49</sup> ticks, about 10<sup>99</sup> steps. If it ends with A, the next era has about 10<sup>49</sup> zero bits, and the same question comes back.</p></div>
+</section>
+
+<section id="g">
+  <span class="eyebrow">The strip</span>
+  <h2>g(R): the same top over R zero bits</h2>
+  <div class="col"><p>Put the real top over R zero bits instead of 512 and run the counter until a signal leaves the top. The outcome g(R) is exact for every R from 0 to 213 (<code>runout/gR.c</code>, which uses the periodic streams below; <code>runout/gdirect.c</code> agrees for R up to 48). Red: a halt (F leaves). Green: an era change (A leaves). Click a cell for details. The dashed cell is the real era, R = 512.</p></div>
+  <div class="key"><span><i style="background:var(--open)"></i>halt (F)</span><span><i style="background:var(--kernel)"></i>era change (A)</span><span id="gcount"></span></div>
+  <div class="strip" id="gstrip"></div>
+  <div class="readout" id="gread"></div>
+  <div class="panel">
+    <h3 style="margin-top:0">Compute a toy era yourself</h3>
+    <p class="small">This runs the counter tick by tick in your browser: the top over R zero bits, one F per tick, until a signal leaves the top. It takes about 1.236<sup>R+28</sup> ticks, so R up to about 40 finishes in seconds.</p>
+    <div class="controls"><label class="small" for="toyR">R</label><input type="number" id="toyR" min="0" max="44" value="20"><button id="toygo">Run</button></div>
+    <p class="small" id="toystat"></p>
+  </div>
+</section>
+
+<section id="reach">
+  <span class="eyebrow">Why 512 is out of reach</span>
+  <h2>Periods that grow, and words that do not compress</h2>
+  <div class="col">
+  <p>The signals leaving the lowest k bits form a periodic stream: the low bits return to 0 every 2<sup>m(k)</sup> ticks, with m(k) &asymp; k/2. One period u<sub>k</sub> is obtained from u<sub>k&minus;1</sub> by one more two-state transducer, so the outcome for R needs only the start of the stream into the top. The cost is the catch. The period length |u<sub>k</sub>| grows like 1.165<sup>k</sup> (the chart, from <code>gR_results.txt</code>, log scale), and the start of the stream for R = 512 needs about 10<sup>21</sup> symbol operations. Two ways to shortcut it have been tried and fail. The words u<sub>k</sub> do not compress as a straight-line grammar. A transducer reading the tick count's binary digits (the 2-adic odometer view) needs one state per symbol of u<sub>k</sub>, so it is the same computation again (<code>runout/README.md</code>).</p>
+  </div>
+  <div class="panel"><canvas id="uc" height="240" aria-label="period length against R"></canvas></div>
+  <p class="small col">More: <a href="explainer.html">the machine's explainer</a> (run it, space-time diagram), <a href="proof-status.html">its proof ledger</a>, and <code>holdouts/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB/runout/README.md</code>. This page is written by <code>runout/counter_page.py</code>, which reruns the bit model for R = 0 to 30 against <code>gR_results.txt</code> before writing.</p>
+</section>
+</div>
+
+<script>
+"use strict";
+const D={"g":[[0,0,1,"A",247],[1,1,2,"F",314],[2,2,3,"A",381],[3,3,5,"A",636],[4,3,5,"A",119],[5,4,8,"A",311],[6,5,13,"F",621],[7,6,21,"A",309],[8,6,19,"F",544],[9,6,15,"F",945],[10,6,15,"A",297],[11,6,13,"A",551],[12,6,13,"A",918],[13,7,20,"F",498],[14,8,33,"A",402],[15,9,53,"A",915],[16,9,47,"F",559],[17,9,40,"A",676],[18,10,63,"F",1092],[19,11,103,"F",777],[20,11,85,"A",632],[21,11,74,"F",459],[22,12,117,"F",353],[23,13,191,"F",685],[24,13,151,"F",1081],[25,14,244,"F",520],[26,15,395,"F",453],[27,16,639,"A",330],[28,16,511,"F",1246],[29,16,426,"F",1137],[30,17,685,"F",675],[31,18,1111,"F",406],[32,18,909,"F",315],[33,19,1468,"A",289],[34,20,2377,"A",545],[35,21,3845,"F",1513],[36,21,3045,"A",350],[37,21,2467,"A",448],[38,21,2018,"F",655],[39,21,1616,"A",631],[40,21,1292,"F",401],[41,21,1049,"A",661],[42,21,867,"F",580],[43,21,715,"F",907],[44,21,571,"A",447],[45,21,475,"A",298],[46,21,391,"A",987],[47,22,627,"A",787],[48,22,523,"F",729],[49,22,422,"A",336],[50,23,685,"A",692],[51,24,1107,"A",897],[52,24,881,"A",146],[53,25,1426,"A",529],[54,26,2307,"A",426],[55,27,3733,"F",811],[56,27,3009,"A",423],[57,28,4878,"A",445],[58,29,7887,"A",296],[59,30,12765,"F",985],[60,30,10309,"A",362],[61,31,16706,"A",326],[62,32,27015,"F",820],[63,33,43721,"A",160],[64,33,35445,"F",394],[65,34,57338,"A",563],[66,35,92783,"F",632],[67,36,150121,"F",555],[68,36,121499,"A",413],[69,37,196546,"F",357],[70,38,318045,"A",696],[71,39,514591,"A",507],[72,39,416437,"F",696],[73,40,673766,"F",536],[74,41,1090203,"F",961],[75,42,1763969,"F",905],[76,42,1427035,"F",482],[77,43,2308658,"A",309],[78,44,3735693,"A",300],[79,45,6044351,"A",646],[80,45,4888701,"F",315],[81,46,7909896,"F",953],[82,47,12798597,"A",270],[83,48,20708493,"F",855],[84,48,16750391,"A",383],[85,48,13550473,"A",354],[86,48,10963389,"F",488],[87,48,8867741,"A",776],[88,48,7174191,"F",691],[89,48,5802652,"A",217],[90,49,9389375,"A",587],[91,50,15192027,"A",468],[92,50,12293635,"F",494],[93,50,9947355,"A",129],[94,50,8048510,"A",300],[95,50,6508912,"F",707],[96,51,10532408,"F",486],[97,51,8523488,"F",593],[98,51,6894230,"F",367],[99,51,5578270,"F",1014],[100,51,4512274,"A",328],[101,51,3650976,"A",274],[102,51,2953969,"F",795],[103,52,4779431,"A",278],[104,52,3868079,"F",510],[105,53,6257624,"F",683],[106,54,10125703,"F",542],[107,55,16383327,"A",575],[108,55,13257143,"F",938],[109,55,10723684,"F",448],[110,56,17351833,"A",744],[111,57,28075517,"A",238],[112,57,22711811,"F",566],[113,57,18375012,"F",910],[114,58,29730969,"F",435],[115,59,48105981,"F",773],[116,59,38914491,"A",675],[117,59,31486685,"F",512],[118,59,25468389,"A",350],[119,59,20606769,"F",376],[120,59,16668865,"A",627],[121,60,26972670,"A",301],[122,61,43641535,"A",327],[123,62,70614205,"F",324],[124,62,57124165,"A",629],[125,63,92431512,"F",632],[126,64,149555677,"F",1629],[127,65,241987189,"F",646],[128,65,195781627,"A",722],[129,65,158377802,"A",337],[130,66,256264423,"F",318],[131,67,414642225,"F",688],[132,67,335445681,"F",329],[133,68,542765044,"F",759],[134,69,878210725,"A",561],[135,70,1420975769,"F",511],[136,70,1420975769,"A",311],[137,70,1420975769,"A",470],[138,70,1420975769,"F",320],[139,70,1420975769,"F",390],[140,70,1420975769,"F",572],[141,70,1420975769,"A",737],[142,70,1420975769,"A",333],[143,70,1420975769,"A",869],[144,70,1420975769,"A",1381],[145,70,1420975769,"A",387],[146,70,1420975769,"A",601],[147,70,1420975769,"A",128],[148,70,1420975769,"A",485],[149,70,1420975769,"A",608],[150,70,1420975769,"F",476],[151,70,1420975769,"A",698],[152,70,1420975769,"A",356],[153,70,1420975769,"F",421],[154,70,1420975769,"A",907],[155,70,1420975769,"A",390],[156,70,1420975769,"F",527],[157,70,1420975769,"A",287],[158,70,1420975769,"F",995],[159,70,1420975769,"F",455],[160,70,1420975769,"A",350],[161,70,1420975769,"A",357],[162,70,1420975769,"F",586],[163,70,1420975769,"F",509],[164,70,1420975769,"A",617],[165,70,1420975769,"A",363],[166,70,1420975769,"A",303],[167,70,1420975769,"F",430],[168,70,1420975769,"F",406],[169,70,1420975769,"A",177],[170,70,1420975769,"A",350],[171,70,1420975769,"A",306],[172,70,1420975769,"F",927],[173,70,1420975769,"A",664],[174,70,1420975769,"F",745],[175,70,1420975769,"A",442],[176,70,1420975769,"A",446],[177,70,1420975769,"F",365],[178,70,1420975769,"F",1013],[179,70,1420975769,"A",740],[180,70,1420975769,"A",749],[181,70,1420975769,"A",233],[182,70,1420975769,"F",834],[183,70,1420975769,"F",469],[184,70,1420975769,"F",769],[185,70,1420975769,"F",386],[186,70,1420975769,"A",297],[187,70,1420975769,"A",491],[188,70,1420975769,"A",258],[189,70,1420975769,"F",497],[190,70,1420975769,"A",194],[191,70,1420975769,"A",704],[192,70,1420975769,"F",463],[193,70,1420975769,"A",639],[194,70,1420975769,"F",438],[195,70,1420975769,"F",1355],[196,70,1420975769,"A",766],[197,70,1420975769,"A",813],[198,70,1420975769,"F",664],[199,70,1420975769,"A",768],[200,70,1420975769,"A",380],[201,70,1420975769,"F",741],[202,70,1420975769,"A",445],[203,70,1420975769,"F",311],[204,70,1420975769,"F",1194],[205,70,1420975769,"A",462],[206,70,1420975769,"F",582],[207,70,1420975769,"F",956],[208,70,1420975769,"A",434],[209,70,1420975769,"F",531],[210,70,1420975769,"A",413],[211,70,1420975769,"A",376],[212,70,1420975769,"A",104],[213,70,1420975769,"F",502]],"top":"aabbabbaabbbbaaaaaaaaaaaaaab","eras":[[2,12,2],[3,32,1],[6,124,7],[11,360,13],[28,2126,49],[541,1075230,1537]]};
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,",");
+// one block: [new bit, outgoing signal or null]
+function blk(bit,s){if(s==="F")return bit?[0,"F"]:[1,"A"];if(s==="A")return bit?[1,"D"]:[0,null];return bit?[1,"A"]:[0,"F"];}
+// a signal through bits[0..] (lowest first); returns per-bit outgoing signals and the signal leaving the top (or null)
+function pass(bits,s){const out=[];let j=0;while(s&&j<bits.length){const r=blk(bits[j],s);bits[j]=r[0];out.push(r[1]);s=r[1];j++;}return {out,left:j===bits.length?s:null,reach:j};}
+function bitHTML(bits,sig,cls){let h="";for(let j=bits.length-1;j>=0;j--){const b=bits[j];
+  h+='<div class="bt'+(cls&&cls(j)?" "+cls(j):"")+'" data-j="'+j+'"><div class="c3"><i class="'+(b?"o":"")+'"></i><i class="o"></i><i class="o"></i></div><span class="v">'+b+'</span><span class="sg '+(sig&&sig[j]||"")+'">'+(sig&&sig[j]||"&nbsp;")+'</span></div>';}
+  return h;}
+
+// ---- one signal ----
+let SG=[0,1,1,0,1,0,0,1,1,1,0,1],SGS="F";
+function sgShow(){const b=SG.slice();const r=pass(b,SGS);const sig=[];r.out.forEach((s,j)=>sig[j]=s||"·");
+  $("sgbits").innerHTML=bitHTML(b,sig,j=>j<r.reach?"hit":"");
+  $("sgstat").innerHTML="Signal "+SGS+" in; "+(r.left?"it leaves the top as <b>"+r.left+"</b>":"swallowed at bit "+(r.reach-1))+". Blocks shown after the signal passed.";}
+$("sgbits").onclick=e=>{const t=e.target.closest(".bt");if(!t)return;SG[+t.dataset.j]^=1;sgShow();};
+document.querySelectorAll("button[data-s]").forEach(b=>b.onclick=()=>{SGS=b.dataset.s;document.querySelectorAll("button[data-s]").forEach(x=>x.classList.toggle("on",x===b));sgShow();});
+$("sgrand").onclick=()=>{SG=SG.map(()=>Math.random()<.5?1:0);sgShow();};
+
+// ---- tick player ----
+let TK,TKH,playing=null;
+function tk0(){const k=Math.max(6,Math.min(48,+$("kbits").value||24));TK={bits:new Array(k).fill(0),n:0,far:0,last:null};TKH=[];tkShow();}
+function tick(){const r=pass(TK.bits,"F");TK.n++;TK.far=Math.max(TK.far,r.reach);TK.last=r;TKH.push([TK.bits.slice(),r.reach]);if(TKH.length>200)TKH.shift();
+  if(r.left){stop();TK.wrapped=r.left;TK.bits.fill(0);}}
+function tkShow(){const r=TK.last;const sig=[];if(r)r.out.forEach((s,j)=>sig[j]=s||"·");
+  $("tkbits").innerHTML=bitHTML(TK.bits,sig,j=>r&&j<r.reach?"hit":"");
+  $("tk_n").textContent=fmt(TK.n);$("tk_s").textContent=r?("reached bit "+(r.reach-1)+(r.left?", left the top as "+r.left+" (counter cleared)":"")):"none yet";
+  $("tk_far").textContent="bit "+Math.max(0,TK.far-1);drawTk();}
+function drawTk(){const c=$("tkst"),g=c.getContext("2d"),dp=devicePixelRatio;const w=c.width=c.clientWidth*dp,h=c.height=220*dp;g.clearRect(0,0,w,h);
+  const k=TK.bits.length,cw=w/k,rh=h/200;const ink=css("--ink"),acc=css("--accent");
+  TKH.forEach((row,i)=>{const y=h-(TKH.length-i)*rh;g.fillStyle=ink;for(let j=0;j<k;j++)if(row[0][j])g.fillRect(w-(j+1)*cw,y,cw-1,Math.max(1,rh));
+    g.fillStyle=acc;g.fillRect(w-row[1]*cw,y,2*dp,Math.max(1,rh));});}
+function stop(){if(playing){clearInterval(playing);playing=null;$("tkplay").textContent="Play";$("tkplay").classList.remove("on");}}
+$("tk1").onclick=()=>{tick();tkShow();};$("tk10").onclick=()=>{for(let i=0;i<10;i++)tick();tkShow();};
+$("tk0").onclick=()=>{stop();tk0();};$("kbits").onchange=()=>{stop();tk0();};
+$("tkplay").onclick=()=>{if(playing){stop();return;}playing=setInterval(()=>{tick();tkShow();},60);$("tkplay").textContent="Pause";$("tkplay").classList.add("on");};
+
+// ---- the real machine ----
+const TMS="1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB";const TW=[],TMv=[],TN=[];
+TMS.split("_").forEach((g,s)=>{for(let r=0;r<2;r++){const t=g.substr(3*r,3);const q=2*s+r;if(t[0]==="-"){TN[q]=-1;continue;}TW[q]=+t[0];TMv[q]=t[1]==="R"?1:-1;TN[q]=t.charCodeAt(2)-65;}});
+const topBits=[...D.top].reverse().map(c=>c==="b"?1:0);
+let RM=null;
+function rmStep(n){const T=RM.tape;let p=RM.p,s=RM.s,lo=RM.lo,hi=RM.hi;for(let i=0;i<n;i++){const q=2*s+T[p];T[p]=TW[q];p+=TMv[q];s=TN[q];if(p<lo)lo=p;if(p>hi)hi=p;}
+  RM.p=p;RM.s=s;RM.lo=lo;RM.hi=hi;RM.t+=n;}
+function rmDecode(){const T=RM.tape,lo=RM.lo,w=[];for(let i=539;i>=0;i--){const x=lo+3*i;const k=T[x]*4+T[x+1]*2+T[x+2];w.push(k===3?0:k===7?1:-1);}return w;}
+function wordStr(w){let s="";for(let i=w.length-1;i>=0;i--)s+=w[i]<0?"?":w[i]?"b":"a";return s;}
+function same(a,b){for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true;}
+$("rmrun").onclick=()=>{$("rmstat").textContent="Running…";setTimeout(()=>{const t0=performance.now();
+  RM={tape:new Uint8Array(1<<16),p:4096,s:0,lo:4096,hi:4096,t:0};rmStep(1081420);
+  const w=rmDecode();RM.model=new Array(512).fill(0).concat(topBits);RM.ticks=0;RM.turns=0;RM.bad=0;
+  const ok=same(w,RM.model)&&RM.s===2&&RM.p===RM.hi;
+  $("rmstat").innerHTML="Step 1,081,420 ("+Math.round(performance.now()-t0)+" ms): head at the right end in state C. The 540 blocks read the top over 512 zero bits: "+(ok?'<span class="ok">counter = 0, as era_start says</span>':'<span class="bad">does not match</span>');
+  $("rmword").textContent=wordStr(w);$("rmmore").disabled=!ok;},20);};
+$("rmmore").onclick=()=>{$("rmmore").disabled=true;const goal=RM.ticks+2000;const t0=performance.now();
+  function chunk(){const T=RM.tape;const end=performance.now()+40;
+    while(RM.ticks<goal&&performance.now()<end){for(let i=0;i<5000;i++){const q=2*RM.s+T[RM.p];T[RM.p]=TW[q];RM.p+=TMv[q];RM.s=TN[q];if(RM.p<RM.lo)RM.lo=RM.p;if(RM.p>RM.hi)RM.hi=RM.p;RM.t++;
+        if(RM.s===2&&RM.p===RM.hi){RM.turns++;const w=rmDecode();if(!same(w,RM.model)){pass(RM.model,"F");RM.ticks++;if(!same(w,RM.model)){RM.bad++;}}break;}}}
+    $("rmstat").innerHTML="Step "+fmt(RM.t)+", "+fmt(RM.turns)+" turnarounds, "+fmt(RM.ticks)+" ticks of the bit model. Every word read off the tape equals the model's: "+(RM.bad?'<span class="bad">'+RM.bad+' mismatches</span>':'<span class="ok">yes</span>')+".";
+    $("rmword").textContent=wordStr(rmDecode());
+    if(RM.ticks<goal&&!RM.bad)setTimeout(chunk,0);else $("rmmore").disabled=false;}
+  chunk();};
+
+// ---- eras ----
+$("eratab").innerHTML=D.eras.map(e=>"<tr><td class=num>"+fmt(e[0])+"</td><td class=num>"+fmt(e[1])+"</td><td class=num>"+fmt(e[2])+"</td><td class=num>"+(e[2]>=3?fmt(Math.floor(e[2]/3)):"0")+"</td></tr>").join("")+
+  "<tr><td class=num>about 10<sup>49</sup></td><td class=num>about 10<sup>99</sup></td><td class=num>about 3&middot;10<sup>49</sup></td><td class=num>about 10<sup>49</sup>, if it is an era change</td></tr>";
+
+// ---- the strip ----
+function gShow(R){document.querySelectorAll("#gstrip span").forEach(s=>s.classList.toggle("sel",+s.dataset.r===R));
+  if(R===512){$("gread").innerHTML="<div><b>R</b><span class=v>512 (the real era)</span></div><div><b>outcome</b><span class=v>unknown: about 10<sup>21</sup> symbol operations away</span></div><div><b>base rate</b><span class=v>101 of 214 smaller R halt (47%)</span></div>";return;}
+  const r=D.g[R];$("gread").innerHTML="<div><b>R</b><span class=v>"+R+"</span></div><div><b>outcome</b><span class=v>"+(r[3]==="A"?"era change (A leaves)":"halt ("+r[3]+" leaves)")+"</span></div><div><b>period of the stream</b><span class=v>2<sup>"+r[1]+"</sup> ticks, |u| = "+fmt(r[2])+" symbols</span></div><div><b>symbols into the top before it decides</b><span class=v>"+fmt(r[4])+"</span></div>";}
+$("gstrip").innerHTML=D.g.map(r=>'<span class="'+(r[3]==="A"?"e":"H")+'" data-r="'+r[0]+'" title="R = '+r[0]+'">'+r[0]+'</span>').join("")+'<span class="q" data-r="512" title="R = 512, the real era">?</span>';
+$("gstrip").onclick=e=>{const s=e.target.closest("span");if(s)gShow(+s.dataset.r);};
+$("gcount").textContent=D.g.filter(r=>r[3]!=="A").length+" halts in "+D.g.length;
+// ---- toy eras ----
+$("toygo").onclick=()=>{const R=Math.max(0,Math.min(44,+$("toyR").value|0));$("toystat").textContent="Running…";
+  const bits=new Array(R).fill(0).concat(topBits);let n=0;const t0=performance.now();
+  function chunk(){const end=performance.now()+40;while(performance.now()<end){for(let i=0;i<20000;i++){n++;const r=pass(bits,"F");
+      if(r.left){const g=D.g[R];$("toystat").innerHTML="R = "+R+": after "+fmt(n)+" ticks ("+Math.round(performance.now()-t0)+" ms) "+r.left+" leaves the top: "+(r.left==="A"?"an era change":"a halt")+". The strip says "+(g[3]==="A"?"era change":"halt")+": "+(g[3]===r.left?'<span class="ok">agrees</span>':'<span class="bad">differs</span>')+".";gShow(R);return;}}}
+    $("toystat").textContent="R = "+R+": "+fmt(n)+" ticks so far…";setTimeout(chunk,0);}
+  setTimeout(chunk,10);};
+// ---- period chart ----
+function drawU(){const c=$("uc"),g=c.getContext("2d"),dp=devicePixelRatio;const w=c.width=c.clientWidth*dp,h=c.height=240*dp;g.clearRect(0,0,w,h);
+  const ml=40*dp,mb=24*dp,mt=8*dp,mr=10*dp;const X=R=>ml+R/215*(w-ml-mr),Y=l=>h-mb-l/10*(h-mt-mb);
+  g.font=(11*dp)+"px sans-serif";g.fillStyle=css("--muted");for(let e=0;e<=10;e+=2)g.fillText("10^"+e,2,Y(e)+4*dp);for(let R=0;R<=200;R+=50)g.fillText("R="+R,X(R)-10*dp,h-6*dp);
+  g.strokeStyle=css("--open");g.setLineDash([4,4]);g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(215),Y(215*Math.log10(1.165)));g.stroke();g.setLineDash([]);
+  g.fillStyle=css("--accent");D.g.forEach(r=>{g.beginPath();g.arc(X(r[0]),Y(Math.log10(r[2])),2.2*dp,0,7);g.fill();});
+  g.fillStyle=css("--fg2");g.fillText("|u_k| (dots, levels above 135 reuse u_135), 1.165^k (dashed)",ml+6*dp,mt+12*dp);}
+
+sgShow();tk0();gShow(512);drawU();
+addEventListener("resize",()=>{drawTk();drawU();});
+</script>
+</body>
+</html>

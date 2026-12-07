@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "page",
+ "title": "Interactive pages for the halting holdout and the log-growth counter",
+ "text": "Two hand pages. 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC/halt.html walks the A(a, b) orbit visit by visit with exact BigInt rules, checks the first 200 visits against the Turing machine in the browser, charts the 44 near visits and the 80 step-count checkpoints, and jumps to visit 79,859,656,218,973, the one on the halting diagonal. 1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB/counter.html shows signals A, D, F through 3-cell bits, a tick player, the real machine run to step 1,081,420 and 2,000 ticks beyond with every word read off the tape matching the 540-bit model, the six era changes, toy eras computed live, and the g(R) strip for R = 0 to 213. Both generators check their embedded data first.",
+ "rests": "pages only; no new claim",
+ "machines": [
+  "1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC",
+  "1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB"
+ ]
+}
