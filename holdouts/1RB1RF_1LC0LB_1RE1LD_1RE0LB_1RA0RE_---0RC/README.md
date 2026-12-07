@@ -471,6 +471,10 @@ starts a transient that the steady words do not describe:
 * `lean/Far.lean` (kernel): the far counter (`1011`, a block with `0011` = 0, `0001` = 1, `0111` = 2, then Z zero
   words `0110`, then blank): **`far_trip`**, a trip adds 2 to the block, for every block and Z, an overflow adding
   a zero word on the blank (`zwalk`); `far_trip_val`: N' + 3^k·ΔZ = N + 2, N' < 3^k (k = 0: Z grows by 2).
+* `lean/NormMap.lean` (kernel, no imports; written in the collision thread): the clean-up map `g u = u/3 + 4` if
+  `u % 3 = 2`, else `u/3`; **`reach`**: every orbit reaches 0 or the fixed point 5; **`reach_log`**: from
+  u < 3^k + 6 within k + 4 steps. `lean/NormLink.lean`: one step of `g` is one trip (`norm_two`, u % 3 = 2) or two
+  trips through the half digit (`norm_one`, u % 3 = 1) on the tail `3^j·u`.
 * `lean/Blank.lean`: the halting configurations (only F reading 0 halts), no halt in 10^7 steps.
 
 No `sorry`; `#print axioms nonhalting_of_transients` and `#print axioms no_halt_bound` list only `propext`, `Classical.choice`, `Quot.sound` and the
