@@ -24,6 +24,23 @@ from bbtools.machine import Machine
 M=Machine.parse("1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB")
 W={'10':(1,0),'11':(1,1),'00':(0,0)}
 RX=re.compile(r'(?P<t>(?:10){3,})|(?P<o>(?:11){3,})|(?P<z>(?:00){3,})')
+def _rot(ws, n):
+    """a repeat (ws)^n with ws a rotation of u^k, u a 2-cell word of W, as  pre (w2)^m post  (n large)"""
+    if n < 4 or len(ws) % 2: return None
+    for u in W:
+        k = len(ws) // 2
+        for sh in range(len(ws)):
+            if (u * k)[sh:] + (u * k)[:sh] == ws:
+                # ws^n = (rotation by sh of u^(kn)) = u[sh%2:]...: write the cells as  ws[:j] + (w2)^m + rest
+                j = (2 - sh % 2) % 2
+                w2 = (ws * 2)[j:j + 2]
+                total = len(ws) * n
+                m = (total - j) // 2
+                post_len = total - j - 2 * m
+                cells_post = (ws * 2)[(j + 2 * m) % len(ws):][:post_len] if post_len else ''
+                return ws[:j], w2, m, cells_post
+    return None
+
 def items(seq):
     """tokens -> list of str / (w,n)"""
     out=[]
@@ -37,6 +54,16 @@ def items(seq):
                 if out and isinstance(out[-1],tuple) and out[-1][0]==ws: out[-1]=(ws,out[-1][1]+n)
                 else: out.append((ws,n))
             else:
+                r=_rot(ws,n)
+                if r is not None:
+                    pre,w2,m,post=r
+                    for piece in ([pre] if pre else [])+[(w2,m)]+([post] if post else []):
+                        if isinstance(piece,str):
+                            if out and isinstance(out[-1],str): out[-1]+=piece
+                            else: out.append(piece)
+                        elif out and isinstance(out[-1],tuple) and out[-1][0]==w2: out[-1]=(w2,out[-1][1]+m)
+                        else: out.append(piece)
+                    continue
                 s=ws*n
                 if out and isinstance(out[-1],str): out[-1]+=s
                 else: out.append(s)
@@ -204,6 +231,8 @@ def right_count(ri, w, start_lit):
     n=r.runs(w)
     return n, r
 
+LOG = None   # optional hook LOG(kind, steps, A, b, fuel, k) called before a gap or ones jump (py/margins.py)
+
 def jump(sim):
     c=sim.c
     st=c.state
@@ -213,11 +242,21 @@ def jump(sim):
     elif st==0 and len(r)>2 and r[0]==1 and r[1]==1: kind='gap'
     elif st==4 and len(r)>2 and r[0]==1 and r[1]==0: kind='ones'
     else: return False
-    li,ri=norm(c)
+    K=60
+    if _FORCE_FULL:
+        li,ri=norm(c); lhead=[Blank()]; rtail=[Blank()]
+    else:
+        if len(c.left)>K+1: lhead=c.left[:-K]; li=items(c.left[-K:])
+        else:
+            lhead=[Blank()]; li=items(c.left[1:])
+        if len(c.right)>K+1: rtail=c.right[K:]; ri=items(c.right[:K])
+        else:
+            rtail=[Blank()]; ri=items(c.right[:-1])
     if kind=='blank':
         m=match_unit_tail(li,True)
         if not m: return False
         rest,A,b=m; k=A
+        if not rest and lhead!=[Blank()]: return _full_jump(sim)
         if k<1: return False
         newtail=[('11',k),'001',('10',A-k),'00',('10',b+3*k),'1']
         cost=k*(4*A+8*b+30)+10*k*(k-1)
@@ -226,6 +265,7 @@ def jump(sim):
         m=match_unit_tail(li,False)
         if not m: return False
         rest,A,b=m
+        if not rest and lhead!=[Blank()]: return _full_jump(sim)
         rr=Rd(ri,1); rr.lit('11'); z=0
         # count zeros
         while True:
@@ -233,17 +273,20 @@ def jump(sim):
             if n: z+=2*n; continue
             if rr.peek()=='0': rr.adv(); z+=1; continue
             break
+        if rtail!=[Blank()] and not rd_rest_right(Rd_copy(rr)): return _full_jump(sim)
         k=min(A, z//6 - 1)
+        if LOG is not None: LOG('gap', sim.steps, A, b, z, k)
         if k<1: return False
         newtail=[('11',k),'001',('10',A-k),'00',('10',b+3*k)]
         # remove 6k zeros right after the leading 11
         ri2=['11',('00',(z-6*k)//2)] + (['0'] if (z-6*k)%2 else []) + rd_rest_right(rr)
         cost=k*(4*A+8*b+30)+10*k*(k-1)
-        c.right=totoks(ri2)+[Blank()]
+        c.right=totoks(ri2)+rtail
     else:
         m=match_unit_tail(li,False)
         if not m: return False
         rest,A,b=m
+        if not rest and lhead!=[Blank()]: return _full_jump(sim)
         if b<1: return False
         rr=Rd(ri,1); rr.lit('10'); n=0
         while True:
@@ -251,17 +294,33 @@ def jump(sim):
             if x: n+=2*x; continue
             if rr.peek()=='1': rr.adv(); n+=1; continue
             break
+        if rtail!=[Blank()] and not rd_rest_right(Rd_copy(rr)): return _full_jump(sim)
         if n%2==0 or n<7: return False
         k=min(A,(n-7)//2)
+        if LOG is not None: LOG('ones', sim.steps, A, b, n, k)
         if k<1: return False
         newtail=[('11',k),'001',('10',A-k),'00',('10',b+k)]
         ri2=['10',('11',(n-2*k)//2),'1']+rd_rest_right(rr)
         cost=k*(4*A+8*b+22)+2*k*(k-1)
-        c.right=totoks(ri2)+[Blank()]
+        c.right=totoks(ri2)+rtail
     newtail=[x for x in newtail if x!='' and not (isinstance(x,tuple) and x[1]==0)]
-    c.left=[Blank()]+totoks(rest+newtail)
+    c.left=lhead+totoks(rest+newtail)
     sim.steps+=cost; sim.jumps+=1
     return True
+
+def Rd_copy(r):
+    import copy
+    return copy.deepcopy(r)
+
+def _full_jump(sim):
+    norm(sim.c)
+    c=sim.c
+    # retry with the whole tape normalised (lhead becomes [Blank()])
+    global _FORCE_FULL
+    _FORCE_FULL=True
+    try: return jump(sim)
+    finally: _FORCE_FULL=False
+_FORCE_FULL=False
 
 def rd_rest_right(r):
     out=[]
@@ -291,9 +350,9 @@ def run(sim, until_steps=None, until_visit=None, on_visit=None, use_jumps=True, 
                 if jump(sim):
                     continue
         ev=sim.move()
-        if ev=='visit':
+        if ev=='visit' and on_visit:
             norm(sim.c)
-            if on_visit: on_visit(sim)
+            on_visit(sim)
 
 
 def epochs(maxsteps, out=print):

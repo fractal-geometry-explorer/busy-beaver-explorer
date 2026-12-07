@@ -190,8 +190,32 @@ theorem cycle_drift (a b : Nat) (ws : List (Nat × Nat)) (R0 R1 R2 R3 R4 : Tape)
 
 """)
     out.append(right_example())
+    out.append(wall_turns())
     out.append("end H118323\n")
     open(path, 'w').write('\n'.join(out))
+
+
+def wall_turns():
+    """The same four turns with a wall in place of the blank end: an unknown tape W, then a block (10)^(n+4)."""
+    out = ["/-! ## The four turns at a wall\n\nA merger leaves `1 1` behind a block of `10`s. Here the blank tape left of `G` is replaced by an\n"
+           "unknown tape `W` and a block `(10)^(n+4)`, with everything else as at the left end. The first three turns are\n"
+           "the same as `lturn0` to `lturn2`, with the same step counts, and do not touch the block; the fourth\n"
+           "(`wturn3_gen`) shortens it by one `10` and hands over to the bulk in state A instead of B, so the next pass\n"
+           "at a wall is not R1. -/\n"]
+    cur = strip_lits(tokens(F0.replace('0^inf', 'W (10)^n+4').replace('(01)^a ', '(01)^a+1 ')), S['R1L1'])
+    for i, (Rp, Lp, Nx, st) in enumerate(TURNS):
+        s = ltoks(cur) + ' B> 0 ' + ' '.join(S[Lp + Nx]) + ' T'
+        c = Config.parse(s)
+        try:
+            run(m, c, lambda c: False, max_moves=10 ** 6)
+        except TouchContext:
+            pass
+        end = ltoks(c.left) + f' {"ABCDEF"[c.state]}> T'
+        txt, fin = prove(m, f'wturn{i}_gen', s, end)
+        out.append(txt)
+        if i < 3:
+            cur = strip_lits(fin.left, S[Nx + 'L' + Nx[1]])
+    return '\n'.join(out)
 
 
 U = {'R1': '011', 'R2': '', 'R3': '', 'R4': ''}

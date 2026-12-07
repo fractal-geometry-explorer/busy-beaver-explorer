@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1LE_0RC1RC: leaves keep a wide margin in their blocks; every epoch since A = 40241 is A' = 3A + 2",
+ "text": "A halt of 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB needs a countdown to meet a block of ones cut down to 1 0 1. Up to 1.04*10^19 steps, the 608 leaves that finish their countdown inside a block leave at least 0.417 of it (after step 10^12 at least 0.717 and 47 ones), and a block ran out before its leaf only once, at step 7.3*10^6. A gap that ends on a round boundary is eaten by its leaf; one that ends off it is spawned as a new unit and never eaten. Since A = 40241 every epoch is exactly A' = 3A + 2, up to A = 792083285 at step 1.2*10^18 (and to about step 6*10^24 in a long run). From A = 120725 on the top gap holds two leaves and always ends off a round boundary (zeros left 8, 10, 8, 10 by z' = 6 + (-z mod 6)), and the leaf left owing rounds is the first to use the next top gap (py/margins.py, py/topgap.py).",
+ "rests": "computation (py/msim.py, checked against the C simulator)",
+ "machines": [
+  "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB"
+ ]
+}

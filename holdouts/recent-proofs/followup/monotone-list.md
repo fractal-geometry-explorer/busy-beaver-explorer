@@ -36,7 +36,8 @@ Write `a = 001`, `b = 0001` and their complements `c = 110`, `d = 1110`. At the 
 complemented the whole tape on a rightward pass; the tape is a short left end, then the list as `d c^x1 d c^x2 ...`,
 then a long run `c^n` (the counter), and the head at the right end.
 
-1. **Refill.** The head bounces between the counter and the last list entry. Each bounce of three turns eats one `c`
+1. **Refill** (proved in Lean on 7 December 2026, `lean/Refill.lean` of the machine). The head bounces between the
+   counter and the last list entry. Each bounce of three turns eats one `c`
    of the last entry and adds to the counter (steps 330,842 to 335,437: the last entry `d c^4` is eaten while the
    counter, written `0 1 a^n` at that moment, grows from `a^33` to `a^56`).
 2. **Conveyor.** The head then makes one round trip per list entry, from the right end to the boundary between the
@@ -118,7 +119,8 @@ the cycle map.
 
 ## 4. What it would take
 
-For T25: the cycle map (refill, conveyor, left end) as Lean rules on lists of runs, then an invariant on lists that
+For T25: the cycle map (refill, conveyor, left end) as Lean rules on lists of runs (the refill is done:
+three rules, `refill_even`, `refill_odd0`, `refill_odd1`, and their composition `refill3`), then an invariant on lists that
 includes "every carried entry is even" and the shape of the left end. The conveyor round trip is the natural first
 rule (README item 1 of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC); the left-end recoding of 0-entries is the part not
 understood. Proving the side invariant "no `111` ahead of the head" is then a corollary that holds for all three start

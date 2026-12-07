@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-05",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1LE_0RC1RC: each epoch touches only a few countdown frames at the top of the stack",
+ "text": "Each epoch of 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB goes at most about 100 tokens below the top of its tape, while the tape grows by a factor of about 1.35 per epoch. So the epoch map acts on a short stack of countdown frames (j, a, b), and frames are copied whole and left behind. Coarser windows in the closure search do not close it. py/msim.py now runs to 10^20 steps in minutes (a jump reads only the tape near the head).",
+ "rests": "computation (py/msim.py, checked against the C simulator)",
+ "machines": [
+  "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB"
+ ]
+}
