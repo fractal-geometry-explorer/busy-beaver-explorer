@@ -271,7 +271,7 @@ touched: starting from X empty, the fronts X reachable form a closed set of 36 w
 run of three zero words rightwards (which justifies cutting such runs to three, and runs of uniformly crossed 2s to
 four). (4) Once D is all zeros, 35 of the fronts clear and `21` moves up one word per send. So the clean-up after
 every transient ends with a clean block or with exactly one travelling `2 1`, for every width. Left for a proof:
-these four checks in Lean (they are finite), the closed form (E-mode's 243-bounce cycle and L's 3·2^w law), the
+the window schedule (check 1) in Lean (checks 2 to 4 are now `lean/Block.lean` and `lean/Cleanup.lean`), the closed form (E-mode's 243-bounce cycle and L's 3·2^w law), the
 travel-time margin, and the end counter's cycle and 9 arrival cases.
 
 **What this changes.** `nonhalting_of_transients` cannot be used: its hypothesis fails at w = 36 (in the model). A
@@ -343,6 +343,15 @@ starts a transient that the steady words do not describe:
   of j), `inc_ones` (no word 0: a new one on the blank tape), and the four phase overflows `ovf_A`, `ovf_B`, `ovf_A'`,
   `ovf_B'` for every width. Not yet connected to `Visit.lean`'s words (the two descriptions cut the tape at
   different cells).
+* `lean/Block.lean` (by hand, kernel; 7 December 2026): the block as a row of digit words `0110`/`0010`/`1110`
+  (0/1/2, lowest first, `blk (num n v) R`), for any tape left and right: `asend` (an A-send adds 1 to the number,
+  every carry chain, returns in B or D), `ezeros`/`zback` (E crosses a run of zero words and comes back), and
+  `esend` (an E-send on `0^a d ...`: 1 becomes h, h becomes 0, 2 becomes 0 and adds 4 to the number above).
+* `lean/Cleanup.lean` (by hand, kernel): the clean-up at the level of numbers. Taking off the lowest digit is the map
+  `T3(u) = u/3 (+4 if u%3 = 2)` (`one_step`), whose only fixed points are 0 and 5 = `2 1`; with a rank that `T3`
+  lowers, **`cleanup`**: E-sends take `0^a num(u) 0^K` (K at least `rk u`, which is at most u + 4) to all zeros or
+  to `0^a' 2 1 0^K'`, and **`travel`**: each further E-send moves `2 1` up one word. Not yet tied to the window
+  (that all A-sends come first is the finite check of `py/cleanup_closure.py`).
 * `lean/Blank.lean`: the halting configurations (only F reading 0 halts), no halt in 10^7 steps.
 
 No `sorry`; `#print axioms nonhalting_of_transients` lists only `propext`, `Classical.choice`, `Quot.sound` and the
