@@ -283,6 +283,22 @@ leaf is the previous refill's owed leaf up to A = 21386248721 and then a smaller
 and 0.017A). So in the run the two-leaf shape, and with it A' = 3A + 2, holds to about step 6·10^24. What is left to
 prove is that the fresh leaf keeps `a' = 3a - 2` (its share then stays above 1/3) and `o = z - 4`.
 
+**The sub-run in a gap, and where it is cut.** When a leaf dies, the erase leaves a gap, and a fresh unit starts a
+sub-run in it. In every gap of g >= 3000 zeros that starts one (44 gaps up to step 1.1·10^18,
+`python3 py/subrun.py 1e18`), the leaves that use the gap itself are always the same: 1, 5, 16, 46, then
+a' = 3a + 2 (a + 1 = 47·3^(k-4)). Each makes all its rounds (6 zeros a round), and 10 zeros go to each death and
+spawn between two leaves. Leaf K, the first that cannot finish, is cut, and the zeros left are
+`6 + ((g - 4(K - 1)) mod 6)`: 6 means it eats the block after the gap, 8 or 10 that the block is spawned. So the
+sub-run cut at any length is known exactly, with K about log_3(g). (Each leaf's own death starts a smaller sub-run
+in its own gap, to the left, which does not touch this one.)
+
+This is also where the fresh leaf of the top gap comes from. After the first leaf of the top gap dies, its death gap
+holds such a sub-run (after A = 792083285 its large leaves are 2775302, 8325908, 24977726, 74933180). How that
+sub-run is cut, and whether it then eats or spawns, decides the fresh leaf (480439533 there). So the epoch map is
+recursive in this cut rule: a *refill calculator* that applies the rule level by level, given A and the top frames,
+should reproduce A' and the sizes of the next top gap without simulating. Built and checked against the run, it is
+the level accelerator, and the induction behind it is the proof that A' = 3A + 2 goes on.
+
 **An exact accelerated simulator.** `py/msim.py` keeps runs of `10`, `11` and `00` (crossed by shift rules) and
 jumps countdowns with the three Lean jumps. It agrees with the C simulator at every visit of the right end it stops at
 up to 3·10^7 steps (25 visits, after 67 jumps; `TMRUN=./tmrun python3 py/msim.py check 3e7`) and has the same number
@@ -322,6 +338,8 @@ program ran out of memory near 10^16 steps.
   but does not make the set close; the open step is that a leaf finishing inside a block always leaves a large
   remainder (in the run it keeps at least 0.417 of the block, `py/margins.py`) (an invariant comparing the leaf's counter with the block), and a coarser view of the tape far from the
   head so that the abstract set closes. Coarser windows alone do not close it (see "The closure search").
+* The refill calculator (see "The sub-run in a gap"): the cut rule applied level by level, checked against the
+  epochs of `py/topgap.py`; then its induction.
 * The epoch map on stacks of frames (see "The active top of the stack"): the refill as a function of the top few
   frames, which new frames it writes from the gap and block sizes. With it, a level accelerator in the style of
   [`1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB`](../1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB/README.md) could follow

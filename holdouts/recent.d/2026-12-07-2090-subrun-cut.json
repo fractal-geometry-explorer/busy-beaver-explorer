@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1LE_0RC1RC: the sub-run in a gap is cut by an exact rule",
+ "text": "In 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB a leaf's death leaves a gap in which a fresh sub-run starts. In all 44 such gaps of at least 3000 zeros up to step 1.1*10^18, the leaves on the gap are 1, 5, 16, 46, then 3a + 2, each using 6 zeros a round with 10 zeros between leaves, and the zeros left when the gap runs out are 6 + ((g - 4(K - 1)) mod 6) for the K-th leaf (6: the block after it is eaten; 8 or 10: it is spawned). The fresh leaf of each top gap comes out of such a sub-run, so the epoch map is recursive in this rule (py/subrun.py).",
+ "rests": "computation (py/msim.py, checked against the C simulator)",
+ "machines": [
+  "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB"
+ ]
+}
