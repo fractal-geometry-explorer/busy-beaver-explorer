@@ -67,6 +67,18 @@ drifting counter; `residue.py` runs them.
 1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC / 1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE: a number doubles while a
 budget pays for it, and a halt needs the budget to be used up exactly.
 
+## The 38th map: DeepMind's segmented `next` (7 December 2026)
+
+`maps/m_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RBZZZ.py` is the map `next` of
+`tools/deepmind/segmented/pair-1RB1LA/` (Lean: `halts_iff_next`, for 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- and
+1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC--- at once), transcribed clause for clause with each `List Bool` stored as
+(length, value): `incB^n` adds n and lengthens the list only on overflow, `rem` is 2^length − 1 − value, `splitT`
+is the trailing-zero count. It agrees with a list-level Python copy of the Lean definitions on 27,449 random valid
+states and on the first 3,000 orbit states, and `gmp/difftest.py` finds 0 mismatches. Its mode-0 states are exactly
+the rounds of the Coq model `SOC23Model.v` (L = |w|, X = z + rem(w) + 1), so `margin` reports L − bits(|X − 2^L|),
+the top bits X shares with the corner. Deep run: 452,558 rounds (2,597,121 applications of `next`, L = 147,997,757) with no
+halt; see `tools/deepmind/segmented/pair-1RB1LA/README.md`.
+
 ## Results
 
 See `RESULTS.md`.

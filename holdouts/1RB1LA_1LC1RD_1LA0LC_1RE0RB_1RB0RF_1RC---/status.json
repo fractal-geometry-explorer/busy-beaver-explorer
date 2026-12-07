@@ -10,11 +10,23 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. It belongs to a family of four holdouts that share their first four states, and works as two binary counters, one counting down in the blocks left of the head and one counting up in the gaps right of it. This page lists what is established, sorted by what each result rests on."
  ],
- "asof": "Status as of 6 December 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean now proves the counter itself: read the tape as two binary numbers, E in the odd blocks left of the head and N in the gaps right of it, and every countdown of E, for every size of E and N, runs as the counter says (<code>run3</code>, <code>run5</code>). Lean also proves that the blank-tape run enters this counter after 160 steps and runs its first countdown. The pass rules (including the halting one) are proved too.",
   "Coq now proves that halting is <em>equivalent</em> to a question about one explicit map, for 1a and 1b at once: the machine halts if and only if the round map of a closed counter model, iterated from (2, 5), reaches a corner X = 2<sup>L</sup> (<code>halts_iff_corner</code>). The second-overflow cascade is proved too, and it narrows the door to one equation: a corner comes only from rule R5 with the unread rest m of the right counter equal to (2D + 1)&middot;2<sup>s</sup> &minus; 1, D being how far the left counter is below full (<code>halts_iff_r5_match</code>, also in Lean for the model). Whether the orbit ever meets it is open; in 400,000 rounds (L up to 132 million) it stayed at least 0.47&middot;L bits away."
  ],
+ "halting_odds": {
+  "asof": "6 December 2026",
+  "log10_p_ever": -31631753,
+  "p_ever": "about 10^-31,631,753",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "A corner X = 2^L needs one round (rule R5) whose unread top part of X, about 0.71*L bits, equals a number built from the bits it read: about 2^(-0.71*L) per round, with L growing about 330 bits per round.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "new (7 Dec): README 'What a corner would take', evaluated at the end of the deep run of DeepMind's next (452,558 rounds, L = 147,997,757); one question for both machines (halts_iff_next, halts_iff_corner)"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -141,6 +153,12 @@
    "title": "The model orbit avoids corners for 400,000 rounds",
    "text": "The round map of the model (one round from <code>cfgL L 0 X</code> to the next, countdowns jumped at once), iterated from (L, X) = (2, 5) with exact integers for 400,000 rounds: never a corner. L reaches 132,154,476 digits, and after round 4 X &minus; 2<sup>L</sup> always has at least 0.47&middot;L bits (the closest approach is at round 34). Only rounds 4 and 9 read all of X; round 10 read 53% of it, and from round 35 on no round read more than 22.3% (round 3,305). The GMP port <code>c/model23.c</code> agrees with <code>py/model23.py</code> on (L, X mod 2<sup>64</sup>) at rounds 1 to 3 and 3,000. The first rounds match the real run of 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---: (2, 5) &rarr; (7, 73) &rarr; (18, 254409), the last at step 4,071,896.",
    "where": "<code>holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/c/model23.c</code>, <code>holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/py/model23.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "DeepMind's map next runs 452,558 rounds without a halt",
+   "text": "DeepMind's map <code>next</code>, for which Lean proves <code>halts_iff_next</code> for both 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- and 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---, transcribed as an integer map (each bit list stored as its length and value) and run on the GMP map engine: 2,597,121 applications of <code>next</code> from <code>s0</code>, 452,558 rounds, never <code>none</code>. At the end the left counter w has 147,997,757 cells and X &minus; 2<sup>L</sup> has 147,997,750 bits. The mode-0 states of <code>next</code> are exactly the rounds of the Coq model: L = |w| and X = z + rem(w) + 1 (checked for the first 60 rounds, and at rounds 10,000, 20,000 and 96,982 against <code>c/model23.c</code>: same L, same bits of X &minus; 2<sup>L</sup>, same X mod 2<sup>64</sup>). So the Lean reduction and the Coq reduction, made independently, describe the same orbit, and this run extends the model orbit's 400,000 rounds to 452,558 with no corner. The integer module agrees with a list-level copy of the Lean definitions on 27,449 random valid states and 3,000 orbit states; the engine agrees with the module on 20,000 orbit states and 7,000 evaluations (<code>difftest.py</code>, 0 mismatches). 6 hours on one core (longrun job <code>1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB----segnext-deep</code>).",
+   "where": "<code>tools/sweep/maps/m_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RBZZZ.py</code>, <code>tools/sweep/gmp/</code>, <code>tools/deepmind/segmented/pair-1RB1LA/README.md</code>"
   },
   {
    "level": "heuristic",

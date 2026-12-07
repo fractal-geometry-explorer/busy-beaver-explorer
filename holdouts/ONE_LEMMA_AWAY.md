@@ -645,9 +645,9 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 - [1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/)
 - [1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---/)
 
-**Proved.** halts_iff_corner and halts_iff_r5_match (Coq, and Lean for the model); M1c_needs_unmarked and M1d_needs_unmarked (Coq, one direction).
+**Proved.** halts_iff_corner and halts_iff_r5_match (Coq, and Lean for the model); halts_iff_next and halts_iff_pair (Lean, DeepMind's segmented reduction); M1c_needs_unmarked and M1d_needs_unmarked (Coq, one direction).
 
-**Evidence.** 400,000 rounds (L up to 1.32·10^8) at least 0.47·L bits away; 10^9 rounds for the last two.
+**Evidence.** 400,000 model rounds (L up to 1.32·10^8) at least 0.47·L bits away; DeepMind's Lean map next (halts_iff_next) run 452,558 rounds (L = 147,997,757) on the GMP engine with no halt; 10^9 rounds for the last two.
 
 **Note.** Three questions for four machines: the first two are one Coq statement.
 

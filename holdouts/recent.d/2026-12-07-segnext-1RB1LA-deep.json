@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "run",
+ "title": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF pair: DeepMind's Lean map next run 452,558 rounds, and it is the Coq model's orbit",
+ "text": "The map next, for which Lean proves halts_iff_next for 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- and 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC--- at once, now runs on the GMP map engine (difftest: 0 mismatches). Its mode-0 states are exactly the rounds of the Coq model behind halts_iff_corner (L = |w|, X = z + rem(w) + 1; same L and X mod 2^64 as c/model23.c at rounds 10,000, 20,000 and 96,982), so the two independent reductions ask one question. The run reached 452,558 rounds (L = 147,997,757, 2,597,121 applications of next) with no halt, past the earlier 400,000 model rounds. Heuristic halting odds added for both machines: about 10^-31,631,753.",
+ "rests": "trusted",
+ "machines": [
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---"
+ ]
+}

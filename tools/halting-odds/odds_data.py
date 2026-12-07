@@ -112,6 +112,18 @@ ROWS = [
  ("1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA", 0, "about 1 (1/4 per phase)",
   "none: phase 3 needs a residue of a number with 10^101 digits", "probably-halts-unreachable", "neither", COIN,
   "Each phase end halts for one residue class of x mod 4 out of four.", "status claim 'Probably halts, after an astronomical time'"),
+ ("1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---", -31631753, "about 10^-31,631,753",
+  "negligible", "negligible", "proof", EXACT,
+  "A corner X = 2^L needs one round (rule R5) whose unread top part of X, about 0.71*L bits, equals a number built "
+  "from the bits it read: about 2^(-0.71*L) per round, with L growing about 330 bits per round.",
+  "new (7 Dec): README 'What a corner would take', evaluated at the end of the deep run of DeepMind's next "
+  "(452,558 rounds, L = 147,997,757); one question for both machines (halts_iff_next, halts_iff_corner)"),
+ ("1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---", -31631753, "about 10^-31,631,753",
+  "negligible", "negligible", "proof", EXACT,
+  "A corner X = 2^L needs one round (rule R5) whose unread top part of X, about 0.71*L bits, equals a number built "
+  "from the bits it read: about 2^(-0.71*L) per round, with L growing about 330 bits per round.",
+  "new (7 Dec): README 'What a corner would take', evaluated at the end of the deep run of DeepMind's next "
+  "(452,558 rounds, L = 147,997,757); one question for both machines (halts_iff_next, halts_iff_corner)"),
  ("1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC", 0, "1: the halt was found (about 3.47*10^41 steps)",
   "done", "halt-found", "verify", EXACT,
   "Visits with a even and b = a + 4 come about 0.11 per decade of visit index; the model's median was 2*10^18 visits.",
