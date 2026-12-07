@@ -1,0 +1,5 @@
+k = 5: cycle of 81 E-sends; a "2 1" arriving at phase i leaves 5 words at 74 of 81 phases (shrinks at phases [0, 11, 12, 21, 24, 25, 44]); tail clean after 200 sends: False
+k = 4: cycle of 27 E-sends; a "2 1" arriving at phase i leaves 4 words at 26 of 27 phases (shrinks at phases [6]); tail clean after 200 sends: True
+k = 3: cycle of 9 E-sends; a "2 1" arriving at phase i leaves 3 words at 9 of 9 phases (never shrinks); tail clean after 200 sends: True
+   k = 3 phase map under an arrival: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+k = 2: cycle of 3 E-sends; a "2 1" arriving at phase i leaves 2 words at 3 of 3 phases (never shrinks); tail clean after 200 sends: True

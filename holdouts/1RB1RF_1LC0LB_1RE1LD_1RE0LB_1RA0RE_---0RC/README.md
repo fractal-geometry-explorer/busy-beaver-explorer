@@ -251,6 +251,17 @@ state other than B or D entering L, no stray word in the low part, up to w = 2,3
 the end counter does when it has no words left is not known (fed E-sends with no counter word in front, the row
 `(1001)^k` turns into another counter of `1000`/`1011` words, synthetic test).
 
+**The end counter is stable at 3 words** (`py/endcounter.py`, `results/endcounter.txt`). Fed E-sends, a counter of
+k words cycles through 3^(k−1) states and adds 2 row words per cycle. An arriving `2 1` is absorbed within about 40
+E-sends (the disturbance it makes in the row is repaired locally, not carried along the row); from a 5-word counter
+it removes a word at 7 of the 81 phases, from a 4-word counter at 1 of 27, and **from a 3-word counter at none of the
+9 phases** (every arrival leaves phase 1 of the cycle). The clean-up itself, tried on 4,800 random digit strings of
+1 to 60 digits under all 36 values of t, always ends clean or with exactly one travelling `2 1`. So, in the model, the
+run from w = 317 on is a fixed finite set of local events repeated forever: the E-mode closed form, a clean-up that
+is clean or sends one `2 1`, its walk across the zero run (time margin grows every epoch), and an absorption that
+keeps the 3-word counter. That is the shape of a non-halting proof; the pieces still to prove are the clean-up for
+all digit strings (a carry automaton with one early burst of A-sends) and the 9 arrival cases.
+
 **What this changes.** `nonhalting_of_transients` cannot be used: its hypothesis fails at w = 36 (in the model). A
 non-halting proof now needs (1) the closed form above in Lean (the E-mode odometer and L's law), (2) the clean-up as a
 carry automaton, (3) the end counter and its row, including what an arriving `2 1` does to it, and (4) whatever
