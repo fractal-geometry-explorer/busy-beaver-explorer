@@ -186,7 +186,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB--- / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 13 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 7 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -208,7 +208,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#structure">Layers, each three times the last</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#structure">Layers, each three times the last</a><a href="#map">Blocks that grow five times</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -293,6 +293,12 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <p>The tape is a stack of segments <code>(011)^k</code> separated by a fixed marker. In one phase the head turns the first segment into <code>(110)</code> words, three for every <code>(011)</code> it removes. In the other phase segments count down and up by small steps. Each layer is about three times the size of the one before: a ternary hierarchy.</p>
 <p>This is read off long runs, not yet proved: the next step is to state these patterns as rules, prove them with <code>tools/py/bbtools/symtm.py</code>, and see whether the counters can ever reach the configuration that halts.</p>
 </section>
+<section id="map">
+  <span class="eyebrow">Map (7 December 2026)</span>
+  <h2>Blocks that grow five times</h2>
+<p>At each return to the left end the tape is a list of blocks. A pass first loads: each <code>101</code> unit next to the block is turned into three <code>011</code> units, a step Lean now proves for every length (<code>load</code>, 16x+52 steps). Then it converts a block of size y into one of size 5y &minus; 14, which costs 2y &minus; 7, and spends what is left appending small blocks 11, 21 and then 13s.</p>
+<p>So the block sizes climb the ladder 13, 51, 241, 1191, 5941, 29691 exactly, each about five times the last. This map is read off the run and checked against it; it is not proved, and it does not decide the machine.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -331,7 +337,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 13 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 7 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -348,6 +354,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: fixed/sqrt</b><p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.451). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">README</div></div><div><b>Macro structure (observed)</b><p>A layered bouncer: (011) segments separated by markers (01)^3 10110; the head converts the first segment into (110)s three for one, then counts the next level down, so each layer is about three times the one before (13, 44, 51, ... 646, 1115).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code></div></div><div><b>No halt in the first 6.32&times;10<sup>13</sup> steps of an accelerated run</b><p>Observed, not proved: the accelerated simulator <code>rsim.py</code> ran 6.32&times;10<sup>13</sup> steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.09&times;10<sup>10</sup> steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 925 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>load</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)</div></div><div><b>The load step, for every length</b><p><code>0^inf C&gt; 0 (011)^x+1 (101)^y+1 010110110 R</code> becomes <code>0^inf C&gt; 0 (011)^x+4 (101)^y 010110110 R</code> in 16x+52 steps, for every x, y and every tape R: one 101 unit is turned into three 011 units. Checked by Lean's kernel.</p></div></div>
+    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>python3 holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/py/levels.py</code></div></div><div><b>The level map (observed)</b><p>At each reset the tape is a list of blocks. Loading gives x = 3n<sub>1</sub> + 7; converting turns a block y into 5y &minus; 14 for 2y &minus; 7 of budget, so 13 &rarr; 51 &rarr; 241 &rarr; 1191 &rarr; 5941 &rarr; 29691 exactly; the rest of the budget appends blocks 11 and 21 and then one 13 per 6. A block the budget splits merges with the next at the following pass (646 T108 241 became 4642). The large late resets of 3&middot;10<sup>9</sup> steps match; the first blocks agree at 4 of 9 resets. Not proved, no decision.</p></div></div>
     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
 </section>

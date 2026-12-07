@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps."
  ],
@@ -62,6 +62,18 @@
    "title": "No halt in the first 2.66&times;10<sup>23</sup> steps of an accelerated run",
    "text": "Observed, not proved: the accelerated simulator <code>rsim.py</code> ran 2.66&times;10<sup>23</sup> steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.31&times;10<sup>10</sup> steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 7,201 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.",
    "where": "<code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The two alternating sweeps, for every length",
+   "text": "<code>L (01)^a+1 10 (01)^b+1 0 (01)^c+1 0 F&gt; 0^inf</code> becomes <code>L (01)^a 00 (01)^b+1 0 (01)^c+3 0 F&gt; 0^inf</code> in 4b+4c+22 steps, and <code>L (01)^a+1 00 (01)^b+1 0 (01)^c+1 0 F&gt; 0^inf</code> becomes <code>L (01)^a+1 10 (01)^b 0 (01)^c+3 0 F&gt; 0^inf</code> in 4b+4c+20 steps, for every a, b, c and every tape L. Checked by Lean's kernel.",
+   "where": "<code>sweep_k2a</code>, <code>sweep_k2b</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)"
+  },
+  {
+   "level": "heuristic",
+   "title": "The marker stack (observed map)",
+   "text": "Only the rightmost marker (00 or 10) is active. Per sweep its counters change: a and b<sub>1</sub> lose one in turn, b<sub>i</sub> gains (&minus;1)<sup>i</sup> for 2 &le; i &lt; k, and the last gains 2. An odd counter that reaches 3 becomes a new marker and a 4 is appended; when a or b<sub>1</sub> reaches 3 it is deleted with its marker, the marker before becomes active, and a 4 is appended. With no marker left, the left wall acts as one. Of 281 events between 9.2&middot;10<sup>8</sup> and 4&middot;10<sup>9</sup> steps the model reproduces the markers at 230 (counts within 13); the misses are transients, double events and the wall. Not proved, no decision.",
+   "where": "<code>python3 holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/py/stack.py</code>"
   },
   {
    "level": "open",
@@ -129,6 +141,15 @@
     ]
    },
    {
+    "id": "map",
+    "eyebrow": "Map (7 December 2026)",
+    "heading": "A stack of markers",
+    "html": [
+     "<p>The counters <code>(01)^n</code> are grouped by markers <code>00</code> and <code>10</code>, and only the rightmost marker is active. In each sweep the counter just right of it and the next one take turns losing one, the counters after them gain and lose one in alternation, and the last counter gains two. Lean now proves the two alternating sweeps for two counters, for every length.</p>",
+     "<p>When a counter reaches 3 the stack changes: an odd one becomes a new marker, or the active marker is deleted and the one before it takes over; either way a new counter 4 is appended. This model matches 230 of 281 such events in the run; it is observed, not proved.</p>"
+    ]
+   },
+   {
     "id": "shape",
     "eyebrow": "First look",
     "heading": "The shape of the run",
@@ -151,6 +172,6 @@
    }
   ]
  },
- "summary": "A list of counters, runs (01)^n separated by single 0s, swept end to end; only a zone near the right end changes, where neighbouring counters trade 4 or 10 per sweep in alternating directions; finished counters freeze on the left. Accelerated run: no halt in 1.10e14 steps.",
+ "summary": "A stack of counters (01)^n separated by markers 00/10, swept end to end; only the last marker is active. Per sweep its first counter loses one, the counters behind it alternate +1/−1 and the last gains 2; a counter that reaches 3 either becomes a new marker or deletes one. Two sweeps proved in Lean; the stack model matches 230 of 281 events. Accelerated run: no halt in 1.10e14 steps.",
  "decision": "open"
 }

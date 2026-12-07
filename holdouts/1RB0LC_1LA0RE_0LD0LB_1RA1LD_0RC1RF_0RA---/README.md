@@ -13,6 +13,8 @@ bbchallenge id 67956.
 
 ## Status
 
+**7 December 2026.** This table is the mirror image of 1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---, started in that machine's state B. Its run follows the same level map (described there), and the mirrored load step is a kernel-checked rule (`lean/Rules.lean`). The machine is still open.
+
 **Open.** The macro structure below is read off long runs (heuristic: not yet stated as rules or proved); no
 decision. Lean (`lean/Blank.lean`): no halt in 10^7 steps; C (`tools/c/triage.c`): none in 10^9.
 
@@ -47,6 +49,12 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 6.88x10^16 steps f
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA--- 400
 ```
 
+## Map (7 December 2026)
+
+Renaming A→B, B→A, C→E, D→C, E→D, F→F and exchanging left and right turns 1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB--- into this table, so this run is that table started in state B (seen from the other side). The level map described in [its README](../1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/README.md) applies: `PREFIX=001010110110 python3 holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/py/levels.py --start B` shows resets with blocks 13, 51, 241, 1191 and 5941.
+
+The mirrored load step is proved: `load` in `lean/Rules.lean`, `L 011011010 (101)^y+1 (110)^x+1 E> 0 0^inf` → `L 011011010 (101)^y (110)^x+4 E> 0 0^inf` in 16x+52 steps. The rest of the map is observed. No decision.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---/explainer.html`](../../pages/holdouts/1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---/explainer.html)
@@ -57,6 +65,8 @@ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---/lean/check.sh
 ```
+
+The rules in `lean/Rules.lean` are written by `python3 holdouts/1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---/py/rules.py`.
 
 <!-- related machines: written by holdouts/related.py -->
 

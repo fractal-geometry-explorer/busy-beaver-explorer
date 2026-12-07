@@ -13,6 +13,8 @@ bbchallenge id 37222.
 
 ## Status
 
+**7 December 2026.** The counters are now read as a marker stack (`py/stack.py`, below), and the two alternating sweeps with two counters are kernel-checked rules (`lean/Rules.lean`). The machine is still open.
+
 **Open.** The macro structure below is read off long runs (heuristic: not yet stated as rules or proved); no
 decision. Lean (`lean/Blank.lean`): no halt in 10^7 steps; C (`tools/c/triage.c`): none in 10^9.
 
@@ -48,6 +50,19 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 2.66x10^23 steps f
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE 400
 ```
 
+## Map (7 December 2026)
+
+The counters `(01)^n` are grouped by markers `00`/`10`, and only the rightmost marker is active. Call its counters a, b1, ..., bk. Per sweep:
+
+- a and b1 lose one in turn; b_i gains (−1)^i for 2 ≤ i < k; b_k gains 2.
+- **E1:** an odd b_j that reaches 3 becomes a new marker, and a 4 is appended.
+- **E2:** when a or b1 reaches 3 it is deleted with its marker, the marker before becomes active, and a 4 is appended.
+- With no marker left the left wall acts as the marker (first at 1.398·10^9 steps).
+
+`py/stack.py` checks this event by event: of 281 events between 9.2·10^8 and 4·10^9 steps the model reaches the same markers at 230 (counts within 13); the misses are transients, double events and the wall. The two sweeps with k = 2 are proved for every length: `sweep_k2a` (4b+4c+22 steps) and `sweep_k2b` (4b+4c+20 steps) in `lean/Rules.lean`.
+
+The table is the mirror image of 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE, started in its state C. No decision.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/explainer.html`](../../pages/holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/explainer.html)
@@ -58,6 +73,8 @@ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/lean/check.sh
 ```
+
+The rules in `lean/Rules.lean` are written by `python3 holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/py/rules.py`.
 
 <!-- related machines: written by holdouts/related.py -->
 

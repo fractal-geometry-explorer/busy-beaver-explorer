@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC: round trip proved, walk-back map observed",
+ "text": "Read as runs of 0111 (W) and 01 (w) with markers a, b, c, the steady phase of 1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC uses up one W per round trip; that round trip is now a kernel-checked rule for every length (round_trip, three middle markers, 16a+16b+16c+8d+8y+174 steps). When the W's run out the head walks back, rewriting W runs marked a as w^(2n+7) and halving runs again after it turns; the markers count like digits and the last run grows about 1.5 times per walk (61,627 cells, still in place at 2.9e11 steps). The walk back is observed, not proved; still open.",
+ "rests": "lean (the round trip); computation (the walk-back map)",
+ "machines": [
+  "1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC"
+ ]
+}

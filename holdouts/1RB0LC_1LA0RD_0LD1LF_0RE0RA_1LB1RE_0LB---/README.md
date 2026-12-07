@@ -13,6 +13,8 @@ bbchallenge id 126204.
 
 ## Status
 
+**7 December 2026.** The layers are now a level map (`py/levels.py`, below), and its load step is a kernel-checked rule (`lean/Rules.lean`). The machine is still open.
+
 **Open.** The macro structure below is read off long runs (heuristic: not yet stated as rules or proved); no
 decision. Lean (`lean/Blank.lean`): no halt in 10^7 steps; C (`tools/c/triage.c`): none in 10^9.
 
@@ -47,6 +49,19 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 6.32x10^13 steps f
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB--- 400
 ```
 
+## Map (7 December 2026)
+
+At each reset (the head back at the left end) the tape is a list of blocks; `py/levels.py` prints them and runs the model below.
+
+- **Load:** each `101` unit is turned into three `011` units, x = 3·n1 + 7. Proved: `load` in `lean/Rules.lean`, `0^inf C> 0 (011)^x+1 (101)^y+1 010110110 R` → `0^inf C> 0 (011)^x+4 (101)^y 010110110 R` in 16x+52 steps.
+- **Convert:** a block y becomes 5y − 14 at a cost of 2y − 7. The ladder 13 → 51 → 241 → 1191 → 5941 → 29691 is exact (and 44 → 206).
+- **Append:** the rest of the budget adds blocks 11 and 21, then one 13 per 6.
+- **Split:** a block the budget runs out in (`m T r`) merges with the next block n at the following pass, as m + r + n − 64 (646 T108 241 became 4642).
+
+On 3·10^9 steps the model agrees on the first blocks at 4 of 9 resets, and the large late resets match; the run to 1.1·10^10 steps reaches 29691. Observed, not proved. No decision.
+
+The same table, mirrored and started in state B, is 1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---; `py/levels.py --start B` shows its resets climbing the same ladder.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/explainer.html`](../../pages/holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/explainer.html)
@@ -57,6 +72,8 @@ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/lean/check.sh
 ```
+
+The rules in `lean/Rules.lean` are written by `python3 holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/py/rules.py`.
 
 <!-- related machines: written by holdouts/related.py -->
 

@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -124,6 +124,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The two alternating sweeps, for every length</h3>
+        <p><code>L (01)^a+1 10 (01)^b+1 0 (01)^c+1 0 F&gt; 0^inf</code> becomes <code>L (01)^a 00 (01)^b+1 0 (01)^c+3 0 F&gt; 0^inf</code> in 4b+4c+22 steps, and <code>L (01)^a+1 00 (01)^b+1 0 (01)^c+1 0 F&gt; 0^inf</code> becomes <code>L (01)^a+1 10 (01)^b 0 (01)^c+3 0 F&gt; 0^inf</code> in 4b+4c+20 steps, for every a, b, c and every tape L. Checked by Lean's kernel.</p>
+        <p class="where"><code>sweep_k2a</code>, <code>sweep_k2b</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -168,6 +173,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 2.66&times;10<sup>23</sup> steps of an accelerated run</h3>
         <p>Observed, not proved: the accelerated simulator <code>rsim.py</code> ran 2.66&times;10<sup>23</sup> steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.31&times;10<sup>10</sup> steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 7,201 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.</p>
         <p class="where"><code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code></p>
+      </div>
+      <div class="card">
+        <h3>The marker stack (observed map)</h3>
+        <p>Only the rightmost marker (00 or 10) is active. Per sweep its counters change: a and b<sub>1</sub> lose one in turn, b<sub>i</sub> gains (&minus;1)<sup>i</sup> for 2 &le; i &lt; k, and the last gains 2. An odd counter that reaches 3 becomes a new marker and a 4 is appended; when a or b<sub>1</sub> reaches 3 it is deleted with its marker, the marker before becomes active, and a 4 is appended. With no marker left, the left wall acts as one. Of 281 events between 9.2&middot;10<sup>8</sup> and 4&middot;10<sup>9</sup> steps the model reproduces the markers at 230 (counts within 13); the misses are transients, double events and the wall. Not proved, no decision.</p>
+        <p class="where"><code>python3 holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/py/stack.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

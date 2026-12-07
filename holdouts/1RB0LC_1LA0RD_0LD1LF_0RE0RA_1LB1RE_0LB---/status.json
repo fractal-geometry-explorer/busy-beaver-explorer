@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps."
  ],
@@ -62,6 +62,18 @@
    "title": "No halt in the first 6.32&times;10<sup>13</sup> steps of an accelerated run",
    "text": "Observed, not proved: the accelerated simulator <code>rsim.py</code> ran 6.32&times;10<sup>13</sup> steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.09&times;10<sup>10</sup> steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 925 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.",
    "where": "<code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The load step, for every length",
+   "text": "<code>0^inf C&gt; 0 (011)^x+1 (101)^y+1 010110110 R</code> becomes <code>0^inf C&gt; 0 (011)^x+4 (101)^y 010110110 R</code> in 16x+52 steps, for every x, y and every tape R: one 101 unit is turned into three 011 units. Checked by Lean's kernel.",
+   "where": "<code>load</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)"
+  },
+  {
+   "level": "heuristic",
+   "title": "The level map (observed)",
+   "text": "At each reset the tape is a list of blocks. Loading gives x = 3n<sub>1</sub> + 7; converting turns a block y into 5y &minus; 14 for 2y &minus; 7 of budget, so 13 &rarr; 51 &rarr; 241 &rarr; 1191 &rarr; 5941 &rarr; 29691 exactly; the rest of the budget appends blocks 11 and 21 and then one 13 per 6. A block the budget splits merges with the next at the following pass (646 T108 241 became 4642). The large late resets of 3&middot;10<sup>9</sup> steps match; the first blocks agree at 4 of 9 resets. Not proved, no decision.",
+   "where": "<code>python3 holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/py/levels.py</code>"
   },
   {
    "level": "open",
@@ -129,6 +141,15 @@
     ]
    },
    {
+    "id": "map",
+    "eyebrow": "Map (7 December 2026)",
+    "heading": "Blocks that grow five times",
+    "html": [
+     "<p>At each return to the left end the tape is a list of blocks. A pass first loads: each <code>101</code> unit next to the block is turned into three <code>011</code> units, a step Lean now proves for every length (<code>load</code>, 16x+52 steps). Then it converts a block of size y into one of size 5y &minus; 14, which costs 2y &minus; 7, and spends what is left appending small blocks 11, 21 and then 13s.</p>",
+     "<p>So the block sizes climb the ladder 13, 51, 241, 1191, 5941, 29691 exactly, each about five times the last. This map is read off the run and checked against it; it is not proved, and it does not decide the machine.</p>"
+    ]
+   },
+   {
     "id": "shape",
     "eyebrow": "First look",
     "heading": "The shape of the run",
@@ -151,6 +172,6 @@
    }
   ]
  },
- "summary": "A layered bouncer: (011) segments separated by markers (01)^3 10110; the head converts the first segment into (110)s three for one, then counts the next level down, so each layer is about three times the one before (13, 44, 51, ... 646, 1115). Accelerated run: no halt in 6.57e13 steps.",
+ "summary": "A layered bouncer read as a level map: blocks of (011) are loaded three for one (proved in Lean), a block y is converted into 5y−14 at a cost of 2y−7, and new blocks 11, 21, 13, ... are appended. The ladder 13, 51, 241, 1191, 5941, 29691 is exact. Accelerated run: no halt in 6.57e13 steps.",
  "decision": "open"
 }
