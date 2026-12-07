@@ -84,6 +84,18 @@
   },
   {
    "level": "kernel",
+   "title": "The overflow with a blank end and the pass back",
+   "text": "When Z's top words are followed by blank tape, the carry turns all k words 1100 into 0111 and D walks back over them in 4 steps a word (<code>zwrap</code>, 10k steps). The walk stops either on <code>0 0</code> (<code>astop</code>, 6 steps) or on <code>1111 0 11</code> (<code>dstop</code>, 23 steps), and then F walks left and moves every single 0 between runs of 1s one cell right, for any number of runs of any lengths (<code>shift_pass</code>). On all 8 such boundaries to 1.69·10<sup>34</sup> these pieces put the head where and when the machine does. The gap 111101 and the bit after it act as one binary digit of Z (<code>gcross</code>, <code>ginc</code>).",
+   "where": "<code>lean/Carry.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Whole stretches of the late regime, for any lengths",
+   "text": "From n = 253 on, every logged state at an epoch end has the shape: L as m whole 000/111 digits, one blank cell, the engine cell B and B+1 blank, then Z's base-4 words, lowest word odd. On that shape one count adds 1 to L and 2 to Z (<code>count1</code>, <code>count2</code>, from the carry lemmas), and <code>stretch</code> jumps n counts at once for any m, k, x, z with no overflow on the way: L = x, Z = z becomes L = x + n, Z = z + 2n. So between boundaries the late regime is proved, not simulated.",
+   "where": "<code>stretch</code>, <code>lean/Count.lean</code>"
+  },
+  {
+   "level": "kernel",
    "title": "M3 is T with its states renamed",
    "text": "<code>1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF</code> is <code>1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF</code> with the states renamed A→D, B→A, C→B, D→C (every transition, halts included), so its run from blank tape is the run of <code>1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF</code> started in state B on blank tape: one 1 fewer at the left than T's own run after its first step. <code>m3_iff</code>.",
    "where": "<code>lean/Family.lean</code>"
