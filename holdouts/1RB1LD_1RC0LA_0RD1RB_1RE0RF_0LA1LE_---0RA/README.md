@@ -78,6 +78,8 @@ The tape is a reservoir of 1-blocks, then levels of blocks `1^(6j+1) 00`, each l
 - c'_1 = c_0 / 2 ± 6;
 - c'_0 / c_1 between 1.6 and 2.94, about 2.5 at most changes.
 
+Where the first halving comes from can be seen in the run. Between phase changes the head works in cycles of about 6,000 steps (near 6.5·10^6 steps), and each cycle takes two blocks `1 00` from the reservoir and adds one `1^7 00` to level 1: from 6.50·10^6 to 6.59·10^6 steps the reservoir went from 193 to 155 blocks and level 1 from 26 to 45. Inside a cycle a conversion travels along the levels, recoding each block `1^(6j+1) 00` as `110 (10)^(3j)`, which has the same length, and back again. The head does not sweep the tape evenly (a fixed cell inside level 1 is visited only a few times per cycle), so a proof needs rules for this travelling conversion first.
+
 So two phases multiply the counts by about 1.25, counts fall by a factor of about 5 every two levels, and they alternate small and big between phases. Observed, not proved; no Lean rule yet. No decision.
 
 ## Pages
