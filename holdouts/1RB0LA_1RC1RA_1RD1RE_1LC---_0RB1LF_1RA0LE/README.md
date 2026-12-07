@@ -54,16 +54,52 @@ Automata tried (none closes):
   `cd lean && python3 rules.py > Rules.lean`.
 - `c/gaps.c`: the gap-parity counts, `./gaps M 3000000000` (about 30 s).
 - `c/at.c`: the tape each time the head is in a state on a symbol, `./at M 300000000 E 0 1000`.
+- `c/grammar.c`: the refined side grammars checked on the run, `./grammar 1000000000` (about 5 s).
+- `py/parity_ctl.py`: the closed-language explorer of "The parity law", `python3 py/parity_ctl.py WL WR`.
 - `c/far.c`: the finite-automata-reduction search, `./far M 7` and `./far M 7 m` (shared by the batch).
 - The near-miss counts come from `c/ctxcount.c` and `c/forbid.c` in
   [`../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c`](../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c).
 
+## The parity law (7 December)
+
+**It is a statement about the tape.** In a right sweep A always reads a cell after B read a 1, and B a cell after A
+read a 0, so A stands on the first cell of a run of 0s and B on the second. "A finds 1 or an even run, B finds 1 or
+an odd run" says: every run of 0s right of the head that a sweep enters has length 1 or even. (B entering a run after
+`E0 -> 0RB` is not counted and needs nothing: E's 0 is the first cell of the gap.)
+
+**Why it holds, by hand** (s = the last separator left of the head):
+- a sweep started by E at s keeps A on cells of the parity of s (the open left run is odd in A, even in B); one
+  started by F erases at once;
+- A at an even gap G >= 4 fills four cells and D turns, leaving G - 4; a gap of 2 is filled by A and B, C reads the
+  next 1 and E writes a new separator without turning;
+- the left sweep over the block s+1..t ends at E when the block is even (then `11 0` and a new sweep) and at F when it
+  is odd: F writes 1 on s, A erases back over the previous block b to its separator, writes 1 there, B, C, D fill three
+  cells and D turns; **the gap left behind has exactly b cells**, so even blocks give even gaps;
+- A on the second 1 of a defect `11` erases back to s and leaves p - s - 2 cells, even because A is on the parity of s.
+
+What is missing is the global part: that these local cases are the only ones that occur. The run keeps more structure
+than parity (`c/grammar.c`, 10^9 steps, no exception beyond the head cell): 1-runs right of the head have length 1 or
+2, a defect `11` has a single 0 on each side and two defects in a stretch without `00` are an odd distance >= 5
+apart; a gap of length 0 mod 4 is never followed by `1 0 1 1`; blocks and gaps are 2 mod 4 except a few irregular
+ones (0 mod 4), mostly near the two ends. Defects come from gaps of length 0 mod 4, whose last four cells are filled
+exactly.
+
+**Closed languages tried, none closes** (`py/parity_ctl.py`, the abstraction of `TM/CTL.lean` with automata given
+as inward DFAs, escapes counted as failures): the parity grammar of each side times an exact window of 0 to 8 cells
+(window cells exempt or checked); the refined grammar above with only the head cell relaxed, windows up to 7 cells;
+run-length windows of 1 to 4 runs; run-token k-gram languages learned from the run (k = 2, 3; lengths exact below 3
+to 7 and mod 4 above; the grams of 10^9 steps are those of 10^8, so the failures are not rare real patterns). Each
+abstract run forgets something it needs (that a gap was exactly 4, or that the far side is the tape end), rebuilds
+`gap 4, 1 0 11`, fills it to `11 0 11` and reaches an odd gap.
+
 ## Next steps
 
-Prove the gap-parity law: write the round trip of the head as a rule on (left block, gap, arrival state) and show the
-parity is kept, then encode it as a closed language for `TM/CTL.lean` whose right automaton counts gap lengths mod 4
-together with the parity of the position since the start of the current alternation, and which treats the two ends
-of the tape by their own small grammars (the right end: a lone 1 and a gap, both changing at each visit).
+The law is the whole question for this machine (a halt is exactly a break of it), so it needs an invariant that also
+carries the mod-4 class of gaps and the spacing of defects. Two routes: a closed language over run tokens whose
+automaton tracks gap length mod 4 and the distance (mod 2, capped) to the next defect inside a stretch, with the part
+near the head exact (`py/parity_ctl.py` takes any such inward DFA); or a token-level proof: write the round (right
+sweep to a turn, left sweep back) as the rewriting rules of the cases above, prove the token invariant by induction,
+and the rules in Lean with `bbtools.symtm` (block lengths as variables).
 
 ## Pages
 

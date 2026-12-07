@@ -85,7 +85,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p><p>Seen when the head reaches a new cell on the right, the tape is often a list of numbers m written as blocks <code>1^(4m+2) 0</code>: two more than a multiple of four ones, each followed by a single 0. In the run of 2·10<sup>10</sup> steps 57 of the 143 new right cells reached in state D have exactly this form. The numbers range from 0 to about 10 with no evident order, and the last block grows by one 1 at each new right cell (four new cells per visit, in states A, B, C, D). The left end is short and changes little.</p></p>
     <p><p>The head works in sweeps. Moving right in states A and B (or E, B, C) it turns the alternation <code>1 0 1 0 1</code> back into solid blocks; moving left in E and F it turns a solid block into an alternation <code>1 0 1 0 ...</code>, and A erases runs of 1s. Between sweeps the tape left of the head is a list of blocks <code>0 1^a</code> of even length (mostly 2 mod 4) and right of the head a list of alternations <code>1 (0 1)^k</code> separated by gaps <code>0^(4j+2)</code>, with a few irregular cells at the two ends. The halt needs a right-moving A or B to land at the start of a gap of the wrong length: a gap of length 3 in front of A, or 2 in front of B.</p></p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -173,6 +173,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No small finite-automata certificate</h3>
         <p>A finite-automata-reduction search (a DFA of n states on the left part of the tape, the least co-closed NFA on the rest) finds no certificate for any DFA of at most 7 states, with the DFA on the left part or on the right part. A search with closed tape languages whose automata are a hand-written grammar for each side (the blocks and the gaps above, lengths mod 4) times a window of up to 8 cells did not close either: the irregular cells at the two ends of the tape escape the grammar.</p>
         <p class="where"><code>c/far.c</code>: <code>./far M 7</code>, <code>./far M 7 m</code></p>
+      </div>
+      <div class="card">
+        <h3>The tape right of the head, beyond the head cell</h3>
+        <p>Sampled every 997 steps for 10<sup>9</sup> steps: every run of 0s has length 1 or even, every run of 1s length 1 or 2; a run <code>11</code> (a defect) has a single 0 on each side or the tape end after it, and <code>11 0 11</code> never occurs. Inside a stretch without <code>00</code> the first defect is at an even offset and consecutive defects are an odd distance apart, at least 5. A gap of length 0 mod 4 is never followed by <code>1 0 1 1</code> (5&middot;10<sup>7</sup> steps), which is what keeps a filled gap from making <code>11 0 11</code>. Every exception is at the head cell itself (A erasing next to an odd run, C or F on <code>111</code>). Left of the head: blocks of even length separated by single 0s, no exception.</p>
+        <p class="where"><code>c/grammar.c</code>: <code>./grammar 1000000000</code>; the rest in the project notes of 7 December</p>
+      </div>
+      <div class="card">
+        <h3>No parity closed language from these grammars</h3>
+        <p>The law is a statement about the tape alone (A always stands on the first cell of a run of 0s, B on the second), and by hand it follows from three local facts: closed left blocks are even, sweeps started by E keep A on the parity of the last separator, and when F reaches a separator A erases the block before it and leaves a gap of exactly that block's length. But no closed tape language (TM/CTL.lean) built from these facts closes: the parity grammar of the two sides, or the refined grammar above with only the head cell relaxed, times an exact window of 0 to 8 cells per side; run-length windows of 1 to 4 runs; run-token k-gram languages learned from the run (k 2 to 3, lengths exact below 3 to 7 and mod 4 above). Each abstract run rebuilds a pattern that never occurs (typically a gap of exactly 4 followed by <code>1 0 1 1</code>, or the far end forgotten) and reaches an odd gap.</p>
+        <p class="where"><code>py/parity_ctl.py</code>: <code>python3 py/parity_ctl.py 4 5</code></p>
       </div>
       <div class="card">
         <h3>What the December screens found</h3>
