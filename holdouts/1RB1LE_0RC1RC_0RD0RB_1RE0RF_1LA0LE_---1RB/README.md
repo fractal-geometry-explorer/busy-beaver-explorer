@@ -310,6 +310,16 @@ A = 192476238497, including all 7 from A = 792083285 on (to step 6·10^24, with 
 half step), uses the death gap first, and f comes out different; A', kf, z and o' are still right. A full
 calculator has to carry those frames as well.
 
+**A recursive model of the refill.** `py/levelmodel.py` fills gaps level by level with the rules above and
+nothing else. It has a pending leaf per level (the rounds owed by the last cut leaf there), a leaf that finishes
+has its death gap (2s - 4 zeros) filled one level deeper, the block is eaten if that fill ends on a round boundary,
+and the next leaf is 3f + b + 2 - d. From these rules alone it reproduces the sub-run of a fresh gap (1, 5, 16, 46,
+140, ..., the deficit at 16 included) and the cut rule of `py/subrun.py` (zeros left, 450 gap sizes). Run on the top
+gaps from A = 120725 on, it gives the two-leaf shape, A' = 3A + 2 and the zeros left 8, 10, 8, ... in every epoch,
+as the machine does, but not the exact leaf sizes. It does not yet know the deeper levels' pending leaves at the
+start, or what a pending leaf does on a block instead of a gap. With those two additions it would be the level
+accelerator, and a proof would follow it by induction on the level.
+
 **An exact accelerated simulator.** `py/msim.py` keeps runs of `10`, `11` and `00` (crossed by shift rules) and
 jumps countdowns with the three Lean jumps. It agrees with the C simulator at every visit of the right end it stops at
 up to 3·10^7 steps (25 visits, after 67 jumps; `TMRUN=./tmrun python3 py/msim.py check 3e7`) and has the same number
@@ -349,8 +359,8 @@ program ran out of memory near 10^16 steps.
   but does not make the set close; the open step is that a leaf finishing inside a block always leaves a large
   remainder (in the run it keeps at least 0.417 of the block, `py/margins.py`) (an invariant comparing the leaf's counter with the block), and a coarser view of the tape far from the
   head so that the abstract set closes. Coarser windows alone do not close it (see "The closure search").
-* The refill calculator (see "The sub-run in a gap"): the cut rule applied level by level, checked against the
-  epochs of `py/topgap.py`; then its induction.
+* The level model (see "A recursive model of the refill"): add the deeper levels' pending leaves and the rule for a
+  pending leaf on a block, until `py/levelmodel.py` reproduces the leaf sizes of `py/topgap.py`; then its induction.
 * The epoch map on stacks of frames (see "The active top of the stack"): the refill as a function of the top few
   frames, which new frames it writes from the gap and block sizes. With it, a level accelerator in the style of
   [`1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB`](../1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB/README.md) could follow
