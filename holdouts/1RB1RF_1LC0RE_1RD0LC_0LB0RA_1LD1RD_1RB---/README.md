@@ -79,6 +79,8 @@ empty groups at the end).
   In words: the machine halts from blank tape iff iterating the model's bounce from `(0; (1,5), (0,0))` reaches
   `halt`. Nothing is assumed (axioms: propext, Classical.choice, Quot.sound). The earlier version had the hypothesis
   "the model never gets stuck"; it is gone.
+- `lean/Charge2.lean` (7 December): `goodF_step` and `halts_needs_front_merge`, a halt from blank tape needs an
+  earlier bounce in which the first group merges into the front block (section "Charges come only from front merges").
 - `lean/Charge.lean` (13 November): `good_not_halt`, a list in which every pair is neutral (see "Charged pairs"
   below) does not halt at the next bounce.
 - `lean/Rules.lean` (sweep rules), `lean/Blank.lean` (halting configurations; no halt in 10^4 / 10^7 steps).
@@ -159,9 +161,7 @@ happens, the round is done by the exact model (`py/model.py`). A halt is only ev
 
 ## For later
 
-- `good` is preserved by every bounce as long as `n0 + d1 ≡ 1`, and that relation only breaks at a first-group
-  merge: both are checked exhaustively on small states but not proved. A Lean proof needs an induction through
-  `norm` with the passed groups; it would give "a halt needs an earlier bounce in which the first group ran out".
+- ~~`good` is preserved by every bounce as long as `n0 + d1 ≡ 1`~~: done, `lean/Charge2.lean` (7 December).
 - The front in closed form. `py/skip.py` skips the groups at the right end but still simulates the young groups
   bounce by bounce; a closed form for their cycle (a new first group, the one before it left with 2 and merged)
   would take the run to the 10^8 to 10^12 rounds on which the charged block's fate (and the charges of later A
@@ -409,6 +409,36 @@ python3 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/py/front.py lmtest 20
 FRONT_EXE=./front python3 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/py/front.py test 21800 20000 1
 python3 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/py/front.py chaos 20000 25000 128
 ```
+
+## Charges come only from front merges (Lean, 7 December 2026)
+
+**Result (kernel, `lean/Charge2.lean`): the machine halts from blank tape only if the counter model's run passes a
+front merge first, a bounce in which the first group runs out into the front block.** This proves for every size
+what "Charged pairs" above checked on small states.
+
+- `goodF n0 G` is the invariant: every pair of neighbouring groups is neutral up to the free tail (`good` of
+  `Charge.lean`), every digit is at most 2, and n0 + d1 ≡ 1 (mod 3), which is not asked when every group is empty
+  (in the A phases the borrow lives on the empty groups at the end, and there the condition fails harmlessly).
+- `frontMerge G`: G starts with `(0,0), (1,n)` (which `norm` merges into n0) or with `(1,0), (1,n)` (whose
+  decrement leaves `(0,0), (1,n)` and merges it the same way).
+- `goodF_step`: a bounce from a `goodF` state that is not a front merge leads to a `goodF` state. The proof follows
+  `norm` (`norm_inv`: merges inside the list keep pairs neutral, and `(0,0), (0,0), (1,n)` never occurs in a good
+  list) and then every case of `term`: the end of a round, a decrement with and without the merge behind passed
+  groups, the borrow running into empty groups at the end; the turns `mid1`/`mid2` and every halting or stuck case
+  are not reached from a good list with digits at most 2.
+- `halt_needs_front_merge` and `halts_needs_front_merge`: with `good_not_halt`, `halts_iff_model` and
+  `start_goodF` (the state at step 403 is good), a halt from blank tape needs a state on the way with `frontMerge`.
+
+Front merges do occur in the run (rounds 22, 183, 49,668 and the A phase of round 16,952,683,091), so this does not
+decide the machine. It turns the picture of "Charged pairs" into a theorem and locates the danger exactly: what can make
+a halt is a charge left by a front merge, and the run has two such charges now (residue 1 from round 49,668, 201st
+from the right end; residue 2 from round 16,952,683,092, at the front). Lead item 15 of 7 December asked to prove
+that "the one charged pair" is harmless. That premise is out of date: the 21 to 23 November sections already show
+the round-49,668 charge is harmless on its own (zero-feed run to about round 9·10^108), a second charge was made in
+the A phase of round 16,952,683,091, and whether the A phase of round 16,359,800,336,602,988 makes a third one
+depends on a front that no computation here can reach. So the entry is a question about the orbit, not a lemma.
+
+    . /etc/profile.d/lean.sh && holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/lean/check.sh
 
 ## Pages
 
