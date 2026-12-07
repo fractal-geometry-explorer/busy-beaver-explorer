@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is a word of blocks of 1s on the left and a binary counter on the right; the head rewrites the word by a fixed map and counts. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -225,6 +225,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The race</h3>
         <p>Over 60 epochs (anomaly to anomaly) the collision cascade ends at most 2<sup>208</sup> steps after the anomaly, while the epoch lasts up to 2<sup>3228</sup> steps; the smallest margin is 9.4 bits (1 epoch below 10 bits).</p>
         <p class="where"><code>python3 py/phases.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- 300</code> in 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---</p>
+      </div>
+      <div class="card">
+        <h3>Which counter values lose the race</h3>
+        <p>From each anomaly configuration with word size B = 4 to 12 (the word <code>[2B+2]</code> or <code>[2B, 1]</code>) and every counter with aligned gaps (2<sup>B</sup>&minus;1 values each), the accelerated simulator runs 8 anomalies further. Only these counter values halt: the value 2<sup>B&minus;1</sup> at <code>[2B+2]</code> for every B; 11011110 (binary) at <code>[2B, 1]</code> for B &ge; 8; 111101111001 at <code>[24, 1]</code>. Every other counter value wins all its races. So the race is not won by a margin at every counter: one exact value per word size loses. For 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---, where Lean reduces non-halting to never meeting the value 2<sup>B&minus;1</sup> (<code>lean/Cascade.lean</code> there), the open part is an orbit condition; the same is to be expected here.</p>
+        <p class="where"><code>python3 py/cascade_epochs.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- 4 12</code> in 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---</p>
       </div>
       <div class="card">
         <h3>Coverage of the proved rules</h3>

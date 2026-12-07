@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "evidence",
+ "title": "G12 word-and-counter family: the race is lost at one exact counter value, not by a thin margin",
+ "text": "An exhaustive test over every aligned counter at the two anomaly shapes ([2B+2] and [2B, 1], word sizes from 4 up to 12, 8 anomalies on; py/cascade_epochs.py in the 0LC folder) shows that the cascade margin of the six machines is not uniformly positive: in each machine the counter value 2^(B-1) at a one-block anomaly halts, and so do one to three other values per word size, while every other value wins all its races. So the board's margin lemma for this family is an orbit condition per machine, not one size argument for all six; for 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE--- Lean now proves the reduction to it.",
+ "rests": "trusted computation (py/hyb.py, the family's accelerated simulator)",
+ "machines": [
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---"
+ ]
+}
