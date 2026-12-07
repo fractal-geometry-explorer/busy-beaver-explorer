@@ -264,6 +264,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Earlier versions of this page said the machine almost certainly never halts. That is withdrawn: 16 transients recover and no halt is in sight, but every transient leaves different base-3 digits on the block, a naive model gives the long-clean-up pattern a density of about 1/9, and nothing is known about what happens then at large widths. (7 December: the long clean-up occurs at 15% of widths, first at 36, and the run then changes regime; still no verdict.)</p>
         <p class="where">README (Status)</p>
       </div>
+      <div class="card">
+        <h3>After the collision: no halt in realistic runs, no invariant yet</h3>
+        <p>Once the number fills the zero run (near width 6.45&middot;10<sup>10</sup>), each epoch sends &lfloor;aE/3<sup>Z0</sup>&rfloor; carries into the end counter: 1, then 2 or 3, then doubling. Exact simulations of the far end under these bursts, the arriving <code>2 1</code> and the visits halt in none of 78 runs of 8 to 14 epochs with random start phase and arrivals; the end settles in the 3-word counter or in <code>1101 1011 0110 1101</code> followed by a base-3 counter. The base-3 tail behind the counter is changed by carries (a one-way transducer) and by the counter's trips, and a burst can leave a frozen pair in it with a second counter behind, so the reachable tails form nested counters and no invariant is known. Halts exist only for orders of carries and visits that the real schedule does not produce.</p>
+        <p class="where"><code>collision/</code> (<code>real.py</code>, <code>sched.py</code>, <code>epo.c</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

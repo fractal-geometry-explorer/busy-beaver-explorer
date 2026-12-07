@@ -296,6 +296,15 @@ number fits in one digit fewer, as it does in the machine, so it needs only 12 f
 (n + 12 ≤ Z0) instead of n (an earlier version kept all n digits and stopped at width 31,814,570,200). The bound is now
 just below the collision width (about 6.45·10^10); past it nothing is proved.
 
+**After the collision (7 December 2026, exploratory).** `collision/` holds exact simulations of the far end once the
+number overflows (no proof). Each epoch then sends floor(aE/3^Z0) carries into the end counter (1, then 2 or 3, then
+doubling). In 78 realistic runs (random start phase and arrivals) nothing halts, and the end settles either in the
+3-word counter or in a second shape, `1101 1011 0110 1101` followed by a base-3 counter. Carries on the full counter
+run a one-way transducer through the base-3 tail behind it, and visits reach the tail through the counter's trips;
+but a burst of carries can leave a frozen pair in the tail with a second counter behind it, so the tails form nested
+counters and no simple invariant is known. Halts exist only for interleavings the real schedule does not produce.
+See `collision/README.md`.
+
 ## Evidence
 
 * `c/visits.c` simulates the machine, parses every visit and checks every consecutive pair against the rule:
