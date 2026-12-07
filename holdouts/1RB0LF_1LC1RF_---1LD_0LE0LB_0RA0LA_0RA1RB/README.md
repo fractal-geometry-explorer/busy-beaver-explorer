@@ -182,6 +182,22 @@ This is heuristic. The rule is read off runs and not proved: it is exact on ever
 not known to be complete. A decision would need the cases the orbit uses to be proved as tape rules (as
 `lean/Round.lean` does for the simple round trip), and an argument that the orbit never reaches a halting case.
 
+## Where a reset can halt (7 December 2026)
+
+`py/halt_check.py lists 8 6` runs one reset directly from each of the 137,256 lists `[1, d2, ..., dk, 1]` with
+digits 2 to 8 and up to six digits. Alongside, the reset rule runs until its first uncovered case. 204 lists halt,
+and every one of them first has a **bottom park**. In a bottom park, the counter of a phase runs out on exactly
+the bounce that eats the leading z, so the cursor parks (as Pm, partial -1) with nothing left of it. In the halts
+seen, a later cursor then reaches a park that sits directly on that Pm and eats into it, and the machine reads
+`0 B>0`. A bottom park does not always lead to a halt: 4,581 lists have one and do not halt (in that reset).
+
+In the run from the blank tape, the bounces left when the leading z is eaten (the margin; a bottom park needs
+exactly 1) equal the last digit of the reset's result plus 1. `py/halt_check.py orbit 60` lists them: 6, 3, 27, 154,
+99 for resets 2 to 6, then 16,032, 34,288, 273,333 and 8,076,216 for resets 7 to 10, and above 9·10^7 after that.
+About 3 times larger each time. So halting needs one counter, a number with hundreds of decimal digits by then, to
+hit an exact value. Heuristically that does not happen, but this is no proof: the margin is fixed by the
+arithmetic of the resets, not drawn at random.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/explainer.html`](../../pages/holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/explainer.html)
@@ -190,5 +206,10 @@ not known to be complete. A decision would need the cases the orbit uses to be p
 ## For later
 
 - Prove the bounce rules of `py/reset_sim.py` as tape rules, the way `lean/Round.lean` does for the round trip.
-- Describe the halting lists: which configurations of parks lead to `0 B>0`, and whether the orbit can ever reach
-  one. Step counts for the reset map would also give a step bound for the 2,999 resets.
+- Show that the margin (above) never reaches 1 along the orbit, or find where it does. Step counts for the reset
+  map would also give a step bound for the 2,999 resets.
+- Lean, plan: a bounce is a left sweep (D crosses `011` as `110`, z as `1101100`) and a right sweep that runs
+  through modes A, B and F (A restores x and turns into B at a z; B and F alternate over the words after a z), so a
+  bounce theorem is an induction over the words with the mode as part of the statement, like `lean/Round.lean`.
+  The bounces without a z to the right are single symtm rules (`L 011 0 1 (011)^n 0 1 B> 0^inf` becomes
+  `L 0 1 (011)^(n+2) 0 1 B> 0^inf` in 12n+21 steps).

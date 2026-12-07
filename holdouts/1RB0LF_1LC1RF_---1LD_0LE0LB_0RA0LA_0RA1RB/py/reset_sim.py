@@ -31,6 +31,9 @@ import collections
 
 UNTESTED = {'P-no-z', 'free-empty', 'Pm-norest', 'P-into-D'}
 
+LAST_EVENTS = []
+
+
 class Odd(Exception): pass
 
 def reset_runs(mid):
@@ -39,7 +42,9 @@ def reset_runs(mid):
     dlast=runs[-1][0]; runs[-1][1]-=1
     if runs[-1][1]==0: runs.pop()
     stack=[['Z']]+[['D',d,k] for d,k in runs]
+    global LAST_EVENTS
     C=2*dlast-1; phases=0; events=[]
+    LAST_EVENTS = events   # kept when an Odd is raised
     while True:
         phases+=1
         R=C+1; p=-1; out=[]
@@ -53,6 +58,8 @@ def reset_runs(mid):
                 m=min(top[1],R); p+=3*m; R-=m; top[1]-=m
                 if top[1]==0: stack.pop()
             elif t=='Z':
+                if len(stack)==1:
+                    events.append(('lead',R))   # the leading z is eaten with R bounces left
                 R-=1; emit(p+5,1); p=-1; stack.pop()
             elif t=='D':
                 d,k=top[1],top[2]

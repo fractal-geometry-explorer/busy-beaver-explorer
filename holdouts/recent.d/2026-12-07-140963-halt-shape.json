@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB: where a reset can halt",
+ "text": "One reset of 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB was run directly from each of 137,256 small digit lists. All 204 halts come after a bottom park, where the counter of a phase runs out on exactly the bounce that eats the leading digit. In the run from the blank tape, the bounces left at that moment equal the last digit of the reset plus 1, which is above 10^6 from reset 10 on and grows about threefold per reset. So a halt would need that counter to hit an exact value. Empirical, not proved.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB"
+ ]
+}
