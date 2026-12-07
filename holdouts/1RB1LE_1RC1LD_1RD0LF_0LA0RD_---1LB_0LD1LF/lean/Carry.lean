@@ -162,4 +162,72 @@ theorem zext (j : Nat) (L : Tape) :
   rw [e2] at h123
   exact steps_congr trans (by omega) h123
 
+/-- D walking left over a group `0111` (D on the 0s): four steps, nothing written. E reads the middle 1. -/
+theorem d_walk (L R : Tape) :
+    steps 4 ⟨app [true, true, true, false] L, app [false] R, .D⟩ =
+      some ⟨L, app [false] (app [true, true, true, false] R), .D⟩ := rfl
+
+/-- Overflow with nothing after the top word: a carry through `(1100)^k` meets blank, turns, and walks back
+in D over the words it left, `(0111)^k`, ending on the 0 of the lowest one. It then keeps walking left over any
+further `0111` groups. -/
+theorem zwrap (k : Nat) (L : Tape) :
+    steps (10 * k) ⟨L, rep k (zw 3) blank, .D⟩ =
+      some ⟨L, app [false] (rep k [true, true, true, false] blank), .D⟩ := by
+  have h1 := cross_r trans (s := 6) (u := []) (w := zw 3) (v := [true, true, true, false])
+    (fun L R => d_cross3 L R) k L (app [false] blank)
+  simp only [app_nil] at h1
+  have h2 := cross_l trans (s := 4) (u := [false]) (w := [true, true, true, false]) (v := [true, true, true, false])
+    (fun L R => d_walk L R) k L blank
+  have h12 := steps_seq trans h1 h2
+  have eb : app [false] blank = blank := cons_false_blank
+  rw [eb] at h12
+  exact steps_congr trans (by omega) h12
+
+/-- A single 0 between runs of 1s, met by F walking left, moves one cell right: `1 0 1 → 1 1 0`, six steps. -/
+theorem shift6 (L R : Tape) :
+    steps 6 ⟨app [true] L, app [false] (app [true] R), .F⟩ = some ⟨app [true] L, app [true] (app [false] R), .F⟩ := rfl
+
+theorem f_onto0 (L R : Tape) : steps 1 ⟨app [false] L, app [true] R, .F⟩ = some ⟨L, app [false] (app [true] R), .F⟩ := rfl
+
+/-- F at a separator 0 with a run of `a + 1` ones to its left (then another 0): the separator moves right by one
+and F walks on to the next separator, `a + 8` steps. -/
+theorem sep (a : Nat) (L R : Tape) :
+    steps (a + 8) ⟨rep (a + 1) [true] (app [false] L), app [false] (app [true] R), .F⟩ =
+      some ⟨L, app [false] (app [true] (rep (a + 1) [true] (app [false] R))), .F⟩ := by
+  have h1 := shift6 (rep a [true] (app [false] L)) R
+  have h2 := cross_l trans (s := 1) (u := [true]) (w := [true]) (v := [true])
+    (fun L R => f_cross1 L R) (a + 1) (app [false] L) (app [false] R)
+  simp only [Nat.mul_one] at h2
+  have h3 := f_onto0 L (rep (a + 1) [true] (app [false] R))
+  have h12 := steps_seq trans h1 h2
+  have h123 := steps_seq trans h12 h3
+  exact steps_congr trans (by omega) h123
+
+/-- Runs of ones, nearest first, each followed by a separator 0: `runs [a₁, a₂, …] L` is `1^(a₁+1) 0 1^(a₂+1) 0 … L`
+read leftward. -/
+def runs : List Nat → Tape → Tape
+  | [], L => L
+  | a :: as, L => rep (a + 1) [true] (app [false] (runs as L))
+
+/-- What the separators leave on the right after the pass. -/
+def rr : List Nat → Tape → Tape
+  | [], R => R
+  | a :: as, R => rr as (rep (a + 1) [true] (app [false] R))
+
+def passCost : List Nat → Nat
+  | [] => 0
+  | a :: as => a + 8 + passCost as
+
+/-- The shift pass: F walking left from a separator moves every separator of the runs it crosses one cell
+right, for any number of runs of any lengths. -/
+theorem shift_pass (as : List Nat) (L R : Tape) :
+    steps (passCost as) ⟨runs as L, app [false] (app [true] R), .F⟩ =
+      some ⟨L, app [false] (app [true] (rr as R)), .F⟩ := by
+  induction as generalizing R with
+  | nil => rfl
+  | cons a as ih =>
+    have h1 := sep a (runs as L) R
+    have h2 := ih (rep (a + 1) [true] (app [false] R))
+    exact steps_seq trans h1 h2
+
 end H51101
