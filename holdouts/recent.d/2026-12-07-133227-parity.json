@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA: a parity invariant leaves one way to halt",
+ "text": "A parity invariant of DeepMind's halts-iff map, proved by the kernel (lean/Parity.lean), excludes two of the map's three stops. Relative to the cited map the machine halts exactly when a base-3 digit pass (each digit 1 of a counter k costs one unit of a budget a) runs out of budget on a digit 0 (halts_iff_digit_phase). Along the run the budget exceeds the number of digits by a slack of hundreds of bits that keeps growing, so the halting odds are negligible and the open question is a size bound.",
+ "rests": "lean",
+ "machines": [
+  "1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA"
+ ]
+}
