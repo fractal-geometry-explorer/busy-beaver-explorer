@@ -219,6 +219,34 @@ wear law is checked on lists whose separators behind the lead are all 7s (one 8 
 python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/eralaw.py 240 /tmp/eras.pkl     # 4 min, ~1 GB
 ```
 
+## The era law at 10^73459, and the next two far-end events (7 December 2026)
+
+The countdown hunt's saved state at 2.247·10^73459 steps (`/mnt/project-files/countdown-hunt/A_state/prod2.pkl`,
+the exact region-memo run of the lockstep product) was run on for 4,345 more far-end arrivals in 60 s. **The wear
+law holds on this tape too**, with its 8-separators: per arrival the last block (1,275,792,951) loses 2, the one
+before it (90,403,965) 8, and 405,990,472,314 (five places from the far end) 2,048 = 2·4^5; 50 arrivals add 6.4 decimal
+digits to the step count (log10(81)/15 = 0.127 per arrival). So the forecast above stands: the block before the last
+runs out first, after about 1.13·10^7 arrivals, near 10^(1.5·10^6) steps.
+
+What happens at the two next events, in **cut copies** of that state (`py/cutcopy.py`: one block shortened to about
+1,000 by a multiple of 64, then the real accelerated machine runs on; a heuristic, since the arrivals skipped are
+assumed to wear the list as the law says):
+
+* **The block before the last runs out** (90,403,965 shortened): no halt. The far end keeps its shape
+  `... w(10^86) 7 w(last) 8 1`, and the run enters a burst: the step count stays at 74 thousand digits while the
+  front regrows a new lead block (10^653 after 10,000 arrivals and growing), and the last block wears 2 per arrival.
+* **The last block runs out** (1,275,792,951 shortened): no halt. The far end goes from `w(x) 7 w 8 1` to
+  `w(90,399,902) 8 2`, the block before becomes the last block, and a burst begins in the same way.
+
+Both are the shapes the run has met before (10^78, 10^297 and the top-level reset at 10^26352), so neither event is
+a halt as long as the list behind them keeps its present shape. Halting (by `TwinTape.lean`, only the
+1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC halt at the right edge) needs a far end the run has not shown yet.
+
+```sh
+python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/cutcopy.py prod2.pkl 80000000 100000000 1000 300
+python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/cutcopy.py prod2.pkl 1200000000 1300000000 1000 150
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/explainer.html`](../../pages/holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/explainer.html)

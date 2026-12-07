@@ -162,7 +162,12 @@ pattern (one group in a first slot, or an odd group and the next group) and `y` 
 two round trips in one visit), with a head `h` whose sizes are affine in those of `p` and of the first token of `y`,
 `G(y)` or `G(G(y))`. For example `G(3_2 y) = 1 (a+1) rest`, where `a rest = G(G(y))`. The laws are in `law()`;
 `endlaws.py check 30000 I` finds them exact on 30,000 random front patterns for each of the six machines, with
-about a quarter not covered (an even group touching the next one, and `00` in a second slot before a single 1).
+about a fifth not covered (an even group touching the next one). `endlaws.py cover 100000 I` computes G from the laws
+alone (the rests by the laws too) on the first 100,000 tails reached with every parity input: the same as the
+simulated G for all six machines, and the only tail outside the laws is `2_0 1$` itself (whose image is `2 2 2$`).
+A sound abstract interpretation of these laws (sizes mod 4, tails merged by their first and last few tokens)
+finds no halt but does not close: the abstract tails jump from about 130 to over
+100,000 at the tenth round trip, so first/last-token windows are not the invariant.
 Since short gaps nest and each doubles the speed of what follows, G is not a finite-state map, which is why no
 small automaton describes the reachable tails. `endlaws.py bfs 1500000` (the round trip in C) reaches 1,500,000
 tails, 46 round trips deep, with every parity input and no halt.

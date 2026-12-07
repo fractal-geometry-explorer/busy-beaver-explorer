@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---: the birth of a wall in Lean",
+ "text": "Lean proves how a wall is born in 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- when a pair of blocks runs down to a first block of 0 or 1: from the start of a left-end cycle, with any pairs on either side, the machine reaches the first cycle start of the zone behind the new wall, whose pairs are read one block later than before (kernel; right-end turns as hypotheses). First blocks 2 to 5, the death of a wall and the induction over nested zones are still open.",
+ "rests": "kernel",
+ "machines": ["1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---"]
+}

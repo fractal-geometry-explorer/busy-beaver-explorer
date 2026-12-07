@@ -2,7 +2,8 @@
 """Copy the per-machine outcome of the sweeps whose logs live outside the repository (the project's shared folder,
 /mnt/project-files) into small TSVs under extracts/, one line per machine: machine, class, detail.
 
-Usage: python3 holdouts/negative_results/extract.py [ROOT]   (ROOT defaults to /mnt/project-files)
+Usage: python3 holdouts/negative_results/extract.py [ROOT [NAME ...]]   (ROOT defaults to /mnt/project-files;
+NAMEs pick extractors, e.g. armc_big closedjump morphic)
 Run it again after a sweep finishes, then build.py. Classes are those of build.py (nothing, halt, limit, depth,
 candidate, closed)."""
 import json, os, re, sys
@@ -103,6 +104,73 @@ def farrerun():
     write("far_rerun", out)
 
 
+def armc_big():
+    """notes/armc-big-open-20261207-results.txt: two ARMC runs per machine ('M UNKNOWN reason K=... | M UNKNOWN ...')."""
+    out = {}
+    for line in open(P("notes", "armc-big-open-20261207-results.txt")):
+        parts = [x.split() for x in line.split("|") if x.strip()]
+        if not parts:
+            continue
+        m, res = parts[0][0], []
+        closed = False
+        for t in parts:
+            k = next((x for x in t if x.startswith("K=")), "K=?")
+            d = next((x for x in t if x.startswith("D=")), None)
+            closed |= t[1] not in ("UNKNOWN",)
+            res.append((t[2] if t[1] == "UNKNOWN" else t[1], k + (f", {d}" if d else "")))
+        txt = "; ".join(f"{k}: {r}" for r, k in res)
+        if closed:
+            out[m] = ("closed", txt)
+        elif all(r == "halt-cut" for r, _ in res):
+            out[m] = ("halt", "spurious halt in both configurations (" + txt + ")")
+        else:
+            out[m] = ("limit", txt)
+    write("armc_big", out)
+
+
+def closedjump():
+    """lead26-closedjump/holdouts_blank_pass2.jsonl (certificate or null) and holdouts_fail_reasons.jsonl (why)."""
+    cert = {}
+    for line in open(P("lead26-closedjump", "holdouts_blank_pass2.jsonl")):
+        d = json.loads(line)
+        cert[d["m"]] = d["r"]
+    why = {}
+    for line in open(P("lead26-closedjump", "holdouts_fail_reasons.jsonl")):
+        d = json.loads(line)
+        why[d["m"]] = d["r"] or {}
+    out = {}
+    for m, r in cert.items():
+        if r:
+            out[m] = ("closed", "certificate found")
+            continue
+        w = why.get(m, {})
+        fails = {k.split(":", 1)[1]: v for k, v in w.items() if ":" in k}
+        txt = ", ".join(f"{v} {k}" for k, v in sorted(fails.items(), key=lambda x: -x[1]))
+        ok = w.get("side ok", 0)
+        out[m] = ("nothing", "no certificate to 4e6 steps, hubs 1-17 cells" +
+                  (f"; at 1e6: {txt}" if txt else "; at 1e6: no hub closes") + (f", {ok} sides close" if ok else ""))
+    write("closedjump", out)
+
+
+def morphic():
+    """morphic-detector/all.jsonl (screen of the open holdouts) and item28/cand.txt (the 47 widened on 6 Dec)."""
+    wide = {l.strip() for l in open(P("morphic-detector", "item28", "cand.txt")) if l.strip()}
+    out = {}
+    for line in open(P("morphic-detector", "all.jsonl")):
+        d = json.loads(line)
+        m, end = d["m"], d["end"].split()[0]
+        lim = "2e9 steps" if end == "MAXSTEPS" else "4,000 cells"
+        if m in wide:
+            out[m] = ("nothing", f"passed the recurrence filter (to {lim}); widened search (blocks <= 4, both directions) "
+                                 "finds no iterating substitution")
+        else:
+            out[m] = ("nothing", f"record-moment tapes fail the uniform-recurrence filter (to {lim})")
+    write("morphic", out)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    modrle(); contractsat(); xseq(); farrerun()
+    only = sys.argv[2:]  # optional: names of the extractors to run
+    for f in (modrle, contractsat, xseq, farrerun, armc_big, closedjump, morphic):
+        if not only or f.__name__ in only:
+            f()

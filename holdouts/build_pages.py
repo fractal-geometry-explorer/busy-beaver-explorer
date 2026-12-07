@@ -1038,7 +1038,10 @@ td.fm{white-space:nowrap;font-family:var(--mono);font-size:.75rem}
  <p><b>New:</b> the <a href="recent.html">latest results</a>, newest first, and the
  <a href="families.html">families of the undecided machines</a>, each family with its mechanism, what is known and the
  technique that could settle it, the <a href="ranking.html">machines closest to being solved</a>, and
- <a href="negative-results.html">what has been tried on each machine</a> (every sweep, its parameters and outcome).</p>
+ <a href="negative-results.html">what has been tried on each machine</a> (every sweep, its parameters and outcome).
+ The <a href="board.html">holdout board</a> puts every open machine's question, halting odds and last change in one
+ filterable table, and <a href="collatz-hard.html">why these are Collatz-hard</a> explains why remainders cannot settle
+ the orbit questions.</p>
 </header>
 
 <section class="panel">
@@ -1308,6 +1311,8 @@ def main(argv):
     build_overview.build()
     import rank  # noqa: E402  (ranking.html, RANKING.md and ranking.json, which read the index rows)
     rank.main()
+    import board_page  # noqa: E402  (board.html, which reads ranking.json and one_lemma_away.json)
+    board_page.build()
     import equiv_map  # noqa: E402  (equivalence-map.html, which reads the index rows and equivalences.json)
     equiv_map.build()
 

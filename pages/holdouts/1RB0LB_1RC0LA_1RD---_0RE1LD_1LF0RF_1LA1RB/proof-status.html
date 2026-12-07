@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -143,6 +143,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Three colliding gliders can halt it</h3>
+        <p>A tape with the left end, 6 background words, gliders g0, g1, g2 (<code>1^16 00</code>, <code>1^4 00 1^12 00</code>, <code>1^20 00</code>) 3 and 2 words apart, and the right end 40 words further halts after 140,316 steps: the three gliders merge, the merged defect sends the head back shifted (an odd return) and then becomes <code>1^8 0000 1^8 0 1^4 00</code>, and on the next visit state C reads a 1 in the middle of the tape. Checked on the list simulator of the shared library by compiled evaluation. Halting defects therefore exist; whether the run from blank tape ever builds one is the open question.</p>
+        <p class="where"><code>collide_halts</code>, <code>lean/Collide.lean</code>, written by <code>py/collide.py lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -187,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/particles.py long</code></p>
       </div>
       <div class="card">
+        <h3>Which glider collisions halt</h3>
+        <p>Of the 16,807 placements of three gliders (any of the seven shapes, gaps of 0 to 6 words) after the left end, 143 halt within 2&times;10<sup>6</sup> steps; with both gaps at least 2 words, 13 of 8,575 do. Some intermediate shapes of the halting paths, such as <code>1^12 0 1^4 00</code>, also occur in the run from blank tape (9 times in 10<sup>7</sup> returns), each time without the third glider that would complete the collision.</p>
+        <p class="where"><code>py/collide.py search</code>, <code>py/collide.py trace g0,3,g1,2,g2</code></p>
+      </div>
+      <div class="card">
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 3.4&middot;10<sup>11</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (timed out after 37,759 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
@@ -206,7 +216,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Where a halt would come from</h3>
-        <p>The machine halts only on C reading 1, i.e. after B reads a 0 that has a 1 just right of it. Normally this never happens in the background; it needs an unusual defect to reach the left end, where the head turns. All gliders seen so far move away from the left end. No probability estimate is attempted: the defects do not look random, and their interactions have not been catalogued.</p>
+        <p>The machine halts only on C reading 1, i.e. after B reads a 0 that has a 1 just right of it. In the background this never happens. In the particle model a halt can only come from a local run at a defect; the defects seen in the run never halt, but collisions of three gliders can make defects that do (see above). No probability estimate is attempted: births and merges are not random.</p>
         <p class="where"><code>step_none_iff</code> (kernel) and observation</p>
       </div>
       <div class="card">
@@ -219,7 +229,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Next step: The particle model (py/particles.py) reduces the run to gliders, merges and births, each a short exact run. Show that the glider shapes that can occur form a finite set whose local runs do not halt (about 200 occur up to 10<sup>10</sup> steps), or find a merge that brings a defect into the left end's reaction zone.</p>
+        <p>Not known. Next step: glider collisions can halt the machine (three gliders placed 3 and 2 words apart do, see <code>lean/Collide.lean</code>), so a bound on the glider shapes alone cannot prove non-halting. A proof has to control which collisions the left end's glider gun actually produces: the phases and spacings of new gliders, which are set by the odd returns. Conversely, a halt from blank tape would need such a collision in the run; none occurs up to 10<sup>16</sup> steps.</p>
         <p class="where">README.md, Further work</p>
       </div>
     </div>

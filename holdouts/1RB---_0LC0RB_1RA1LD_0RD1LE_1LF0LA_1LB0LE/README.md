@@ -184,10 +184,49 @@ another tape of the same kind, and none of them meets a halt window. The open pa
 new junction every epoch, and the abstractions tried so far cannot show that the old junction has been flushed to the
 end of `X` before the next one is made. Tapes with two junctions can reach a window.
 
+## The epoch in Lean: non-halting reduced to one counter lemma (7 December 2026)
+
+Kernel only, no `native_decide`, for both twins (`lean/Epoch.lean`, `lean/EpochRun.lean`, `lean/Counter.lean`).
+
+- **Batched symbolic evaluator.** `ev` runs `n` visits on a tape `w . T k`, where `w` is a concrete word in front of
+  the `k`-th tape of a sequence `T`. It batches the rules: a doubler turns `n` visits into `2n`, a digit turns them
+  into `n/2`. `ev_sound` proves it correct whenever the tapes `T k` form a chain of visits.
+- **Epoch lemma** (`epoch`). Let `F = 0011100 (1100)^8 0110 01 (0110)^11 0`. For every tape `B`, four rounds take
+  `(00110)^m F B` to `(00110)^(m+1) F B'`. Here `B'` comes from `B` by 2047 visits, then one visit of `110 . B_2047`
+  that leaves `1100 . Z`, then 253952 visits of `Z` (`Epoch B B'`). The proof runs `ev` on `F` with a symbolic
+  counter, in the kernel (`front_run`). The front never reads the counter except through those visits. This is the
+  epoch map of the section above, proved for every counter.
+- **Base** (`base`, `base12`). The same evaluator, with no symbolic part, runs the rounds from top visit 4 to top
+  visit 28 and to top visit 48 (epoch 12). At top visit 48 the tape is `(00110)^11 F B12`.
+- **Reduction** (`not_halts_of_inv`, `not_halts_of_counter_lemma`). Take a property of the counter that holds at
+  some reached epoch and is kept by `Epoch` (the epoch's visits exist and the result has the property). Then the
+  machine never halts. The property used is `InvStar`, found by the window-avoidance work on this machine. The
+  counter is `P f I`, where `P` is a fixed 40-token prefix. Every prefix of `P f` has excess (digits minus doublers)
+  at most 1, and `P f` has excess 0. `I` is `iooiiiiiiiiiioiii` or `oooiiiiiiiiiioiii`. Finally `S(P f) <= 9`, where `S` sums `2^e` over the
+  tokens and `e` is the excess before the token. A carry reaches excess `e` about once per `2^e` visits, so `S`
+  bounds the widget's walk. `S` is 8.262 at epoch 12 and 8.245 from epoch 14 on. `B12` has this shape.
+  `CounterLemma` (InvStar is kept) is the whole open part. A weaker property, "excess 17 with every proper prefix at
+  most 16", is not kept. For `P o^19 i^5 D o o`, the junction made by the epoch's `110` visit needs 262,154 visits
+  to flush, more than the 253,952 available.
+- **The counter lemma as a computation** (`lean/Pure.lean`, `lean/CounterEv.lean`). `inc n w` is what `n` visits do
+  to a pure counter `w`, proved (`inc_sound`); visits never change which tokens are doublers (`inc_shape`).
+  `evEpoch` runs the counter's epoch with the evaluator (2047 visits, the `110` visit, 253952 visits). `evEpoch_sound`
+  turns a successful run into `Epoch`, and on the real counter it takes epoch 12 to epoch 13 (`evEpoch_B12`, kernel).
+  `counterLemma_of_ev` reduces `CounterLemma` to `CounterLemmaEv`. That statement says: for every fraction part `f`
+  and both integer parts, `evEpoch` succeeds and returns a word of the same shape. It concerns one terminating
+  function only.
+- **Toward the counter lemma.** `phase1` (`lean/Pure.lean`) proves the first part of the epoch for every counter
+  `Pre f I` of the shape. The 2047 visits turn the first token of `Pre` into `i` and leave `f` unchanged, because the
+  count reaching `f` is a multiple of `2^9`, so halving never meets an odd count. They pass exactly 2046 visits to `I`.
+  `lean/Widget.lean` has the visit rules for a widget in front of a token. The open part is the widget's walk through
+  `f` (the wave) and the visits after it.
+
 ## Status
 
 Open. Lean, kernel only: the seven visit rules, the round law and the start of the run (`lean/Visits.lean`); the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
 and one transfer step (`event_b`) (`lean/Rules.lean`). Every engine visit of the transfer phase, for every size, 12 theorems (`lean/Events.lean`). `native_decide`: 10^7 steps. C: no halt in 10^11 steps.
+Also kernel: the epoch lemma, the run to top visit 28, and non-halting from one counter lemma (`lean/Epoch.lean`,
+`lean/EpochRun.lean`, `lean/Counter.lean`, section above). The counter lemma is open.
 
 ## Next steps
 
@@ -195,6 +234,7 @@ The epoch is now a recursive program, and behind the frozen front it is a counte
 Next: show that the epoch map never offers a visit one of the windows `10`, `111`, `1101` (not followed by `100`),
 `001111`, `0011101`. The way in is to prove that each epoch's junction reaches the end of the counter before `tail` makes
 the next one; the one-junction lemma then covers everything else.
+The exact target is `CounterLemma` in `lean/Counter.lean`: with it, `not_halts_of_counter_lemma` proves non-halting.
 
 ## Scripts
 

@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -232,6 +232,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <div class="card">
         <h3>Why it is hard</h3>
         <p>Block i, counted from the timer, loses about 2&middot;4<sup>-(i+1)</sup> per tick, so the far end is reached exponentially rarely, and the last block (1,002 at the end of the long run) wears down by one per overflow. Halting is only possible at an event, once the far end has changed shape.</p>
+      </div>
+      <div class="card">
+        <h3>The next two far-end events do not halt (cut copies at 10<sup>73459</sup>)</h3>
+        <p>Run on from the saved exact state at 2.247&middot;10<sup>73459</sup> steps, the wear law holds on that tape (4,345 arrivals: 2, 8, ..., 2&middot;4<sup>5</sup> per arrival). In copies of that state with one block shortened, the event when the block before the last (90,403,965) runs out, and the event when the last block (1,275,792,951) runs out, both go on without a halt into a regrowth burst; at the second the far end changes from <code>8 1</code> to <code>8 2</code>. Heuristic, because the shortened copy assumes the skipped arrivals wear the list uniformly.</p>
+        <p class="where"><code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/cutcopy.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

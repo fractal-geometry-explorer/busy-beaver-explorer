@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why the last holdouts are Collatz-hard</title>
+<meta name="description" content="What an arithmetic orbit question is, and why residues cannot settle the BB(6) holdouts that reduce to one: the no-tame-invariant theorem, the halting-preimage meet depths, the residue result for G and the F05 drift sums, with live demonstrations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Martian+Mono:wght@400;500;700&display=swap">
+<style>
+:root {
+  --paper: #EEF1F5; --surface: #FFFFFF; --ink: #142033; --muted: #5A6679; --rule: #D0D8E2; --link: #2B59CF;
+  --kernel: #1F7A4D; --kernel-bg: #E2F3EA; --native: #8A5A00; --native-bg: #FBF0D9;
+  --comp: #5B3FB8; --comp-bg: #ECE7FA; --heur: #3D5A80; --heur-bg: #E3EAF3; --open: #B3261E; --open-bg: #FBE6E4;
+  --c1: #2B59CF; --c2: #1F7A4D; --c3: #B3261E; --c4: #8A5A00; --grid: #DDE3EA;
+  --font-display: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r: 6px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0E131A; --surface: #161E29; --ink: #E5EBF3; --muted: #95A2B4; --rule: #2B3644; --link: #7C9DFF;
+    --kernel: #6FD3A0; --kernel-bg: #15301F; --native: #F0C060; --native-bg: #33280F;
+    --comp: #B9A6F5; --comp-bg: #251C42; --heur: #9DB8DA; --heur-bg: #1B2838; --open: #FF8A80; --open-bg: #3A1714;
+    --c1: #7C9DFF; --c2: #6FD3A0; --c3: #FF8A80; --c4: #F0C060; --grid: #263140; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 40px 16px 56px; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(1.45rem, 3.2vw, 2.1rem); line-height: 1.2; }
+h2 { font-size: 1.05rem; line-height: 1.35; }
+h3 { font-size: 0.88rem; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3em; display: grid; gap: 6px; }
+a { color: var(--link); }
+code { font-family: var(--font-display); font-size: 0.8em; overflow-wrap: anywhere; }
+.top { display: grid; gap: 12px; max-width: 72ch; }
+.crumb { font-size: 0.9rem; }
+.eyebrow { font-family: var(--font-display); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+section { display: grid; gap: 14px; }
+.prose { display: grid; gap: 12px; max-width: 72ch; }
+.verdict { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--link); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 10px; }
+.tag { display: inline-block; font-family: var(--font-display); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.03em; padding: 1px 7px; border-radius: 999px; white-space: nowrap; vertical-align: 0.1em; }
+.t-kernel { color: var(--kernel); background: var(--kernel-bg); }
+.t-comp { color: var(--comp); background: var(--comp-bg); }
+.t-heur { color: var(--heur); background: var(--heur-bg); }
+.t-open { color: var(--open); background: var(--open-bg); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; align-content: start; }
+.card .big { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; }
+.card p { font-size: 0.9rem; }
+.small { font-size: 0.85rem; color: var(--muted); }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.controls label { font-size: 0.88rem; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+select, input, button { font: inherit; font-size: 0.88rem; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); padding: 4px 8px; }
+input[type=range] { padding: 0; }
+input[type=number] { width: 6.5em; }
+button { cursor: pointer; background: var(--surface); }
+button:hover { border-color: var(--link); }
+.tbl { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+.tbl th, .tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.tbl th { font-family: var(--font-display); font-size: 0.7rem; font-weight: 500; color: var(--muted); }
+.tbl td.num { font-family: var(--font-display); font-size: 0.78rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+.m { font-family: var(--font-display); font-size: 0.74rem; overflow-wrap: anywhere; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--font-display); font-size: 10px; fill: var(--muted); }
+.out { font-family: var(--font-display); font-size: 0.78rem; line-height: 1.6; }
+.words { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 3px 12px; font-family: var(--font-display); font-size: 0.74rem; max-height: 260px; overflow: auto; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); padding: 8px 10px; }
+.words span.hit { color: var(--surface); background: var(--c3); border-radius: 3px; padding: 0 3px; }
+.grid { display: grid; gap: 2px; }
+.grid span { aspect-ratio: 1; border-radius: 2px; background: var(--grid); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--muted); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+  <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / <a href="index.html">holdouts</a> / Collatz-hard</p>
+  <p class="eyebrow">Explainer · 7 December 2026</p>
+  <h1>Why the last holdouts are Collatz-hard</h1>
+  <p>For dozens of the open six-state machines, the hard part is finished: Lean proves that the machine halts
+  <i>if and only if</i> a sequence of numbers, made by one explicit rule, ever lands on a particular target set. What is
+  left sounds simple. It is a question about the orbit of a number under a map. This page explains why that kind
+  of question is so hard, using this project's own results, and why the usual tool (show that some remainder
+  never takes the halting value) provably cannot settle these machines.</p>
+</header>
+
+<section class="verdict">
+  <p><b>In short.</b> Each step of these maps multiplies by something like 3/2 and then rounds. Every step uses up one
+  more binary digit of the starting number. So any condition on remainders (n mod M) only "sees" a fixed number of
+  steps ahead, and the halting set reaches back into <i>every</i> remainder class. What keeps these orbits away from the
+  halt, if anything does, is <b>size</b>: the numbers become far too large to land on a target that thin. Size
+  arguments along a chaotic orbit are exactly what nobody knows how to make for the Collatz problem.</p>
+  <ul>
+    <li><span class="tag t-kernel">kernel</span> For four machines, Lean proves that <b>no</b> invariant built from
+    remainders and polynomial (or logarithmic) inequalities can exist.</li>
+    <li><span class="tag t-comp">computed</span> On 37 proved maps, 3,170 remainder abstractions with moduli up to
+    65,536: none keeps its orbit away from the halt.</li>
+    <li><span class="tag t-heur">heuristic</span> Random models still say most of these machines probably never halt,
+    because the chance of a hit shrinks with the size of the numbers.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>1. What an "arithmetic orbit question" is</h2>
+  <div class="prose">
+    <p>A busy-beaver holdout is a table of 12 instructions. Run from a blank tape, most such machines settle into a
+    pattern a program can recognise. The holdouts do not. For many of them the project has decoded the pattern: the
+    tape holds a few counters, and one pass of the head turns those counters into new ones by a rule like
+    <code>n → 3n − 10·2<sup>k</sup> + 3k + 14</code> or <code>x → ⌊3x/2⌋</code>. Lean then proves that the machine halts
+    exactly when the counters reach a halting shape. The halting question becomes: <b>does this orbit ever hit this
+    set?</b></p>
+    <p>That is the shape of the Collatz problem (does <code>n → n/2</code> or <code>3n + 1</code> always reach 1?). It is
+    not just a resemblance: John Conway showed in 1972 that questions of exactly this form, for maps that multiply by a
+    rational number chosen by n's remainder, are undecidable in general. Six-state machines are already small enough
+    to implement such maps, and the holdouts below are where they do.</p>
+    <p>The halting-odds table sorts the 62 machines with a proved map by what a halt would need:</p>
+  </div>
+  <div class="cards" id="targets"></div>
+  <p class="small">Counts from the <code>halting_odds</code> field of each machine's status (6 December 2026). Each card
+  opens the <a href="board.html">board</a> filtered to those machines.</p>
+</section>
+
+<section>
+  <h2>2. Remainders see only a few steps ahead</h2>
+  <div class="prose">
+    <p>Take the Collatz step in its compact form: <code>T(x) = x/2</code> if x is even, <code>(3x + 1)/2</code> if x is
+    odd. Write down the parity (0 or 1) of x, T(x), T(T(x)), ... for j steps. Knowing x modulo 2<sup>j</sup> fixes that
+    parity word, and (Terras, 1976) <b>every one of the 2<sup>j</sup> possible words comes from exactly one remainder
+    class</b>. Each step consumes one binary digit, and none is wasted.</p>
+    <p>The project's maps branch the same way (<code>3⌊x/2⌋ + c</code>, <code>(3x + 7)/2</code>, ...). So whatever finite
+    sequence of branches leads to the halt, some remainder class mod 2<sup>j</sup> takes exactly that sequence. A
+    condition on remainders cannot forbid it. Try it:</p>
+  </div>
+  <div class="panel">
+    <div class="controls">
+      <label>steps j <input type="range" id="tj" min="1" max="10" value="5"> <b id="tjv">5</b></label>
+      <label>halting word <input id="tw" value="10110" size="12" spellcheck="false"></label>
+    </div>
+    <p class="out" id="tout"></p>
+    <div class="words" id="twords"></div>
+  </div>
+</section>
+
+<section>
+  <h2>3. The halting set meets every remainder class <span class="tag t-kernel">kernel</span></h2>
+  <div class="prose">
+    <p>Three holdouts iterate the same function, <code>f(n) = 3n − 10·2<sup>k</sup> + 3k + 14</code>, where k is the
+    level of n, and halt exactly when n lands on a threshold <code>h<sub>k</sub> = 5·2<sup>k</sup> − k − 6</code>:
+    <span class="m">1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE</span>,
+    <span class="m">1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE</span> (in the coordinate N = 2n + 2) and
+    <span class="m">1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE</span>. A fourth,
+    <span class="m">1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD</span>, has two such families of halting values.</p>
+    <p>A "tame" invariant is any set that, on each remainder class mod M, is eventually always in or always out:
+    every combination of congruences and polynomial inequalities is tame, and so is everything an SOS or
+    Positivstellensatz solver can return. Lean proves (<code>Tame.bounded_of_tame</code>, <code>no_tame_invariant</code>)
+    that if the halting values hit every class mod M at arbitrarily large sizes, a tame set closed under the map
+    must stay bounded, but these orbits grow. And <code>2<sup>k</sup> − k</code>, hence h<sub>k</sub>, does hit every
+    class. Check it for any modulus:</p>
+  </div>
+  <div class="panel">
+    <div class="controls">
+      <label>modulus M <input type="number" id="hm" min="2" max="2000" value="60"></label>
+      <label>only k ≥ <input type="number" id="hk" min="0" max="100000" value="0"></label>
+      <button id="hgo">Check</button>
+    </div>
+    <p class="out" id="hout"></p>
+    <div class="grid" id="hgrid"></div>
+    <div class="legend"><span><span class="sw" style="background:var(--c2)"></span>class hit by some h<sub>k</sub> (darker: needs a larger k)</span><span><span class="sw" style="background:var(--c3)"></span>never hit</span></div>
+  </div>
+  <p class="small">Lean checks every M ≤ 64 from explicit witnesses; <code>tools/py/tame_witnesses.py</code> every M ≤ 1000.
+  Raise "only k ≥" as high as you like: the classes are still all hit, which is what "at arbitrarily large sizes"
+  means. Source: <code>holdouts/recent-proofs/followup/nonlinear-invariants.md</code>.</p>
+</section>
+
+<section>
+  <h2>4. Halting preimages grow with the modulus <span class="tag t-comp">computed</span></h2>
+  <div class="prose">
+    <p>The direct attack runs the map backwards. Start from the halting states, add every state that reaches them in
+    one step, then two, and so on. If this set ever stops growing and the start is not in it, the machine never halts.
+    With symbolic counts the sets are exact (isl Presburger sets). On all 37 Lean maps tried, the set never stops
+    growing. For the 3/2-type maps its pieces split into finer and finer residue classes, 2<sup>k</sup> or 3<sup>k</sup>
+    after k steps back, just as for Collatz.</p>
+    <p>The same thing seen from the orbit's side: abstract each count to its remainder mod m and ask how many steps
+    back from the halt the first residue cell the real orbit visits lies. A residue invariant would show up as a
+    modulus beyond which that depth is infinite. Instead it grows steadily with m:</p>
+  </div>
+  <div class="panel">
+    <svg id="meet" viewBox="0 0 640 200" role="img" aria-label="First-meet depth against modulus"></svg>
+    <p class="small">First-meet depth on <span class="m">1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD</span>: 9, 9, 15 and 100
+    steps back at m = 8, 16, 32, 64 (the last needs 100,000 orbit steps to see). Across the 37 maps, 0 of 3,170
+    abstractions closed; on 28 of them a modulus of 64 or more still reaches the halt (<code>tools/hpre/README.md</code>).
+    For one map Lean proves the same thing outright: <code>no_cong_ever</code> (CongAll.lean of
+    <span class="m">1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE</span>, one of the three machines that share it) says no residue property of any modulus traps
+    the orbit <code>f(n) = 3n − 10·2<sup>k</sup> + 3k + 14</code>.</p>
+  </div>
+</section>
+
+<section>
+  <h2>5. G: a recursion whose halt is a power of 2 <span class="tag t-comp">computed</span></h2>
+  <div class="prose">
+    <p><span class="m">1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB</span> runs round after round, and Lean proves each
+    round replaces n by G(n), where <code>G(x) = (3x + 7)/2</code> for odd x and
+    <code>G(x) = x + G(1 + G(x/2 − 2))</code> for even x. Meeting an argument with <b>x + 4 a power of 2</b> is a
+    halt; meeting <b>x + 4 = 5·2<sup>a</sup></b> is a proved endless loop.</p>
+    <p>Write every argument as <code>x + 4 = u·2<sup>a</sup></code> with u odd. Whether it halts depends only on
+    whether a reaches a depth h(u) fixed by u. The hoped-for 2-adic invariant does not exist in residue form: for
+    each of 10,858 moduli N up to 65,535, the first 690 rounds already produce an argument with x + 4 congruent to a
+    power of 2 mod N. Pairs (u mod N, a) fail as well. The run avoids the halt <b>by size alone</b>: its odd parts u stay
+    hundreds of bits long, while the halting ones are small. The hunt has passed 6,448 rounds, with n at 4.6 million
+    bits.</p>
+    <p><a href="1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/recursion.html">Explore the call tree of G</a>, round by
+    round, with u and a shown for every call.</p>
+  </div>
+</section>
+
+<section>
+  <h2>6. F05: the drift sums <span class="tag t-heur">heuristic</span></h2>
+  <div class="prose">
+    <p>The F05 family (42 machines, with
+    <span class="m">1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---</span> as the example) is a base-5 counter of
+    blocks. Lean proves that between rare events the <i>drift</i> <code>b<sub>i+1</sub> − 5b<sub>i</sub></code> of two
+    neighbouring blocks never changes. A halt needs a block to run out while its drift is within about 10 of 0. New drifts
+    are made at merges, out of sums and differences of earlier blocks, so they are as large as the blocks themselves,
+    and every remainder mod 9 and 25 occurs among them. No congruence can keep a drift away from 0.</p>
+    <p>What remains is the random model: a new drift of size |d| lands in a window of width 2w around 0 with chance
+    about 2w/|d|. Below are all 599 drifts made in the first 10<sup>100</sup> steps. Sum the chances:</p>
+  </div>
+  <div class="panel">
+    <div class="controls">
+      <label>window half-width w <input type="range" id="dw" min="0" max="3" step="0.1" value="1"> <b id="dwv">10</b></label>
+      <label>count drifts made after step 10<sup><b id="dsv">0</b></sup> <input type="range" id="ds" min="0" max="99" step="1" value="0"></label>
+    </div>
+    <svg id="drift" viewBox="0 0 640 260" role="img" aria-label="Size of each new drift against the step it was made"></svg>
+    <p class="out" id="dout"></p>
+  </div>
+  <p class="small">Points: log<sub>10</sub>|drift| against log<sub>10</sub> of the step when the left-end event made it
+  (<code>py/drift_points.py</code> on the exact block-list map, 248 left-end events). The red band is the danger
+  window. The exact run has passed 10<sup>1000</sup> steps with no new drift nearer than 2,031,272 after the 30th
+  event. The sum is not a proof; it says why everyone expects no halt, and why nobody can show it.</p>
+</section>
+
+<section>
+  <h2>7. And yet one of them halts</h2>
+  <div class="prose">
+    <p>The odds are not a one-way argument. <span class="m">1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC</span> was a holdout
+    of exactly this kind: a pair A(a, b) that halts when b − a = 4 with a even, a coincidence of two growing numbers.
+    Its model gave a chance of about 2/a per visit. The orbit was followed anyway and met the coincidence at visit
+    79,859,656,218,973, with a = 139,754,396,279,488. The machine halts after about 3.47·10<sup>41</sup> steps. Nothing
+    about remainders predicted the visit. Only the computation found it.</p>
+  </div>
+</section>
+
+<section>
+  <h2>8. So what can settle them?</h2>
+  <ul class="prose">
+    <li><b>A halt found by computation.</b> For machines whose model gives real odds within reach, a hunt pays (the
+    <a href="board.html#rt=hunt">board's hunt list</a>).</li>
+    <li><b>Size control.</b> A proof that one growing quantity always outruns another: the newer F05 drift is always
+    much smaller than the older, or G's halting depth h(u) is always above the a the orbit produces. These are
+    inequalities on a chaotic orbit, the part of Collatz-type problems where no general method is known.</li>
+    <li><b>Structure that is not a remainder.</b> 2-adic or 3-adic digit expansions, exact differences between two
+    counts, or automata reading the digits. The theorems above rule out remainders and polynomials only. They say
+    nothing about these.</li>
+    <li><b>Otherwise</b>, a machine stays open as an honest Collatz-like problem. The
+    <a href="open-problems.html">open-problems page</a> states each one exactly, and the
+    <a href="number-theory.html">number-theory page</a> ranks them by how likely a proof looks.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Sources in the repository: <code>holdouts/recent-proofs/followup/nonlinear-invariants.md</code> and the
+  <code>NoTame.lean</code> files (section 3), <code>tools/hpre/README.md</code> (section 4),
+  <code>holdouts/recent.d/2026-12-06-g-no-residue-invariant.json</code> and the G machine's folder (section 5), the F05
+  machine's status and <code>py/drift_points.py</code> (section 6), <code>tools/halting-odds</code> (the counts).
+  Tags: <span class="tag t-kernel">kernel</span> checked by Lean's kernel, <span class="tag t-comp">computed</span>
+  exact computation, <span class="tag t-heur">heuristic</span> a random model, not a result.</p>
+</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = x => x.toLocaleString("en-US");
+
+// 1. target kinds of the halting-odds table (6 Dec 2026)
+const TG = [["exact", 26, "an exact coincidence", "Two growing numbers must meet exactly, or a size must land on a sparse list."],
+  ["power", 12, "a power of 2", "A number must be a power of 2 (or 2^t − 1, 3^k + 1, a repunit): a residue-looking target."],
+  ["coin", 9, "a coin per epoch", "Each epoch ends on a parity far ahead: a fair coin, but out of reach."],
+  ["walk", 7, "a walk back to 0", "A counter drifting upward must return to 0 (Antihydra type)."],
+  ["word", 5, "a halting word", "A finite word on the tape must reach a halting word (a Markov chain)."],
+  ["unknown", 3, "no model yet", "The halting mechanism is not modelled."]];
+$("targets").innerHTML = TG.map(([k, n, t, d]) => `<a class="card" href="board.html#tg=${k}" style="text-decoration:none;color:inherit">
+  <span class="big">${n}</span><b>${t}</b><p class="small">${d}</p></a>`).join("");
+
+// 2. Terras: x mod 2^j <-> parity word of length j
+function parityWord(x, j) { let w = ""; for (let i = 0; i < j; i++) { const p = x & 1; w += p; x = p ? (3 * x + 1) / 2 : x / 2; } return w; }
+function terras() {
+  const j = +$("tj").value; $("tjv").textContent = j;
+  let want = $("tw").value.replace(/[^01]/g, "").slice(0, j);
+  const M = 1 << j, seen = new Map();
+  for (let r = 0; r < M; r++) seen.set(parityWord(r, j), r);
+  const words = [...seen.entries()].sort((a, b) => a[1] - b[1]);
+  const pad = want.padEnd(j, "?");
+  const match = want.length === j ? seen.get(want) : undefined;
+  $("tout").innerHTML = `${fmt(M)} remainders mod 2<sup>${j}</sup> give ${fmt(seen.size)} different parity words: every word occurs once.<br>` +
+    (want.length === j ? `The word <b>${want}</b> comes from x ≡ <b>${match}</b> (mod ${M}): starting there, the first ${j} steps branch exactly that way. For example x = ${match + M}: ${parityWord(match + M, j)}.`
+      : `Type a word of ${j} zeros and ones (now: ${pad}).`);
+  $("twords").innerHTML = words.map(([w, r]) => `<div>${String(r).padStart(4, " ")} → ${w === want ? `<span class="hit">${w}</span>` : w}</div>`).join("");
+}
+$("tj").oninput = () => { const j = +$("tj").value, w = $("tw").value; if (w.length < j) $("tw").value = (w + "0110100110").slice(0, j); else $("tw").value = w.slice(0, j); terras(); };
+$("tw").oninput = terras; terras();
+
+// 3. h_k = 5*2^k - k - 6 mod M covers every class
+function hcover() {
+  const M = Math.max(2, Math.min(2000, +$("hm").value || 2)), k0 = Math.max(0, Math.min(100000, +$("hk").value || 0));
+  const first = new Array(M).fill(-1);
+  let p = 1; for (let i = 0; i < k0; i++) p = (p * 2) % M; // 2^k0 mod M
+  let left = M, k = k0; const lim = k0 + M * M + 64;
+  for (; k <= lim && left > 0; k++) {
+    const h = (((5 * p - k - 6) % M) + M) % M;
+    if (first[h] < 0) { first[h] = k; left--; }
+    p = (p * 2) % M;
+  }
+  const maxk = Math.max(...first);
+  $("hout").innerHTML = left === 0
+    ? `All ${fmt(M)} classes mod ${fmt(M)} are hit by some h<sub>k</sub> with ${fmt(k0)} ≤ k ≤ ${fmt(maxk)}. So no rule of the form "n mod ${fmt(M)} is never r" can keep the orbit off the halting values.`
+    : `${fmt(M - left)} of ${fmt(M)} classes hit; ${fmt(left)} never hit (checked to k = ${fmt(lim)}).`;
+  const cols = Math.min(M, Math.max(10, Math.ceil(Math.sqrt(M * 2.5))));
+  $("hgrid").style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  $("hgrid").innerHTML = first.map((kk, r) => {
+    if (kk < 0) return `<span title="${r}: never" style="background:var(--c3)"></span>`;
+    const t = maxk > k0 ? (kk - k0) / (maxk - k0) : 0;
+    return `<span title="class ${r}: first hit at k = ${kk}" style="background:var(--c2);opacity:${(0.35 + 0.65 * t).toFixed(2)}"></span>`;
+  }).join("");
+}
+$("hgo").onclick = hcover; $("hm").onchange = hcover; $("hk").onchange = hcover; hcover();
+
+// 4. meet depths
+(function () {
+  const pts = [[8, 9], [16, 9], [32, 15], [64, 100]], W = 640, H = 200, L = 60, R = 20, T = 14, B = 30;
+  const x = i => L + (i + 0.5) * (W - L - R) / pts.length, y = v => H - B - v / 110 * (H - T - B), bw = 70;
+  let s = "";
+  for (const g of [0, 25, 50, 75, 100]) s += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--grid)"/><text x="${L - 8}" y="${y(g) + 3}" text-anchor="end">${g}</text>`;
+  pts.forEach(([m, d], i) => {
+    s += `<rect x="${x(i) - bw / 2}" y="${y(d)}" width="${bw}" height="${y(0) - y(d)}" fill="var(--c1)" rx="3"/>`;
+    s += `<text x="${x(i)}" y="${y(d) - 5}" text-anchor="middle" style="fill:var(--ink)">${d}</text>`;
+    s += `<text x="${x(i)}" y="${H - B + 16}" text-anchor="middle">m = ${m}</text>`;
+  });
+  s += `<text x="14" y="${(H - B + T) / 2}" transform="rotate(-90 14 ${(H - B + T) / 2})" text-anchor="middle">steps back</text>`;
+  $("meet").innerHTML = s;
+})();
+
+// 6. F05 drifts: [left-end event, log10 step, log10 |drift|]
+const DR = [[5,3.67,1.556],[6,5.35,2.305],[6,5.35,3.24],[7,6.28,2.98],[8,6.34,3.808],[9,6.59,2.979],[9,6.59,3.735],[9,6.59,3.561],[10,7.13,3.028],[11,7.82,3.641],[11,7.82,2.992],[11,7.82,4.461],[12,8.3,3.911],[13,8.86,3.641],[13,8.86,2.736],[14,9.39,4.051],[15,10.34,5.093],[15,10.34,5.819],[15,10.34,2.418],[16,10.38,5.093],[16,10.38,5.811],[16,10.38,4.455],[17,10.68,3.529],[17,10.68,5.093],[17,10.68,5.791],[17,10.68,5.059],[17,10.68,4.998],[17,10.68,5.799],[18,10.84,5.715],[18,10.84,5.68],[19,10.87,5.739],[20,10.98,5.594],[21,11.16,5.341],[22,11.88,5.594],[22,11.88,5.608],[22,11.88,6.37],[23,13.06,5.68],[23,13.06,4.134],[23,13.06,6.115],[23,13.06,6.414],[23,13.06,6.101],[24,14.51,6.115],[24,14.51,6.123],[24,14.51,7.113],[24,14.51,7.805],[25,15.78,6.115],[25,15.78,7.067],[25,15.78,6.981],[25,15.78,8.338],[25,15.78,8.12],[26,15.87,7.067],[26,15.87,7.036],[26,15.87,8.338],[26,15.87,8.077],[26,15.87,7.058],[27,16.08,8.314],[27,16.08,8.045],[28,16.09,5.718],[28,16.09,8.475],[29,16.09,7.133],[30,16.1,8.475],[30,16.1,6.308],[30,16.1,7.768],[31,16.17,7.115],[32,16.33,8.037],[32,16.33,8.456],[32,16.33,7.612],[33,16.35,8.48],[34,16.5,8.311],[35,16.7,8.136],[36,17.46,8.311],[36,17.46,8.405],[36,17.46,9.166],[37,18.3,7.692],[37,18.3,8.911],[37,18.3,8.91],[38,19.07,9.388],[39,19.28,9.212],[39,19.28,10.004],[40,19.48,9.534],[41,20.26,10.004],[41,20.26,9.802],[41,20.26,10.564],[42,21.45,9.212],[42,21.45,9.573],[42,21.45,10.308],[42,21.45,10.608],[42,21.45,10.301],[43,22.25,6.921],[43,22.25,9.212],[43,22.25,10.308],[43,22.25,10.313],[43,22.25,10.493],[43,22.25,11.14],[44,23.08,10.493],[44,23.08,11.137],[44,23.08,12.06],[45,24.16,12.08],[46,24.16,12.072],[46,24.16,12.778],[47,24.16,12.072],[47,24.16,12.774],[47,24.16,11.381],[48,24.18,9.282],[48,24.18,11.794],[49,24.24,8.037],[49,24.24,8.443],[49,24.24,9.212],[49,24.24,9.282],[49,24.24,11.32],[49,24.24,12.275],[50,24.33,11.928],[51,24.77,12.249],[52,25.1,11.32],[52,25.1,11.968],[52,25.1,12.589],[53,25.73,9.282],[53,25.73,11.857],[53,25.73,12.589],[53,25.73,12.528],[54,26.17,11.857],[54,26.17,11.707],[54,26.17,12.904],[55,26.3,8.037],[55,26.3,9.13],[55,26.3,9.573],[55,26.3,12.904],[55,26.3,13.596],[55,26.3,11.546],[56,26.79,12.774],[56,26.79,11.857],[56,26.79,12.904],[56,26.79,13.344],[56,26.79,13.877],[56,26.79,13.358],[57,27.25,12.546],[57,27.25,12.895],[58,28.32,13.344],[58,28.32,12.233],[58,28.32,14.576],[58,28.32,13.199],[58,28.32,14.187],[59,28.48,12.279],[59,28.48,12.81],[59,28.48,13.847],[60,28.95,14.192],[61,29.98,13.931],[61,29.98,14.449],[61,29.98,15.586],[62,30.71,13.199],[62,30.71,13.837],[62,30.71,14.449],[62,30.71,14.993],[63,30.88,15.934],[64,31.49,14.993],[64,31.49,15.679],[64,31.49,16.155],[65,32.21,15.502],[66,32.98,15.205],[66,32.98,15.979],[66,32.98,17.076],[67,33.34,12.233],[67,33.34,14.557],[67,33.34,13.837],[67,33.34,16.812],[67,33.34,17.072],[68,33.73,16.5],[69,34.46,16.977],[70,35.06,16.862],[70,35.06,17.06],[71,35.06,13.901],[71,35.06,15.022],[71,35.06,18.112],[72,35.07,16.761],[73,35.07,16.53],[74,35.07,16.523],[75,35.12,16.53],[75,35.12,16.792],[75,35.12,17.553],[76,35.37,16.449],[76,35.37,17.298],[76,35.37,17.298],[77,35.91,17.775],[78,36.09,17.599],[78,36.09,18.392],[79,36.29,17.921],[80,37.01,17.06],[80,37.01,18.103],[80,37.01,17.599],[80,37.01,16.865],[80,37.01,18.195],[81,38.08,18.392],[81,38.08,18.679],[81,38.08,19.365],[81,38.08,19.322],[82,38.27,19.182],[83,38.34,19.686],[84,38.62,7.049],[84,38.62,7.036],[84,38.62,19.686],[84,38.62,18.961],[84,38.62,18.539],[85,39.73,19.686],[85,39.73,18.617],[85,39.73,18.932],[85,39.73,20.441],[86,40.39,18.932],[86,40.39,19.278],[87,40.62,19.182],[87,40.62,19.647],[87,40.62,18.932],[87,40.62,20.007],[88,40.76,20.945],[89,41.26,20.707],[90,41.6,19.555],[90,41.6,20.007],[90,41.6,20.828],[90,41.6,21.251],[91,42.16,17.599],[91,42.16,18.364],[91,42.16,19.182],[91,42.16,20.828],[91,42.16,20.456],[91,42.16,21.658],[92,42.42,20.842],[93,42.5,21.885],[94,42.84,20.842],[94,42.84,21.792],[94,42.84,21.747],[95,43.96,21.714],[95,43.96,22.606],[96,44.4,21.769],[96,44.4,22.32],[97,44.42,22.698],[98,44.54,22.608],[99,44.72,22.115],[100,45.41,21.729],[100,45.41,22.334],[100,45.41,22.608],[100,45.41,22.384],[100,45.41,23.168],[101,45.44,22.703],[102,45.7,23.168],[102,45.7,22.121],[102,45.7,23.145],[103,46.76,23.29],[104,46.82,23.989],[105,47.03,23.34],[105,47.03,23.97],[106,47.04,23.959],[107,47.05,23.97],[107,47.05,23.941],[108,47.22,23.823],[110,47.35,23.87],[111,47.52,23.513],[112,48.23,23.87],[112,48.23,23.782],[112,48.23,24.543],[113,48.78,22.334],[113,48.78,23.252],[113,48.78,23.97],[113,48.78,23.823],[113,48.78,23.135],[113,48.78,24.086],[113,48.78,24.933],[113,48.78,23.996],[114,49.42,24.086],[114,49.42,24.754],[114,49.42,25.09],[114,49.42,24.789],[115,50.24,22.461],[116,50.41,25.607],[117,51.05,22.461],[117,51.05,25.235],[117,51.05,25.941],[118,52.33,26.052],[119,52.39,26.785],[120,52.65,26.666],[121,52.77,26.03],[121,52.77,26.666],[121,52.77,26.603],[122,52.8,26.592],[123,52.91,26.389],[124,53.09,26.309],[125,53.82,26.389],[125,53.82,26.578],[125,53.82,27.339],[126,54.39,19.936],[126,54.39,21.726],[126,54.39,26.578],[126,54.39,27.084],[126,54.39,27.501],[127,54.55,27.07],[128,55.13,26.603],[128,55.13,26.125],[128,55.13,27.084],[128,55.13,27.263],[128,55.13,28.15],[129,55.39,27.673],[130,55.43,28.403],[131,55.6,28.335],[132,55.82,27.084],[132,55.82,27.188],[132,55.82,28.335],[132,55.82,27.729],[132,55.82,28.323],[133,55.89,27.332],[134,56.04,28.295],[135,56.65,27.332],[135,56.65,27.713],[135,56.65,28.737],[136,57.37,28.084],[137,58.14,27.843],[137,58.14,28.561],[137,58.14,29.658],[138,58.48,27.682],[138,58.48,28.561],[138,58.48,29.365],[139,58.68,29.468],[140,59.4,27.188],[140,59.4,28.226],[140,59.4,28.561],[140,59.4,29.041],[140,59.4,28.754],[141,60.46,29.673],[141,60.46,30.456],[142,60.53,30.545],[143,60.9,30.092],[144,61.25,30.503],[145,62.17,30.092],[145,62.17,30.772],[145,62.17,31.533],[146,63.38,30.456],[146,63.38,30.67],[146,63.38,31.278],[146,63.38,31.579],[146,63.38,31.278],[147,64.76,17.06],[147,64.76,17.939],[147,64.76,18.364],[147,64.76,31.278],[147,64.76,31.278],[147,64.76,31.499],[147,64.76,31.656],[147,64.76,32.068],[148,66.13,31.499],[148,66.13,32.606],[148,66.13,33.268],[148,66.13,31.865],[149,67.0,30.711],[149,67.0,31.339],[149,67.0,31.278],[149,67.0,32.57],[149,67.0,33.268],[149,67.0,33.437],[150,67.0,34.193],[151,67.01,33.437],[151,67.01,34.187],[151,67.01,32.931],[152,67.03,32.278],[153,67.14,34.181],[153,67.14,32.755],[153,67.14,33.852],[154,67.32,33.512],[155,67.4,34.077],[155,67.4,34.176],[155,67.4,33.717],[156,67.55,34.176],[156,67.55,32.323],[157,68.07,33.839],[158,68.31,33.72],[158,68.31,34.644],[158,68.31,34.178],[159,68.47,33.472],[160,69.12,34.644],[160,69.12,34.186],[160,69.12,35.176],[161,69.2,34.447],[162,69.25,35.255],[163,69.48,35.159],[164,69.74,34.697],[165,70.47,30.691],[165,70.47,31.339],[165,70.47,34.697],[165,70.47,34.091],[165,70.47,35.617],[166,71.85,35.708],[166,71.85,36.505],[167,72.6,35.159],[167,72.6,36.319],[167,72.6,37.026],[167,72.6,34.588],[168,72.64,9.573],[168,72.64,12.274],[168,72.64,12.81],[168,72.64,36.319],[168,72.64,37.019],[168,72.64,35.897],[168,72.64,34.616],[168,72.64,35.436],[169,72.89,37.019],[169,72.89,35.746],[169,72.89,36.765],[170,72.97,35.911],[171,73.47,36.765],[171,73.47,36.437],[171,73.47,37.125],[172,74.6,35.746],[172,74.6,36.488],[172,74.6,37.019],[172,74.6,36.917],[172,74.6,36.96],[173,75.93,37.019],[173,75.93,35.933],[173,75.93,37.843],[174,76.07,36.488],[174,76.07,37.779],[174,76.07,38.487],[174,76.07,38.274],[175,76.16,38.487],[175,76.16,38.041],[176,76.54,38.027],[177,77.42,38.487],[177,77.42,36.519],[177,77.42,38.166],[177,77.42,38.894],[178,78.39,39.13],[179,78.44,37.779],[179,78.44,39.016],[179,78.44,39.806],[179,78.44,39.2],[180,78.44,37.756],[180,78.44,39.016],[180,78.44,39.806],[180,78.44,39.119],[180,78.44,38.79],[181,78.45,36.995],[181,78.45,37.756],[181,78.45,38.535],[181,78.45,38.891],[182,78.5,38.535],[182,78.5,38.793],[182,78.5,38.689],[183,78.6,36.324],[183,78.6,37.001],[183,78.6,38.535],[183,78.6,38.858],[184,78.61,39.786],[185,78.61,38.858],[185,78.61,39.779],[185,78.61,38.523],[186,78.64,39.742],[187,78.65,39.366],[188,78.68,39.248],[189,78.73,38.891],[190,79.12,39.248],[190,79.12,39.159],[190,79.12,39.92],[191,80.17,39.742],[191,80.17,38.513],[191,80.17,39.665],[191,80.17,39.966],[191,80.17,39.665],[192,80.24,36.323],[192,80.24,37.003],[192,80.24,40.574],[193,80.59,39.665],[193,80.59,40.41],[193,80.59,40.667],[194,81.14,39.534],[195,81.97,40.774],[196,82.06,39.08],[196,82.06,40.527],[196,82.06,41.525],[197,82.08,41.086],[198,82.23,41.525],[198,82.23,40.821],[198,82.23,41.318],[199,82.65,40.665],[200,83.33,40.301],[200,83.33,41.142],[200,83.33,42.239],[201,83.76,41.79],[202,84.59,41.075],[202,84.59,41.79],[202,84.59,42.063],[202,84.59,42.804],[203,85.22,40.527],[203,85.22,41.334],[203,85.22,41.732],[203,85.22,42.659],[203,85.22,42.508],[203,85.22,42.962],[204,85.62,42.508],[204,85.62,42.373],[205,86.23,42.459],[206,87.28,42.508],[206,87.28,41.714],[206,87.28,43.03],[206,87.28,43.765],[207,88.06,42.659],[207,88.06,42.432],[207,88.06,43.03],[207,88.06,43.5],[207,88.06,44.623],[208,88.31,42.904],[208,88.31,43.871],[208,88.31,44.754],[209,88.4,44.188],[210,88.82,43.797],[211,89.19,44.482],[212,90.1,41.732],[212,90.1,42.538],[212,90.1,43.871],[212,90.1,42.449],[212,90.1,44.808],[213,91.15,44.703],[213,91.15,44.482],[213,91.15,42.449],[213,91.15,45.293],[213,91.15,45.923],[214,91.26,45.22],[214,91.26,45.923],[214,91.26,45.722],[215,91.32,45.68],[216,91.67,44.799],[217,92.01,45.88],[218,92.92,44.799],[218,92.92,46.149],[218,92.92,46.91],[219,93.85,45.923],[219,93.85,45.667],[219,93.85,46.878],[219,93.85,47.565],[220,93.9,46.827],[220,93.9,47.57],[220,93.9,46.46],[221,93.91,47.021],[222,93.95,46.46],[222,93.95,46.92],[223,94.43,46.877],[223,94.43,47.769],[224,94.64,47.249],[225,94.65,48.04],[226,94.66,47.249],[226,94.66,48.031],[227,94.75,40.527],[227,94.75,41.51],[227,94.75,42.538],[227,94.75,48.031],[227,94.75,46.655],[227,94.75,46.959],[227,94.75,47.029],[228,95.56,46.655],[228,95.56,45.189],[228,95.56,47.026],[228,95.56,48.056],[229,97.01,48.445],[230,97.05,48.031],[230,97.05,48.438],[230,97.05,49.13],[231,97.05,48.277],[232,97.07,49.13],[232,97.07,48.131],[232,97.07,48.308],[233,97.36,48.224],[234,97.39,49.152],[235,97.55,48.466],[235,97.55,49.164],[235,97.55,49.036],[236,97.55,40.463],[236,97.55,41.509],[236,97.55,49.16],[237,97.55,47.788],[238,97.55,47.679],[239,97.55,47.278],[240,97.56,47.679],[240,97.56,47.547],[241,97.64,49.16],[241,97.64,47.099],[241,97.64,48.053],[241,97.64,48.354],[241,97.64,48.053],[242,98.41,48.053],[242,98.41,48.053],[242,98.41,49.103],[243,98.45,49.062],[243,98.45,49.781],[244,98.49,48.676],[245,98.78,49.781],[245,98.78,48.945],[245,98.78,49.706],[246,99.23,49.062],[246,99.23,49.713],[246,99.23,49.229],[246,99.23,50.031],[247,99.93,49.229],[247,99.93,49.843],[247,99.93,49.451]];
+function drift() {
+  const lw = +$("dw").value, w = Math.pow(10, lw), s0 = +$("ds").value;
+  $("dwv").textContent = w < 10 ? w.toFixed(1) : fmt(Math.round(w)); $("dsv").textContent = s0;
+  const W = 640, H = 260, L = 44, R = 14, T = 10, B = 34, X = v => L + v / 100 * (W - L - R), Y = v => H - B - v / 52 * (H - T - B);
+  let s = "";
+  for (let g = 0; g <= 50; g += 10) s += `<line x1="${L}" x2="${W - R}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(g) + 3}" text-anchor="end">10^${g}</text>`;
+  for (let g = 0; g <= 100; g += 20) s += `<text x="${X(g)}" y="${H - B + 16}" text-anchor="middle">10^${g}</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">step at which the drift was made</text>`;
+  s += `<rect x="${L}" y="${Y(lw)}" width="${W - L - R}" height="${Y(0) - Y(lw)}" fill="var(--c3)" opacity="0.25"/>`;
+  s += `<line x1="${X(s0)}" x2="${X(s0)}" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
+  let sum = 0, n = 0, minD = Infinity;
+  for (const [ev, ls, ld] of DR) {
+    if (ld === null) continue;
+    const on = ls >= s0;
+    if (on) { sum += Math.min(1, 2 * w / Math.pow(10, ld)); n++; minD = Math.min(minD, ld); }
+    s += `<circle cx="${X(ls).toFixed(1)}" cy="${Y(ld).toFixed(1)}" r="2.4" fill="${on ? "var(--c1)" : "var(--muted)"}" opacity="${on ? 0.8 : 0.35}"><title>event ${ev}: |drift| ≈ 10^${ld}, step ≈ 10^${ls}</title></circle>`;
+  }
+  $("drift").innerHTML = s;
+  $("dout").innerHTML = `${fmt(n)} drifts made after step 10<sup>${s0}</sup>; smallest |drift| ≈ 10<sup>${isFinite(minD) ? minD.toFixed(1) : "–"}</sup>. ` +
+    `Expected number of drifts in the window: <b>${sum < 1e-3 ? sum.toExponential(1) : sum.toFixed(3)}</b>. ` +
+    (s0 === 0 ? "Nearly all of it comes from the first few events, which the run has already passed safely." : "This is what is left for the run from here on, in the model.");
+}
+$("dw").oninput = drift; $("ds").oninput = drift; drift();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB: the 2-adic odometer of the era counter is not finite-state",
+ "text": "The era counter's state after N ticks is a 2-adic function h(N), since the low k bits return to 0 every 2^m(k) ticks. A finite transducer reading N's digits from the low end would find the first signal to leave the top digit by digit. The Myhill-Nerode count rules this out: after l digits the number of residual classes is exactly |u_K|, the length of the stream's period (909 at l = 18), and grows by about 1.36 per digit. Reading from the high end every prefix is distinct. The odometer view is the stream method in other words, so g(512) still needs about 10^21 operations (runout/README.md).",
+ "rests": "computation (runout/odometer_nerode.py measures the lower bound; the upper bound is the argument in runout/README.md)",
+ "machines": [
+  "1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB"
+ ]
+}

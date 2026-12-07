@@ -52,4 +52,7 @@ two tables against DeepMind's, and evaluates the first 7 states of the orbit (si
 the machine passes through each state of the orbit in turn (`python3 nextcheck.py 100000 30000000`: the first 8
 transitions, 30 million steps, for the 0RB machine; macro steps grow exponentially).
 
+`split/` has a second, shorter proof of the same theorem that needs no successor function: DeepMind's proof rerun on
+a 7-state machine that splits F0, then a three-step jump over each F0 read (see `split/README.md`).
+
 Credit: the reduction, the invariant and all machine lemmas are Google DeepMind's (cryptids, Apache 2.0).

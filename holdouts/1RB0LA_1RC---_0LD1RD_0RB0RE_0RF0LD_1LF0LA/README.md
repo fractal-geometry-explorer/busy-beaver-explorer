@@ -177,6 +177,39 @@ the climb's exact counter arithmetic.
   than anything checked in Coq for FAR so far (busycoq's Spaghetti S16: about 43,000 states, 1.9 million events), so
   this route was dropped. The rounds have to be handled by a level invariant, as for the holdout.
 
+### The end of every round in Coq, and gap sizes do matter (7 December 2026, thread "Find which gaps keep the lone-top round safe")
+
+- **The end of a round, proved for every descent.** `busycoq/RoundEnd.v` (built by `busycoq/check_roundend.sh`,
+  about 40 s, Coq 8.18.0, no axioms) proves `descent_to_restart`: from the full lone counter `2^N 1` (any N >= 1)
+  whose wall `1^(x+2)` sits on a trail of blocks `1^(k+2) 0 11 0` on blank tape (oldest block `1^(kl+2)`,
+  kl >= 52), followed by `Z2 N + 8` blank cells, the machine reaches the **restart** `RS(W')`: the fixed left side
+  and seed `L0 C> 0 0^12 1^6 0^6 1^9 0 1^7` (the tape every round starts from), with the new stack
+  `W' = 0^(kl-52) 1^6 S3B(KS N x ++ ks0) 0^6 1^9 0 1^7` in front of the old remaining tape. It chains busycoq's
+  descent `s2_run`, this machine's `exhaust` (8 blank cells), busycoq's `sweep` (each trail block becomes a marker
+  `0^k 1^6`), the erasing of the oldest wall, and `ritual`: from state A on blank tape followed by 56 blank cells
+  the machine writes the restart tape in 2028 steps (as at the blank start), checked by computation.
+  `py/roundend_check.py` compares the theorem's `W'` with the jump simulation: equal in each of the first 8
+  rounds (every round ends with N = 1, x = 18 there).
+- **The start of a round, too.** `round_start` in the same file: from the restart with 6 blank cells in front of the
+  stack, `RS(0^6 r)`, the machine reaches in 1218 steps (checked by computation) the lone counter
+  `1^21 TLone [D1;D1;D2;D1;D1;D0] D0` with `r` untouched in front of it. So a round's two ends are both in Coq; what
+  is left is the middle, the counter's passage over the stack's markers.
+- **Why a cut of busycoq's theory.** In `PR_TranslatedCounter.v` Coq generalises `s2_run`, `count_maxQ`, `incKQ`
+  and others over all 36 hypotheses of `Section Gen`, including busycoq's `exhaust` (7 blank cells), which is false
+  for this machine. `busycoq/mkTCGenD.py` writes `TCGenD.v`, the same section without `exhaust`, the merge
+  hypotheses and the lemmas that use them (`s2end` and the #428 level argument after `dtl`); recompiled, those
+  lemmas need only the 31 local rules of `Exhaust.v`.
+- **Gap sizes matter: "every gap >= 7" is not enough.** Earlier random tests (packets with all gaps >= 7, up to
+  10^40) never failed, which suggested a round invariant that ignores the gap sizes. It is false: from the restart,
+  the stack `0^21262 1^6 0^353 1^6 0^6 1^9 0 1^7` makes the machine halt in the first round, 1,872,281 steps after
+  the restart (`py/anygaps_cex.py`, plain simulation from state A on `0^56 W`; also (21260, 361), and (21260, 353)
+  in the second round). The first gap is long enough for the counter to overflow and descend inside it; the next
+  marker then meets a counter of 1 digit with 2 blank cells left, the same failure as gaps 4 and 6 at the start of a
+  round. Such gaps form narrow windows that random gaps almost never hit (`py/psim.py`, a jump simulator with a
+  lazily chosen stack, finds them by probing where descents happen). With markers allowed only where the counter
+  has at least 5 digits (including inside descents), 300 adversarial stacks gave no failure; at 4 digits one did.
+  So a round invariant has to bound each gap by the counter it meets, which is counter arithmetic.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html)
@@ -193,4 +226,7 @@ python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py restart
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py nearmiss 2e9   # every C>1 with a 0 next to it, ~25 min
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/passmap.py 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA 1000000000   # the pass map, ~1 min
 gcc -O2 -o /tmp/crit holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/c/crit.c && /tmp/crit 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA 1000000000 D   # how often D reads a 0 (add `show` for the tapes)
+sh holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/busycoq/check_roundend.sh /path/to/busycoq   # Coq: end of a round, ~40 s
+python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/anygaps_cex.py        # stacks with all gaps >= 7 that halt, ~1 s
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py && python3 roundend_check.py 8)   # RoundEnd.v vs the run, ~1 min
 ```

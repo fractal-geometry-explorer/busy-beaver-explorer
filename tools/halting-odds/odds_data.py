@@ -115,7 +115,7 @@ ROWS = [
  ("1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC", 0, "1: the halt was found (about 3.47*10^41 steps)",
   "done", "halt-found", "verify", EXACT,
   "Visits with a even and b = a + 4 come about 0.11 per decade of visit index; the model's median was 2*10^18 visits.",
-  "status verdict: the C runs reach the halting visit at visit 79,859,656,218,973 (trusted, not yet a certificate)"),
+  "status verdict: the C runs reach the halting visit at visit 79,859,656,218,973; Coq check (native_compute, 400 segments) in busycoq PR 120, open"),
  ("1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE", -200000, "below 10^-200,000",
   "negligible", "negligible", "proof", EXACT,
   "The remainder m_j is spread over about 10*2^j values; chance 1/(5*2^j) per round, j growing 0.67 per round.",

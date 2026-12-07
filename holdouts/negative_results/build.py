@@ -295,6 +295,71 @@ def _(M):
     return extract("zonelaw")
 
 
+@tech("armc-big", "ARMC FAR generator, larger sizes", "closed languages", "2026-12-07",
+      "the 496 undecided holdouts", "notes/armc-big-open-20261207.md (project folder); tools/far/armc.cpp",
+      "K=0 with D up to 20 unmirrored, then K=4 with D up to 20 mirrored; 300 s, state cap 3e6, 300 seed configurations")
+def _(M):
+    # halt = both configurations stopped at halt-cut (the abstraction admits a configuration that halts)
+    return extract("armc_big")
+
+
+@tech("closedjump", "Closed blockjump jumps (closedjump)", "closed languages", "2026-12-06",
+      "all 608 from blank tape; jump ends of the blockjump sweep", "tools/py/closedjump/README.md",
+      "hubs of 1-17 cells, uniform and per-level widths, 1e3 to 4e6 steps; failure counts from hubs 1-7, widths 1-12 at 1e6")
+def _(M):
+    return extract("closedjump")
+
+
+@tech("morphic", "Morphic tapes (substitution search)", "structural screens", "2026-12-06",
+      "the 491 open holdouts; 47 widened", "tools/morphic/README.md",
+      "record-moment snapshots to 2e9 steps or 4,000 cells; widened pass: blocks up to 4 cells, every offset, both directions")
+def _(M):
+    return extract("morphic")
+
+
+@tech("cafit", "Cellular-automaton fits of the bulk", "structural screens", "2026-12-05",
+      "22 open bouncers and bells", "tools/cafit/cafit.py",
+      "local rules on cells at each round trip, forwards and backwards in time, radius up to 10, 3e7 steps")
+def _(M):
+    out = {}
+    for line in open(os.path.join(REPO, "tools", "cafit", "results-20261205.jsonl")):
+        d = json.loads(line)
+        e = out.setdefault(d["machine"], [])
+        for f in d.get("fits") or []:
+            e.append(f"{d['side']} side: radius {f['R']} {f['direction']} rule" + (" (linear)" if f.get("affine") else ""))
+    # A fit is a rule for the bulk only; halting is decided at the ends, so a fit is a lead, not a proof.
+    return {m: ("candidate", "bulk fits a fixed local rule (" + "; ".join(sorted(set(v))) + "); the ends stay open")
+            if v else ("nothing", "no fixed local rule up to radius 10") for m, v in out.items()}
+
+
+@tech("hpre", "Halting preimages of Lean maps (exact, widened)", "reduced maps", "2026-12-04",
+      "31 Lean-proved counter maps", "tools/hpre/README.md",
+      "exact k-step halting set with isl until fixpoint, 4,000 pieces or 130 s; translation widening; 39 residue-cell settings")
+def _(M):
+    out = {}
+    for m, d in json.load(open(os.path.join(REPO, "tools", "hpre", "summary.json"))).items():
+        ex = d.get("exact", {})
+        k = ex.get("k")
+        out[m] = ("limit", f"halting set still growing at k={k} ({d.get('growth_class', '?')}, "
+                           f"x{d.get('growth_per_step', 0):.2f} per step); widened set does not close; "
+                           f"residue cells meet the halt in {d.get('residue_cells', {}).get('meets', '?')} of 39 settings")
+    return out
+
+
+@tech("hpre-absfix", "Residue invariants of Lean maps (absfix)", "reduced maps", "2026-12-06",
+      "37 Lean halts-iff maps", "tools/hpre/README.md",
+      "each count exact below T, mod M above (M up to 2^16), reachable Presburger sets forwards and backwards")
+def _(M):
+    out = {}
+    for m, d in json.load(open(os.path.join(REPO, "tools", "hpre", "modscreen.json"))).items():
+        n, meet, to = d["grid_runs"], d["meets"], d["timeouts"]
+        txt = (f"{meet} of {n} abstractions reach the halt, {to} time out, none closes; "
+               f"largest modulus still reaching the halt {d.get('largest_modulus_meeting_halt')}")
+        out[m] = ("closed", f"{d['closed']} abstractions close") if d["closed"] else \
+            ("halt" if meet + to + d.get("errors", 0) >= n and meet > to else "limit", txt)
+    return out
+
+
 # ---------------------------------------------------------------- acceleration (depth only)
 def _depth_tsv(name, col, status_col=None, extra=None):
     h, rows = tsv(os.path.join(FU, name))
@@ -311,6 +376,20 @@ def _depth_tsv(name, col, status_col=None, extra=None):
         if extra:
             det += extra(d)
         out[d["machine"]] = ("closed" if st == "halt" else "depth", det)
+    return out
+
+
+@tech("blockjump", "blockjump (block-cycle accelerator)", "acceleration (depth only)", "2026-12-06",
+      "the 495 open holdouts", "tools/py/blockjump/SWEEP.md",
+      "120 s from blank tape (hard stop 200 s), every assumed return checked")
+def _(M):
+    h, rows = tsv(os.path.join(REPO, "tools", "py", "blockjump", "sweep.tsv"))
+    out = {}
+    for r in rows:
+        d = dict(zip(h, r))
+        j = f", {d['jumps']} jumps" if d["jumps"] != "0" else ", no jump"
+        out[d["machine"]] = ("depth", f"no halt to 10^{float(d['log10_steps']):.1f} steps{j}"
+                             + ("" if d["end"] == "ok" else f" ({d['end']})"))
     return out
 
 
@@ -385,7 +464,8 @@ def _(M):
 def main():
     M = machines()
     techs = []
-    for t in TECH:
+    fams = list(dict.fromkeys(t["family"] for t in TECH))  # keep each family's columns together on the page
+    for t in sorted(TECH, key=lambda t: fams.index(t["family"])):
         res = t["fn"](M)
         n = 0
         for m, (cls, det) in res.items():
