@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---: the death of a wall whose first block runs out",
+ "text": "Lean proves the second way a wall dies in 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---: when the first block of the zone behind it reaches 0, a pass of a new kind carries a short packet over the zone, the zone turns at the wall once more, and the next pass runs straight through the dead wall as the enclosing zone's frozen pass, on to the left end (kernel; the dying zone's right turns are hypotheses).",
+ "rests": "kernel",
+ "machines": ["1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---"]
+}

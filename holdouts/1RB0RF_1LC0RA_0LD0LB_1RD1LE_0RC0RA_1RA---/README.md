@@ -322,10 +322,25 @@ the zone at the start of pass R2 as `HZ W n m B` (counter `n`, first block `(10)
 zone keeps cycling until its first block is 0. At `m = 0` the turn at the end of pass L2 changes (symbolic run): the
 second block is rewritten to `(10)^B`, and the head leaves rightwards in state A carrying `1 1 0 1 0 1 0` over pairs in
 R3 form, which it rewrites as `0 1 0 1 0 1 0 1 (01)^p 0 0 1 0 1 0 (10)^q`, a pass type that is not among the eight.
-How this ends is not worked out yet.
+That is the second way a wall dies (next paragraph).
 
 ```sh
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_death.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/Death.lean
+```
+
+**Death when the first block runs out** (kernel, `death_first` in `lean/Death2.lean`; the dying zone's three right
+turns are hypotheses). From `HZ (W0 (x+1) L) (n+2) 0 (b+3)` at the start of pass R2, with the enclosing zone frozen
+in pass L2 as in `death`: pass L2 turns at the wall in state A (`e1`) and the wall `1 1 0 0` becomes `1 1 1 0 0`; a
+new pass D carries the packet `1 1 0 1 0 1 0` rightwards over the zone's pairs (`pair_D`, `pass_D`, for any list);
+what it leaves is what pass L3 reads half a pair later (`glueD`); pass L3 turns at the wall into a pass R4 (`e2`);
+and the pass L4 that follows runs straight through the dead wall (`e3`). That pass is the enclosing zone's own pass
+L2: it runs over the enclosing pairs to the left end and turns (`lturn1`), and the machine is at the start of the
+enclosing zone's pass R3, with the old counter and the dead zone's blocks read in R3 form (`conv`). On the concrete
+run `10 10 40 40 0 12 40 40 300` this is the lap from step 85,741 (`HZ W 28 0 62`) to the left-end turn at step
+93,785; the two right-turn hypotheses after D and R4 have the claimed shape there (steps 90,469 and 92,703).
+
+```sh
+python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_death2.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/Death2.lean
 ```
 
 ```sh
