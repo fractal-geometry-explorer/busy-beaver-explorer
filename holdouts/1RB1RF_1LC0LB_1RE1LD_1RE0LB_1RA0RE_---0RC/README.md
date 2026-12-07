@@ -464,6 +464,13 @@ starts a transient that the steady words do not describe:
   4, 2, 1, 1 trips and the E-sends at phases 2 and 6 one each. Trips: `Trip.ones` (skip row words), `trip_rowend`
   (`1^m 0` to `1^(m+1) 0`), **`trip_defect`** (`1^a 2 0 1^(b+1)` to `1^(a+1) 2 0 1^b`), local rules `0 x` to
   `0 x*`, `0 x*` to `1 x`, `2 0 y`, `2 1 y`, `2 2 1`.
+* `lean/TripE.lean` (kernel): a trip is the block's E-send. Reading the tail lowest first with `1001` = 0, `1000` = 1,
+  `1011` = 2 (`cw`, `tnum`), a trip skips the zero digits and at the lowest nonzero digit does 1 → h (the next word
+  marked, `tnumM`), h → 0, 2 → 0 with the number above gaining 4 (four E-runs `incE`, each +1): **`trip_esend`**,
+  for every v with v + 4 < 3^n, `Lo` and `gain` as in `Block.lean`.
+* `lean/Far.lean` (kernel): the far counter (`1011`, a block with `0011` = 0, `0001` = 1, `0111` = 2, then Z zero
+  words `0110`, then blank): **`far_trip`**, a trip adds 2 to the block, for every block and Z, an overflow adding
+  a zero word on the blank (`zwalk`); `far_trip_val`: N' + 3^k·ΔZ = N + 2, N' < 3^k (k = 0: Z grows by 2).
 * `lean/Blank.lean`: the halting configurations (only F reading 0 halts), no halt in 10^7 steps.
 
 No `sorry`; `#print axioms nonhalting_of_transients` and `#print axioms no_halt_bound` list only `propext`, `Classical.choice`, `Quot.sound` and the

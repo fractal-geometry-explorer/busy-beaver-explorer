@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: trips as arithmetic, near and far end, in Lean",
+ "text": "For the collision regime of 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, Lean now proves that a trip through the tail is the same arithmetic as the block's E-send (the lowest nonzero digit 1 becomes a half, a half becomes 0, a 2 becomes 0 and adds 4 above), and that a trip through the far counter adds 2 to it, an overflow adding one zero word at the far end. Both hold for every number and every length.",
+ "rests": "Lean kernel",
+ "machines": ["1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"]
+}
