@@ -18,7 +18,8 @@
    x words (gaps other than 3) any sampled segment had: 0 would be an all-y segment.
    With TA=a TB=b it prints, for each trip k in [a, b) done by the automaton, a line `T k Q-lo hi-Q gap lo`, where gap
    is the distance between the 0s on both sides of the turn after it (the new wall is R_K with gap 3K+1); input for
-   py/wall_resets.py. */
+   py/wall_resets.py.
+   With PD=1 it measures the Pascal depth of the segment ending at every turn (see rseg and py/pascal_depth.py). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -67,6 +68,25 @@ static long zeros(u64*a,long a0,long a1){ long z=0,p=a0; for(;p<=a1&&(p&63);p++)
   for(;p+63<=a1;p+=64) z+=64-__builtin_popcountll(a[p>>6]);
   for(;p<=a1;p++) z+=!GET(a,p);
   return z; }
+static long hist[80]; static long minmarg=1L<<60, minmargk=0, minmarglen=0, minmargdepth=0, nseg=0;
+static int pdepth_c(unsigned char*T,long n){ /* T modified */
+  for(long k=1;k<n;k++){ if(T[k]){ if((k&(k-1))==0){ for(long i=k;i<n;i++) T[i]^=T[i-k]; } else return (int)k; } }
+  return (int)n; }
+static unsigned char *TB; static long TBcap;
+/* PD=1: Pascal depth (py/pascal_depth.py) of the segment that ends at each turn Q, read from Q leftwards.
+   PDCUT=n (default 12000): only turns more than n cells from the right end enter the histogram and the margin.
+   PDALL=1: print FULL for every turn whose segment (4 words or more) has full depth, at any distance. */
+static void rseg(u64*a,long Q,long k){
+  /* left segment of the turn: zeros of class Q%3 from Q leftwards (Q is its top zero) */
+  long bot=Q,p;
+  for(p=Q-1;p>lo;p--) if(!GET(a,p)){ if((Q-p)%3==0) bot=p; else break; }
+  long n=(Q-bot)/3+1; if(n>TBcap){TBcap=2*n+16;TB=realloc(TB,TBcap);}
+  long W=n<200?n:200;
+  for(long j=0;j<W;j++) TB[j]=!GET(a,Q-3*j);
+  int d=pdepth_c(TB,W); if(d==W && W<n){ for(long j=0;j<n;j++) TB[j]=!GET(a,Q-3*j); d=pdepth_c(TB,n); }
+  if(getenv("PDALL") && n-d<=0 && n>3) printf("FULL trip %ld len %ld depth %ld hi-Q %ld\n",k,n,(long)d,hi-Q);
+  if(hi-Q>(getenv("PDCUT")?atol(getenv("PDCUT")):12000)){ nseg++; hist[d<79?d:79]++; if(n-d<minmarg){minmarg=n-d;minmargk=k;minmarglen=n;minmargdepth=d;} }
+}
 int main(int argc,char**argv){
   const char*T="1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB";
   for(int i=0;i<6;i++)for(int r=0;r<2;r++){const char*g=T+7*i+3*r; if(g[0]=='-'){S[i][r]=-1;continue;} W[i][r]=g[0]-'0';D[i][r]=g[1]=='R'?1:-1;S[i][r]=g[2]-'A';}
@@ -90,6 +110,7 @@ int main(int argc,char**argv){
       long p,last=Q; int ally=1;
       for(p=Q-1;p>lo;p--) if(!GET(t,p)){ if((Q-p)%3==0){ if(last-p!=3) ally=0; last=p; } else break; }
       if(ally && last-p==4 && p>lo+20){ npre++; printf("PRE trip %ld step %ld: all-y segment of %ld words ends at the turn, 111 wall on its left, %ld cells from the right end\n",k,steps,(Q-last)/3+1,hi-Q); }
+      if(getenv("PD")) rseg(t,Q,k);
       long z=zeros(t,lo,Q+1);
       if(mode){ long w0=(lo-64)>>6, w1=(Q+256)>>6; memcpy(t2+w0,t+w0,8*(w1-w0)); }
       ca(t,Q); nca++;
@@ -118,5 +139,6 @@ int main(int argc,char**argv){
     if(lo<128||hi>(NB<<6)-256){fprintf(stderr,"tape full\n");return 1;}
     if((k+1)%rep==0){ printf("trips %ld steps %ld width %ld: %ld by the CA, %ld on the machine, %ld ISO, %ld PRE, %ld mismatches\n",k+1,steps,hi-lo,nca,ntm,niso,npre,bad); fflush(stdout);}
   }
+  if(getenv("PD")){ printf("PD turns %ld, min margin %ld (len %ld depth %ld trip %ld)\nhist",nseg,minmarg,minmarglen,minmargdepth,minmargk); for(int i=0;i<80;i++) if(hist[i]) printf(" %d:%ld",i,hist[i]); printf("\n"); }
   printf("END trips %ld steps %ld: no halt; %ld ISO, %ld PRE, %ld mismatches (mode %d)\n",ntrips,steps,niso,npre,bad,mode);
 }
