@@ -72,6 +72,16 @@ the last `110` of the list entry on the left into the counter and add four. In t
 for 642 of the 716 turns at the right end; the other 74 are the long round trips of the conveyor and the left end,
 which are not proved yet.
 
+## Conveyor pieces in Lean (7 December 2026)
+
+`lean/Conveyor.lean` (from `lean/conveyor.py`, checked by `lean/check.sh`) proves the pieces of one conveyor round
+trip when the entries of the restored list and the counter are even: the start at the boundary (`conv_start_even`,
+`conv_start_odd`, by the parity of the front entry), one zig-zag per entry on the way right (`conv_entry`, which
+returns to the same shape, so it chains), the turn at the counter, which pays one `001` (`conv_turn_even`,
+`conv_turn_odd`), and one sweep per entry on the way back (`conv_back`). In the first 2·10^7 steps, 82,688 of 82,694
+configurations of the form `11 B> 0 1 ...` (the boundary shape) have all list entries even. Not proved yet: what
+the head does on reaching the boundary again, and the chaining of the pieces over a list of any length.
+
 ## Pages
 
 - [`pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html`](../../pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html)
