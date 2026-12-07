@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "reduction",
+ "title": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---: the race reduced to two exceptional patterns",
+ "text": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA--- loses races without halting, so the one-gap invariant of its five sisters cannot hold. A two-gap invariant with a fuel bound (a counter that counts each pending gap of length 3q+1 as one more bit, so that the word's number plus twice this counter does not grow while the gap drifts) holds at step 27, rules out a lost race and is kept by every step of the closed-form map bstep except at two kinds of configuration: an anomaly next with one pending gap of length 3q (or a one-block word meeting a gap of 3q+1 at its last bit), and a collision on a gap of 1 at the end of a word [3, x] with more fuel than the word can absorb. So the machine never halts unless the orbit of bstep reaches one of them (not_halts_of_no_exception, lean/Step3y.lean; 478 cases, one generated lemma each). All six machines of the family now stand at an orbit question.",
+ "rests": "Lean kernel (propext, Classical.choice, Quot.sound; no native_decide)",
+ "machines": [
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---"
+ ]
+}

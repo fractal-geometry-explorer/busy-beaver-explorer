@@ -1,0 +1,9 @@
+∀ {c : Nat} {S : List Sg} {W' : List Nat} {a' : Nat} {G' : List Nat},
+    xanu c S = some ⟨W', a', G'⟩ → okS S = true → nmis (flat S) + 2 * nz (flat S) ≤ 1 →
+    W' = (if c = 0 then [6] else 5 :: (List.replicate (c - 1) 1 ++ [] ++ [2])) ∧ a' = 1 ∧ nmis G' ≤ 2 ∧
+    vh 1 G' ≤ vh 1 (flat S) + 2 ∧
+    (mc (mres G') = 1 ∨ 2 * vh 1 G' ≤ vh 1 (flat S) + 3) ∧
+    mc (mres G') ≠ 2 ∧ lowv 1 G' = 1 ∧
+    psum G' ≤ psum (flat S) + 2 ∧
+    (mc (mres G') = 1 ∨ mc (mres2 G') = 2) ∧
+    (mc (mres2 G') = 2 ∨ (mc (mres2 G') = mc (mres (flat S)) ∧ kn20 G' + 1 ≤ kn0 (flat S)))
