@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves only the generated bounded runs (no halt in 10<sup>7</sup> steps); DeepMind's Lean reduction to a run-length stack system is compiled here but decides nothing. Computed: no halt in the first 2.93&middot;10<sup>10</sup> steps; between resets the tape is a list of digits following one exact rule (289 of 297 transitions), and the seventh reset, which runs from step 9,477,912 to step 29,332,144,810, ends without a halt. An accelerated run (validated, not proved) follows resets 8, 9 and 10, the last ending near step 1.84&middot;10<sup>15</sup>: at each of them nearly every digit moves up one level of a base-3 ladder.</p>
+      <p><b>The question is open.</b> Lean proves (kernel) the simple round trip for every digit list: a 2 is inserted after the first digit and the last digit loses 1; DeepMind's Lean reduction to a run-length stack system is compiled here but decides nothing. Computed: no halt in the first 2.93&middot;10<sup>10</sup> steps; between resets every transition follows that rule (289 of 297 transitions), and the seventh reset, which runs from step 9,477,912 to step 29,332,144,810, ends without a halt. An accelerated run (validated, not proved) follows resets 8, 9 and 10, the last ending near step 1.84&middot;10<sup>15</sup>: at each of them nearly every digit moves up one level of a base-3 ladder.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -124,6 +124,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The simple round trip, for every digit list</h3>
+        <p>For every list of digits in which every digit after the first is at least 2: one round trip of the head from the left end back to the left end turns <code>[1, b<sub>1</sub>+2, &hellip;, b<sub>n</sub>+2, c+2]</code> into <code>[1, 2, b<sub>1</sub>+2, &hellip;, b<sub>n</sub>+2, c+1]</code>, in 12(b<sub>1</sub> + &hellip; + b<sub>n</sub> + c) + 24n + 53 steps, that is 12 times the sum of the digits after the first, plus 29. The proof composes five cell rules (each a symbolic trace checked by <code>rfl</code> steps and shift rules) by induction over the list. So every transition of the simple phase is proved; what happens when the last digit reaches 1 (a reset) is not.</p>
+        <p class="where"><code>round_trip</code>, <code>round_cost</code> (<code>lean/Round.lean</code>), cell rules <code>start</code>, <code>digitR</code>, <code>turn</code>, <code>digitL</code>, <code>finish</code> (<code>lean/Rules.lean</code>, from <code>py/gen_rules.py</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -192,6 +197,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/check.sh
+python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/gen_rules.py | diff - holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/Rules.lean
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB 29340000000 at D L 1000000 | python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/digits.py check    # 2 minutes
 python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/resets.py 300    # resets 1 to 10 by rsim, 5 minutes</code></pre>
   </section>

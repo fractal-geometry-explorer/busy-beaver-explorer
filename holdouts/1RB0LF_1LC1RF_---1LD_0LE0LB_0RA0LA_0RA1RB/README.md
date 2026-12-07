@@ -5,7 +5,8 @@ reorganising sweeps (resets) the tape is a list of digits that follows a simple 
 digit moves up one level of a base-3 ladder (d becomes 3d - 2), and the resets grow very fast: the seventh runs from
 step 9,477,912 to step 29,332,144,810 (direct simulation), the tenth to about 1.8·10^15 (accelerated run). Nothing
 beyond the generated bounded runs is proved in Lean here; DeepMind's Lean reduction of the machine to a stack system
-is compiled here and decides nothing by itself.
+is compiled here and decides nothing by itself. Lean (kernel) proves the simple round trip for every digit list
+(`lean/Round.lean`).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -28,7 +29,7 @@ whose value is 1 plus the number of x after it (`py/digits.py`). For example, at
 
     [1, 2^25, 4, 4, 10, 10, 40, 28, 1]
 
-**The simple phase** (seen, not proved). From one left-end visit to the next, a digit 2 is inserted after the first
+**The simple phase** (proved in Lean for every digit list, `lean/Round.lean`). From one left-end visit to the next, a digit 2 is inserted after the first
 digit and the last digit loses 1:
 
     [1, d_2, ..., d_k, n + 1]  ->  [1, 2, d_2, ..., d_k, n]
@@ -57,13 +58,23 @@ then resumes. The reset lengths are 202, 838, 12,278, 42,214, 580,526, 6,080,814
 ## Status and evidence
 
 **Lean** (`lean/Blank.lean`, generated): `step_none_iff` (kernel); no halt in 10,000 steps (kernel) and 10^7 steps
-(`native_decide`).
+(`native_decide`). `lean/Round.lean` (kernel, axioms `propext` and `Quot.sound` only): `round_trip`, the simple phase
+for every list whose digits after the first are at least 2,
+
+    visit [1, b1+2, ..., bn+2, c+2]  ->  visit [1, 2, b1+2, ..., bn+2, c+1]
+
+in `cost bs c` steps, and `round_cost`: `cost bs c = 12 (b1 + ... + bn + c) + 24 n + 53`, i.e. 12 times the sum of the
+digits after the first, plus 29. The five cell rules it composes (`start`, `digitR` B across one digit, `turn` at the
+right end, `digitL` D back across one digit, `finish` at the left end) are in `lean/Rules.lean`, written by
+`py/gen_rules.py` from symbolic traces; `round_trip` chains them by induction over the list (`sweep_right`,
+`sweep_left`) and a tape identity (`back_to_digits`). With c = 0 the trip ends with last digit 1, where a reset
+starts; the resets are not proved.
 
 **Computed (trusted).** `tmrun` (C): no halt in the first 29,340,000,000 steps; 299 left-end visits of D, digit
 tapes from the second on (`py/digits.py`); the simple-phase rule on 289 of the 297 transitions, the others being the
 seven resets above and the first one.
 
-**Heuristic.** The simple-phase rule for all digit lists; resets 8 to 10 and the level-up rule (below).
+**Heuristic.** Resets 8 to 10 and the level-up rule (below).
 
 **Open.** Whether it halts. The resets are where anything new happens; the rule for the last few digits of a reset
 is the missing piece.
@@ -72,6 +83,7 @@ is the missing piece.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/check.sh
+python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/gen_rules.py | diff - holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/Rules.lean
 gcc -O2 -o /tmp/tmrun tools/c/tmrun.c
 /tmp/tmrun 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB 29340000000 at D L 1000000 | python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/digits.py check   # 2 minutes
 python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/resets.py 300   # resets by rsim (heuristic), 5 minutes
@@ -134,7 +146,5 @@ encoding until a halt, so it decides nothing by itself.
 
 ## For later
 
-- Prove the simple phase in Lean for every digit list: the head's sweep over one digit `0 0 1 1 (0 1 1)^d` in each
-  direction (with `bbtools.symtm.prove`), composed by induction over the list.
 - Work out the tail of a reset: which digits are merged and into what (the data of resets 5 to 9 are above and in
   `python3 py/resets.py`). With it, a reset is a map on the digit list, and a simulator can jump whole resets.
