@@ -18,8 +18,14 @@
 //   SEEDW/SEEDCELLS caps on the sample, VERBOSE, DEBUGCUT, MEMB (membership test in B_D, debugging)
 // Output: "NONHALT far-closed ..." or "UNKNOWN <reason> ..." (halt-cut: a fixpoint exists only because of the B_D
 // cut; halt/halt-abs: the abstraction reached a halting letter; time; cap).  The B_D cut and predicates follow
-// Bouajjani et al.'s predicate abstraction; refinement is only the ladder DSCHED, not counterexample-guided.
+// Bouajjani et al.'s predicate abstraction; in modes f/b/p refinement is only the ladder DSCHED.
+// Mode c: counterexample-guided refinement (ARMC proper).  Bad = B_d (CEG_D0, default 4).  The abstract run L_0 = alpha(seed),
+// L_{i+1} = alpha(L_i u step L_i) is stored; when step(L_n) meets Bad, X = that part is traced back (X_i = L_i n pre-or-same(X_{i+1}),
+// up to padding).  The first i with X_i empty makes X_{i+1} a new predicate language (alpha keeps a set disjoint from a predicate
+// disjoint from it); the run restarts.  CEG_GEN=k: use the coarsest j-merge (j<=k) of X_{i+1} that still misses step(L_i).
+// Env CEG_MAXREF caps refinements.  'halt-real' = a seeded real configuration halts; 'stuck' = the predicate was already present.
 #include "farclosure.h"
+#include <functional>
 using namespace std;
 typedef vector<int> VI;
 static int NS, NL; // machine states, letters
@@ -180,11 +186,42 @@ static DFA minusB(const DFA& A, const DFA& B) { // A minus L(B); B complete
     C.t.push_back(row); C.acc.push_back(A.acc[a] && !B.acc[b]); }
   return minimize(C);
 }
+static DFA predQuotientN(const DFA& A, const VI& kcls, const vector<DFA>& Bs, long long cap, bool& over) {
+  vector<vector<uint64_t>> lab(A.n()); for (auto& B : Bs) { auto l1 = predLabels(A, B); for (int s = 0; s < A.n(); s++) lab[s].insert(lab[s].end(), l1[s].begin(), l1[s].end()); }
+  map<pair<int,vector<uint64_t>>,int> m; VI c(A.n());
+  for (int s = 0; s < A.n(); s++) { auto k = make_pair(kcls[s], lab[s]); auto it = m.find(k); if (it == m.end()) { int z = m.size(); m[k] = z; c[s] = z; } else c[s] = it->second; }
+  return quotient(A, c, m.size(), cap, over);
+}
 static DFA predQuotient(const DFA& A, const VI& kcls, const DFA& B, long long cap, bool& over) {
   auto lab = predLabels(A, B); map<pair<int,vector<uint64_t>>,int> m; VI c(A.n());
   for (int s = 0; s < A.n(); s++) { auto k = make_pair(kcls[s], lab[s]); auto it = m.find(k); if (it == m.end()) { int z = m.size(); m[k] = z; c[s] = z; } else c[s] = it->second; }
   return quotient(A, c, m.size(), cap, over);
 }
+
+// ---- CEGAR (mode letter 'c') -------------------------------------------------------------------------------------
+static DFA intersectDFA(const DFA& A, const DFA& B) { // A trimmed/partial, B complete
+  map<pair<int,int>,int> id; vector<pair<int,int>> q; DFA C; id[{A.start, B.start}] = 0; q.push_back({A.start, B.start});
+  for (size_t i = 0; i < q.size(); i++) { auto [a, b] = q[i]; VI row(NL, -1);
+    for (int l = 0; l < NL; l++) { int x = A.t[a][l]; if (x < 0) continue; pair<int,int> k{x, B.t[b][l]}; auto it = id.find(k);
+      if (it == id.end()) { int z = q.size(); id[k] = z; q.push_back(k); row[l] = z; } else row[l] = it->second; }
+    C.t.push_back(row); C.acc.push_back(A.acc[a] && B.acc[b]); }
+  return minimize(C);
+}
+static bool emptyDFA(const DFA& D) { for (int i = 0; i < D.n(); i++) if (D.acc[i]) return false; return true; } // D trimmed
+// Z(Y) = configurations equal to, or one step before, a configuration of Y, all up to blank padding (complete DFA)
+static DFA preClose(const DFA& Y, const vector<Rule>& R, long long cap, bool& over) {
+  DFA P = padClose(Y, cap, over); if (over) return P;
+  DFA Q = padClose(applyRules(P, R, cap, over), cap, over); if (over) return P;
+  return completeDFA(unionDFA(P, Q, cap, over));
+}
+static bool finiteDFA(const DFA& D) { // D trimmed: no cycle
+  int n = D.n(); VI col(n, 0); bool cyc = false;
+  function<void(int)> dfs = [&](int x) { col[x] = 1; for (int l = 0; l < NL && !cyc; l++) { int y = D.t[x][l]; if (y < 0) continue; if (col[y] == 1) { cyc = true; return; } if (!col[y]) dfs(y); } col[x] = 2; };
+  dfs(D.start); return !cyc; }
+static string sample(const DFA& X) { VI par(X.n(), -1), pl(X.n(), -1); VI q{X.start}; vector<char> vis(X.n(), 0); vis[X.start] = 1; int f = -1;
+  for (size_t i = 0; i < q.size() && f < 0; i++) { int x = q[i]; if (X.acc[x]) { f = x; break; } for (int l = 0; l < NL; l++) { int y = X.t[x][l]; if (y >= 0 && !vis[y]) { vis[y] = 1; par[y] = x; pl[y] = l; q.push_back(y); } } }
+  string w; for (int x = f; x >= 0 && x != X.start; x = par[x]) { int l = pl[x]; w = (l < 2 ? string(1, '0' + l) : string("[") + char('A' + (l - 2) / 2) + char('0' + (l - 2) % 2) + "]") + w; }
+  return w; }
 // Seed: real configurations of the run (every SEEDT/SEEDN steps up to SEEDT), as words between the extreme cells
 static DFA seedSet(long long T, int N) {
   DFA D; D.t.push_back(VI(NL, -1)); D.acc.push_back(0);
@@ -216,6 +253,49 @@ int main(int argc, char** argv) {
   DFA L; int it = 0; string why = "limit"; bool over = false; int Dused = 0; int itTot = 0;
   DFA seed0 = seedSet(getenv("SEEDT") ? atoll(getenv("SEEDT")) : 0, getenv("SEEDN") ? atoi(getenv("SEEDN")) : 0);
   if (getenv("VERBOSE")) fprintf(stderr, "seed states=%d t=%.1f\n", seed0.n(), chrono::duration<double>(chrono::steady_clock::now() - t0).count());
+  int nref = 0; long long predStates = 0;
+  if (mode.find('c') != string::npos) { // CEGAR: predicates from spurious halting traces instead of the B_D ladder
+    dsched.clear(); int d0 = getenv("CEG_D0") ? atoi(getenv("CEG_D0")) : 4; int maxRef = getenv("CEG_MAXREF") ? atoi(getenv("CEG_MAXREF")) : 100000;
+    DFA Bd = badSet(d0, cap, over); auto R = invRules(); vector<DFA> preds{Bd}; Dused = d0;
+    auto alpha = [&](const DFA& A) { int nc; VI cl = moore(A, K, nc); return predQuotientN(A, cl, preds, cap, over); };
+    auto tsec = [&]() { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
+    if (over) why = "cap-bad";
+    while (!over) {
+      vector<DFA> hist; L = seed0.n() > 2 ? alpha(seed0) : seed0; hist.push_back(L); DFA Y; bool cex = false; why = "limit";
+      for (it = 0; it < maxIt; it++, itTot++) {
+        DFA I = minimize(determinize(image(L), cap, over)); if (over) { why = "cap"; break; }
+        DFA XI = intersectDFA(I, Bd); if (!emptyDFA(XI)) { Y = XI; cex = true; break; }
+        DFA A = alpha(I); if (over) { why = "cap"; break; }
+        if (!emptyDFA(intersectDFA(A, Bd))) { why = "abs-bad"; break; } // cannot happen (predicate languages lemma)
+        if (sameLang(A, L)) { why = sameLang(I, L) ? "fix" : "fix-mismatch"; break; }
+        L = A; hist.push_back(A);
+        if (tsec() > tlim) { why = "time"; break; }
+      }
+      if (!cex) break;
+      // backward: X_{n-1} = hist[n-1] n preClose(Y), X_i = hist[i] n preClose(X_{i+1}); first empty X_i gives predicate X_{i+1}
+      double tb0 = tsec(); int n = hist.size(); DFA X = Y; int at = -2;
+      for (int i = n - 1; i >= 0; i--) { DFA Xi = intersectDFA(hist[i], preClose(X, R, cap, over)); if (over) break;
+        if (emptyDFA(Xi)) { at = i; break; } X = Xi; if (tsec() > tlim) break; }
+      if (over) { why = "cap"; break; }
+      if (tsec() > tlim) { why = "time"; break; }
+      if (at == -2) { // X = X_0 within alpha(seed): genuine if a seed configuration is in it
+        if (!emptyDFA(intersectDFA(seed0, completeDFA(padClose(X, cap, over))))) { why = "halt-real"; fprintf(stderr, "real halting seed config: %s\n", sample(intersectDFA(seed0, completeDFA(padClose(X, cap, over)))).c_str()); break; }
+        at = -1; }
+      DFA P = completeDFA(padClose(X, cap, over)); if (over) { why = "cap"; break; }
+      int genk = -1;
+      if (getenv("CEG_GEN")) { // generalise: coarsest k-merge of X (k = 0..CEG_GEN) whose padded language still misses the concrete step set
+        DFA S = at >= 0 ? minimize(determinize(image(hist[at]), cap, over)) : seed0;
+        for (int kk = 0; kk <= atoi(getenv("CEG_GEN")) && !over; kk++) { int nc; VI cl = moore(X, kk, nc); if (nc >= X.n()) break;
+          DFA G = quotient(X, cl, nc, cap, over); if (over) break; DFA PG = completeDFA(padClose(G, cap, over)); if (over) break;
+          if (emptyDFA(intersectDFA(S, PG))) { P = PG; genk = kk; break; } }
+        if (over) { why = "cap"; break; } }
+      bool dup = false; for (auto& Q : preds) if (sameLang(minimize(Q), minimize(P))) dup = true;
+      if (dup) { why = "stuck"; break; }
+      preds.push_back(P); nref++; predStates += P.n();
+      if (getenv("VERBOSE")) fprintf(stderr, "ref %d: cex len %d (back %.2fs, hist %d, L %d st), split after L_%d, pred states %d gen %d %s (e.g. %s), t=%.1f\n", nref, n - at, tsec() - tb0, n, hist.back().n(), at + 1, P.n(), genk, finiteDFA(X) ? "finite" : "infinite", sample(X).c_str(), tsec());
+      if (nref >= maxRef) { why = "maxref"; break; }
+    }
+  }
   for (int D : dsched) {
     Dused = D; DFA B; if (mode.find('p') != string::npos) { B = badSet(D, cap, over); if (over) { why = "cap-bad"; break; } }
     L = seed0; // the word (A,0) and sampled configurations
@@ -246,7 +326,7 @@ int main(int argc, char** argv) {
     if (getenv("VERBOSE")) fprintf(stderr, "D=%d %s it=%d states=%d bad=%d t=%.1f\n", D, why.c_str(), it, L.n(), B.n(), chrono::duration<double>(chrono::steady_clock::now() - t0).count());
     if (why != "halt" && why != "halt-abs" && why != "halt-cut") break;
   }
-  if (why != "fix") { printf("%s UNKNOWN %s K=%d mode=%s mir=%d D=%d it=%d states=%d\n", M.c_str(), why.c_str(), K, mode.c_str(), mir, Dused, it, L.n()); return 1; }
+  if (why != "fix") { printf("%s UNKNOWN %s K=%d mode=%s mir=%d D=%d it=%d states=%d ref=%d predstates=%lld\n", M.c_str(), why.c_str(), K, mode.c_str(), mir, Dused, it, L.n(), nref, predStates); return 1; }
   // Invariant found.  Right parts: words over {0,1} read from the far end.  P = reverse of 0* L 0*, restricted to the
   // part right of the head (head letter folded in by quantifying over q in the FAR check through the left context).
   // Build DFA R over letters 0/1 for the set of right parts r such that x (q,b) r' ... : the FAR state of a right part
@@ -269,7 +349,7 @@ int main(int argc, char** argv) {
   auto delta = [&](long long r, int b) -> long long { if (r >= nF) return SINK; int y = ft[r][b]; return y < 0 ? SINK : y; };
   FarResult res = far_closure(T, delta, 50000000, 10000000, &cnt);
   const char* st[] = {"NONHALT far-closed", "UNKNOWN far-fail", "UNKNOWN far-limit"};
-  printf("%s %s K=%d mode=%s mir=%d D=%d it=%d invstates=%d far=%d events=%lld\n", M.c_str(), st[res.status], K, mode.c_str(), mir, Dused, it, L.n(), nF, res.events);
+  printf("%s %s K=%d mode=%s mir=%d D=%d it=%d invstates=%d far=%d events=%lld ref=%d\n", M.c_str(), st[res.status], K, mode.c_str(), mir, Dused, it, L.n(), nF, res.events, nref);
   if (res.status == 0 && out.size()) { FILE* f = fopen(out.c_str(), "w"); fprintf(f, "%s %d %d\n", M.c_str(), mir, nF); for (auto& r : ft) fprintf(f, "%d %d\n", r[0], r[1]); fclose(f); }
   return res.status == 0 ? 0 : 1;
 }

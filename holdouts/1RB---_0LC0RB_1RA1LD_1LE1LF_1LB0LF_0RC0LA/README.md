@@ -140,6 +140,20 @@ Kernel only, no `native_decide`, for both twins (`lean/Epoch.lean`, `lean/EpochR
   count reaching `f` is a multiple of `2^9`, so halving never meets an odd count. They pass exactly 2046 visits to `I`.
   `lean/Widget.lean` has the visit rules for a widget in front of a token. The open part is the widget's walk through
   `f` (the wave) and the visits after it.
+- **The widget walk** (`lean/Walk.lean`). Here the tape is a pure word on the new grid, then possibly a widget and
+  an old-grid pure word. `vis`, `wstep` and `uvis` compute `m` visits on such a tape at token level. They pass
+  through the pure part like a counter and apply the widget rules at the widget. `walk_sound` proves all three
+  against the machine. On the real run they take epoch 12 to epoch 13 (`walk_B12`, kernel). With the window-avoidance
+  analysis (value accounting: a widget needs at most 3 carries per token, and a carry reaches excess `e` about once
+  per `2^e` visits), the open counter lemma has two parts. First, `vis` flushes the widget for every counter of the
+  shape (measured: at most `4 S + 4200` visits, against 253,952). Second, the result has the shape again, with
+  `S <= 9`. That second part is only measured: `S` returns to about 8.25 in every test.
+- **No one-epoch invariant found yet.** `InvStar` is not closed in one epoch. For example, `f = D^20 o^28` puts a
+  doubler in the top for one epoch, and the next epoch brings the real shape back. Every other one-epoch candidate
+  tried also leaks. So `EpochRun.lean` also proves `not_halts_of_inv'`, where the property only has to come back after
+  some number of epochs. `Counter.lean` states two-epoch candidates. `CounterLemmaK` uses `InvStar`. `CounterLemma2`
+  uses `InvC 2000`: the counter is pure, starts with `Pre`, has excess 17, and `S` without the top 17 tokens is at
+  most 2000. In adversarial searches its worst `S` after two epochs is 204. Both statements are open.
 
 ## Status
 

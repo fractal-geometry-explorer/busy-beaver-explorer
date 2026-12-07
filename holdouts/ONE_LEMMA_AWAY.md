@@ -8,8 +8,8 @@ Every open holdout whose halting question is reduced to **one stated condition**
 |---|---|---|---|
 | [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 16 | 33 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 2 | 22 |
-| [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 47 | 130 |
-| [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 4 | 6 |
+| [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 48 | 131 |
+| [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 3 | 5 |
 
 In all, 171 of the 493 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
@@ -890,6 +890,18 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Evidence.** 6,841,280 rounds on the GMP engine (numbers of 1,873,174 bits, more than 10^563,000 machine steps), no halt and no raw step.
 
+### A first block reaches 1
+
+**Condition.** The orbit of the phase map next from A [7] stops: it reaches a first block 1 (A [1, z, ...] with z ≥ 1, or A [1, 0, w, ...] with w ≥ 1), the end of a run of odd rounds x0 -> (x0 - 3)/2 that started with x0 + 3 a power of two. (A shape no rule covers would be stepped one machine step at a time; the orbit has met none.)
+
+**Machine.** [1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/)
+
+**Proved.** halts_iff in lean/Map.lean (kernel): every phase of the round for every size (round start, carry sweep with its small-block cases and the borrow, stopped sweep, drains of a whole group for any number of blocks, return), small shapes stepped raw.
+
+**Evidence.** 6,934,011 rounds on the GMP engine (numbers of 2,183,637 bits), no halt and no raw step.
+
+**Note.** Moved from 'one named piece missing' (A fitted map to prove) on 7 December: the map is now proved.
+
 ### DeepMind's map reaches A(a, a)
 
 **Condition.** The orbit of DeepMind's map from A(2, 0) reaches some A(a, a) (equivalently, the block lists of the fitted map meet [k, k]).
@@ -944,14 +956,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 **Proved.** The round rule and 180 stretch rules (Lean).
 
 **Work list.** leads-50-20261206 item 9.
-
-### A fitted map to prove
-
-**Condition.** Missing: a proof of the round map, which is fitted from runs. With it the machine halts iff a run of odd rounds starts with x0 + 3 a power of two.
-
-**Machine.** [1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/)
-
-**Proved.** Parts of the map (Lean): the start, the halting shapes, the drains.
 
 ### Two global events
 
@@ -1131,7 +1135,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE](1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/) | The orbit of 1 hits a threshold (orbit) |
 | [1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC](1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC/) | Event maps with a counter run-out (orbit) |
 | [1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA](1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/) | Every run even (orbit) |
-| [1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/) | A fitted map to prove (nearly) |
+| [1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/) | A first block reaches 1 (orbit) |
 | [1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC](1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/) | Two global events (nearly) |
 | [1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE](1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/) | Event maps with a counter run-out (orbit) |
 | [1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC](1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/) | No inside 000 in the (1110)^n particle system (orbit) |

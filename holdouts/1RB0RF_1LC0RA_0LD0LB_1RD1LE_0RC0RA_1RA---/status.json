@@ -233,6 +233,12 @@
    "where": "<code>birth_in</code> in <code>lean/Inner.lean</code>; axioms <code>propext</code>, <code>Quot.sound</code>"
   },
   {
+   "level": "kernel",
+   "title": "A wall born at the tape's right edge",
+   "text": "From the right end ... 0 0 (01)^(c+5) 0 0 1 0 1 1 0 1 0 1 0 [C] 1 1 and blank tape, the machine writes a new wall at the 0 0 before the last block and reaches its first anchor HZ (0 L) (a+4) (c+4) 1. This is the birth of all 13 walls with first anchor (n, 297, 1) before step 2·10^9; that the right end reaches this shape is not yet proved.",
+   "where": "<code>birth_edge</code> in <code>lean/Edge.lean</code>; axioms <code>propext</code>, <code>Quot.sound</code>"
+  },
+  {
    "level": "trusted",
    "title": "Census of walls in the blank-tape run",
    "text": "Every start of pass R2 of a zone behind a wall in the first 2·10<sup>10</sup> steps, followed wall by wall: 107 walls, 101 die in one of the proved ways, 1 dies when its counter runs out with first block 1 (not covered), 5 are alive or frozen at the end. Irregular steps between anchors come from a zone with no pairs yet (the tape's right end next to the wall) and from inner walls, which freeze the zone and change its second block when they die.",

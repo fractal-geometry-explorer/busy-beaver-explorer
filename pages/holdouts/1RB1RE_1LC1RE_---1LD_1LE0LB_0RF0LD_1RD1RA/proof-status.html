@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 12 November 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and Collatz-like.</b> At every visit of the left end the tape is a list of blocks <code>a<sup>x0</sup> 110 a<sup>x1</sup> 110 &hellip;</code> (<code>a = 01</code>). A round halves blocks from the left as long as a carry survives and pours the halves into the blocks on the right: a single block x becomes (3x+5)/2 when odd and [x/2&minus;1, 0, x] when even, an odd first block x0 becomes (x0&minus;3)/2. Lean proves that a first block of 1 halts the machine, so it halts if and only if a run of odd rounds starts with x0+3 a power of two (as far as the computed round map is right: it is checked against the machine, not proved). The map has been iterated for 1,000,000 rounds from blank tape, more than 10<sup>94,000</sup> steps, without a halt.</p>
+      <p><b>The question is open, and now exactly a question about an explicit map.</b> At every visit of the left end the tape is a list of blocks <code>a<sup>x0</sup> 110 a<sup>x1</sup> 110 &hellip;</code> (<code>a = 01</code>). A round halves blocks from the left as long as a carry survives and pours the halves into the blocks on the right: a single block x becomes (3x+5)/2 when odd and [x/2&minus;1, 0, x] when even, an odd first block x0 becomes (x0&minus;3)/2. Lean proves every phase of the round for every size and the halts-iff (kernel, <code>lean/Map.lean</code>): the machine halts from blank tape if and only if the orbit of the phase map from A [7] stops, which happens exactly when a first block of 1 appears (away from a few small shapes the map steps raw, which the orbit has not met), i.e. when a run of odd rounds starts with x0+3 a power of two. The proved map ran 6,934,011 rounds on the GMP engine (numbers of 2,183,637 bits) without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -135,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From the left-end configuration <code>E&gt; 0 1 a s &hellip;</code> with first block 1 the machine stops after 21 steps (separator 110) or 29 (separator 110110), whatever the rest of the tape.</p>
         <p class="where"><code>halt1S</code>, <code>halt1D</code> and their <code>_stop</code> lemmas, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The round map and the halts-iff</h3>
+        <p>Every phase of a round is proved for every size: the round start by the parity of the first block, the carry sweeping through each block (even blocks, blocks 0, 2 and 3, an odd block that stops it, the borrow across a patch with no b, the mode after an empty block), the stopped sweep, the drains of a whole group of b's (one trip proved by induction over the blocks for any number of them, then iterated), and the return to the left end. Shapes no rule covers are stepped one machine step at a time, so no invariant is assumed: the machine halts from blank tape if and only if the orbit of <code>next</code> from A [7] (reached at step 120) stops. Axioms: propext, Classical.choice, Quot.sound.</p>
+        <p class="where"><code>halts_iff</code>, <code>lean/Map.lean</code> (with <code>lean/MapTrip.lean</code>, <code>lean/MapRules.lean</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -163,7 +168,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The exact round map for every list</h3>
-        <p>For a fixed parity the round is affine in every block above 16, so the map cuts large blocks down, runs the small tape and its neighbours on the plain machine and extends linearly. It agrees with the plain machine on 6,000 random lists of up to 6 blocks (values up to 70) and with all 1,669 multi-block left-end tapes of the independent accelerated run to 10<sup>400</sup> steps. Checked, not proved.</p>
+        <p>For a fixed parity the round is affine in every block above 16, so the map cuts large blocks down, runs the small tape and its neighbours on the plain machine and extends linearly. It agrees with the plain machine on 6,000 random lists of up to 6 blocks (values up to 70) and with all 1,669 multi-block left-end tapes of the independent accelerated run to 10<sup>400</sup> steps. Checked, not proved. Superseded by the proved map of <code>lean/Map.lean</code>; the two agree on the round starts of the first 20,000 rounds.</p>
         <p class="where"><code>nxt</code> in <code>py/roundmap.py</code>, <code>py/orbit.py</code></p>
       </div>
       <div class="card">
@@ -175,6 +180,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in 1,000,000 rounds</h3>
         <p>The round map iterated from the first left-end tape of the blank-tape run ([0, 0, 2] at step 50) does not halt in 1,000,000 rounds and never leaves the family of lists; at the end the tape holds a number of a's with 314,797 bits, so the machine has made more than 10<sup>94,000</sup> steps. This rests on the computed round map.</p>
         <p class="where"><code>py/orbit.py 1000000</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in 6,934,011 rounds of the proved map</h3>
+        <p>The Lean map, transcribed case for case (<code>tools/sweep/maps/m_1RB1RE_1LC1RE_ZZZ1LD_1LE0LB_0RF0LD_1RD1RA.py</code>, 0 mismatches against the GMP engine in <code>difftest.py</code>, its first 185 states found in order in the plain run from blank tape), ran 49,716,608 map steps on the GMP engine to numbers of 2,183,637 bits: no halt and no raw step.</p>
+        <p class="where"><code>tools/sweep/gmp/gmpmap</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 6.66&middot;10<sup>13,189</sup> steps (accelerated run, best mode)</h3>
@@ -191,7 +201,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Halting would need an exact power of two</h3>
-        <p>Halting means x0+3 is a power of two at the start of a run of odd rounds. If those x0 behave like random numbers the chance is about 2<sup>&minus;n</sup> for n bits; past the rounds already followed they have tens of thousands of bits.</p>
+        <p>Halting means a first block of 1, i.e. x0+3 a power of two at the start of a run of odd rounds (exact by <code>halts_iff</code>). If those x0 behave like random numbers the chance is about 2<sup>&minus;n</sup> for n bits; past the rounds already followed they have hundreds of thousands of bits.</p>
         <p class="where"><code>py/orbit.py</code></p>
       </div>
     </div>
@@ -199,7 +209,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Deciding it means controlling whether x0+3 is ever a power of two along an exponentially growing orbit: a Collatz-like question. The reduction to the round map is computed, not yet proved in Lean (the sweep with its carry and the small-block cases are missing).</p>
+        <p>Not known. By the proved halts-iff, deciding it means controlling whether x0+3 is ever a power of two at the start of an odd run along an exponentially growing orbit: a Collatz-like question.</p>
       </div>
     </div>
   </section>
@@ -207,12 +217,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh
+python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/maprules.py &gt; holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/MapRules.lean
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/run.py 1e100 &gt; /tmp/rounds.txt
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/rounds.py /tmp/rounds.txt
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/orbit.py test 6000
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/orbit.py 3000 /tmp/rounds.txt
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/orbit.py 100000
-gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA 1000000000</code></pre>
+gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA 1000000000
+python3 tools/sweep/gmp/difftest.py m_1RB1RE_1LC1RE_ZZZ1LD_1LE0LB_0RF0LD_1RD1RA</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "reduction",
+ "title": "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA: the round map proved, halts iff its orbit from A [7] stops",
+ "text": "Lean now proves every phase of a round for every size (<code>lean/Map.lean</code>): the start by the parity of the first block, the carry sweeping through the blocks with its small-block cases and the borrow across a patch, the stopped sweep, the drains of a whole group of b's (one drain trip proved by induction over the blocks for any number of them, <code>lean/MapTrip.lean</code>) and the return to the left end. Shapes no rule covers are stepped raw, so the halts-iff needs no assumption: the machine halts from blank tape if and only if the orbit of the phase map from A [7] stops, which is a first block of 1, i.e. a run of odd rounds starting with x0 + 3 a power of two. The proved map, run on the GMP engine, went 6,934,011 rounds (numbers of 2,183,637 bits) without a halt.",
+ "rests": "kernel",
+ "machines": ["1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"]
+}

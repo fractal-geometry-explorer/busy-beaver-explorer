@@ -10,10 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator finds none in 1.9·10<sup>11</sup>.",
-  "<b>Mechanism found, rule of the top level not.</b> Lean proves that it halts exactly when the run reaches F reading 0 or B reading 1 with 0, 1, 0 on its left, and that two other holdouts are this machine in disguise. The run is two counters on the two sides of a small engine, both adding 1 at every count: a binary counter on the left that is wiped and restarted one digit longer when it fills (epochs), and a counter on the right that is never reset. When the right one fills first, its carry eats into runs of 1s in the middle of the tape (a stretch boundary). The moment of the next such carry is predicted from the counters and was confirmed at step 1.83·10<sup>11</sup>. What a carry does once a middle run is used up is not known."
+  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator finds none in 1.9·10<sup>11</sup>, and an exact accelerated simulation (counter jumps, spot-checked against plain simulation) finds none in 1.69·10<sup>34</sup>.",
+  "<b>Mechanism found, rule of the top level observed but not proved.</b> Lean proves that it halts exactly when the run reaches F reading 0 or B reading 1 with 0, 1, 0 on its left, and that two other holdouts are this machine in disguise. The run is two counters on the two sides of a small engine, both adding 1 at every count: a binary counter on the left that is wiped and restarted one digit longer when it fills (epochs), and a counter on the right that is never reset. When the right one fills first (a stretch boundary) its carry rewrites the middle of the tape. The 20 boundaries up to 1.69·10<sup>34</sup> steps are logged: the carry either extends the right counter, shortens the run of 1s next to it by six cells, removes a used-up run, or, when nothing is left there, cuts the low digits off the left counter, so that the next epoch starts shorter (n = 109 → 97, 184 → 175, 217 → 208, 235 → 226, 247 → 235). Which one happens depends on what lies next to Z, but the exact rule, a map between boundaries, is not yet written down."
  ],
  "claims": [
   {
@@ -51,6 +51,12 @@
    "title": "No halt in the first 1.9·10<sup>11</sup> steps",
    "text": "<code>tools/c/tmrun.c</code> runs 190,000,000,000 steps without a halt (14 minutes); the last epoch starts at step 181,730,486,093 with n = 91.",
    "where": "<code>tmrun T 190000000000 at F L 100000</code>, <code>py/epochs_1.9e11.txt</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "No halt in the first 1.69·10<sup>34</sup> steps (exact accelerated simulation)",
+   "text": "<code>py/jumper/jumper.py</code> runs the machine count by count with <code>c/seg.c</code> and jumps over the long stretches where only the two counters move. Before each jump it simulates 2,000 counts directly and checks that between consecutive events only L's 3-cell digits and Z's digits change, each by exactly +1. It then measures, on the machine itself, the steps of one count for every case that occurs: k trailing ones of L (0 ≤ k &lt; m), and a carry of Z that stops at digit i with value v. Each case is run from a configuration built by writing L and Z into the tape, and the result must be exactly L+1, Z+1. Additivity (steps = L part + Z part − base) is checked on 26 further counts (the first and last count of the jump and 24 random values), and the step total is then summed in exact integers. Jumps stop 8 counts before either counter fills, so every boundary and every epoch end is simulated directly. In the longrun job each jump is also spot-checked: the first 20,000 counts after the jump start are simulated plainly and must give exactly the predicted tape, head and state (131 checks to 4.2·10<sup>31</sup>, all exact). Epoch start steps agree with plain simulation through 1.82·10<sup>11</sup>. 133 epochs, the last starting at step 8,463,167,925,217,893,797,877,720,102,794,813 with n = 325; no halt anywhere in the directly simulated parts. Heuristic, not exhaustive: that the counts inside a jump behave like the measured cases (and so do not halt) is checked at the sampled values only. 10 minutes on one core.",
+   "where": "<code>SEG=/tmp/seg python3 py/jumper/jumper.py py/jumper/start.json 1e34 out.txt</code>, <code>py/boundaries_1.7e34.txt</code>"
   },
   {
    "level": "kernel",
@@ -114,8 +120,14 @@
   },
   {
    "level": "heuristic",
+   "title": "Every stretch boundary to 1.69·10<sup>34</sup> steps",
+   "text": "The accelerated run logs the tape between L and Z (the middle), Z's layout (w = 4-cell word, b = 1-cell bit, [..] = cells between digits that the count never touches) and the right end whenever it changes. There are 20 boundaries. In each the carry out of Z does one of four things: it extends Z into the right end (6 times); it shortens the run of 1s just right of Z's low digits by six cells (1<sup>22</sup> → 1<sup>16</sup> → 1<sup>10</sup> earlier, then 1<sup>10</sup> → 1<sup>4</sup> and 1<sup>13</sup> → 1<sup>7</sup>); it removes a gap that has become too short (1<sup>7</sup>010, or 1<sup>4</sup>01 next to more material), after which Z is that much longer; or, when the material next to Z is only 1<sup>4</sup>01 or nothing, it cuts the low digits off L (7 digits five times, 2 digits twice), turns them into new middle material, and the next epoch starts with n smaller by 3, 9 or 12. Once (n = 253) the middle went the other way, into L and Z. <table><tr><th>epoch n</th><th>step</th><th>what Z's carry did</th></tr><tr><td>64</td><td>7.05·10<sup>9</sup></td><td>Z extended into the right end; middle unchanged</td></tr><tr><td>67</td><td>1.71·10<sup>10</sup></td><td>middle rewritten: Z's low word moves left of the runs, leaving 1<sup>10</sup>0101 between it and the next Z digit</td></tr><tr><td>91</td><td>1.83·10<sup>11</sup></td><td>that run: 1<sup>10</sup> → 1<sup>4</sup> (six cells)</td></tr><tr><td>109</td><td>1.34·10<sup>13</sup></td><td>run 1<sup>4</sup> too short: the low 7 digits of L are cut and become middle material; engine one cell left; next epoch n = 97</td></tr><tr><td>124</td><td>1.79·10<sup>14</sup></td><td>Z extended</td></tr><tr><td>127</td><td>3.44·10<sup>14</sup></td><td>two gaps merge: [1<sup>13</sup>010101<sup>9</sup>010] w [1<sup>4</sup>01] b → [1<sup>13</sup>010101<sup>2</sup>]</td></tr><tr><td>148</td><td>3.97·10<sup>16</sup></td><td>1<sup>13</sup> → 1<sup>7</sup> (six cells)</td></tr><tr><td>166</td><td>2.46·10<sup>18</sup></td><td>gap [1<sup>7</sup>010] removed: Z is one block of words</td></tr><tr><td>184</td><td>1.42·10<sup>20</sup></td><td>nothing next to Z: L cut by 7 digits; next epoch n = 175</td></tr><tr><td>202</td><td>5.30·10<sup>21</sup></td><td>Z extended</td></tr><tr><td>205</td><td>1.05·10<sup>22</sup></td><td>gap [1<sup>7</sup>010] removed</td></tr><tr><td>217</td><td>2.15·10<sup>23</sup></td><td>nothing next to Z: L cut by 7 digits; next epoch n = 208</td></tr><tr><td>235</td><td>8.81·10<sup>24</sup></td><td>gap [1<sup>4</sup>01]: L cut by 7 digits; next epoch n = 226</td></tr><tr><td>244</td><td>7.63·10<sup>25</sup></td><td>Z extended</td></tr><tr><td>247</td><td>1.44·10<sup>26</sup></td><td>gaps [1<sup>4</sup>01] twice: L cut by 7 digits; next epoch n = 235</td></tr><tr><td>253</td><td>7.50·10<sup>26</sup></td><td>the middle is taken in: 3 digits join L (80 → 83), the rest and the first gap become 7 low words of Z; engine 11 cells left</td></tr><tr><td>283</td><td>5.16·10<sup>29</sup></td><td>Z extended</td></tr><tr><td>286</td><td>1.03·10<sup>30</sup></td><td>one gap [1<sup>4</sup>01] removed; L cut by 2 digits; next epoch n = 283</td></tr><tr><td>301</td><td>3.40·10<sup>31</sup></td><td>last gap removed; L cut by 2 digits; next epoch n = 298</td></tr><tr><td>325</td><td>8.47·10<sup>33</sup></td><td>Z extended</td></tr></table> Between cuts n rises by 3 per epoch and the epoch length doubles.",
+   "where": "<code>py/boundaries_1.7e34.txt</code> (lines STRUCT, LSB, NEWB, EPOCH), <code>py/jumper/jumper.py</code>"
+  },
+  {
+   "level": "heuristic",
    "title": "The tape: binary counters in 3-cell digits, unary registers in the middle",
-   "text": "At a typical moment the left part is a list of binary numbers written with digits 000 and 111, each section starting with a 111 and separated from the next by a single 0; the sections are incremented like the digits of one mixed-radix counter (the rightmost section, next to where the head works, changes every ~850 steps, the leftmost once per count of the epoch). To their right sit long runs of 1s separated by single 0s (e.g. 1^13, 1^18, 1^22), which change only at the stretch boundaries (1^22 became 1^16, then 1^10), and the right counter Z (above). So the run is two counters racing, with the runs of 1s in the middle as slow digits above Z; the tracker's name for the class is \"shift-overflow counter\". The rule for what happens when a middle run is used up (the middle was rewritten at step 1.7·10<sup>10</sup>) has not been found.",
+   "text": "At a typical moment the left part is a list of binary numbers written with digits 000 and 111, each section starting with a 111 and separated from the next by a single 0; the sections are incremented like the digits of one mixed-radix counter (the rightmost section, next to where the head works, changes every ~850 steps, the leftmost once per count of the epoch). To their right sit long runs of 1s separated by single 0s (e.g. 1^13, 1^18, 1^22), which change only at the stretch boundaries (1^22 became 1^16, then 1^10), and the right counter Z (above). So the run is two counters racing, with the runs of 1s in the middle as slow digits above Z; the tracker's name for the class is \"shift-overflow counter\". What happens when a middle run is used up is listed boundary by boundary in the claim above.",
    "where": "<code>tmrun ... every</code>, snapshots"
   },
   {
@@ -133,7 +145,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Halting needs the pattern 0, 1, 0 left of a leftward D (proved). Inside a stretch the left part holds only 3-cell digits 000/111 and single 0 separators, so the pattern can only come from a carry into the middle that moves material with isolated 1s (the right side is full of them) to the left of the engine. Those carries are now predictable in time (see the race above), but what they write is not known, so there is no argument either way. <b>Next step (5 December 2026).</b> Decode the map between stretches: what a carry into the middle writes there and the size of the new Z. In closed form it would allow a residue argument on where <code>0 1 0</code> can appear left of a leftward D, and would settle all five machines of the family at once.",
+   "text": "Not known. Halting needs the pattern 0, 1, 0 left of a leftward D (proved). Inside a stretch the left part holds only 3-cell digits and single 0 separators, so the pattern can only come from a boundary, where the carry moves material between the middle and L. All 20 boundaries to 1.69·10<sup>34</sup> steps are now simulated directly and none halts. Five times the carry cut 7 digits of L into middle material, and those digits are L's current low bits, so what the middle holds next depends on the value of L at the cut: the map between boundaries mixes the two counters' values, not only their lengths. <b>Next step (7 December 2026).</b> Write the boundary types above as a map on (n, the middle material, Z's layout and value) and check it against the log; then follow the map instead of the machine, and test whether a cut can ever leave 0 1 0 left of a leftward D.",
    "where": ""
   },
   {
@@ -150,15 +162,16 @@
   "python3 holdouts/1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF/py/family.py check",
   "./tmrun 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF 190000000000 at F L 100000 > fl.txt",
   "gcc -O2 -o /tmp/seg holdouts/1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF/c/seg.c",
-  "SEG=/tmp/seg python3 holdouts/1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF/py/counters.py table fl.txt"
+  "SEG=/tmp/seg python3 holdouts/1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF/py/counters.py table fl.txt",
+  "cd holdouts/1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF/py/jumper && SEG=/tmp/seg python3 jumper.py start.json 1e34 /tmp/boundaries.txt"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "1.9·10<sup>11</sup> steps",
-    "text": "No halt in the C simulator."
+    "level": "heuristic",
+    "value": "1.69·10<sup>34</sup> steps",
+    "text": "No halt in an exact accelerated simulation, spot-checked against plain simulation (plain C simulation: 1.9·10<sup>11</sup>)."
    },
    {
     "level": "native",
@@ -230,11 +243,22 @@
     ]
    },
    {
+    "id": "boundaries",
+    "eyebrow": "Found 7 December 2026",
+    "heading": "What happens at a boundary",
+    "html": [
+     "<p>A simulator that jumps over the long stretches where only the two counters move (and simulates every boundary directly) runs this machine to 1.69·10<sup>34</sup> steps in ten minutes. Before each jump it measures, on the machine itself, how many steps each kind of count takes, so the step counts stay exact; spot checks against plain simulation all agree.</p>",
+     "<p>There are 20 boundaries in that range. At each one Z's carry does one of four things. It extends Z into the right end. It shortens the run of 1s next to Z by six cells. It removes a run that has become too short. Or, when nothing is left next to Z, it cuts the low digits off the left counter and turns them into new middle material, so that the next epoch is shorter (n drops by 3 to 12).</p>",
+     "<table><tr><th>epoch n</th><th>step</th><th>what Z's carry did</th></tr><tr><td>64</td><td>7.05·10<sup>9</sup></td><td>Z extended into the right end; middle unchanged</td></tr><tr><td>67</td><td>1.71·10<sup>10</sup></td><td>middle rewritten: Z's low word moves left of the runs, leaving 1<sup>10</sup>0101 between it and the next Z digit</td></tr><tr><td>91</td><td>1.83·10<sup>11</sup></td><td>that run: 1<sup>10</sup> → 1<sup>4</sup> (six cells)</td></tr><tr><td>109</td><td>1.34·10<sup>13</sup></td><td>run 1<sup>4</sup> too short: the low 7 digits of L are cut and become middle material; engine one cell left; next epoch n = 97</td></tr><tr><td>124</td><td>1.79·10<sup>14</sup></td><td>Z extended</td></tr><tr><td>127</td><td>3.44·10<sup>14</sup></td><td>two gaps merge: [1<sup>13</sup>010101<sup>9</sup>010] w [1<sup>4</sup>01] b → [1<sup>13</sup>010101<sup>2</sup>]</td></tr><tr><td>148</td><td>3.97·10<sup>16</sup></td><td>1<sup>13</sup> → 1<sup>7</sup> (six cells)</td></tr><tr><td>166</td><td>2.46·10<sup>18</sup></td><td>gap [1<sup>7</sup>010] removed: Z is one block of words</td></tr><tr><td>184</td><td>1.42·10<sup>20</sup></td><td>nothing next to Z: L cut by 7 digits; next epoch n = 175</td></tr><tr><td>202</td><td>5.30·10<sup>21</sup></td><td>Z extended</td></tr><tr><td>205</td><td>1.05·10<sup>22</sup></td><td>gap [1<sup>7</sup>010] removed</td></tr><tr><td>217</td><td>2.15·10<sup>23</sup></td><td>nothing next to Z: L cut by 7 digits; next epoch n = 208</td></tr><tr><td>235</td><td>8.81·10<sup>24</sup></td><td>gap [1<sup>4</sup>01]: L cut by 7 digits; next epoch n = 226</td></tr><tr><td>244</td><td>7.63·10<sup>25</sup></td><td>Z extended</td></tr><tr><td>247</td><td>1.44·10<sup>26</sup></td><td>gaps [1<sup>4</sup>01] twice: L cut by 7 digits; next epoch n = 235</td></tr><tr><td>253</td><td>7.50·10<sup>26</sup></td><td>the middle is taken in: 3 digits join L (80 → 83), the rest and the first gap become 7 low words of Z; engine 11 cells left</td></tr><tr><td>283</td><td>5.16·10<sup>29</sup></td><td>Z extended</td></tr><tr><td>286</td><td>1.03·10<sup>30</sup></td><td>one gap [1<sup>4</sup>01] removed; L cut by 2 digits; next epoch n = 283</td></tr><tr><td>301</td><td>3.40·10<sup>31</sup></td><td>last gap removed; L cut by 2 digits; next epoch n = 298</td></tr><tr><td>325</td><td>8.47·10<sup>33</sup></td><td>Z extended</td></tr></table>",
+     "<p>The cut digits are the current low bits of L, so the middle after a cut depends on L's value at that moment. That is the part that still has to be written as a map before the halting pattern can be ruled out.</p>"
+    ]
+   },
+   {
     "id": "open",
     "eyebrow": "Why it is open",
     "heading": "What would settle it",
     "html": [
-     "<p>A halt needs the pattern <code>0 1 0</code> to the left of a leftward D. Inside a stretch the left part is only 3-cell digits and single blanks, so the pattern cannot appear there; it could only be brought over by a carry of Z into the middle. Those carries now come at predictable times (the race above), but what they write is not yet known. With that rule the run would become a map on a few numbers (the middle runs, Z's size and value, k) and could be checked for the pattern; until then there is no heuristic either way.</p>"
+     "<p>A halt needs the pattern <code>0 1 0</code> to the left of a leftward D. Inside a stretch the left part is only 3-cell digits and single blanks, so the pattern cannot appear there; it could only be brought over by a carry of Z into the middle. Those carries now come at predictable times (the race above), and what they write is logged to 1.69·10<sup>34</sup> steps (above), but not yet as a closed rule. With that rule the run would become a map on a few numbers (the middle runs, Z's size and value, k) and could be checked for the pattern; until then there is no heuristic either way.</p>"
     ]
    },
    {
@@ -242,7 +266,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> Decode the map between stretches: what a carry into the middle writes there and the size of the new Z. In closed form it would allow a residue argument on where <code>0 1 0</code> can appear left of a leftward D, and would settle all five machines of the family at once.</p>"
+     "<p><b>Next step (7 December 2026).</b> Write the boundary types as a map on (n, the middle material, Z's layout and value) and check it against the log to 1.69·10<sup>34</sup>; then follow the map instead of the machine, and test whether a cut can ever leave <code>0 1 0</code> left of a leftward D.</p>"
     ]
    },
    {
@@ -258,6 +282,6 @@
   ]
  },
  "family": "One machine and its shadow, 3-cell binary counters (G12 family 3a)",
- "summary": "Family 3a: T, its shadow M1 and M3 (T started in B) are one machine (Lean); two counters race on the two sides of an engine: a left binary counter restarted one digit longer when full, and a right counter (base 4 and bits) that is never reset and whose overflow eats into unary runs in the middle; next overflow predicted and confirmed at 1.83e11; halts iff F0/B1 meets 0 1 0 (Lean); open.",
+ "summary": "Family 3a: T, its shadow M1 and M3 (T started in B) are one machine (Lean); two counters race on the two sides of an engine: a left binary counter restarted one digit longer when full, and a right counter (base 4 and bits) that is never reset and whose overflow eats into unary runs in the middle; next overflow predicted and confirmed at 1.83e11; exact accelerated run to 1.69e34 logs 20 boundaries (extend Z, shorten a run by 6, drop a run, or cut L's low digits); halts iff F0/B1 meets 0 1 0 (Lean); open.",
  "decision": "open"
 }

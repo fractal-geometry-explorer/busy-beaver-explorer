@@ -95,4 +95,34 @@ def CounterLemmaK : Prop := ∀ B, InvStar B → ∃ n B', 0 < n ∧ EpochN n B 
 theorem not_halts_of_counter_lemmaK (h : CounterLemmaK) : ¬ HaltsFromBlank :=
   not_halts_of_inv' InvStar 11 _ base12 inv_B12 h
 
+
+/-! ## The two-epoch candidate `InvC`
+
+The window-avoidance analysis found that no one-epoch property tried so far is closed: unusual counters leave the
+real shape for an epoch or two and come back. The candidate that survives all tests (adversarial hill climbs
+included) is checked over two epochs. The counter is pure, starts with `Pre`, has total excess 17, and `S` of all
+tokens but the last 17 is at most `C`; the top 17 tokens are arbitrary. -/
+
+def excessT : List Tok → Int
+  | [] => 0
+  | t :: w => t.weight + excessT w
+
+def invC (C : Nat) (w : List Tok) : Bool :=
+  Pre.isPrefixOf w && excessT w == 17 && sOK C (w.take (w.length - 17))
+
+def InvC (C : Nat) (B : Tape) : Prop := ∃ w : List Tok, invC C w = true ∧ B = app (enc w) blank
+
+theorem inv_B12C : InvC 2000 (app B12 blank) := by
+  refine ⟨Pre ++ f12 ++ I0, by decide +kernel, ?_⟩
+  have : enc (Pre ++ f12 ++ I0) = B12 ++ [false] := by decide +kernel
+  rw [this, ← app_app]
+  simp only [app_cons, app_nil, cons_false_blank]
+
+/-- Open: `InvC 2000` comes back after two epochs (tested; worst `S` after two epochs 204). -/
+def CounterLemma2 : Prop := ∀ B, InvC 2000 B → ∃ B', EpochN 2 B B' ∧ InvC 2000 B'
+
+theorem not_halts_of_counter_lemma2 (h : CounterLemma2) : ¬ HaltsFromBlank :=
+  not_halts_of_inv' (InvC 2000) 11 _ base12 inv_B12C
+    (fun B hB => by obtain ⟨B', h1, h2⟩ := h B hB; exact ⟨2, B', by decide, h1, h2⟩)
+
 end H128426
