@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC: no halt in 2.7*10^39 steps, three more restructures",
+ "text": "With its words interned by content and a cache per pivot, the exact chain2 simulator runs 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC without a halt to 2.7*10^39 steps (from 2.8*10^16) and finds restructures at about 5.354*10^23, 7.508*10^31 and 5.912*10^38 steps, after those at 2.119*10^12 and 2.948*10^15. The tape grows by a factor of about 1.3 per epoch (1428 cells at the last restructure); the epoch lengths grow irregularly. Tapes still equal plain C simulation wherever compared.",
+ "rests": "trusted computation (exact accelerated simulation, every assumed response checked; tapes compared with plain C simulation)",
+ "machines": ["1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"]
+}

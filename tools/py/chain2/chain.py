@@ -41,25 +41,47 @@ class NeedRho(Exception):
 
 # ---------------- ropes ----------------
 K_EMPTY, K_SYM, K_CAT, K_POW = 0, 1, 2, 3
+P1 = (1 << 61) - 1; P2 = (1 << 89) - 1; B1 = 1000003; B2 = 998244353
+
+def _geo(r, n, P):
+    """1 + r + ... + r^(n-1) mod P"""
+    tot, cur, rp = 0, 1, r   # tot: sum of the first k terms so far, cur = r^k
+    # binary method: S(a+b) = S(a) + r^a S(b)
+    res = 0; resp = 1; sb = 1; pb = r  # sb = S(2^i), pb = r^(2^i)
+    while n:
+        if n & 1:
+            res = (res + resp * sb) % P; resp = resp * pb % P
+        sb = sb * (1 + pb) % P; pb = pb * pb % P; n >>= 1
+    return res
+
 class Ropes:
+    """hash-consed words.  Words are interned by their CONTENT (two polynomial hashes and the length), not by their
+    structure, so two different trees for the same word get one id and share every memo entry."""
     def __init__(s):
         s.kind = [K_EMPTY]; s.a = [0]; s.b = [0]; s.n = [0]; s.len = [0]; s.ix = {}
-    def _mk(s, key, kind, a, b, n, ln):
+        s.h1 = [0]; s.h2 = [0]; s.p1 = [1]; s.p2 = [1]
+    def _mk(s, key, kind, a, b, n, ln, h1, h2, p1, p2):
         i = s.ix.get(key)
         if i is None:
             i = len(s.kind); s.ix[key] = i
             s.kind.append(kind); s.a.append(a); s.b.append(b); s.n.append(n); s.len.append(ln)
+            s.h1.append(h1); s.h2.append(h2); s.p1.append(p1); s.p2.append(p2)
         return i
-    def sym(s, q): return s._mk(('s', q), K_SYM, q, 0, 1, 1)
+    def sym(s, q):
+        return s._mk((q + 1, q + 1, 1), K_SYM, q, 0, 1, 1, q + 1, q + 1, B1, B2)
     def cat(s, x, y):
         if x == 0: return y
         if y == 0: return x
-        return s._mk(('c', x, y), K_CAT, x, y, 1, s.len[x] + s.len[y])
+        h1 = (s.h1[x] * s.p1[y] + s.h1[y]) % P1; h2 = (s.h2[x] * s.p2[y] + s.h2[y]) % P2
+        ln = s.len[x] + s.len[y]
+        return s._mk((h1, h2, ln), K_CAT, x, y, 1, ln, h1, h2, s.p1[x] * s.p1[y] % P1, s.p2[x] * s.p2[y] % P2)
     def pow(s, x, n):
         if n == 0 or x == 0: return 0
         if n == 1: return x
         if s.kind[x] == K_POW: return s.pow(s.a[x], s.n[x] * n)
-        return s._mk(('p', x, n), K_POW, x, 0, n, s.len[x] * n)
+        h1 = s.h1[x] * _geo(s.p1[x], n, P1) % P1; h2 = s.h2[x] * _geo(s.p2[x], n, P2) % P2
+        ln = s.len[x] * n
+        return s._mk((h1, h2, ln), K_POW, x, 0, n, ln, h1, h2, pow(s.p1[x], n, P1), pow(s.p2[x], n, P2))
     def sym_of(s, r, i):
         """symbol number i of rope r"""
         while True:

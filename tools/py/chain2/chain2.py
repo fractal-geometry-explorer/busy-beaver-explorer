@@ -70,6 +70,14 @@ class Engine:
     def build(s, b):
         if getattr(s, 'b', None) == b:
             s.rebuild_keep(); return
+        # keep the learned tables of every pivot used so far: some epochs alternate between two pivots
+        if not hasattr(s, 'cache'): s.cache = {}
+        if getattr(s, 'b', None) is not None and hasattr(s, 'Rs'):
+            s.cache[s.b] = (s.R, s.nodes, s.ninfo, s.memo, s.core_rho, s.Rs)
+        if b in s.cache and len(s.cache) <= 8:
+            s.R, s.nodes, s.ninfo, s.memo, s.core_rho, s.Rs = s.cache[b]; s.b = b
+            s.rebuild_keep(); s.log('cut: b=%d at t=%d (cached)' % (b, s.t)); return
+        if len(s.cache) > 8: s.cache = {}
         s.b = b; w = s.w
         s.R = Ropes()
         s.nodes = {}; s.ninfo = []
