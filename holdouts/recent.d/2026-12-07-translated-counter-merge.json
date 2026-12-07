@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "progress",
+ "title": "The translated counter's merge in Coq, first pieces",
+ "text": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: Coq proofs, on busycoq's translated-counter section, of the merge of a walker with the old counter's remains. The first half holds for a walker in any state. For the second half, a frozen lone walker is on the tape a TDig counter with its digits paired one place over, and busycoq's restart chain then runs for it; this is proved for walkers whose re-paired digits end in Dm (both last-token cases). The 22-to-52 merge's walker fits; walkers with a pending carry at the bottom and remains with a D3 digit are not covered yet.",
+ "rests": "Coq (busycoq BB6 69c20cb, closed under the global context)",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+ ]
+}

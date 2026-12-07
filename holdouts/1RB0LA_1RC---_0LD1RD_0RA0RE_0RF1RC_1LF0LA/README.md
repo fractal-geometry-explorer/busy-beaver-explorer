@@ -222,6 +222,28 @@ Tools in `higher/` (`sim2.cpp` = `busycoq/epochsim.cpp` plus starting from any c
   the first mark is at least 40 away, and the merge of a lone counter of any state with the remains. The merge is the
   one hard piece.
 
+## The merge in Coq (7 December 2026)
+
+`busycoq/merge/` (check: `sh busycoq/merge/check_merge.sh /path/to/busycoq`, about 12 minutes; every theorem is
+closed under the global context). It builds on busycoq's Section Gen with the holdout's own `exhaust` (nine zeros,
+`EXT1 = 0 0 1^4`) and without TM1's merge-word hypotheses (`mkTCGenH.py`); all 32 remaining Gen hypotheses are
+proved for this machine in `HoldRules.v`.
+
+- **First half** (`HoldMerge.v`, `merge_half`, `merge_half_m1`): a walker in any state meets the erased remains of an
+  old counter (no D3 digit, `Zl D1` or `1^7` tail), the remains count to their maximum, drop into trail blocks and are
+  swept back into marks; the walker is left frozen, its nearest mark at least 12 zeros away.
+- **Re-pairing** (`HoldMerge2.v`, `lone_repair`): on the tape, a frozen lone walker is a TDig counter with its tokens
+  paired one place over, plus one last token. When that token is a 2 (last digit D0 or D2) busycoq's restart chain runs
+  for the TDig top as for a lone one (`restart_tp`), and when it is a 3 a one-zero-longer variant does (`rs3`,
+  `restart3_tp`). If the re-paired digits end in Dm, the walker resumes as a TDig counter: `frozen_restart`
+  (to `W' ++ [D2]`, low digit D2) and `frozen_restart3` (to `W' ++ [D3]`, low digit D0). `merge_lone` is the whole
+  merge for the first case.
+- **The real merges** (`frozen_walkers.json`, frozen walkers read from the run): the 22 -> 52 walker fits
+  `frozen_restart` (`Example f116`), but that epoch's remains contain a D3, which the first half does not cover yet.
+  The 7 -> 22, 52 -> 115 and 115 -> 238 walkers end with a pending carry (a D3 in the last two digits); simulation
+  shows them restarting as TDig counters too, by a rule not yet proved. Still open: those walkers, remains with a
+  D3 digit or a `Zl D3` tail, and walkers whose re-paired digits end in D0, D1 or D2.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html)
