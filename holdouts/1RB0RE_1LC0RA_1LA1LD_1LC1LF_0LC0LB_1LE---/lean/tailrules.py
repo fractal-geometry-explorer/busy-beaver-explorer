@@ -13,8 +13,9 @@ left over and T the tail.  These rules hold for every tape R right of what they 
   - a block of t + 3 >= 3 ones: `push2`, two more blocks of one 1 and the block loses 3;
   - an empty block (`0 0`): `zero2`;
   - the end of the tape (j >= 1): `ones2`; j = 0 is `end_e2` of Rules.lean;
-  - a last block of two ones: `two2` (j >= 1), `two0` (j = 0).
-  The remaining case, a block of two ones with more blocks after it, is not covered (Map.lean).
+  - a last block of two ones: `two2` (j >= 1), `two0` (j = 0);
+  - a block of two ones, then a block of t + 3 >= 3 ones: `twopush`.
+  The remaining case, a block of two ones followed by a block of 0, 1 or 2 ones, is not covered (Map.lean).
 """
 import os
 import sys
@@ -42,6 +43,10 @@ RULES = [
     ("two2", "0^inf D> 0 1 (10)^k 1 1 0 1 (01)^j 0 1 1 0^inf",
      "0^inf F> 0 1 1 (11)^k 1 0 1 1 1 1 (11)^j 0 1 1 1 1 1 1 0^inf",
      "Two ones left and a tail of j + 1 blocks `0 1` and a last block `0 1 1`: 2k + 3 ones and blocks 2j + 4, 6."),
+    ("twopush", "0^inf D> 0 1 (10)^k 1 1 (01)^j 0 1 1 0 1 1 1 (1)^t R",
+     "0^inf F> 0 1 1 (11)^k 1 0 1 1 1 1 1 1 (11)^j 0 1 0 1 0 (1)^t R",
+     "Two ones left, the tail starts with j blocks `0 1`, a block `0 1 1` and a block of t + 3 ones: 2k + 3 ones "
+     "and blocks 2j + 6, 1, 1, t (7 December 2026)."),
     ("two0", "0^inf D> 0 1 (10)^k+1 1 1 0 1 1 0^inf", "0^inf F> 0 1 (11)^k+1 0 1 1 1 1 0 1 0 1 0 1 0^inf",
      "Two ones left and the tail `0 1 1`: 2k + 3 ones and blocks 4, 1, 1, 1."),
 ]

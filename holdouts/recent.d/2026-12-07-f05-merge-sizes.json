@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "negative",
+ "title": "F05: no size ordering between the two drifts joined at a merge",
+ "text": "A halt of the F05 family needs the two drifts around a vanishing block to nearly cancel. On the 203 merges of the run of 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA--- to 10^300 steps (and 366 more on three other machines of the family to 10^200), their size ratio is spread from 10^-3.5 to 10^3.4 around 1, the newer drift is the smaller in 61 of 114, and the closest merges already cancel to 10^-2.4 of the larger drift. So no size ordering keeps the sum away from 0; the F05 plan stays a cancellation question of Collatz type (py/merge_sizes.py).",
+ "rests": "computation",
+ "machines": [
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---",
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---",
+  "1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA"
+ ]
+}

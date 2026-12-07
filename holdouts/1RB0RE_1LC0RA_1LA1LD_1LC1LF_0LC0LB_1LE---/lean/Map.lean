@@ -7,15 +7,15 @@ import TM.MapOrbit
 A tail is a list of blocks, `enc [u₀, u₁, …] = 0 1^u₀ 0 1^u₁ … 0^inf`, and `PS M (enc T)` is a phase start.  `phi`
 is the phase map: from `PS M (enc T)` the machine reaches `PS M' (enc T')` whenever `phi (M, T) = some (M', T')`
 (`phi_sound`).  It is defined for every tail except one shape: two ones left over (M = 1 mod 3, possibly after
-blocks were taken in by `d_merge`) and the tail starting with blocks of one 1, then a block of two ones that is not
-the last block.  There `phi` is `none`, meaning *not covered*, not *halts*: every halt of the machine lies in that
+blocks were taken in by `d_merge`) and the tail starting with blocks of one 1, then a block of two ones followed by a
+block of 0, 1 or 2 ones (a block of two ones followed by a longer block is `d_twopush`, added 7 December 2026).  There `phi` is `none`, meaning *not covered*, not *halts*: every halt of the machine lies in that
 shape (no other case halts), so
 
 * `not_halts_of_covered`: if the orbit of `phi` from `PS(9, [])` (step 36 from blank tape) never leaves the covered
   tails, the machine does not halt.
 
-That condition is not proved: it is a statement about the residues mod 3 along the orbit (Python: no uncovered tail
-in the first 30,000 phases).
+That condition is not proved: it is a statement about the residues mod 3 along the orbit. Before `d_twopush` was
+added it was false: the orbit from PS(9, []) met the shape `1^j 2 6` at phase 471,729 (`py/phimap.py`).
 -/
 
 namespace H103424
@@ -65,6 +65,7 @@ def end2r (k j : Nat) : List Nat → Option (Nat × List Nat)
   | [0] => endOnes k j
   | 0 :: y :: R => some (2 * k + 3, (2 * j + 6 + y) :: R)
   | [2] => endTwo k j
+  | 2 :: y :: R => if 3 ≤ y then some (2 * k + 3, (2 * j + 6) :: 1 :: 1 :: (y - 3) :: R) else none
   | x :: R => if 3 ≤ x then some (2 * k + 7, List.replicate (j + 2) 1 ++ (x - 3) :: R) else none
 
 /-- The end of a phase with two ones left over, on the wall of k pairs. -/
@@ -145,7 +146,13 @@ theorem end2r_sound (k j : Nat) (r : List Nat) (M' : Nat) (T' : List Nat) (h : e
     · simp [end2r] at h
     · rcases R with _ | ⟨y, R⟩
       · exact endTwo_sound k j M' T' h
-      · simp [end2r] at h
+      · by_cases hy : 3 ≤ y
+        · obtain ⟨t, rfl⟩ : ∃ t, y = t + 3 := ⟨y - 3, by omega⟩
+          simp only [end2r, show 3 ≤ t + 3 from by omega, ite_true, Option.some.injEq, Prod.mk.injEq] at h
+          obtain ⟨rfl, rfl⟩ := h
+          have := d_twopush k j t (enc R)
+          simpa [enc] using this
+        · simp [end2r, hy] at h
     · simp only [end2r, show 3 ≤ x + 1 + 1 + 1 from by omega, ite_true, Option.some.injEq,
         Prod.mk.injEq] at h
       obtain ⟨rfl, rfl⟩ := h

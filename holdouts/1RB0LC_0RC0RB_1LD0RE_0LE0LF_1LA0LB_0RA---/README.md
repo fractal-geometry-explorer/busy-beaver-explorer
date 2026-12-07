@@ -265,6 +265,25 @@ the family never halts; it is not a smaller question. Two screens on this machin
 So the open question is a cancellation question of Collatz type, as the first four passes concluded; a proof along
 the F05 plan would have to control the sizes of the drifts made at merges and births, not their residues.
 
+### No size ordering at merges (sixth pass, 7 December 2026)
+
+Since a halt at a merge is a near-cancellation d_l + d_r of the two drifts around the block that runs out, the one
+non-residue route left was a size ordering: if one of the two were always much smaller than the other (say the newer
+one), the sum could never come near 0. `py/merge_sizes.py` measures it on the 203 sum-type merges of the run to
+10^300 steps, and on three more machines of the family to 10^200 (115, 132 and 119 merges for
+`1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---`, `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---` and
+`1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA`). There is no ordering:
+
+- the signs are as expected (d_l < 0 < d_r in 201 of 203 here, 363 of 366 on the other three);
+- log10 |d_r|/|d_l| runs from -3.5 to +3.4 with median -0.07, a bell around 0 (52 of 203 within a quarter of a
+  decade of equal size), and the same shape on the other three machines;
+- of the 114 merges whose two drifts have different ages, the newer one is the smaller in 61: a coin;
+- the closest merges already cancel to 10^-2.4, 10^-1.7 and 10^-1.5 of the larger drift.
+
+So the two drifts at a merge have comparable sizes, and how close their sum
+comes to 0 is spread smoothly: the same cancellation question as before, with no ordering to exclude it. This
+closes item 47 of leads-50-20261207 (lower odds) as a negative result; the F05 plan stays in the orbit tier.
+
 ## What is established
 
 | level | claim | where |

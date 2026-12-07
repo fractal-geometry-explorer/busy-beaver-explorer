@@ -118,6 +118,25 @@ None closes. Each reaches a halting configuration in its abstraction, which says
 - Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4).
 - Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..8; n = 9 not finished in 150 s.
 
+## Does the run meet its mirror twin's? (7 December 2026)
+
+`1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---` is this table mirrored and started in state E, and DeepMind's step map
+is the same for both, word for word (`holdouts/DEEPMIND_NEW_REDUCTIONS.md`). If one run ever reached a configuration
+of the other, at any two times, the two runs would agree from then on and the two halting questions would be one.
+`py/orbitmeet.py` (with `c/orbitmeet.c`) tests this on events that depend on the configuration only (the head in
+state C with nothing but 0 at or left of it), so a shared configuration would give shared events from then on:
+
+- to 2·10^11 steps of each run (16,601 and 15,333 events), no event configuration of one run equals one of
+  the other (64-bit hashes of the whole word, compared across all pairs of times);
+- the right ends differ for good: in each run the last 3000 cells of the word are the same at every event from about
+  2·10^8 steps on (from event 570 of 2,012 for this machine and event 484 of 1,933 for the twin, to 3·10^9 steps),
+  although the right end keeps growing, and the two frozen words differ from the 39th cell from the end on.
+
+So the two runs carry two different right-end words that stay the same while the tape grows, and as long as that
+holds they cannot meet. Proving that the right end only ever grows by the same pattern would make "the twins never
+share a configuration" a theorem; it would not decide either machine. This closes item 49 of
+leads-50-20261207 (lower odds) as a negative result: the two questions stay separate.
+
 ## Where a halt can come from
 
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
