@@ -279,4 +279,23 @@ theorem count2 (r j v : Nat) (hv : v < 3) (P R : Tape) :
   have h1234 := steps_seq trans h123 h4
   exact steps_congr trans (by omega) h1234
 
+theorem cfix2 (Y W : Tape) :
+    steps 8 ⟨app [false, false] Y, app (zw 2) W, .D⟩ = some ⟨Y, app [false, false] (app (zw 3) W), .D⟩ := rfl
+
+/-- The other late-regime count: lowest right-counter word 1 becomes 3 (right counter +2), left counter +1.
+A count adds 2 to the right counter, so its lowest word is always 1 or 3 here, and `count2` and `count1`
+between them cover every count of the late regime that does not overflow the right counter. -/
+theorem count1 (r : Nat) (P R : Tape) :
+    steps (2 * r + 38)
+      ⟨app [false] (rep r [true] (app [false, false, false] P)), app [false] (app [false] (app (zw 1) R)), .D⟩ =
+      some ⟨rep (r + 1) [false] (app [true, true, true] P), app [false] (app [false] (app (zw 3) R)), .D⟩ := by
+  have h1 := tbeat (rep r [true] (app [false, false, false] P)) (app (zw 1) R)
+  have h2 := zturn 1 (by omega) (app [true, true] (rep r [true] (app [false, false, false] P))) R
+  have h3 := carry (r + 2) P (app (zw 2) R)
+  have h4 := cfix2 (rep (r + 1) [false] (app [true, true, true] P)) R
+  have h12 := steps_seq trans h1 h2
+  have h123 := steps_seq trans h12 h3
+  have h1234 := steps_seq trans h123 h4
+  exact steps_congr trans (by simp [tz]; omega) h1234
+
 end H51101
