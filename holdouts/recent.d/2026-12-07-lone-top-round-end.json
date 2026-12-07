@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "proof",
+ "title": "The end of every lone-top round in Coq; any gaps of 7 or more are not enough",
+ "text": "For 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA, busycoq/RoundEnd.v proves, with no axioms, that the last descent of a round (the full lone counter 2^N 1 on a trail on blank tape, any N) leads to the restart tape every round starts from, with the new packet stack given exactly; the prediction matches the jump simulation in the first 8 rounds. It needed a recut of busycoq's translated-counter theory, whose descent lemmas otherwise depend on busycoq's own exhaust rule, false for this machine. It also refutes a conjecture from random tests: a packet stack with all gaps of 7 or more can make a round halt (gaps 21262 and 353: halt 1,872,281 steps after the restart, plain simulation), so a round invariant must tie each gap to the counter it meets.",
+ "rests": "Coq 8.18.0 for RoundEnd.v (axiom-free); plain simulation for the halting stacks; jump simulation for the 8-round comparison",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA"
+ ]
+}
