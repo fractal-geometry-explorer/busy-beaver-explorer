@@ -272,8 +272,7 @@ run of three zero words rightwards (which justifies cutting such runs to three, 
 four). (4) Once D is all zeros, 35 of the fronts clear and `21` moves up one word per send. So the clean-up after
 every transient ends with a clean block or with exactly one travelling `2 1`, for every width. Left for a proof:
 composing the window passes of `lean/Window.lean` into bounces (checks 2 to 4 are now `lean/Block.lean` and
-`lean/Cleanup.lean`; the end counter's cycle and 9 arrival cases are `lean/Endc.lean`), the closed form (E-mode's 243-bounce cycle and L's 3·2^w
-law), and the travel-time margin.
+`lean/Cleanup.lean`; the end counter's cycle and 9 arrival cases are `lean/Endc.lean`), the closed form (E-mode's 243-bounce cycle; L's 3·2^w law is now `lean/Lmode.lean`), and the travel-time margin.
 
 **What this changes.** `nonhalting_of_transients` cannot be used: its hypothesis fails at w = 36 (in the model). A
 non-halting proof now needs (1) the closed form above in Lean (the E-mode odometer and L's law), (2) the clean-up as a
@@ -365,6 +364,11 @@ starts a transient that the steady words do not describe:
   and in D alike, so the window never depends on the block. The schedule (in A-mode, t hands I to the block in state
   C, which makes E-sends, only from t = 0 and restores t = 0 on the way back; every other value makes A-sends or
   none) is read off this table by the generator, not yet stated as one Lean theorem.
+* `lean/Lmode.lean` (by hand, kernel): **L's law**, `epoch_L`. L as a binary number in its four phases (`fA`,
+  `fB`, `fA'`, `fB'` of `bin n v`); whatever the tape right of the seam does on each bounce (`RB s R R'`: entered in
+  s, it hands the head back to L in B or D), from the flip of width w (`Lf w`) the first 3·2^w bounces are entered
+  in A and the next 3·2^w in E, and then L is at the flip of width w + 1. Stated for any invariant `P k R` of the
+  right side that each bounce keeps.
 * `lean/Blank.lean`: the halting configurations (only F reading 0 halts), no halt in 10^7 steps.
 
 No `sorry`; `#print axioms nonhalting_of_transients` lists only `propext`, `Classical.choice`, `Quot.sound` and the
