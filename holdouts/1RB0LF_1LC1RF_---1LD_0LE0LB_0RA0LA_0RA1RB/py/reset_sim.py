@@ -33,9 +33,90 @@ import collections
 UNTESTED = {'P-no-z', 'free-empty', 'Pm-norest', 'P-into-D', 'end-partial'}
 
 LAST_EVENTS = []
+PHASE_START = None   # if set, called as PHASE_START(stack, C) at the start of every phase (halt_check.py distance)
 
 
 class Odd(Exception): pass
+
+def run_phase(stack, R, events):
+    """One phase: the cursor starts at the right end with partial -1 and R bounces (counter + 1).  Changes
+    stack in place; returns the bounces left, the partial, and the digits emitted (runs, in order)."""
+    p=-1; out=[]
+    def emit(v,k):
+        if k<=0: return
+        if out and out[-1][0]==v: out[-1][1]+=k
+        else: out.append([v,k])
+    while stack and R>0:
+        top=stack[-1]; t=top[0]
+        if t=='X':
+            m=min(top[1],R); p+=3*m; R-=m; top[1]-=m
+            if top[1]==0: stack.pop()
+        elif t=='Z':
+            if len(stack)==1:
+                events.append(('lead',R))   # the leading z is eaten with R bounces left
+            R-=1; emit(p+5,1); p=-1; stack.pop()
+        elif t=='D':
+            d,k=top[1],top[2]
+            f=0 if p!=-1 else min(k,R//(d-1))
+            if f>0:
+                emit(3*d-2,f); R-=f*(d-1); top[2]-=f
+                if top[2]==0: stack.pop()
+            else:  # split one copy into z + x^(d-2)
+                top[2]-=1
+                if top[2]==0: stack.pop()
+                stack.append(['Z'])
+                if d>2: stack.append(['X',d-2])
+        elif t=='P':
+            R-=1; stack.pop(); r=0
+            while stack and stack[-1][0] in ('X','D'):
+                if stack[-1][0]=='X': r+=stack.pop()[1]
+                else:
+                    events.append(('P-into-D',stack[-1][1])); d=stack[-1][1]
+                    if d==2: break
+                    stack[-1][2]-=1
+                    if stack[-1][2]==0: stack.pop()
+                    stack.append(['Z']); stack.append(['X',d-2])
+            if stack and stack[-1][0]=='Z': stack.pop()
+            elif stack and stack[-1][0]=='P':
+                # P meets an older park P2: close the digit P2 was eating, leave the stretch down to the
+                # next older park untouched, and let that park carry on with its stored partial
+                events.append(('P-on-P',)); R+=1   # this bounce is not counted
+                stack.pop(); r2=0
+                while stack and stack[-1][0]=='X': r2+=stack.pop()[1]
+                if stack and stack[-1][0]=='P':
+                    # a third park right under: carry on from it as an ordinary cursor
+                    events.append(('P-on-P-on-P',)); stack.pop(); p=p+r+r2+2
+                    continue
+                if not stack or stack[-1][0]!='Z': raise Odd(('no z under P-on-P',stack,p,r,r2,[list(o) for o in out],R))
+                stack.pop()
+                emit(p+r+r2+4,1)
+                raw=[]
+                while stack and stack[-1][0] not in ('P','Pm'): raw.insert(0,stack.pop())
+                b=0
+                if stack and stack[-1][0]=='P':
+                    while raw and raw[0][0]=='X': b+=raw.pop(0)[1]
+                digs=[]
+                if stack and stack[-1][0]=='Pm':
+                    digs.append([2,1]); events.append(('P-on-P-resume-Pm',))
+                elif stack: events.append(('P-on-P-resume-P',))
+                else: events.append(('P-on-P-end',)); p = -1   # the partial went into the digit
+                for it in raw:
+                    if it[0]=='Z': digs.append([2,1])
+                    elif it[0]=='X':
+                        if not digs or digs[-1][1]!=1: raise Odd(('X after run',raw))
+                        digs[-1][0]+=it[1]
+                    elif it[0]=='D': digs.append([it[1],it[2]])
+                for v,k in reversed(digs): emit(v,k)
+                if stack:
+                    t2=stack.pop()[0]
+                    p = b if t2=='P' else -1
+                continue
+            else: events.append(('P-no-z',stack[-1][0] if stack else None))
+            p+=r+5
+        elif t=='Pm':
+            R-=1; p+=4; stack.pop()
+    return R, p, out
+
 
 def reset_runs(mid):
     """mid: runs [(d,k)] strictly between the leading 1 and the trigger 1 (spatial order)."""
@@ -48,80 +129,8 @@ def reset_runs(mid):
     LAST_EVENTS = events   # kept when an Odd is raised
     while True:
         phases+=1
-        R=C+1; p=-1; out=[]
-        def emit(v,k):
-            if k<=0: return
-            if out and out[-1][0]==v: out[-1][1]+=k
-            else: out.append([v,k])
-        while stack and R>0:
-            top=stack[-1]; t=top[0]
-            if t=='X':
-                m=min(top[1],R); p+=3*m; R-=m; top[1]-=m
-                if top[1]==0: stack.pop()
-            elif t=='Z':
-                if len(stack)==1:
-                    events.append(('lead',R))   # the leading z is eaten with R bounces left
-                R-=1; emit(p+5,1); p=-1; stack.pop()
-            elif t=='D':
-                d,k=top[1],top[2]
-                f=0 if p!=-1 else min(k,R//(d-1))
-                if f>0:
-                    emit(3*d-2,f); R-=f*(d-1); top[2]-=f
-                    if top[2]==0: stack.pop()
-                else:  # split one copy into z + x^(d-2)
-                    top[2]-=1
-                    if top[2]==0: stack.pop()
-                    stack.append(['Z'])
-                    if d>2: stack.append(['X',d-2])
-            elif t=='P':
-                R-=1; stack.pop(); r=0
-                while stack and stack[-1][0] in ('X','D'):
-                    if stack[-1][0]=='X': r+=stack.pop()[1]
-                    else:
-                        events.append(('P-into-D',stack[-1][1])); d=stack[-1][1]
-                        if d==2: break
-                        stack[-1][2]-=1
-                        if stack[-1][2]==0: stack.pop()
-                        stack.append(['Z']); stack.append(['X',d-2])
-                if stack and stack[-1][0]=='Z': stack.pop()
-                elif stack and stack[-1][0]=='P':
-                    # P meets an older park P2: close the digit P2 was eating, leave the stretch down to the
-                    # next older park untouched, and let that park carry on with its stored partial
-                    events.append(('P-on-P',)); R+=1   # this bounce is not counted
-                    stack.pop(); r2=0
-                    while stack and stack[-1][0]=='X': r2+=stack.pop()[1]
-                    if stack and stack[-1][0]=='P':
-                        # a third park right under: carry on from it as an ordinary cursor
-                        events.append(('P-on-P-on-P',)); stack.pop(); p=p+r+r2+2
-                        continue
-                    if not stack or stack[-1][0]!='Z': raise Odd(('no z under P-on-P',stack,p,r,r2,[list(o) for o in out],R))
-                    stack.pop()
-                    emit(p+r+r2+4,1)
-                    raw=[]
-                    while stack and stack[-1][0] not in ('P','Pm'): raw.insert(0,stack.pop())
-                    b=0
-                    if stack and stack[-1][0]=='P':
-                        while raw and raw[0][0]=='X': b+=raw.pop(0)[1]
-                    digs=[]
-                    if stack and stack[-1][0]=='Pm':
-                        digs.append([2,1]); events.append(('P-on-P-resume-Pm',))
-                    elif stack: events.append(('P-on-P-resume-P',))
-                    else: events.append(('P-on-P-end',)); p = -1   # the partial went into the digit
-                    for it in raw:
-                        if it[0]=='Z': digs.append([2,1])
-                        elif it[0]=='X':
-                            if not digs or digs[-1][1]!=1: raise Odd(('X after run',raw))
-                            digs[-1][0]+=it[1]
-                        elif it[0]=='D': digs.append([it[1],it[2]])
-                    for v,k in reversed(digs): emit(v,k)
-                    if stack:
-                        t2=stack.pop()[0]
-                        p = b if t2=='P' else -1
-                    continue
-                else: events.append(('P-no-z',stack[-1][0] if stack else None))
-                p+=r+5
-            elif t=='Pm':
-                R-=1; p+=4; stack.pop()
+        if PHASE_START: PHASE_START(stack, C)
+        R, p, out = run_phase(stack, C+1, events)
         if not stack and R>0:
             if p>=0:
                 # the cursor ate the leading z inside a P merge and kept a partial p: D reaches the left end with

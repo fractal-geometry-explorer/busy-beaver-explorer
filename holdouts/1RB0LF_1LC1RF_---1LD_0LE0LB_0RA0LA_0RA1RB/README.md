@@ -247,6 +247,37 @@ This decides nothing yet. It proves each reset the orbit goes through, one at a 
 stops. A decision needs an argument that the orbit stays in the covered cases forever, and so never reaches a
 halting list.
 
+## Looking for an invariant (7 December 2026)
+
+To decide the machine with the Lean map, one would need a property of the digit lists that holds after every reset
+and keeps each later reset inside the cases the map covers. The search for one found no such property. Here is why.
+
+**The lists.** After reset i the list is mostly long runs of level digits 3^k + 1, with a few other digits between
+them. Each reset moves every digit eaten whole from d to 3d - 2, one level up. The last ten or so runs, where the
+parks happen, are rearranged each time: run lengths change, and new digits off the ladder appear (`py/reset_sim.py`).
+
+**How close the orbit comes to a halt.** Every halt seen in small lists comes after a bottom park, where a phase's
+counter runs out exactly on the bounce that eats the leading z (`halt_check.py lists`). For a phase with counter C,
+let u be the number of bounces it would need to reach and eat the leading z. A bottom park is C + 1 = u.
+`python3 py/halt_check.py distance 700` computes both numbers for each of the 3,766 phases of resets 2 to 700:
+
+- Both numbers grow about 8-fold per reset. The closest approach is |C + 1 - u| = 10^-3.3 · C, at reset 485. That
+  is about what 3,766 independent random tries would give.
+- C + 1 - u is evenly spread mod 2, 3, 4, 9 and 27. Counters are always odd (2D - 1), but no parity or other
+  congruence keeps C + 1 - u away from 0.
+
+So halting from the blank tape comes down to an exact equation, C + 1 = u, between two numbers that have about
+0.9·i decimal digits at reset i. With no congruence ruling it out, the equation looks like a Collatz-type
+coincidence, just as in other cryptids. No invariant of the usual kinds (sizes, residues, the shape of the runs)
+can exclude it.
+
+**What does hold.** Small changes to the orbit's lists stay covered: 4,240 random changes of one run's digit or
+count, in resets 15 to 120, never leave the covered cases. Random tails do not: replacing the last few digits with
+random ones gives a phase that emits nothing in 6,477 of 6,540 tries. So the orbit's tail is far from random in one
+way: every phase's counter is at least about 1.38 times the bounces it needs to emit its first digit (resets 2 to
+150; the ratio reaches 10^0.14 at resets 15 and 52 and goes no lower). That inequality looks like something an
+invariant could prove. Even with it, the bottom-park equation above would remain.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/explainer.html`](../../pages/holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/explainer.html)
@@ -256,5 +287,6 @@ halting list.
 
 - Show that the margin (above) never reaches 1 along the orbit, or find where it does. Step counts for the reset
   map would also give a step bound for the 2,999 resets.
-- Show that the orbit stays in the cases `resetMap` covers: an invariant of the digit lists after each reset (the
-  levels 3^k + 1 and how parks stack up), proved for every reset, would decide the machine.
+- Show that the orbit stays in the cases `resetMap` covers. The equation C + 1 = u (above) has no visible
+  obstruction, so this probably needs a new idea, or the machine is a cryptid. The inequality "every phase emits a
+  digit" may be provable on its own.

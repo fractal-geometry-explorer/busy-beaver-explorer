@@ -10,7 +10,15 @@ them after a bottom park (540 lists with a bottom park do not halt).
 `orbit SECONDS`: follows the orbit from the blank tape with reset_sim.py and lists the smallest margins: the
 number of bounces left when the leading z is eaten (a bottom park needs exactly 1).  The margin is the last digit of
 the reset's result plus 1; it is above 10^6 from reset 10 on.
+
+`distance N`: for every phase of resets 2..N of the orbit, the counter C and the number u of bounces the phase
+would need to eat the leading z (run with an unlimited counter).  A bottom park is C + 1 = u exactly.  Prints the
+closest approach, |C + 1 - u| relative to C, and the residues of C + 1 - u mod 2, 3, 4, 9 and 27, which come out
+evenly spread: no congruence keeps the orbit away from a bottom park.  `distance 700`: 3,766 phases, closest
+|C + 1 - u| / C = 10^-3.30 (reset 485).
 """
+import copy
+import math
 import collections
 import itertools
 import os
@@ -60,7 +68,49 @@ def orbit(seconds):
     print("margins below 10^k, k = 1..12:", [sum(1 for m, _ in marg if m < 10 ** k) for k in range(1, 13)])
 
 
+def distance(n):
+    big = 10 ** 6000   # far above any counter of resets up to 2,000
+    rec = []
+
+    def hook(stack, C):
+        ev = []
+        try:
+            S.run_phase(copy.deepcopy(stack), big, ev)
+        except S.Odd:
+            rec.append((C, None))
+            return
+        lead = [e[1] for e in ev if e[0] == 'lead']
+        rec.append((C, big - lead[0] + 1 if lead else None))
+
+    S.PHASE_START = hook
+    runs = S.parse("1 4 3")
+    best, kinds = (0.0, None), collections.Counter()
+    mods = {m: collections.Counter() for m in (2, 3, 4, 9, 27)}
+    for i in range(2, n + 1):
+        runs, _ = S.simple(runs)
+        rec.clear()
+        runs, ph, ev = S.reset_runs(runs[1:-1])
+        for C, u in rec:
+            if u is None:
+                kinds["leading z not eaten (P-on-P at the end)"] += 1
+                continue
+            d = C + 1 - u
+            kinds["bottom park" if d == 0 else ("parks first" if d < 0 else "eats the leading z")] += 1
+            for m in mods:
+                mods[m][d % m] += 1
+            if d and C > 0 and math.log10(abs(d)) - math.log10(C + 1) < best[0]:
+                best = (math.log10(abs(d)) - math.log10(C + 1), i)
+    S.PHASE_START = None
+    print(f"resets 2..{n}: {sum(kinds.values())} phases:", dict(kinds))
+    print(f"closest approach: |C + 1 - u| / (C + 1) = 10^{best[0]:.2f} at reset {best[1]}")
+    for m in mods:
+        print(f"C + 1 - u mod {m}:", [mods[m][r] for r in range(m)])
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "distance":
+        distance(int(sys.argv[2]))
+        sys.exit(0)
     if sys.argv[1] == "lists":
         sys.exit(0 if lists(int(sys.argv[2]), int(sys.argv[3])) else 1)
     orbit(float(sys.argv[2]))

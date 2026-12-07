@@ -113,6 +113,12 @@
   },
   {
    "level": "heuristic",
+   "title": "No congruence keeps the orbit from a bottom park",
+   "text": "For each phase of resets 2 to 700 (3,766 phases), let C be its counter and u the bounces it would need to eat the leading z; a bottom park is C + 1 = u. Both grow about 8-fold per reset. The closest approach is |C + 1 &minus; u| = 10<sup>&minus;3.3</sup>&middot;C (reset 485), about what chance gives, and C + 1 &minus; u is evenly spread mod 2, 3, 4, 9 and 27. So halting from blank comes down to an exact equation between two numbers with about 0.9&middot;i decimal digits at reset i, with no visible obstruction, a Collatz-type question. Observed, not proved.",
+   "where": "<code>python3 py/halt_check.py distance 700</code> (2 minutes)"
+  },
+  {
+   "level": "heuristic",
    "title": "No halt in the first 1.69&times;10<sup>15</sup> steps of an accelerated run",
    "text": "Observed, not proved: the accelerated simulator <code>rsim.py</code> ran 1.69&times;10<sup>15</sup> steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.13&times;10<sup>10</sup> steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 2,254 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.",
    "where": "<code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code>"
@@ -132,7 +138,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Open. It halts exactly when B reads a 0 with a 0 on its left (<code>0 B&gt;0</code>, then C reads 0). The Lean reset map covers every reset the orbit has met so far, but some digit lists the orbit has not met halt in a reset. Deciding it needs an argument that the orbit stays in the covered cases forever.",
+   "text": "Open. It halts exactly when B reads a 0 with a 0 on its left (<code>0 B&gt;0</code>, then C reads 0). The Lean reset map covers every reset the orbit has met so far, but some digit lists the orbit has not met halt in a reset. Deciding it needs an argument that the orbit stays in the covered cases forever. No invariant of sizes or residues rules out the bottom-park equation along the orbit (see the claim above), so a decision probably needs a new idea.",
    "where": ""
   }
  ],

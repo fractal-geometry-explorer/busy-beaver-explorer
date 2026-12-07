@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB: halting comes down to an exact equation",
+ "text": "Along the orbit of 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB, a halt needs a phase counter C to equal exactly the bounces u that phase needs to reach the leading digit. In 3,766 phases of resets 2 to 700 both numbers grow about 8-fold per reset, the closest approach is 10^-3.3 of C, and C + 1 - u is evenly spread mod 2, 3, 4, 9 and 27. No congruence or size invariant rules a halt out, so the question looks Collatz-like. Empirical.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB"
+ ]
+}
