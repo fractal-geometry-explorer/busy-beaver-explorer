@@ -349,6 +349,32 @@
    "title": "Simplify the 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB reduction proof",
    "author": "Vis Virial",
    "date": "2026-12-01"
+  },
+  "128": {
+   "title": "BB6 EQUIVALENT 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA WITH 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA",
+   "author": "fractal-geometry-explorer (this repository)",
+   "date": "2026-12-05",
+   "kind": "equivalence",
+   "file": "verify/Eqv_Doubling*.v"
+  },
+  "129": {
+   "title": "BB6 EQUIVALENT 1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD WITH 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---",
+   "author": "fractal-geometry-explorer (this repository)",
+   "date": "2026-12-05",
+   "kind": "equivalence",
+   "file": "verify/Eqv_R04*.v"
+  },
+  "130": {
+   "title": "BB6 NONHALT 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---",
+   "author": "fractal-geometry-explorer (this repository)",
+   "date": "2026-12-06"
+  },
+  "131": {
+   "title": "BB6 EQUIVALENT 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- WITH 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+   "author": "fractal-geometry-explorer (this repository)",
+   "date": "2026-12-06",
+   "kind": "equivalence",
+   "file": "verify/Eqv_F03*.v"
   }
  },
  "machines": {
@@ -7351,7 +7377,15 @@
       ]
      }
     }
-   }
+   },
+   "prs": [
+    {
+     "n": 130,
+     "claim": "nonhalting",
+     "file": "verify/H112769_*.v",
+     "ours": true
+    }
+   ]
   },
   "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB": {
    "tracker": {

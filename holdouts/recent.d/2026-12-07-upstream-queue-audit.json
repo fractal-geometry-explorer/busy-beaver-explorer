@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "progress",
+ "title": "Upstream queue audit: every formally proved decision is merged in busycoq or in one of our open pull requests",
+ "text": "Of the 113 holdouts decided here, 97 are merged in busycoq's BB6 branch and 10 are in open busycoq pull requests (ours: #120, the halt of 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC, and #130, the Coq port of the Lean proof that 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- never halts). The other six halt by exact or outside computation and have no closed formal proof anywhere yet. No decision rests on Lean alone, so nothing is waiting for a Coq port; the three Lean halts-iff pairs are in #128, #129 and #131. external.json now lists #128 to #131. Details: holdouts/UPSTREAM_QUEUE.md.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC",
+  "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---"
+ ]
+}

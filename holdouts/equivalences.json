@@ -21,7 +21,7 @@
    ],
    "label": "F10 doubling pair",
    "how": "The first runs the second's run with every block of ones doubled; both round trips are one map on lists of block lengths.",
-   "rests": "Lean kernel (F10.halts_iff)",
+   "rests": "Lean kernel (F10.halts_iff); also Coq (Eqv_Doubling.v, busycoq PR #128, open)",
    "date": "2026-11",
    "src": "holdouts/F10-doubling/README.md"
   },
@@ -33,7 +33,7 @@
    ],
    "label": "R04 pair",
    "how": "Both run on one tape with a third symbol (a mark where one has 1 and the other 0); a 3-cell closed tape language shows a mark is read only where the two agree.",
-   "rests": "Lean kernel (R04.halts_iff); also Coq (Eqv_R04.v)",
+   "rests": "Lean kernel (R04.halts_iff); also Coq (Eqv_R04.v, busycoq PR #129, open)",
    "date": "2026-12-05",
    "src": "holdouts/R04-pair/README.md"
   },
@@ -45,7 +45,7 @@
    ],
    "label": "F03 pair",
    "how": "DeepMind's word-run reductions of the two machines are the same text and the same macro step stepMacro; each machine halts exactly when the orbit of stepMacro reaches none.",
-   "rests": "Lean kernel on DeepMind's library with Mathlib (halts_iff_pair)",
+   "rests": "Lean kernel on DeepMind's library with Mathlib (halts_iff_pair); also Coq (Eqv_F03.v, busycoq PR #131, open)",
    "date": "2026-12-05",
    "src": "tools/deepmind/wordrun/f03/README.md"
   },
