@@ -65,6 +65,12 @@
   },
   {
    "level": "kernel",
+   "title": "One sweep, for any even number of counters",
+   "text": "With the marker <code>10</code> or <code>00</code> active and any even number of counters behind it (a first counter, any list of pairs, a last counter, every count at least 1), the head in F at the right end makes one full sweep and is back in F at the right end, with the tape the pieces leave. Five pieces (start, one counter going left, the turn at either marker, one pair going right, finish) are proved by symbolic simulation; the sweep follows by induction on the list of pairs. Checked by Lean's kernel, axioms propext and Quot.sound only. The rules with 2, 4 and 6 counters below are instances with exact step counts. Odd numbers of counters, and the events where a counter reaches 3, are not covered.",
+   "where": "<code>sweep10</code>, <code>sweep00</code>, <code>lean/SweepAll.lean</code>; pieces in <code>lean/Pieces.lean</code> (written by <code>py/pieces.py</code>)"
+  },
+  {
+   "level": "kernel",
    "title": "Sweeps with 2, 4 and 6 counters, for every length",
    "text": "<code>L (01)^a+1 10 (01)^b+1 0 (01)^c+1 0 F&gt; 0^inf</code> becomes <code>L (01)^a 00 (01)^b+1 0 (01)^c+3 0 F&gt; 0^inf</code> in 4b+4c+22 steps, and <code>L (01)^a+1 00 (01)^b+1 0 (01)^c+1 0 F&gt; 0^inf</code> becomes <code>L (01)^a+1 10 (01)^b 0 (01)^c+3 0 F&gt; 0^inf</code> in 4b+4c+20 steps, for every a, b, c and every tape L. Checked by Lean's kernel. The same pattern is proved with four counters behind the marker (sweep_k4a, sweep_k4b: the inner counters change by +1 and &minus;1, the last by +2) and with six (sweep_k6a). Odd numbers of counters do not follow this form, and no rule for every k is proved.",
    "where": "<code>sweep_k2a</code>, <code>sweep_k2b</code>, <code>sweep_k4a</code>, <code>sweep_k4b</code>, <code>sweep_k6a</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)"
@@ -145,7 +151,7 @@
     "eyebrow": "Map (7 December 2026)",
     "heading": "A stack of markers",
     "html": [
-     "<p>The counters <code>(01)^n</code> are grouped by markers <code>00</code> and <code>10</code>, and only the rightmost marker is active. In each sweep the counter just right of it and the next one take turns losing one, the counters after them gain and lose one in alternation, and the last counter gains two. Lean now proves the two alternating sweeps for two counters, for every length.</p>",
+     "<p>The counters <code>(01)^n</code> are grouped by markers <code>00</code> and <code>10</code>, and only the rightmost marker is active. In each sweep the counter just right of it and the next one take turns losing one, the counters after them gain and lose one in alternation, and the last counter gains two. Lean now proves one sweep for every even number of counters and every length, by induction on the counters.</p>",
      "<p>When a counter reaches 3 the stack changes: an odd one becomes a new marker, or the active marker is deleted and the one before it takes over; either way a new counter 4 is appended. This model matches 230 of 281 such events in the run; it is observed, not proved.</p>"
     ]
    },
