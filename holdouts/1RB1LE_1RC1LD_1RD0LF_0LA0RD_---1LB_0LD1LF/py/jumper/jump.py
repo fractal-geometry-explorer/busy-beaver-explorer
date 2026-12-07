@@ -1,7 +1,14 @@
 import subprocess,sys,os
 from codec import CODE,INV
 MAXC={'w':'1100','b':'0'}; MINC={'w':'1011','b':'1'}
-def seg(tape,org,head,state,B,maxev,maxsteps=10**13,quiet=1):
+NEARCNT={}; CTX=[]
+def seg(tape,org,head,state,B,maxev,maxsteps=10**13,quiet=1,near=False):
+    if near and os.environ.get('SEGNEAR'):
+        r=subprocess.run([os.environ['SEGNEAR'],tape,str(org),str(head),state,str(B),str(maxev),str(maxsteps),str(quiet)],capture_output=True,text=True,env=dict(os.environ,NEAR='1'))
+        for l in r.stderr.split('\n'):
+            if l.startswith('CTX'): CTX.append(l)
+            elif l.strip(): k,v=l.split(); NEARCNT[k]=NEARCNT.get(k,0)+int(v)
+        return r.stdout.split()
     o=subprocess.run([os.environ.get('SEG','./seg'),tape,str(org),str(head),state,str(B),str(maxev),str(maxsteps),str(quiet)],capture_output=True,text=True).stdout.split()
     return o  # kind steps state head org tape
 class Cfg:
