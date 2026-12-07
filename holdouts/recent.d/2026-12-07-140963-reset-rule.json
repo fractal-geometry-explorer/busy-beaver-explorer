@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB: a rule for a whole reset, and digit lists that halt",
+ "text": "An empirical rule describes a whole reset of 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB as a cursor that eats the tape word by word, parks when a counter runs out, and is replaced by a new cursor. It reproduces resets 1 to 9. It predicted reset 10 exactly (ending near step 1.84*10^15) before that reset was read off the accelerated simulator, and it matches direct simulation on random small digit lists. Followed from the blank tape, it meets no halt and no case it leaves out in 2,999 resets. It is not proved, and it does not cover every list: some digit lists, such as [1, 2, 8, 3, 6, 8, 1], halt in a reset.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB"
+ ]
+}

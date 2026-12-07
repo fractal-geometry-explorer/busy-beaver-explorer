@@ -6,7 +6,9 @@ digit moves up one level of a base-3 ladder (d becomes 3d - 2), and the resets g
 step 9,477,912 to step 29,332,144,810 (direct simulation), the tenth to about 1.8·10^15 (accelerated run). Nothing
 beyond the generated bounded runs is proved in Lean here; DeepMind's Lean reduction of the machine to a stack system
 is compiled here and decides nothing by itself. Lean (kernel) proves the simple round trip for every digit list
-(`lean/Round.lean`).
+(`lean/Round.lean`). An empirical rule for a whole reset (`py/reset_sim.py`, checked against the real machine on
+resets 1 to 10 and on random small digit lists) follows the orbit through 2,999 resets without a halt; it also
+shows how a halt can happen from other digit lists.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -74,10 +76,11 @@ starts; the resets are not proved.
 tapes from the second on (`py/digits.py`); the simple-phase rule on 289 of the 297 transitions, the others being the
 seven resets above and the first one.
 
-**Heuristic.** Resets 8 to 10 and the level-up rule (below).
+**Heuristic.** Resets 8 to 10, the level-up rule, and the reset rule of `py/reset_sim.py`, which follows the orbit
+through 2,999 resets without a halt (below).
 
-**Open.** Whether it halts. The resets are where anything new happens; the rule for the last few digits of a reset
-is the missing piece.
+**Open.** Whether it halts. The reset rule is empirical, and it is not right for every digit list: some lists that
+the orbit has not met so far halt.
 
 ## Reproduce
 
@@ -87,6 +90,9 @@ python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/gen_rules.py | dif
 gcc -O2 -o /tmp/tmrun tools/c/tmrun.c
 /tmp/tmrun 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB 29340000000 at D L 1000000 | python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/digits.py check   # 2 minutes
 python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/resets.py 300   # resets by rsim (heuristic), 5 minutes
+python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/reset_sim.py check        # reset rule vs resets 1..10
+python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/reset_sim.py chain 600    # orbit, 2,999 resets in 10 minutes
+python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/reset_check.py 1 300 8 5  # vs direct runs, 10 minutes
 ```
 
 ## Accelerated run (13 November 2026)
@@ -139,6 +145,43 @@ DeepMind's cryptids repository has a Lean `HasStackReduction` for this machine (
 status page): the tape as runs of 1s separated by single 0s, four modes. It proves that the run stays in that
 encoding until a halt, so it decides nothing by itself.
 
+## A reset as a map on digit lists (7 December 2026)
+
+`py/reset_sim.py` describes a reset in words of the tape: z = `0101111` and x = `011`, and a digit d >= 2 is
+z x^(d-2) (the leading 1 acts as a digit 2, a bare z). Followed bounce by bounce in direct runs of resets 3 and 5:
+
+- A cursor `0 1` walks left from the right end and eats one word per bounce. It carries a partial p, starting at
+  -1: an x adds 3, and a z emits the digit p + 5 and sets p back to -1. So a digit d that is eaten whole comes out
+  as 3d - 2, the level-up seen in resets 8 and 9.
+- A counter, 2d - 1 for the digit d before the trigger 1, allows that many bounces plus one. When it runs out, the
+  cursor parks: a marker stays on the tape with its partial stored next to it. The rightmost digit D emitted in
+  that phase becomes the new counter, 2D - 1. The other emitted digits go back on the tape and are eaten (and
+  tripled) again by a new cursor.
+- A cursor that meets a park eats what was left of the parked digit in one bounce. When it reaches the left end,
+  the list is [1] + the emitted digits + [counter + 1].
+- Two rarer events show up later in the orbit. A park can meet an older park: then the digit closes, the stretch
+  down to the next park is left as it is, and that park carries on (first at reset 21). And three parks can be in a
+  row (first at reset 229). Their rules were read off small direct runs.
+
+The rule reproduces resets 1 to 9. Run before reset 10 had been read, it predicted reset 10 exactly: 25 runs of
+digits, ending `... 2164912, 4782970, 8076215`. `py/resets.py 1200 1.2e8` (20 minutes) then read the same list off
+`rsim.py`, ending at step 1,837,925,077,378,067. Every case the orbit uses was also checked against a plain C
+simulator (`py/dsim.c`) by `py/reset_check.py`, on random lists `[1, d2, ..., dk, 1]`:
+
+- 239 of 239 random lists match, and 60 of 60 lists chosen to use the rare cases match.
+- The 61 other random lists use cases the rule does not cover (marked untested in the code). For example, a park
+  can meet a marker that has nothing left of it, or a phase can emit no digit. Some of these lists **halt**: for
+  example `[1, 2, 8, 3, 6, 8, 1]` halts after 284,456 steps, and `[1, 7, 4, 5, 1]` after 59,388. So a halt is
+  possible in a reset, at least from lists of this shape.
+
+Followed reset after reset from the blank tape, the rule never meets an untested case in 2,999 resets (10
+minutes). The last list has 9,402 runs, and its largest digit has 2,933 decimal digits. Parks meet older parks 358
+times, and three parks are in a row 3 times.
+
+This is heuristic. The rule is read off runs and not proved: it is exact on everything it was tested on, but it is
+not known to be complete. A decision would need the cases the orbit uses to be proved as tape rules (as
+`lean/Round.lean` does for the simple round trip), and an argument that the orbit never reaches a halting case.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/explainer.html`](../../pages/holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/explainer.html)
@@ -146,5 +189,6 @@ encoding until a halt, so it decides nothing by itself.
 
 ## For later
 
-- Work out the tail of a reset: which digits are merged and into what (the data of resets 5 to 9 are above and in
-  `python3 py/resets.py`). With it, a reset is a map on the digit list, and a simulator can jump whole resets.
+- Prove the bounce rules of `py/reset_sim.py` as tape rules, the way `lean/Round.lean` does for the round trip.
+- Describe the halting lists: which configurations of parks lead to `0 B>0`, and whether the orbit can ever reach
+  one. Step counts for the reset map would also give a step bound for the 2,999 resets.
