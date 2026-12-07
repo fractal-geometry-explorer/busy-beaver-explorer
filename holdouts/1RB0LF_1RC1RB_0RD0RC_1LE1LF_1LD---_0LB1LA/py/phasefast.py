@@ -11,7 +11,7 @@ import ctypes
 import hashlib
 import os
 import sys
-import zlib
+sys.set_int_max_str_digits(0)  # step counts pass 4300 digits near phase 7140
 
 import phasemap as P
 
@@ -71,20 +71,43 @@ def peel(start):
     return j
 
 
+def pack(start):
+    """tape[start:] as (first cell, number of cells, run lengths as uint32 bytes), by c/sweep_fast.c's rle_enc."""
+    n = len(tape) - start
+    if n == 0:
+        return (0, 0, b"")
+    cap = n
+    out = (ctypes.c_uint * cap)()
+    src = (ctypes.c_ubyte * n).from_buffer(tape, start)
+    k = P._lib.rle_enc(src, n, out, cap)
+    first = tape[start]
+    del src
+    return (first, n, bytes(memoryview(out).cast("B")[:4 * k]))
+
+
+def unpack(p):
+    first, n, runs = p
+    buf = bytearray(n)
+    if n:
+        r = (ctypes.c_uint * (len(runs) // 4)).from_buffer_copy(runs)
+        P._lib.rle_dec(r, len(runs) // 4, first, (ctypes.c_ubyte * n).from_buffer(buf))
+    return buf
+
+
 def run(start, k, z, budget):
-    # The cache is keyed by a 256-bit digest of the suffix (blake2b, hashed in place) and keeps the result
-    # zlib-packed (the word is long runs, so about 2% of its size): at 300,000 cells 40 MB instead of 3 GB.  A wrong
-    # hit needs a blake2b-256 collision.  With PHASEFAST_VERIFY=1 each entry also keeps the suffix and every hit is
+    # The cache is keyed by a SHA-1 digest of the suffix (hashed in place) and keeps the result run-length packed
+    # (c/sweep_fast.c; the word is long runs, so a few % of its size).  A wrong hit needs a SHA-1 collision between
+    # two suffixes of equal length.  With PHASEFAST_VERIFY=1 each entry also keeps the packed suffix and every hit is
     # compared with the real one (slower; --compare uses it).
     with memoryview(tape) as mv:
-        h = hashlib.blake2b(mv[start:], digest_size=32).digest()
-        v = bytes(mv[start:]) if VERIFY else None
+        h = hashlib.sha1(mv[start:]).digest()
     key = (h, len(tape) - start, k, z)
+    v = pack(start) if VERIFY else None
     m = memo.get(key)
     if m is not None and m[0][6] <= budget:
-        if VERIFY and zlib.decompress(m[4]) != v:
+        if VERIFY and m[4] != v:
             raise RuntimeError("cache digest collision")
-        tape[start:] = zlib.decompress(m[1])
+        tape[start:] = unpack(m[1])
         return m[0], m[2], m[3], "esc"
     acc = P.ID
     while True:
@@ -95,9 +118,7 @@ def run(start, k, z, budget):
                 return acc, k, z, "budget"
         r = local(start, k, z)
         if r is None:
-            with memoryview(tape) as mv:
-                res = zlib.compress(mv[start:], 1)
-            memo[key] = (acc, res, k, z, zlib.compress(v, 1) if VERIFY else None)
+            memo[key] = (acc, pack(start), k, z, v)
             return acc, k, z, "esc"
         a1, k2, z2, save = r
         if acc[1] + a1[6] > budget:

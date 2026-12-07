@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+sys.set_int_max_str_digits(0)  # step counts pass 4300 digits near phase 7140
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = os.path.join(HERE, "..")
@@ -62,8 +63,9 @@ def main():
                 f"phases whose counter ends in <code>1^2 0^2</code>; the counter's last block <code>1^b 0^3</code> "
                 f"loses one 1 a phase, so events are about a block length apart. The block of 2,522 at phase 801 ran out "
                 f"at phase 3,321 and the event came at 3,324, as predicted; the next, predicted for phase 4,870, came "
-                f"at 4,869, and the next, predicted for 5,175, came at 5,175; the next is due near phase 7,678. 41 phase starts (the first 1,787) have a zero run of "
-                f"length 1 mod 4 in the counter's left part, with no halt.",
+                f"at 4,869, and the next, predicted for 5,175, came at 5,175, and the next, predicted for 7,678, came at 7,678; the merges after it left a last block of 6,423 "
+                f"(phase 7,681), so the next is due near phase 14,100. 109 phase starts (the first 1,787) have a zero run of "
+                f"length 1 mod 4, with no halt; the ones checked sit in the counter's left part.",
         "where": f"<code>results/phases.tsv</code>; README, <i>The phase map</i>"})
     claims.append({
         "level": "open", "title": "Does it halt from blank tape?",
@@ -109,8 +111,8 @@ def main():
         "away. Read off phase 218 (last block 269 cells), this predicted an event at phase 490, and the run found it "
         "there. At phase 801 the last block had 2,522 ones; it reached 2 at phase 3,321, and the event came at phase "
         "3,324, as the rule says. Then the blocks merged again into a last block of 1,542 cells, and the next event "
-        "came at phase 4,869, one phase from the prediction read off phase 3,326, and the one after at phase 5,175, as "
-        "predicted; the next is due near phase 7,678. The exact run reached phase {N} (step {sm['t_text']}) without a halt.</p>",
+        "came at phase 4,869, one phase from the prediction read off phase 3,326, then at phase 5,175 and at phase 7,678, "
+        "both as predicted; the next is due near phase 14,100. The exact run reached phase {N} (step {sm['t_text']}) without a halt.</p>",
         viewer]})
     ex["sections"] = secs
     st["check"] = [c for c in st["check"] if "phasemap" not in c] + [
