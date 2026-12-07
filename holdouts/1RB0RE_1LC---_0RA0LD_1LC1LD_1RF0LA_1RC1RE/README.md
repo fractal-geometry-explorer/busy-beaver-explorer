@@ -103,11 +103,11 @@ The machine halts only when B reads a 1, and Lean proves that the only way there
 
 ## Status
 
-Open. Proved in Lean, kernel only: the halting configurations (`step_none_iff`, `lean/Blank.lean`), no halt in 10,000 steps, the 7 sweep rules (`lean/Rules.lean`), the 11 one-cycle particle rules (`lean/Cycles.lean`), and that every halt from blank tape passes through F reading `0 0 0 1` (`halt_needs_pattern`, `lean/Halt.lean`). With `native_decide`: no halt in 10,000,000 steps. C: no halt in 1,000,000,000 steps (`tools/c/triage.c`), and F never reads `0 0 0` inside the tape in 1.2·10^11 steps (`py/inside000.c`).
+Open. Proved in Lean, kernel only: the halting configurations (`step_none_iff`, `lean/Blank.lean`), no halt in 10,000 steps, the 7 sweep rules (`lean/Rules.lean`), the 11 one-cycle particle rules (`lean/Cycles.lean`), and that every halt from blank tape passes through F reading `0 0 0 1` (`halt_needs_pattern`, `lean/Halt.lean`); also that neither the shapes of the frozen particles (`frozen20_halts`, `lean/Frozen.lean`) nor the timing of emissions against contacts (`resonance_halts`, `lean/Resonance.lean`) can exclude a halt by themselves. With `native_decide`: no halt in 10,000,000 steps. C: no halt in 1,000,000,000 steps (`tools/c/triage.c`), and F never reads `0 0 0` inside the tape in 1.2·10^11 steps (`py/inside000.c`).
 
 ## For later
 
-Write the frozen stretch as a regular language of particles (resting runner in each stage, walls, crystal), prove the gap-0 contact rules with `py/cycles.py`, and prove that one cycle maps the language into itself with no two 0-blocks adjacent. A certificate at the level of single steps would need a checker faster than `TM.CTL.check` (a hash set or a sorted array for the abstract configurations).
+(7 December 2026) A list of particle forms cannot work (see "Frozen-part forms") and neither can a residue of emission times (see "Timing of the halting chain"): the invariant has to keep the gaps of the frozen rows and rule out a resonant row, in which four runners in a row stop at one place. Earlier plan, kept for the record: write the frozen stretch as a regular language of particles (resting runner in each stage, walls, crystal), prove the gap-0 contact rules with `py/cycles.py`, and prove that one cycle maps the language into itself with no two 0-blocks adjacent. A certificate at the level of single steps would need a checker faster than `TM.CTL.check` (a hash set or a sorted array for the abstract configurations).
 
 ## Scripts
 
@@ -119,6 +119,8 @@ Write the frozen stretch as a regular language of particles (resting runner in e
 - `py/rules.py`: writes `lean/Rules.lean` and `lean/Halt.lean`.
 - `py/frozen.py [show]`: writes `lean/Frozen.lean` here and in the twin and mirror folders (a frozen `2 0` that leads to a halt), or prints the run.
 - `py/frozen_scan.c`: runs sweep-start tapes given in block notation and reports which halt (the scans of "Frozen-part forms").
+- `py/resonance.py [show]`: writes `lean/Resonance.lean` here and in the twin and mirror folders (a plain row of frozen walls that halts), or prints the run.
+- `py/plain_scan.c`, `py/stage_scan.c`, `py/emissions.c`: the scans and the emission log of "Timing of the halting chain" (usage in their first lines).
 
 ## Deciders tried (F11, 13 November 2026)
 
@@ -204,6 +206,102 @@ active stretch, which the runner itself put there while crossing older frozen wa
 since walls drift left at 1/2 while the runner moves right at 1). The question is whether two emissions can each fall
 one cycle after a contact at one frozen `2 0`; it looks like an arithmetic question about the gaps, not one about the
 shapes of particles.
+
+## Timing of the halting chain: a plain row of walls halts (7 December 2026)
+
+The section above ends on a hope: the halt needs two emissions, each one cycle after a contact at the same place, so
+perhaps a residue of emission times against runner arrivals (a parity of arrival) excludes that coincidence. It does
+not. This section describes how emissions are timed, then gives a tape made only of a fresh runner and frozen walls
+that halts (Lean, kernel), and the scans and run counts around it.
+
+**How emissions are timed** (computed with the machine; `py/stage_scan.c` and the runs below). Right after an
+emission the tape is `4 2 | frozen part`: the gadget, the new runner, and everything frozen. The runner crosses the
+frozen walls one by one; each wall it crosses becomes active, drifts left at half a block per cycle and reaches the
+gadget, whose absorption emits the next runner and freezes the first one wherever it stands. So the first runner
+stops at about **three times the distance of the first frozen wall**: with a lone wall at gap g (`4 2 D^g w`), it
+stops after 3g + 5 background blocks for a 1-wall and 3g + 7 for a 5-wall, about one block less for each further
+wall it crosses on the way. At that emission the walls it crossed and that are still active freeze again, at about 3/2 of
+their distance from the absorbed wall, and they are the next runner's row. One frozen row therefore decides where the
+next runner stops and what the row after it is.
+
+In these terms the halting chain of "Frozen-part forms" is **four runners in a row stopping at one place**: the
+first freezes fused with a 1-wall (`0`), the second freezes touching it (`2 0`), the third merges with the second in
+the cycle before an emission (`1 0`), the fourth fuses with that 1-wall in the cycle before an emission (`0 0`), and
+the fifth reads `0 0 0 1`.
+
+**A plain row that halts** (Lean, kernel: `resonance_halts`, `lean/Resonance.lean`, written by `py/resonance.py`,
+for this machine, the twin and the mirror). A *plain row* is a fresh runner and frozen walls, nothing else: no fused
+particle, no resting runner. The sweep-start tape
+
+```
+4 2 (4) 5 (3) 5 (2) 1 . 5 (2) 1 . 1 | R          (R: any tape that starts with a 1)
+```
+
+halts after 11,437 steps. One line per emission (`python3 py/resonance.py show` prints every sweep start):
+
+```
+^42(4)5(3)5(2)1.5(2)1.1      the row
+^42(4)5(3)5(2)1(4)1(2)0      cycle 20: the runner is frozen fused with the last 1-wall
+^42(4)5(3)5(6)1(2)20         cycle 40: the next runner stops at the same place: frozen 2 0
+^42(4)5(9)5(3)10             cycle 60: the next merges there: frozen 1 0
+^42(13)5(5)00                cycle 80: the next fuses with that 1-wall: frozen 0 0
+                             cycle 99: the next reaches 0 0, F reads 0 0 0 1, halt
+```
+
+The leading `4 2 (4) 5 (3) 5` comes back at the first three emissions, the emissions are exactly 20 cycles apart,
+and each runner stops where the previous one did: the row is *resonant*, a near fixed point of "cross, refreeze at 3/2,
+absorb the first wall". Every piece of it (the gadget emitting, 1- and 5-walls at small gaps) is among the most
+common things on the tape. So timing alone excludes nothing: a proof has to show that the run never builds a
+resonant row, which is a statement about the arithmetic of the gaps the run produces, not about residues of times.
+
+**Resonant rows are reached from other plain rows** (`py/plain_scan.c`, rows of K walls, the last one a 1, run to the
+halt or 14 emissions):
+
+| walls K | gaps scanned | rows | halting rows | emissions before the halt |
+|---|---|---|---|---|
+| 5 | ≤ 10, 8, 6, 4, 8 | 245,760 | 1 | 4 |
+| 6 | ≤ 12, 10, 8, 8, 6, 8 | 11,796,480 | 9 | 4 (7 rows), 5, 6 |
+| 7 | all ≤ 5 | 5,000,000 | 3 | 4 |
+
+The rows that halt after 5 and 6 emissions spend their first one or two generations making a resonant row: `4 2 (9)
+5 (6) 1 (4) 1 (2) 5 . 1 (4) 1` becomes, at its first emission, `4 2 (8) 5 (6) 1 (4) 1 (2) 5 (6) 1` followed by the old runner (a row that halts after
+4 more emissions, 32 cycles apart), and `4 2 (5) 1 (2) 5 (2) 5 (7) 1 (2) 5 (6) 1` reaches the same chain after two.
+So resonant rows are not Garden-of-Eden configurations of the emission dynamics.
+
+**Stage by stage** (`py/stage_scan.c`: rows `4 2 D^g1 w1 ... D^gK wK D^F 1`, F chosen so that the first runner
+freezes fused with the last 1-wall; then the number of rows that reach each stage):
+
+| walls before the 1-wall | gaps | rows with a frozen fused 0 | frozen 2 0 | frozen 1 0 | halt |
+|---|---|---|---|---|---|
+| 2 | ≤ 30 | 3,025 | 30 | 0 | 0 |
+| 3 | ≤ 24, 20, 20 | 52,008 | 722 | 8 | 0 |
+| 4 | ≤ 24, 20, 16, 14 (half of the rows: index ≡ 0, 1 mod 4) | 431,360 | 6,091 | 103 | 1 |
+
+Each stage passes about 1 to 2% of the rows that reach the one before, which is about what the run shows
+(below). (An earlier version of this scan said a frozen `2 0` never forms from such rows; that was a bug in the
+scanner, which stopped every run before the first emission.)
+
+**In the run** (`py/emissions.c`, every emission, that is every sweep start whose blocks begin `4 2`, to 10^11
+steps; the frozen `1 0` count is the particle-model count of "Frozen-part forms"):
+
+| run | emissions | runner frozen fused with a wall (`0`) | frozen `2 0` | frozen `1 0` |
+|---|---|---|---|---|
+| this machine (start A) | 58,364 | 2,555 | 4 | 0 |
+| twin (start F) | 77,663 | 3,881 | 12 | 0 |
+| mirror (start D) | 53,108 | 1,930 | 6 | 0 |
+
+A fused freeze is common (4 to 5% of emissions); the next runner stopping exactly at it is rare (0.2 to 0.3% of
+those, against about 1.4% in the small plain rows of the scans, whose gaps are smaller); the third stage has not
+happened (22 chances; at the scans' rate of 1 to 2% about 0.3 were expected). So nothing in the counts points to
+an obstruction beyond the rarity of exact coincidences at large gaps.
+
+**What a proof needs now.** Neither the shapes of frozen particles (`frozen20_halts`) nor the timing of emissions
+against contacts (`resonance_halts`) can exclude a halt by themselves. What the run has not done is build a row in
+which four consecutive runners stop at one place. A proof would describe the rows the run produces (the frozen row
+at each emission, as gaps and forms) by an invariant of the refreeze map, gaps about 3/2 of the old ones measured
+from the absorbed wall, strong enough to rule out a 4-step resonance near a 1-wall. The same question in this form
+covers the twin and the mirror, whose runs use the same table.
+
 
 ## Write-only test at the right end (27 November 2026)
 

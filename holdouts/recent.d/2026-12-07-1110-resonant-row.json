@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE, its twin and its mirror: timing does not exclude the halt, a plain row of walls halts",
+ "text": "Each new runner stops at about three times the distance of the first frozen wall, so the halting chain is four runners in a row stopping at one place. Lean (kernel) proves that the plain row <code>4 2 (4) 5 (3) 5 (2) 1 . 5 (2) 1 . 1</code> (a fresh runner and frozen walls, nothing else) halts after 11,437 steps in all three machines: the row is resonant and builds the frozen 0, 2 0, 1 0 and 0 0 one emission after each contact. So no residue of emission times can replace the failed list of frozen forms; a proof has to rule out resonant rows. In 10<sup>11</sup> steps of each run the second stage happened 22 times and the third never.",
+ "rests": "Lean kernel for the halting row; machine runs (py/plain_scan.c, py/stage_scan.c, py/emissions.c) for the scans and counts",
+ "machines": [
+  "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE",
+  "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC",
+  "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---"
+ ]
+}
