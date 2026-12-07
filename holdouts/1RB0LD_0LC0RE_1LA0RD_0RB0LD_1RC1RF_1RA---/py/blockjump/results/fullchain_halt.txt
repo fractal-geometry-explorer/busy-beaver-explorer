@@ -1,0 +1,14 @@
+lowest 0 digits 0, left end '10': calls to overflow 1, HALT t=25276
+lowest 0 digits 0, left end 'blank': calls to overflow 1, no halt in 3e6 steps
+lowest 1 digits 0, left end '10': calls to overflow 1, no halt in 3e6 steps
+lowest 1 digits 0, left end 'blank': calls to overflow 1, no halt in 3e6 steps
+lowest 2 digits 0, left end '10': calls to overflow 2, no halt in 3e6 steps
+lowest 2 digits 0, left end 'blank': calls to overflow 2, no halt in 3e6 steps
+lowest 3 digits 0, left end '10': calls to overflow 3, no halt in 3e6 steps
+lowest 3 digits 0, left end 'blank': calls to overflow 3, no halt in 3e6 steps
+lowest 4 digits 0, left end '10': calls to overflow 3, no halt in 3e6 steps
+lowest 4 digits 0, left end 'blank': calls to overflow 3, no halt in 3e6 steps
+lowest 5 digits 0, left end '10': calls to overflow 3, no halt in 3e6 steps
+lowest 5 digits 0, left end 'blank': calls to overflow 3, no halt in 3e6 steps
+lowest 6 digits 0, left end '10': calls to overflow 6, no halt in 3e6 steps
+lowest 6 digits 0, left end 'blank': calls to overflow 6, no halt in 3e6 steps

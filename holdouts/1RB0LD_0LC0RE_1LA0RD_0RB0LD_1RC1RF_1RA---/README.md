@@ -290,6 +290,13 @@ shows the whole cycle:
   where the chain's protocol breaks; what the head does after such a D or B return, region by region back to the
   engine, is the missing piece of the global statement on the left side.
 
+**The halt is real, and narrow (computed).** On the machine's own tape at that long P2 (2·10^604), with the left
+counter set by hand (`py/fullchain_halt.py`, `py/blockjump/results/fullchain_halt.txt`): with every digit 1 and the
+left end `1 0`, the first of the three calls carries to the left end and the machine **halts 25,276 steps later**;
+the same counter with a blank left end comes back without a halt, and so do the counters that need 2, 3 or 6 calls to
+overflow, with either end (3·10^6 steps each). So the halting tapes exist one change away from the run's own, and
+what keeps the run from them is only the counter's value at its long P2s.
+
 So the open case is now: **a long P2 whose +3 carries through the whole chain to the left end of the tape**, i.e. a
 long P2 while the left counter is within 3 of overflowing, where every one seen so far came with the counter at most
 half full. What is missing for a proof is the global part: that the tape left of every long P2 is such a chain, and
