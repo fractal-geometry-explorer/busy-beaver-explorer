@@ -199,6 +199,29 @@ The search logs, and an end-zone closure that does close (the last 10 tokens, si
 table, no halt) when the left side is restricted to the token 5-grams seen in the search but whose 5-gram grammar
 itself keeps growing, are in the project notes `rule102-endlayer/NOTES.md`.
 
+**Finite invariants tried, all negative** (December 2026). Every check below runs the laws of "The round trip as a
+recursion" on abstract tails, with group sizes kept as 1, 2, 3, 4 or their class mod 4 above 4, so it can only add
+behaviour (sound). None closes without a false halt:
+
+- *A free left side.* Keep the last 5 to 8 tokens and let anything at all sit left of them. With no restriction
+  the gaps grow without bound. With only the four interior kinds of token allowed there, the check finds thousands of
+  halts at 5 tokens and runs out of memory at 6 and 8. The left side can freeze the zone with an even group whenever
+  it likes, so it builds `3_2 3_0`, which makes a `1_0` far from the end.
+- *A sea of odd groups.* Merge the odd groups farther than T tokens from every other token into one token
+  standing for any run of odd groups. With T = 0 or 1 there are false halts at once: the guard `x 1 1_0` needs two
+  exact tokens. With T = 2 there is no halt in 16 full round trips, nor in 80 random walks 80 round trips deep, but
+  the count of abstract tails keeps doubling. The other tokens are not bounded in number (up to 7 in the real tails at
+  depth 40). Keeping only the last P of them exactly gives false halts for P = 2 and no closure for P = 3, 4 (past
+  500,000 abstract words, one with 133,000 images). Around each of those tokens the space is about 10<sup>10</sup>.
+- *Counting even groups.* Even groups reach the end constantly: one is second to last in 24% of the tails. The
+  lifetime of a `1_0` with its guard is not safe against a free left side either, because that side makes new
+  `1_0`s and even groups at will.
+
+So the missing piece is a proved constraint on what the bulk side can hand to the end zone (which tokens, and how
+often an even group), not more search. The XOR "Pascal depth" of the 1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB
+holdout does not bound fuses here: the runs of groups of size 3 (mod 4) behind a group of size 2 (mod 4) grow with
+depth (up to 7 by depth 40).
+
 ## Halting
 
 F1 is the only halting transition; F is entered only by B1 (write 0, move right), so the machine halts exactly when B reads a 1 followed by a
