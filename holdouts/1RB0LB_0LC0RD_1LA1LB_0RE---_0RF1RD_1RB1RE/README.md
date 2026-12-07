@@ -59,7 +59,15 @@ The counters `(01)^n` are grouped by markers `00`/`10`, and only the rightmost m
 - **E2:** when a or b1 reaches 3 it is deleted with its marker, the marker before becomes active, and a 4 is appended.
 - With no marker left the left wall acts as the marker (first at 1.398·10^9 steps).
 
-`py/stack.py` checks this event by event: of 281 events between 9.2·10^8 and 4·10^9 steps the model reaches the same markers at 230 (counts within 13); the misses are transients, double events and the wall. The two sweeps with k = 2 are proved for every length: `sweep_k2a` (4b+4c+22 steps) and `sweep_k2b` (4b+4c+20 steps) in `lean/Rules.lean`. With four and six counters the same sweeps are proved too (`sweep_k4a`, `sweep_k4b`, `sweep_k6a`): the inner counters alternate +1 and −1 and the last gains 2. With three counters the sweep does not take this form; for every even k the sweep is now proved by induction: `sweep10` and `sweep00` in `lean/SweepAll.lean` cover a first counter, any list of pairs and a last counter (all counts at least 1), from the pieces in `lean/Pieces.lean` (`py/pieces.py`). Odd k and the events E1/E2 are not covered.
+`py/stack.py` checks this event by event: of 281 events between 9.2·10^8 and 4·10^9 steps the model reaches the same markers at 230 (counts within 13); the misses are transients, double events and the wall. The two sweeps with k = 2 are proved for every length: `sweep_k2a` (4b+4c+22 steps) and `sweep_k2b` (4b+4c+20 steps) in `lean/Rules.lean`. With four and six counters the same sweeps are proved too (`sweep_k4a`, `sweep_k4b`, `sweep_k6a`): the inner counters alternate +1 and −1 and the last gains 2. With three counters the sweep does not take this form; for every even k the sweep is now proved by induction: `sweep10` and `sweep00` in `lean/SweepAll.lean` cover a first counter, any list of pairs and a last counter (all counts at least 1), from the pieces in `lean/Pieces.lean` (`py/pieces.py`).
+
+**Every kind of sweep (7 December 2026).** Read the tape as runs `(01)^n`, n ≥ 1, separated by gaps; the active gap is the last one that is not a single `0`. `lean/SweepAll.lean` proves one sweep (F at the right end to F at the right end) for any number of counters behind the active gap:
+
+- even (`sweep_even`) and odd (`sweep_odd`; it stops one cell further right, leaving a new empty counter), and the sweep after an odd one (`sweep_after_odd`, `sweep_after_odd_even`);
+- for each of six turns, `Turn b X Y`: at the gaps `10` and `00`, at `000`, `100` and `110` (left by events), and at the blank tape (`turn10`, `turn00`, `turn000`, `turn100`, `turn110`, `turn_wall`);
+- with one counter, by twelve single rules (`single_*` in `lean/Pieces.lean`).
+
+A counter that runs down to 0 just becomes a new gap, so the events E1/E2 above are these sweeps; no extra rule is needed. `py/sweepcov.py 1e9` checks that every one of the 41,282 sweeps in the first 10^9 steps is an instance of one of these theorems (about 2 minutes). The missing step for a nonhalting proof is closure: that the tape each theorem leaves is again a covered form (the gaps stay among the six, and nothing else appears at the left).
 
 The table is the mirror image of 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE, started in its state C. No decision.
 

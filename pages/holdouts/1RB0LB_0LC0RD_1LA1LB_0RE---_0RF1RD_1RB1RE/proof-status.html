@@ -126,9 +126,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>One sweep, for any even number of counters</h3>
-        <p>With the marker <code>10</code> or <code>00</code> active and any even number of counters behind it (a first counter, any list of pairs, a last counter, every count at least 1), the head in F at the right end makes one full sweep and is back in F at the right end, with the tape the pieces leave. Five pieces (start, one counter going left, the turn at either marker, one pair going right, finish) are proved by symbolic simulation; the sweep follows by induction on the list of pairs. Checked by Lean's kernel, axioms propext and Quot.sound only. The rules with 2, 4 and 6 counters below are instances with exact step counts. Odd numbers of counters, and the events where a counter reaches 3, are not covered.</p>
-        <p class="where"><code>sweep10</code>, <code>sweep00</code>, <code>lean/SweepAll.lean</code>; pieces in <code>lean/Pieces.lean</code> (written by <code>py/pieces.py</code>)</p>
+        <h3>Every kind of sweep, for any number of counters</h3>
+        <p>A sweep starts with the head in F at the right end and ends there again. Lean proves one sweep for every number of counters behind the active gap and every count at least 1: even (<code>sweep_even</code>), odd (<code>sweep_odd</code>, which leaves a new empty counter at the right end), and the sweeps right after an odd one (<code>sweep_after_odd</code>, <code>sweep_after_odd_even</code>), each for any of the six ways the head turns: at the gaps 10 and 00, at the gaps 000, 100 and 110 that events leave, and at the blank tape when no marker is left (<code>turn10</code> &hellip; <code>turn_wall</code>). One counter is covered by twelve single rules. The pieces are proved by symbolic simulation and joined by induction on the list of counter pairs; axioms propext and Quot.sound only. A counter that reaches 0 is simply a new gap, so the events of the marker stack need no further rule.</p>
+        <p class="where"><code>lean/SweepAll.lean</code>; pieces in <code>lean/Pieces.lean</code> (written by <code>py/pieces.py</code>)</p>
       </div>
       <div class="card">
         <h3>Sweeps with 2, 4 and 6 counters, for every length</h3>
@@ -155,6 +155,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 1.10&middot;10<sup>14</sup> steps (accelerated run, best mode)</h3>
         <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 2, no Collatz rules from the start; blocks of 2, no Collatz rules, no affine rules from macro step 17,075,000; blocks of 2, no Collatz rules, no affine rules, no residue splits from macro step 21,844,000. It runs 25,708,000 macro steps from blank tape without a halt, in 79 seconds. That is more than 1.10&middot;10<sup>14</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE --replay '2:c@0,2:co@17075000,2:cos@21844000' --macro 25708000</code></p>
+      </div>
+      <div class="card">
+        <h3>Every sweep of the first 10<sup>9</sup> steps is one of these</h3>
+        <p><code>py/sweepcov.py</code> reads the tape at each of the 41,282 sweeps in the first 10<sup>9</sup> steps (runs (01)<sup>n</sup>, n &ge; 1, separated by gaps) and finds every one in a form covered by a theorem above: an active gap from the six, only single 0s right of it, and the tape ending <code>0 F&gt;</code> or <code>0 0 F&gt;</code>. What is missing for a proof that the machine never halts is the closure: that the tape every theorem leaves is again of a covered form.</p>
+        <p class="where"><code>python3 holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/py/sweepcov.py 1e9</code> (about 2 minutes)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
