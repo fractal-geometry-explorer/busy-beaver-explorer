@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "negative",
+ "title": "ARMC with counterexample-guided refinement closes no benchmark machine",
+ "text": "tools/far/armc.cpp gained mode c: instead of raising the halting depth D, each spurious halting trace is replayed backwards through the stored abstract sets and the first set it cannot be traced into becomes a new predicate language (optionally generalised to the coarsest merge that still misses the concrete step). This removes the halt-cut failure (0 of 76 runs end in halt-cut, against 168 of 456 on 5 Dec), and 20 of 20 random non-halting controls still close, but the refinements never converge: median 74, up to 179 predicates per machine in 300 s, ending in time (73) or cap (3). Benchmark gate: 0 of 76 decided non-halters close, including 1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF, which has a known 296-state FAR table. Per the gate rule the open machines were not swept. Notes: notes/armc-cegar-20261207.md.",
+ "rests": "computation (longrun jobs armc-cegar-gate-s0..s3)",
+ "machines": []
+}
