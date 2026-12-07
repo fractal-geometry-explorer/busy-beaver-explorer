@@ -398,6 +398,12 @@ are born inside another wall's zone: 23 from a pair at -2 with a left neighbour 
 `birth_in` needs), 20 from a pair at -1 (pass L3 turns there and a new pass in state B follows; not yet in Lean), and
 37 at the zone's first pair or at the tape's right edge (not yet in Lean).
 
+**A wall born at the tape's right edge** (kernel, `birth_edge` in `lean/Edge.lean`, around a lemma generated with
+`bbtools.symtm.prove`). All 13 walls before step 2·10^9 whose first anchor is `(n, 297, 1)` are born 1,250 steps
+after the same right-end turn: `... 0 0 (01)^(c+5) 0 0 1 0 1 1 0 1 0 1 0 [C] 1 1` then blank tape. The head runs
+left over the last block, writes `1 1 0 0` at the `0 0` before it, and the next start of pass R2 is the new wall's
+first anchor `HZ (0 L) (a+4) (c+4) 1`. That the right end reaches this shape is not yet proved.
+
 ```sh
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_birth.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/Birth.lean
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/wall_birth.py trace 10 10 40 40 2 40 40 40 300 200000

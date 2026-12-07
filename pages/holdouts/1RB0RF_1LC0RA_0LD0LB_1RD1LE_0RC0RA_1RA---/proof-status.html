@@ -201,6 +201,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A pair of the zone behind a wall whose first block has drifted to -2, with a left neighbour: the zone's pass R2 crosses it and its pass L2 turns there, and a new wall is born whose left part is the frozen enclosing zone. Covers 21 of the 80 inner births of the census; births from a pair at -1 and at the first pair are open.</p>
         <p class="where"><code>birth_in</code> in <code>lean/Inner.lean</code>; axioms <code>propext</code>, <code>Quot.sound</code></p>
       </div>
+      <div class="card">
+        <h3>A wall born at the tape's right edge</h3>
+        <p>From the right end ... 0 0 (01)^(c+5) 0 0 1 0 1 1 0 1 0 1 0 [C] 1 1 and blank tape, the machine writes a new wall at the 0 0 before the last block and reaches its first anchor HZ (0 L) (a+4) (c+4) 1. This is the birth of all 13 walls with first anchor (n, 297, 1) before step 2·10^9; that the right end reaches this shape is not yet proved.</p>
+        <p class="where"><code>birth_edge</code> in <code>lean/Edge.lean</code>; axioms <code>propext</code>, <code>Quot.sound</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
