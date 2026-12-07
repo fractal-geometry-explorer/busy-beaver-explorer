@@ -6,9 +6,9 @@ Every open holdout whose halting question is reduced to **one stated condition**
 
 | tier | what it means | entries | machines |
 |---|---|---|---|
-| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 16 | 33 |
+| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 16 | 30 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 2 | 22 |
-| [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 48 | 131 |
+| [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 48 | 134 |
 | [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 3 | 5 |
 
 In all, 171 of the 493 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
@@ -82,21 +82,18 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 ### Every collision cascade ends before the word runs out
 
-**Condition.** No race is lost: the word never runs out while a misaligned gap of the counter is still pending, so the macro map applies forever from step 27. Exhaustive tests show this is not a margin statement: one counter value per word size (2^(B-1) at a one-block anomaly) loses, so the lemma is an orbit condition, as already proved for 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---.
+**Condition.** No race is lost: the word never runs out while a misaligned gap of the counter is still pending, so the macro map applies forever from step 27. Exhaustive tests show this is not a margin statement: one counter value per word size (2^(B-1) at a one-block anomaly) loses, so the lemma is an orbit condition, as already proved for four machines of the family (orbit tier).
 
-**Machines (5).**
+**Machines (2).**
 
 - [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/)
-- [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/)
-- [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/)
 - [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---/)
-- [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/)
 
-**Proved.** Non-halting reduced to the macro map, and halting needs a lost race (kernel, each of the six machines); halts_iff_pair makes 1RB0RF_..._0RB--- and 1RB0RF_..._1RC--- one question.
+**Proved.** Non-halting reduced to the macro map, and halting needs a lost race (kernel, each machine).
 
-**Evidence.** Won by at least 9.3 bits in every simulated race of the 0RB/1RC pair; 1RB1RF_..._1RA--- loses the race 4 times without halting, so for it the lemma must be the weaker one that a lost race is harmless. Exhaustive test over every aligned counter at the anomalies [2B+2] and [2B, 1], 8 anomalies on (py/cascade_epochs.py in the 0LC folder): only the value 2^(B-1) at [2B+2] and one to three other values per B halt (0LC, 0RB: B = 4 to 12; 1RB0RF_..._1RC--- and 1RB1RF_..._1RC---: B = 4 to 10; 1RA: B = 4 to 6).
+**Evidence.** 1RB1RF_..._1RA--- loses the race 4 times without halting, so for it the lemma must be the weaker one that a lost race is harmless. Exhaustive test over every aligned counter at the anomalies [2B+2] and [2B, 1], 8 anomalies on (py/cascade_epochs.py in the 0LC folder): only the value 2^(B-1) at [2B+2] and one to three other values per B halt (0LC: B = 4 to 12; 1RA: B = 4 to 6).
 
-**Note.** Five questions for five machines. The hope that one margin argument serves all of them is false: the margin is 0 at one exact counter value, so each machine needs an orbit condition plus an invariant like J of 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---/lean/Cascade.lean; its proof should carry over to the four machines whose cascades only append to the word. 1RA needs a different invariant, since it loses races harmlessly.
+**Note.** Two questions for two machines. For 0LC the invariant J of the four machines in the orbit tier (lean/Cascade.lean of 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE--- and of 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---) should carry over and move it there. 1RA needs a different invariant, since it loses races harmlessly.
 
 ### No lone 1 is born in the rule-102 bulk
 
@@ -298,13 +295,18 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Condition.** The orbit of the closed-form map bstep from step 27 never reaches a one-block word [2a+2] whose counter is its low part a alone with no gaps (counter value exactly 2^(B-1) for a word of B bits).
 
-**Machine.** [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---/)
+**Machines (4).**
 
-**Proved.** lean/Cascade.lean, not_halts_of_no_pow: an invariant on the word's number N(W) and the counter's value is kept by every step except at that configuration and rules out a lost race, so with XRace.lean the machine never halts unless the orbit hits it (one direction only: hitting it is necessary for a halt, not shown sufficient).
+- [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---/)
+- [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/)
+- [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/)
+- [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/)
 
-**Evidence.** Exhaustive test over every aligned counter at the anomalies [2B+2] and [2B, 1] for B = 4 to 12, 8 anomalies on: that value always halts, a few others halt by reaching it later, every other value wins all its races. Heuristically a hit has chance about 2^(-B) per epoch and B grows every epoch.
+**Proved.** lean/Cascade.lean in each machine's folder, not_halts_of_no_pow: an invariant on the word's number N(W) and the counter's value is kept by every step except at that configuration and rules out a lost race, so with XRace.lean the machine never halts unless the orbit hits it (one direction only: hitting it is necessary for a halt, not shown sufficient). For the 0RB, 1RB0RF_..._1RC--- and 1RB1RF_..._1RC--- machines the invariant has one more clause, for a word whose last block is even. halts_iff_pair makes 1RB0RF_..._0RB--- and 1RB0RF_..._1RC--- one question.
 
-**Note.** Was part of the margin lemma for the six machines of the family; the margin argument is now proved for this machine and what remains is Collatz-like.
+**Evidence.** Exhaustive test over every aligned counter at the anomalies [2B+2] and [2B, 1] (B = 4 to 12 for 1RE and 0RB, 4 to 10 for the two 1RC machines), 8 anomalies on: the value 2^(B-1) at [2B+2] always halts, a few others halt, every other value wins all its races. Lean-evaluated traces of bstep for 0RB and 1RB1RF_..._1RC--- (word sizes up to 9) kept J at every step except at that configuration before the proof. Heuristically a hit has chance about 2^(-B) per epoch and B grows every epoch.
+
+**Note.** Was part of the margin lemma for the six machines of the family; the margin argument is now proved for these four machines and what remains is Collatz-like.
 
 ### No inside 000 in the (1110)^n particle system
 
@@ -1076,8 +1078,8 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/) | A push run starts at a + 3 = 2^m (orbit) |
 | [1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD](1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/) | No block of zeros gets a halting size (orbit) |
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/) | Every collision cascade ends before the word runs out (lemma) |
-| [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/) | Every collision cascade ends before the word runs out (lemma) |
-| [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/) | Every collision cascade ends before the word runs out (lemma) |
+| [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) |
+| [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) |
 | [1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB](1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/) | n + 2 a power of two (orbit) |
 | [1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE](1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/) | p + 3 a power of two (orbit) |
 | [1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---](1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/) | Base-5 wall counters: two mergers close together (orbit) |
@@ -1146,5 +1148,5 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC](1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/) | Event maps with a counter run-out (orbit) |
 | [1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD](1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/) | Event maps with a counter run-out (orbit) |
 | [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---/) | Every collision cascade ends before the word runs out (lemma) |
-| [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/) | Every collision cascade ends before the word runs out (lemma) |
+| [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) |
 | [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) |

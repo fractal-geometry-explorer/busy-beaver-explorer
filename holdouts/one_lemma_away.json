@@ -69,27 +69,27 @@
    "lead": [],
    "machines": [
     "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
-    "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
-    "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
-    "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---",
-    "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---"
+    "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---"
    ],
-   "condition": "No race is lost: the word never runs out while a misaligned gap of the counter is still pending, so the macro map applies forever from step 27. Exhaustive tests show this is not a margin statement: one counter value per word size (2^(B-1) at a one-block anomaly) loses, so the lemma is an orbit condition, as already proved for 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---.",
-   "proved": "Non-halting reduced to the macro map, and halting needs a lost race (kernel, each of the six machines); halts_iff_pair makes 1RB0RF_..._0RB--- and 1RB0RF_..._1RC--- one question.",
-   "evidence": "Won by at least 9.3 bits in every simulated race of the 0RB/1RC pair; 1RB1RF_..._1RA--- loses the race 4 times without halting, so for it the lemma must be the weaker one that a lost race is harmless. Exhaustive test over every aligned counter at the anomalies [2B+2] and [2B, 1], 8 anomalies on (py/cascade_epochs.py in the 0LC folder): only the value 2^(B-1) at [2B+2] and one to three other values per B halt (0LC, 0RB: B = 4 to 12; 1RB0RF_..._1RC--- and 1RB1RF_..._1RC---: B = 4 to 10; 1RA: B = 4 to 6).",
-   "note": "Five questions for five machines. The hope that one margin argument serves all of them is false: the margin is 0 at one exact counter value, so each machine needs an orbit condition plus an invariant like J of 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---/lean/Cascade.lean; its proof should carry over to the four machines whose cascades only append to the word. 1RA needs a different invariant, since it loses races harmlessly."
+   "condition": "No race is lost: the word never runs out while a misaligned gap of the counter is still pending, so the macro map applies forever from step 27. Exhaustive tests show this is not a margin statement: one counter value per word size (2^(B-1) at a one-block anomaly) loses, so the lemma is an orbit condition, as already proved for four machines of the family (orbit tier).",
+   "proved": "Non-halting reduced to the macro map, and halting needs a lost race (kernel, each machine).",
+   "evidence": "1RB1RF_..._1RA--- loses the race 4 times without halting, so for it the lemma must be the weaker one that a lost race is harmless. Exhaustive test over every aligned counter at the anomalies [2B+2] and [2B, 1], 8 anomalies on (py/cascade_epochs.py in the 0LC folder): only the value 2^(B-1) at [2B+2] and one to three other values per B halt (0LC: B = 4 to 12; 1RA: B = 4 to 6).",
+   "note": "Two questions for two machines. For 0LC the invariant J of the four machines in the orbit tier (lean/Cascade.lean of 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE--- and of 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---) should carry over and move it there. 1RA needs a different invariant, since it loses races harmlessly."
   },
   {
    "tier": "orbit",
    "title": "The counter is never exactly 2^(B-1) at a one-block anomaly",
    "lead": [],
    "machines": [
-    "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---"
+    "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---",
+    "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+    "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+    "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---"
    ],
    "condition": "The orbit of the closed-form map bstep from step 27 never reaches a one-block word [2a+2] whose counter is its low part a alone with no gaps (counter value exactly 2^(B-1) for a word of B bits).",
-   "proved": "lean/Cascade.lean, not_halts_of_no_pow: an invariant on the word's number N(W) and the counter's value is kept by every step except at that configuration and rules out a lost race, so with XRace.lean the machine never halts unless the orbit hits it (one direction only: hitting it is necessary for a halt, not shown sufficient).",
-   "evidence": "Exhaustive test over every aligned counter at the anomalies [2B+2] and [2B, 1] for B = 4 to 12, 8 anomalies on: that value always halts, a few others halt by reaching it later, every other value wins all its races. Heuristically a hit has chance about 2^(-B) per epoch and B grows every epoch.",
-   "note": "Was part of the margin lemma for the six machines of the family; the margin argument is now proved for this machine and what remains is Collatz-like."
+   "proved": "lean/Cascade.lean in each machine's folder, not_halts_of_no_pow: an invariant on the word's number N(W) and the counter's value is kept by every step except at that configuration and rules out a lost race, so with XRace.lean the machine never halts unless the orbit hits it (one direction only: hitting it is necessary for a halt, not shown sufficient). For the 0RB, 1RB0RF_..._1RC--- and 1RB1RF_..._1RC--- machines the invariant has one more clause, for a word whose last block is even. halts_iff_pair makes 1RB0RF_..._0RB--- and 1RB0RF_..._1RC--- one question.",
+   "evidence": "Exhaustive test over every aligned counter at the anomalies [2B+2] and [2B, 1] (B = 4 to 12 for 1RE and 0RB, 4 to 10 for the two 1RC machines), 8 anomalies on: the value 2^(B-1) at [2B+2] always halts, a few others halt, every other value wins all its races. Lean-evaluated traces of bstep for 0RB and 1RB1RF_..._1RC--- (word sizes up to 9) kept J at every step except at that configuration before the proof. Heuristically a hit has chance about 2^(-B) per epoch and B grows every epoch.",
+   "note": "Was part of the margin lemma for the six machines of the family; the margin argument is now proved for these four machines and what remains is Collatz-like."
   },
   {
    "tier": "lemma",

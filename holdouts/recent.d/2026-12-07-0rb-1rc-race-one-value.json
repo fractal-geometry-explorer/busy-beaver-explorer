@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "reduction",
+ "title": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- and 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---: the race reduced to one counter value",
+ "text": "The race of 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- and of 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- (each in its own lean/Cascade.lean) is now proved in Lean up to one exact coincidence, as for 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---. The invariant of 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE--- on the word's number N(W) and the counter's value up to its first misaligned gap, with one more clause for a word whose last block is even (how a cascade of this machine ends), holds from step 27, rules out a lost race, and is kept by every step of the closed-form map bstep except at a one-block word [2a+2] whose counter is its low part a alone (value exactly 2^(B-1)). Every collision appends blocks to the word, and one bound covers them all, checked row by row of the collision tables. So each machine never halts unless the orbit of its map hits that configuration (not_halts_of_no_pow). The two machines were already one question by halts_iff_pair; that question is now a Collatz-like orbit question.",
+ "rests": "Lean kernel (propext, Classical.choice, Quot.sound; no native_decide)",
+ "machines": [
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---"
+ ]
+}
