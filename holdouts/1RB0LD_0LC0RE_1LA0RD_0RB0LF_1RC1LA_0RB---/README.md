@@ -15,9 +15,13 @@ bbchallenge id 55410. One of the six-state holdouts whose halting from blank tap
 
 Open. Proved in Lean (kernel): the halting configurations and the first 10,000 steps (`lean/Blank.lean`, 10^7 with
 `native_decide`), and the laws of two of the three parts of the tape for every size (`lean/Counter.lean`,
-`lean/Stream.lean`, below). Trusted (6 December 2026): the middle is the stage layout of the two-word sweeper family,
-as in its relative 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---, and with the stage law the run was followed through 365
-stages, about 10^280 events (so at least that many steps), with no halt (section "The middle is the stage layout").
+`lean/Stream.lean`, below), and (7 December 2026) the stage law of the two-word sweeper family for this table
+(`lean/MStage.lean`, `lean/MirrorStage.lean`) with the reduction **this machine never halts if every change of stage
+returns to the stage layout** (`not_halts_of_stage_changes`, `lean/StageReduction.lean`). Trusted: the middle is the
+stage layout of the family, as in its relative 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---, and the run was followed
+through 365 stages, about 10^280 events (so at least that many steps), with no halt; inside a stage every event is
+now a case of the proved law, and the changes of stage were run cell by cell (section "The middle is the stage
+layout").
 Before: 1.23·10^10 steps of the run-length accelerator, 3·10^10 steps of C.
 
 ## What it does
@@ -72,10 +76,36 @@ change of stage cell by cell. Stopped by a 25-minute limit at stage 365 (`stager
 events, no halt; 5,639 consecutive pairs of events run cell by cell follow the law and none fail it; 24,310
 spot-check events, 0 mismatches. The mirror and the renaming are exact, so these are this machine's steps.
 
-What this rests on is weaker than for the relative: the law was proved in Lean for siblings whose D1, E1 and F0
-differ from this table's (here, renamed, D1 = `1RB`, E1 = `0RF` then F0 = `0LC`), so for this table it is an
-observed law, checked on every event run cell by cell and on the spot checks, and the events inside a jump are not
-run. A halt inside a jumped event that no check sampled is not excluded.
+**The stage law in Lean for this table (7 December 2026).** The sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---
+proves the law with E1 = `0RE`; here E1 = `0RF` and then F0 = `0LC`, which does on a 0 exactly what the sibling's E0
+does after its E1. So every visit that the sibling makes in E right after E1 is here a visit in F, and every such
+visit reads a 0 and bounces (D1, the other difference, is never used by the law). The port:
+
+- `lean/MMachine.lean`: the mirrored, renamed table 1RB0LE_1LC0RE_0RA0LD_1LA1RB_0LC0RF_0LC---;
+  `lean/MVisit.lean`: the visit relation `Vis`.
+- `lean/MLayers.lean`, written by `py/mlayers_gen.py` (the family's `layers_gen.py` with the bounce after E1 made in
+  F: 4 rows change, 4 bounce rows in F are added, `q_bounce_F`): the layer law `layer_event` for any number of items.
+- `lean/MStage.lean`: `chain_event` and `chain_event_open`, the sibling's `Stage.lean` with the left visits allowed
+  to leave in E or F (`EF`; a digit 2 and the top leave in F here) and the two E1 bounces of the right side in F.
+- `lean/MirrorStage.lean`: the table is this machine read in a mirror (`is_mirror`, `mirror_steps`); this machine
+  starts in A, which is B of the mirrored table, and that run is the run from A one cell over after 6 steps
+  (`start_B_A`), so `halts_iff_mirror_A`: this machine halts from blank tape iff the mirrored table does from A.
+  `chain_event_here` and `chain_event_open_here` state the law for this machine's own configurations.
+- `lean/StageReduction.lean`: `not_halts_of_stage_changes`. An event (`Ev`) is a configuration in the stage layout;
+  if the run from blank tape reaches an event and every event of the run at which `linc` or `evNext` is undefined
+  (a change of stage) is followed by another event (`StageChanges`), this machine never halts.
+
+All kernel-checked (axioms `propext`, `Classical.choice`, `Quot.sound`). So what remains open is the change of
+stage, the part that the sibling's `StageChange.lean` and `StageTrans.lean` cover only in part.
+
+The run was repeated from the right start (`py/mstagerun.py`, the mirrored table started in B as this machine is;
+`py/mstagerun.py --check N` compares N steps of both machines cell by cell; 2·10^6 steps match): stage for stage
+the same words as the run of 6 December, which started the mirrored table in A, as `start_B_A` explains. Stopped by
+its 25-minute limit at stage 357, about 10^273 events: 5,479 consecutive pairs of events run cell by cell follow the
+law, none fail it, 23,604 spot checks, 0 mismatches (`stagerun/mstagerun_B.txt`).
+Inside a stage the follower jumps over events by the law, which is now proved for this table; what it rests on is
+that `stage_law.py`'s Python copy of `linc` and `evNext` computes the Lean functions, and the changes of stage, which
+it runs cell by cell.
 
 **Blockjump does not apply here.** The block-cycle accelerator of
 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- (`py/blockjump` of that machine, with the table made a parameter) made
@@ -90,7 +120,9 @@ D with one, so the first block of N's side fails on the fifth visit at every hub
 
 ## Open questions
 
-- (Done: the middle is the stage layout.) The stage law in Lean for this table (renamed E1 = `0RF`, F0 = `0LC`).
+- (Done: the middle is the stage layout.) (Done 7 December: the stage law in Lean for this table.)
+- `StageChanges` (`lean/StageReduction.lean`): every change of stage returns to the stage layout. The sibling's
+  `StageTrans.lean` (34 `change_*` theorems) is the place to start.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 

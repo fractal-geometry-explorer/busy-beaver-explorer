@@ -84,15 +84,15 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>Mirrored and with its states renamed, this machine has the engine of 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- and the F02 two-word sweepers: a base-3 counter N with 3-cell digits at the right end (the wall of <code>110</code>s of the first look is made of its top digits), binary counters with 4-cell digits on the left, and a middle between them that is the stage layout of the family. The laws of N and of the binary streams are proved in Lean for every size.</p>
-    <p class="asof">Status as of 6 December 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> No halt in LONGRUN_STEPS steps of the C simulator; Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and the laws of the outer parts of the tape for every size.</p>
-      <p><b>Followed much further (trusted).</b> The middle is the stage layout of the family; the stage law follows the run through 365 stages, about 10<sup>280</sup> events, with no halt (every event run cell by cell follows the law; the law is proved in Lean only for siblings with a different E1).</p>
+      <p><b>Followed much further.</b> The middle is the stage layout of the family; the stage law, now proved in Lean for this table, follows the run through 365 stages, about 10<sup>280</sup> events, with no halt (inside a stage every event is a case of the proved law; the changes of stage were run cell by cell).</p>
       <p><b>Where a halt would come from.</b> Only F1 halts and F is entered only from D reading 1 (<code>0LF</code>), millions of times (3,571,420 in 10<sup>8</sup> steps), always with a 0 left of D. The rare transition is E1 (66 times in 10<sup>8</sup> steps), the counterpart of the rare D1 events of its relative.</p>
-      <p><b>What is missing.</b> The stage law in Lean for this table, the changes of stage, and an invariant explaining why D never reads 1 next to a 1.</p>
+      <p><b>What is missing.</b> One condition (<code>StageChanges</code>, proved to imply non-halting): every change of stage returns to the stage layout. Also an invariant explaining why D never reads 1 next to a 1.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -143,6 +143,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The stream laws of the F02 sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- hold for the mirror image of this machine with its states renamed (C, A, B, E, D as the sibling's A, B, C, D, E): a visit in state A to an a/z stream on the left is a binary increment, a visit in state C to the counter M adds one and wraps.</p>
         <p class="where"><code>vb_even</code>, <code>vb_odd</code>, <code>ve_odd</code>, <code>m_inc</code>, <code>m_wrap</code>, <code>lean/Stream.lean</code> (29 rows in <code>lean/VisitL.lean</code>, predicate <code>VisL</code>)</p>
       </div>
+      <div class="card">
+        <h3>The stage law, for this table</h3>
+        <p>From one event of the stage layout to the next: the base-3 left words get one increment (a wrap adds 2 to the next word), Z + 1, and when Z wraps one unit into the chain of binary words on the right, for every layout and any tapes beyond. Ported from the sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: this table's E1 = <code>0RF</code> followed by F0 = <code>0LC</code> does what the sibling's E1 = <code>0RE</code> and E0 do, so the bounce after E1 is made in F, and a left visit may leave in E or F.</p>
+        <p class="where"><code>chain_event</code>, <code>chain_event_open</code>, <code>lean/MStage.lean</code>; <code>layer_event</code>, <code>lean/MLayers.lean</code> (written by <code>py/mlayers_gen.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The mirror image is this machine</h3>
+        <p>The table 1RB0LE_1LC0RE_0RA0LD_1LA1RB_0LC0RF_0LC--- is this machine read in a mirror with the states renamed (C, A, B, E, D, F as A to F); this machine's start state A is its B, and from blank tape that run is the run from A one cell over after 6 steps. So the two halting questions are one, and the stage law holds for this machine's own configurations.</p>
+        <p class="where"><code>is_mirror</code>, <code>start_B_A</code>, <code>halts_iff_mirror_A</code>, <code>chain_event_here</code>, <code>lean/MirrorStage.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Never halts if every change of stage returns to the stage layout</h3>
+        <p>If the run from blank tape reaches an event of the stage layout, and every event of the run at which the law is undefined (a change of stage) is followed by another event, the machine never halts.</p>
+        <p class="where"><code>not_halts_of_stage_changes</code>, <code>StageChanges</code>, <code>lean/StageReduction.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -181,8 +196,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>No halt in about 10<sup>280</sup> events (stage law)</h3>
-        <p>Mirrored and renamed, the table is 1RB0LE_1LC0RE_0RA0LD_1LA1RB_0LC0RF_0LC---. The family's stage follower runs 10<sup>8</sup> steps cell by cell, then follows 365 stages of the stage layout (base-3 words parted by <code>1010</code>, an event cell, the chain of binary words): about 10<sup>280</sup> events, no halt; 5,639 consecutive pairs of events run cell by cell follow the ported Lean law <code>chain_event</code> and none fail it; 24,310 spot-check events, 0 mismatches; every change of stage is run cell by cell. The law is proved in Lean for siblings whose D1, E1 and F0 differ, so here it is observed, and events inside a jump are not run.</p>
-        <p class="where"><code>stagerun.py</code> of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---, log <code>stagerun/stagerun_365.txt</code></p>
+        <p>Mirrored and renamed, the run is followed with the stage follower of the family (<code>py/mstagerun.py</code>, from the right start state): 365 stages, about 10<sup>280</sup> events, no halt. Inside a stage the follower jumps over events by the law, which is proved for this table; the changes of stage are run cell by cell. What this rests on: the Python copy of <code>linc</code> and <code>evNext</code> in the family's <code>stage_law.py</code>, and the simulation of the changes of stage.</p>
+        <p class="where"><code>py/mstagerun.py</code> (the family's <code>stagerun.py</code> from start state B), log <code>stagerun/mstagerun_B.txt</code>; first run <code>stagerun/stagerun_365.txt</code></p>
       </div>
       <div class="card">
         <h3>The block-cycle accelerator does not apply</h3>

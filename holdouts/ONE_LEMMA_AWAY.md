@@ -6,12 +6,12 @@ Every open holdout whose halting question is reduced to **one stated condition**
 
 | tier | what it means | entries | machines |
 |---|---|---|---|
-| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 16 | 34 |
+| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 17 | 35 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 2 | 24 |
 | [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 43 | 126 |
 | [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 4 | 8 |
 
-In all, 172 of the 493 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
+In all, 173 of the 493 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
 ## Shortlist
 
@@ -236,6 +236,16 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 **Proved.** The bulk is Pascal's triangle mod 2 (Lean); with at most 302 copy bits the zone states form a closed set of 115,252 states with no halt; with 303 a halt is reachable.
 
 **Evidence.** The bits look like coin flips (longest zone domain 17 sweeps in 3·10^10 steps), so a halt, if any, is near 10^200 steps: this is a cryptid stated as a lemma.
+
+### Every change of stage returns to the stage layout
+
+**Condition.** The run (mirrored, states renamed) reaches an event of the stage layout of the two-word sweeper family, and every event of the run where the stage law is undefined (a carry leaves R or the end of the left words) is followed by another event of that layout.
+
+**Machine.** [1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---](1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---/)
+
+**Proved.** not_halts_of_stage_changes in lean/StageReduction.lean, from the stage law chain_event for this table (lean/MStage.lean, ported 7 December 2026 from the sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---) and the mirror lemmas of lean/MirrorStage.lean (kernel).
+
+**Evidence.** 365 stages, about 10^280 events, followed with no halt and no change of stage outside the layout (py/mstagerun.py). The sibling's StageTrans.lean proves several kinds of change of stage on a wide chain (leads-50-20261207 item 20).
 
 ## Conditions that merge two questions
 
@@ -987,6 +997,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD](1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/) | A carry of value 2^t - 1 or 2^t - 2 at the end (orbit) |
 | [1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/) | Cursors always arrive with an even gap (lemma) |
 | [1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---](1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/) | A long P2 never carries through every counter level (lemma) |
+| [1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---](1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---/) | Every change of stage returns to the stage layout (lemma) |
 | [1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA](1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/) | Q = 3M - 1, or Q = 3P - 16 / 3P - 24 (orbit) |
 | [1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE](1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/) | The orbit of 4 lands on 5·2^k - k - 6 (orbit) |
 | [1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF](1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/) | A power of two reaches the left end (orbit) |

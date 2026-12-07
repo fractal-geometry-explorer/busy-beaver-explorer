@@ -284,6 +284,16 @@
    "evidence": "The bits look like coin flips (longest zone domain 17 sweeps in 3·10^10 steps), so a halt, if any, is near 10^200 steps: this is a cryptid stated as a lemma."
   },
   {
+   "tier": "lemma",
+   "title": "Every change of stage returns to the stage layout",
+   "machines": [
+    "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+   ],
+   "condition": "The run (mirrored, states renamed) reaches an event of the stage layout of the two-word sweeper family, and every event of the run where the stage law is undefined (a carry leaves R or the end of the left words) is followed by another event of that layout.",
+   "proved": "not_halts_of_stage_changes in lean/StageReduction.lean, from the stage law chain_event for this table (lean/MStage.lean, ported 7 December 2026 from the sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---) and the mirror lemmas of lean/MirrorStage.lean (kernel).",
+   "evidence": "365 stages, about 10^280 events, followed with no halt and no change of stage outside the layout (py/mstagerun.py). The sibling's StageTrans.lean proves several kinds of change of stage on a wide chain (leads-50-20261207 item 20)."
+  },
+  {
    "tier": "orbit",
    "title": "The F05 plan (base-5 marker counter)",
    "lead": [

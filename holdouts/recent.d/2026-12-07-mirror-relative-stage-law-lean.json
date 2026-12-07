@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---: the stage law in Lean, and the halting question reduced to the change of stage",
+ "text": "The stage law of the two-word sweeper family is now proved in Lean for 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- itself. Mirrored and renamed, its E1 = <code>0RF</code> followed by F0 = <code>0LC</code> does what the sibling's E1 = <code>0RE</code> and E0 do, so the sibling's proof carries over with the bounce after E1 made in F (<code>chain_event</code>, <code>lean/MStage.lean</code>), and mirror lemmas tie the table to the machine (<code>halts_iff_mirror_A</code>). <code>not_halts_of_stage_changes</code> proves that the machine never halts if every change of stage returns to the stage layout. The follower, rerun from the machine's own start state, gives the same 365 stages, about 10<sup>280</sup> events, with no halt; inside a stage every event is now a case of the proved law.",
+ "rests": "kernel (stage law, mirror, reduction); the change of stage is open",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+ ]
+}
