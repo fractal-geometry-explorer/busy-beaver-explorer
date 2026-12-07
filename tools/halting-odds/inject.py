@@ -25,7 +25,9 @@ PROOF = {
 
 
 def entry(r, asof=ASOF):
-    M, lg, pe, ph, outlook, route, tk, model, basis = r
+    M, lg, pe, ph, outlook, route, tk, model, basis = r[:9]
+    if len(r) > 9:  # optional 10th field: the date of a row updated after ASOF
+        asof = r[9]
     return {"asof": asof, "log10_p_ever": lg, "p_ever": pe, "p_hunt": ph, "outlook": outlook, "route": route,
             "target": tk, "model": model, "proof": PROOF[tk], "basis": basis}
 

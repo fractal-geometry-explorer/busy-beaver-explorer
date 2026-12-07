@@ -1,0 +1,48 @@
+# Deep runs of the three "unary blocks" halts-iff maps (lead 31, 7 December 2026)
+
+Three BB(6) holdouts of group G10 are reduced in Lean (kernel-checked `halts_iff`) to explicit maps on lists of
+block lengths:
+
+| run | machine | map | halts iff |
+|---|---|---|---|
+| m0 | 1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB | GA (`c/vsa.c`, SIB 0) | the left list is used up; for a lone block x: x = 3·(2^m − 1) |
+| m1 | 1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB | GA (`c/vsa.c`, SIB 1) | the same |
+| m2 | 1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA | G (`c/gs.c`) | a pass reaches the right end with last block 2^k − 1 |
+
+`blk.c` runs the step code of those two programs unchanged in its arithmetic, with growable lists, machine-word
+block lengths (they stay below 2^40 here) and a 128-bit step counter plus a carry word. `./blk plain M N` prints the same
+progress lines as `vsa`/`gs`; they were checked identical at 10^7, 10^8 and 10^9 applications for all three
+(2·10^9 for m2). `./blk run T0 T1 T2` time-slices the three runs on one core with checkpoints (`m*.bin`,
+`summary.json`, written atomically every 240 s, the longrun contract); a resume after SIGTERM gives the same
+`summary.json` as an uninterrupted run. `./blk check` loads the checkpoint (in `$LR_CKPT`, or `./ck`) and prints
+where each run stands.
+
+## Result
+
+No halt: 10^12 applications of GA for m0 and m1, 2·10^12 applications of G for m2. Step counts, tape sizes and the
+near-miss histograms are in `summary.json`; the holdouts' READMEs and status.json files carry the numbers.
+
+## Near misses
+
+Each run logs a deficit (0 would be a halt) at every event where the halt is decided:
+
+- m0, m1: when the left list is a lone block x against an empty block, the loop halves x + 3 while x is odd and
+  halts iff x + 3 = 3·2^m. Deficit = bit length of the odd part of x + 3, minus 2 (1 when the odd part is 1).
+  The later stages of one chain are not counted again.
+- m2: when a pass reaches the right end with last block b, it halts iff b = 2^k − 1. Deficit = bit length of b
+  minus its trailing ones.
+
+`summary.json` holds the histogram [bit length, deficit, count] and the closest call among numbers of 16 bits or
+more. `analyse.py summary.json` compares the histograms with a model in which the number at each event is a uniform
+random number of its bit length L (P(halt) = 2^(1−L) per event; the deficit probabilities are in the script). For
+numbers of 16 bits or more the observed near misses match the model, so the runs show no sign of a structure that
+excludes a halt; the model gives about 0.009 (m0, m1) and 0.025 (m2) expected halts per doubling of the tape.
+
+## Reproduce
+
+```sh
+gcc -O2 -o blk tools/deep-hunts/unary-blocks/blk.c
+./blk plain 0 1e9          # m0 to 10^9 applications, same output as c/vsa.c
+./blk run 1e12 1e12 2e12   # the full job, several hours on one core; resumable (checkpoint in ./ck)
+python3 tools/deep-hunts/unary-blocks/analyse.py ck/summary.json
+```

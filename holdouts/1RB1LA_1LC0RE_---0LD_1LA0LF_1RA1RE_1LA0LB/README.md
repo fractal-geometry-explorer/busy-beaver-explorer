@@ -132,3 +132,18 @@ The end-signature screen of 27 November listed this machine's left end as a cand
 beside a write-only bulk, the structure of DeepMind's proof of 1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE. The direct
 test (10^9 steps; a trip leaves a 24-cell window at the end and goes more than 1,000 cells further): **passes, with one return state**.
 Computed, not proved: all 1,769 deep trips from the left end come back in state A (48 end words in a 24-cell window, none new after the first quarter of the run). The left end is a finite machine that runs by itself, and it carries no information: what decides the halt is the block lengths of the map G, which no end word and no return state holds. Details and the other 11 candidates: [`recent-proofs/followup/write-only-test.md`](../recent-proofs/followup/write-only-test.md).
+
+## Deep run: 10^12 applications of GA (7 December 2026)
+
+Trusted computation, not proved: [`tools/deep-hunts/unary-blocks/blk.c`](../../tools/deep-hunts/unary-blocks/) runs the
+step code of `c/vsa.c` unchanged (identical output at 10^7, 10^8 and 10^9 applications) with machine-word
+block lengths and 128-bit step counts. **No halt in the first 10^12 applications of GA, which is
+1,154,104,755,011,710,237,880,440,899,028,762 (1.15·10^33) steps of the machine**; the tape then holds 991,538,688,323 ones.
+
+Near misses: the run logged 2,047,556,790 lone-block events with their deficit (how far the number was from the halting
+form; 0 is a halt). For the 2,047,556,207 events with numbers of 16 bits or more, a random-number model expects 0.26
+halts, and the near misses match that model (d=1: 1 seen, 0.8 expected; d=2: 1 seen, 1.0 expected; d=3: 3 seen, 2.1 expected; d=4: 3 seen, 4.1 expected; d=5: 6 seen, 8.3 expected; d=6: 18 seen, 16.5 expected), so not seeing a halt is unremarkable and nothing in the data
+points to a structure that excludes one. (Smaller numbers come only in the first stretch of the run, which is fixed,
+not random.) The model now
+gives about 0.009 expected halts per doubling of the tape. Closest call among numbers of 16 bits or more:
+application 22,477,566, lone block 10,485,757 (x + 3 = 10,485,760 = 5·2^21, one bit short). Reproduce: `gcc -O2 -o blk tools/deep-hunts/unary-blocks/blk.c && ./blk run ...` (see that folder's README).

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 12 November 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open, Collatz-like, reduced in Lean to an explicit map.</b> It is a Lean theorem (kernel-checked) that the machine halts from blank tape if and only if the orbit of one configuration under an explicit map G on lists of block lengths halts. The tape is a list of blocks of 1s; the head splits each block in two halves, moving on to the next block when the length is odd and turning back when it is even. It halts exactly when it gets to the right end of the tape and the last block has 2<sup>k</sup> &minus; 1 ones. The orbit has been followed for 2&middot;10<sup>10</sup> applications of G (2.6&middot;10<sup>27</sup> steps of the machine) without a halt.</p>
+      <p><b>Open, Collatz-like, reduced in Lean to an explicit map.</b> It is a Lean theorem (kernel-checked) that the machine halts from blank tape if and only if the orbit of one configuration under an explicit map G on lists of block lengths halts. The tape is a list of blocks of 1s; the head splits each block in two halves, moving on to the next block when the length is odd and turning back when it is even. It halts exactly when it gets to the right end of the tape and the last block has 2<sup>k</sup> &minus; 1 ones. The orbit has been followed for 2&middot;10<sup>12</sup> applications of G (2.15&middot;10<sup>33</sup> steps of the machine) without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -186,6 +186,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The C program <code>c/gs.c</code> follows the same map G with exact step counts (128-bit integers): no halt in the first 2&middot;10<sup>10</sup> applications of G, which is 2,646,836,962,671,316,587,651,578,601 steps of the machine; the tape then holds 8,670,747,376 ones. The map and its step counts are checked against a direct simulation cell by cell for the first 1,500 configurations (<code>py/gmap.py check</code>).</p>
         <p class="where"><code>c/gs.c</code>, <code>py/gmap.py</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 2.15&middot;10<sup>33</sup> steps</h3>
+        <p><code>tools/deep-hunts/unary-blocks/blk.c</code> runs the step code of <code>c/gs.c</code> unchanged in its arithmetic (its output is identical to that program's at 10<sup>7</sup>, 10<sup>8</sup> and 10<sup>9</sup> applications) with machine-word block lengths and a 128-bit step counter with a carry word: no halt in the first 2&middot;10<sup>12</sup> applications of G, which is 2,<wbr>150,<wbr>152,<wbr>517,<wbr>537,<wbr>987,<wbr>324,<wbr>626,<wbr>050,<wbr>808,<wbr>474,<wbr>196 steps of the machine; the tape then holds 855,727,073,473 ones. It ran as a checkpointed job at low priority on 7 December 2026; a resume from a checkpoint gives the same result as an uninterrupted run.</p>
+        <p class="where"><code>tools/deep-hunts/unary-blocks/blk.c</code>, <code>tools/deep-hunts/unary-blocks/summary.json</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -196,8 +201,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>A halt is neither excluded nor likely soon</h3>
-        <p>A pass reaches the right end of the tape about once in 140 applications of G, and the last block is then a large part of the tape (the median is 0.6 of all the 1s); it halts only if that number is 2<sup>k</sup> &minus; 1. If the last blocks behaved like random numbers this would give an expected 0.02 to 0.03 halts each time the tape doubles, for ever (about one expected halt over the run so far, so that seeing none is unremarkable). The 2-adic valuations of (last block + 1) seen in the run are distributed like those of random numbers, so no residue invariant excludes a halt. Closest call: application 219,298, last block 49,151 = binary 1011111111111111.</p>
-        <p class="where"><code>c/gs.c</code></p>
+        <p>A pass reaches the right end of the tape about once in 140 applications of G, and the last block is then a large part of the tape (the median is 0.6 of all the 1s); it halts only if that number is 2<sup>k</sup> &minus; 1. If the last blocks behaved like random numbers this would give an expected 0.02 to 0.03 halts each time the tape doubles, for ever (about one expected halt over the first 2&middot;10<sup>10</sup> applications, so that seeing none is unremarkable). The 2-adic valuations of (last block + 1) seen in the run are distributed like those of random numbers, so no residue invariant excludes a halt. Closest call: application 219,298, last block 49,151 = binary 1011111111111111. Over 2&middot;10<sup>12</sup> applications of G the run logged 10,233,601,452 right-end passes with a near-miss distance (deficit; 0 would be a halt). For the 10,233,599,658 of them with numbers of 16 bits or more, the random-number model expected 0.78 halts and the counts of near misses match it (d=2: 1 seen, 0.8 expected; d=3: 3 seen, 1.6 expected; d=4: 3 seen, 3.1 expected; d=5: 5 seen, 6.2 expected; d=6: 12 seen, 12.4 expected). The expected rate is now about 0.025 halts per doubling of the tape.</p>
+        <p class="where"><code>c/gs.c</code>, <code>tools/deep-hunts/unary-blocks/analyse.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
