@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---: the macro map covers the anomaly with a gap pending",
+ "text": "The closed-form macro map of 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA--- now also covers the one-unit anomaly while one misaligned gap of length 3q+1 is pending (739 general Lean rules, up from 711; lean/XRules.lean, lean/XRules2.lean, lean/XRace.lean). Before, about 10% of the starting configurations with B = 3 to 8 ended at such an anomaly, a lost race of the map that was not a halt. With the extension, the lost races on these starts are exactly the configurations where the machine really halts. The next step is an invariant that allows two pending gaps.",
+ "rests": "Lean kernel (propext, Classical.choice, Quot.sound); the race check over 10^6 steps uses native_decide",
+ "machines": [
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---"
+ ]
+}

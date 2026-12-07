@@ -15,7 +15,8 @@ Heads (`t = 2s + p` gaps of 2, the colliding gap g in {0, 1}, then `u` gaps of 2
 * `coll p g`: `L 0 1 1 A> 0 1 (001001)^s [0 0 1] g (001)^u R`, where R is not a gap 2 and not a gap 0;
 * `collz p g r`: the same with a second gap 0 behind the u gaps of 2, `u = 2v + r` written as `(001001)^v [001]`
   (with u as one count the case split does not end: the step depends on the parity of u);
-* `anu`, `inner` as in `xleaves.py` (all gaps aligned).
+* `anu`: as in `xleaves.py`, but one gap `3q+1` may be pending (no gap `3q`);
+* `inner` as in `xleaves.py` (all gaps aligned).
 """
 import os
 import sys
@@ -36,8 +37,9 @@ def expand2(name, fresh):
         return None
     kind = name.split('_')[0]
     x = kind.endswith('x')
-    base = kind[:-1] if x else kind
-    sx = 'x' if x else ''
+    y = kind.endswith('y')     # only a gap 3q+1 may be misaligned (the anomaly with a one-unit counter)
+    base = kind[:-1] if (x or y) else kind
+    sx = 'x' if x else ('y' if y else '')
     opts = []
     if base not in ('R', 'R2'):
         opts.append(tokens(f"(001)^m{i}+1 R2{sx}_{i}"))
@@ -45,7 +47,9 @@ def expand2(name, fresh):
         opts.append(tokens(f"(000001)^k{i}+1 R5{sx}_{i}"))
     opts.append(tokens(f"0 0 0 0 0 0 0 0 (000)^q{i} 1 Ra{sx}_{i}"))
     opts.append(tokens("0^inf"))
-    if not x:
+    if y:
+        opts.append(tokens(f"(000)^q{i} 0 1 Rax_{i}"))
+    elif not x:
         if base == 'R':     # right behind the u gaps of 2: a gap 0 is the collz head
             opts.append(tokens(f"0 0 0 (000)^q{i} 1 Rax_{i}"))
         else:
@@ -60,7 +64,7 @@ def heads2():
             yield ('coll', p, g), f"L 0 1 1 A> 0 1 {T} {gs} (001)^u R"
             for r, rs in ((0, ""), (1, "0 0 1 ")):
                 yield ('collz', p, g, r), f"L 0 1 1 A> 0 1 {T} {gs} (001001)^v {rs}1 Rax"
-    yield ('anu',), "0^inf (11)^c+1 0 1 0 1 1 1 B> 0 Rax"
+    yield ('anu',), "0^inf (11)^c+1 0 1 0 1 1 1 B> 0 Ray"
     yield ('inner',), "L 1 0 1 1 (11)^c 0 1 1 1 (111)^a B> 0 Rax"
 
 
