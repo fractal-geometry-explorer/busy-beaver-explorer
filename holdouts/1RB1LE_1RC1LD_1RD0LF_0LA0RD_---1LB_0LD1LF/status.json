@@ -72,6 +72,12 @@
   },
   {
    "level": "kernel",
+   "title": "A carry through the right counter's words",
+   "text": "Z's words, left to right, are 1011 = 0, 1101 = 1, 1010 = 2, 1100 = 3. When D arrives at a run of words with a 1 just left of it, for any number j of words equal to 3 followed by a word with value v &lt; 3: D crosses the 3s leaving 0111 in each (6 steps a word), adds 1 to the word v (7 steps, 15 for v = 1), and F walks back left writing each 0111 as 1011 = 0 (10 steps a word), ending in F on the 1 left of Z, in 16j + 7 or 16j + 15 steps (<code>zcarry</code>). Every F reading 0 on the way has a 1 next to it on the left, so this part of a count cannot start a halt either. Not yet covered: Z's single-cell bits, the untouched cells between digits, and the carry out of the last word (the boundaries).",
+   "where": "<code>zcarry</code>, <code>lean/Carry.lean</code>"
+  },
+  {
+   "level": "kernel",
    "title": "M3 is T with its states renamed",
    "text": "<code>1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF</code> is <code>1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF</code> with the states renamed A→D, B→A, C→B, D→C (every transition, halts included), so its run from blank tape is the run of <code>1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF</code> started in state B on blank tape: one 1 fewer at the left than T's own run after its first step. <code>m3_iff</code>.",
    "where": "<code>lean/Family.lean</code>"

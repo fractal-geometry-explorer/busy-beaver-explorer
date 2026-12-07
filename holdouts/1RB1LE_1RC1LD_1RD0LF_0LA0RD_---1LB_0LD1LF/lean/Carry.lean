@@ -62,4 +62,61 @@ theorem carry_blocks (c k : Nat) (P R : Tape) :
   rw [show c + 3 * k + 1 = (c + 1) + 3 * k from by omega, rep_add, rep_three] at h
   exact h
 
+
+/-! ## The right counter: a carry through contiguous base-4 words
+
+Z's words, left to right: `1011` = 0, `1101` = 1, `1010` = 2, `1100` = 3.  D arrives from the left at the first
+word with a 1 just left of it.  It crosses the words equal to 3, leaving `0111` in each (6 steps a word), turns at the
+first word below 3 and adds 1 to it (7 steps, or 15 for the digit 1), and F walks back left over the `0111` words,
+writing each as `1011` = 0 (10 steps a word), ending in F on the 1 left of Z.  `zcarry` states it for any number
+`j` of words equal to 3.  The only F-reads-0 in it have a 1 next to them on the left, so they are not the halting
+pattern either. -/
+
+/-- The four words of Z. -/
+def zw : Nat → List Bool
+  | 0 => [true, false, true, true]
+  | 1 => [true, true, false, true]
+  | 2 => [true, false, true, false]
+  | _ => [true, true, false, false]
+
+theorem d_cross3 (L R : Tape) :
+    steps 6 ⟨app [] L, app (zw 3) R, .D⟩ = some ⟨app [] (app [true, true, true, false] L), R, .D⟩ := rfl
+
+theorem f_back (L R : Tape) :
+    steps 10 ⟨app [true, true, false, true] L, app [true] R, .F⟩ =
+      some ⟨L, app [true] (app [true, false, true, true] R), .F⟩ := rfl
+
+theorem zturn0 (L R : Tape) : steps 7 ⟨app [true] L, app (zw 0) R, .D⟩ = some ⟨L, app [true] (app (zw 1) R), .F⟩ := rfl
+theorem zturn1 (L R : Tape) : steps 15 ⟨app [true] L, app (zw 1) R, .D⟩ = some ⟨L, app [true] (app (zw 2) R), .F⟩ := rfl
+theorem zturn2 (L R : Tape) : steps 7 ⟨app [true] L, app (zw 2) R, .D⟩ = some ⟨L, app [true] (app (zw 3) R), .F⟩ := rfl
+
+/-- Steps of the turn at a word with value v < 3. -/
+def tz : Nat → Nat
+  | 1 => 15
+  | _ => 7
+
+theorem zturn (v : Nat) (hv : v < 3) (L R : Tape) :
+    steps (tz v) ⟨app [true] L, app (zw v) R, .D⟩ = some ⟨L, app [true] (app (zw (v + 1)) R), .F⟩ := by
+  match v, hv with
+  | 0, _ => exact zturn0 L R
+  | 1, _ => exact zturn1 L R
+  | 2, _ => exact zturn2 L R
+
+/-- A count's carry through Z: `j` words equal to 3, then a word with value `v < 3`, with a 1 just left of Z. -/
+theorem zcarry (j v : Nat) (hv : v < 3) (L R : Tape) :
+    steps (16 * j + tz v) ⟨app [true] L, rep j (zw 3) (app (zw v) R), .D⟩ =
+      some ⟨L, app [true] (rep j (zw 0) (app (zw (v + 1)) R)), .F⟩ := by
+  have h1 := cross_r trans (s := 6) (u := []) (w := zw 3) (v := [true, true, true, false])
+    (fun L R => d_cross3 L R) j (app [true] L) (app (zw v) R)
+  simp only [app_nil] at h1
+  have e : rep j [true, true, true, false] (app [true] L) = app [true] (rep j [true, true, false, true] L) :=
+    (rep_rotate j [true] [true, true, false, true] [true, true, true, false] rfl L).symm
+  rw [e] at h1
+  have h2 := zturn v hv (rep j [true, true, false, true] L) R
+  have h3 := cross_l trans (s := 10) (u := [true]) (w := [true, true, false, true]) (v := [true, false, true, true])
+    (fun L R => f_back L R) j L (app (zw (v + 1)) R)
+  have h12 := steps_seq trans h1 h2
+  have h123 := steps_seq trans h12 h3
+  exact steps_congr trans (by omega) h123
+
 end H51101
