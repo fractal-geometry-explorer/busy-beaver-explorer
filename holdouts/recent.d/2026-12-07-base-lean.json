@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: the start-up to the width-13 flip in Lean",
+ "text": "For 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, Lean now shows that the run from blank tape reaches, at step 31,860,224, the counter flip of width 13 in the exact form the epoch theorem starts from: the window at the start of its A-mode orbit and the block 2122102 (base 3) followed by 2,668 zero words. The run is evaluated by compiled code (native_decide).",
+ "rests": "Lean kernel for the tape forms; compiled evaluation (native_decide) for the first 31,860,224 steps",
+ "machines": ["1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"]
+}

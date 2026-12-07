@@ -400,6 +400,11 @@ starts a transient that the steady words do not describe:
   tape gets through `cnt oA .A N` A-sends, `cnt oA .E N` E-sends, `cnt oE .E N` E-sends and `cnt oE .A N` A-sends,
   in that order. Built from `epoch_L` and `bounce_at`. `cnt o s N` counts the s-sends of the first N bounces along
   o; **`cnt_closed`** gives it in closed form (pre-period sum, whole cycles, part of a cycle).
+* `lean/Base.lean` (by hand; the run by `native_decide`): **the start-up**, `base`. From blank tape, at step
+  31,860,224, the run is at the E→A flip of width 13 (`Lf 13`, state A at the seam) with the window at the start of
+  the A-orbit `oA13` (t = `0111000100010011`) and the block `2122102` (base 3, lowest first; v = 1616) followed by
+  2,668 zero words and blank tape. The 31.9 million steps are evaluated by compiled code (`base_eval`), so `base`
+  trusts Lean's compiler as well as the kernel; the matching of the tape to these forms is kernel-checked.
 * `lean/Blank.lean`: the halting configurations (only F reading 0 halts), no halt in 10^7 steps.
 
 No `sorry`; `#print axioms nonhalting_of_transients` lists only `propext`, `Classical.choice`, `Quot.sound` and the
