@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "method",
+ "title": "The collision-cascade race is lost by one round counter value per word size",
+ "text": "For the five G12 cascade machines not swept before, every aligned counter at an anomaly was run through eight more anomalies (word sizes 4 to 9). One to three values per size halt, always including 2^(B-1) at the one-block word, and every other value wins. So the cascade lemma has no margin argument: a random counter loses with chance about 2^(1-B) per anomaly, and the lemma moves from structural to vanishing hazard in holdouts/LEMMA_ODDS.md.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---"
+ ]
+}

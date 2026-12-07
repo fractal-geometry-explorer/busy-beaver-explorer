@@ -15,7 +15,7 @@ machine is the model case: its perturbed list orbits fail at 0.5 to 1% per cross
 |---|---|---|
 | **S** structural | perturbed runs of the lemma's own model never fail | rule-102 end layer (6 machines), five halt windows (2, with one junction), overflow-cycle block lists, cursors with an even gap, carry after a long P2, zone (any large zone works), collision cascade (growing margin) |
 | **H** hazard | perturbed runs fail at a measurable rate per event; the real run survives by its orbit | Pascal list machine (4), carry signatures (2), charged pair, parity law of the 0-runs (large changes only) |
-| **V** vanishing hazard | failure needs a coincidence whose chance falls fast with size; a probabilistic non-halter | lone 1 in the rule-102 bulk, phase orbit, Pascal bulk 303 copy bits (2) |
+| **V** vanishing hazard | failure needs a coincidence whose chance falls fast with size; a probabilistic non-halter | lone 1 in the rule-102 bulk, phase orbit, Pascal bulk 303 copy bits (2), collision cascades (6: one round counter value per size loses) |
 | **M** mixed | huge margin in the run, but the model is not closed on generic inputs | round map potential below 2 |
 | **F** false or moved | the statement fails, or a thread moved it out of the tier | B-overflow transients (false at w = 36), defect in one visit (moved to orbit tier), block rules (moved), inside 000 (moved), F05 plan (moved) |
 | — | no odds: a certificate question | DeepMind's rules from the other start |
@@ -62,9 +62,17 @@ map to words with Λ ≥ 2, and adversarial parities grow the inner weight by 6/
 enormous on the orbit, but a proof needs the orbit's tree structure (the parities), not the potential alone.
 
 **Every collision cascade ends before the word runs out** (six machines). Real: the cascade wins by at least 9.3
-bits, the smallest margin in the first epoch, growing after (cascade at most 2^208 steps, epoch up to 2^3228).
-1RB1RF_..._1RA--- loses the race 4 times without halting. No model-level perturbation exists yet. **S** (likely):
-a race with a growing margin is a growth argument.
+bits, the smallest margin in the first epoch (cascade at most 2^208 steps, epoch up to 2^3228). Perturbed
+(`cascade_epochs.py` of 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---, run on 7 December for the five other machines,
+word sizes B = 4 to 8 or 9, 4 to 5 for 1RB1RF_..._1RA---, plus B = 4 to 12 already in the 0LC folder; results/cascade_sweep.txt): from an anomaly with every aligned counter (2^B − 1 values), 1 to 3
+values per word size halt and every other value wins all its races. The value 2^(B−1) at the one-block word halts
+for every machine and every B; the other losers differ by machine (11011110 for the 0RB/1RC pair, 11100010 for
+1RB1RF_..._1RC---, 1010111 for 1RB1RF_..._1RE---, 101 at B = 4 for 1RB1RF_..._1RA---). The race is lost when the
+counter's low part a at the anomaly reaches the word size B, i.e. when the counter shows a round number exactly at
+an anomaly; in the run a looks like a coin-toss count (at most 18 while B grows past 1,200 in the 0LC machine).
+So a random counter loses with chance about 2^(1−B) per anomaly, and B is now above 3,000. **V**, not S: no margin
+argument can work, because one exact counter value per size always loses; what is left is an orbit condition (for
+1RB1RF_..._1RE--- Lean already reduces non-halting to never meeting 2^(B−1)).
 
 **No lone 1 is born in the rule-102 bulk** (1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB). Real: none from 8.5·10^6 to
 5.2·10^13 steps. Perturbed: replacing words before the first defect with random words, 150 of 150 runs stay clear;
