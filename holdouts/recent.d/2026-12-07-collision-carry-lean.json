@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: carries through the end counter, in Lean",
+ "text": "For the collision regime of 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, Lean now proves what a carry does at the end of the tape. With the 3-word end counter at its saturated phase, one carry runs a one-way base-3 transducer through the tail of words behind it, for every tail, and c carries are counted exactly. From a clean end at any of the 9 counter phases, at most 4 carries bring the counter to the saturated phase.",
+ "rests": "Lean kernel",
+ "machines": ["1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"]
+}
