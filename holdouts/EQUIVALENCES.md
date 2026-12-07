@@ -479,6 +479,35 @@ The two passes agree on every event named here (the event numbers, the lists at 
 steps block 2 ran out at such a small first block only four times in all six runs; the next one decides, by the
 residue table above.
 
+**How the first block moves (7 December 2026).** The first block of a start-A run changes only in a round in which
+block 2 runs out, and what it does then depends only on r, the value of block 2 at the start of that round (b2 mod 18,
+from 2 to 18), not on the first block itself (for even b1 of 8 or more) nor on the deeper blocks. Started by hand
+from real lists with b1 and r changed (`f05-roundgood/b1law.py`, `b1law.txt`, `b1law2.txt` in the project files; two
+different tails, four to six tables):
+
+| r | new first block |
+|---|---|
+| 2 | b1 + 2 |
+| 4, 10, 16 | the first block merges with block 3: b3 − 22, b3 − 52, b3 − 82 (the old b1 is forgotten) |
+| 6, 18 | b1 − 2 |
+| 8, 14 | b1 − 4 |
+| 12 | b1 − 4 (0RA---, 0RB---, 1LC---), b1 − 2 (1RA---, 0LE1LF..1LB---); irregular for 1LB--- |
+
+At b1 = 6 and b1 = 4 the steps that would go below 4 are exactly the partings of the residue table above. So the
+first block is a walk that moves down by 2 or 4, rarely up by 2, and is reset to a huge value about one time in three
+(1RA--- at event 2,912, 1LB--- at event 32, 1LC--- right after its parting). That is the whole dependence on the
+merge history: `RoundGood` fails if and only if the walk reaches the bottom before a reset, and the walk only moves
+when block 2 runs out, which needs a positive drift b3 − 5·b2 made at a merge. If the residues r were uniform, the
+chance of ever parting would be about 0.51 from b1 = 6, 0.27 from 10, 0.06 from 20, 6·10^-4 from 50 and 3·10^-7 from
+100, and about 10^-20 or less for the first blocks 304, 758, 9,074 and 73,256,598 that four of the pairs now have.
+So 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA--- (first block 6, no block-2 run-out since event 14) is the one pair
+with a real chance of parting; for the other five it is negligible but not excluded. The parted 1LC--- pair does not
+come back together under a shifted relation either: after the parting the start-C run keeps the 16 as a block of
+its own, so its later blocks sit one counter level deeper and count down five times faster than the start-A run's
+(400 more events, `f05-roundgood/pA.log`, `pC.log`). A proof would need either the
+F05 drift invariant itself (no positive drift at the wrong moment) or this law in Lean plus a bound on how often
+block 2 can run out; neither is local to one round.
+
 **What it means.** Like the ten twins above, these are conditional: `Halts X ↔ Halts Y` is proved under a condition on
 one run that is itself open. But the condition says only that the start-A run's first block never runs out during a
 round, a fact any non-halting proof along the F05 plan has to establish anyway. Two of the pairs join twin classes

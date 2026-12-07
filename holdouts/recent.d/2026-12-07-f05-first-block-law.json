@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "progress",
+ "title": "The F05 start twins: how the first block moves, and which pair is really at risk",
+ "text": "In the F05 start-twin pairs the start-A first block changes only when block 2 runs out, and then by a fixed rule in b2 mod 18: +2, -2, -4, or a reset to a huge value (merging with block 3) about one time in three. RoundGood fails exactly when this walk hits the bottom before a reset. Under uniform residues the chance of ever parting is about 0.5 for 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA--- (first block 6) and about 10^-20 or less for the four pairs whose first block is now 304 or more. The dependence on merge history is real: the parted 1LC--- pair does not re-couple under a shifted relation, since the start-C run gains a whole counter level.",
+ "rests": "exact block-list map (py/fast.py) on hand-made lists; heuristic probabilities",
+ "machines": [
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---"
+ ]
+}
