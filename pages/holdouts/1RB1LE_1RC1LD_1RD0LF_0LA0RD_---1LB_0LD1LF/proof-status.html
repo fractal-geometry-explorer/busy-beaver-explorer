@@ -128,6 +128,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>halts_iff</code>, <code>1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF</code>/<code>lean/Halt.lean</code></p>
       </div>
       <div class="card">
+        <h3>The carry into the left counter moves whole digits</h3>
+        <p>Each count ends with F walking left over a run of 1s (the cells next to the engine, then the trailing 111 digits of L), turning at the first 0 and sending D back right. For every length of that run: if the 0 is the last cell of a 000 digit, the carry takes exactly 2n+7 steps for a run of n+1 ones, writes that digit as 111, turns every 1 of the run into 0, and reads nothing beyond the 000 digit (<code>carry</code>). In digits (<code>carry_blocks</code>): c cells next to the engine and k digits 111, then 000, become c+1 cells of 0, k digits 000 and 111. So an increment of L reads and writes only whole 3-cell digits, and the one time F reads 0 in it the two cells to its left are 0, 0, never the halting pattern 0, 1, 0. Not yet proved: that every count reaches L only through this pass, and what the boundaries write.</p>
+        <p class="where"><code>carry</code>, <code>carry_blocks</code>, <code>lean/Carry.lean</code></p>
+      </div>
+      <div class="card">
         <h3>M3 is T with its states renamed</h3>
         <p><code>1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF</code> is <code>1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF</code> with the states renamed A→D, B→A, C→B, D→C (every transition, halts included), so its run from blank tape is the run of <code>1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF</code> started in state B on blank tape: one 1 fewer at the left than T's own run after its first step. <code>m3_iff</code>.</p>
         <p class="where"><code>lean/Family.lean</code></p>
