@@ -122,7 +122,20 @@ D with one, so the first block of N's side fails on the fifth visit at every hub
 
 - (Done: the middle is the stage layout.) (Done 7 December: the stage law in Lean for this table.)
 - `StageChanges` (`lean/StageReduction.lean`): every change of stage returns to the stage layout. The sibling's
-  `StageTrans.lean` (34 `change_*` theorems) is the place to start.
+  `StageTrans.lean` (34 `change_*` theorems) is the place to start, but its rule does not carry over as it stands
+  (next paragraph).
+
+**The change of stage is not the sibling's (7 December 2026).** `py/mstagechange.py check 60` runs the family's
+checker (`stage_change.py`: the return in C rewrites items 1 to R as the phases of the chain law say) on this machine:
+of the 51 changes of stage with Z empty that the rule covers in 60 stages, 29 match it cell by cell and **22 differ**
+(the sibling: 116 of 116 match); 235 are set apart at an empty word, 4 with no item after item 0, 2 where the head
+goes past R (`stagerun/mstagechange_60.txt`). `py/mstagechange.py diffs 40` shows why
+(`stagerun/mstagechange_d1_40.txt`): in every change that differs, D reads a 1 on the right of the event cell during
+the return, at the `01` cell of an item (offsets 23, 27, 37, 33, 85, 89, 241: each the `01` of item 0, 1 or 3).
+That is the one transition where the two tables part: here D1 = `1RB` (mirrored and renamed), in the sibling D1 =
+`1LF` and then F0 = `1LE`. D1 also fires in most changes that match, but on the left words (negative offsets) or
+in item 0, which the rule does not compare. So the change of stage of this machine needs its own rule for the
+return in C at an `01` that D reads as 1; the stage law inside a stage does not use D1 and is unaffected.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 
