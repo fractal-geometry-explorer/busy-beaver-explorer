@@ -230,4 +230,17 @@ theorem shift_pass (as : List Nat) (L R : Tape) :
     have h2 := ih (rep (a + 1) [true] (app [false] R))
     exact steps_seq trans h1 h2
 
+/-- After `zwrap`, the walk stops in one of two ways (every wrap boundary to 1.69e34 is one of them).
+A-stop: D on a 0 whose left neighbour is 0 (`0 0 [0] 1`): six steps, then F stands on a separator ready for
+`shift_pass`. -/
+theorem astop (L R : Tape) :
+    steps 6 ⟨app [false, false] L, app [false] (app [true] R), .D⟩ =
+      some ⟨L, app [false] (app [true, true, false] R), .F⟩ := rfl
+
+/-- D-stop: the walk's D lands on a 1 of `1111 0 11`; 23 steps later F stands on a separator ready for
+`shift_pass`. -/
+theorem dstop (L R : Tape) :
+    steps 23 ⟨L, app [true, true, true, true, false, true, true] R, .D⟩ =
+      some ⟨app [true, true, true] L, app [false, true, true, false] R, .F⟩ := rfl
+
 end H51101
