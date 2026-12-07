@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA: each level takes half at a phase change",
+ "text": "The counter of 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA is a reservoir of 1-blocks and levels of blocks 1^(6j+1) 00. At each phase change level j+1 receives half of level j: off by -3 to +1 on levels 2 to 6 at all 41 changes from 2.4e6 to 1.67e10 steps (py/levels.py). Two phases multiply the counts by about 1.25. Observed, not proved; still open.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA"
+ ]
+}

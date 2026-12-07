@@ -110,6 +110,9 @@ python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/model.py far 650  
 python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/model.py frac 4000                              # slow for large d
 python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/greduce.py check 400                           # G agrees with the model, ~30 s
 python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/greduce.py far 1500                            # ~6 min
+python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/hdepth.py table 20000                         # h(u), ~20 s (10^6: ~25 min)
+python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/hdepth.py orbit 400                           # near misses of the orbit, 4 s
+gcc -O3 -o gdip holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/c/gdip.c -lgmp && LR_CKPT=. ./gdip 5793     # dips per round, ~10 min
 gcc -O2 -o ghunt holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/c/ghunt.c -lgmp && LR_CKPT=. ./ghunt 5793  # the hunt (rounds.txt, state.bin)
 ```
 
@@ -131,6 +134,41 @@ gcc -O2 -o ghunt holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/c/ghunt.c -l
   (u mod N, a) that matches a halting pair. The arguments are spread evenly mod 2^k and mod small odd m. What
   keeps the run from halting is size: its odd parts are hundreds of bits long and never come down to the small u
   that halt. A proof will need a size or ordering argument, not a congruence.
+
+## The halting depth h(u) (7 December 2026)
+
+Write an argument as x + 4 = u·2^a with u odd. Its evaluation climbs the tower of u: level j calls G once more on
+1 + (the value at level j − 1), and the tower does not depend on a. So x halts exactly when a reaches the first level
+h(u) whose call halts. **Lean** (`lean/Depth.lean`, kernel): a halt at depth a is a halt at every depth above it
+(`G_halt_up`, `halt_depth_up`), the same for the endless loop (`G_loop_up`, `loop_depth_up`), and one level of the
+tower is the call below it followed by one more call (`G_tower`). So h(u) is well defined. Small entries are checked
+by evaluation (`h9`, `h17`, `h21`, `h7`, `h3`, `h11`: h(11) = 16).
+
+**The table** (`py/hdepth.py table`, memoized by odd part; all odd u < 10^6, up to level 40, in
+`/mnt/project-files/g-hdepth/h_table_u_lt_1e6.txt.gz`): 150,435 of the 499,998 odd u halt at some level ≤ 40, 53,981
+reach the proved loop 5·2^a first, 3,253 have a tower that needs itself (an endless recursion, so never a halt),
+and the rest show no stop up to level 40. Among the halting ones h ranges over 1 … 40, falling slowly (20,657 at
+h = 1, 5,444 at h = 10, 187 at h = 40).
+
+**No formula.** h(u) = 1 needs u ≡ 1 (mod 4) (for u ≡ 3 the level-1 sub-argument (3u + 5)/2 is odd) and then exactly
+(3u + 5)/2 = u'·2^a' with h(u') ≤ a': the halting set is a backward tree of affine preimages, like a Collatz tree.
+Knowing u mod 3^k tells nothing about h (the same score as shuffled labels for k ≤ 9). Knowing u mod 2^k helps a
+little and only slowly (the most common h in each class is right 30% of the time at k = 14, against 15% shuffled).
+
+**The size law.** The chance that a random odd u of b bits halts within a levels falls exponentially in b, about 5.5%
+per bit (factor 0.94–0.95), not like a power: P(h ≤ 1) = 0.105 at 10 bits, 0.038 at 20, 0.017 at 32, 0.0072 at 48,
+0.0029 at 64, 0.0004 at 96, 0.0002 at 128 (`py/hdepth.py sample`, 20,000–50,000 u each).
+
+**The orbit against h.** Every call of the real orbit is a non-halt, so a < h(u) for each of them; the question is
+the margin. Odd parts of at most 40 bits occur only in rounds 3 to 31 (108 of them). Four came within one level of a
+halt: (u, a) = (3, 3) in round 3 (h = 4), (8173, 2) in round 15 (h = 3), (163638077, 1) in round 24 (h = 2) and
+(18459511, 2) in round 31 (h = 3); (5719, 1) in round 11 was one level from the loop. After round 31 the smallest odd
+part of any call is 47 bits, and the gap only grows: in each round the smallest odd part met stays within 189 bits of
+n itself (median 3, 99th percentile 55, over the 5,793 rounds up to n of 917,352 bits; `c/gdip.c`). A halt needs an
+odd part of 1, a dip of all of n's bits. With the 5.5% per bit law, a dip of 189 bits already has odds near 10^-5,
+so a dip of 10^6 bits is out of reach of any heuristic chance; the measured dips (about a factor 10 rarer per 38
+bits) agree with that rate. This is the size comparison the residue route lacked, as a measurement; proving a bound
+on the dip is the open step.
 
 ## Pages
 

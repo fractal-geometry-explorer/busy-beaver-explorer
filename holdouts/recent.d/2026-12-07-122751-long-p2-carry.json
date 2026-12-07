@@ -2,8 +2,8 @@
  "date": "2026-12-07",
  "prs": [],
  "kind": "lemma",
- "title": "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---: a long P2 adds 3 to the left counter, harmless while the carry stays inside H",
- "text": "The one case left by the no-111 reduction of 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- is now sharper. After a long P2 the head enters the left counter three times; each entry adds 1 to the low counter and each wrap of low adds 3 to H. 44 kernel-checked rules (every residue of low mod 4 and of H mod 4, 8 or 16, any carry length, any tape further left) show the head then comes back in C, so a halt needs a long P2 whose +3 carries out of H (halts_needs_overflowing_long_p2, lean/LongP2.lean). Of the 56 long P2s to 5.4·10^279 steps, 29 are covered; the other 27 carry on into a chain of older counters (digit words the rotations of 1 0 b 0, each level getting 3 per wrap below), and returned in C too.",
+ "title": "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---: a long P2 is harmless unless its +3 carries through the whole chain of counters",
+ "text": "The one case left by the no-111 reduction of 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- is now down to the far end of the tape. After a long P2 the head adds 3 to the chain of binary counters on its left, one unit of four levels per epoch. Read digit by digit, the chain is a list of small regions that the head only reaches through calls, in three protocols that each mean \"add one\": a digit adds one and passes one call on when it wraps, and the four fixed regions between the counters (0110, 1, 101, 1101) pass three calls on. 10 region rules and the window rule, each handling every answer of the region further left, compose in Lean into: n calls into any such chain do what the counter arithmetic says unless the carry runs off its far end. So a halt needs a long P2 whose +3 carries through the whole chain (halts_needs_unabsorbed_long_p2, lean/Chain.lean; the first step, 44 rules for low and H, is in lean/LongP2.lean). At all 56 long P2s to 5.4·10^279 steps the chain absorbs the +3 with at least 9 regions to spare (computed).",
  "rests": "lean",
  "machines": [
   "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"

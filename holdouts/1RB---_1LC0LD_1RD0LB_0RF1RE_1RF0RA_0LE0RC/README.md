@@ -13,6 +13,8 @@ bbchallenge id 99408.
 
 ## Status
 
+**7 December 2026.** One round trip of the steady phase is now a kernel-checked rule (`lean/Rules.lean`), and the walk-back phase is described below as an observed map (`py/runs.py`). The machine is still open.
+
 **Open.** Long runs of 4-cell and 2-cell words, converted run by run; at the end one 1011 becomes three 10 every five visits, and the runs left behind have nearly doubling lengths (991, 1981, 3966, 7939): a binary-like hierarchy, not decoded.
 
 ## What it does
@@ -54,6 +56,16 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 9.91x10^830 steps 
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC 400
 ```
 
+## Map (7 December 2026)
+
+Read the middle of the tape as runs of `0111` (W) and `01` (w) with markers a, b, c between runs (`py/runs.py` prints this list whenever its shape changes).
+
+- **Steady phase.** The list ends `W^X w^Y`. Each round trip of the head turns `(0111)^x (01)^y` into `(0111)^(x-1) (01)^(y+2)` and adds one `10` at the right end. Proved for every length with three middle markers: `round_trip` in `lean/Rules.lean`, 16a+16b+16c+8d+8y+174 steps.
+- **Walk back.** When the W's are used up, the head walks left: each W run with marker a becomes `w^(2n+7)` and the marker becomes c, up to the first run behind a marker b. Then the walk turns and halves the runs back. The markers count like digits; the last marker goes c, b, a. Run lengths seen: 988/991, 1981/1982, 3967/3970, 4144.
+- **Growth.** The last run grows about 1.5 times per walk and is then frozen as a new digit (61,627 at 9.3·10^10 steps).
+
+Observed up to 2.9·10^11 steps (61,627 is still in place there); only the round trip is proved. No decision.
+
 ## Pages
 
 - [`pages/holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/explainer.html`](../../pages/holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/explainer.html)
@@ -64,6 +76,8 @@ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/lean/check.sh
 ```
+
+The rules in `lean/Rules.lean` are written by `python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/rules.py`.
 
 <!-- related machines: written by holdouts/related.py -->
 

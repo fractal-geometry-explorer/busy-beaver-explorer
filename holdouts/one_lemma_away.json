@@ -19,10 +19,10 @@
    "machines": [
     "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
    ],
-   "condition": "After a long P2 (C on a 0 with 1 1 to its right and 1 1 0 1 to its left) the +3 that the excursion adds to the low counter, passed up as +3 per wrap from level to level, is absorbed before it reaches the left end; equivalently, the head comes back to the window in C.",
-   "proved": "halt_iff_2 in lean/HaltPred.lean; halts_needs_long_p2 in lean/No111.lean; halts_needs_overflowing_long_p2 in lean/LongP2.lean (44 rules: every residue of low and of H, so only a +3 that carries out of H can lead to a halt) (kernel).",
-   "evidence": "56 long P2s to 5.4·10^279 steps: 19 carry inside low, 10 inside H, 27 into the older levels; all come back in C. 704 close calls to 3.02·10^119 steps, every one 1 1 0.",
-   "note": "Narrowed on 6 December from the no-111 lemma (every 111 erased before the next reset sweep) to the long-P2 case, and on 7 December (lean/LongP2.lean) to a +3 that carries out of H."
+   "condition": "After a long P2 (C on a 0 with 1 1 to its right and 1 1 0 1 to its left) the +3 that the excursion adds to the low counter, passed up as +3 per wrap from level to level, is absorbed before it reaches the oldest unit at the left end of the tape. Everything else is proved: a chain that absorbs the +3 always sends the head back to the window in C.",
+   "proved": "halt_iff_2 in lean/HaltPred.lean; halts_needs_long_p2 in lean/No111.lean; halts_needs_overflowing_long_p2 in lean/LongP2.lean (44 rules: every residue of low and of H); halts_needs_unabsorbed_long_p2 in lean/Chain.lean (region call rules of lean/ChainRules.lean composed over the whole chain: only a +3 that carries off the far end of the chain can lead to a halt) (kernel).",
+   "evidence": "56 long P2s to 5.4·10^279 steps: 19 carry inside low, 10 inside H, 27 into the older levels; all come back in C. The tape left of the window is a chain of binary counters (4 per epoch) and chainShape of lean/Chain.lean holds at all 56 (py/chain_check.py); the carry stopped by the 32nd region, at least 9 regions short of the left end. 704 close calls to 3.02·10^119 steps, every one 1 1 0.",
+   "note": "Narrowed on 6 December from the no-111 lemma (every 111 erased before the next reset sweep) to the long-P2 case, and on 7 December to a +3 that carries out of H (lean/LongP2.lean) and then through the whole chain of counters (lean/Chain.lean)."
   },
   {
    "tier": "lemma",
@@ -72,13 +72,24 @@
     "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
     "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
     "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---",
-    "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+    "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---"
+   ],
+   "condition": "No race is lost: the word never runs out while a misaligned gap of the counter is still pending, so the macro map applies forever from step 27. Exhaustive tests show this is not a margin statement: one counter value per word size (2^(B-1) at a one-block anomaly) loses, so the lemma is an orbit condition, as already proved for 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---.",
+   "proved": "Non-halting reduced to the macro map, and halting needs a lost race (kernel, each of the six machines); halts_iff_pair makes 1RB0RF_..._0RB--- and 1RB0RF_..._1RC--- one question.",
+   "evidence": "Won by at least 9.3 bits in every simulated race of the 0RB/1RC pair; 1RB1RF_..._1RA--- loses the race 4 times without halting, so for it the lemma must be the weaker one that a lost race is harmless. Exhaustive test over every aligned counter at the anomalies [2B+2] and [2B, 1], 8 anomalies on (py/cascade_epochs.py in the 0LC folder): only the value 2^(B-1) at [2B+2] and one to three other values per B halt (0LC, 0RB: B = 4 to 12; 1RB0RF_..._1RC--- and 1RB1RF_..._1RC---: B = 4 to 10; 1RA: B = 4 to 6).",
+   "note": "Five questions for five machines. The hope that one margin argument serves all of them is false: the margin is 0 at one exact counter value, so each machine needs an orbit condition plus an invariant like J of 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---/lean/Cascade.lean; its proof should carry over to the four machines whose cascades only append to the word. 1RA needs a different invariant, since it loses races harmlessly."
+  },
+  {
+   "tier": "orbit",
+   "title": "The counter is never exactly 2^(B-1) at a one-block anomaly",
+   "lead": [],
+   "machines": [
     "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---"
    ],
-   "condition": "No race is lost: the word never runs out while a misaligned gap of the counter is still pending, so the macro map applies forever from step 27.",
-   "proved": "Non-halting reduced to the macro map, and halting needs a lost race (kernel, each of the six machines); halts_iff_pair makes 1RB0RF_..._0RB--- and 1RB0RF_..._1RC--- one question.",
-   "evidence": "Won by at least 9.3 bits in every simulated race of the 0RB/1RC pair; 1RB1RF_..._1RA--- loses the race 4 times without halting, so for it the lemma must be the weaker one that a lost race is harmless.",
-   "note": "Five questions for six machines; one argument on the shared regular part is expected to serve all of them."
+   "condition": "The orbit of the closed-form map bstep from step 27 never reaches a one-block word [2a+2] whose counter is its low part a alone with no gaps (counter value exactly 2^(B-1) for a word of B bits).",
+   "proved": "lean/Cascade.lean, not_halts_of_no_pow: an invariant on the word's number N(W) and the counter's value is kept by every step except at that configuration and rules out a lost race, so with XRace.lean the machine never halts unless the orbit hits it (one direction only: hitting it is necessary for a halt, not shown sufficient).",
+   "evidence": "Exhaustive test over every aligned counter at the anomalies [2B+2] and [2B, 1] for B = 4 to 12, 8 anomalies on: that value always halts, a few others halt by reaching it later, every other value wins all its races. Heuristically a hit has chance about 2^(-B) per epoch and B grows every epoch.",
+   "note": "Was part of the margin lemma for the six machines of the family; the margin argument is now proved for this machine and what remains is Collatz-like."
   },
   {
    "tier": "lemma",
@@ -368,18 +379,16 @@
   },
   {
    "tier": "pair",
-   "title": "GoodPair: two inserted-word pairs",
+   "title": "GoodPair: the F11 inserted-word pair",
    "lead": [],
    "machines": [
     "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
-    "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE",
-    "1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---",
-    "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+    "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE"
    ],
-   "condition": "GoodPair: the followed run of the shorter configuration never brings the head back to the inserted word (01010101 for the F11 pair, 0101 for the F06 pair) in a state other than the one it entered.",
+   "condition": "GoodPair: the followed run of the shorter configuration never brings the head back to the inserted word 01010101 in a state other than the one it entered.",
    "proved": "halt_together from TM/Insert.lean's halts_iff_of_good, in each machine's lean/Insert_<partner>.lean (kernel).",
-   "evidence": "GoodPair holds for 10^10 steps for both. The F08 pair of the same screen broke GoodPair at bounce 2.674·10^14, and in the F06 pair the longer item drifts toward the far end, so this coupling may break before it matters.",
-   "note": "Listed in consecutive pairs. A local window argument does not close; it needs a fact about the whole run."
+   "evidence": "GoodPair holds for 10^10 steps (cell level, tools/c/inscheck.c), and the coupling it keeps (the second tape is the first with 01010101 inserted) holds at all 716,662 comparisons up to 1.05·10^15 steps (tools/c/pairrun.cpp, exact accelerated runs compared cell for cell; 7 Dec), past the bounce 2.674·10^14 where the F08 pair of the same screen broke. The word sits 660 cells from the right end, among the background's defects.",
+   "note": "A local window argument does not close; it needs a fact about the whole run. The F06 pair (1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- / 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---) left this entry on 7 December: its coupling breaks at step 1.016·10^22 on the item model (EQUIVALENCES.md), so GoodPair is false for it."
   },
   {
    "tier": "orbit",
@@ -899,7 +908,8 @@
   "Machines decided here or upstream (merged busycoq proofs, the 93 machines off the 515 list, the nine with pending busycoq pull requests): the board reads external.json and leaves them out.",
   "The vampire orbit O4 pair (1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD with 1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA), parked on 5 December.",
   "Machines whose only reduction is an opaque abstract machine (DeepMind's stack, segmented and one-sided reductions, Coq hybrid simulators) with no condition that fits in a sentence.",
-  "Proved equivalences between two open machines with no single condition yet (the R04 pair, the twins of 1RB0RC_1LC1LA, the shadow pairs of 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF): see EQUIVALENCES.md."
+  "Proved equivalences between two open machines with no single condition yet (the R04 pair, the twins of 1RB0RC_1LC1LA, the shadow pairs of 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF): see EQUIVALENCES.md.",
+  "The F06 inserted-word pair (1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- with 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---): GoodPair is false for it (the coupling breaks at step 1.016·10^22 on the item model, and holds cell for cell to 10^17), and neither machine has another one-sentence condition yet."
  ],
  "shortlist": [
   [

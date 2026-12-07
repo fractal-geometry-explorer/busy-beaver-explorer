@@ -11,7 +11,7 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "Its run is a counter at the left end, a run of blocks <code>1^2 0</code> that grows by one block per overflow while the gap between overflows doubles, and a word of binary digits on its right in which each overflow rewrites a short window; when the changes reach the right end the word is rebuilt and the counting goes on."
  ],
- "asof": "Status as of 16 November 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves that the machine can halt only by stepping, in state F, onto the blank region right of everything written (kernel, from a closed tape language), and that there is no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in the first 10<sup>11</sup> steps.",
   "<b>What it does.</b> At each overflow the tape reads <code>A&gt;0 1 0 (1^2 0)^m 1^4 0 W</code> (the block <code>1^4</code> is longer near restructures). m grows by one per overflow and the gap between overflows doubles (within 0.5% at 20 of the 24 overflows from step 100,161 on). Between overflows W changes only in a window that moves right through it. Restructures, where W is rebuilt, came at about 55,000 steps and between 2.5&middot;10<sup>10</sup> and 3.1&middot;10<sup>10</sup> steps.",
@@ -71,6 +71,18 @@
    "title": "The window starts at digit m − 1",
    "text": "In the epoch from step 55,349 to 1.48&middot;10<sup>9</sup> (m = 1..23, W of 36 digits in pairs of cells), each overflow at counter length m changes W only in digits m &minus; 1 to at most m + 12, and always digit m &minus; 1. Re-running the event at step 100,161 with m = 1..14 instead of 9 gives the same: the change starts at digit m &minus; 1 whatever the actual run did, so an overflow's effect depends on m and the digits of W near m only.",
    "where": "<code>py/overflows.py check</code>, <code>py/overflows.py slots</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 2.3&middot;10<sup>16</sup> steps",
+   "text": "Exact accelerated simulation of the mirror image (one side memoised by region, the other a chain of transducers, every assumed response checked, failures replayed by plain simulation); its tapes equal plain C simulation at 16 points to 4&middot;10<sup>8</sup> steps. The window was re-cut at steps 25,426,637,239 (the restructure), 176,556,900,589, 27,453,650,590,591, 73,058,858,858,769 and 3,726,505,035,370,554.",
+   "where": "<code>tools/py/chain2/chain2.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Only the window answers by its contents",
+   "text": "Around step 10<sup>8</sup>, the state the head comes back in after crossing a boundary outwards depends only on the state it crossed in, for every boundary left of about cell 64 (towards the left) and right of about cell 96 (towards the right); only the drifting window of about 33 cells between them answers by its contents.",
+   "where": "<code>tools/py/chain2/passive.py</code>"
   },
   {
    "level": "open",
@@ -151,5 +163,5 @@
   ]
  },
  "family": "binary counter driving a moving window through a word",
- "summary": "A counter (1^2 0)^m at the left end whose overflows come at doubling times; the overflow at length m rewrites the word W only in a window starting exactly at digit m - 1, as if W held a number to which the counter adds what it counted; when the window reaches the end W is rebuilt. Halts only at the right edge (Lean); open, no halt in 10^11 steps."
+ "summary": "A counter (1^2 0)^m at the left end whose overflows come at doubling times; the overflow at length m rewrites the word W only in a window starting exactly at digit m - 1, as if W held a number to which the counter adds what it counted; when the window reaches the end W is rebuilt. Halts only at the right edge (Lean); open, no halt in 10^11 steps. No halt in 2.3*10^16 steps (exact accelerated run)."
 }

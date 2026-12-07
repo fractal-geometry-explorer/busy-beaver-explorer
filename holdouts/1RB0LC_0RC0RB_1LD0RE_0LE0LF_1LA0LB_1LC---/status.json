@@ -16,6 +16,18 @@
   "<b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 2.1&middot;10<sup>200</sup> steps without a halt.",
   "<b>Start twin that parts.</b> The same table as <code>1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---</code> from another start; the two runs agree up to about 2.3&middot;10<sup>335</sup> steps and then differ, so they are separate questions."
  ],
+ "halting_odds": {
+  "asof": "7 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small: near misses die out (closest distance 3, 5 times, last at about 2^27 macro steps)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "receding",
+  "model": "Distance of each state to the map's halting arms (literals and guards relaxed); the closest states become rarer as the run grows, none within distance 3 after about 2^27 of the 10^9 macro steps.",
+  "proof": "Approaches to the halting arms die out as the numbers grow; a size or monotonicity lemma on the list heads is the natural route.",
+  "basis": "new: DeepMind's computable segmented step map run natively to 1,000,000,000 macro steps with near-miss logging (jobs/dm-stepmaps-nearmiss, tools/deepmind/stepmap-nearmiss/summary.json, entry m014)"
+ },
  "claims": [
   {
    "level": "kernel",

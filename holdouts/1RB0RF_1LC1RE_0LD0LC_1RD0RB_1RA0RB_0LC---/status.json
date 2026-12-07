@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is a word of blocks of 1s on the left and a binary counter on the right; the head rewrites the word by a fixed map and counts. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open, but it is now a question about a small explicit map.</b> Lean (kernel) proves every kind of macro step the run takes: the six regular steps, the anomalies and all 26 cases of the collision. They are assembled into one function, the <em>macro map</em>, which sends a word-and-counter configuration to the next one, and Lean proves: if the macro map can be applied for ever starting from the configuration reached at step 27, the machine never halts. The map goes through 10<sup>8</sup> macro steps without failing (Lean, compiled evaluation; this is more than 1.7&middot;10<sup>9</sup> machine steps) and through 300 anomalies and collisions in the accelerated simulation (about 2<sup>1248</sup> machine steps). A proof that it never fails would need to control the low binary digits of the counter at every anomaly; they behave like random bits, and we found no way to do that."
  ],
@@ -128,6 +128,12 @@
    "title": "The race",
    "text": "Over 99 epochs (anomaly to anomaly) the collision cascade ends at most 2<sup>32</sup> steps after the anomaly, while the epoch lasts up to 2<sup>1222</sup> steps; the smallest margin is 4.7 bits (1 epoch below 10 bits).",
    "where": "<code>python3 py/phases.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- 300</code> in 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---"
+  },
+  {
+   "level": "trusted",
+   "title": "Which counter values lose the race",
+   "text": "From each anomaly configuration with word size B = 4 to 12 (the word <code>[2B+2]</code> or <code>[2B, 1]</code>) and every counter with aligned gaps (2<sup>B</sup>&minus;1 values each), the accelerated simulator runs 8 anomalies further. Only these counter values halt: the value 2<sup>B&minus;1</sup> at <code>[2B+2]</code> for every B; 11 (binary) at <code>[2B, 1]</code> for every B; 11101110 at <code>[2B, 1]</code> for B &ge; 8; 11010010 at <code>[22, 1]</code>; 101011111 at <code>[2B+2]</code> for B &ge; 9; 1101000110 at <code>[2B+2]</code> for B &ge; 10. Every other counter value wins all its races. So the race is not won by a margin at every counter: one exact value per word size loses. For 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---, where Lean reduces non-halting to never meeting the value 2<sup>B&minus;1</sup> (<code>lean/Cascade.lean</code> there), the open part is an orbit condition; the same is to be expected here.",
+   "where": "<code>python3 py/cascade_epochs.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- 4 12</code> in 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---"
   },
   {
    "level": "trusted",

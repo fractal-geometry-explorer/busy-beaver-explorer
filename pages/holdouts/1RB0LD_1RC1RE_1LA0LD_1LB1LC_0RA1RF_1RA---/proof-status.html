@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 4 December 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -137,7 +137,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Halts together with 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---, given one condition</h3>
-        <p>The two runs differ by one inserted word (<code>0101</code> near the right end). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted).</p>
+        <p>The two runs differ by one inserted word (<code>0101</code> near the right end). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted). <b>But the coupling does not last:</b> on the item model of 1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- it breaks at step 1.016&middot;10<sup>22</sup>, so <code>GoodPair</code> is false (trusted, not Lean; <code>c/items_pair.c</code> of that machine). Exact accelerated runs compared cell for cell (<code>tools/c/pairrun.cpp</code>) agree with the item model to 10<sup>17</sup> steps (7 December 2026).</p>
         <p class="where"><code>halt_together</code>, <code>holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/lean/Insert_1RB0RE1LC0RE1.lean</code>; <code>tools/lean/TM/Insert.lean</code>; <code>holdouts/EQUIVALENCES.md</code></p>
       </div>
     </div>

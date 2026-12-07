@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -120,6 +120,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The load step, for every length</h3>
+        <p><code>0^inf C&gt; 0 (011)^x+1 (101)^y+1 010110110 R</code> becomes <code>0^inf C&gt; 0 (011)^x+4 (101)^y 010110110 R</code> in 16x+52 steps, for every x, y and every tape R: one 101 unit is turned into three 011 units. Checked by Lean's kernel.</p>
+        <p class="where"><code>load</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -164,6 +169,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 6.32&times;10<sup>13</sup> steps of an accelerated run</h3>
         <p>Observed, not proved: the accelerated simulator <code>rsim.py</code> ran 6.32&times;10<sup>13</sup> steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.09&times;10<sup>10</sup> steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 925 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.</p>
         <p class="where"><code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code></p>
+      </div>
+      <div class="card">
+        <h3>The level map (observed)</h3>
+        <p>At each reset the tape is a list of blocks. Loading gives x = 3n<sub>1</sub> + 7; converting turns a block y into 5y &minus; 14 for 2y &minus; 7 of budget, so 13 &rarr; 51 &rarr; 241 &rarr; 1191 &rarr; 5941 &rarr; 29691 exactly; the rest of the budget appends blocks 11 and 21 and then one 13 per 6. A block the budget splits merges with the next at the following pass (646 T108 241 became 4642). The large late resets of 3&middot;10<sup>9</sup> steps match; the first blocks agree at 4 of 9 resets. Not proved, no decision.</p>
+        <p class="where"><code>python3 holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/py/levels.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

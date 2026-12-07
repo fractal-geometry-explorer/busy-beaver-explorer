@@ -15,6 +15,18 @@
   "<b>The question is open.</b> At a right turn the tape is a word over <code>100</code>, <code>10</code> and <code>10000</code> (at a left turn: blocks of 5 and 7 ones and the group <code>2 6 9</code>). All of it except a zone at the left end slides 9 cells to the right per round trip; the right end consumes the last run of <code>100</code>s, two per round trip. The left zone acts like a counter: usually a few hundred cells, it sometimes reaches thousands (carries). The sweep rules are proved in Lean.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (10,000 by the kernel alone); the C simulator finds none in 10<sup>9</sup>."
  ],
+ "halting_odds": {
+  "asof": "7 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown; locally blocked: one unit from a halting arm 108,097,038 times in 10^9 macro steps, never on it",
+  "p_hunt": "not estimated: deeper runs repeat the same blocked approach, and a halt would need a rare event the near misses do not see",
+  "outlook": "unknown",
+  "route": "proof",
+  "target": "blocked",
+  "model": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepER arm `_, (1, _ + 1) :: _ => none`; the slots (≥1, 1) it needs held (0, 1) 108,097,038 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it).",
+  "proof": "The halting arm's neighbours occur all the time and the arm never: a local invariant on the list heads (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
+  "basis": "new: DeepMind's computable segmented step map run natively to 1,000,000,000 macro steps with near-miss logging (jobs/dm-stepmaps-nearmiss, tools/deepmind/stepmap-nearmiss/summary.json, entry m067)"
+ },
  "claims": [
   {
    "level": "kernel",

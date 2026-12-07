@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>Open.</b> The tape is a block <code>(100)^n</code> followed by blocks of ones separated by <code>00</code>, almost all of length 6j+1 (7, 13, 19, ...) and grouped by length: a counter with one digit per length, rewritten as the head sweeps the tape. The rule of one sweep has not been extracted, so there is no map to iterate and no heuristic. Direct simulation: no halt in 10<sup>11</sup> steps."
  ],
@@ -56,6 +56,12 @@
    "title": "No halt in the first 3.07&times;10<sup>14</sup> steps of an accelerated run",
    "text": "Observed, not proved: the accelerated simulator <code>rsim.py</code> ran 3.07&times;10<sup>14</sup> steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.01&times;10<sup>10</sup> steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 1,600 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.",
    "where": "<code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The halving map (observed)",
+   "text": "The tape is a reservoir of 1-blocks, then levels of blocks 1<sup>6j+1</sup> 00, each level headed by a block of 6j&minus;1. The head reaches the right end only at phase changes. There the new count on level j+1 is half the old count on level j, within &minus;3 and +1 on levels 2 to 6 at all 41 phase changes from 2.4&middot;10<sup>6</sup> to 1.67&middot;10<sup>10</sup> steps; level 1 takes half of level 0 within 6, and the new level 0 is between 1.6 and 2.94 times the old level 1 (2.4 to 2.7 at most changes). Two phases multiply the counts by about 1.25. Not proved, no decision.",
+   "where": "<code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/levels.py</code>"
   },
   {
    "level": "open",
@@ -119,6 +125,15 @@
     ]
    },
    {
+    "id": "map",
+    "eyebrow": "Map (7 December 2026)",
+    "heading": "Each level takes half",
+    "html": [
+     "<p>Left of the head is a reservoir of 1-blocks; then come levels, level j made of blocks <code>1^(6j+1) 00</code> and headed by one block of length 6j&minus;1. The head reaches the right end only when the run changes phase.</p>",
+     "<p>At each phase change, level j+1 receives half the count of level j (within a few units, at all 41 changes measured up to 1.67&middot;10<sup>10</sup> steps), and the new level 0 is about 2.5 times the old level 1. Counts alternate small and big from one phase to the next, and fall by a factor of about 5 every two levels. This is observed, not proved.</p>"
+    ]
+   },
+   {
     "id": "halting",
     "eyebrow": "Does it halt?",
     "heading": "Not known",
@@ -149,6 +164,6 @@
    }
   ]
  },
- "summary": "A counter written as blocks of ones of lengths 7, 13, 19, 25, ..., swept by the head; no halt in 10^11 steps; the counter's rule is not decoded.",
+ "summary": "A reservoir of 1-blocks, then levels of blocks 1^(6j+1) 00, each level headed by a block 6j−1. At each phase change the count on level j+1 becomes half the count on level j (within −3 and +1, at 41 changes up to 1.67e10 steps), so counts shrink by a factor of about 5 every two levels; the halving is observed, not proved.",
  "decision": "open"
 }

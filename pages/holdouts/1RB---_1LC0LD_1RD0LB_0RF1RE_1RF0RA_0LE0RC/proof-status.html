@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -124,6 +124,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>One round trip of the steady phase, for every length</h3>
+        <p>From <code>L (0111)^x+1 (01)^y+1 101 (1010)^a+1 1101 (1010)^b+1 1101 (1010)^c+1 1101 (10)^d+1 11 F&gt; 0^inf</code> the machine reaches the same tape with one 0111 fewer, two more 01 and one more 10 at the right end, in 16a+16b+16c+8d+8y+174 steps, for every x, y, a, b, c, d and every tape L. Proved by symbolic simulation and checked by Lean's kernel.</p>
+        <p class="where"><code>round_trip</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -168,6 +173,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 9.91&times;10<sup>830</sup> steps of an accelerated run</h3>
         <p>Observed, not proved: the accelerated simulator <code>rsim.py</code> ran 9.91&times;10<sup>830</sup> steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.02&times;10<sup>10</sup> steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 11,285 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.</p>
         <p class="where"><code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code></p>
+      </div>
+      <div class="card">
+        <h3>Steady phase and walk back (observed map)</h3>
+        <p>Read as runs W = 0111 and w = 01 with markers a, b, c between them, the list ends W^X w^Y; the steady phase uses up the W's one per round trip. Then the head walks back: each W run with marker a becomes w^(2n+7) and its marker c, up to the first run behind marker b, where the walk turns and the runs are halved back. The markers behave like digits, and the last run grows about 1.5 times per walk and is then frozen as a new digit (61,627 cells at 9.3&middot;10<sup>10</sup> steps). Seen in every walk up to 2.9&middot;10<sup>11</sup> steps; not proved, and it does not decide the machine.</p>
+        <p class="where"><code>python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/runs.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

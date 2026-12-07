@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "progress",
+ "title": "The rule-102 machines: finite end-zone invariants ruled out",
+ "text": "For the right-end layer of the six rule-102 machines, sound abstractions of the round-trip laws with group sizes mod 4 were tried: a free left side next to the last 5 to 8 tokens, and a sea of odd groups with exact tokens near the others. Each one either finds a halt that the machines never reach or does not close: coarse versions build false fuses, and fine ones keep growing past 500,000 abstract words. A proof needs a constraint from the bulk side on what reaches the end zone.",
+ "rests": "Sound abstract interpretation of the laws (Python), up to 16 round trips and 500,000 abstract words",
+ "machines": [
+  "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---",
+  "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE",
+  "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE",
+  "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---",
+  "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
+  "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---"
+ ]
+}

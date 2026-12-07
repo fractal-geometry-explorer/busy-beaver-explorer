@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps."
  ],
@@ -62,6 +62,18 @@
    "title": "No halt in the first 6.88&times;10<sup>16</sup> steps of an accelerated run",
    "text": "Observed, not proved: the accelerated simulator <code>rsim.py</code> ran 6.88&times;10<sup>16</sup> steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.22&times;10<sup>10</sup> steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 1,528 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.",
    "where": "<code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The load step, for every length",
+   "text": "<code>L 011011010 (101)^y+1 (110)^x+1 E&gt; 0 0^inf</code> becomes <code>L 011011010 (101)^y (110)^x+4 E&gt; 0 0^inf</code> in 16x+52 steps, for every x, y and every tape L: the mirror image of the load step of 1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---. Checked by Lean's kernel.",
+   "where": "<code>load</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)"
+  },
+  {
+   "level": "heuristic",
+   "title": "The same level map as its mirror twin (observed)",
+   "text": "Renaming A&rarr;B, B&rarr;A, C&rarr;E, D&rarr;C, E&rarr;D and exchanging left and right turns 1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB--- into this table, so this run is that table started in state B. Its resets show blocks 13, 51, 241, 1191 and 5941, the ladder y &rarr; 5y &minus; 14 of that machine's level map. Observed, not proved, no decision.",
+   "where": "<code>PREFIX=001010110110 python3 holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/py/levels.py --start B</code>"
   },
   {
    "level": "open",
@@ -129,6 +141,15 @@
     ]
    },
    {
+    "id": "map",
+    "eyebrow": "Map (7 December 2026)",
+    "heading": "A mirror twin with the same map",
+    "html": [
+     "<p>This table is the mirror image of 1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---, started in that machine's state B. The two runs differ, but they climb the same ladder: blocks of 13, 51, 241, 1191 and 5941, each 5y &minus; 14 of the one before.</p>",
+     "<p>The load step, three <code>110</code> units for each <code>101</code>, is proved here for every length (<code>load</code>, 16x+52 steps). The rest of the map is observed, not proved.</p>"
+    ]
+   },
+   {
     "id": "shape",
     "eyebrow": "First look",
     "heading": "The shape of the run",
@@ -151,6 +172,6 @@
    }
   ]
  },
- "summary": "A nested bouncer: a reservoir (010)^n at the right is consumed about 6 per pass while units U = (010)^17 (100)^16 1 are emitted at the left; when it is empty the next level, made of units V = (010)^55 (100)^54 1, takes over; three or more levels seen. Accelerated run: no halt in 1.75e15 steps.",
+ "summary": "The mirror image of 1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB--- started in state B, and it follows the same level map: blocks loaded three for one (proved in Lean), converted y → 5y−14 (13, 51, 241, 1191, 5941). Accelerated run: no halt in 1.75e15 steps.",
  "decision": "open"
 }

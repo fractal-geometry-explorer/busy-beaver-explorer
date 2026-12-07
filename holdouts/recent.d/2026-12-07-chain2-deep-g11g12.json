@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "computation",
+ "title": "Exact deep runs past 10^16 steps for two counter-feeding-word machines, and the Fibonacci numeration of one",
+ "text": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC: the six cell pairs left of the shuttle's pivot are a lazy Fibonacci counter (weights 1, 2, 3, 5, 8, 13, no two 0 digits in a row) and every 6th cell right of it is a bit of a binary counter that gains 1 on exactly the ticks where the low Fibonacci digit was 0. A new exact simulator (tools/py/chain2: one side memoised by region, the other a chain of transducers, every assumption checked) ran it without a halt to 2.8*10^16 steps and found restructures at about 2.119*10^12 and 2.948*10^15 steps; it ran 1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB (as its mirror image) to 2.3*10^16 steps. Its tapes equal plain C simulation wherever compared (to 3*10^9 and at step 75,515,201,517).",
+ "rests": "trusted computation (exact accelerated simulation, every assumed response checked; tapes compared with plain C simulation)",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC",
+  "1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB"
+ ]
+}

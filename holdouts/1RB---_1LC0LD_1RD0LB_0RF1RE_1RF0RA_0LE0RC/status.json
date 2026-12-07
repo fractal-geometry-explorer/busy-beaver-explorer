@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The machine converts long runs of short words one into another, a word at a time at the right end and a run at a time when walking back; the runs it leaves behind have nearly doubling lengths, but the exact map has not been found."
  ],
@@ -62,6 +62,18 @@
    "title": "No halt in the first 9.91&times;10<sup>830</sup> steps of an accelerated run",
    "text": "Observed, not proved: the accelerated simulator <code>rsim.py</code> ran 9.91&times;10<sup>830</sup> steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.02&times;10<sup>10</sup> steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 11,285 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.",
    "where": "<code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "One round trip of the steady phase, for every length",
+   "text": "From <code>L (0111)^x+1 (01)^y+1 101 (1010)^a+1 1101 (1010)^b+1 1101 (1010)^c+1 1101 (10)^d+1 11 F&gt; 0^inf</code> the machine reaches the same tape with one 0111 fewer, two more 01 and one more 10 at the right end, in 16a+16b+16c+8d+8y+174 steps, for every x, y, a, b, c, d and every tape L. Proved by symbolic simulation and checked by Lean's kernel.",
+   "where": "<code>round_trip</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)"
+  },
+  {
+   "level": "heuristic",
+   "title": "Steady phase and walk back (observed map)",
+   "text": "Read as runs W = 0111 and w = 01 with markers a, b, c between them, the list ends W^X w^Y; the steady phase uses up the W's one per round trip. Then the head walks back: each W run with marker a becomes w^(2n+7) and its marker c, up to the first run behind marker b, where the walk turns and the runs are halved back. The markers behave like digits, and the last run grows about 1.5 times per walk and is then frozen as a new digit (61,627 cells at 9.3&middot;10<sup>10</sup> steps). Seen in every walk up to 2.9&middot;10<sup>11</sup> steps; not proved, and it does not decide the machine.",
+   "where": "<code>python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/runs.py</code>"
   },
   {
    "level": "open",
@@ -129,6 +141,15 @@
     ]
    },
    {
+    "id": "map",
+    "eyebrow": "Map (7 December 2026)",
+    "heading": "Round trips, then a walk back",
+    "html": [
+     "<p>Write the middle of the tape as runs of <code>0111</code> (call it W) and <code>01</code> (w), with markers a, b, c between runs. In the steady phase the list ends with a run of W's and then w's, and every round trip of the head uses up one W: Lean now proves this round trip for every length (<code>round_trip</code>, 16a+16b+16c+8d+8y+174 steps).</p>",
+     "<p>When the W's are gone the head walks back. Each W run marked a is rewritten as w<sup>2n+7</sup> and its marker becomes c, until the walk meets a run behind a marker b; there it turns, and the runs are halved back. The markers change like the digits of a counter, and the last run grows about 1.5 times per walk before it is frozen as a new digit. This map is observed, not proved.</p>"
+    ]
+   },
+   {
     "id": "shape",
     "eyebrow": "First look",
     "heading": "The shape of the run",
@@ -151,6 +172,6 @@
    }
   ]
  },
- "summary": "Long runs of 4-cell and 2-cell words, converted run by run; at the end one 1011 becomes three 10 every five visits, and the runs left behind have nearly doubling lengths (991, 1981, 3966, 7939): a binary-like hierarchy, not decoded. Accelerated run: no halt in 1.87e14 steps.",
+ "summary": "A list of runs of 0111 (W) and 01 (w) with markers between them. In the steady phase each round trip turns one W at the left of the middle into more 01 units (proved in Lean for three middle markers); when the W's run out the head walks back, rewriting runs and halving them again, and the markers count like digits. The last run grows about 1.5 times per walk. Accelerated run: no halt in 1.87e14 steps.",
  "decision": "open"
 }

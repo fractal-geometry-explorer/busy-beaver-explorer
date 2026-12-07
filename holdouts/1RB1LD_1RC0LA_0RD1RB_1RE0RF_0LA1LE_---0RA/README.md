@@ -57,6 +57,8 @@ Stopped at: the shape of the tape (above) only. Next steps:
 
 ## Status
 
+**7 December 2026.** The counter's rule is now an observed map (below, `py/levels.py`): at each phase change every level takes half the count of the level before. Not proved; the machine is still open.
+
 Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the
 kernel, in 10,000,000 by `native_decide`. C (`tools/c/tmrun.c`): no halt in 10^11 steps.
 
@@ -67,6 +69,16 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 3.07x10^14 steps f
 ```sh
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA 400
 ```
+
+## Map (7 December 2026)
+
+The tape is a reservoir of 1-blocks, then levels of blocks `1^(6j+1) 00`, each level headed by a block of length 6j−1. The head reaches the right end only at phase changes. Let c_j be the count on level j before a change and c'_j after it. `py/levels.py` measures, at the 41 phase changes from 2.4·10^6 to 1.67·10^10 steps (about 2 minutes; the first two changes, before 2·10^6 steps, are left out of the check):
+
+- c'_{j+1} = c_j / 2, off by between −3 and +1 on levels 2–6;
+- c'_1 = c_0 / 2 ± 6;
+- c'_0 / c_1 between 1.6 and 2.94, about 2.5 at most changes.
+
+So two phases multiply the counts by about 1.25, counts fall by a factor of about 5 every two levels, and they alternate small and big between phases. Observed, not proved; no Lean rule yet. No decision.
 
 ## Pages
 

@@ -150,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From E(S, p+1, 2, 3) the machine pushes p+3, merges back to (p+3, 6, 1) and after two ordinary sweeps is at E(S, p+7, 2, 3), 128 steps later, with the stack untouched; so a round that reaches (q, r) = (2, 3) never halts. (q, r) = (2, 2) halts after 21 steps. Nothing else ends a round.</p>
         <p class="where"><code>loop_cycle</code>, <code>loop_iter</code>, <code>loop_never</code>, <code>lean/Loop.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Each odd part has a halting depth h(u)</h3>
+        <p>Write x + 4 = u&middot;2<sup>a</sup> with u odd. The call at depth a + 1 is the call at depth a followed by one more call (<code>G_tower</code>), so a halt at depth a is a halt at every greater depth (<code>G_halt_up</code>, <code>halt_depth_up</code>), and the same holds for the endless loop (<code>G_loop_up</code>, <code>loop_depth_up</code>). So x halts exactly when a &ge; h(u) for one number h(u) that depends on u alone. Small values by evaluation: h(9) = h(17) = h(21) = 1, h(7) = 2, h(3) = 4, h(11) = 16.</p>
+        <p class="where"><code>lean/Depth.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -196,6 +201,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 10<sup>7,514</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). It finds 1 one-cycle Collatz rules (each checked against direct runs, no mismatch), which take a 30 s run from 10<sup>3,807</sup> to 10<sup>3,880</sup> steps (<code>collatz-rules.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 1b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
+      <div class="card">
+        <h3>h(u) for every odd u below a million, and no formula</h3>
+        <p>Of the 499,998 odd u &lt; 10<sup>6</sup>, 150,435 halt at some depth &le; 40 (h from 1 to 40, slowly falling counts), 53,981 reach the proved loop first, 3,253 have a tower that needs itself (endless recursion), the rest show no stop to depth 40. h(u) = 1 needs u &equiv; 1 mod 4 and (3u+5)/2 = u'&middot;2<sup>a'</sup> with h(u') &le; a': the halting set is a backward tree, like a Collatz tree. u mod 3<sup>k</sup> carries no information about h (k &le; 9); u mod 2<sup>k</sup> only a little (30% right at k = 14, against 15% by chance).</p>
+        <p class="where"><code>py/hdepth.py table</code>; table in <code>/mnt/project-files/g-hdepth/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -203,6 +213,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Halting gets rarer as n grows</h3>
         <p>Fraction of random starts P(n) whose next round halts or loops forever, by number of digits of n: 6 digits: 4.4% halt, 1.5% loop; 8 digits: 2.7%, 0.8%; 10 digits: 2.0%, 0.6%; 12 digits: 1.0%, 0.35%; 15 digits: 0.55%, 0.3%; 20 digits: 0.25%, 0.03% (4,000 random starts each). The fraction drops quickly with the size of n, and n has thousands of digits after 650 rounds, so a halt after that looks very unlikely. No probability model behind this is worked out yet.</p>
         <p class="where"><code>py/model.py frac 4000</code></p>
+      </div>
+      <div class="card">
+        <h3>Halting needs a small odd part, and the run never makes one</h3>
+        <p>For random odd u of b bits, the chance of halting within a few levels falls about 5.5% per bit (P(h &le; 1) = 0.038 at 20 bits, 0.0029 at 64, 0.0002 at 128). In the real run, odd parts of at most 40 bits occur only in rounds 3 to 31, four of them one level short of a halt (u = 3, 8173, 163638077, 18459511). After that, the smallest odd part met in a round stays within 189 bits of n (median 3 bits below, over 5,793 rounds up to n of 917,352 bits), while a halt needs an odd part of 1. A bound on this dip would be a proof; it is only measured.</p>
+        <p class="where"><code>py/hdepth.py sample</code>, <code>py/hdepth.py orbit</code>, <code>c/gdip.c</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
@@ -222,7 +237,8 @@ python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/model.py blank 1e1
 gcc -O2 -o pevents holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/c/pevents.c &amp;&amp; ./pevents 10000000000
 python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/rules.py &gt; holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/lean/Rules.lean
 python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/model.py far 650
-gcc -O2 -o ghunt holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/c/ghunt.c -lgmp &amp;&amp; LR_CKPT=. ./ghunt 5793</code></pre>
+gcc -O2 -o ghunt holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/c/ghunt.c -lgmp &amp;&amp; LR_CKPT=. ./ghunt 5793
+python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/hdepth.py orbit 400</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

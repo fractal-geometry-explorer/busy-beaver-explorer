@@ -124,6 +124,24 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "kernel",
+   "title": "Each odd part has a halting depth h(u)",
+   "text": "Write x + 4 = u&middot;2<sup>a</sup> with u odd. The call at depth a + 1 is the call at depth a followed by one more call (<code>G_tower</code>), so a halt at depth a is a halt at every greater depth (<code>G_halt_up</code>, <code>halt_depth_up</code>), and the same holds for the endless loop (<code>G_loop_up</code>, <code>loop_depth_up</code>). So x halts exactly when a &ge; h(u) for one number h(u) that depends on u alone. Small values by evaluation: h(9) = h(17) = h(21) = 1, h(7) = 2, h(3) = 4, h(11) = 16.",
+   "where": "<code>lean/Depth.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "h(u) for every odd u below a million, and no formula",
+   "text": "Of the 499,998 odd u &lt; 10<sup>6</sup>, 150,435 halt at some depth &le; 40 (h from 1 to 40, slowly falling counts), 53,981 reach the proved loop first, 3,253 have a tower that needs itself (endless recursion), the rest show no stop to depth 40. h(u) = 1 needs u &equiv; 1 mod 4 and (3u+5)/2 = u'&middot;2<sup>a'</sup> with h(u') &le; a': the halting set is a backward tree, like a Collatz tree. u mod 3<sup>k</sup> carries no information about h (k &le; 9); u mod 2<sup>k</sup> only a little (30% right at k = 14, against 15% by chance).",
+   "where": "<code>py/hdepth.py table</code>; table in <code>/mnt/project-files/g-hdepth/</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Halting needs a small odd part, and the run never makes one",
+   "text": "For random odd u of b bits, the chance of halting within a few levels falls about 5.5% per bit (P(h &le; 1) = 0.038 at 20 bits, 0.0029 at 64, 0.0002 at 128). In the real run, odd parts of at most 40 bits occur only in rounds 3 to 31, four of them one level short of a halt (u = 3, 8173, 163638077, 18459511). After that, the smallest odd part met in a round stays within 189 bits of n (median 3 bits below, over 5,793 rounds up to n of 917,352 bits), while a halt needs an odd part of 1. A bound on this dip would be a proof; it is only measured.",
+   "where": "<code>py/hdepth.py sample</code>, <code>py/hdepth.py orbit</code>, <code>c/gdip.c</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. It halts if and only if the evaluation of the orbit G(5), G(G(5)), &hellip; meets an argument with x + 4 = 2<sup>a</sup>; it provably never halts if it first meets x + 4 = 5&middot;2<sup>a</sup>. A third way not to halt is a round whose recursion never ends. <b>Next step (5 December 2026).</b> Keep the GMP two-way hunt (<code>c/ghunt.c</code>) (paused at 6,448 rounds; resumable with <code>longrun.py retry</code>) past 6,448 rounds, watching for an argument with x + 4 = 2<sup>a</sup> (halt) or 5&middot;2<sup>a</sup> (never halts), and look for an invariant of the recursion G that rules one of them out.",
@@ -138,7 +156,8 @@
   "gcc -O2 -o pevents holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/c/pevents.c && ./pevents 10000000000",
   "python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/rules.py > holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/lean/Rules.lean",
   "python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/model.py far 650",
-  "gcc -O2 -o ghunt holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/c/ghunt.c -lgmp && LR_CKPT=. ./ghunt 5793"
+  "gcc -O2 -o ghunt holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/c/ghunt.c -lgmp && LR_CKPT=. ./ghunt 5793",
+  "python3 holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/py/hdepth.py orbit 400"
  ],
  "explainer": {
   "lede": "Probably never, but nobody can prove it yet. This machine keeps its tape as a stack of blocks of 1s and runs a small recursive program on their sizes: from P(n) it goes to P(G(n)), with G(x) = (3x+7)/2 for odd x and G(x) = x + G(1 + G(x/2 &minus; 2)) for even x. Lean proves this, and that the machine halts exactly when the recursion meets G(4), and loops forever if it meets G(6) first. Lean checks 1,500 rounds with neither.",
@@ -200,6 +219,18 @@
      "<p>Measured on random starting values, the chance that a round ends in a halt drops slowly as n gets longer: 6 digits: 4.4% halt, 1.5% loop; 10 digits: 2.0%, 0.6%; 20 digits: 0.25%, 0.03%.</p>",
      "<p>Lean has followed the run from blank tape for 1,500 rounds (n then has about 400,000 binary digits) and the C hunter for 6,448 (4,632,977 binary digits). Neither met either ending. A proof that it never halts would need to understand this recursion for all n, which nobody has done.</p>",
      "<p><b><a href=\"recursion.html\">Open the recursion explorer</a></b>: the whole call tree of any round up to 696 (or of any n you type), drawn and clickable, with the factorization x + 4 = u&middot;2<sup>a</sup> of every call, how close each round comes to 2<sup>a</sup> and 5&middot;2<sup>a</sup>, the residues of x + 4 modulo 2<sup>k</sup>, and the call counts of all 6,448 rounds of the hunt.</p>"
+    ]
+   },
+   {
+    "id": "depth",
+    "eyebrow": "How close does it come?",
+    "heading": "Each odd part has a halting depth",
+    "html": [
+     "<p>Write the argument as x + 4 = u&middot;2<sup>a</sup> with u odd. The recursion climbs a tower of calls that depends only on u, one level for each factor 2, so the call halts exactly when a reaches a depth h(u). Lean proves that this depth is well defined: once one depth halts, every deeper one does.</p>",
+     "<p>Some small values: h(9) = 1, h(7) = 2, h(3) = 4, h(11) = 16. About 30% of the odd u below a million halt at some depth up to 40. Type an odd u to compute its depth here:</p>",
+     "<p><input id=\"hd-u\" value=\"11\" size=\"12\" style=\"font:inherit\"> <button id=\"hd-go\" type=\"button\">depth</button> <span id=\"hd-out\" style=\"font-family:var(--mono)\"></span></p>",
+     "<script>(function(){var T=new Map(),S=new Map(),busy=new Set(),fuel=0;function E(k){var e=new Error(k);e.k=k;return e}function ext(u,a){var s=S.get(u);if(s&&s[1]<=a)throw E(s[0]);var b=u===3n?1:0,t=T.get(u);if(!t){t=[u===3n?14n:3n*(u+1n)/2n];T.set(u,t)}while(b+t.length-1<a){var j=b+t.length;if(busy.has(u))throw E('C');if(--fuel<0)throw E('?');busy.add(u);var w;try{w=H(t[t.length-1]+1n)}catch(e){if('HLC'.indexOf(e.k)>=0)S.set(u,[e.k,j]);throw e}finally{busy.delete(u)}t.push((u<<BigInt(j))-4n+w)}return t[a-b]}function H(z){if(z&1n)return 3n*(z+1n)/2n;var a=0;while(!(z&1n)){z>>=1n;a++}if(z===1n)throw E('H');if(z===5n)throw E('L');return ext(z,a)}function go(){var o=document.getElementById('hd-out'),u;try{u=BigInt(document.getElementById('hd-u').value.trim())}catch(e){o.textContent='not a number';return}if(u<3n||!(u&1n)||u===5n){o.textContent='give an odd u >= 3, not 5';return}fuel=20000;busy.clear();try{ext(u,40);o.textContent='no stop up to depth 40'}catch(e){var s=S.get(u);if(e.k==='H')o.textContent='h('+u+') = '+s[1]+': x + 4 = u*2^a halts exactly when a >= '+s[1];else if(e.k==='L')o.textContent='meets the proved endless loop at depth '+s[1];else if(e.k==='C')o.textContent='its tower needs itself at depth '+s[1]+': endless recursion';else o.textContent='too much work (stopped)'}}document.getElementById('hd-go').onclick=go;go()})();</script>",
+     "<p>The real run never gives a small odd part a chance. Odd parts of at most 40 bits appear only in rounds 3 to 31; four of those calls stopped one level short of a halt (u = 3 at depth 3, u = 8173 at depth 2, u = 163,638,077 at depth 1, u = 18,459,511 at depth 2). Since then, the smallest odd part met in a round has stayed within 189 bits of n itself, over 5,793 rounds in which n grew to 917,352 bits. For random u the chance of a halt falls about 5.5% for every extra bit, so a halt would need the recursion to shed nearly all of n's bits at once. This is a measurement, not a proof.</p>"
     ]
    },
    {

@@ -25,3 +25,11 @@ python3 holdouts/rank.py
 Most numbers are the machine's own heuristic claims evaluated at the deepest point checked (a model of the form
 "chance 1/N per round" gives about 1/N at the last N reached); rows marked "new" in `basis` were worked out for this
 table.
+
+## Near-miss rows (7 December 2026)
+
+`odds_nearmiss.py` holds 44 more rows, for machines whose halting is DeepMind's segmented step map (their Lean
+proofs give halts iff the map reaches `none`). They come from near-miss logs (`tools/deepmind/stepmap-nearmiss`) and
+use two more targets: `blocked` (a halting arm's neighbours occur all the time and the arm never) and `receding`
+(approaches die out). `log10_p_ever` is `null` for them. `inject.py` writes both files' rows; a machine in
+`odds_data.py` keeps that row.

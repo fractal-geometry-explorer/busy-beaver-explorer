@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE: the counters are a marker stack",
+ "text": "In 1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE only the rightmost marker (00 or 10) is active; per sweep its first two counters lose one in turn, the next ones alternate +1/-1 and the last gains 2. A counter that reaches 3 either becomes a new marker or deletes the active one, and a 4 is appended. py/stack.py reproduces the markers at 230 of 281 events between 9.2e8 and 4e9 steps. The two alternating sweeps with two counters are kernel-checked rules (sweep_k2a, sweep_k2b). Still open.",
+ "rests": "lean (two sweeps); computation (the stack model)",
+ "machines": [
+  "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE"
+ ]
+}
