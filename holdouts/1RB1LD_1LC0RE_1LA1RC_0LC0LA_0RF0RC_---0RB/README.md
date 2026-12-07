@@ -49,7 +49,7 @@ so it runs the mirror image `1LB1RD_1RC0LE_1RA1LC_0RC0RA_0LF0LC_---0LB`, with a 
 plain C simulation at all compared points (16 to 4·10^8 steps, 10 more to 3·10^8 after the later changes). The first
 version stopped near 2.3·10^16 steps; with words that repeat one block stored as powers, the left tables keyed by the
 core's right-edge answers and the replays reusing the tables (7 December, later the same day) it ran without a halt to
-**2.9·10^38 steps** (about 20 minutes), and by the evening to **9.9·10^49 steps** (still running as the longrun job `1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB-chain2-deep-v3`). It re-cut
+**2.9·10^38 steps** (about 20 minutes), and by the evening to **9.9·10^49 steps** and by the night to **1.8·10^61 steps** (tape 1010 cells at 4.7·10^60; the run continues as the longrun job `1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB-chain2-deep-v3`). It re-cut
 the tape (the window had moved) at steps 154,423, 25,426,637,239 (the restructure seen in the C run), 1.77·10^11,
 2.75·10^13, 7.31·10^13, 3.73·10^15, 9.38·10^16, 9.20·10^18, 1.15·10^20, 1.81·10^21, 1.51·10^23, 2.03·10^23,
 7.17·10^23, 3.03·10^25, 3.78·10^27, 1.65·10^28, 1.80·10^30, 2.89·10^38, then about once per factor 10 to 100 up to 9.96·10^49 (1.59·10^39, 1.71·10^40, 1.68·10^43, 4.21·10^44,
@@ -66,7 +66,7 @@ everything written (`halt_at_edge`, `halts_iff_edge`, `lean/Edge.lean`, from the
 
 **Proved in Lean with `native_decide`**: no halt in 10^7 steps (`blank_runs_native`).
 
-**Computed** (Python, `tools/py/chain2`, exact, checked against C to 4·10^8 steps): no halt in 9.9·10^49 steps.
+**Computed** (Python, `tools/py/chain2`, exact, checked against C to 4·10^8 steps): no halt in 1.8·10^61 steps.
 
 **Computed** (trusted C): no halt in 10^11 steps (`tools/c/tmrun.c`; 178 cells, 162 left and 16 right of the start,
 90 ones). All 48 overflow moments from step 373 on have the shape above.
@@ -86,7 +86,7 @@ right edge; `native_decide` gives no halt in 10^7 steps. No macro law is proved.
 
 ## How far it was run
 
-Exact accelerated run (`tools/py/chain2/chain2.py` on the mirror image): 9.9·10^49 steps, no halt.
+Exact accelerated run (`tools/py/chain2/chain2.py` on the mirror image): 1.8·10^61 steps, no halt.
 
 Direct C simulation to 10^11 steps (m = 29 at step 66,670,838,854). No accelerated run: the change of W per overflow
 is known only by simulating the overflow.

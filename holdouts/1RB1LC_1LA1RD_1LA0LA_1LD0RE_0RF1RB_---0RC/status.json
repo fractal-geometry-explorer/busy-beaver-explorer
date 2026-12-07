@@ -13,7 +13,7 @@
  ],
  "asof": "Status as of 7 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and that a halt can only happen at the right edge (kernel); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator none in 2.7&middot;10<sup>88</sup>.",
+  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and that a halt can only happen at the right edge (kernel); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator none in 2.8&middot;10<sup>114</sup>.",
   "<b>What it does.</b> At each overflow of its counter the tape is <code>C&gt;0 (1 0)^z W</code>; z grows by one per overflow and the step counts grow by a factor tending to the golden ratio. Eleven times in 10<sup>11</sup> steps the word W is rebuilt (a restructure), the last at step 75,515,153,373.",
   "<b>Why it is hard.</b> A halt can only come out of a restructure, they are rare and come at growing intervals, and the rule that maps one epoch to the next has not been decoded."
  ],
@@ -80,8 +80,8 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 2.7&middot;10<sup>88</sup> steps",
-   "text": "Exact accelerated simulation (left side memoised by region, right side a chain of transducers, every assumed response checked, failures replayed by plain simulation); its tapes equal plain C simulation at 40 events to 3&middot;10<sup>9</sup> steps and at step 75,515,201,517. New restructures at about 2,119,016,897,522, 2,948,226,508,301,309, 5.354&middot;10<sup>23</sup>, 7.508&middot;10<sup>31</sup>, 5.912&middot;10<sup>38</sup>, 3.983&middot;10<sup>47</sup>, 6.717&middot;10<sup>67</sup> and 2.796&middot;10<sup>88</sup> steps; the tape grows by a factor of about 1.3 per epoch (3332 cells at the last).",
+   "title": "No halt in the first 2.8&middot;10<sup>114</sup> steps",
+   "text": "Exact accelerated simulation (left side memoised by region, right side a chain of transducers, every assumed response checked, failures replayed by plain simulation); its tapes equal plain C simulation at 40 events to 3&middot;10<sup>9</sup> steps and at step 75,515,201,517. New restructures at about 2,119,016,897,522, 2,948,226,508,301,309, 5.354&middot;10<sup>23</sup>, 7.508&middot;10<sup>31</sup>, 5.912&middot;10<sup>38</sup>, 3.983&middot;10<sup>47</sup>, 6.717&middot;10<sup>67</sup> and 2.796&middot;10<sup>88</sup> steps; the tape grows by a factor of about 1.3 per epoch (3332 cells at the last; 4382 cells at 1.96&middot;10<sup>114</sup> steps).",
    "where": "<code>tools/py/chain2/chain2.py</code>, <code>tools/py/chain2/check2.py</code>"
   },
   {
@@ -163,5 +163,5 @@
   ]
  },
  "family": "Fibonacci counter feeding a word",
- "summary": "A Fibonacci counter of z digits on the left and a number in fixed slots of the word W advanced by the same ticks; each overflow (gaps growing by the golden ratio) adds to W what the counter counted, and rare restructures rebuild W. Halts only at the right edge (Lean); open, no halt in 2.7*10^88 steps (exact accelerated run)."
+ "summary": "A Fibonacci counter of z digits on the left and a number in fixed slots of the word W advanced by the same ticks; each overflow (gaps growing by the golden ratio) adds to W what the counter counted, and rare restructures rebuild W. Halts only at the right edge (Lean); open, no halt in 2.8*10^114 steps (exact accelerated run)."
 }

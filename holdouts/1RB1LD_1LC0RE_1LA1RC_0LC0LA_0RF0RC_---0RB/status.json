@@ -74,8 +74,8 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 9.9&middot;10<sup>49</sup> steps",
-   "text": "Exact accelerated simulation of the mirror image (one side memoised by region, the other a chain of transducers, every assumed response checked, failures replayed by plain simulation); its tapes equal plain C simulation at 16 points to 4&middot;10<sup>8</sup> steps. The window was re-cut at steps 25,426,637,239 (the restructure), 176,556,900,589, 27,453,650,590,591, 73,058,858,858,769 3,726,505,035,370,554 and many more times up to 9.96&middot;10<sup>49</sup> steps; the tape (833 cells at the last) grows roughly like the logarithm of the step count.",
+   "title": "No halt in the first 1.8&middot;10<sup>61</sup> steps",
+   "text": "Exact accelerated simulation of the mirror image (one side memoised by region, the other a chain of transducers, every assumed response checked, failures replayed by plain simulation); its tapes equal plain C simulation at 16 points to 4&middot;10<sup>8</sup> steps. The window was re-cut at steps 25,426,637,239 (the restructure), 176,556,900,589, 27,453,650,590,591, 73,058,858,858,769 3,726,505,035,370,554 and many more times up to 9.96&middot;10<sup>49</sup> steps; the tape (833 cells at 9.96&middot;10<sup>49</sup>, 1010 at 4.7&middot;10<sup>60</sup>) grows roughly like the logarithm of the step count.",
    "where": "<code>tools/py/chain2/chain2.py</code>"
   },
   {
@@ -163,5 +163,5 @@
   ]
  },
  "family": "binary counter driving a moving window through a word",
- "summary": "A counter (1^2 0)^m at the left end whose overflows come at doubling times; the overflow at length m rewrites the word W only in a window starting exactly at digit m - 1, as if W held a number to which the counter adds what it counted; when the window reaches the end W is rebuilt. Halts only at the right edge (Lean); open, no halt in 10^11 steps. No halt in 9.9*10^49 steps (exact accelerated run)."
+ "summary": "A counter (1^2 0)^m at the left end whose overflows come at doubling times; the overflow at length m rewrites the word W only in a window starting exactly at digit m - 1, as if W held a number to which the counter adds what it counted; when the window reaches the end W is rebuilt. Halts only at the right edge (Lean); open, no halt in 10^11 steps. No halt in 1.8*10^61 steps (exact accelerated run)."
 }
