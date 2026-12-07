@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "computation",
+ "title": "Deep runs: 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC to 2.7*10^88 steps, 1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB to 9.9*10^49",
+ "text": "With a galloping search for the failing right-side symbol and faster power hashing, the exact chain2 simulator finds no halt of 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC in 2.7*10^88 steps (new restructures at about 3.983*10^47, 6.717*10^67 and 2.796*10^88; tape 3332 cells at the last) and none of 1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB in 9.9*10^49 steps (tape 833 cells). Tapes still equal plain C simulation at every compared event.",
+ "rests": "trusted computation (exact accelerated simulation, every assumed response checked; tapes compared with plain C simulation)",
+ "machines": ["1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC", "1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB"]
+}

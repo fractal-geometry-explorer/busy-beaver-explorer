@@ -43,16 +43,16 @@ class NeedRho(Exception):
 K_EMPTY, K_SYM, K_CAT, K_POW = 0, 1, 2, 3
 P1 = (1 << 61) - 1; P2 = (1 << 89) - 1; B1 = 1000003; B2 = 998244353
 
+_INV = {}
 def _geo(r, n, P):
-    """1 + r + ... + r^(n-1) mod P"""
-    tot, cur, rp = 0, 1, r   # tot: sum of the first k terms so far, cur = r^k
-    # binary method: S(a+b) = S(a) + r^a S(b)
-    res = 0; resp = 1; sb = 1; pb = r  # sb = S(2^i), pb = r^(2^i)
-    while n:
-        if n & 1:
-            res = (res + resp * sb) % P; resp = resp * pb % P
-        sb = sb * (1 + pb) % P; pb = pb * pb % P; n >>= 1
-    return res
+    """1 + r + ... + r^(n-1) mod P  (P prime): (r^n - 1)/(r - 1), using the builtin modular pow"""
+    r %= P
+    if r == 1: return n % P
+    key = (r, P); inv = _INV.get(key)
+    if inv is None:
+        if len(_INV) > 1 << 20: _INV.clear()
+        inv = _INV[key] = pow(r - 1, -1, P)
+    return (pow(r, n, P) - 1) * inv % P
 
 class Ropes:
     """hash-consed words.  Words are interned by their CONTENT (two polynomial hashes and the length), not by their
@@ -84,6 +84,12 @@ class Ropes:
         if n == 0 or x == 0: return 0
         if n == 1: return x
         if s.rc[x] > 1: return s.pow(s.rt[x], s.rc[x] * n)
+        pc = s.__dict__.setdefault('pc', {})
+        v = pc.get((x, n))
+        if v is not None: return v
+        v = pc[(x, n)] = s._pow(x, n)
+        return v
+    def _pow(s, x, n):
         h1 = s.h1[x] * _geo(s.p1[x], n, P1) % P1; h2 = s.h2[x] * _geo(s.p2[x], n, P2) % P2
         ln = s.len[x] * n
         return s._mk((h1, h2, ln), K_POW, x, 0, n, ln, h1, h2, pow(s.p1[x], n, P1), pow(s.p2[x], n, P2))

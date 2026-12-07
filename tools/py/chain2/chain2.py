@@ -247,7 +247,13 @@ class Engine:
             s.events.append(s.t)
             return True
         # locate the failing right symbol: largest p whose prefix is processed cleanly
-        lo, hi = 0, R.len[rp]
+        # galloping search first (the failing symbol is usually near the start; testing huge prefixes is slow)
+        lo, hi = 0, R.len[rp]; g = 1
+        while g < hi:
+            try:
+                s.Rs.run(rope_prefix(R, rp, g)); lo = g; g *= 2
+            except Trouble:
+                hi = g - 1; break
         while lo < hi:
             mid = (lo + hi + 1) // 2
             try:
