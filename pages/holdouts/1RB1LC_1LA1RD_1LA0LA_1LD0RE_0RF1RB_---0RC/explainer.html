@@ -192,13 +192,13 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 16 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 7 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>11</sup> steps without stopping. It is a counter of the Fibonacci kind that rewrites a word of binary digits, rebuilt at rare restructures. This page runs the real machine in your browser and lists what is known.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>10<sup>11</sup> steps</b><span class="small">No halt in the C simulator; 423 cells visited.</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>2.8&middot;10<sup>16</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>right edge</b><span class="small">Lean proves a halt can only happen at the right end of the tape.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>&phi; = 1.618</b><span class="small">The growth factor of the counter's overflow times.</span></div>
   </div>
@@ -329,7 +329,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 16 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 7 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -347,6 +347,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">the records of the 10<sup>11</sup>-step run</div></div><div><b>A Fibonacci counter</b><p>Within an epoch the ratio of successive overflow times tends to 1.618 (1.534, 1.583, 1.604, 1.609 at z = 37, 39, 41, 42): the counter has Fibonacci-many states per digit count.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/overflows.py slots</code>, <code>py/overflows.py check</code></div></div><div><b>The change of one overflow depends only on z, at fixed places</b><p>Re-running the event at step 2,554,963 with z = 0..21 in place of its z = 16, the next event has W changed in a few digits at places fixed by z and moving right as z grows (positions 2, 19, 22, 25, &hellip;), after 1,760, 2,648, 4,374, 7,384, &hellip;, 2,381,024, 3,852,470 steps for z = 5..21 (ratio 1.6180 at the end). In the run to 3&middot;10<sup>9</sup> steps, 26 of the 132 regular pairs of events are a single binary carry and 106 other local rewrites.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">comparison with the sibling's slot experiment</div></div><div><b>Two counters on one clock, Fibonacci style</b><p>The same mechanism as the binary sibling 1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB: a counter of z digits on the left and a number in slots of W advanced together, an overflow adding a Fibonacci-sized amount to W; the numeration of the slots is not pinned down.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w">project files g11g12-deep/rows2.py, coupling.py</div></div><div><b>The numeration of the shuttle</b><p>At a tick start (A on 0 at the pivot) the six cell pairs left of the pivot are a lazy Fibonacci counter (weights 1, 2, 3, 5, 8, 13, never two 0 digits in a row) gaining 1 per tick, 13 states then a carry; right of the pivot every 6th cell is a bit of a binary counter that gains 1 exactly on the ticks where the low Fibonacci digit was 0. The left side evolves independently of the right side (2000 ticks with the right part swapped).</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tools/py/chain2/chain2.py</code>, <code>tools/py/chain2/check2.py</code></div></div><div><b>No halt in the first 2.8&middot;10<sup>16</sup> steps</b><p>Exact accelerated simulation (left side memoised by region, right side a chain of transducers, every assumed response checked, failures replayed by plain simulation); its tapes equal plain C simulation at 40 events to 3&middot;10<sup>9</sup> steps and at step 75,515,201,517. New restructures at about 2,119,016,897,522 and 2,948,226,508,301,309 steps.</p></div></div>
     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>The restructures, and the question itself</b><p>Not known: the rule from one epoch to the next, whether a restructure can produce the halting configuration, and whether the machine halts.</p></div></div>
 </section>
 <section id="check">

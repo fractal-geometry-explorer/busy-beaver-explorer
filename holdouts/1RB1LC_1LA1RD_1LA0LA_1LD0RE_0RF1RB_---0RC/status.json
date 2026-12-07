@@ -11,9 +11,9 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "Its run is a counter of the Fibonacci kind on the left, whose overflows come at times growing by the golden ratio, and a word of binary digits on the right that the counter's carries rewrite; at rare restructures the word is rebuilt longer. Lean proves that a halt can only happen at the right edge."
  ],
- "asof": "Status as of 16 November 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and that a halt can only happen at the right edge (kernel); the C simulator finds no halt in the first 10<sup>11</sup> steps.",
+  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and that a halt can only happen at the right edge (kernel); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator none in 2.8&middot;10<sup>16</sup>.",
   "<b>What it does.</b> At each overflow of its counter the tape is <code>C&gt;0 (1 0)^z W</code>; z grows by one per overflow and the step counts grow by a factor tending to the golden ratio. Eleven times in 10<sup>11</sup> steps the word W is rebuilt (a restructure), the last at step 75,515,153,373.",
   "<b>Why it is hard.</b> A halt can only come out of a restructure, they are rare and come at growing intervals, and the rule that maps one epoch to the next has not been decoded."
  ],
@@ -71,6 +71,18 @@
    "title": "Two counters on one clock, Fibonacci style",
    "text": "The same mechanism as the binary sibling 1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB: a counter of z digits on the left and a number in slots of W advanced together, an overflow adding a Fibonacci-sized amount to W; the numeration of the slots is not pinned down.",
    "where": "comparison with the sibling's slot experiment"
+  },
+  {
+   "level": "trusted",
+   "title": "The numeration of the shuttle",
+   "text": "At a tick start (A on 0 at the pivot) the six cell pairs left of the pivot are a lazy Fibonacci counter (weights 1, 2, 3, 5, 8, 13, never two 0 digits in a row) gaining 1 per tick, 13 states then a carry; right of the pivot every 6th cell is a bit of a binary counter that gains 1 exactly on the ticks where the low Fibonacci digit was 0. The left side evolves independently of the right side (2000 ticks with the right part swapped).",
+   "where": "project files g11g12-deep/rows2.py, coupling.py"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 2.8&middot;10<sup>16</sup> steps",
+   "text": "Exact accelerated simulation (left side memoised by region, right side a chain of transducers, every assumed response checked, failures replayed by plain simulation); its tapes equal plain C simulation at 40 events to 3&middot;10<sup>9</sup> steps and at step 75,515,201,517. New restructures at about 2,119,016,897,522 and 2,948,226,508,301,309 steps.",
+   "where": "<code>tools/py/chain2/chain2.py</code>, <code>tools/py/chain2/check2.py</code>"
   },
   {
    "level": "open",
@@ -151,5 +163,5 @@
   ]
  },
  "family": "Fibonacci counter feeding a word",
- "summary": "A Fibonacci counter of z digits on the left and a number in fixed slots of the word W advanced by the same ticks; each overflow (gaps growing by the golden ratio) adds to W what the counter counted, and rare restructures rebuild W. Halts only at the right edge (Lean); open, no halt in 10^11 steps."
+ "summary": "A Fibonacci counter of z digits on the left and a number in fixed slots of the word W advanced by the same ticks; each overflow (gaps growing by the golden ratio) adds to W what the counter counted, and rare restructures rebuild W. Halts only at the right edge (Lean); open, no halt in 2.8*10^16 steps (exact accelerated run)."
 }

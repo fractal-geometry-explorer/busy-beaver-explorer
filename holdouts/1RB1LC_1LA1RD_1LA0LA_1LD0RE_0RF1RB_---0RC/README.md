@@ -43,6 +43,36 @@ halving rates, but not as a clean binary counter: R gains on about 1/φ of the t
 binary sibling carries over with a third level of counting in the right counter, and the binary sibling's
 accelerated simulator (`py/accel.py` there) does not apply as it is.
 
+**The numeration, decoded (7 December 2026).** At a tick start the head is in A on a 0 at the pivot cell b (every
+such visit is one tick; b moves left at each restructure). Read the cells left of b in pairs
+going left (`11` = 1, `00` = 0, least significant digit next to b):
+
+* the first 6 pairs are a **lazy Fibonacci counter**: digits with weights 1, 2, 3, 5, 8, 13 and never two 0 digits in a
+  row. It gains 1 per tick and runs through its 13 states 010101 (value 20) to 111111 (32), then carries out and
+  resets to 010101. An increment whose lowest 0 digit is digit i sets digit i and rewrites digits below it as the
+  alternating pattern ..0101 (`py/` scratch scripts in the project files, rows2.py);
+* after a separator pair (1, 0) comes an upper counter in pairs, also read as lazy Fibonacci digits; it gains 3 or 4
+  (in a Sturmian pattern, mean about 3.23) per overflow of the 6-digit counter, so its weights are not the low
+  counter's continued; how its weights relate to ticks is not pinned down;
+* right of b, cells b+5, b+11, b+17, ... (every 6th cell) are the bits of a **binary counter** R ('1' = 1). R gains 1
+  exactly on the ticks where the low Fibonacci digit was 0 before the tick, so per 13-tick cycle of the low counter R
+  gains 8, and over a whole overflow of the left counter R gains a Fibonacci number: the "W + F(z)" of the slot
+  experiment.
+* The left side does not depend on the right: replacing the whole right part by the right part from another time
+  leaves 2000 ticks of the left part unchanged. The state the head comes back in from the right side depends only on
+  the state it left in (checked at every use by the engine below); the left side's answers depend on its contents
+  (entered in C a block returns D or F, the carry signal), which is why blockjump stalls at 10^7.8 steps here.
+
+**Deep run (7 December 2026).** `tools/py/chain2/chain2.py` is an exact simulator built on that split: the left side
+memoised by region (hashlife style), the right side a chain of finite transducers fed with the word of states the
+left side sends, every assumed response checked and every failure replayed exactly by plain simulation. Its tapes
+equal plain C simulation (`tools/c/tapeat.c`) at all 40 events to 3·10^9 steps and at step 75,515,201,517, just after
+the 11th restructure. It ran without a halt to **2.8·10^16 steps** (about 5 minutes; past that one event of the late
+epoch needs more than 10 GB of memory). The restructures (the right side rebuilt, z back to 1, the pivot moved left)
+it found after 10^11: at about **2,119,016,897,522** and **2,948,226,508,301,309** steps. The tape grows by a factor of
+about 1.27 per epoch (112, 144, 180, 222, 288, 364, 464, 590 cells at the restructures from step 40,000 on); the epoch
+lengths do not follow a simple ratio (log10 of the restructure steps: 4.6, 5.2, 5.6, 6.3, 8.6, 10.9, 12.3, 15.5).
+
 ## What is established
 
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000
@@ -53,6 +83,8 @@ cells covers the run from blank tape; every halt happens in state F with blank t
 halts exactly when F reaches the blank region at the right (`halt_at_edge`, `halts_iff_edge`).
 
 **Proved in Lean with `native_decide`**: no halt in 10^7 steps (`blank_runs_native`).
+
+**Computed** (Python, `tools/py/chain2`, exact, checked against C as above): no halt in 2.8·10^16 steps; restructures at about 2.119·10^12 and 2.948·10^15 steps.
 
 **Computed** (trusted C): no halt in 10^11 steps (`tools/c/tmrun.c`; 423 cells, 339 ones). All 179 overflow moments
 of the run (C at the left end on `0 1 0`) have the shape `(1 0)^z W` with W of odd blocks.
@@ -75,12 +107,15 @@ is a theorem yet.
 
 ## How far it was run
 
+Exact accelerated run (`tools/py/chain2/chain2.py`): 2.8·10^16 steps, no halt.
+
 Direct C simulation to 10^11 steps (the 11th restructure at 75,515,153,373). No accelerated run: the per-overflow
 change of W is known only by simulation, which costs as many steps as the overflow itself.
 
 ## Open questions
 
-* Find the numeration of the slots of W (positions 2, 19, 22, 25, ... at the event of step 2,554,963) so that one
+* The left counter is lazy Fibonacci and the right one binary (above); still open: the weights of the upper left counter and the rule of a restructure.
+* (older) Find the numeration of the slots of W (positions 2, 19, 22, 25, ... at the event of step 2,554,963) so that one
   overflow is W -> W + F(z) for a Fibonacci-type F; the re-runs with every z give the data for it.
 * Decode one tick as shift rules and prove the counter laws in Lean.
 * Then the restructure, which decides the epochs.
