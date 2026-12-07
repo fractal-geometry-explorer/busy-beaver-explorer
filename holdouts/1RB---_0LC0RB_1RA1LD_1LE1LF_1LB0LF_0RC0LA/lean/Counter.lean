@@ -86,4 +86,13 @@ def CounterLemma : Prop := ∀ B, InvStar B → ∃ B', Epoch B B' ∧ InvStar B
 theorem not_halts_of_counter_lemma (h : CounterLemma) : ¬ HaltsFromBlank :=
   not_halts_of_inv InvStar 11 _ base12 inv_B12 h
 
+
+/-- The counter lemma with room for transients: from every counter with `InvStar`, some positive number of epochs
+exists and returns to `InvStar`. (One epoch is not always enough: for `f = D^20 o^28` the integer part briefly
+holds a doubler and is back after the next epoch.) Open. -/
+def CounterLemmaK : Prop := ∀ B, InvStar B → ∃ n B', 0 < n ∧ EpochN n B B' ∧ InvStar B'
+
+theorem not_halts_of_counter_lemmaK (h : CounterLemmaK) : ¬ HaltsFromBlank :=
+  not_halts_of_inv' InvStar 11 _ base12 inv_B12 h
+
 end H128426
