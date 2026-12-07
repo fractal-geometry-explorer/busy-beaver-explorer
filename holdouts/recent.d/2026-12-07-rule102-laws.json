@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "progress",
+ "title": "The rule-102 machines: the right-end laws are complete",
+ "text": "The round trip of the right-end layer of the six rule-102 machines is a recursion on the tail (freeze, continue or double). With one new law (a short gap in a second slot before a single 1), computing the round trip from the laws alone gives the simulated one on the first 100,000 tails reached with every parity input, for each machine; the only tail outside the laws is 2_0 1$. A sound abstract interpretation of the laws with sizes mod 4 finds no halt but does not close, so the invariant is still open.",
+ "rests": "Laws checked against the simulated round trip (C) on 100,000 tails per machine",
+ "machines": [
+  "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---",
+  "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE",
+  "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE",
+  "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---",
+  "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
+  "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---"
+ ]
+}

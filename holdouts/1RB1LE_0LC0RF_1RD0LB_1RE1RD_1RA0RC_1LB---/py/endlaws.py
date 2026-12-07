@@ -15,8 +15,10 @@ by one token, the second slot) and y is the rest.  Then G(p y) is one of
   double    h . G(G(y))[1:]     the part right of p gets two round trips in one visit
 where the head h is a short word whose group sizes are affine in those of p and of the first token of y, G(y)
 or G(G(y)).  `law(p, y)` returns the prediction, built from G of the rest; `check` compares it with G itself.
-Not covered: an even group touching the next one (`2j_0`, the law depends on the next two or three tokens) and a
-short gap in a second slot followed by a 1.
+Not covered: an even group touching the next one (`2j_0`, the law depends on the next two or three tokens).  Among
+the tails reached from the start it only occurs as the whole tail `2_0 1$` (`cover`: G of it is `2 2 2$`).
+
+  python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlaws.py cover [N] [I]   # laws alone on BFS tails
 """
 import collections
 import ctypes
@@ -149,6 +151,11 @@ def _law(M, p, y):
         return 'double', pre + ((gg[0][0] + m + 1, gg[0][1]),) + gg[1:]
     if s == 5:
         return 'freeze', pre + ((m + 2, 3),) + (((3, sh(s0, -1)),) if c == 1 else ((3, 0), (c - 1, s0))) + y[1:]
+    if s == 2 and y[0] in ((1, 3), (1, END)):         # 00 before a single 1: m + 2, then the 1 as if after 00
+        if len(y) == 1:
+            return 'double', pre + ((m + 2, 3), (2, 3), (2, END))
+        gg = M.G(M.G(y[1:]))
+        return 'double', pre + ((m + 2, 3), (gg[0][0] + 1, gg[0][1])) + gg[1:]
     if s == 2 and c >= 2:
         return 'freeze', pre + ((m + 2, 3),) + (((1, sh(s0, 2)),) if c == 2 else ((1, 3), (c - 2, s0))) + y[1:]
     return None
@@ -207,6 +214,38 @@ def bfs(M, limit, start=((2, END),)):
     return seen
 
 
+def by_laws(M, t, stats):
+    """G(t) computed from the laws alone (G of the rests by the laws too); a front pattern the laws do not cover is
+    counted in stats and its G is taken from the machine."""
+    if len(t) == 1:                                   # the last group alone
+        m = t[0][0]
+        return ones((m - 1) // 2) + ((2, 3), (2, END)) if m % 2 else ones(m // 2) + ((2, END),)
+    if len(t) == 2 and regular(t[0]) and t[1][1] == END:
+        (a, _), (m, _) = t                            # a m$: the pair rule, then 2$
+        return ones((a - 1) // 2) + ((m + 2, 3), (2, END))
+    k = 2 if regular(t[0]) else 1
+    p, y = t[:k], t[k:]
+
+    class Rec:                                        # law() asks M.G for rests: answer by the laws
+        def G(self, w):
+            return by_laws(M, w, stats)
+    r = law(Rec(), p, y)
+    if r is None:
+        stats['not covered: ' + fmt(t)] += 1
+        return M.G(t)
+    stats[r[0]] += 1
+    return r[1]
+
+
+def cover(M, n):
+    """The laws alone against G on the first n tails reached from the start (every parity input)."""
+    stats = collections.Counter()
+    for t in bfs(M, n):
+        g = by_laws(M, t, stats)
+        stats['same as G' if g == M.G(t) else 'DIFFERENT: ' + fmt(t)] += 1
+    return stats
+
+
 LAW_ROWS = [
     ('first', 'odd <i>m</i>, touching', 'freeze', '1<sup>(m&minus;1)/2</sup>, then 1 and c&minus;1 (c = 1: one 1 with a gap 2 longer)'),
     ('first', 'odd <i>m</i>, gap 00', 'double', '1<sup>(m&minus;1)/2</sup>, then a+1, where a is the first token of G(G(y))'),
@@ -218,6 +257,7 @@ LAW_ROWS = [
     ('second', '<i>m</i>, touching', 'double', 'a+m+1, where a is the first token of G(G(y))'),
     ('second', '<i>m</i>, gap of 5', 'freeze', 'm+2, then 3 touching and c&minus;1 (c = 1: 3 with gap 00)'),
     ('second', '<i>m</i>, gap 00, c &ge; 2', 'freeze', 'm+2, then 1 and c&minus;2 (c = 2: one 1 with a gap 2 longer)'),
+    ('second', '<i>m</i>, gap 00, c = 1', 'double', 'm+2, then a+1, where a is the first token of G(G(y)) for the y after the 1 (the 1 last: m+2, 2, 2$)'),
 ]
 
 PAGE = """<p>The round trip of the tail is a recursion on the tail itself. Write the tail as <i>p y</i>: a front pattern
@@ -236,10 +276,12 @@ round trips in one visit.</li>
 <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>slot</th><th>p</th><th>kind</th><th>head h</th></tr></thead>
 __ROWS__
 </table></div>
-<p>Two cases are not in the table: an even group touching the next group, whose law depends on the next two or three
-tokens, and a gap 00 in a second slot followed by a single 1. On random tails these laws give exactly the
-simulated G for all six machines (<code>py/endlaws.py check</code>: 30,000 front patterns per machine, none wrong,
-about a quarter not covered).</p>
+<p>One case is not in the table: an even group touching the next group, whose law depends on the next two or three
+tokens. On random tails these laws give exactly the simulated G for all six machines (<code>py/endlaws.py check</code>:
+30,000 front patterns per machine, none wrong, about a fifth not covered). On the tails reached from the start with
+every parity input they are all that is needed: computing G from the laws alone, the rests included, gives the
+simulated G on the first 100,000 tails of each of the six machines, and the only tail the laws do not cover is
+<code>2_0 1$</code> itself (<code>py/endlaws.py cover</code>).</p>
 <p>The double case is why no small automaton describes the reachable tails. Each short gap doubles the speed of
 everything right of it, and short gaps nest, so G is not a finite-state map. With the round trip in C
 (<code>c/roundtrip.c</code>), the search over every parity input reaches 1,500,000 tails, 46 round trips deep,
@@ -273,6 +315,9 @@ def main(argv):
             print(k, v)
         for b in bad:
             print('WRONG', *b, sep='\n  ')
+    elif cmd == 'cover':
+        for k, v in sorted(cover(M, n).items(), key=str):
+            print(k, v)
     elif cmd == 'bfs':
         seen = bfs(M, n)
         print(MACHINES[i], len(seen), 'tails, depth', max(seen.values()), ', longest', max(map(len, seen)),
