@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "page",
+ "title": "Two new pages: the holdout board, and why the orbit questions are Collatz-hard",
+ "text": "The <a href=\"board.html\">holdout board</a> joins, for all undecided holdouts, the one-lemma board tier and condition, the heuristic halting odds, the ranking stage and the date each machine last changed, in one filterable and sortable table whose filters can be linked. <a href=\"collatz-hard.html\">Why these are Collatz-hard</a> explains what an arithmetic orbit question is and why remainders cannot settle one, from this project's results: the no-tame-invariant theorem (with a live check that 5&middot;2<sup>k</sup> &minus; k &minus; 6 meets every class mod M), the halting-preimage meet depths, the residue result for G, and the F05 drift sums (all 599 drifts of the first 10<sup>100</sup> steps: about 0.9 expected window hits in all, 10<sup>&minus;5</sup> after event 30).",
+ "rests": "pages built from the recorded data; the F05 drift points from py/drift_points.py on the exact block-list map",
+ "machines": []
+}
