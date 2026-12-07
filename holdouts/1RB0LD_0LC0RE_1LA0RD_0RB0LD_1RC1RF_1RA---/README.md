@@ -249,8 +249,22 @@ hypothesis of `long_p2_chain` (`chainShape`) and the predicted tape against the 
 (`py/blockjump/results/chain_check.txt`). The carry stops by region 31 at the latest, with at least 9 regions of the
 chain to spare.
 
-So the open case is now: **a long P2 whose +3 carries through the whole chain into the oldest unit at the left end.**
-The next step is a bound on how full the chain is in the sweep after an overflow, where long P2s happen.
+**The whole tape is one counter, and at a long P2 it is (nearly) empty (computed, not proved).** The oldest unit at
+the left end reads `001 L1 0110 L0 1101` or `0010 L0 1101`, which is the same regions again (`d0` digits, M, `d1`
+digits, X1); with it the chain covers the whole tape left of the window except its last one to four cells (`0`, `00`
+or `0010`, the left end). A carry off that end is a left-end visit, the machine's overflow. `py/chain_check.py --full`
+computes, at each of the 56 long P2s, the least number of calls at the window that would carry that far: at least
+1,472,895 (a long P2 makes 3), and growing with the run, to 8.5·10^266 at step 7.7·10^268. Measured against the same
+chain with every digit 0, **the counter is empty up to its last few digits at 40 of the 56 long P2s and exactly half
+full (only its top digit set) at the other 16** (`py/blockjump/results/chain_full.txt`). That fits where long P2s
+happen: in the sweep right after an overflow, when the counter has just been reset. More long P2s would need the run past
+5.41·10^279, where the accelerator hits a wall: from there on its jumps shrink to about 1.7·10^7 steps each (about
+150 s per jump), which is why both logged runs end at that step.
+
+So the open case is now: **a long P2 whose +3 carries through the whole chain to the left end of the tape**, i.e. a
+long P2 while the left counter is within 3 of overflowing, where every one seen so far came with the counter at most
+half full. What is missing for a proof is the global part: that the tape left of every long P2 is such a chain, and
+that long P2s only come in the sweep after an overflow.
 
 ## Status
 
@@ -278,7 +292,7 @@ statement about the junk, and halting asks whether a sweep ever finds `1 1 1`.
   `c/events.c` (`gcc -O2 -o events c/events.c && ./events M 31100000 65 A > EVENTS`).
 - `c/visits.c M STEPS`: the events around each left-end visit and every E1, with the tape (`py/view.py` prints them
   in the 2-cell / 3-cell notation used above: `pairs`, `rtrip`).
-- `py/longp2.py` writes `lean/LongP2Rules.lean` (the 44 long-P2 rules and `p2Shape`); `py/longp2_levels.py FILE` checks the level-chain law at every long P2 of a full-context log. `py/chain.py` writes `lean/ChainRules.lean` (the region call rules); `py/chain_check.py FILE` checks `chainShape` of `lean/Chain.lean` at every long P2 of such a log.
+- `py/longp2.py` writes `lean/LongP2Rules.lean` (the 44 long-P2 rules and `p2Shape`); `py/longp2_levels.py FILE` checks the level-chain law at every long P2 of a full-context log. `py/chain.py` writes `lean/ChainRules.lean` (the region call rules); `py/chain_check.py [--full] FILE` checks `chainShape` of `lean/Chain.lean` at every long P2 of such a log (with `--full`: how far the chain is from overflowing at the left end).
 - `c/w111kinds.c STEPS`: every `1 1 1` window by kind; `c/p2.c STEPS`: every P2 window and how the head comes back;
   `py/blockjump/lrjob111.py`: the accelerator as a `longrun` job with the P2 logger.
 - `py/blockjump/run.py TMAX LOG [START]`: the block-cycle accelerator (a `J` line per jump, a `T` line with the

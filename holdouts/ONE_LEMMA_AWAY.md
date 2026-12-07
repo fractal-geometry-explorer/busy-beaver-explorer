@@ -29,13 +29,13 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 ### A long P2 never carries through every counter level
 
-**Condition.** After a long P2 (C on a 0 with 1 1 to its right and 1 1 0 1 to its left) the +3 that the excursion adds to the low counter, passed up as +3 per wrap from level to level, is absorbed before it reaches the oldest unit at the left end of the tape. Everything else is proved: a chain that absorbs the +3 always sends the head back to the window in C.
+**Condition.** After a long P2 (C on a 0 with 1 1 to its right and 1 1 0 1 to its left) the +3 that the excursion adds to the low counter, passed up as +3 per wrap from level to level, is absorbed before it reaches the left end of the tape (the left counter is not within 3 of overflowing at a long P2; at every one seen it is at most half full). Everything else is proved: a chain that absorbs the +3 always sends the head back to the window in C.
 
 **Machine.** [1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---](1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/)
 
 **Proved.** halt_iff_2 in lean/HaltPred.lean; halts_needs_long_p2 in lean/No111.lean; halts_needs_overflowing_long_p2 in lean/LongP2.lean (44 rules: every residue of low and of H); halts_needs_unabsorbed_long_p2 in lean/Chain.lean (region call rules of lean/ChainRules.lean composed over the whole chain: only a +3 that carries off the far end of the chain can lead to a halt) (kernel).
 
-**Evidence.** 56 long P2s to 5.4·10^279 steps: 19 carry inside low, 10 inside H, 27 into the older levels; all come back in C. The tape left of the window is a chain of binary counters (4 per epoch) and chainShape of lean/Chain.lean holds at all 56 (py/chain_check.py); the carry stopped by the 32nd region, at least 9 regions short of the left end. 704 close calls to 3.02·10^119 steps, every one 1 1 0.
+**Evidence.** 56 long P2s to 5.4·10^279 steps: 19 carry inside low, 10 inside H, 27 into the older levels; all come back in C. The tape left of the window is a chain of binary counters (4 per epoch) and chainShape of lean/Chain.lean holds at all 56 (py/chain_check.py); with the oldest unit read too, the chain is the whole left counter, empty up to its last digits at 40 long P2s and exactly half full at 16, at least 1,472,895 calls from overflowing (py/chain_check.py --full). 704 close calls to 3.02·10^119 steps, every one 1 1 0.
 
 **Note.** Narrowed on 6 December from the no-111 lemma (every 111 erased before the next reset sweep) to the long-P2 case, and on 7 December to a +3 that carries out of H (lean/LongP2.lean) and then through the whole chain of counters (lean/Chain.lean).
 

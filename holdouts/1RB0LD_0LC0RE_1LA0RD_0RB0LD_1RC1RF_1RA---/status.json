@@ -113,9 +113,9 @@
   },
   {
    "level": "trusted",
-   "title": "Every long P2 so far is absorbed with at least 9 regions to spare",
-   "text": "At all 56 long P2s up to 5.4&middot;10<sup>279</sup> steps the tape left of the window is such a chain (one unit L0 0110 L1 1 L2 101 L3 1101 per epoch) that absorbs the +3, and the machine's tape after the excursion is the one the counter arithmetic predicts. The carry stopped by the 32nd region at the latest, with at least 9 regions of the chain to spare.",
-   "where": "<code>py/chain_check.py</code>, <code>py/blockjump/results/chain_check.txt</code>, <code>py/longp2_levels.py</code>"
+   "title": "At every long P2 so far the left counter is at most half full",
+   "text": "At all 56 long P2s up to 5.4&middot;10<sup>279</sup> steps the whole tape left of the window, up to its last one to four cells, is such a chain (one unit L0 0110 L1 1 L2 101 L3 1101 per epoch, the oldest unit 001 L1 0110 L0 1101 or 0010 L0 1101), it absorbs the +3, and the machine's tape after the excursion is the one the counter arithmetic predicts. The chain is the left counter as a whole: at 40 long P2s it is empty up to its last few digits, at the other 16 exactly half full, and it would take at least 1,472,895 calls at the window (a long P2 makes 3) to carry to the left end.",
+   "where": "<code>py/chain_check.py --full</code>, <code>py/blockjump/results/chain_full.txt</code>, <code>py/blockjump/results/chain_check.txt</code>"
   },
   {
    "level": "trusted",
