@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1LE_0RC1RC: an exact level model of the refill, and deficits again from epoch 40",
+ "text": "For 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB, py/levelmodel.py fills gaps level by level with one pending leaf per level (death gaps of 2s + 2 zeros, fresh units 6 zeros in, a leaf left with 6 zeros eats its parent's block and dies). Started with every level empty at A = 1783, it reproduces all 3,988 gap jumps of the exact run, in order, to step 1.34*10^17 (py/levelcheck.py). Followed 200 epochs further (A about 10^97) it finds no halt, but the top leaf eats again from epoch 40 (A about 1.8*10^22), so A' = 3A + 2 does not hold forever; the largest share of a block an eat uses rises to 0.80.",
+ "rests": "computation (py/levelmodel.py, checked jump by jump against py/msim.py)",
+ "machines": [
+  "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB"
+ ]
+}

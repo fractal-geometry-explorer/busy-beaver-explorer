@@ -1,82 +1,141 @@
-"""A recursive model of the refill: gaps filled level by level (a draft of the level accelerator).
+"""The level model: an exact accelerator of the refill, from the epoch A = 1783 on.
 
-Model. Every gap is filled at some level. A level may hold a *pending* leaf (o, a, b, s): o zeros come first, then
-a rounds are owed, b is its right run and s the size of its unit. Filling a gap of g zeros at a level:
+The run is cut into epochs. Epoch A starts with a countdown of A at the top; it ends with a top gap of 2A + 2
+zeros, and that gap is filled level by level. Each level may hold one *pending* leaf (o, a, b, s): it starts o
+zeros into the next gap of its level, owes a rounds, has right run b, and s is the size of its unit (a leaf of
+size f has s = f).
 
-  - the pending leaf (if any) makes its a rounds (6 zeros each) if o + 6a + 6 <= g; otherwise it is cut;
-  - otherwise a fresh unit starts with a leaf of size 1;
-  - a leaf (f, b, s) that finishes dies: its death gap of 2s - 4 zeros is filled one level deeper; if that fill
-    ends on a round boundary (6 zeros left) the cut leaf there eats the block and d = its rounds owed, else d = 0;
-    the block is spawned as the next leaf, of size 3f + b + 2 - d, 10 zeros further on;
-  - a leaf that cannot finish is cut: z = 6 + ((g - pos) mod 6) zeros are left, it makes k = (g - pos - z) / 6
-    rounds, and it stays at this level as the pending leaf (z - 4, f - k - (z - 4), b + 3k + z, s).
+Filling a gap of g zeros at level L:
 
-What it reproduces (python3 levelmodel.py):
-  1. the sub-run in a fresh gap: leaves 1, 5, 16, 46, 140, ... (16 -> 46 is the one deficit, from the cut at 28);
-  2. the cut rule of py/subrun.py, zeros left, for 450 gap sizes;
-  3. on the top gaps from A = 120725 on, started from the run's first leaf: the two-leaf shape, A' = 3A + 2 and the
-     zeros left 8, 10, 8, ... in every epoch, but not the exact leaf sizes after the first epoch or two. The model
-     does not yet know the pending leaves of the deeper levels at the start, or what a pending leaf does on a
-     block (ones fuel, 2 ones a round) instead of a gap.
+  - if L holds a pending leaf, it starts o zeros in; otherwise a *fresh* unit starts 6 zeros in with a leaf of
+    size 1, and every pending leaf deeper than L is dropped (it belongs to an old unit and is never visited again);
+  - a leaf of size f with right run b that has 6f + 6 zeros ahead makes its f rounds (6 zeros each) and dies.
+    Its death gap of 2s + 2 zeros is filled at level L + 1. The next leaf of level L comes 10 zeros later and has
+    size 3f + b + 2 - d, where d is 0, or the rounds owed by the leaf at level L + 1 if that fill ended by
+    eating its block (below);
+  - a leaf that cannot finish is cut. It makes k rounds and z = 6 + ((zeros ahead) mod 6) zeros are left
+    (6, 8 or 10). It stays at level L as the pending leaf (z - 4, f - k - (z - 4), b + 3k + z, s);
+  - if z = 6 the cut leaf *eats the block*: it finishes on the ones of its parent's block (2 ones a round) and
+    dies at once, so its own death gap is filled at level L + 1, and level L is left empty.
+
+An epoch: fill the top gap of 2A + 2 at level 1. If it ends with z = 6, the top leaf eats (the deficit d is its
+rounds owed) and dies; then A' = 3A + 2 - d. Otherwise A' = 3A + 2.
+
+Blocks: a leaf (a, b) that makes its rounds ends with right run B = b + 3a; a leaf eaten in its death gap pays
+its owed rounds from a block of 2B + 3 ones (for an eaten leaf's own death gap B = b + owed - 4, and for the top
+leaf B = 3A). The share owed / B says how much of the block an eat uses (a block used up is where a halt could come from).
+
+python3 levelmodel.py         prints the epochs the model predicts from A = 1783, with deficits and margins
+python3 levelcheck.py         checks every gap jump of the run against the model (A = 1783 ... 88009253)
 """
-import sys, random
-sys.setrecursionlimit(10000)
+import sys
+sys.setrecursionlimit(100000)
+
 
 class Model:
-    def __init__(self): self.pend = {}; self.calls = 0; self.log = []
-    def fill(self, g, lvl, depth=0):
+    def __init__(self, memo=False, log=False):
+        self.pend = {}            # level -> (o, a, b, s)
+        self.memo = {} if memo else None
+        self.log = [] if log else None
+        self.calls = 0
+        self.worst = None         # (owed / B, owed, B, level): the eat that uses the largest share of its block
+        self.eats = 0
+
+    def _log(self, x):
+        if self.log is not None: self.log.append(x)
+
+    def fill(self, g, lvl):
+        p = self.pend.get(lvl)
+        if not (p and p[1] > 0) and self.memo is not None:
+            r = self.memo.get(g)
+            if r is not None:                       # a fresh fill depends on g only
+                z, owed, st = r
+                for l in [l for l in self.pend if l >= lvl]: del self.pend[l]
+                for dl, v in st.items(): self.pend[lvl + dl] = v
+                return z, owed
+            z, owed = self._fill(g, lvl)
+            self.memo[g] = (z, owed, {l - lvl: v for l, v in self.pend.items() if l >= lvl})
+            return z, owed
+        return self._fill(g, lvl)
+
+    def _fill(self, g, lvl):
         self.calls += 1
-        if self.calls > 2_000_000: raise RuntimeError('too many calls')
-        pos = 0; p = self.pend.pop(lvl, None)
+        p = self.pend.pop(lvl, None)
         if p and p[1] > 0:
             o, a, b, s = p
-            if o + 6 * a + 6 <= g:
-                pos = o + 6 * a; self.log.append((depth, 'pending', a))
-                d = self.death(s, lvl, depth)
-                leaf = (3 * a + b + 2 - d, 0); pos += 10
-            else:
-                z = 6 + ((g - o) % 6); k = (g - o - z) // 6
-                self.pend[lvl] = (z - 4, a - k - (z - 4), b + 3 * k + z, s)
-                return z, a - k
+            self._log((lvl, 'P', a, b, g - o))
+            if o + 6 * a + 6 > g: return self.cut(g, o, a, b, s, lvl)
+            pos = o + 6 * a
+            d = self.death(s, lvl, b + 3 * a)
+            f, b = 3 * a + b + 2 - d, 0; pos += 10
         else:
-            leaf = (1, 0)
+            for l in [l for l in self.pend if l > lvl]: del self.pend[l]
+            pos = 6; f, b = 1, 0
         while True:
-            f, b = leaf
-            if f <= 0: raise RuntimeError('leaf of size %d' % f)
-            if pos + 6 * f + 6 <= g:
-                pos += 6 * f; self.log.append((depth, 'leaf', f))
-                d = self.death(f, lvl, depth)
-                leaf = (3 * f + b + 2 - d, 0); pos += 10
-            else:
-                z = 6 + ((g - pos) % 6); k = (g - pos - z) // 6
-                self.log.append((depth, 'cut', f))
-                self.pend[lvl] = (z - 4, f - k - (z - 4), b + 3 * k + z, f)
-                return z, f - k
-    def death(self, s, lvl, depth):
+            if f <= 0: raise RuntimeError('leaf of size %d at level %d' % (f, lvl))
+            self._log((lvl, 'L', f, b, g - pos))
+            if pos + 6 * f + 6 > g: return self.cut(g, pos, f, b, f, lvl)
+            pos += 6 * f
+            d = self.death(f, lvl, b + 3 * f)
+            f, b = 3 * f + b + 2 - d, 0; pos += 10
+
+    def cut(self, g, pos, f, b, s, lvl):
+        z = 6 + ((g - pos) % 6); k = (g - pos - z) // 6
+        if k > 0: self._log((lvl, 'C', f - k, b + 3 * k, z))
+        self.pend[lvl] = (z - 4, f - k - (z - 4), b + 3 * k + z, s)
+        return z, f - k
+
+    def eat(self, lvl, owed, B):
+        """the pending leaf of level lvl eats a block with B rounds and dies"""
+        p = self.pend.pop(lvl, None)
+        self._log((lvl, 'E', owed))
+        if owed >= 3:
+            self.eats += 1
+            w = (owed / B, owed, B, lvl)
+            if self.worst is None or w > self.worst: self.worst = w
+            if owed > B: raise RuntimeError('a block runs out: %d rounds owed, %d in the block (level %d)' % (owed, B, lvl))
+        if p: self.death(p[3], lvl, p[2] + owed - 4)
+
+    def death(self, s, lvl, B):
+        """a leaf of unit size s at level lvl, ending with right run B, dies; returns the deficit d"""
         if 2 * s - 4 <= 0: return 0
-        z1, owed = self.fill(2 * s - 4, lvl + 1, depth + 1)
-        return owed if z1 == 6 else 0
+        z1, owed = self.fill(2 * s + 2, lvl + 1)
+        if z1 != 6: return 0
+        self.eat(lvl + 1, owed, B)
+        return owed
+
+    def epoch(self, A):
+        """fill the top gap of epoch A; returns (A', d)"""
+        z, owed = self.fill(2 * A + 2, 1)
+        if z != 6: return 3 * A + 2, 0
+        self.eat(1, owed, 3 * A)
+        return 3 * A + 2 - owed, owed
+
+
+def run(n, A=1783, memo=True, out=print):
+    """n epochs from A = 1783 (whose levels are all empty)"""
+    m = Model(memo=memo); res = []
+    for i in range(n):
+        A2, d = m.epoch(A)
+        res.append((A, d))
+        if out: out(i, A, d, m)
+        A = A2
+    return res, m
+
 
 def main():
-    m = Model(); m.fill(10**7, 1)
-    print('1. leaves of a fresh gap of 10^7 zeros:', [x[2] for x in m.log if x[0] == 0])
-    from subrun import predict
-    gs = list(range(3000, 3300, 2)) + [random.randrange(3000, 10**9) // 2 * 2 for _ in range(300)]
-    bad = 0
-    for g in gs:
-        m = Model(); z, _ = m.fill(g, 1)
-        bad += z != predict(g)[1]
-    print('2. zeros left, model against the cut rule: %d of %d gap sizes differ' % (bad, len(gs)))
-    # 3. top gaps: first leaf of A = 120725 from the run (o, a1, b1, size of its unit)
-    m = Model(); m.pend[1] = (6, 33477, 2275, 34238)   # 34238: the fresh leaf of A = 40241
-    A = 120725; zs = []; ok = True
-    for _ in range(14):
-        m.log = []; m.calls = 0
-        z, owed = m.fill(2 * A + 2, 1)
-        top = [x for x in m.log if x[0] == 0]
-        ok &= len(top) == 2 and z in (8, 10)
-        zs.append(z); A = 3 * A + 2 - (owed if z == 6 else 0)
-    print("3. 14 top gaps from A = 120725: two leaves and no deficit in each: %s; zeros left %s" % (ok, zs))
+    import time
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 120
+    t = time.time()
+    def out(i, A, d, m):
+        if d or i % 10 == 0:
+            print('epoch %3d  A = %.6e  deficit %s  levels %d  largest share of a block eaten so far %s  (%.0f s)'
+                  % (i, A, ('%.6e (d/A = %.4f)' % (d, d / A)) if d else 0, len(m.pend), None if m.worst is None else '%.4f' % m.worst[0],
+                     time.time() - t), flush=True)
+    res, m = run(n, out=out)
+    print('%d epochs from A = 1783, no leaf of size <= 0; deficits in %d of them; %d eats, largest share of a block eaten %s'
+          % (n, sum(1 for A, d in res if d), m.eats, m.worst))
+
 
 if __name__ == '__main__':
     main()

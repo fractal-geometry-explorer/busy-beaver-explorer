@@ -310,15 +310,31 @@ A = 192476238497, including all 7 from A = 792083285 on (to step 6·10^24, with 
 half step), uses the death gap first, and f comes out different; A', kf, z and o' are still right. A full
 calculator has to carry those frames as well.
 
-**A recursive model of the refill.** `py/levelmodel.py` fills gaps level by level with the rules above and
-nothing else. It has a pending leaf per level (the rounds owed by the last cut leaf there), a leaf that finishes
-has its death gap (2s - 4 zeros) filled one level deeper, the block is eaten if that fill ends on a round boundary,
-and the next leaf is 3f + b + 2 - d. From these rules alone it reproduces the sub-run of a fresh gap (1, 5, 16, 46,
-140, ..., the deficit at 16 included) and the cut rule of `py/subrun.py` (zeros left, 450 gap sizes). Run on the top
-gaps from A = 120725 on, it gives the two-leaf shape, A' = 3A + 2 and the zeros left 8, 10, 8, ... in every epoch,
-as the machine does, but not the exact leaf sizes. It does not yet know the deeper levels' pending leaves at the
-start, or what a pending leaf does on a block instead of a gap. With those two additions it would be the level
-accelerator, and a proof would follow it by induction on the level.
+**The level model: an exact accelerator from A = 1783 on.** `py/levelmodel.py` fills gaps level by level. Each
+level holds at most one pending leaf (o, a, b, s): it starts o zeros into the next gap of its level and owes a
+rounds. Filling g zeros at a level: a pending leaf starts o zeros in; with none, a fresh unit starts 6 zeros in with a
+leaf of size 1, and the pending leaves of all deeper levels are dropped (they belong to the old unit and the run
+never visits them again: they are the frozen frames below the live chain). A leaf that has room makes its rounds and
+dies; its death gap of 2s + 2 zeros is filled one level deeper, and the next leaf, 10 zeros on, has size
+3f + b + 2 - d. A leaf without room is cut and stays as the pending leaf (z - 4, f - k - (z - 4), b + 3k + z, s),
+with z = 6, 8 or 10 zeros left. With z = 6 it eats its parent's block (2B + 3 ones, B the parent's last right run),
+finishes there and dies at once, and its rounds owed are the parent's d. The top gap of epoch A is 2A + 2 zeros;
+if its fill ends with an eat (B = 3A), A' = 3A + 2 - d, else A' = 3A + 2.
+
+Started at A = 1783 with every level empty, the model gives every gap jump of the run, in order, up to the start of
+epoch 264,027,761 (step 1.34·10^17): 3,988 jumps, each the same (A, b, zeros ahead), and the same 11 epochs
+(`python3 py/levelcheck.py`, 20 s, against `py/msim.py`). The block sizes 2B + 3 agree with the ones jumps
+`py/msim.py` logs. With fresh fills memoized (a fresh fill depends only on g) it runs 200 epochs in about 15 minutes
+(`python3 py/levelmodel.py 200`):
+
+* No leaf of size 0 or less and no block runs out in 200 epochs (A ≈ 1.7·10^97).
+* **A' = 3A + 2 does not hold forever.** The top leaf eats again at epoch 40 (A = 18,120,324,940,865,515,881,845,
+  d = 11,579,185,788,830,850,374,559, d/A = 0.64), then at epochs 42, 97, 98, 99, 103, 104, 105, 107, 111, 150, 179
+  and 194 (d/A up to 0.98). These epochs are far beyond any simulation, so this rests on the model, which is exact on
+  every jump up to 1.34·10^17 steps.
+* The largest share of a block an eat uses grows from 0.28 (epoch 10, what the run showed) to 0.37 (epoch 30) and
+  0.80 at epoch 42 (8.94·10^22 rounds owed, a block of 1.12·10^23, level 2); it stays 0.80 to epoch 200. A block
+  that runs out (share above 1) is where a halt could start; the model stops with an error if that happens.
 
 **An exact accelerated simulator.** `py/msim.py` keeps runs of `10`, `11` and `00` (crossed by shift rules) and
 jumps countdowns with the three Lean jumps. It agrees with the C simulator at every visit of the right end it stops at
@@ -359,8 +375,9 @@ program ran out of memory near 10^16 steps.
   but does not make the set close; the open step is that a leaf finishing inside a block always leaves a large
   remainder (in the run it keeps at least 0.417 of the block, `py/margins.py`) (an invariant comparing the leaf's counter with the block), and a coarser view of the tape far from the
   head so that the abstract set closes. Coarser windows alone do not close it (see "The closure search").
-* The level model (see "A recursive model of the refill"): add the deeper levels' pending leaves and the rule for a
-  pending leaf on a block, until `py/levelmodel.py` reproduces the leaf sizes of `py/topgap.py`; then its induction.
+* The level model (see "The level model"): prove its rules from the 180 glue rules and the jumps (each rule is a
+  statement about one gap or one block), then follow it: what happens when a block runs out, and whether the largest
+  share of a block eaten stays below 1.
 * The epoch map on stacks of frames (see "The active top of the stack"): the refill as a function of the top few
   frames, which new frames it writes from the gap and block sizes. With it, a level accelerator in the style of
   [`1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB`](../1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB/README.md) could follow
