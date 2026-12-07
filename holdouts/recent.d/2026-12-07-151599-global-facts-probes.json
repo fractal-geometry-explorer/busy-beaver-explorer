@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC: the two global facts are not local or monotone",
+ "text": "A halt of 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC needs the block to run out or a round to read back to the start-up word (the round lemma is in Lean). Three probes for a monotone proof of these two facts fail: over 3*10^7 rounds the block falls 4 words below its best once (round 1,498,303), so the earlier 'at most 3' pattern is not an invariant; no factor language of the region (n = 6, 7, 8, 10) is closed under the round map, since random regions built from the real region's factors produce new factors within 40 rounds; and no potential k + w.c with w <= 0 on n-gram counts (n <= 8) is non-decreasing even over 3,000 rounds (linear program infeasible). Losing runs stay at most 3 long over the whole 3*10^7 rounds.",
+ "rests": "computation (region/global22.py, region/rounds.c; not a proof)",
+ "machines": [
+  "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC"
+ ]
+}

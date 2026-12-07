@@ -81,7 +81,8 @@ left end of the region (the start-up word). Both are unproved.
   more than 9 times in a row. No zones: a tokens-and-zones view (as for 1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE)
   shows only gray, so the explainer shows the rewrites instead.
 - The block per round (10^6 rounds): -1 word 273,699, 0: 159,992, +1: 565,907, never more; at most 3 decreases in a
-  row; never more than 3 words below its running maximum (k = 131 at round 400).
+  row; never more than 3 words below its running maximum (k = 131 at round 400). Over 3·10^7 rounds: 4 below, once
+  (round 1,498,303), never 5.
 
 ## Accounting for the block (computed)
 
@@ -137,3 +138,32 @@ through, far beyond what this method reaches (the cost grows about tenfold per 2
 - The block: show k' >= k - 1 for every region (true for all regions of up to 20 bits) and a reason the
   increments win; the region's last pairs decide dk.
 - The depth: a reason a round cannot read back across most of the region.
+
+## The two global facts: what does not work (7 Dec 2026, leads item 22)
+
+Item 22 asked for the two growth facts (the block never runs out; no round reads back to the start-up word) as
+monotone inductions on the Lean macro moves. None was found; these are the measured obstacles (`global22.py`).
+
+- **The block's drawdown is not bounded by 3.** Over 3·10^7 rounds (KLOG run below, 4 minutes) the block falls
+  4 words below its running maximum once, at round 1,498,303 (k = 437,236), and never 5; runs of losing rounds are
+  still at most 3. So "k never falls more than 3 below its best" (true for the first 10^6 rounds) is not an invariant
+  to aim for; a proof of fact 1 needs an amortized argument, not a bounded-drawdown one.
+- **No factor language of the region is closed under the round map.** Take the factors of length n of the real
+  region after 10^5 rounds (n = 6, 7, 8, 10: 62, 118, 222, 759 factors), draw random regions of 600 pairs using
+  only those factors, and run 40 rounds: new factors appear for every n (for n = 6 the two missing words `100010`
+  and `101010` themselves, 89 times in 6·10^5). So the words the real region avoids are kept out by its history,
+  not by a local rule, and a region invariant has to be non-local too.
+- **No monotone n-gram potential.** No weights w ≤ 0 on the counts c of n-grams (n ≤ 4, 6, 8) make k + w·c
+  non-decreasing even over 2,000 to 3,000 consecutive rounds from round 10^4 (linear program infeasible). With
+  w ≤ 0 such a potential would have given k ≥ k₀ + w·c₀ for ever, which is fact 1.
+
+Together with the negative cycles of the region-end graph (above) and the spurious loss loops of `streak4.py`, this
+says fact 1 is not a local or monotone statement. Fact 2 is the same kind: the depth has an exponential tail
+(scale about 150 pairs) and no finite word stops every round, so a proof needs an exact description of the
+region (a numeration or a context-free invariant) that is not known.
+
+```sh
+gcc -O2 -o /tmp/psim ../c/psim.c && /tmp/psim 10000 1 /tmp/L1e4.txt && /tmp/psim 100000 1 /tmp/L1e5.txt
+python3 global22.py closure /tmp/L1e5.txt && python3 global22.py lp /tmp/L1e4.txt 6 3000     # about 2 minutes, needs scipy
+KLOG=1 /tmp/rounds 30000000 1 - 0 0 | awk '$1=="K"{k=$3;if(k>m)m=k;if(m-k>d){d=m-k;print d,$2,k}}'   # drawdown 4 at round 1498303
+```

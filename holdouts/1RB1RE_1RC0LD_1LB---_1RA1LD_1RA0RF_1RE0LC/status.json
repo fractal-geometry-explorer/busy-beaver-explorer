@@ -10,10 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 30 November 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Read two cells at a time (0 = 01, 1 = 11, a = 10, b = 00) the machine is, after its start-up, a rewriting system with twelve rules on bits: D walks left to the next 0 and sets it, E walks right raising every symbol (a &rarr; 0 &rarr; 1) until a 1 or a b sends it back. It halts exactly when E reads <code>b 0</code>. Every macro move and both sweeps through the block are Lean theorems.",
-  "An exact accelerated simulation (trusted) ran 3&middot;10<sup>7</sup> rounds, 8,388,105,420,665,431 steps, without a halt. The halt is now ruled out <em>inside</em> every round: a computer check (trusted) shows that, whatever bits the region holds, the words right of the head are always made of the pieces <code>1</code>, <code>aa</code> and <code>aab</code> (apart from a few symbols next to the head), so E never reads <code>b 0</code> while the block is non-empty. A halt therefore needs one of two global events: the block runs out, or the head walks back to the start-up word at the far left. In 3&middot;10<sup>7</sup> rounds the block only grew (it never fell more than 3 words below its best in 10<sup>6</sup> rounds) and a round read at most 2,731 pairs of a region of 25 million. Neither event has been ruled out by a proof."
+  "An exact accelerated simulation (trusted) ran 3&middot;10<sup>7</sup> rounds, 8,388,105,420,665,431 steps, without a halt. The halt is now ruled out <em>inside</em> every round: a computer check (trusted) shows that, whatever bits the region holds, the words right of the head are always made of the pieces <code>1</code>, <code>aa</code> and <code>aab</code> (apart from a few symbols next to the head), so E never reads <code>b 0</code> while the block is non-empty. A halt therefore needs one of two global events: the block runs out, or the head walks back to the start-up word at the far left. In 3&middot;10<sup>7</sup> rounds the block only grew (it never fell more than 4 words below its best in 3&middot;10<sup>7</sup> rounds, and 4 only once) and a round read at most 2,731 pairs of a region of 25 million. Neither event has been ruled out by a proof."
  ],
  "claims": [
   {
@@ -103,7 +103,7 @@
   {
    "level": "open",
    "title": "The two global conditions",
-   "text": "What is left for a proof: the block never runs out (k stays &ge; 1 at every round start; in the real run k grows by 0.29 words a round, changes by at most one word per round, and never fell more than 3 below its best in 10<sup>6</sup> rounds), and the head never walks back to the left end of the region (the depth of a round has an exponential tail with a scale of about 150 pairs, while the region grows by 0.835 pairs a round). Neither follows from the round lemma: with arbitrary regions both can fail. Length is conserved (4k + |R| grows by exactly 2 pairs a round), so the first condition says the region grows by less than 2 pairs a round in the long run; uniformly random regions also gain 0.29 words a round and never lose more than 3 in a row.",
+   "text": "What is left for a proof: the block never runs out (k stays &ge; 1 at every round start; in the real run k grows by 0.29 words a round, changes by at most one word per round, and never fell more than 4 below its best in 3&middot;10<sup>7</sup> rounds), and the head never walks back to the left end of the region (the depth of a round has an exponential tail with a scale of about 150 pairs, while the region grows by 0.835 pairs a round). Neither follows from the round lemma: with arbitrary regions both can fail. Length is conserved (4k + |R| grows by exactly 2 pairs a round), so the first condition says the region grows by less than 2 pairs a round in the long run; uniformly random regions also gain 0.29 words a round and never lose more than 3 in a row. Neither is a local or monotone fact (7 Dec, <code>region/global22.py</code>): no factor language of the region (n = 6 to 10) is closed under the round map, and no potential k + w&middot;c with w &le; 0 on n-gram counts (n &le; 8) is monotone even over 3,000 rounds.",
    "where": "README, Next steps"
   }
  ],
@@ -197,7 +197,7 @@
      "<li><b>Every round turns at a pair of zeros.</b> The head reads back from the block to a stretch of 2 or 4 zeros (in 88 of a million rounds, 6), turns the first of them into a 1, and rewrites everything to its right. That first cell is marked with a dot.</li>",
      "<li><b>Shallow rounds repeat, deep ones do not.</b> Like the low digits of a counter, a few short rewrites recur all the time. The most common, <code>00101001 &rarr; 101111</code>, is 8% of the first 200,000 rounds, and the top 10 together are 34%. Deeper rounds almost never repeat: 200,000 rounds give 74,000 different rewrites.</li>",
      "<li><b>Depth has an exponential tail.</b> About half the rounds read fewer than 32 pairs. Beyond a few hundred pairs, each extra 150 pairs makes a round about e times rarer. The deepest of 30 million rounds read 2,731 pairs of a region that by then had 25 million. The rest is a frozen record with almost no repeats. Cut at every <code>00</code>, the 25 million pairs never show one piece more than 9 times in a row. Yet it is not random either: the zeros come only in runs of 1, 2, 3, 4 or 6, never 5 and never 7 or more, and only 62 of the 64 words of 6 bits occur (2,610 of the 4,096 of 12 bits).</li>",
-     "<li><b>The block is a counter fed by the region.</b> Per round it loses one word (27% of rounds), stays the same (16%) or gains one (57%), and never more. In a million rounds it never fell more than 3 words below its previous best.</li>",
+     "<li><b>The block is a counter fed by the region.</b> Per round it loses one word (27% of rounds), stays the same (16%) or gains one (57%), and never more. In a million rounds it never fell more than 3 words below its previous best; in 30 million, 4 words once (round 1,498,303).</li>",
      "</ul>",
      "<p>Click a row (or use the slider) to see the word the round read and the word it wrote.</p>",
      "</div>",
@@ -228,7 +228,7 @@
      "      <tr><td style=\"text-align:left\">rounds (of 10<sup>6</sup>)</td><td>273,699</td><td>159,992</td><td>565,907</td></tr>",
      "      <tr><td style=\"text-align:left\">mean pairs read</td><td>51</td><td>68</td><td>57</td></tr>",
      "    </table>",
-     "    <div class=\"cap\">The block never changes by more than one word per round. It fell at most 3 times in a row, and never more than 3 words below its previous best. On average it grows by 0.29 words a round.</div>",
+     "    <div class=\"cap\">The block never changes by more than one word per round. It fell at most 3 times in a row, and never more than 3 words below its previous best in the first million rounds (4 once in 30 million). On average it grows by 0.29 words a round.</div>",
      "  </div>",
      "</div>",
      "<script>",
