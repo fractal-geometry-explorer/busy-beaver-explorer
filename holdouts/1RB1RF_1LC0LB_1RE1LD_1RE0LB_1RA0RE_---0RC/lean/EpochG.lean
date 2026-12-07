@@ -1,13 +1,13 @@
 import EpochB
 
 /-!
-# Every epoch up to width 31,814,570,200 (1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC)
+# Every epoch up to width 63,629,140,425 (1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC)
 
 `run318`: 305 block steps, checked by the kernel, take the flip of width 13 to the flip of width 318, where the end
 is the 3-word counter (it stays one from now on).  `gstep`: from any flip with a 3-word counter at the end,
 `Z0 = 40,722,649,898` block digits in front of it, and a number short enough (`Gd`), the block step goes through
 and gives a flip of the same kind, as long as the number has room to be cleaned up (`w ≤ Wmax`).
-**`no_halt_bound`**: the machine reaches the E→A flip of every width up to 31,814,570,200 without halting.
+**`no_halt_bound`**: the machine reaches the E→A flip of every width up to 63,629,140,425 without halting.
 Kernel only.
 -/
 
@@ -53,6 +53,53 @@ theorem clean_term : ∀ n u, u < 3 ^ n + 6 →
         rw [show n + 1 + 10 = (n + 10) + 1 by omega]; simp only [ccnt, h05, ↓reduceIte]
       have := dc_le u
       rw [e1, e2, e3]; omega
+
+/-! ## The greedy clean-up never runs out of zero digits -/
+
+/-- With at least `f` zero digits above, `f` steps of the clean-up never run out. -/
+theorem gok_of_le : ∀ f u n K, f ≤ K → gok f u n K = true
+  | 0, _, _, _, _ => by simp [gok]
+  | f + 1, u, n, K, h => by
+    unfold gok
+    split
+    · rfl
+    · split
+      · exact gok_of_le f _ _ _ (by omega)
+      · simp only [Bool.and_eq_true, decide_eq_true_eq]
+        exact ⟨by omega, gok_of_le f _ _ _ (by omega)⟩
+
+theorem lt_of_pow3_lt {a b : Nat} (h : 3 ^ a < 3 ^ b) : a < b :=
+  (Nat.pow_lt_pow_iff_right (by decide)).mp h
+
+/-- **The greedy clean-up needs only 12 zero digits.**  With `u < 3^m + 6` (and the number written with `n`
+digits), at most two steps take a zero digit while `m ≥ 1` (the number is then two digits shorter than `n`, and
+every later step drops a top digit instead), and at most 10 more once `u < 7`. -/
+theorem gok_term : ∀ m n u K, 2 ≤ n → u < 3 ^ n → u < 3 ^ m + 6 → 10 + (m + 2 - n) ≤ K → gok (m + 10) u n K = true
+  | 0, n, u, K, _, _, _, hK => gok_of_le _ _ _ _ (by omega)
+  | m + 1, n, u, K, hn, hu, hm, hK => by
+    rw [show m + 1 + 10 = (m + 10) + 1 by omega]
+    unfold gok
+    split
+    · rfl
+    · rename_i h05
+      have hT6 : T3 u < 3 ^ m + 6 := by have := T3_le u; rw [Nat.pow_succ] at hm; omega
+      split
+      · rename_i hd
+        have hT : T3 u < 3 ^ (n - 1) := (one_step 0 (n - 1) u K blank (by omega) hd.2).2
+        exact gok_term m (n - 1) (T3 u) K (by omega) hT hT6 (by omega)
+      · rename_i hd
+        have hT : T3 u < 3 ^ n := (one_step 0 n u (K - 1) blank hn hu).2
+        have hnm : n ≤ m + 2 := by
+          by_cases h3 : 3 ≤ n
+          · have hge : 3 ^ (n - 1) ≤ u := Nat.le_of_not_lt fun hc => hd ⟨h3, hc⟩
+            have h2 : 3 ^ (m + 1) + 6 ≤ 3 ^ (m + 2) := by
+              have : 1 ≤ 3 ^ m := Nat.one_le_pow _ _ (by decide)
+              rw [Nat.pow_succ, Nat.pow_succ, Nat.pow_succ]; omega
+            have := lt_of_pow3_lt (show 3 ^ (n - 1) < 3 ^ (m + 2) by omega)
+            omega
+          · omega
+        simp only [Bool.and_eq_true, decide_eq_true_eq]
+        exact ⟨by omega, gok_term m n (T3 u) (K - 1) hn hT hT6 (by omega)⟩
 
 /-! ## Digits of the next number -/
 
@@ -123,7 +170,7 @@ theorem two_pow_le (w : Nat) : 81 * 2 ^ w ≤ 3 ^ nb w := by
 /-! ## The generic step -/
 
 def Z0 : Nat := 40722649898
-def Wmax : Nat := 31814570199
+def Wmax : Nat := 63629140424
 
 /-- A flip with the 3-word counter at the end. -/
 def Gd (s : FS) : Prop :=
@@ -136,7 +183,7 @@ def arr3ok (i : Nat) : Bool :=
 
 theorem arr3_tab : ∀ i, i < 9 → arr3ok i = true := by decide
 
-theorem clean_some (n K i m u : Nat) (hi : i < 9) (hm : 5 ≤ m) (hu : u < 3 ^ n + 6) (hK : n + 10 ≤ K) :
+theorem clean_some (n K i m u : Nat) (hi : i < 9) (hm : 5 ≤ m) (hu : u < 3 ^ n + 6) :
     ∃ used k1 i1 m1, clean n K 3 i m u (n + 10) = some (used, k1, i1, m1) ∧ k1 = 3 ∧ i1 < 9 ∧ 3 ≤ m1 ∧
       used ≤ 2 * (n + 10) + (n + K) + 29 := by
   obtain ⟨hf, hs, hc⟩ := clean_term n u hu
@@ -161,12 +208,12 @@ theorem big318 : 3 * Z0 + 200 ≤ (3 * 2 ^ 318 - 300) / 81 * 16 := by decide
 
 theorem gstep (s : FS) (hG : Gd s) (hW : s.w ≤ Wmax) : ∃ s', blockStep s = some s' ∧ Gd s' := by
   obtain ⟨hk, hi, hm, hZ, hn, hv, hnb, hw⟩ := hG
-  have hnZ : 2 * nb s.w + 10 ≤ Z0 := by unfold nb Z0; unfold Wmax at hW; omega
+  have hnZ : nb s.w + 12 ≤ Z0 := by unfold nb Z0; unfold Wmax at hW; omega
   have hA := aAf_le s.w
   have hu : s.v + aAf s.w < 3 ^ s.n := by omega
   obtain ⟨hf, hs, -⟩ := clean_term s.n (s.v + aAf s.w) (by omega)
   obtain ⟨used, k1, i1, m1, hc, rfl, hi1, hm1, hU⟩ :=
-    clean_some s.n s.K s.i s.m (s.v + aAf s.w) hi hm (by omega) (by omega)
+    clean_some s.n s.K s.i s.m (s.v + aAf s.w) hi hm (by omega)
   have hE : 3 * Z0 + 200 ≤ eAf s.w := by
     have h1 := eAf_ge s.w
     have h2 : 2 ^ 318 ≤ 2 ^ s.w := Nat.pow_le_pow_right (by decide) hw
@@ -183,7 +230,7 @@ theorem gstep (s : FS) (hG : Gd s) (hW : s.w ≤ Wmax) : ∃ s', blockStep s = s
   have hnb' : nb s.w ≤ nb (s.w + 1) := by unfold nb; have := Nat.div_le_div_right (c := 25) (Nat.le_succ s.w); omega
   unfold blockStep
   simp only
-  rw [if_pos ⟨by omega, hn, hu, by omega, Or.inr ⟨Or.inl hk, by rw [hk]; exact hi⟩⟩, hk, hc]
+  rw [if_pos ⟨by omega, hn, hu, gok_term s.n s.n _ s.K hn hu (by omega) (by omega), Or.inr ⟨Or.inl hk, by rw [hk]; exact hi⟩⟩, hk, hc]
   simp only
   rw [if_pos (by omega)]
   have hvis : (visE (s.n + s.K) 3 i1 m1 (eAf s.w + eEf s.w - used)).1 = s.n + s.K := by simp [visE]
@@ -215,10 +262,10 @@ theorem reach_all : ∀ j, 318 + j ≤ Wmax + 1 → ∃ s : FS, s.w = 318 + j �
     obtain ⟨-, hw', -⟩ := blockStep_sends s s' hs
     exact ⟨s', by omega, hG', hR.trans (blockStep_sound s s' hs)⟩
 
-/-- **No halt before width 31,814,570,200.**  For every width `W` from 318 to 31,814,570,200 the machine,
+/-- **No halt before width 63,629,140,425.**  For every width `W` from 318 to 63,629,140,425 the machine,
 started on a blank tape, reaches the E→A flip of width `W` (state A, L the counter `Lf W`); it has not halted
 on the way.  The epoch of width `w` alone takes 6·2^w bounces. -/
-theorem no_halt_bound (W : Nat) (h1 : 318 ≤ W) (h2 : W ≤ 31814570200) :
+theorem no_halt_bound (W : Nat) (h1 : 318 ≤ W) (h2 : W ≤ 63629140425) :
     ∃ s : FS, s.w = W ∧ Reaches init (Flip s) := by
   obtain ⟨s, hw, -, hR⟩ := reach_all (W - 318) (by unfold Wmax; omega)
   exact ⟨s, by omega, hR⟩

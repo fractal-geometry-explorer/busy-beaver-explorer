@@ -88,6 +88,94 @@ theorem arrv_ok (k i m S k' i' m' a : Nat) (h : arrv k i m = some (S, k', i', m'
       · simp only [hc, ↓reduceIte] at h; exact absurd h (by simp)
     · exact absurd h (by simp)
 
+/-! ## The clean-up, with the number shrinking
+
+`cleanupN` keeps all `n` digits of the number while the clean-up shifts it up one word per step, so it needs
+`stp` zero digits above it.  But the number only shrinks (`T3 u ≤ u / 3 + 4`): whenever it is below `3^(n-1)` its
+top digit is a zero digit and can be counted as one of the zeros above (`blk_num_split`).  `gok` follows the
+clean-up dropping a top digit whenever it can (and `n ≥ 3`), taking a zero from above only otherwise. -/
+
+/-- The clean-up of `u` with `n` digits and `K` zero digits above never runs out of zero digits (greedy drops). -/
+def gok : Nat → Nat → Nat → Nat → Bool
+  | 0, _, _, _ => true
+  | f + 1, u, n, K =>
+    if u = 0 ∨ u = 5 then true
+    else if 3 ≤ n ∧ u < 3 ^ (n - 1) then gok f (T3 u) (n - 1) K
+    else decide (1 ≤ K) && gok f (T3 u) n (K - 1)
+
+theorem B_drop (a n u K : Nat) (R : Tape) (hu : u < 3 ^ (n - 1)) (hn : 1 ≤ n) :
+    B a n u K R = B a (n - 1) u (K + 1) R := by
+  unfold B
+  have h := blk_num_split u (rep K zw R) (n - 1) 1 hu
+  rw [Nat.sub_add_cancel hn] at h
+  rw [h]; rfl
+
+/-- **The clean-up, counted, with the number shrinking.** As `cleanupN`, but needing only `gok` instead of
+`stp ≤ K`. -/
+theorem cleanupG : ∀ (f u a n K : Nat) (R : Tape), 2 ≤ n → u < 3 ^ n → gok f u n K = true →
+    (fate f u = 0 ∨ fate f u = 5) →
+    (fate f u = 0 ∧ Sends (List.replicate (ccnt f u) .E) (B a n u K R) (rep (a + n + K) zw R)) ∨
+    (fate f u = 5 ∧ stp f u + 2 ≤ n + K ∧
+      Sends (List.replicate (ccnt f u) .E) (B a n u K R) (P (a + stp f u) (n + K - 2 - stp f u) R))
+  | 0, u, a, n, K, R, hn, _, _, hf => by
+    simp only [fate] at hf
+    rcases hf with rfl | rfl
+    · left; refine ⟨rfl, ?_⟩; rw [B_zero]; exact .nil _
+    · right; refine ⟨rfl, by simp only [stp]; omega, ?_⟩
+      simp only [stp, ccnt, Nat.add_zero, Nat.sub_zero]
+      rw [B_five a n K R hn, show n + K - 2 = n - 2 + K by omega]; exact .nil _
+  | f + 1, u, a, n, K, R, hn, hu, hg, hf => by
+    by_cases h0 : u = 0
+    · subst h0; left
+      refine ⟨by simp [fate], ?_⟩
+      have e1 : ccnt (f + 1) 0 = 0 := by simp [ccnt]
+      rw [e1, B_zero]; exact .nil _
+    by_cases h5 : u = 5
+    · subst h5; right
+      refine ⟨by simp [fate], by simp only [stp]; simp; omega, ?_⟩
+      have e1 : ccnt (f + 1) 5 = 0 := by simp [ccnt]
+      have e2 : stp (f + 1) 5 = 0 := by simp [stp]
+      rw [e1, e2, Nat.add_zero, Nat.sub_zero, B_five a n K R hn, show n + K - 2 = n - 2 + K by omega]; exact .nil _
+    have ec : ccnt (f + 1) u = dc u + ccnt f (T3 u) := by simp [ccnt, h0, h5]
+    have es : stp (f + 1) u = 1 + stp f (T3 u) := by simp [stp, h0, h5]
+    have ef : fate (f + 1) u = fate f (T3 u) := by simp [fate, h0, h5]
+    rw [ef] at hf
+    rw [ec, es, ef]
+    unfold gok at hg
+    simp only [h0, h5, or_self, ↓reduceIte] at hg
+    by_cases hd : 3 ≤ n ∧ u < 3 ^ (n - 1)
+    · -- drop the top digit, then one step
+      rw [eite_pos hd] at hg
+      have eB := B_drop a n u K R hd.2 (by omega)
+      have hs := one_stepN a (n - 1) u K R (by omega) hd.2
+      have hT : T3 u < 3 ^ (n - 1) := (one_step a (n - 1) u K R (by omega) hd.2).2
+      rw [eB]
+      rcases cleanupG f (T3 u) (a + 1) (n - 1) K R (by omega) hT hg hf with ⟨hf0, h⟩ | ⟨hf5, hb, h⟩
+      · left
+        refine ⟨hf0, ?_⟩
+        rw [show a + n + K = a + 1 + (n - 1) + K by omega]; exact hs.rep_E h
+      · right
+        refine ⟨hf5, by omega, ?_⟩
+        rw [show a + (1 + stp f (T3 u)) = a + 1 + stp f (T3 u) by omega,
+          show n + K - 2 - (1 + stp f (T3 u)) = n - 1 + K - 2 - stp f (T3 u) by omega]
+        exact hs.rep_E h
+    · rw [eite_neg hd] at hg
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at hg
+      obtain ⟨hK1, hg⟩ := hg
+      obtain ⟨K', rfl⟩ : ∃ K', K = K' + 1 := ⟨K - 1, by omega⟩
+      have hs := one_stepN a n u K' R hn hu
+      have hT : T3 u < 3 ^ n := (one_step a n u K' R hn hu).2
+      rw [Nat.add_sub_cancel] at hg
+      rcases cleanupG f (T3 u) (a + 1) n K' R hn hT hg hf with ⟨hf0, h⟩ | ⟨hf5, hb, h⟩
+      · left
+        refine ⟨hf0, ?_⟩
+        rw [show a + n + (K' + 1) = a + 1 + n + K' by omega]; exact hs.rep_E h
+      · right
+        refine ⟨hf5, by omega, ?_⟩
+        rw [show a + (1 + stp f (T3 u)) = a + 1 + stp f (T3 u) by omega,
+          show n + (K' + 1) - 2 - (1 + stp f (T3 u)) = n + K' - 2 - stp f (T3 u) by omega]
+        exact hs.rep_E h
+
 /-- Smallest `n ≥ 2` (searching `f` more) with `x < 3 ^ n`. -/
 def ndig (x : Nat) : Nat → Nat → Nat
   | 0, n => n
@@ -98,11 +186,11 @@ def clean (n K k i m u f : Nat) : Option (Nat × Nat × Nat × Nat) :=
   if fate f u = 0 then some (ccnt f u, k, i, m)
   else if fate f u = 5 then
     match arrv k i m with
-    | some (S, k', i', m') => if k' ≠ 0 ∧ okK k' i' then some (ccnt f u + (n - 2 + (K - stp f u)) + S, k', i', m') else none
+    | some (S, k', i', m') => if k' ≠ 0 ∧ okK k' i' then some (ccnt f u + (n + K - 2 - stp f u) + S, k', i', m') else none
     | none => none
   else none
 
-theorem clean_ok (n K k i m u f used k1 i1 m1 : Nat) (hn : 2 ≤ n) (hu : u < 3 ^ n) (hK : stp f u ≤ K)
+theorem clean_ok (n K k i m u f used k1 i1 m1 : Nat) (hn : 2 ≤ n) (hu : u < 3 ^ n) (hK : gok f u n K = true)
     (h : clean n K k i m u f = some (used, k1, i1, m1)) (hk : okK k i) :
     okK k1 i1 ∧ Sends (List.replicate used .E) (blk (num n u) (rep K zw (EdT k i m))) (rep (n + K) zw (EdT k1 i1 m1)) := by
   have eB : blk (num n u) (rep K zw (EdT k i m)) = B 0 n u K (EdT k i m) := by simp [B, rep]
@@ -111,7 +199,7 @@ theorem clean_ok (n K k i m u f used k1 i1 m1 : Nat) (hn : 2 ≤ n) (hu : u < 3 
   · simp only [h0, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨rfl, rfl, rfl, rfl⟩ := h
     refine ⟨hk, ?_⟩
-    rcases cleanupN f u 0 n K (EdT k i m) hn hu hK (Or.inl h0) with ⟨_, hc⟩ | ⟨h5, _⟩
+    rcases cleanupG f u 0 n K (EdT k i m) hn hu hK (Or.inl h0) with ⟨_, hc⟩ | ⟨h5, _⟩
     · rw [eB]; simpa using hc
     · omega
   · simp only [h0, ↓reduceIte] at h
@@ -124,12 +212,12 @@ theorem clean_ok (n K k i m u f used k1 i1 m1 : Nat) (hn : 2 ≤ n) (hu : u < 3 
           simp only [Option.some.injEq, Prod.mk.injEq] at h
           obtain ⟨rfl, rfl, rfl, rfl⟩ := h
           refine ⟨hg.2, ?_⟩
-          rcases cleanupN f u 0 n K (EdT k i m) hn hu hK (Or.inr h5) with ⟨h0', _⟩ | ⟨_, hc⟩
+          rcases cleanupG f u 0 n K (EdT k i m) hn hu hK (Or.inr h5) with ⟨h0', _⟩ | ⟨_, hb, hc⟩
           · omega
           · rw [eB]
-            have ht := travelN (EdT k i m) (n - 2 + (K - stp f u)) (0 + stp f u)
-            have hr := arrv_ok k i m S k' i' m' (0 + stp f u + (n - 2 + (K - stp f u))) ha hg.1
-            have e : 0 + stp f u + (n - 2 + (K - stp f u)) + 2 = n + K := by omega
+            have ht := travelN (EdT k i m) (n + K - 2 - stp f u) (0 + stp f u)
+            have hr := arrv_ok k i m S k' i' m' (0 + stp f u + (n + K - 2 - stp f u)) ha hg.1
+            have e : 0 + stp f u + (n + K - 2 - stp f u) + 2 = n + K := by omega
             rw [e] at hr
             exact (hc.rep_E ht).rep_E hr
         · rw [if_neg hg] at h; exact absurd h (by simp)
@@ -198,7 +286,7 @@ theorem aE_f (w : Nat) (hw : 13 ≤ w) : aE w = aEf w := by
 def blockStep (s : FS) : Option FS :=
   let u := s.v + aAf s.w
   let f := s.n + 10
-  if 13 ≤ s.w ∧ 2 ≤ s.n ∧ u < 3 ^ s.n ∧ stp f u ≤ s.K ∧ okK s.k s.i then
+  if 13 ≤ s.w ∧ 2 ≤ s.n ∧ u < 3 ^ s.n ∧ gok f u s.n s.K = true ∧ okK s.k s.i then
     match clean s.n s.K s.k s.i s.m u f with
     | some (used, k1, i1, m1) =>
       if used ≤ eAf s.w + eEf s.w then
@@ -218,7 +306,7 @@ theorem blockStep_sends (s s' : FS) (h : blockStep s = some s') :
       (blkOf s) (blkOf s') := by
   unfold blockStep at h
   simp only at h
-  by_cases hg : 13 ≤ s.w ∧ 2 ≤ s.n ∧ s.v + aAf s.w < 3 ^ s.n ∧ stp (s.n + 10) (s.v + aAf s.w) ≤ s.K ∧ okK s.k s.i
+  by_cases hg : 13 ≤ s.w ∧ 2 ≤ s.n ∧ s.v + aAf s.w < 3 ^ s.n ∧ gok (s.n + 10) (s.v + aAf s.w) s.n s.K = true ∧ okK s.k s.i
   · rw [if_pos hg] at h
     obtain ⟨hw, hn, hu, hK, hk⟩ := hg
     split at h

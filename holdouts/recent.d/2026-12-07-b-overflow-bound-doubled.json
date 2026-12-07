@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: no halt before the width-63,629,140,425 flip, in Lean",
+ "text": "The Lean bound for 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC is doubled: the formal clean-up now drops a top digit of the shrinking number whenever it can, as the machine does, so it needs only 12 free zero words instead of one per digit. The run provably reaches the E->A flip of every width up to 63,629,140,425, just below the width (about 6.45e10) where the number meets the end counter.",
+ "rests": "Lean kernel; compiled evaluation (native_decide) for the start-up to width 13",
+ "machines": ["1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"]
+}

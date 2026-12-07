@@ -289,12 +289,12 @@ end counter. In a small test (three digits 2 in front of the 3-word counter) an 
 comes back in B, but what the following epochs do is not known. So the pieces above can at best prove that no halt
 happens below that width; a full proof needs this sixth regime.
 
-**No halt up to width 31,814,570,200 (7 December 2026).** `lean/EpochG.lean`'s `no_halt_bound` proves it: the run
-reaches the E→A flip of every width up to 31,814,570,200 (each epoch of width w is 6·2^w bounces, so this is more than
-2^(3·10^10) steps). The bound is about half the collision width because the formal clean-up keeps all n digits of
-the number while it shifts it up, so it needs n free zero digits above it (2n + 10 ≤ Z0); in the machine the number
-only shrinks, and a sharper clean-up lemma would push the bound to about 6.4·10^10. Past the collision nothing is
-proved.
+**No halt up to width 63,629,140,425 (7 December 2026).** `lean/EpochG.lean`'s `no_halt_bound` proves it: the run
+reaches the E→A flip of every width up to 63,629,140,425 (each epoch of width w is 6·2^w bounces, so this is more than
+2^(6·10^10) steps). The formal clean-up (`cleanupG`, `lean/EpochB.lean`) drops a top digit of the number whenever the
+number fits in one digit fewer, as it does in the machine, so it needs only 12 free zero digits above the number
+(n + 12 ≤ Z0) instead of n (an earlier version kept all n digits and stopped at width 31,814,570,200). The bound is now
+just below the collision width (about 6.45·10^10); past it nothing is proved.
 
 ## Evidence
 
@@ -437,8 +437,9 @@ starts a transient that the steady words do not describe:
   3-word counter has come to stay with Z0 = 40,722,649,898 zero digits in front of it. `clean_term`: the clean-up
   of any u < 3^n + 6 stops within n + 10 steps at 0 or at the pair. `gstep`: from any flip with the 3-word counter,
   Z0 digits in front of it and at most `nb w = 16(⌊w/25⌋ + 1) + 4` digits in the number, the block step goes through
-  and gives a flip of the same kind, for every w ≤ 31,814,570,199 (then 2 nb w + 10 ≤ Z0: the clean-up has room).
-  **`no_halt_bound`**: for every W from 318 to 31,814,570,200 the machine reaches the E→A flip of width W.
+  and gives a flip of the same kind, for every w ≤ 63,629,140,424 (then nb w + 12 ≤ Z0: `gok_term`, the clean-up
+  dropping top digits needs at most 12 zero digits above the number). **`no_halt_bound`**: for every W from 318 to
+  63,629,140,425 the machine reaches the E→A flip of width W.
 * `lean/Blank.lean`: the halting configurations (only F reading 0 halts), no halt in 10^7 steps.
 
 No `sorry`; `#print axioms nonhalting_of_transients` and `#print axioms no_halt_bound` list only `propext`, `Classical.choice`, `Quot.sound` and the
