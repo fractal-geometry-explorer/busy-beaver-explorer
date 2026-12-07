@@ -136,6 +136,20 @@ That is the one transition where the two tables part: here D1 = `1RB` (mirrored 
 `1LF` and then F0 = `1LE`. D1 also fires in most changes that match, but on the left words (negative offsets) or
 in item 0, which the rule does not compare. So the change of stage of this machine needs its own rule for the
 return in C at an `01` that D reads as 1; the stage law inside a stage does not use D1 and is unaffected.
+
+**Most changes are returns, and a return is the event with the overflow dropped (7 December 2026, trusted).** In
+the follower's words a carry out of R is followed either by a *return* (the next reading in the layout is at the same
+event cell: 2,132 of them in 357 stages) or by a new event cell (a stage). `py/mreturns.py 12` lists every carry out
+and what follows it (`stagerun/mreturns_12.txt`). After a return the event cell, the alignment of every item and
+the widths stay; the left words get one increment (`linc`); and the words of the chain are what one more event of the
+chain law gives when the carry out of R is simply lost (`drop_event` in `py/mreturn_rule.py`: Z empty, a unit into
+item 0, three increments of Q per unit, three of P per wrap of Q, a unit into the next item per wrap of P, nothing
+past the last item). The D1 step at an `01` is what turns the return in C back into this. In 60 stages
+(`stagerun/mreturn_rule_60.txt`): of 233 returns, 216 read exactly as predicted in every item but the last (the
+others read the same tape with two items merged across an empty P), the left words are `linc` of the old ones in
+232, and the cells agree with the prediction up to the last item in 134; in the other 98 they differ only in the P
+word just before the last item, where the dropped carry turns back. Open: the rule for the last two items of a
+return, and for the 61 changes to a new event cell (there no item reads as predicted).
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 

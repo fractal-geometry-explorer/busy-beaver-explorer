@@ -17,7 +17,7 @@ import stage_law  # noqa: E402
 from wordchain import Sim  # noqa: E402
 
 latestage.M = stage_law.M = mstagerun.M
-START = int(sys.argv[3]) if len(sys.argv) > 3 else 100000000
+START = int(sys.argv[3]) if len(sys.argv) > 3 and not sys.argv[3].endswith('.json') else 100000000
 
 
 def start(tr):
@@ -68,6 +68,15 @@ def diffs(stages):
                       "                                print('stage', stage, 'differ at', [p - e for p in bad][:20], 'of', len(cells),"
                       " 'seps', [(x[0] - e, x[1] - e, len(x[2]), len(x[3])) for x in separators(e, r)],"
                       " 'phases', phases(r[2] + [r[3]]), 'new cell', v - e, 'D1 at', d1at[:12])\n"
+                      "                                DUMP.append({'stage': stage, 'e': e, 'p': s.p - e, 'st': s.st, 'tape': ''.join(str(s.t[q]) for q in range(e - 400, e + 1200)), 'off': 400, 'r': repr(r), 'want': {str(k - e): b for k, b in cells.items()}, 'newcell': v - e})\n"
+                      "                                _rv = read(c, v); _st = phases(r[2] + [r[3]]); _sp = separators(e, r)\n"
+                      "                                print('   old seps', [(x[0]-e, x[1]-e, len(x[2]), len(x[3]), val(x[2]), val(x[3])) for x in _sp])\n"
+                      "                                print('   rule seps', [(x[0]-e+(2 if a==1 else -2), x[1]-e+(2 if b==1 else -2)) for x, (a, b) in zip(_sp, _st)])\n"
+                      "                                print('   new seps', None if _rv is None else [(x[0]-e, x[1]-e, len(x[2]), len(x[3]), val(x[2]), val(x[3])) for x in separators(v, _rv)])\n"
+                      "                                lo_, hi_ = min(bad) - 8, max(bad) + 8\n"
+                      "                                print('   old ', ''.join(str(s.t[q]) for q in range(lo_, hi_)), 'from', lo_ - e)\n"
+                      "                                print('   want', ''.join(str(cells.get(q, '.')) for q in range(lo_, hi_)))\n"
+                      "                                print('   got ', ''.join(str(t[q]) for q in range(lo_, hi_)))\n"
                       "                            else:\n"
                       "                                print('stage', stage, 'match; D1 at', d1at[:12], 'new cell', v - e)")
     src = src.replace("t, steps, out, end = c.t, 0, False, max(cells)", "t, steps, out, end = c.t, 0, False, max(cells); nd1 = 0; d1at = []")
@@ -75,8 +84,12 @@ def diffs(stages):
     src = src.replace("tally['match' if ok else 'differ'] += 1\n", "tally['match' if ok else 'differ'] += 1\n"
                       "                            tally['D1 in a match' if ok else 'D1 in a differ'] = tally.get('D1 in a match' if ok else 'D1 in a differ', 0) + (nd1 > 0)\n")
     ns = dict(vars(stage_change))
+    ns['DUMP'] = DUMP = []
     exec(src.replace('def check(', 'def check_v('), ns)
     ns['check_v'](stages)
+    if len(sys.argv) > 3 and sys.argv[3].endswith('.json'):
+        import json
+        json.dump(DUMP, open(sys.argv[3], 'w'))
 
 if __name__ == '__main__':
     {'diffs': diffs, 'check': stage_change.check, 'transient': stage_change.transient, 'settle': stage_change.settle}[sys.argv[1]](int(sys.argv[2]))
