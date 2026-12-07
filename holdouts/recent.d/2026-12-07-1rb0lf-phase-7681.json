@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA: the exact phase map runs to phase 7,681 (9.5·10<sup>4625</sup> steps) without a halt; the event predicted for phase 7,678 came there",
+ "text": "The counter's last block counted down one 1 a phase from 2,498 (phase 5,179) and the event (c = 10) came at phase 7,678, the fourth predicted in a row. The merges after it left a last block of 6,423, so the next event is due near phase 14,100. The engine now keys its cache by SHA-1 plus length and packs entries as run lengths in C.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA"
+ ]
+}

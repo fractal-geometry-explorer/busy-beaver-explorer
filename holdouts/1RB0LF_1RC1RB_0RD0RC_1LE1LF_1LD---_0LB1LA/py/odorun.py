@@ -16,6 +16,7 @@ import json
 import math
 import os
 import sys
+sys.set_int_max_str_digits(0)  # step counts pass 4300 digits near phase 7140
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))

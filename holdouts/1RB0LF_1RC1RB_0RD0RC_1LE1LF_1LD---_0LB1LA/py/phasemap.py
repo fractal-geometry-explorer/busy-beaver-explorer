@@ -27,6 +27,7 @@ import json
 import os
 import subprocess
 import sys
+sys.set_int_max_str_digits(0)  # step counts pass 4300 digits near phase 7140
 import time
 
 sys.setrecursionlimit(1000000)
@@ -59,6 +60,9 @@ def _load_c():
             subprocess.run(["gcc", "-O2", "-shared", "-fPIC", "-o", so, src], check=True)
         _lib = ctypes.CDLL(so)
         _lib.sweep.restype = ctypes.c_long
+        if hasattr(_lib, "rle_enc"):
+            _lib.rle_enc.restype = ctypes.c_long
+            _lib.rle_dec.restype = ctypes.c_long
     except Exception:
         _lib = None
 

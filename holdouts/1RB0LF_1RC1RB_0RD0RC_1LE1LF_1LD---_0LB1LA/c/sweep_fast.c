@@ -52,3 +52,18 @@ long sweep(unsigned char*t,long cap,long p,long lo0,long*plo,long*phi,long*hstep
   }
   *plo=lo;*phi=hi;return i;
 }
+
+// Run-length packing of a tape slice for py/phasefast.py's cache (cells are 0 or 1).
+// rle_enc: writes the run lengths to out (at most cap), returns the number of runs, or -1 if cap is too small.
+long rle_enc(const unsigned char*t,long n,unsigned int*out,long cap){
+  long k=0,i=0;
+  while(i<n){long j=i; unsigned char b=t[i]; while(j<n&&t[j]==b) j++;
+    if(k>=cap) return -1; out[k++]=(unsigned int)(j-i); i=j;}
+  return k;
+}
+// rle_dec: fills out with runs alternating from bit first; returns the number of cells written.
+long rle_dec(const unsigned int*runs,long k,int first,unsigned char*out){
+  long p=0; unsigned char b=(unsigned char)first;
+  for(long i=0;i<k;i++){ memset(out+p,b,runs[i]); p+=runs[i]; b^=1; }
+  return p;
+}
