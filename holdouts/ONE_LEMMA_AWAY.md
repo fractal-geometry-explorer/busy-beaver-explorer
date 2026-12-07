@@ -19,7 +19,7 @@ The entries that look cheapest now, and why.
 
 1. [DeepMind's rules, run from the other start](#deepminds-rules-run-from-the-other-start): the rules are already proved facts about the table; only a run certificate from state C is missing, the kind of check a closed-set search produces.
 2. [A long P2 never carries through every counter level](#a-long-p2-never-carries-through-every-counter-level): Lean reduces every halt to a long P2 whose +3 carries out of H (lean/LongP2.lean); the 27 long P2s of the far run that carry into the older levels are the cases a description of the counter levels has to cover.
-3. [Every carry comes back with a good signature](#every-carry-comes-back-with-a-good-signature): 387 crossing rules and the reset map are in Lean; the open part is that the list Good of carry signatures is closed, a finite check if the signatures stay bounded, and it covers two machines.
+3. [Every carry comes back with a good signature](#every-carry-comes-back-with-a-good-signature): 387 crossing rules and the reset map are in Lean; the open part ties the tail to the 3/2 orbit: signatures are unbounded and a reached tail halts with another X (7 Dec), so this is Collatz-like, for two machines.
 4. [The five halt windows are never met](#the-five-halt-windows-are-never-met): seven visit rules and the round law are in Lean; only window avoidance remains, for two machines.
 5. [The parity law of the 0-runs](#the-parity-law-of-the-0-runs): the law rules out both ways into the halt (B meeting 0 0 1, A meeting 0 0 0 1), and abstracting the machine's rewriting rules to run parities is a finite check.
 
@@ -156,7 +156,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Proved.** reset_map and orbit (kernel); twin_halts_iff puts the mirrored machine on the same table started in D, at Reset 52 after 14,638 steps.
 
-**Evidence.** 387 crossing rules proved; the block macro machine agrees with direct simulation at all 15,144 records of 3·10^8 steps.
+**Evidence.** 387 crossing rules proved; the block macro machine agrees with direct simulation at all 15,144 records of 3·10^8 steps; every carry of the first 130 phases checked in Lean. Not a finite check: carry signatures keep growing (4,578 by phase 50), and the run's own tail halts when only X is changed (Reset 58 T0own, kernel), so the condition must tie the tail to X (7 Dec).
 
 ### Every B-overflow transient recovers
 
