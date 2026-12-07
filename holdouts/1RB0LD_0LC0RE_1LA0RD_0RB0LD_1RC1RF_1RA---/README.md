@@ -254,12 +254,20 @@ the left end reads `001 L1 0110 L0 1101` or `0010 L0 1101`, which is the same re
 digits, X1); with it the chain covers the whole tape left of the window except its last one to four cells (`0`, `00`
 or `0010`, the left end). A carry off that end is a left-end visit, the machine's overflow. `py/chain_check.py --full`
 computes, at each of the 56 long P2s, the least number of calls at the window that would carry that far: at least
-1,472,895 (a long P2 makes 3), and growing with the run, to 8.5·10^266 at step 7.7·10^268. Measured against the same
-chain with every digit 0, **the counter is empty up to its last few digits at 40 of the 56 long P2s and exactly half
-full (only its top digit set) at the other 16** (`py/blockjump/results/chain_full.txt`). That fits where long P2s
-happen: in the sweep right after an overflow, when the counter has just been reset. More long P2s would need the run past
-5.41·10^279, where the accelerator hits a wall: from there on its jumps shrink to about 1.7·10^7 steps each (about
-150 s per jump), which is why both logged runs end at that step.
+1,472,895 (a long P2 makes 3), and growing with the run, to 4.45·10^1248 at step 6.73·10^1251. Measured against the same
+chain with every digit 0, **the counter is empty up to its last few digits at 186 of the 256 long P2s and exactly half
+full (only its top digit set) at the other 70** (`py/blockjump/results/chain_full.txt` for the first 56 and
+`chain_full_1253.txt` for all 256). That fits where long P2s happen: in the sweep right after an overflow, when the
+counter has just been reset.
+
+**The run to 2·10^1253 steps.** The accelerator stalled at 5.41·10^279 (its block cuts split the 3-cell digits on the
+right side); after the fix described in `py/blockjump/README.md` the job `…-longp2-far2` passed 2.14·10^1253 steps
+(7,837 jumps, left end at cell −4,234, 25,027 E1s, no halt; still running). Up to there it logged 652 P2 windows, 396
+short and 256 long; the head came back to every one in C, and at all 256 long P2s `chainShape` holds and the
+machine's tape after the excursion is the predicted one (`py/chain_check.py`). **Every P2 window, long or short, comes
+less than 132,000 steps after a jump end at which the left end moved out by 2 cells**, i.e. right after an overflow
+(`py/p2_timing.py`, `py/blockjump/results/p2_timing_1253.txt`; the two exceptions are P2s before the first jump, at
+steps 1,025 and 4,545). The left tape at each one is in `py/blockjump/results/p2full_6.7e1251.txt.gz`.
 
 So the open case is now: **a long P2 whose +3 carries through the whole chain to the left end of the tape**, i.e. a
 long P2 while the left counter is within 3 of overflowing, where every one seen so far came with the counter at most

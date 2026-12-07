@@ -27,6 +27,12 @@ TY = {'d0': 0, 'm': 0, 'd1': 1, 'x1': 1, 'd2': 2, 'x2': 2, 'p': 2}
 NX = {'d0': 0, 'm': 1, 'd1': 1, 'x1': 2, 'd2': 2, 'x2': 2, 'p': 0}
 
 
+def sci(n, d=2):
+    """n in scientific notation, also for integers too large for a float"""
+    s = str(int(n))
+    return '%s.%se+%02d' % (s[0], s[1:d + 1].ljust(d, '0'), len(s) - 1)
+
+
 def kind(r):
     return r[0] if isinstance(r, tuple) else r
 
@@ -125,8 +131,8 @@ def main_full(path):
         th = threshold(rs)
         free = th / threshold([(r[0], 0) if isinstance(r, tuple) else r for r in rs])
         worst = th if worst is None else min(worst, th)
-        print('%.2e  %d regions, left end %r; calls at the window that would reach the left end: %.3g; free room %.6f'
-              % (int(t), len(rs), rest, th, free))
+        print('%s  %d regions, left end %r; calls at the window that would reach the left end: %s; free room %.6f'
+              % (sci(t), len(rs), rest, sci(th), free))
     print('least number of calls that would reach the left end at any long P2: %d (a long P2 makes 3)' % worst)
 
 
@@ -148,8 +154,8 @@ def main(path):
         ok += good
         bad += not good
         depth = next((i for i in range(len(rs)) if absorb(rs[:i + 1], 3) is not None), None)
-        print('%.2e  chainShape %s; %d regions, the carry stops in region %s; machine agrees: %s'
-              % (int(t), 'holds' if shape and rs2 is not None else 'FAILS', len(rs), depth, good))
+        print('%s  chainShape %s; %d regions, the carry stops in region %s; machine agrees: %s'
+              % (sci(t), 'holds' if shape and rs2 is not None else 'FAILS', len(rs), depth, good))
     print('long P2s: %d; chainShape holds and the run matches: %d; otherwise: %d' % (ok + bad, ok, bad))
 
 
