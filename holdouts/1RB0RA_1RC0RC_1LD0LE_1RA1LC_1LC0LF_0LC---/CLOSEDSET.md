@@ -116,3 +116,18 @@ head, plus a body condition) should carry over to the others.
    machines need, more than a regular language.
 3. Given 1 and 2, the inflow bound and Λ < 2 follow from the README's potential argument (Ψ never grows except
    by inflow).
+
+## 8. The Q-weight law (7 December 2026)
+
+`py/qweight.py` adds an exact law: the Qs of a round word, weighed by 2^(−height), weigh exactly 1 − G, where G is the
+sum of the deficit increments at the gains of the round before (README, "The Q-weight of a round word"). With it,
+a round word has a next round as soon as W_K + P < 1 (Ks plus peaks), which is weaker than Λ < 2. Two
+consequences for the search:
+
+- Every round word has W_Q ≤ 1, so a closed set only has to control the Ks and the peaks.
+- Being a round word is not enough. Of the 136,100 round words that are images of words of at most 14 tokens,
+  249 have no next round. All of them start with at most 4 Vs, and all have W_K + P ≥ 1.75 (`qweight.py images 14`).
+  The set still has to hold the low part of the path down, as the frozen head does.
+
+W_K + P is not monotone: it can jump from 0.0005 to 1.0005 in one round, when the new word ends in a V. So the test
+alone does not give a closed set either.

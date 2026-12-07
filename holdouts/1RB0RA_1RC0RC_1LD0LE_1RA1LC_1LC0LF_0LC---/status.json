@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its run is a <em>clock</em>: a block of 1s at the left end grows by two cells per tick, and tick k rewrites the word to the right of the block by applying one fixed map P to it exactly 2<sup>k</sup> times. P is a single trip of the head into the word and back. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The clock is proved in Lean for every k and every word, and so is the whole round: at each moment the head stands on a new blank cell at the right end, the tape is a word over three tokens, and Lean proves that the machine goes to the next such word whenever the calls of the round reach every V and every token the decoding needs. So the machine never halts if the round map is defined on every round word. It is defined at least to round 61, checked in Lean (by evaluation) and in Python, past 10<sup>22,682</sup> steps. A potential shows why: read the word as a path (V up, K or Q down); the calls cannot die out while a sum Λ of 2<sup>−height</sup> over the down steps stays below 2. In the run it is 1 + 3·2<sup>−a</sup>. Proving that it stays below 2 for every round is open."
  ],
@@ -142,6 +142,12 @@
    "where": "<code>python3 py/potential.py psi 40</code>"
   },
   {
+   "level": "trusted",
+   "title": "The Qs of a round word weigh 1, less the gains",
+   "text": "Weigh each Q of a round word by 2<sup>−height</sup>. Then W<sub>Q</sub>(next(u)) = 1 − G(u), where G is the sum of the deficit increments at the gains of the round: each loss leaves a Q whose weight is that loss, and the calls written on the blank tape leave Qs that carry the rest. So every round word has W<sub>Q</sub> ≤ 1. With the bound δ ≤ (W<sub>Q</sub> + W<sub>K</sub> + P)/2 on the deficit, a round word has a next round as soon as its Ks and peaks weigh less than 1, which is weaker than Λ &lt; 2. Exact on rounds 0 to 29 and on 100,000 random words. The test alone does not give a closed set: W<sub>K</sub> + P can jump to about 1 in one round.",
+   "where": "<code>py/qweight.py</code>; README, “The Q-weight of a round word”"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "A normal tick cannot halt (the clock theorem). By <code>round_step</code>, a round cannot halt while its calls reach every V and every token the decoding needs. By the potential σ this holds on every balanced round word with Λ(u) &lt; 2, and Λ ≤ 1 + 3Ψ + 2<sup>−H</sup>. The inner weight Ψ never grows except by the inflow I<sub>r</sub> ≤ 8<sup>−c</sup>/2 from the old final descent, where c is the number of gains before that descent. Open: that c grows without bound (it is 538 at round 39), or at least that Σ 8<sup>−c</sup> stays below the slack.",
@@ -161,7 +167,8 @@
   "./tmrun 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- 20000000000 at C L 1500     # the visits of the left end",
   "python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/sweeps.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
   "python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 7      # round map = plain run, rounds 0-6",
-  "python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 62      # the deep run (about half an hour)"
+  "python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 62      # the deep run (about half an hour)",
+  "cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py && python3 qweight.py law 30 && python3 qweight.py random 100000      # the Q-weight law and the survival test"
  ],
  "explainer": {
   "lede": "Nobody knows whether it halts. Started on a blank tape, this machine runs a clock: a block of 1s at the left end grows by two cells per tick, and tick k applies one map P to the word beside the block 2<sup>k</sup> times. Seen from the right end it is simpler. Each round, calls run from the head through a word of three tokens, doubling at one token and halving at another. The next word follows exactly from the counts, and every token rule is proved in Lean. That map follows the run past 10<sup>22,682</sup> steps.",
