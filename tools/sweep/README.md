@@ -1,6 +1,6 @@
 # Sweep of the Lean-proved finite-variable maps
 
-36 open BB(6) holdouts (37 since 6 December 2026, with 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA) have a Lean theorem `halts_iff`: the machine halts from blank tape if and only if the orbit of
+36 open BB(6) holdouts (37 since 6 December 2026, with 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA; 39 since 7 December, with the phase maps of 1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA and 1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA) have a Lean theorem `halts_iff`: the machine halts from blank tape if and only if the orbit of
 an explicit map on a fixed tuple of naturals (sometimes with a finite tag) reaches a halting case. This folder runs
 all 36 maps on one engine, far past their earlier bounds, and compares them with each other and with known problems.
 

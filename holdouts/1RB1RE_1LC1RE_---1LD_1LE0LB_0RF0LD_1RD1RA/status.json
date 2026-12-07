@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 12 November 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
-  "<b>The question is open, and Collatz-like.</b> At every visit of the left end the tape is a list of blocks <code>a<sup>x0</sup> 110 a<sup>x1</sup> 110 &hellip;</code> (<code>a = 01</code>). A round halves blocks from the left as long as a carry survives and pours the halves into the blocks on the right: a single block x becomes (3x+5)/2 when odd and [x/2&minus;1, 0, x] when even, an odd first block x0 becomes (x0&minus;3)/2. Lean proves that a first block of 1 halts the machine, so it halts if and only if a run of odd rounds starts with x0+3 a power of two (as far as the computed round map is right: it is checked against the machine, not proved). The map has been iterated for 1,000,000 rounds from blank tape, more than 10<sup>94,000</sup> steps, without a halt."
+  "<b>The question is open, and now exactly a question about an explicit map.</b> At every visit of the left end the tape is a list of blocks <code>a<sup>x0</sup> 110 a<sup>x1</sup> 110 &hellip;</code> (<code>a = 01</code>). A round halves blocks from the left as long as a carry survives and pours the halves into the blocks on the right: a single block x becomes (3x+5)/2 when odd and [x/2&minus;1, 0, x] when even, an odd first block x0 becomes (x0&minus;3)/2. Lean proves every phase of the round for every size and the halts-iff (kernel, <code>lean/Map.lean</code>): the machine halts from blank tape if and only if the orbit of the phase map from A [7] stops, which happens exactly when a first block of 1 appears (away from a few small shapes the map steps raw, which the orbit has not met), i.e. when a run of odd rounds starts with x0+3 a power of two. The proved map ran 6,934,011 rounds on the GMP engine (numbers of 2,183,637 bits) without a halt."
  ],
  "claims": [
   {
@@ -58,6 +58,12 @@
    "where": "<code>halt1S</code>, <code>halt1D</code> and their <code>_stop</code> lemmas, <code>lean/Rules.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The round map and the halts-iff",
+   "text": "Every phase of a round is proved for every size: the round start by the parity of the first block, the carry sweeping through each block (even blocks, blocks 0, 2 and 3, an odd block that stops it, the borrow across a patch with no b, the mode after an empty block), the stopped sweep, the drains of a whole group of b's (one trip proved by induction over the blocks for any number of them, then iterated), and the return to the left end. Shapes no rule covers are stepped one machine step at a time, so no invariant is assumed: the machine halts from blank tape if and only if the orbit of <code>next</code> from A [7] (reached at step 120) stops. Axioms: propext, Classical.choice, Quot.sound.",
+   "where": "<code>halts_iff</code>, <code>lean/Map.lean</code> (with <code>lean/MapTrip.lean</code>, <code>lean/MapRules.lean</code>)"
+  },
+  {
    "level": "trusted",
    "title": "No halt in 10<sup>400</sup> steps",
    "text": "<code>py/run.py</code> runs an exact run-length simulator and extrapolates linear cycles once seen three times (here the drain trips); it reaches 10<sup>400</sup> steps from blank tape without a halt, in 2,110 rounds (1,669 of them start with more than one block). Its left-end tapes agree with <code>bbtools.cycles</code> (proved linear cycles) up to 10<sup>14</sup> steps.",
@@ -72,7 +78,7 @@
   {
    "level": "trusted",
    "title": "The exact round map for every list",
-   "text": "For a fixed parity the round is affine in every block above 16, so the map cuts large blocks down, runs the small tape and its neighbours on the plain machine and extends linearly. It agrees with the plain machine on 6,000 random lists of up to 6 blocks (values up to 70) and with all 1,669 multi-block left-end tapes of the independent accelerated run to 10<sup>400</sup> steps. Checked, not proved.",
+   "text": "For a fixed parity the round is affine in every block above 16, so the map cuts large blocks down, runs the small tape and its neighbours on the plain machine and extends linearly. It agrees with the plain machine on 6,000 random lists of up to 6 blocks (values up to 70) and with all 1,669 multi-block left-end tapes of the independent accelerated run to 10<sup>400</sup> steps. Checked, not proved. Superseded by the proved map of <code>lean/Map.lean</code>; the two agree on the round starts of the first 20,000 rounds.",
    "where": "<code>nxt</code> in <code>py/roundmap.py</code>, <code>py/orbit.py</code>"
   },
   {
@@ -89,6 +95,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in 6,934,011 rounds of the proved map",
+   "text": "The Lean map, transcribed case for case (<code>tools/sweep/maps/m_1RB1RE_1LC1RE_ZZZ1LD_1LE0LB_0RF0LD_1RD1RA.py</code>, 0 mismatches against the GMP engine in <code>difftest.py</code>, its first 185 states found in order in the plain run from blank tape), ran 49,716,608 map steps on the GMP engine to numbers of 2,183,637 bits: no halt and no raw step.",
+   "where": "<code>tools/sweep/gmp/gmpmap</code>"
+  },
+  {
+   "level": "trusted",
    "title": "No halt in the first 6.66&middot;10<sup>13,189</sup> steps (accelerated run, best mode)",
    "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 4 with a back symbol, no Collatz rules from the start. It runs 7,005,000 macro steps from blank tape without a halt, in 94 seconds. That is more than 6.66&middot;10<sup>13,189</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
    "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA --replay '4b:c@0' --macro 7005000</code>"
@@ -96,28 +108,30 @@
   {
    "level": "heuristic",
    "title": "Halting would need an exact power of two",
-   "text": "Halting means x0+3 is a power of two at the start of a run of odd rounds. If those x0 behave like random numbers the chance is about 2<sup>&minus;n</sup> for n bits; past the rounds already followed they have tens of thousands of bits.",
+   "text": "Halting means a first block of 1, i.e. x0+3 a power of two at the start of a run of odd rounds (exact by <code>halts_iff</code>). If those x0 behave like random numbers the chance is about 2<sup>&minus;n</sup> for n bits; past the rounds already followed they have hundreds of thousands of bits.",
    "where": "<code>py/orbit.py</code>"
   },
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Deciding it means controlling whether x0+3 is ever a power of two along an exponentially growing orbit: a Collatz-like question. The reduction to the round map is computed, not yet proved in Lean (the sweep with its carry and the small-block cases are missing).",
+   "text": "Not known. By the proved halts-iff, deciding it means controlling whether x0+3 is ever a power of two at the start of an odd run along an exponentially growing orbit: a Collatz-like question.",
    "where": ""
   }
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh",
+  "python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/maprules.py > holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/MapRules.lean",
   "python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/run.py 1e100 > /tmp/rounds.txt",
   "python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/rounds.py /tmp/rounds.txt",
   "python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/orbit.py test 6000",
   "python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/orbit.py 3000 /tmp/rounds.txt",
   "python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/orbit.py 100000",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA 1000000000",
+  "python3 tools/sweep/gmp/difftest.py m_1RB1RE_1LC1RE_ZZZ1LD_1LE0LB_0RF0LD_1RD1RA"
  ],
  "explainer": {
-  "lede": "Nobody knows yet, and it looks like a Collatz problem. The tape is a list of numbers; each round halves them from the left and pours the halves to the right. The machine stops exactly when the first number reaches 1, which needs a number to be an exact power of two. In 1,000,000 rounds (more than 10<sup>94,000</sup> steps) that has not happened.",
+  "lede": "Nobody knows yet, and it looks like a Collatz problem. The tape is a list of numbers; each round halves them from the left and pours the halves to the right. Lean proves the rounds: the machine stops exactly when the first number reaches 1, which needs a number to be an exact power of two. In 6,934,011 rounds of the proved map that has not happened.",
   "facts": [
    {
     "level": "trusted",
@@ -130,14 +144,19 @@
     "text": "A first block of length 1 stops the machine, for any rest of the tape (Lean)."
    },
    {
-    "level": "trusted",
+    "level": "kernel",
+    "value": "halts &hArr; orbit stops",
+    "text": "Lean proves every phase of the round and the halts-iff: the machine halts iff the orbit of the phase map from A [7] stops."
+   },
+   {
+    "level": "kernel",
     "value": "x &rarr; (3x+5)/2",
-    "text": "A single odd block; an odd first block of several goes to (x0&minus;3)/2. Computed round map, checked against the machine."
+    "text": "A single odd block; an odd first block of several goes to (x0&minus;3)/2. Steps of the proved map (Lean)."
    },
    {
     "level": "trusted",
-    "value": "1,000,000 rounds",
-    "text": "No halt along the orbit of the round map: more than 10<sup>94,000</sup> steps."
+    "value": "6,934,011 rounds",
+    "text": "No halt along the orbit of the proved map on the GMP engine (numbers of 2,183,637 bits)."
    }
   ],
   "presets": [
@@ -191,5 +210,5 @@
    }
   ]
  },
- "summary": "The tape is a list of blocks a^x; each round halves blocks from the left with a carry and pours the halves to the right (a single block x goes to (3x+5)/2 when odd). It halts iff a first block reaches 1, i.e. x0+3 is a power of two at the start of a run of odd rounds. Exact round map computed and checked; no halt in 1,000,000 rounds (> 10^94,000 steps). Accelerated run: no halt in 6.66e13189 steps."
+ "summary": "The tape is a list of blocks a^x; each round halves blocks from the left with a carry and pours the halves to the right (a single block x goes to (3x+5)/2 when odd). Lean proves the phase map and the halts-iff: it halts iff the orbit from A [7] stops, i.e. a first block reaches 1 (x0+3 a power of two at the start of a run of odd rounds). No halt in 6,934,011 rounds of the proved map (GMP engine). Accelerated run: no halt in 6.66e13189 steps."
 }
