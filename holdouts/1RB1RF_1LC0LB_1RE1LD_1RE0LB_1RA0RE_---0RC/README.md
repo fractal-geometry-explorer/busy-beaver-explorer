@@ -405,6 +405,13 @@ starts a transient that the steady words do not describe:
   the A-orbit `oA13` (t = `0111000100010011`) and the block `2122102` (base 3, lowest first; v = 1616) followed by
   2,668 zero words and blank tape. The 31.9 million steps are evaluated by compiled code (`base_eval`), so `base`
   trusts Lean's compiler as well as the kernel; the matching of the tape to these forms is kernel-checked.
+* `lean/Sched.lean` (by hand; tables from `py/sched_tables.py`, kernel): **the window schedule for every width**.
+  `oA w` / `oE w` (w ≥ 13): the A-orbit at the flip of width w and the E-orbit after it, by (w - 13) mod 54
+  (`oA 13 = oA13`). `join1`: A-mode ends where E-mode starts; `join2`: E-mode ends at the flip of width w + 1 (2^w
+  mod 81 has period 54, checked over the 54 residues). The epoch's four send counts `aA`, `eA`, `eE`, `aE` as closed
+  forms (`cntF`) equal to `cnt` (`aA_eq` ...); A-mode's A-sends and E-mode's E-sends come only from the pre-period
+  (`aA_pre`, `eE_pre`), and `aA w` is 0, 8, 16, 32 or 40 (`aA_vals`). Values at w = 13, 14, 40, 60, 66-68 checked by
+  `decide` and equal to `py/epochproof.py`'s (all of w = 13..60 agree in `py/sched_tables.py`).
 * `lean/Blank.lean`: the halting configurations (only F reading 0 halts), no halt in 10^7 steps.
 
 No `sorry`; `#print axioms nonhalting_of_transients` lists only `propext`, `Classical.choice`, `Quot.sound` and the
