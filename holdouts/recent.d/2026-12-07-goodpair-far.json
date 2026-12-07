@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "evidence",
  "title": "GoodPair run far: the F11 pair stays coupled to 10^15, the F06 pair leaves the board",
- "text": "A new checker (tools/c/pairrun.cpp) runs both machines of an inserted-word pair with the exact accelerator and compares the tapes cell for cell, through hashes, at the head's visits to the tape ends. The F11 pair 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE / 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE stays coupled at all 716,662 comparisons up to 1.05·10^15 steps, past the point where the F08 pair broke, so proving GoodPair for it is worth an attempt. The F06 pair 1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- / 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- stays coupled to 10^17, agreeing with its item model, whose break at step 1.016·10^22 (17 November) makes GoodPair false; it leaves the GoodPair entry of the one-lemma board.",
+ "text": "A new checker (tools/c/pairrun.cpp) runs both machines of an inserted-word pair with the exact accelerator and compares the tapes cell for cell, through hashes, at the head's visits to the tape ends. The F11 pair 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE / 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE stays coupled at all 3,345,359 comparisons up to 2.3·10^16 steps, past the point where the F08 pair broke, so proving GoodPair for it is worth an attempt. The F06 pair 1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- / 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- stays coupled to 10^17, agreeing with its item model, whose break at step 1.016·10^22 (17 November) makes GoodPair false; it leaves the GoodPair entry of the one-lemma board.",
  "rests": "trusted",
  "machines": [
   "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",

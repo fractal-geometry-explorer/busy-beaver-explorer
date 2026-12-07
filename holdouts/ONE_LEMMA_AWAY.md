@@ -280,7 +280,7 @@ One condition makes two open questions one. Proving it does not decide either ma
 
 **Proved.** halt_together from TM/Insert.lean's halts_iff_of_good, in each machine's lean/Insert_<partner>.lean (kernel).
 
-**Evidence.** GoodPair holds for 10^10 steps (cell level, tools/c/inscheck.c), and the coupling it keeps (the second tape is the first with 01010101 inserted) holds at all 716,662 comparisons up to 1.05·10^15 steps (tools/c/pairrun.cpp, exact accelerated runs compared cell for cell; 7 Dec), past the bounce 2.674·10^14 where the F08 pair of the same screen broke. The word sits 660 cells from the right end, among the background's defects.
+**Evidence.** GoodPair holds for 10^10 steps (cell level, tools/c/inscheck.c), and the coupling it keeps (the second tape is the first with 01010101 inserted) holds at all 3,345,359 comparisons up to 2.3·10^16 steps (tools/c/pairrun.cpp, exact accelerated runs compared cell for cell; 7 Dec), past the bounce 2.674·10^14 where the F08 pair of the same screen broke. The word sits about 765 cells from the right end, among the background's defects.
 
 **Note.** A local window argument does not close; it needs a fact about the whole run. The F06 pair (1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- / 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---) left this entry on 7 December: its coupling breaks at step 1.016·10^22 on the item model (EQUIVALENCES.md), so GoodPair is false for it.
 
