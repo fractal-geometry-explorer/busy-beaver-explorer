@@ -721,10 +721,31 @@ digits born after it run out sooner than their older neighbours.
    That is not ruled out, but only the exact newborn values could rule it out.
 2. *The far-end collapses.* All of them are the same local event: the oldest digit runs out beside the far-end walls,
    with at least 1,743 blocks in the next digit. The twin passed one at 1.0x10^192, and the probe of 4 December
-   another. In both, the oldest digit was even at `[0]b2_3`. Whether an odd one also passes has not been tried; a
-   probe with the oldest digit set to an odd value (`py/probe_far.py b2 CKDIR 3 30`) would settle it.
+   another. In both, the oldest digit was even at `[0]b2_3`. *(7 December 2026: the odd case passes too, see the next
+   section.)*
 3. *The two constants.* The blocks a merge takes (4) and a far-end collapse takes (6) were each measured once. They
    matter only for margins of a few blocks, and every margin above is at least 47.
+
+## The odd far-end collapse, tried ahead of time (7 December 2026)
+
+Result: **a far-end collapse with the oldest digit odd passes without a halt too**, both for 1 and for 3 blocks. With
+the even case of 4 December, both parities of the one local event behind all ~210 far-end collapses per machine have
+now been run on the machine's own sweeps.
+
+`py/lrprobe.py` is `py/probe_far.py` as a restartable longrun job (state saved every 5 minutes, also inside an
+arrival). It starts from the twin's checkpoint at 2.0x10^261 steps (far end `[0]b1_1 [188]O [2585]Z ...`), sets the
+oldest digit to K blocks, and lets the next carries reach the far end quickly, as before. Logs:
+`data/probes/b2_far_collapse_odd_K1.log` and `..._K3.log`. Both runs go the same way, about 25 arrivals in all:
+
+1. The odd digit runs out (`[0]b1_1 [1]T`), and the far end shows walls not seen in the even case: `[0]b2_5`, then
+   `[0]b2_1 [0]b1_1`, then `[0]b4_3`, each for three arrivals while the next digit counts Z, O, T.
+2. The left-over end counter goes round once more (`[0]Z`, `[0]O`, `[0]T`) and is absorbed. The far end is then
+   plain: `[2578]Z [14361]Z ...` (K = 1) and `[2569]Z [14361]Z ...` (K = 3), one digit fewer.
+3. The usual cycle resumes. For K = 1 the probe reached `[0]b1_1 [2577]Z` and `[0]b2_3 [2575]O`.
+
+The digit that became the oldest lost 7 (K = 1) or 16 (K = 3) blocks on the way, against 12 in the even probe. The
+smallest run next to any carry was the new oldest digit's 2,569 blocks, so no step came near a halt. The jobs were
+stopped after 21 and 25 arrivals.
 
 ## The other stop rules, in Lean for every carry length (25 November 2026)
 
