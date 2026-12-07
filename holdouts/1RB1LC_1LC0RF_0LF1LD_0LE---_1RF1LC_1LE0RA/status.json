@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open, and looks hard.</b> The run is a sequence of <em>phases</em>. A phase starts with a block of l cells, mostly ones, followed by a short tail; rounds turn the ones into words <code>110</code>, four ones for two words (proved in Lean for any size), and at the end of the phase the block is about 3l/2 long. Jumping over the rounds with the Lean rule, the run is followed exactly through 47 phases, to about 3.4&middot;10<sup>18</sup> steps and a block of 2.39&middot;10<sup>9</sup> cells, without a halt; the tail is always one of five, and on them the phase map is an exact 3/2 map whose parities steer the tail. The tail's own block of ones is processed like a small copy of the main run, so the tails that can arise are not a finite family: a reduction to a halting condition on the map stops there."
  ],
+ "halting_odds": {
+  "asof": "7 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown: one unit from a halting arm only 36 times in 10^9 macro steps, never on it",
+  "p_hunt": "low",
+  "outlook": "unknown",
+  "route": "proof",
+  "target": "blocked",
+  "model": "Distance of each state to the map's halting arms (literals and guards relaxed); rare approaches at distance 1 that keep recurring. Closest: stepMacro arm `.mCL, 0 :: 0 :: _, _ => none`; the slots (0, 0) it needs held (0, 1) 22 times.",
+  "proof": "The halting arm's neighbours occur all the time and the arm never: a local invariant on the list heads (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
+  "basis": "new: DeepMind's computable segmented step map run natively to 1,000,000,000 macro steps with near-miss logging (jobs/dm-stepmaps-nearmiss, tools/deepmind/stepmap-nearmiss/summary.json, entry m058)"
+ },
  "claims": [
   {
    "level": "kernel",

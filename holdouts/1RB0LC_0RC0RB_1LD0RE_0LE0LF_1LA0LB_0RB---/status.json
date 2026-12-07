@@ -16,6 +16,18 @@
   "<b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 2.3&middot;10<sup>200</sup> steps without a halt.",
   "<b>Start twin.</b> Proved in Lean to share one question with <code>1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---</code> (the same table from another start), under a condition on the block lists of one run."
  ],
+ "halting_odds": {
+  "asof": "7 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown; locally blocked: one unit from a halting arm 36,603 times in 10^9 macro steps, never on it",
+  "p_hunt": "not estimated: deeper runs repeat the same blocked approach, and a halt would need a rare event the near misses do not see",
+  "outlook": "unknown",
+  "route": "proof",
+  "target": "blocked",
+  "model": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepMacro arm `.mD, 1 :: 0 :: _, _ => none`; the slots (1, 0) it needs held (2, 0) 36,603 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it).",
+  "proof": "The halting arm's neighbours occur all the time and the arm never: a local invariant on the list heads (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
+  "basis": "new: DeepMind's computable segmented step map run natively to 1,000,000,000 macro steps with near-miss logging (jobs/dm-stepmaps-nearmiss, tools/deepmind/stepmap-nearmiss/summary.json, entry m012)"
+ },
  "claims": [
   {
    "level": "kernel",

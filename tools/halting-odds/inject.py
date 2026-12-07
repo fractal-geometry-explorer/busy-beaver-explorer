@@ -3,6 +3,7 @@ the file is untouched). Usage: python3 tools/halting-odds/inject.py ."""
 import json, os, sys, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from odds_data import ROWS, ASOF
+import odds_nearmiss
 
 PROOF = {
     "power": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low "
@@ -15,12 +16,17 @@ PROOF = {
             "any computation.",
     "word": "A finite word state must reach a halting word; the model expects a halt.",
     "unknown": "No random model yet.",
+    "blocked": "The halting arm's neighbours occur all the time and the arm never: a local invariant on the list heads "
+               "(a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could "
+               "break it.",
+    "receding": "Approaches to the halting arms die out as the numbers grow; a size or monotonicity lemma on the "
+                "list heads is the natural route.",
 }
 
 
-def entry(r):
+def entry(r, asof=ASOF):
     M, lg, pe, ph, outlook, route, tk, model, basis = r
-    return {"asof": ASOF, "log10_p_ever": lg, "p_ever": pe, "p_hunt": ph, "outlook": outlook, "route": route,
+    return {"asof": asof, "log10_p_ever": lg, "p_ever": pe, "p_hunt": ph, "outlook": outlook, "route": route,
             "target": tk, "model": model, "proof": PROOF[tk], "basis": basis}
 
 
@@ -29,12 +35,14 @@ def main(repo):
     for f in glob.glob(os.path.join(repo, "holdouts/*/status.json")) + glob.glob(os.path.join(repo, "*/status.json")):
         with open(f) as fh:
             paths[json.load(fh)["machine"]] = f
-    for r in ROWS:
+    rows = [(r, ASOF) for r in ROWS] + [(r, odds_nearmiss.ASOF) for r in odds_nearmiss.ROWS
+                                          if r[0] not in {x[0] for x in ROWS}]
+    for r, asof in rows:
         f = paths[r[0]]
         with open(f) as fh:
             s = fh.read()
         d = json.loads(s)
-        e = entry(r)
+        e = entry(r, asof)
         if "halting_odds" in d:
             start = s.rindex("\n", 0, s.index('"halting_odds": {')) + 1
             ind = s.index('"halting_odds"', start) - start
@@ -51,7 +59,7 @@ def main(repo):
             {k: v for k, v in d.items() if k != "halting_odds"}, f
         with open(f, "w") as fh:
             fh.write(s)
-    print(len(ROWS), "status files written")
+    print(len(rows), "status files written")
 
 
 if __name__ == "__main__":

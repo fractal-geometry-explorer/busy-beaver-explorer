@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open.</b> At the visits of the head (state B) to the left end the tape is <code>B&gt;0 0 [10] 1^N S</code>. The measured map is N → (3N + c)/2, c depending on N mod 4 and on the prefix, and the right word S grows when N is odd. Lean proves the fourteen shift rules of the sweeps; the map is measured by simulation, not proved."
  ],
+ "halting_odds": {
+  "asof": "7 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small: near misses die out (closest distance 1, 64 times, last at about 2^29 macro steps)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "receding",
+  "model": "Distance of each state to the map's halting arms (literals and guards relaxed); the closest states become rarer as the run grows, none within distance 1 after about 2^29 of the 10^9 macro steps. Closest: stepMacro arm `.mCL, 0 :: 0 :: _, _ => none`; the slots (0, 0) it needs held (1, 0) 35 times.",
+  "proof": "Approaches to the halting arms die out as the numbers grow; a size or monotonicity lemma on the list heads is the natural route.",
+  "basis": "new: DeepMind's computable segmented step map run natively to 1,000,000,000 macro steps with near-miss logging (jobs/dm-stepmaps-nearmiss, tools/deepmind/stepmap-nearmiss/summary.json, entry m056)"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the exact way a halt would happen (<code>A&gt;0 0 1 1</code>) and how the sweeps cross the counters; the C simulator finds no halt in the first 10<sup>11</sup> steps. The rule that produces new counters at the end of the list has not been worked out."
  ],
+ "halting_odds": {
+  "asof": "7 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown; locally blocked: one unit from a halting arm 108,269,717 times in 10^9 macro steps, never on it",
+  "p_hunt": "not estimated: deeper runs repeat the same blocked approach, and a halt would need a rare event the near misses do not see",
+  "outlook": "unknown",
+  "route": "proof",
+  "target": "blocked",
+  "model": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepER arm `_, (1, _ + 1) :: _ => none`; the slots (≥1, 1) it needs held (0, 1) 108,269,717 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it).",
+  "proof": "The halting arm's neighbours occur all the time and the arm never: a local invariant on the list heads (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
+  "basis": "new: DeepMind's computable segmented step map run natively to 1,000,000,000 macro steps with near-miss logging (jobs/dm-stepmaps-nearmiss, tools/deepmind/stepmap-nearmiss/summary.json, entry m033)"
+ },
  "claims": [
   {
    "level": "kernel",

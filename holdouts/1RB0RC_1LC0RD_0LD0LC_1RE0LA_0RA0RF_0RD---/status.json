@@ -15,6 +15,18 @@
   "<b>The question is open.</b> The machine is a base-5 counter written as walls in a sea of <code>1000</code> blocks (described below; its one-sweep and carry rules are proved in Lean). It can halt only during a rare event, the merger of two walls; a merger is harmless when its neighbouring gaps are not small (next gap at least 4, left gap at least 12 blocks, by symbolic runs of every merger type), but the same mergers halt when a neighbour is close, so the question is whether two mergers ever happen close together, and the C simulator finds no halt in the first 10<sup>10</sup> steps. A proof would have to show that mergers never come close together; that has not been done.",
   "<b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 1.9&middot;10<sup>200</sup> steps without a halt."
  ],
+ "halting_odds": {
+  "asof": "7 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small: near misses die out (closest distance 3, 3 times, last at about 2^25 macro steps)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "receding",
+  "model": "Distance of each state to the map's halting arms (literals and guards relaxed); the closest states become rarer as the run grows, none within distance 3 after about 2^25 of the 10^9 macro steps.",
+  "proof": "Approaches to the halting arms die out as the numbers grow; a size or monotonicity lemma on the list heads is the natural route.",
+  "basis": "new: DeepMind's computable segmented step map run natively to 1,000,000,000 macro steps with near-miss logging (jobs/dm-stepmaps-nearmiss, tools/deepmind/stepmap-nearmiss/summary.json, entry m045)"
+ },
  "claims": [
   {
    "level": "kernel",

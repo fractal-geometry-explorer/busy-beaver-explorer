@@ -15,6 +15,18 @@
   "<b>The question is open.</b> Lean proves the passes of the base-5 counter (each phase of the first gadget, and a carry into the second); the round ends follow a radix-5 pattern seen in simulation, but the step from one round end to the next, where blocks run out and are rebuilt, is not derived, so halting is not reduced to a map.",
   "<b>Proved bound.</b> Lean shows no halt in the first 10<sup>600</sup> steps: a run-length simulator, proved correct, that jumps over whole visits by the proved visit rule (<code>native_decide</code>)."
  ],
+ "halting_odds": {
+  "asof": "7 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown; locally blocked: one unit from a halting arm 43,728 times in 10^9 macro steps, never on it",
+  "p_hunt": "not estimated: deeper runs repeat the same blocked approach, and a halt would need a rare event the near misses do not see",
+  "outlook": "unknown",
+  "route": "proof",
+  "target": "blocked",
+  "model": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepMacro arm `.mCL, (_ + 2) :: _, _ => none`; the slots (≥2) it needs held (1) 43,728 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it).",
+  "proof": "The halting arm's neighbours occur all the time and the arm never: a local invariant on the list heads (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
+  "basis": "new: DeepMind's computable segmented step map run natively to 1,000,000,000 macro steps with near-miss logging (jobs/dm-stepmaps-nearmiss, tools/deepmind/stepmap-nearmiss/summary.json, entry m062)"
+ },
  "claims": [
   {
    "level": "kernel",

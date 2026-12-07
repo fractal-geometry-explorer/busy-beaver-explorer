@@ -1,0 +1,2992 @@
+{
+ "1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA": {
+  "id": "m000",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, _, 1 :: 0 :: _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 49499,
+   "2": 12318,
+   "3": 7,
+   "4": 61812,
+   "5": 249811674,
+   "6": 103
+  },
+  "first_step_at_distance": {
+   "1": 19,
+   "2": 160,
+   "3": 364,
+   "4": 6,
+   "5": 39,
+   "6": 132
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 49498
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 1
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 12316
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 1
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 1
+   }
+  ],
+  "seconds": 125
+ },
+ "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD": {
+  "id": "m005",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "receding",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mFR10, _, (0, _ + 3) :: _",
+    "slots": [
+     ">=3",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 14,
+   "2": 33646942,
+   "3": 84030695,
+   "4": 42015277,
+   "5": 8
+  },
+  "first_step_at_distance": {
+   "1": 6580,
+   "2": 154,
+   "3": 13,
+   "4": 81,
+   "5": 238
+  },
+  "last_octave_at_distance": {
+   "1": 27,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 14
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     1,
+     0
+    ],
+    "count": 33646942
+   }
+  ],
+  "seconds": 175
+ },
+ "1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---": {
+  "id": "m009",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mCL, _, (_ + 2) :: _",
+    "slots": [
+     ">=2"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 40005,
+   "2": 199957110
+  },
+  "first_step_at_distance": {
+   "1": 19,
+   "2": 5
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": null
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     1
+    ],
+    "count": 40005
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0
+    ],
+    "count": 199957110
+   }
+  ],
+  "seconds": 130
+ },
+ "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---": {
+  "id": "m010",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "receding",
+  "halting_arms": [
+   {
+    "fn": "stepF",
+    "pats": "0 :: _, _",
+    "slots": [
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "3": 3
+  },
+  "first_step_at_distance": {
+   "3": 15317
+  },
+  "last_octave_at_distance": {
+   "1": null,
+   "2": null,
+   "3": 21
+  },
+  "nearest_states": [],
+  "seconds": 115
+ },
+ "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---": {
+  "id": "m011",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, 1 :: 0 :: _, _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 46944,
+   "2": 11684,
+   "3": 9,
+   "4": 58614,
+   "5": 249809900,
+   "6": 98
+  },
+  "first_step_at_distance": {
+   "1": 8,
+   "2": 57,
+   "3": 495,
+   "4": 17,
+   "5": 30,
+   "6": 257
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 28
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 46942
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 2
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 11680
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 3
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 1
+   }
+  ],
+  "seconds": 120
+ },
+ "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---": {
+  "id": "m012",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, 1 :: 0 :: _, _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 36603,
+   "2": 9103,
+   "3": 10,
+   "4": 45697,
+   "5": 249858448,
+   "6": 91,
+   "7": 1
+  },
+  "first_step_at_distance": {
+   "1": 6,
+   "2": 52,
+   "3": 471,
+   "4": 14,
+   "5": 26,
+   "6": 239,
+   "7": 35121934
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 36603
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 9101
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 2
+   }
+  ],
+  "seconds": 120
+ },
+ "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---": {
+  "id": "m013",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, 1 :: 0 :: _, _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 46713,
+   "2": 11617,
+   "3": 26,
+   "4": 58310,
+   "5": 249823807,
+   "6": 102
+  },
+  "first_step_at_distance": {
+   "1": 6,
+   "2": 52,
+   "3": 471,
+   "4": 14,
+   "5": 26,
+   "6": 239
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 46708
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 5
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 11610
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 5
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 2
+   }
+  ],
+  "seconds": 120
+ },
+ "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---": {
+  "id": "m014",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "receding",
+  "halting_arms": [
+   {
+    "fn": "stepF",
+    "pats": "0 :: _, _",
+    "slots": [
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "3": 5
+  },
+  "first_step_at_distance": {
+   "3": 19547
+  },
+  "last_octave_at_distance": {
+   "1": null,
+   "2": null,
+   "3": 27
+  },
+  "nearest_states": [],
+  "seconds": 110
+ },
+ "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---": {
+  "id": "m015",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, 1 :: 0 :: _, _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 35064,
+   "2": 8735,
+   "3": 8787,
+   "4": 61267,
+   "5": 199851961,
+   "6": 8796,
+   "7": 8717
+  },
+  "first_step_at_distance": {
+   "1": 12,
+   "2": 83,
+   "3": 34,
+   "4": 17,
+   "5": 45,
+   "6": 61,
+   "7": 367
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 35064
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 8725
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 6
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 4
+   }
+  ],
+  "seconds": 115
+ },
+ "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---": {
+  "id": "m016",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, 1 :: 0 :: _, _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   },
+   {
+    "fn": "stepMacro",
+    "pats": ".mER, 0 :: 0 :: _, _",
+    "slots": [
+     "=0",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 42096,
+   "2": 10471,
+   "3": 11,
+   "4": 52565,
+   "5": 199786767,
+   "6": 94
+  },
+  "first_step_at_distance": {
+   "1": 15,
+   "2": 95,
+   "3": 721,
+   "4": 32,
+   "5": 54,
+   "6": 389
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 28
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 42096
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 10470
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 1
+   }
+  ],
+  "seconds": 130
+ },
+ "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---": {
+  "id": "m017",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, 1 :: 0 :: _, _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 40050,
+   "2": 9970,
+   "3": 10037,
+   "4": 69965,
+   "5": 199824149,
+   "6": 10056,
+   "7": 9952
+  },
+  "first_step_at_distance": {
+   "1": 12,
+   "2": 83,
+   "3": 34,
+   "4": 17,
+   "5": 45,
+   "6": 61,
+   "7": 367
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 40049
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 1
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 9960
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 9
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 1
+   }
+  ],
+  "seconds": 115
+ },
+ "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---": {
+  "id": "m018",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, 1 :: 0 :: _, _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 43363,
+   "2": 10790,
+   "3": 11,
+   "4": 54146,
+   "5": 249832350,
+   "6": 92
+  },
+  "first_step_at_distance": {
+   "1": 6,
+   "2": 52,
+   "3": 471,
+   "4": 14,
+   "5": 26,
+   "6": 239
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 28
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 43362
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 1
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 10788
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 1
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 1
+   }
+  ],
+  "seconds": 125
+ },
+ "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---": {
+  "id": "m019",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "receding",
+  "halting_arms": [
+   {
+    "fn": "stepF",
+    "pats": "_, 0 :: _, _",
+    "slots": [
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "3": 5
+  },
+  "first_step_at_distance": {
+   "3": 19547
+  },
+  "last_octave_at_distance": {
+   "1": null,
+   "2": null,
+   "3": 29
+  },
+  "nearest_states": [],
+  "seconds": 110
+ },
+ "1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---": {
+  "id": "m020",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mCL, (_ + 2) :: _, _",
+    "slots": [
+     ">=2"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 40014,
+   "2": 199956789
+  },
+  "first_step_at_distance": {
+   "1": 29,
+   "2": 3
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": null
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     1
+    ],
+    "count": 40014
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0
+    ],
+    "count": 199956789
+   }
+  ],
+  "seconds": 135
+ },
+ "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---": {
+  "id": "m021",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, _, 1 :: 0 :: _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 36613,
+   "2": 9104,
+   "3": 12,
+   "4": 45706,
+   "5": 249858593,
+   "6": 93,
+   "7": 1
+  },
+  "first_step_at_distance": {
+   "1": 11,
+   "2": 148,
+   "3": 352,
+   "4": 19,
+   "5": 31,
+   "6": 120,
+   "7": 35122561
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 36613
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 9102
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 2
+   }
+  ],
+  "seconds": 120
+ },
+ "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---": {
+  "id": "m022",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "receding",
+  "halting_arms": [
+   {
+    "fn": "stepF",
+    "pats": "_, 0 :: _",
+    "slots": [
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "3": 3
+  },
+  "first_step_at_distance": {
+   "3": 15734
+  },
+  "last_octave_at_distance": {
+   "1": null,
+   "2": null,
+   "3": 25
+  },
+  "nearest_states": [],
+  "seconds": 120
+ },
+ "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---": {
+  "id": "m023",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, _, 1 :: 0 :: _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 46954,
+   "2": 11685,
+   "3": 11,
+   "4": 58627,
+   "5": 249810041,
+   "6": 100
+  },
+  "first_step_at_distance": {
+   "1": 14,
+   "2": 162,
+   "3": 371,
+   "4": 23,
+   "5": 36,
+   "6": 133
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 28
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 46952
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 2
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 11681
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 3
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 1
+   }
+  ],
+  "seconds": 135
+ },
+ "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---": {
+  "id": "m024",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "receding",
+  "halting_arms": [
+   {
+    "fn": "stepF",
+    "pats": "_, 0 :: _",
+    "slots": [
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "3": 5
+  },
+  "first_step_at_distance": {
+   "3": 20097
+  },
+  "last_octave_at_distance": {
+   "1": null,
+   "2": null,
+   "3": 27
+  },
+  "nearest_states": [],
+  "seconds": 120
+ },
+ "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---": {
+  "id": "m025",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, _, 1 :: 0 :: _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 46723,
+   "2": 11618,
+   "3": 28,
+   "4": 58319,
+   "5": 249823599,
+   "6": 104
+  },
+  "first_step_at_distance": {
+   "1": 11,
+   "2": 148,
+   "3": 352,
+   "4": 19,
+   "5": 31,
+   "6": 120
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 46718
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 5
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 11611
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 5
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 2
+   }
+  ],
+  "seconds": 115
+ },
+ "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---": {
+  "id": "m026",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, _, 1 :: 0 :: _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   },
+   {
+    "fn": "stepMacro",
+    "pats": ".mER, _, 0 :: 0 :: _",
+    "slots": [
+     "=0",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 42106,
+   "2": 10472,
+   "3": 13,
+   "4": 52574,
+   "5": 199786576,
+   "6": 96
+  },
+  "first_step_at_distance": {
+   "1": 25,
+   "2": 256,
+   "3": 547,
+   "4": 42,
+   "5": 64,
+   "6": 215
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 28
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 42106
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 10471
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 1
+   }
+  ],
+  "seconds": 105
+ },
+ "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---": {
+  "id": "m027",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, _, 1 :: 0 :: _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 35074,
+   "2": 8737,
+   "3": 8791,
+   "4": 61279,
+   "5": 199851799,
+   "6": 8799,
+   "7": 8718
+  },
+  "first_step_at_distance": {
+   "1": 23,
+   "2": 230,
+   "3": 67,
+   "4": 37,
+   "5": 28,
+   "6": 190,
+   "7": 203
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 35074
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 8726
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 7
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 4
+   }
+  ],
+  "seconds": 95
+ },
+ "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---": {
+  "id": "m028",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "receding",
+  "halting_arms": [
+   {
+    "fn": "stepF",
+    "pats": "_, _, 0 :: _",
+    "slots": [
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "3": 5
+  },
+  "first_step_at_distance": {
+   "3": 20097
+  },
+  "last_octave_at_distance": {
+   "1": null,
+   "2": null,
+   "3": 29
+  },
+  "nearest_states": [],
+  "seconds": 85
+ },
+ "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---": {
+  "id": "m029",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, _, 1 :: 0 :: _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 43373,
+   "2": 10791,
+   "3": 13,
+   "4": 54155,
+   "5": 249832511,
+   "6": 94
+  },
+  "first_step_at_distance": {
+   "1": 11,
+   "2": 148,
+   "3": 352,
+   "4": 19,
+   "5": 31,
+   "6": 120
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 28
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 43372
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 1
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 10789
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 1
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 1
+   }
+  ],
+  "seconds": 80
+ },
+ "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---": {
+  "id": "m030",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "receding",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mCL, 0 :: 0 :: _, _",
+    "slots": [
+     "=0",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 39,
+   "2": 67162,
+   "3": 38448,
+   "4": 499668507
+  },
+  "first_step_at_distance": {
+   "1": 4,
+   "2": 13,
+   "3": 24,
+   "4": 29
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 23
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     1,
+     0
+    ],
+    "count": 16
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     2
+    ],
+    "count": 67148
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     1,
+     1
+    ],
+    "count": 14
+   }
+  ],
+  "seconds": 90
+ },
+ "1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF": {
+  "id": "m031",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, _, 1 :: 0 :: _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 40060,
+   "2": 9963,
+   "3": 13,
+   "4": 50014,
+   "5": 199808546,
+   "6": 94
+  },
+  "first_step_at_distance": {
+   "1": 25,
+   "2": 240,
+   "3": 521,
+   "4": 40,
+   "5": 60,
+   "6": 199
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 28
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 40059
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 1
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 9961
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 1
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 1
+   }
+  ],
+  "seconds": 60
+ },
+ "1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---": {
+  "id": "m033",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepER",
+    "pats": "_, (1, _ + 1) :: _",
+    "slots": [
+     ">=1",
+     "=1"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 108269717,
+   "2": 113451238,
+   "3": 3812803
+  },
+  "first_step_at_distance": {
+   "1": 11,
+   "2": 7,
+   "3": 80
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 108269717
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 113448103
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     2
+    ],
+    "count": 3135
+   }
+  ],
+  "seconds": 85
+ },
+ "1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC": {
+  "id": "m040",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, [1], _",
+    "slots": [
+     "=1"
+    ]
+   },
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, 1 :: (_ + 1) :: _, _",
+    "slots": [
+     ">=1",
+     "=1"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 40557,
+   "2": 499911692,
+   "3": 88,
+   "4": 18,
+   "5": 14,
+   "6": 27,
+   "7": 15,
+   "8": 9
+  },
+  "first_step_at_distance": {
+   "1": 5,
+   "2": 9,
+   "3": 371,
+   "4": 468,
+   "5": 45,
+   "6": 358,
+   "7": 2504,
+   "8": 19189
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 26
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     0,
+     1
+    ],
+    "count": 20369
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     1,
+     0
+    ],
+    "count": 19970
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     2,
+     0
+    ],
+    "count": 106
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     10,
+     0
+    ],
+    "count": 15
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     2,
+     2
+    ],
+    "count": 10
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0
+    ],
+    "count": 9
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     4,
+     0
+    ],
+    "count": 7
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     16,
+     0
+    ],
+    "count": 6
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     32,
+     0
+    ],
+    "count": 6
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     36,
+     0
+    ],
+    "count": 4
+   }
+  ],
+  "seconds": 325
+ },
+ "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---": {
+  "id": "m042",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, _, 1 :: 0 :: _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 43778,
+   "2": 10888,
+   "3": 7,
+   "4": 54661,
+   "5": 199791228,
+   "6": 103
+  },
+  "first_step_at_distance": {
+   "1": 37,
+   "2": 257,
+   "3": 538,
+   "4": 15,
+   "5": 72,
+   "6": 216
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 43777
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 1
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 10886
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 1
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 1
+   }
+  ],
+  "seconds": 60
+ },
+ "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---": {
+  "id": "m043",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, _, 1 :: 0 :: _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 39298,
+   "2": 9777,
+   "3": 6,
+   "4": 49068,
+   "5": 249848144,
+   "6": 88,
+   "7": 1
+  },
+  "first_step_at_distance": {
+   "1": 19,
+   "2": 160,
+   "3": 364,
+   "4": 6,
+   "5": 39,
+   "6": 132,
+   "7": 72854
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 28
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 39298
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 9775
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 2
+   }
+  ],
+  "seconds": 60
+ },
+ "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---": {
+  "id": "m044",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, _, 1 :: 0 :: _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 40919,
+   "2": 10188,
+   "3": 7,
+   "4": 51100,
+   "5": 249838565,
+   "6": 78
+  },
+  "first_step_at_distance": {
+   "1": 22,
+   "2": 174,
+   "3": 383,
+   "4": 7,
+   "5": 44,
+   "6": 145
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 28
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 40917
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 2
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 10185
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 2
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 1
+   }
+  ],
+  "seconds": 65
+ },
+ "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---": {
+  "id": "m045",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "receding",
+  "halting_arms": [
+   {
+    "fn": "stepF",
+    "pats": "_, 0 :: _",
+    "slots": [
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "3": 3
+  },
+  "first_step_at_distance": {
+   "3": 19065
+  },
+  "last_octave_at_distance": {
+   "1": null,
+   "2": null,
+   "3": 25
+  },
+  "nearest_states": [],
+  "seconds": 60
+ },
+ "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---": {
+  "id": "m046",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, _, 1 :: 0 :: _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 45517,
+   "2": 11332,
+   "3": 14,
+   "4": 56835,
+   "5": 249828635,
+   "6": 78
+  },
+  "first_step_at_distance": {
+   "1": 19,
+   "2": 160,
+   "3": 364,
+   "4": 6,
+   "5": 39,
+   "6": 132
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 28
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 45513
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 4
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 11327
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 3
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 2
+   }
+  ],
+  "seconds": 65
+ },
+ "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---": {
+  "id": "m047",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "receding",
+  "halting_arms": [
+   {
+    "fn": "stepF",
+    "pats": "_, 0 :: _",
+    "slots": [
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "3": 5
+  },
+  "first_step_at_distance": {
+   "3": 24261
+  },
+  "last_octave_at_distance": {
+   "1": null,
+   "2": null,
+   "3": 24
+  },
+  "nearest_states": [],
+  "seconds": 60
+ },
+ "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---": {
+  "id": "m048",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, _, 1 :: 0 :: _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 42208,
+   "2": 10508,
+   "3": 10567,
+   "4": 73748,
+   "5": 199812816,
+   "6": 10594,
+   "7": 10491
+  },
+  "first_step_at_distance": {
+   "1": 34,
+   "2": 246,
+   "3": 78,
+   "4": 13,
+   "5": 39,
+   "6": 206,
+   "7": 219
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 42207
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 1
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 10500
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 7
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 1
+   }
+  ],
+  "seconds": 60
+ },
+ "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---": {
+  "id": "m049",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mD, _, 1 :: 0 :: _",
+    "slots": [
+     "=1",
+     "=0"
+    ]
+   },
+   {
+    "fn": "stepMacro",
+    "pats": ".mER, _, 0 :: 0 :: _",
+    "slots": [
+     "=0",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 43776,
+   "2": 10888,
+   "3": 7,
+   "4": 54660,
+   "5": 199773526,
+   "6": 103
+  },
+  "first_step_at_distance": {
+   "1": 37,
+   "2": 273,
+   "3": 564,
+   "4": 15,
+   "5": 76,
+   "6": 232
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     2,
+     0
+    ],
+    "count": 43774
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 2
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     2,
+     1
+    ],
+    "count": 10885
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     3,
+     0
+    ],
+    "count": 2
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 1
+   }
+  ],
+  "seconds": 65
+ },
+ "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---": {
+  "id": "m050",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "receding",
+  "halting_arms": [
+   {
+    "fn": "stepF",
+    "pats": "_, _, 0 :: _",
+    "slots": [
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "3": 2
+  },
+  "first_step_at_distance": {
+   "3": 24261
+  },
+  "last_octave_at_distance": {
+   "1": null,
+   "2": null,
+   "3": 27
+  },
+  "nearest_states": [],
+  "seconds": 55
+ },
+ "1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---": {
+  "id": "m051",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepER",
+    "pats": "_, (1, _ + 1) :: _",
+    "slots": [
+     ">=1",
+     "=1"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 108357599,
+   "2": 113400657,
+   "3": 3668439
+  },
+  "first_step_at_distance": {
+   "1": 18,
+   "2": 4,
+   "3": 175
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 108357599
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 113397514
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     2
+    ],
+    "count": 3143
+   }
+  ],
+  "seconds": 85
+ },
+ "1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---": {
+  "id": "m055",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepER",
+    "pats": "_, (1, _ + 1) :: _",
+    "slots": [
+     ">=1",
+     "=1"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 108527882,
+   "2": 113368680,
+   "3": 3387079
+  },
+  "first_step_at_distance": {
+   "1": 6,
+   "2": 4,
+   "3": 123
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 108527882
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 113365631
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     2
+    ],
+    "count": 3049
+   }
+  ],
+  "seconds": 85
+ },
+ "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---": {
+  "id": "m056",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "receding",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mCL, 0 :: 0 :: _, _",
+    "slots": [
+     "=0",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 64,
+   "2": 53755,
+   "3": 37153,
+   "4": 499696547,
+   "5": 37
+  },
+  "first_step_at_distance": {
+   "1": 10,
+   "2": 7,
+   "3": 20,
+   "4": 25,
+   "5": 149
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     1,
+     0
+    ],
+    "count": 35
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 29
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     2
+    ],
+    "count": 53744
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     1,
+     1
+    ],
+    "count": 11
+   }
+  ],
+  "seconds": 80
+ },
+ "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA": {
+  "id": "m058",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "sparse",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mCL, 0 :: 0 :: _, _",
+    "slots": [
+     "=0",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 36,
+   "2": 63013,
+   "3": 38629,
+   "4": 499673659,
+   "5": 4
+  },
+  "first_step_at_distance": {
+   "1": 78,
+   "2": 14,
+   "3": 10,
+   "4": 33,
+   "5": 588
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 22
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     1,
+     0
+    ],
+    "count": 14
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     2
+    ],
+    "count": 63003
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     1,
+     1
+    ],
+    "count": 10
+   }
+  ],
+  "seconds": 80
+ },
+ "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB": {
+  "id": "m061",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mC, _, [1]",
+    "slots": [
+     "=1"
+    ]
+   },
+   {
+    "fn": "stepMacro",
+    "pats": ".mC, _, 1 :: (_ + 1) :: _",
+    "slots": [
+     ">=1",
+     "=1"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 56830,
+   "2": 499872912,
+   "3": 237,
+   "4": 25,
+   "5": 18,
+   "6": 74,
+   "7": 30,
+   "8": 14
+  },
+  "first_step_at_distance": {
+   "1": 14,
+   "2": 3,
+   "3": 109,
+   "4": 267,
+   "5": 457,
+   "6": 1666,
+   "7": 103,
+   "8": 433318
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 28
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     0,
+     1
+    ],
+    "count": 28645
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     1,
+     0
+    ],
+    "count": 27652
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     2,
+     0
+    ],
+    "count": 299
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     10,
+     0
+    ],
+    "count": 43
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     4,
+     0
+    ],
+    "count": 21
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     32,
+     0
+    ],
+    "count": 18
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     16,
+     0
+    ],
+    "count": 18
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     2,
+     2
+    ],
+    "count": 15
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0
+    ],
+    "count": 10
+   },
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     92,
+     0
+    ],
+    "count": 8
+   }
+  ],
+  "seconds": 345
+ },
+ "1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---": {
+  "id": "m062",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mCL, (_ + 2) :: _, _",
+    "slots": [
+     ">=2"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 43728,
+   "2": 199952121
+  },
+  "first_step_at_distance": {
+   "1": 41,
+   "2": 8
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": null
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     1
+    ],
+    "count": 43728
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0
+    ],
+    "count": 199952121
+   }
+  ],
+  "seconds": 65
+ },
+ "1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---": {
+  "id": "m067",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepER",
+    "pats": "_, (1, _ + 1) :: _",
+    "slots": [
+     ">=1",
+     "=1"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 108097038,
+   "2": 113452673,
+   "3": 4103042
+  },
+  "first_step_at_distance": {
+   "1": 11,
+   "2": 2,
+   "3": 44
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": 29,
+   "3": 29
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     1
+    ],
+    "count": 108097038
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 113449702
+   },
+   {
+    "d": 2,
+    "arm": 0,
+    "values": [
+     0,
+     2
+    ],
+    "count": 2971
+   }
+  ],
+  "seconds": 85
+ },
+ "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC": {
+  "id": "m068",
+  "result": "END",
+  "macro_steps": 1000000000,
+  "class": "blocked",
+  "halting_arms": [
+   {
+    "fn": "stepMacro",
+    "pats": ".mDR, (_ + 1) :: _, []",
+    "slots": [
+     ">=1",
+     "len=0"
+    ]
+   },
+   {
+    "fn": "stepMacro",
+    "pats": ".mDR, (_ + 1) :: _, (_ + 1) :: _",
+    "slots": [
+     ">=1",
+     ">=1"
+    ]
+   },
+   {
+    "fn": "stepMacro",
+    "pats": ".mDR, _, 0 :: 0 :: _",
+    "slots": [
+     "=0",
+     "=0"
+    ]
+   }
+  ],
+  "count_by_distance": {
+   "1": 476617
+  },
+  "first_step_at_distance": {
+   "1": 3
+  },
+  "last_octave_at_distance": {
+   "1": 29,
+   "2": null,
+   "3": null
+  },
+  "nearest_states": [
+   {
+    "d": 1,
+    "arm": 1,
+    "values": [
+     0,
+     1
+    ],
+    "count": 474300
+   },
+   {
+    "d": 1,
+    "arm": 0,
+    "values": [
+     0,
+     0
+    ],
+    "count": 2063
+   },
+   {
+    "d": 1,
+    "arm": 2,
+    "values": [
+     0,
+     1
+    ],
+    "count": 129
+   },
+   {
+    "d": 1,
+    "arm": 2,
+    "values": [
+     1,
+     0
+    ],
+    "count": 125
+   }
+  ],
+  "seconds": 65
+ }
+}

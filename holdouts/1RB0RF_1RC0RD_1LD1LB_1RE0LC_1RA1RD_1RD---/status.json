@@ -14,6 +14,18 @@
  "verdict": [
   "<b>The question is open.</b> The machine is a bouncer over a periodic background that carries a growing number of defects; the sweeps over the background are proved in Lean for every length, but the defects move and interact in a way no closed description has been found for. No run has come near a halt: the halting state F is entered tens of millions of times per 10<sup>9</sup> steps and reads 0 every time; no halt in 10<sup>10</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "7 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown; locally blocked: one unit from a halting arm 108,527,882 times in 10^9 macro steps, never on it",
+  "p_hunt": "not estimated: deeper runs repeat the same blocked approach, and a halt would need a rare event the near misses do not see",
+  "outlook": "unknown",
+  "route": "proof",
+  "target": "blocked",
+  "model": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepER arm `_, (1, _ + 1) :: _ => none`; the slots (≥1, 1) it needs held (0, 1) 108,527,882 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it).",
+  "proof": "The halting arm's neighbours occur all the time and the arm never: a local invariant on the list heads (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
+  "basis": "new: DeepMind's computable segmented step map run natively to 1,000,000,000 macro steps with near-miss logging (jobs/dm-stepmaps-nearmiss, tools/deepmind/stepmap-nearmiss/summary.json, entry m055)"
+ },
  "claims": [
   {
    "level": "kernel",
