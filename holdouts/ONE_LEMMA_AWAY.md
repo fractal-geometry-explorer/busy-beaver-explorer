@@ -198,7 +198,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Proved.** Ten rewriting rules between visits of A and the halting shape (Lean); a collision can halt (the tape m+2 | a+2 "0" 1 "1110" | halts, Lean).
 
-**Evidence.** No 1111 in 10^10 steps; no halt in 10^11.
+**Evidence.** No 1111 in 10^10 steps; no halt in 10^11. Not a parity statement: one even cut of the real run's budget (37 to 35 at round 200, py/evencut.py) gives an odd arrival, and so do cuts by multiples of 64, so a proof must compare budget sizes with run lengths (7 Dec).
 
 ### No round's cascade halts at the word's right end
 

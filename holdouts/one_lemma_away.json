@@ -223,7 +223,7 @@
    ],
    "condition": "Every cursor that reaches a stalled cursor arrives with an even gap, so the cell pattern 1111 (needed for A to read 1 with 1101 on its left) is never built.",
    "proved": "Ten rewriting rules between visits of A and the halting shape (Lean); a collision can halt (the tape m+2 | a+2 \"0\" 1 \"1110\" | halts, Lean).",
-   "evidence": "No 1111 in 10^10 steps; no halt in 10^11."
+   "evidence": "No 1111 in 10^10 steps; no halt in 10^11. Not a parity statement: one even cut of the real run's budget (37 to 35 at round 200, py/evencut.py) gives an odd arrival, and so do cuts by multiples of 64, so a proof must compare budget sizes with run lengths (7 Dec)."
   },
   {
    "tier": "orbit",

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---: one even cut of the budget gives an odd arrival, so no parity abstraction proves the even gaps",
+ "text": "A cursor's gap to a stalled | 1 \"110\" keeps its parity for the whole walk; the real run enters odd runs and is saved only because the budget runs out first. Changing just the budget of the real run from 37 to 35 at round 200 gives an odd arrival 137 rounds later and 1111 three rounds after; cuts by multiples of 16 or 64 (never below 20) do too, with no halt. A proof of the even-gap lemma must compare budget sizes with run lengths.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---"
+ ]
+}
