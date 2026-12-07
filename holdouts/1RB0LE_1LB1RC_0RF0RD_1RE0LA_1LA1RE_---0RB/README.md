@@ -164,7 +164,9 @@ the margin. Odd parts of at most 40 bits occur only in rounds 3 to 31 (108 of th
 halt: (u, a) = (3, 3) in round 3 (h = 4), (8173, 2) in round 15 (h = 3), (163638077, 1) in round 24 (h = 2) and
 (18459511, 2) in round 31 (h = 3); (5719, 1) in round 11 was one level from the loop. After round 31 the smallest odd
 part of any call is 47 bits, and the gap only grows: in each round the smallest odd part met stays within 189 bits of
-n itself (median 3, 99th percentile 55, over the 5,793 rounds up to n of 917,352 bits; `c/gdip.c`). A halt needs an
+n itself (median 3, 99th percentile 55, over the 5,793 rounds up to n of 917,352 bits; `c/gdip.c`). The deepest
+round so far, 5,794 (56 million calls, 11,713 nested levels, n from 917,352 to 4,592,750 bits), dips only 33 bits
+(longrun job `…-gdip-5794`): deep rounds go deep in nesting, not down in size. A halt needs an
 odd part of 1, a dip of all of n's bits. With the 5.5% per bit law, a dip of 189 bits already has odds near 10^-5,
 so a dip of 10^6 bits is out of reach of any heuristic chance; the measured dips (about a factor 10 rarer per 38
 bits) agree with that rate. This is the size comparison the residue route lacked, as a measurement; proving a bound
