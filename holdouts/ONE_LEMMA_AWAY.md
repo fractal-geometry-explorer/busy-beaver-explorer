@@ -6,9 +6,9 @@ Every open holdout whose halting question is reduced to **one stated condition**
 
 | tier | what it means | entries | machines |
 |---|---|---|---|
-| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 17 | 35 |
+| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 16 | 34 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 2 | 24 |
-| [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 43 | 126 |
+| [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 44 | 127 |
 | [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 4 | 8 |
 
 In all, 173 of the 493 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
@@ -214,16 +214,6 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Evidence.** No halt to round 4,000,000 and 12,000,000 (accelerated); the three PR 59 machines with the same first rules halt at round 161,211.
 
-### The phase orbit stays covered
-
-**Condition.** The orbit of the phase map M -> 8M/3 + c never meets the one uncovered stack shape (two ones left over and a block 0 1 1 that is not the last block).
-
-**Machine.** [1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---](1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/)
-
-**Proved.** not_halts_of_covered (kernel).
-
-**Evidence.** Covered for 30,000 phases (past 10^25000 steps); the nearest halting class needs 108 prescribed residues mod 3 in a row, so this is close to the orbit tier.
-
 ### The Pascal bulk never sends 303 copy bits in a row
 
 **Condition.** The Pascal-triangle bulk (slots divided by 1+z over GF(2) per sweep) never sends the end zone 303 or more copy bits in a row.
@@ -362,6 +352,16 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Proved.** halts_iff_model with no hypothesis, good_not_halt, and (7 Dec) halts_needs_front_merge: every bounce that is not a front merge keeps all pairs neutral (kernel, lean/Charge2.lean).
 
 **Evidence.** No halt in 1.94*10^10 rounds of the exact model; the old charge is harmless on its own to about round 10^108; whether the A phase of round 1.6*10^16 makes a third charge depends on a chaotic front no computation can reach.
+
+### The phase orbit stays covered (an orbit question)
+
+**Condition.** The orbit of the phase map M -> 8M/3 + c from PS(9, []) never meets the uncovered stack shape (two ones left over and a block 0 1 1 followed by a block of 0, 1 or 2 ones). One-sided: Lean proves that staying covered excludes a halt; every halt lies in that shape.
+
+**Machine.** [1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---](1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/)
+
+**Proved.** not_halts_of_covered (kernel), with the rule d_twopush added on 7 December 2026.
+
+**Evidence.** The orbit met the older, larger uncovered shape at phase 471,729 (tail [1, 1, 2, 6], no halt); with d_twopush it stays covered for 10^6 phases, as do the three same-table twins. Exact random-residue model (py/tailodds.py, 52,225 tails): an uncovered phase about once in 3*10^7 phases, a halt about 10^-38 per phase, 108 phases the fewest to a halt. So the condition is a residue question along one orbit that the model expects to fail long before any halt: an orbit entry, and closing the rest of the shape is needed before it can carry a proof.
 
 ### The zone never reaches the right end
 
@@ -1040,7 +1040,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---](1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---/) | The rule-102 end layer never makes its halting pattern (lemma) |
 | [1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF](1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/) | The Pascal list machine never fails (lemma) |
 | [1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE](1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/) | No inside 000 in the (1110)^n particle system (orbit) |
-| [1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---](1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/) | The phase orbit stays covered (lemma) |
+| [1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---](1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/) | The phase orbit stays covered (an orbit question) (orbit) |
 | [1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---](1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/) | GoodPair: two inserted-word pairs (pair) |
 | [1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB](1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/) | Small reductions to a two- or three-number orbit (orbit) |
 | [1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF](1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/) | The Pascal list machine never fails (lemma) |
