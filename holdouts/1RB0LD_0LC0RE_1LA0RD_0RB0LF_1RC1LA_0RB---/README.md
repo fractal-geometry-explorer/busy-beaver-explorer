@@ -150,6 +150,16 @@ others read the same tape with two items merged across an empty P), the left wor
 232, and the cells agree with the prediction up to the last item in 134; in the other 98 they differ only in the P
 word just before the last item, where the dropped carry turns back. Open: the rule for the last two items of a
 return, and for the 61 changes to a new event cell (there no item reads as predicted).
+
+**Where the return turns back (trusted).** `py/mreturn_rule.py` also reruns each return from the carry out and finds
+the first cell right of the event cell where D reads a 1 (`stagerun/mreturn_rule_d1_40.txt`, 40 stages, 150
+returns). In all 137 returns that have one, every cell left of it is exactly what the drop law gives; 13 returns have
+none. That cell is always at a block of the chain: the `01` of an item whose phase has b ≥ 2 (82 times; b = 1 twice),
+or the cell before the `11` of an item whose previous item has b ≥ 2 (51; b = 1 once), most often near the end of the
+chain. Right of it the tape is rewritten differently: the item's `11` becomes `10 01` and the rest moves 2 cells
+right (P words of ones are cleared on the way), which the family's C-wave rule does not describe (it applies in 6 of
+these returns and matches in 5). So the open part of a return is the stretch right of the first D1; left of it the
+proved chain law (with the carry dropped) is the whole story.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 
