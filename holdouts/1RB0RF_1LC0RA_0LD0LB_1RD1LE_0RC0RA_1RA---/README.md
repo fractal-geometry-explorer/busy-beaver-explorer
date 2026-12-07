@@ -388,6 +388,16 @@ gcc -O2 -o wall_anchors holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/c/wal
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/wall_census.py anchors.txt
 ```
 
+**Births inside a wall's zone** (kernel, `birth_in` in `lean/Inner.lean`, hand-written; the zone's right turn R2 to
+L2 is a hypothesis). In the zone behind a wall every pair's first block shrinks by 2 per cycle (`zone_cycle`). When
+one reaches -2 while it has a left neighbour, the two read `OL1 x (y+1) (D0 (Q+3) ...)`, the same bad pair as at the
+left end: the zone's pass R2 crosses it (`br2`) and its pass L2 turns at it (`bturn`). A new wall is born there, the
+zone left of it (with the enclosing wall) is frozen into the new wall's left part `BW x (outL_R2 A (HZ W n m B))`, and
+the pairs right of it are read one block later (`repair`), exactly as in `birth`. In the census, 80 of the 107 walls
+are born inside another wall's zone: 23 from a pair at -2 with a left neighbour (21 of them with the right neighbour
+`birth_in` needs), 20 from a pair at -1 (pass L3 turns there and a new pass in state B follows; not yet in Lean), and
+37 at the zone's first pair or at the tape's right edge (not yet in Lean).
+
 ```sh
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_birth.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/Birth.lean
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/wall_birth.py trace 10 10 40 40 2 40 40 40 300 200000
