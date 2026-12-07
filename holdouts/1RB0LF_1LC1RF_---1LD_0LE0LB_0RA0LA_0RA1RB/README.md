@@ -1,9 +1,11 @@
 # 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB
 
 bbchallenge id 140963, a six-state holdout of group G05 (growth class fixed/sqrt). **Open.** Between long
-reorganising sweeps the tape is a list of digits that follows a simple exact pattern (seen 282 times without
-exception); the reorganising sweeps grow very fast, and the seventh one, from a 278-digit tape at step 9,477,912,
-is still running at step 10^10. Nothing beyond the generated bounded runs is proved in Lean yet.
+reorganising sweeps (resets) the tape is a list of digits that follows a simple exact rule; at a reset nearly every
+digit moves up one level of a base-3 ladder (d becomes 3d - 2), and the resets grow very fast: the seventh runs from
+step 9,477,912 to step 29,332,144,810 (direct simulation), the tenth to about 1.8·10^15 (accelerated run). Nothing
+beyond the generated bounded runs is proved in Lean here; DeepMind's Lean reduction of the machine to a stack system
+is compiled here and decides nothing by itself.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -46,29 +48,33 @@ run of 4s (one longer, in the last two resets), and the digits behind it change 
 | 98599 -> 679125 | [1, 2^25, 4^2, 10^2, 40, 28, 1] | [1, 4^26, 10, 84, 82, 153] |
 | 1611037 -> 7691851 | [1, 2^152, 4^26, 10, 84, 82, 1] | [1, 4^153, 10, 38, 28^23, 82, 98] |
 
-The next reset starts from `[1, 2^97, 4^153, 10, 38, 28^23, 82, 1]` (278 digits) at step 9,477,912 and has not ended
-by step 10^10: in it the tape turns into other words (`0 1 0 1^4` repeated, at step 2.8·10^9), a counter of its own.
-The reset lengths so far are 202, 838, 12,278, 42,214, 580,526, 6,080,814 steps and then more than 10^10.
+| 9477912 -> 29332144810 | [1, 2^97, 4^153, 10, 38, 28^23, 82, 1] | [1, 4^98, 10^78, 38, 28^73, 82, 528, 730^4, 2200, 23570, 19684^2, 16031] |
+
+The seventh reset (7 December 2026: `tmrun` to 29,340,000,000 steps, 2 minutes) turns the tape into other words
+(`0 1 0 1^4` repeated, at step 2.8·10^9), a counter of its own, and ends after 29,322,666,898 steps; the simple phase
+then resumes. The reset lengths are 202, 838, 12,278, 42,214, 580,526, 6,080,814 and 29,322,666,898 steps.
 
 ## Status and evidence
 
 **Lean** (`lean/Blank.lean`, generated): `step_none_iff` (kernel); no halt in 10,000 steps (kernel) and 10^7 steps
 (`native_decide`).
 
-**Computed (trusted).** `tmrun` (C): no halt in the first 10^10 steps; 290 left-end visits of D, all digit tapes
-(`py/digits.py`); the simple-phase rule on 282 of the 289 transitions, the others being the six resets above and the
-first visit.
+**Computed (trusted).** `tmrun` (C): no halt in the first 29,340,000,000 steps; 299 left-end visits of D, digit
+tapes from the second on (`py/digits.py`); the simple-phase rule on 289 of the 297 transitions, the others being the
+seven resets above and the first one.
 
-**Heuristic.** The simple-phase rule for all digit lists.
+**Heuristic.** The simple-phase rule for all digit lists; resets 8 to 10 and the level-up rule (below).
 
-**Open.** Whether it halts. The resets are where anything new happens, and the seventh one already runs for more than
-10^10 steps.
+**Open.** Whether it halts. The resets are where anything new happens; the rule for the last few digits of a reset
+is the missing piece.
 
 ## Reproduce
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/check.sh
-/home/user/w/tmrun 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB 10000000000 at D L 1000000 | python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/digits.py check   # about 1 minute
+gcc -O2 -o /tmp/tmrun tools/c/tmrun.c
+/tmp/tmrun 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB 29340000000 at D L 1000000 | python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/digits.py check   # 2 minutes
+python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/resets.py 300   # resets by rsim (heuristic), 5 minutes
 ```
 
 ## Accelerated run (13 November 2026)
@@ -97,6 +103,30 @@ no era rules, so the acceleration has to come from the digit phases and the rese
   as a map on the level counts (with residues of the irregular front block) is the H2-style step that would let a
   simulator jump whole resets.
 
+## Resets 8 to 10, and the level-up rule (7 December 2026)
+
+`py/resets.py` runs `rsim.py` (exact per macro step; its jumps over many identical round trips are validated against
+direct simulation, not proved) and stops at every left-end visit of D that it does not jump over. It reproduces the
+seven resets above exactly and continues (heuristic):
+
+| reset | steps | before | after |
+|---|---|---|---|
+| 8 | 47,792,917,980 -> 337,308,925,130 | [1, 2^16030, 4^98, 10^78, 38, 28^73, 82, 528, 730^4, 2200, 23570, 19684^2, 1] | [1, 4^16031, 10^98, 28^78, 112, 82^73, 244, 1582, 2188^4, 187648, 34287] |
+| 9 | 470,219,529,852 -> 1,495,263,935,938 | [1, 2^34286, 4^16031, 10^98, 28^78, 112, 82^73, 244, 1582, 2188^4, 187648, 1] | [1, 4^34287, 10^16031, 28^98, 82^78, 334, 244^73, 730, 4744, 6562^4, 273332] |
+| 10 | about 4.009·10^12 -> about 1.838·10^15 | (tape of 3.03·10^6 cells) | (tape of 6.76·10^7 cells, not listed) |
+
+No halt. Most digits are 3^k + 1 (2, 4, 10, 28, 82, 244, 730, 2188, 6562, 19684: *level* k). In resets 8 and 9 the
+run of c 2s becomes c + 1 4s and every other digit except the last few becomes 3d - 2, i.e. moves up one level
+(38 -> 112 -> 334, 528 -> 1582 -> 4744); the last two to five digits are merged into one or two new digits
+(`2200, 23570, 19684, 19684, 1 -> 187648, 34287`; `187648, 1 -> 273332`). This fits the ternary picture above: the
+blocks `0 1 0 1^4 (0 1 1)^n` with n = 3^k - 1 are the digits of level k on their way up. Earlier resets regroup more
+of the list (reset 7: `4^153 -> 10^78`). A description of the merged tail would give a reset-level map, which is
+what a decision needs.
+
+DeepMind's cryptids repository has a Lean `HasStackReduction` for this machine (PR 55, compiled here, see the
+status page): the tape as runs of 1s separated by single 0s, four modes. It proves that the run stays in that
+encoding until a halt, so it decides nothing by itself.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/explainer.html`](../../pages/holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/explainer.html)
@@ -106,6 +136,5 @@ no era rules, so the acceleration has to come from the digit phases and the rese
 
 - Prove the simple phase in Lean for every digit list: the head's sweep over one digit `0 0 1 1 (0 1 1)^d` in each
   direction (with `bbtools.symtm.prove`), composed by induction over the list.
-- Work out the reset sweep: it rewrites the tape into the words `0 1 0 1^4` and back; a description of that inner
-  counter is needed to say what the digits after a reset are, and to run the machine past the seventh reset (an
-  accelerated simulator, since the seventh reset alone is longer than 10^10 steps).
+- Work out the tail of a reset: which digits are merged and into what (the data of resets 5 to 9 are above and in
+  `python3 py/resets.py`). With it, a reset is a map on the digit list, and a simulator can jump whole resets.

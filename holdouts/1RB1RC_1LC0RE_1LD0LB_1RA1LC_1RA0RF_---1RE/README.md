@@ -76,6 +76,22 @@ T=$(cat holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE/c/tail_event6.txt)
 TAIL=${T: -41} ./smallblock 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE 26 400 5 1 1 4   # the true far end
 ```
 
+## Since November (7 December 2026)
+
+- **DeepMind's stack reduction** (cryptids PR 57, `StackReduction/M_1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_HHH1RE.lean`,
+  compiled here on 3 December with only the standard axioms): `HasStackReduction` with two modes and an asymmetric
+  (3, 1)-separator pair stack (runs of 1s separated by runs of 0s, with mod-3 contractions of the separators). Like
+  the other 65 interleaved pair-stack reductions it proves that the run stays in a set of tapes that avoids a
+  forbidden factor, a set that still contains halting configurations, so it decides nothing
+  (`recent-proofs/followup/deepmind-pairstack.md`, row of this machine: no invariant beyond the encoding).
+- **End fuzzing** (`recent-proofs/followup/fuzzscreen.md`, 5 December): the end words seen in the real run do not
+  halt in place. The one zero-shift case among all open machines is this machine's far (right) end, which the head
+  reaches only at the rare events: refilling the last L >= 20 cells from the 7-gram language of the end words seen
+  at their distance halts in 70 to 85% of the trials. That matches the coin-toss picture above: the danger is at the
+  events, and the words a run has produced so far say nothing about which way the next one goes.
+- **The sibling** `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC` (same first five states) has the same mechanism and is
+  also open (no halt in 2.40·10^15 steps there, next event about 2^19,000 sweeps away).
+
 ## Next steps
 
 A decision needs either the counter's law (to say which far-end contacts halt) or luck at an event; the next event

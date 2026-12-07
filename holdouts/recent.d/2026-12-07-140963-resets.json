@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB: the seventh reset ends, and resets move digits up a base-3 ladder",
+ "text": "The reorganising sweep of 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB that had run past 10^10 steps ends at step 29,332,144,810 without a halt (direct C simulation, 2 minutes), turning a 278-digit list into a 262-digit one. An accelerated run (validated, not proved) follows resets 8, 9 and 10, the last ending near step 1.84*10^15. In resets 8 and 9 nearly every digit d becomes 3d-2, moving a digit 3^k+1 up to 3^(k+1)+1, and only the last few digits are merged into new ones; the rule for that merged tail is what a decision needs.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB"
+ ]
+}
