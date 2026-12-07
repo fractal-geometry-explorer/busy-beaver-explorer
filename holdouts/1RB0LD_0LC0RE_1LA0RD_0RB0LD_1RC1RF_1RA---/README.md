@@ -297,6 +297,15 @@ the same counter with a blank left end comes back without a halt, and so do the 
 overflow, with either end (3·10^6 steps each). So the halting tapes exist one change away from the run's own, and
 what keeps the run from them is only the counter's value at its long P2s.
 
+**The far end in Lean (`lean/Overflow.lean`, kernel only).** `chain_gen` is `chain_n` without the condition that the
+carry stays inside the chain: `n` calls do what `absorbC` computes to the chain and pass the rest on, in the protocol
+of its last region, to whatever tape lies beyond. At the far end: two blank cells take one Q0 call and become `1 0`
+(`end_q0`), so **a long P2 whose carry passes at most one call off a chain onto a blank end comes back to a `Good`
+configuration** (`long_p2_blank_end`). Onto `1 0` the C-call comes back in D (`end_break`), and so it does through
+any number of d0 digits 1 (`break_digits`, 12 steps a digit); **a long P2 whose left tape is `1 1 0 1`, k digits
+`1010`, `1 0` and two blank cells halts after 28 + 12k steps, for every k and every tape beyond** (`halt_one_end`).
+Axioms `propext`, `Quot.sound`, and `Classical.choice` for `long_p2_blank_end`.
+
 So the open case is now: **a long P2 whose +3 carries through the whole chain to the left end of the tape**, i.e. a
 long P2 while the left counter is within 3 of overflowing, where every one seen so far came with the counter at most
 half full. What is missing for a proof is the global part: that the tape left of every long P2 is such a chain, and
@@ -305,17 +314,18 @@ that long P2s only come in the sweep after an overflow.
 ## Status
 
 Open. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
-(`lean/Rules.lean`), the event rules of the first regime for all sizes (`lean/Events.lean`), and where it can halt: exactly from `B> 1 1 1`, two steps before (`lean/HaltPred.lean`); a halt needs a long P2 window first (`lean/No111.lean`), and one whose +3 carries through the whole chain of counters to its left (`lean/LongP2.lean`, `lean/Chain.lean`). `native_decide`: 10^7
+(`lean/Rules.lean`), the event rules of the first regime for all sizes (`lean/Events.lean`), and where it can halt: exactly from `B> 1 1 1`, two steps before (`lean/HaltPred.lean`); a halt needs a long P2 window first (`lean/No111.lean`), and one whose +3 carries through the whole chain of counters to its left (`lean/LongP2.lean`, `lean/Chain.lean`); past the chain's far end a blank end absorbs one call and a `1 0` end halts (`lean/Overflow.lean`). `native_decide`: 10^7
 steps. C: no halt in 4·10^11 steps. Exact block-cycle accelerator (checked against C): no halt in 3.02·10^119 steps,
 704 near-misses, all `1 1 0` (`py/blockjump/`).
 
 ## Next steps
 
-**Global statement (7 December).** Generate, as `py/chain.py` does for the calls, the region rules for the two
-protocol breaks at the left end (the C-call into `1 0` returning D, the Q2 call into a blank end returning B) and
-show that the head comes back to the engine with the tape again a chain; together with `chain_n` that covers the left
-side between and at overflows. What would remain is the engine: that it only makes protocol calls to its left, and
-when its epoch changes.
+**Global statement (7 December).** The far end is now in Lean (`lean/Overflow.lean`): onto a blank end the carry is
+harmless, onto `1 0` with digits 1 in front a long P2 halts. Left to show: that at every long P2 the tape left of the
+window is a chain (an invariant of the counting phase: the engine only makes protocol calls, `py`/`c` checks above),
+and that the carry of a long P2 never reaches a `1 0` end (in the run every long P2 comes right after an overflow,
+with the counter reset). The protocol break after a `1 0` end in the counting phase (a single call, no window) also
+needs its region rules, to follow the run through those overflows.
 
 The near-misses are now a list of 701 contexts over 209 overflows; the next thing is a rule for what the sweep after an
 overflow reads (which digit pairs `011` + junk it can meet, and with which alignment), checked against that list. The
