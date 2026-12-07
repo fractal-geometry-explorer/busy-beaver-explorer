@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE: the round law proved in Lean; the one-cycle property is false for general lists",
+ "text": "Each round of 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE, from one left-end visit to the next, is now one kernel-checked law for tapes of any length (lean/RoundLaw.lean, induction on the list of runs): even runs before the first odd run split into runs of 1 and a 2, the first odd run passes its last 1 to the next run, and a new 110 appears at the left end. So the machine never halts inside a round, and a halt can only come from an overflow (all runs even), which overflow_start also proves. The conjectured one-cycle property for every list of blocks 1 mod 3 is false: the blocks 4 1 1 1 1 1 1 4 halt after 261 steps (lean/Counter.lean). No list of 7 or fewer blocks with small words halts, and no such list is known to come from blank tape, so a proof has to restrict the lists to an invariant of the blank run.",
+ "rests": "lean",
+ "machines": [
+  "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE"
+ ]
+}

@@ -299,7 +299,7 @@ becomes `0 (110)^(n+1) 1` with the head in state E on the blank cell at the left
 that the machine never halts from it. This is the README's "tiny lists never come back" (`4`, `7 7`, `10 10`
 cells), and it also happens to some lists with large blocks, for example words `884 1000 1 0`.
 
-**The one-cycle property (conjecture).** For every list of blocks 1 mod 3, the cycle from it ends in another such
+**The one-cycle property (conjecture; false for general lists, see 7 December below).** For every list of blocks 1 mod 3, the cycle from it ends in another such
 list or in the bouncer. With the reduction and the bouncer this would prove that the machine never halts.
 
 Tested (computed, `py/listscan.py`, every case below, no halt, no output outside the two outcomes):
@@ -374,6 +374,43 @@ python3 py/listscan.py verify             # 16 real cycles, seconds
 python3 py/listscan.py exhaustive 3 40    # 64,000 lists, 2 minutes on 4 cores
 python3 py/listscan.py top                # 6,480 lists, about 15 minutes on 4 cores
 ```
+
+## The round law in Lean, and the one-cycle property is false as stated (7 December 2026)
+
+**The round law** (`lean/RoundLaw.lean`, kernel-checked). Write a left-end visit (head in state E on the blank cell
+left of the tape) as the list `x` of its runs of ones, each followed by a single 0. On every left-end visit of the
+run from blank tape the tape has this form (no two 0s in a row). One round, from one left-end visit to the next,
+does exactly this, for lists of any length:
+
+- every even run `2j+2` before the first odd run becomes the runs `1, ..., 1 (j times), 2` (cells `1^(2j+2) 0`
+  become `(10)^j 110`);
+- the first odd run `2k+1` becomes `k` runs of 1, and its last 1 joins the next run (`s` becomes `s+1`; if there is
+  no next run, a run of 1 is left);
+- everything after it is unchanged, and a new run 2 (`110`) appears at the left end.
+
+`round_law` proves it by induction on the list, from five generated one-run lemmas (`py/roundlaw.py`, for runs of
+symbolic length). So the machine never halts inside a round. `overflow_start` proves the other case: if every run is
+even, the head leaves the right end of the tape in state C. That is the overflow, and a halt can only come from
+it. (Checked first against the simulator: every round of the run from blank tape to 3·10^6 steps and 26,551 random
+tapes.)
+
+**The one-cycle property is false for general lists** (`lean/Counter.lean`). The blocks `4 1 1 1 1 1 1 4` (words
+`1 0 0 0 0 0 0 1`; cells `1111 0 1 0 1 0 1 0 1 0 1 0 1 0 1111`), head on the last 1 in state D, halt after 261
+steps (`counter_halts`, kernel-checked). So the statement "every list of blocks 1 mod 3 cycles to another such list
+or the bouncer" cannot be proved for all lists, symbolically or otherwise; `0 0 0 0 0 0 0 1` and a few other lists of
+8 blocks halt too. The search that found them, every word list (no halt among): 3 blocks with words below 12, 4
+blocks below 8, 5 below 6, 6 below 4, 7 below 3; within these ranges the shortest halting lists have 8 blocks. Earlier tables
+(above) tried at most 6 blocks, with words near 0 only for 4 or fewer.
+
+None of these lists is known to arise from blank tape. In the run from blank tape every overflow tape has only runs
+2 and 4 (for example `2^8192 4 4 2^1014 4 2^3 4 ...`, runs of the overflow tape written as a list). The halting
+lists never reach a left-end visit: the passes between the right end and the left end leave long runs of ones
+(cells `11011111111111111111111` before the last pass) and the head halts at the left end. A proof would
+therefore have to restrict the lists to an invariant that the blank run keeps: the natural one is "at every overflow,
+all runs are 2 or 4", and the open step is a Lean law for the overflow pass (head from the right end back to the
+left end) on such tapes. That pass is not a sequence of fixed per-run moves: tried here with the image tokens
+`111(01)^j` the head crosses token boundaries in states E, F or B depending on the tokens further right, so the law
+will need a small state machine over the tokens, not a single rule.
 
 ## Pages
 
