@@ -53,7 +53,7 @@ class Engine:
         s.m = m; s.T = table(m); s.cl = cl; s.cr = cr; s.w = w; s.log = log
         s.tape = {}; s.h = 0; s.q = 0; s.t = 0
         s.direct = 0; s.events = []; s.fails = Counter(); s.rebuilds = 0; s.halted = None
-        s.oracles = 0; s.excursions = 0; s.rho_changes = 0; s.rope_cap = 1500000; s.flushes = 0
+        s.oracles = 0; s.excursions = 0; s.rho_changes = 0; s.rope_cap = 1500000; s.flushes = 0; s.rvers = {}; s.core_changes = 0; s._rv = None
     # ---------- plain simulation
     def dstep(s, n, count=None):
         T = s.T; tape = s.tape; h = s.h; q = s.q
@@ -68,6 +68,7 @@ class Engine:
         s.h, s.q = h, q; s.direct += n
     # ---------- building the cut
     def build(s, b):
+        s._rv = None
         if getattr(s, 'b', None) == b:
             s.rebuild_keep(); return
         # keep the learned tables of every pivot used so far: some epochs alternate between two pivots
@@ -109,9 +110,28 @@ class Engine:
         while nid is not None:
             j, prev, c = s.ninfo[nid]; out.append(c); nid = prev
         return out[::-1]  # core, block1, block2, ...
+    def rver(s):
+        """id of the core's current right-edge response map: the left memo is keyed by it, so a map that changes
+        back and forth keeps both sets of entries"""
+        if s._rv is not None: return s._rv
+        d = s.core_rho['R']; k = tuple(sorted(d.items()))
+        v = s.rvers.get(k)
+        if v is None: v = len(s.rvers); s.rvers[k] = v
+        s._rv = v
+        return v
     def rho_r(s, q):
         r = s.core_rho['R'].get(q)
-        if r is None: raise Trouble('core rho unknown')
+        if r is None:
+            # a guess from the right side's present contents; the right chain checks it at every use, and a wrong
+            # guess ends in an exact replay and a learned answer
+            s.Rs.noprobe = False
+            try:
+                r = s.Rs.probe(0, q)
+            except Trouble:
+                raise Trouble('core rho unknown')
+            finally:
+                s.Rs.noprobe = True
+            s.core_rho['R'][q] = r; s._rv = None
         return r
     # ---------- the left side
     def core_sim(s, cells, i, q, budget):
@@ -131,7 +151,7 @@ class Engine:
                 out.append(q); q = s.rho_r(q); i = n - 1
             if steps > 10**7: raise Trouble('core runaway')
     def oracle(s, j, nid, q):
-        key = (j, nid, q)
+        key = (j, nid, q, s.rver())
         v = s.memo.get(key)
         if v is not None: return v
         v = s.run_level(j, nid, q, None, None)
@@ -163,8 +183,8 @@ class Engine:
                 if budget is None:
                     prev, q, st, rp = s.oracle(j - 1, prev, q)
                 else:
-                    v = s.memo.get((j - 1, prev, q))
-                    if v is not None and used + R.len[v[3]] <= budget:
+                    v = s.oracle(j - 1, prev, q)   # memoised; cheap next to replaying it blindly
+                    if used + R.len[v[3]] <= budget:
                         prev, q, st, rp = v
                     else:
                         try:
@@ -288,8 +308,9 @@ class Engine:
                             s.rho_changes += 1
                             if s.rho_changes < 40: s.log('rho change at t=%d boundary %d: %s->%s was %s' % (s.t, k, 'ABCDEF'[qo], 'ABCDEF'[q], 'ABCDEF'[old]))
                             s.Rs.memo = [dict() for _ in s.Rs.memo]
-                            if k == -1: s.memo = {}
+                            if k == -1: s.core_changes += 1
                         d[qo] = q
+                        if k == -1: s._rv = None
             h = h2
             if count is not None: count[h] += 1
         s.h, s.q = h, q

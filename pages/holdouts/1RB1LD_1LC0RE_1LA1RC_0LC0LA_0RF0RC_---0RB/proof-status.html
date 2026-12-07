@@ -156,8 +156,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/overflows.py check</code>, <code>py/overflows.py slots</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 2.3&middot;10<sup>16</sup> steps</h3>
-        <p>Exact accelerated simulation of the mirror image (one side memoised by region, the other a chain of transducers, every assumed response checked, failures replayed by plain simulation); its tapes equal plain C simulation at 16 points to 4&middot;10<sup>8</sup> steps. The window was re-cut at steps 25,426,637,239 (the restructure), 176,556,900,589, 27,453,650,590,591, 73,058,858,858,769 and 3,726,505,035,370,554.</p>
+        <h3>No halt in the first 2.9&middot;10<sup>38</sup> steps</h3>
+        <p>Exact accelerated simulation of the mirror image (one side memoised by region, the other a chain of transducers, every assumed response checked, failures replayed by plain simulation); its tapes equal plain C simulation at 16 points to 4&middot;10<sup>8</sup> steps. The window was re-cut at steps 25,426,637,239 (the restructure), 176,556,900,589, 27,453,650,590,591, 73,058,858,858,769 3,726,505,035,370,554 and 13 more times up to 2.89&middot;10<sup>38</sup> steps; the tape (642 cells at the last) grows roughly like the logarithm of the step count.</p>
         <p class="where"><code>tools/py/chain2/chain2.py</code></p>
       </div>
       <div class="card">

@@ -25,4 +25,4 @@ Results (7 December 2026): see the READMEs of `1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1R
 `1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB`.
 
 Limits: memory. The ropes the passive side writes are not compressed by powers when its input has no repetition, so a
-long event in a late epoch can take gigabytes (the first version, before words were interned by content, stopped near 2.8·10^16 steps on 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC; the mirror run of 1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB still stops near 2.3·10^16).
+long event in a late epoch can take gigabytes (the first version, before words were interned by content, stopped near 2.8·10^16 steps on 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC; the mirror run of 1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB stopped near 2.3·10^16 until words repeating one block were stored as powers and the left tables were keyed by the core's right-edge answers).
