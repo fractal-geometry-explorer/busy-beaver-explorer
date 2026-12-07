@@ -224,10 +224,12 @@ ROWS = [
   "negligible", "negligible", "proof", EXACT,
   "Each doubling stage ends with a remainder up to n/2; exactly 1 halts: about 2/n per stage.",
   "status claim, evaluated after 40,000 epochs (N of 47,748 bits)"),
- ("1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD", None, "not quantified (small)",
-  "small: closest c = 2 in 2*10^10 pass starts", "unknown", "model", EXACT,
-  "Each even-b stretch hits 0 with chance of order 1/width; no number has been worked out.",
-  "status claims (no number)"),
+ ("1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD", -10, "about 6*10^-11",
+  "negligible: 1000x the 10^11 phases adds about 6*10^-11", "negligible", "proof", EXACT,
+  "Lean: halts iff an odd stretch starts at width 2^(t+3) - 2t - 5; odd starts come 0.67 per doubling of the "
+  "width, so each family member h is hit with chance about 0.67*2/(h ln 2).",
+  "new (7 Dec): 23 odd-stretch starts in 10^11 phases (c/oddstarts.c, py/odds.py), summed over the family above "
+  "the width 4*10^10"),
  # machines with an arithmetic halts-iff in Lean that reductions.json does not list
  ("1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB", -10, "about 10^-10",
   "negligible", "negligible", "proof", POW,
@@ -243,9 +245,11 @@ ROWS = [
   "negligible", "negligible", "proof", POW,
   "The value carried onto the leftmost digit must be 2^t - 1; it gains a few bits per left-end visit.",
   "status claim 'Almost surely it never halts'"),
- ("1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD", None, "not computed (likely negligible, as its mirror)",
-  "unknown", "unknown", "model", POW,
-  "A wave must leave the right end with a value 2^t - 2: the mirror of the carry machines above.", "none"),
+ ("1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD", -16, "about 4*10^-17",
+  "negligible", "negligible", "proof", POW,
+  "A wave must leave the right end with a value 2^t - 2 (chance 2^-(b-1) for b bits); the values gain about 3.5 "
+  "bits per exit.",
+  "new (7 Dec): py/fast.py, 14 exits to 10^15 cycles, the last of 52 bits"),
  ("1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB", 0, "about 1 (about 0.01 per doubling of the tape)",
   "a few percent for 100 times the compute spent", "probably-halts-unreachable", "neither", EXACT,
   "A lone left block must have exactly 3*(2^m - 1) ones; lone blocks come once in 180 applications of GA.",

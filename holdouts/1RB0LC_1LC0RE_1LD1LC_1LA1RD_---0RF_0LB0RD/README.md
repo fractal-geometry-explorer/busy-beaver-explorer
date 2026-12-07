@@ -13,7 +13,8 @@ bbchallenge id 100296.
 
 ## Status
 
-**Open, reduced (kernel) to an arithmetic iteration** (4 December 2026, section "The carry waves" below): Lean
+**Open, reduced (kernel) to an arithmetic iteration** (4 December 2026, section "The carry waves" below; no
+halt in 10^15 cycles of the map, halting odds about 4·10^-17, section "Deep run and halting odds"): Lean
 proves (`lean/Wave.lean`, `halts_iff`) that it halts exactly when a digit iteration reaches `none`, i.e. when a
 carry wave leaves the tape carrying 2^t - 2. This is the mirror image of the proved reduction of
 [`1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF`](../1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/README.md).
@@ -90,8 +91,34 @@ a halt exactly when the other halts. The cycles around the wave (two waves of va
 here, one of value x + 61 behind four fixed digits there) and the starting digits differ, so this does not make the
 two halting problems equivalent.
 
-Next steps: the step count of each cycle (to turn cycles into steps) and a memoized deep run like the twin's
-`py/fast.py`.
+Next steps: the step count of each cycle (to turn cycles into steps); a memo with shared nodes (C++), to push
+`py/fast.py` past its 14th exit.
+
+## Deep run and halting odds (7 December 2026)
+
+`py/fast.py` is the mirror's memoized run (`1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/py/fast.py`) ported to the
+two waves per cycle here: the unit is a wave (first wave of a cycle with carry 4, second with carry 0), and
+`exit(k, L, ph)`, the effect of the lowest k digits until a wave passes digit k-1, is memoized like Hashlife (bounded
+LRU memo, `MEMO` entries). It jumps from one wave that runs beyond the current digits to the next, and it halts
+exactly when that wave's value a there has a + 2 a power of two. `python3 py/fast.py check 1.2e7` compares it with
+`model.py`, wave by wave, at every such exit up to 1.2·10^7 cycles (8 exits, all equal).
+
+`MEMO=4000000 python3 py/fast.py 200` (about 4 GB; the exits come ever further apart, the 14th after 2 minutes, none
+more in the next 25):
+
+| exit | cycles | bits of a | trailing 0s of a + 2 |
+|---|---|---|---|
+| 1-6 | 6.5 ... 7,198 | 6, 5, 10, 9, 15, 14 | 0, 0, 0, 3, 0, 4 |
+| 7-9 | 5.6·10^6, 1.2·10^7, 1.8·10^8 | 26, 25, 27 | 0, 5, 1 |
+| 10-12 | 1.4·10^10, 7.0·10^10, 8.0·10^11 | 36, 38, 40 | 0, 4, 3 |
+| 13-14 | 1.06·10^14, **1.02·10^15** | 50, 52 | 2, 0 |
+
+So no halt in the first 10^15 cycles (2·10^15 waves). A halt needs a = 2^t - 2 exactly; a b-bit value is that
+with chance 2^-(b-1) if its low bits behave like coin flips (the trailing zeros of a + 2 above look geometric, as
+the mirror's trailing 1s do). Summed over the 14 exits that gives 0.10 (no halt seen), and with the values gaining
+about 3.5 bits per exit, **about 4·10^-17 from here on** (heuristic; the mirror's is below 10^-24 because its run
+reached 29 exits). The question is Collatz-like as for the mirror: a proof would have to keep the values that leave
+the tape away from 2^t - 2.
 
 ## Results
 

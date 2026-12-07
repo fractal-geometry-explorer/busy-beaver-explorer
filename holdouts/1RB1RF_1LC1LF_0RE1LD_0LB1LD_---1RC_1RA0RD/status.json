@@ -11,23 +11,24 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "Its tape is two counters side by side: at the start of every pass it reads <code>0 0 (10)^a 1^b 10</code>. A pass doubles a, paid for out of b; when b runs short the head bounces off the right end and continues, like a ball folding a strip. The pass-to-pass map on (a, b) is a Collatz-like piecewise linear map with slope 2. Lean proves the whole map, rebounds included, and proves that the machine halts if and only if the map reaches a pass start with at most one 1 in the right block."
  ],
- "asof": "Status as of 16 November 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced to the map.</b> Lean proves, for all parameters, every case of the phase map (plain rounds, the end of a pass, the rebounds off the right end and the special small cases), and proves that the machine halts from blank tape <em>if and only if</em> iterating that map from the first pass start reaches <code>B&gt;0 0 (10)^a 1^c</code> with c &le; 1 (<code>halts_iff</code>). By <code>native_decide</code> the first 10<sup>8</sup> phases (about 2&middot;10<sup>7</sup> passes) do not; a Python copy of the map runs 10<sup>8</sup> passes without it.",
+  "<b>Where a halt can come from, exactly.</b> Lean (<code>halts_iff_start</code>, <code>lean/Odd.lean</code>) sharpens this: the machine halts from blank tape if and only if some pass start is <code>B&gt;0 0 1^h</code> with h = 2<sup>t+3</sup> &minus; 2t &minus; 5 (3, 9, 23, 53, 115, 241, 495, 1005, &hellip;). The parity of c changes only at rare end cases, every entry into odd c is such a pass start <code>B&gt;0 0 1^c<sub>0</sub></code>, and from there the run is a pure doubling chain that reaches c = 1 exactly when c<sub>0</sub> is in the family. In 10<sup>11</sup> phases there are 23 such odd starts, none in the family; the heuristic odds of a halt from here on are about 6&middot;10<sup>&minus;11</sup>.",
   "<b>Where a halt would come from.</b> From <code>B&gt;0 0 (10)^n</code> followed by blank tape the machine halts within a few steps (C and E zip right over the 10s and E reads a blank). That is the tape after a pass that ends with b = 0, which needs a coincidence of size about 1/width, and only in rare stretches where b is even.",
   "<b>Why it has not halted.</b> b is odd for long stretches (an odd b can never become 0), and the even stretches are short chains of doublings, each with a chance of order 1/width to hit 0. Iterating the map for 10<sup>8</sup> passes (tape width 2&middot;10<sup>8</sup>) gives no halt; the closest pass ended with b = 2. A proof would have to control this arithmetic coincidence, as for a Collatz-type problem."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "not quantified (small)",
-  "p_hunt": "small: closest c = 2 in 2*10^10 pass starts",
-  "outlook": "unknown",
-  "route": "model",
+  "log10_p_ever": -10,
+  "p_ever": "about 6*10^-11",
+  "p_hunt": "negligible: 1000x the 10^11 phases adds about 6*10^-11",
+  "outlook": "negligible",
+  "route": "proof",
   "target": "exact",
-  "model": "Each even-b stretch hits 0 with chance of order 1/width; no number has been worked out.",
+  "model": "Lean: halts iff an odd stretch starts at width 2^(t+3) - 2t - 5; odd starts come 0.67 per doubling of the width, so each family member h is hit with chance about 0.67*2/(h ln 2).",
   "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
-  "basis": "status claims (no number)"
+  "basis": "new (7 Dec): 23 odd-stretch starts in 10^11 phases (c/oddstarts.c, py/odds.py), summed over the family above the width 4*10^10"
  },
  "claims": [
   {
@@ -115,9 +116,27 @@
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD 2b 2259200000</code>"
   },
   {
+   "level": "kernel",
+   "title": "Halting is equivalent to an odd start at 2<sup>t+3</sup> &minus; 2t &minus; 5",
+   "text": "<code>halts_iff_start</code>: the machine halts from blank tape iff iterating the phase map from <code>PS 0 2</code> reaches <code>PS 0 (T t + 3)</code> for some t, where T t + 3 = 2<sup>t+3</sup> &minus; 2t &minus; 5 (<code>T_closed</code>). The proof: every step from even c to odd c lands on some <code>PS 0 c<sub>0</sub></code> (<code>ev_next</code>); from there the phases stay in the doubling chain <code>PS (2<sup>k+2</sup> &minus; 2) C</code>, C falling by 2<sup>k+3</sup> &minus; 2 per pass, and the phases inside its passes (<code>Inv</code>, <code>inv_next</code>) until c is even again or another <code>PS 0 _</code> comes; a halting pass start in the chain forces c<sub>0</sub> = T t + 3 (<code>inv_halt</code>), and conversely the chain from <code>PS 0 (T t + 3)</code> reaches c = 1 (<code>chain</code>, <code>plain</code>). Only the standard axioms.",
+   "where": "<code>halts_iff_start</code>, <code>lean/Odd.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "23 odd starts in 10<sup>11</sup> phases, none in the family",
+   "text": "<code>c/oddstarts.c</code> (the phase map of <code>c/psq.c</code>) lists every pass start <code>PS 0 c<sub>0</sub></code> with c<sub>0</sub> odd in the first 10<sup>11</sup> phases: c<sub>0</sub> = 5, 61, 165, 253, 989, 1021, 1853, 13309, &hellip;, 34,464,624,125. The nearest family members are missed by 2, 8, 50, 12, 16, 16, &hellip;; the closest relative miss is the last, 0.3 % above 2<sup>35</sup> &minus; 69.",
+   "where": "<code>gcc -O2 -o oddstarts holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/c/oddstarts.c &amp;&amp; ./oddstarts 100000000000</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Halting odds about 6&middot;10<sup>&minus;11</sup>",
+   "text": "The odd starts come at about 0.67 per doubling of the width, spread evenly in log(width), so one lands on a given odd h with chance about 0.67 &middot; 2/(h ln 2). Summed over the family members above the present width (4&middot;10<sup>10</sup>) that is about 6&middot;10<sup>&minus;11</sup>; over the members already passed it is 1.0. Running the map 1,000 times longer adds a chance of the same order, so a halt hunt does not pay.",
+   "where": "<code>python3 holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/py/odds.py OUTPUT_OF_ODDSTARTS</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Halting is equivalent (proved in Lean) to the phase map reaching a pass start with c &le; 1, an arithmetic coincidence that the map avoids for 10<sup>8</sup> passes and that gets rarer as the tape grows, but nothing rules it out.",
+   "text": "Not known. Halting is equivalent (proved in Lean) to the phase map reaching a pass start with c &le; 1, an arithmetic coincidence that the map avoids for 10<sup>8</sup> passes and that gets rarer as the tape grows, but nothing rules it out. Lean reduces it further to whether an odd stretch ever starts at width 2<sup>t+3</sup> &minus; 2t &minus; 5 (<code>halts_iff_start</code>).",
    "where": ""
   }
  ],
@@ -127,7 +146,8 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD 1000000000",
   "python3 holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/py/passmap.py check 10000000000",
   "python3 holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/py/passmap.py lean 100000000",
-  "python3 holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/py/passmap.py iterate 100000000"
+  "python3 holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/py/passmap.py iterate 100000000",
+  "gcc -O2 -o oddstarts holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/c/oddstarts.c && ./oddstarts 100000000000 > o.txt && python3 holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/py/odds.py o.txt   # 5 minutes"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine runs a Collatz-like map on two counters, and it would halt only if one pass of that map ended exactly at zero. This page runs the real machine in your browser, explains the map, and lists what is known.",
@@ -136,6 +156,11 @@
     "level": "trusted",
     "value": "1.61&middot;10<sup>23</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, back symbol)."
+   },
+   {
+    "level": "kernel",
+    "value": "halts &hArr; odd start at 2<sup>t+3</sup>&minus;2t&minus;5",
+    "text": "Halting needs a pass start <code>B&gt;0 0 1^h</code> with h in one explicit family; 23 odd starts so far, none in it. Odds from here about 6&middot;10<sup>&minus;11</sup>."
    },
    {
     "level": "kernel",
@@ -215,7 +240,8 @@
     "html": [
      "<p>The only halting transition is E reading a 0. E is entered only from C reading a 0, and C and E together zip rightwards over <code>0 1 0 1 &hellip;</code>, C on the 0s and E on the 1s. That zipper starts only at a pass start, on the two blank cells, and it runs over all the 10s. If a solid block follows, C reads a 1 and turns back. If the 10s are followed by blank tape, E reads a blank and the machine halts: from <code>B&gt;0 0 (10)^n</code> it stops after 2n + 5 steps (proved in Lean for every n, <code>zip_halts</code>).</p>",
      "<p>So the machine halts exactly when a pass ends with b = 0 and the closing <code>10</code> present. The width 2a + b + 2 has the parity of b, and the map changes that parity only at rare special passes; for long stretches b is odd and can never reach 0. In the short stretches where b is even, a goes through a chain of plain doublings and the next value of b is 0 only if 2a + 2 equals b exactly, a coincidence of probability about 1/width.</p>",
-     "<p>Iterating the map (much faster than the machine) for 10<sup>8</sup> passes, out to a tape 2&middot;10<sup>8</sup> cells wide: only 166 passes end with an even b, the smallest b was 2, and no pass ends at 0. The expected number of future hits, summing 1/width over the even passes, is tiny and shrinking, so the machine very probably never halts; but proving it means controlling where the doubling map lands, a Collatz-type question. Lean proves that this is exactly the question: the machine halts if and only if the map reaches a pass start with at most one 1 in the right block (<code>halts_iff</code>).</p>"
+     "<p>Iterating the map (much faster than the machine) for 10<sup>8</sup> passes, out to a tape 2&middot;10<sup>8</sup> cells wide: only 166 passes end with an even b, the smallest b was 2, and no pass ends at 0. The expected number of future hits, summing 1/width over the even passes, is tiny and shrinking, so the machine very probably never halts; but proving it means controlling where the doubling map lands, a Collatz-type question. Lean proves that this is exactly the question: the machine halts if and only if the map reaches a pass start with at most one 1 in the right block (<code>halts_iff</code>).</p>",
+     "<p><b>Exactly where (7 December 2026).</b> Write the pass start as <code>B&gt;0 0 (10)^a 1^c</code>. The parity of c only changes at a few rare end cases, and whenever c becomes odd the tape is <code>B&gt;0 0 1^c<sub>0</sub></code> (no 10s at all). From there each pass is a plain doubling: a = 0, 2, 6, 14, 30, &hellip; while c drops by 2, 6, 14, 30, &hellip;; the chain halts exactly when c<sub>0</sub> = 2<sup>t+3</sup> &minus; 2t &minus; 5, that is 3, 9, 23, 53, 115, 241, 495, 1005, &hellip;. Lean proves that this is the only way to halt (<code>halts_iff_start</code>). In 10<sup>11</sup> phases of the map there were 23 odd starts; the closest called at 989 and 1021 when 1005 was needed, and at 34,464,624,125 when 34,359,738,299 was needed. With about two thirds of an odd start per doubling of the width, the chance that one ever lands exactly on the family from here is about 6&middot;10<sup>&minus;11</sup>.</p>"
     ]
    },
    {
@@ -233,5 +259,5 @@
   ]
  },
  "family": "Collatz-like pass map on two counters",
- "summary": "Two counters a and b, tape 0 0 (10)^a 1^b 10; each pass doubles a against b with Euclid-like rebounds, and it halts only if a pass ends with b = 0, which the map has avoided for 10^8 passes. Accelerated run: no halt in 1.61e23 steps."
+ "summary": "Two counters a and b, tape 0 0 (10)^a 1^b 10; each pass doubles a against b with Euclid-like rebounds, and it halts only if a pass ends with b = 0, which the map has avoided for 10^8 passes. Accelerated run: no halt in 1.61e23 steps. Lean: it halts iff a pass start is B>0 0 1^h with h = 2^(t+3) - 2t - 5; 23 such odd starts in 10^11 phases miss the family; halting odds about 6e-11."
 }

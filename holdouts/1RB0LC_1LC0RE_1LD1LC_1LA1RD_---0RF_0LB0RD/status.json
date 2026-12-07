@@ -10,21 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
-  "<b>Open, reduced (kernel) to an arithmetic iteration.</b> Lean proves that the machine halts from blank tape exactly when an explicit map on lists of numbers reaches <code>none</code>. At the visits of the head to the left end the tape is a list of digits (blocks of 1s). Each cycle runs two carry waves to the right: a wave on an even value leaves about half of it and carries the rest into the next digit, a wave on an odd value stops. The machine halts exactly when a wave leaves the right end of the tape with a value of the form 2<sup>t</sup> &minus; 2. This is the mirror image of the reduction of 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF (odd and even exchanged; 2<sup>t</sup> &minus; 1 there). Whether such a value ever occurs is a question about binary digits of large numbers, like the Collatz problem."
+  "<b>Open, reduced (kernel) to an arithmetic iteration.</b> Lean proves that the machine halts from blank tape exactly when an explicit map on lists of numbers reaches <code>none</code>. At the visits of the head to the left end the tape is a list of digits (blocks of 1s). Each cycle runs two carry waves to the right: a wave on an even value leaves about half of it and carries the rest into the next digit, a wave on an odd value stops. The machine halts exactly when a wave leaves the right end of the tape with a value of the form 2<sup>t</sup> &minus; 2. This is the mirror image of the reduction of 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF (odd and even exchanged; 2<sup>t</sup> &minus; 1 there). Whether such a value ever occurs is a question about binary digits of large numbers, like the Collatz problem.",
+  "<b>Deep run (7 December 2026).</b> A memoized run of the map (the mirror&rsquo;s Hashlife-style <code>fast.py</code>, ported to two waves per cycle) reaches 10<sup>15</sup> cycles: 14 waves have left the tape, the last with a 52-bit value, none of the form 2<sup>t</sup> &minus; 2. If the low bits of these values behave like coin flips the chance of a halt from here on is about 4&middot;10<sup>&minus;17</sup>."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "not computed (likely negligible, as its mirror)",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "model",
+  "log10_p_ever": -16,
+  "p_ever": "about 4*10^-17",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
   "target": "power",
-  "model": "A wave must leave the right end with a value 2^t - 2: the mirror of the carry machines above.",
+  "model": "A wave must leave the right end with a value 2^t - 2 (chance 2^-(b-1) for b bits); the values gain about 3.5 bits per exit.",
   "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
-  "basis": "none"
+  "basis": "new (7 Dec): py/fast.py, 14 exits to 10^15 cycles, the last of 52 bits"
  },
  "claims": [
   {
@@ -100,9 +101,21 @@
    "where": "<code>gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD 1000000000 at A L 50000000</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in 10<sup>15</sup> cycles of the map",
+   "text": "<code>py/fast.py</code> memoizes the effect of the lowest k digits until a wave passes them (like Hashlife; the port of the mirror&rsquo;s <code>fast.py</code> with waves as the unit, two per cycle) and jumps from one wave leaving the tape to the next. Checked against <code>model.py</code> wave by wave at every exit up to 1.2&middot;10<sup>7</sup> cycles. From the cycle start of step 544 it reaches the 14th exit at 1.02&middot;10<sup>15</sup> cycles; the values leaving the tape have 6, 5, 10, 9, 15, 14, 26, 25, 27, 36, 38, 40, 50, 52 bits, none with a + 2 a power of two (at most 5 trailing zero bits).",
+   "where": "<code>MEMO=4000000 python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/py/fast.py 14</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Halting odds about 4&middot;10<sup>&minus;17</sup>",
+   "text": "A wave leaving the tape with a b-bit value halts the machine only if the value is exactly 2<sup>t</sup> &minus; 2, chance 2<sup>&minus;(b&minus;1)</sup> for coin-flip low bits. Summed over the 14 exits seen that is 0.10; with the values gaining about 3.5 bits per exit the rest of the run gives about 4&middot;10<sup>&minus;17</sup>. The same model as the mirror 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF, whose deeper run (29 exits) puts it below 10<sup>&minus;24</sup>.",
+   "where": "<code>python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/py/fast.py 14</code> (last line)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Lean reduces the question to whether the digit iteration ever reaches <code>none</code>, i.e. whether a carry wave ever leaves the tape with a value 2<sup>t</sup> &minus; 2; 10<sup>7</sup> cycles of the map show none.",
+   "text": "Not known. Lean reduces the question to whether the digit iteration ever reaches <code>none</code>, i.e. whether a carry wave ever leaves the tape with a value 2<sup>t</sup> &minus; 2; 10<sup>15</sup> cycles of the map (14 waves leaving the tape) show none.",
    "where": ""
   }
  ],
@@ -110,7 +123,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD 1000000000",
-  "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD 1 1000000000000000 run.ck 300    # 30 minutes"
+  "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD 1 1000000000000000 run.ck 300    # 30 minutes",
+  "MEMO=4000000 python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/py/fast.py 14    # 2 minutes, 4 GB: the 14 exits to 10^15 cycles and the odds"
  ],
  "explainer": {
   "lede": "Open, but reduced in Lean to an arithmetic iteration: the tape is a counter whose digits are blocks of 1s, two carry waves run through it each cycle, and the machine halts exactly when a wave leaves the tape carrying 2<sup>t</sup> &minus; 2.",
@@ -119,6 +133,11 @@
     "level": "kernel",
     "value": "halts_iff",
     "text": "Halting from blank tape is equivalent to the digit iteration reaching <code>none</code>, proved in Lean."
+   },
+   {
+    "level": "trusted",
+    "value": "10<sup>15</sup> cycles",
+    "text": "of the map without a halt (memoized run); 14 waves left the tape, none carrying 2<sup>t</sup> &minus; 2. Heuristic odds of a halt from here: about 4&middot;10<sup>&minus;17</sup>."
    },
    {
     "level": "trusted",
@@ -165,7 +184,8 @@
      "<p>A <em>cycle start</em> is a left-end visit <code>A&gt;0 1^2 0 1^x 0 1^d<sub>2</sub> &hellip;</code>; the digits are x, d<sub>2</sub>, &hellip;. Each cycle sends two carry waves to the right, the first starting on x, the second on the new first digit.</p>",
      "<p>A wave entering a digit with n ones (wave value a = n + 2) zigzags inside it: every pass takes two cells of the digit and gives one to a <em>slot</em> it leaves on its left and one to the next digit on its right. If n = 2k is even, the digit is used up: the slot keeps k + 1 cells and the wave goes on into the next digit, which now holds r + k ones (r its old length). If n = 2k + 1 is odd, the wave stops and the head runs back left; on the way every slot s becomes the digit s + 1. In values: an even a leaves a/2 + 1 and carries z + a/2 &minus; 1 on (z the next digit), an odd a = 2j + 1 leaves j + 4 and adds j + 1 to the next digit.</p>",
      "<p>Past the last digit the next digit is 0. There a wave of value 2 leaves state E reading a 0, the halting transition. A wave that leaves the tape with an even value keeps halving (a &rarr; a/2 &minus; 1) and writes new digits until it reaches an odd value or 2, so <b>the machine halts exactly when a wave leaves the tape with a = 2<sup>t</sup> &minus; 2</b>.</p>",
-     "<p>Lean (<code>lean/Wave.lean</code>, theorem <code>halts_iff</code>) proves that the machine halts from blank tape exactly when iterating this map from the digits [4, 6, 8, 5] (the cycle start at step 544) reaches a halt. Eleven local rules, each for all lengths, are generated with the symbolic prover <code>bbtools.symtm</code> (<code>py/rules.py</code>); the composition is written by hand. Iterating the map 10<sup>7</sup> cycles finds no halt: 12 waves left the tape, none with a + 2 a power of two.</p>"
+     "<p>Lean (<code>lean/Wave.lean</code>, theorem <code>halts_iff</code>) proves that the machine halts from blank tape exactly when iterating this map from the digits [4, 6, 8, 5] (the cycle start at step 544) reaches a halt. Eleven local rules, each for all lengths, are generated with the symbolic prover <code>bbtools.symtm</code> (<code>py/rules.py</code>); the composition is written by hand. Iterating the map 10<sup>7</sup> cycles finds no halt: 12 waves left the tape, none with a + 2 a power of two.</p>",
+     "<p>A memoized run of the map (the effect of the lowest digits until a wave passes them is stored and reused, as in Hashlife) goes much further: up to 10<sup>15</sup> cycles, 14 waves left the tape with values of 6 to 52 bits, none of them 2<sup>t</sup> &minus; 2. A b-bit value is of that form with chance about 2<sup>&minus;(b&minus;1)</sup>, and the values gain about 3.5 bits per exit, so the chance of a halt from here on is about 4&middot;10<sup>&minus;17</sup>: almost surely it never halts, but proving it means controlling binary digits, as in the Collatz problem.</p>"
     ]
    },
    {
@@ -182,6 +202,6 @@
    }
   ]
  },
- "summary": "A counter whose digits are blocks of 1s; each cycle sends two carry waves right, which halve the even digits they pass and stop at the first odd one; Lean proves it halts exactly when the digit iteration reaches <code>none</code> (a wave leaving the tape carrying 2<sup>t</sup> &minus; 2); no halt in 10<sup>7</sup> cycles of the map; open (Collatz-like).",
+ "summary": "A counter whose digits are blocks of 1s; each cycle sends two carry waves right, which halve the even digits they pass and stop at the first odd one; Lean proves it halts exactly when the digit iteration reaches <code>none</code> (a wave leaving the tape carrying 2<sup>t</sup> &minus; 2); no halt in 10<sup>15</sup> cycles of the map (14 waves left the tape, halting odds about 4&middot;10<sup>&minus;17</sup>); open (Collatz-like).",
  "decision": "open"
 }

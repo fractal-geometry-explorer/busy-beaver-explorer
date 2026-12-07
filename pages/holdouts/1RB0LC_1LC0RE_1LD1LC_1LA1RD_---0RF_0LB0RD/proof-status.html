@@ -83,12 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 4 December 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>Open, reduced (kernel) to an arithmetic iteration.</b> Lean proves that the machine halts from blank tape exactly when an explicit map on lists of numbers reaches <code>none</code>. At the visits of the head to the left end the tape is a list of digits (blocks of 1s). Each cycle runs two carry waves to the right: a wave on an even value leaves about half of it and carries the rest into the next digit, a wave on an odd value stops. The machine halts exactly when a wave leaves the right end of the tape with a value of the form 2<sup>t</sup> &minus; 2. This is the mirror image of the reduction of 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF (odd and even exchanged; 2<sup>t</sup> &minus; 1 there). Whether such a value ever occurs is a question about binary digits of large numbers, like the Collatz problem.</p>
+      <p><b>Deep run (7 December 2026).</b> A memoized run of the map (the mirror&rsquo;s Hashlife-style <code>fast.py</code>, ported to two waves per cycle) reaches 10<sup>15</sup> cycles: 14 waves have left the tape, the last with a 52-bit value, none of the form 2<sup>t</sup> &minus; 2. If the low bits of these values behave like coin flips the chance of a halt from here on is about 4&middot;10<sup>&minus;17</sup>.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -180,6 +181,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At all 12,927 moments in the first 10<sup>9</sup> steps when the head, in state A, is at the left end of the tape, the tape is <code>A&gt;0 1^a<sub>1</sub> 0 1^a<sub>2</sub> &hellip; 0 1^a<sub>k</sub></code> (10,342 times) or the same with the head on the first 1. At step 809,445,816 the list has 17 blocks, the largest 8,967.</p>
         <p class="where"><code>gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD 1000000000 at A L 50000000</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in 10<sup>15</sup> cycles of the map</h3>
+        <p><code>py/fast.py</code> memoizes the effect of the lowest k digits until a wave passes them (like Hashlife; the port of the mirror&rsquo;s <code>fast.py</code> with waves as the unit, two per cycle) and jumps from one wave leaving the tape to the next. Checked against <code>model.py</code> wave by wave at every exit up to 1.2&middot;10<sup>7</sup> cycles. From the cycle start of step 544 it reaches the 14th exit at 1.02&middot;10<sup>15</sup> cycles; the values leaving the tape have 6, 5, 10, 9, 15, 14, 26, 25, 27, 36, 38, 40, 50, 52 bits, none with a + 2 a power of two (at most 5 trailing zero bits).</p>
+        <p class="where"><code>MEMO=4000000 python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/py/fast.py 14</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -188,12 +194,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.484). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
       </div>
+      <div class="card">
+        <h3>Halting odds about 4&middot;10<sup>&minus;17</sup></h3>
+        <p>A wave leaving the tape with a b-bit value halts the machine only if the value is exactly 2<sup>t</sup> &minus; 2, chance 2<sup>&minus;(b&minus;1)</sup> for coin-flip low bits. Summed over the 14 exits seen that is 0.10; with the values gaining about 3.5 bits per exit the rest of the run gives about 4&middot;10<sup>&minus;17</sup>. The same model as the mirror 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF, whose deeper run (29 exits) puts it below 10<sup>&minus;24</sup>.</p>
+        <p class="where"><code>python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/py/fast.py 14</code> (last line)</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Lean reduces the question to whether the digit iteration ever reaches <code>none</code>, i.e. whether a carry wave ever leaves the tape with a value 2<sup>t</sup> &minus; 2; 10<sup>7</sup> cycles of the map show none.</p>
+        <p>Not known. Lean reduces the question to whether the digit iteration ever reaches <code>none</code>, i.e. whether a carry wave ever leaves the tape with a value 2<sup>t</sup> &minus; 2; 10<sup>15</sup> cycles of the map (14 waves leaving the tape) show none.</p>
       </div>
     </div>
   </section>
@@ -202,7 +213,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD 1000000000
-g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD 1 1000000000000000 run.ck 300    # 30 minutes</code></pre>
+g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD 1 1000000000000000 run.ck 300    # 30 minutes
+MEMO=4000000 python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/py/fast.py 14    # 2 minutes, 4 GB: the 14 exits to 10^15 cycles and the odds</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

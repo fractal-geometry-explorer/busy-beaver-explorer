@@ -13,7 +13,7 @@ bbchallenge id 149707. One of the six-state holdouts whose halting from blank ta
 
 ## Status
 
-Open, and reduced to the phase map. Lean (`lean/Phases.lean`, kernel): every case of the phase map for all parameters (`next`, `next_sound`), and the machine halts from blank tape iff iterating `next` from `PS 0 2` reaches `PS a c` with c <= 1 (`halts_iff`); by `native_decide`, the first 10^8 phases (20,000,581 pass starts) do not (`no_halt_phases`). Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. Lean (`lean/Pass.lean`, kernel, the first version): the plain pass `(a, b) -> (2a+2, b-2a-2)` for all a >= 2, b >= 2a+3 and any tape after the block (`pass_plain`), and the halt from `B>0 0 (10)^n` (`zip_halts`). C (`tools/c/tmrun.c` via `py/passmap.py check`): no halt in 10,000,000,000 steps, and every pass in them follows the pass map. The map (`py/passmap.py iterate`, and `lean` for the copy of Lean's `next`): no halt in 10^8 passes.
+Open, and reduced to the phase map, and further to one family of pass starts (`halts_iff_start`, section "Where a halt can come from"; halting odds about 6·10^-11). Lean (`lean/Phases.lean`, kernel): every case of the phase map for all parameters (`next`, `next_sound`), and the machine halts from blank tape iff iterating `next` from `PS 0 2` reaches `PS a c` with c <= 1 (`halts_iff`); by `native_decide`, the first 10^8 phases (20,000,581 pass starts) do not (`no_halt_phases`). Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. Lean (`lean/Pass.lean`, kernel, the first version): the plain pass `(a, b) -> (2a+2, b-2a-2)` for all a >= 2, b >= 2a+3 and any tape after the block (`pass_plain`), and the halt from `B>0 0 (10)^n` (`zip_halts`). C (`tools/c/tmrun.c` via `py/passmap.py check`): no halt in 10,000,000,000 steps, and every pass in them follows the pass map. The map (`py/passmap.py iterate`, and `lean` for the copy of Lean's `next`): no halt in 10^8 passes.
 
 ## What it does
 
@@ -107,6 +107,37 @@ direct simulation only. `py/passmap.py rules 0`: all 7,696 phases of a grid (60 
 1,437 phases of the first 10^7 steps from blank tape at the predicted step. Example: PS(1, 4) → Q(0, 2, 4) (14) →
 PS(0, 9) (33) → PS(2, 7) (24) → Q(1, 2, 7) (16) → Q(0, 4, 5) (20) → PS(6, 1) (60) → halt (19): 186 steps, as in
 direct simulation. (The wiki page reads the run at other moments, C(z, m) with a doubling rule of 6z² steps.)
+
+## Where a halt can come from (7 December 2026)
+
+`lean/Odd.lean` sharpens `halts_iff` to one explicit family of pass starts (kernel, standard axioms only):
+
+    theorem halts_iff_start : HaltsFromBlank ↔ ∃ k t, iter k (PS 0 2) = some (PS 0 (T t + 3))
+
+with `T t + 3 = 2^(t+3) - 2t - 5` (`T_closed`): 3, 9, 23, 53, 115, 241, 495, 1005, 2027, ... So **the machine halts
+exactly when some pass start is `B> 0 0 1^h` with h = 2^(t+3) - 2t - 5**, nothing else.
+
+Why: the parity of c (in `PS a c` and `Q R m c`) is kept by every case of `next` except the end cases with c ≤ 4 and
+the rebounds, and every way from even c into odd c lands on a pass start `PS 0 c0` (`ev_next`). From there the run is
+a pure doubling chain, `PS 0 c0 -> PS 2 (c0-2) -> PS 6 (c0-8) -> PS 14 (c0-22) -> ...`, that is
+`PS (2^(k+2) - 2) C` with C going down by 2^(k+3) - 2 per pass (`Inv`, closed under `next` by `inv_next`), until c
+becomes even again or the run comes back to some `PS 0 _`. c ≤ 1 can only happen inside such a chain (even c never
+reaches it), and the chain reaches c = 1 exactly when c0 = T t + 3 (`inv_halt`; `chain` is the converse).
+`c/oddstarts.c` lists the odd-stretch starts of the run, which are the only places where the halting question
+is decided. A brute force over the map (all odd c0 < 2^21) gives the same family.
+
+**The odd-stretch starts of the run** (`gcc -O2 -o oddstarts c/oddstarts.c && ./oddstarts 100000000000`, 5 minutes):
+in 10^11 phases (2·10^10 pass starts, width now 4·10^10) there are 23, at c0 = 5, 61, 165, 253, 989, 1021, 1853,
+13309, 26333, 44669, 67581, 19855861, ..., 34464624125. The nearest family members are missed by 2, 8, 50, 12, 16,
+16, ...; the closest relative miss is the last one, 34,464,624,125 against h = 2^35 - 69 = 34,359,738,299 (0.3 %).
+
+**Halting odds (heuristic).** The starts come at a steady rate of about 0.67 per doubling of the width, spread
+evenly in log(width). A start then hits a given odd h with chance about 0.67 · 2 / (h ln 2), and summing over the
+family members above the current width gives **about 6·10^-11** for the rest of the run (`python3 py/odds.py
+<oddstarts output>`). The same sum over the family members already passed is 1.0, so the run so far was no
+foregone conclusion. Running the map 1000 times longer would add a chance of the same order, 6·10^-11: a halt hunt
+does not pay. A proof would have to show that the width at an odd-stretch start never takes one of the values
+2^(t+3) - 2t - 5, a statement about where a chaotic orbit lands, out of reach as it stands.
 
 ## Later
 
