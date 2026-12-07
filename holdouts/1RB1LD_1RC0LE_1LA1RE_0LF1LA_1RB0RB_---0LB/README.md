@@ -99,6 +99,9 @@ change, the same question for the next era.
 
 - A structural fact about the iterated transducer τ^R applied to F^∞ (`runout/README.md`): for example a reason
   the first symbols of s_R, or g(R), follow a rule in R. Nothing visible in R ≤ 213.
+- Ruled out 7 December: a finite transducer on the low digits of the tick count N (the 2-adic odometer view). Its
+  Myhill-Nerode classes are exactly the positions in the stream period u_K, so it is the stream method again
+  (`runout/README.md`, "The odometer view gives no shortcut").
 - Done 6 December: whole ticks in Lean for any block length (`turn_odd_in`, `turn_odd_out`, `turn_even`).
 
 ## Check

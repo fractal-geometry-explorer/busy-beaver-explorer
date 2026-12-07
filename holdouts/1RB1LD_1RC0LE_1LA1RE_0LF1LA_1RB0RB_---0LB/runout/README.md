@@ -83,6 +83,31 @@ about 10^21 symbols. The u_k do not compress: a straight-line grammar of u_k, ha
 level, grows in step with |u_k| (its memo is about a fifth of |u_k| at k = 80). That is the chaos Racheline describes on the
 bbchallenge wiki, now located in one concrete place: the iterated two-state transducer τ applied to F^∞.
 
+### The odometer view gives no shortcut (7 December)
+
+Because the low k bits return to 0 every 2^m(k) ticks, the counter state after N ticks is a function h(N) of the
+2-adic number N: the low K bits depend only on N mod 2^l whenever m(K) <= l. The hope was that h is computed by a
+finite transducer reading N's binary digits from the low end. Then the first signal to leave the top could be
+found digit by digit. The test is the Myhill-Nerode count: after reading the low l digits r, how many different
+functions N' -> h(r + 2^l N') remain once the K fixed bits are removed?
+
+The answer is exactly |u_K|, the length of one period of the stream, for every l from 0 to 18 (K = 32, 909
+classes out of 262,144 residues). An upper bound holds for every l: the bits above K at tick r + 2^l N' are the
+transducers applied to the first p(r) + N'·|u_K| symbols of s_K, so the residual depends only on p(r), the number
+of symbols the low K bits have emitted by tick r. The lower bound is measured (`odometer_nerode.py`): residues
+with different p(r) give different residuals within 256 periods and 64 bits.
+
+| digits l | 4 | 8 | 12 | 16 | 18 |
+|---|---|---|---|---|---|
+| fixed bits K | 5 | 14 | 22 | 29 | 32 |
+| classes = \|u_K\| | 8 | 31 | 117 | 426 | 909 |
+
+So the smallest automaton that reads N from the low end has one state per symbol of the stream, about 1.36 more
+per digit, and never stops growing. It is not finite, and it is not smaller than the stream itself. Reading N from
+the high end is worse: every prefix is its own class (2^d classes after d digits, checked for K = 30, 32 and 35).
+The odometer view is therefore the stream method in other words. Any shortcut has to compress the words u_k, and
+that is the step the straight-line grammar test already found to fail. g(512) stays at about 10^21 operations.
+
 ## What this changes
 
 - The machine within an era is a closed, small system: a 540-bit counter with one rule, proved in Lean
@@ -100,6 +125,7 @@ bbchallenge wiki, now located in one concrete place: the iterated two-state tran
 | `gdirect.c` | g(R) by plain ticks, for checking (R up to about 60) |
 | `uk.c` | the periods u_k and m(k) |
 | `bsim.c`, `cutcheck.py` | the bit model on the cut-reserve start tapes, compared with `../counter/cut_results.json` |
+| `odometer_tick.c`, `odometer_nerode.py` | the tick map from 0, and the Myhill-Nerode count of h read from the low digits of N |
 | `gR_results.txt` | g(R), R = 0 to 213 |
 
 Lean: `../lean/Counter.lean` (block rules, word transducer, both turns, ticks; kernel only) and `../lean/Era.lean`
