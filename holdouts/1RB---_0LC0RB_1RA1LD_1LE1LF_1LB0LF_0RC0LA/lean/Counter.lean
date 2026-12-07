@@ -1,0 +1,89 @@
+import EpochRun
+
+/-!
+# 1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA: the counter lemma, stated
+
+A pure counter is a word of the tokens `D = 1100` (doubler), `o = 0110` (digit 0) and `i = 0010` (digit 1), then
+blank tape. The excess of a word is its number of digits minus its number of doublers.
+
+From epoch 12 on, the real counter has the shape `P f I`:
+- `P` is a fixed 40-token prefix;
+- every prefix of `P f` has excess at most 1, and `P f` has excess 0 (a fraction part);
+- `I` is one of two 17-digit words, `iooiiiiiiiiiioiii` or `oooiiiiiiiiiioiii` (the integer part);
+- `S(P f) <= 9`, where `S` sums `2^e` over the tokens (`e` the excess before the token). Without this bound a long
+  fraction part such as `o^8 (oD)^k` makes the widget's walk take longer than an epoch.
+
+`InvStar` says this. `not_halts_of_counter_lemma`: if `Epoch` keeps `InvStar`, the machine never halts.
+`CounterLemma` itself is open. The weaker property "excess 17, proper prefixes at most 16" is not kept: for
+`P o^19 i^5 D o o`, the junction left by the epoch's `110` visit needs 262,154 visits to flush, more than 253,952.
+-/
+
+namespace H128426
+
+open TM
+
+inductive Tok where
+  | D | o | i
+  deriving DecidableEq, Repr
+
+def Tok.bits : Tok → List Bool
+  | .D => [true, true, false, false]
+  | .o => [false, true, true, false]
+  | .i => [false, false, true, false]
+
+def Tok.weight : Tok → Int
+  | .D => -1
+  | _ => 1
+
+def enc : List Tok → List Bool
+  | [] => []
+  | t :: w => t.bits ++ enc w
+
+/-- Every prefix (the empty one and the whole word included) has excess at most 1, and the whole word has excess 0
+(`e` is the excess so far). -/
+def fracOK (e : Int) : List Tok → Bool
+  | [] => e == 0
+  | t :: w => decide (e ≤ 1) && fracOK (e + t.weight) w
+
+/-- The fixed prefix of the counter. -/
+def Pre : List Tok := [.o, .D, .D, .o, .D, .D, .D, .D, .D, .o, .D, .D, .o, .o, .D, .D, .o, .D, .o, .o, .D, .o, .D, .o, .D, .D, .D, .o, .D, .D, .o, .D, .o, .o, .o, .D, .D, .D, .D, .o]
+
+/-- The two integer parts. -/
+def I1 : List Tok := [.i, .o, .o, .i, .i, .i, .i, .i, .i, .i, .i, .i, .i, .o, .i, .i, .i]
+def I0 : List Tok := [.o, .o, .o, .i, .i, .i, .i, .i, .i, .i, .i, .i, .i, .o, .i, .i, .i]
+
+/-- `S(w)`, the sum over the tokens of `w` of `2^e` with `e` the excess before the token, as `num / 2^k`. A carry
+reaches a token of excess `e` about once per `2^e` visits at the head, so `S` bounds how long a widget needs to
+cross `w`. -/
+def sDy : List Tok → Nat × Nat
+  | [] => (0, 0)
+  | .D :: w => ((sDy w).1 + 2 ^ ((sDy w).2 + 1), (sDy w).2 + 1)
+  | _ :: w => (2 * (sDy w).1 + 2 ^ (sDy w).2, (sDy w).2)
+
+/-- `S(w) ≤ c`. -/
+def sOK (c : Nat) (w : List Tok) : Bool := decide ((sDy w).1 ≤ c * 2 ^ (sDy w).2)
+
+/-- The bound on `S(Pre f)`: 8.262 at epoch 12 and 8.245 from epoch 14 on in the real run. -/
+def SBound : Nat := 9
+
+def InvStar (B : Tape) : Prop :=
+  ∃ f : List Tok, fracOK 0 (Pre ++ f) = true ∧ sOK SBound (Pre ++ f) = true ∧
+    (B = app (enc (Pre ++ f ++ I1)) blank ∨ B = app (enc (Pre ++ f ++ I0)) blank)
+
+/-- The fraction part after `Pre` at top visit 48 (epoch 12). -/
+def f12 : List Tok := [.D, .o, .D, .D, .o, .D, .o, .D, .D, .D, .D, .D, .o, .D, .D, .o, .D, .o, .i, .i, .D, .o, .i, .o, .i, .i, .i, .D, .D, .o, .i, .i, .i, .i, .i, .i, .i, .i]
+
+theorem inv_B12 : InvStar (app B12 blank) := by
+  refine ⟨f12, by decide +kernel, by decide +kernel, Or.inr ?_⟩
+  have : enc (Pre ++ f12 ++ I0) = B12 ++ [false] := by decide +kernel
+  rw [this, ← app_app]
+  simp only [app_cons, app_nil, cons_false_blank]
+
+/-- The counter lemma: from every counter with `InvStar`, the visits of one epoch exist and give a counter with
+`InvStar`. Open. -/
+def CounterLemma : Prop := ∀ B, InvStar B → ∃ B', Epoch B B' ∧ InvStar B'
+
+theorem not_halts_of_counter_lemma (h : CounterLemma) : ¬ HaltsFromBlank :=
+  not_halts_of_inv InvStar 11 _ base12 inv_B12 h
+
+end H128426

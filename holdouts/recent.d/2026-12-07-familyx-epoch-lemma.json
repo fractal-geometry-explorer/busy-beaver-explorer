@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB---_0LC0RB twins: each epoch is a map on the counter, and non-halting reduces to one counter lemma (Lean)",
+ "text": "For both twins 1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE and 1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA, Lean (kernel only) now proves that four rounds take (00110)^m F B to (00110)^(m+1) F B' for every counter B. B' comes from B by 2047 visits, one visit of 110.B, and 253952 visits; the fixed 90-cell front never reads the counter otherwise. The proof is a batched symbolic evaluator of the seven visit rules, proved sound and run by the kernel. With the run to top visit 48 (epoch 12), non-halting follows from one counter lemma: the counter keeps the shape 'fixed prefix, fraction part with every prefix of excess at most 1, one of two 17-digit integer parts'. That lemma is stated (CounterLemma) and still open.",
+ "rests": "lean",
+ "machines": [
+  "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
+  "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA"
+ ]
+}

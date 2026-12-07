@@ -10,9 +10,9 @@
  "intro": [
   "This six-state machine is a holdout of the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is a recursive program on the tape (seven visit rules and a round law, proved in Lean): a binary counter with doublers behind a front that repeats every four rounds and adds one level per epoch. It halts only if a visit meets one of five windows outside the rules; none does up to round 148, about 10<sup>1099</sup> steps."
+  "<b>The question is open.</b> The run is a recursive program on the tape (seven visit rules and a round law, proved in Lean): a binary counter with doublers behind a front that repeats every four rounds and adds one level per epoch. It halts only if a visit meets one of five windows outside the rules; none does up to round 148, about 10<sup>1099</sup> steps. In Lean, each epoch is a map on the counter alone, and non-halting follows from one counter lemma (the counter keeps a fixed shape: a fraction part of excess at most 1, then one of two 17-digit integer parts), which is not proved yet."
  ],
  "claims": [
   {
@@ -134,6 +134,18 @@
    "title": "The level map",
    "text": "Behind the transparent <code>00110</code> words the front repeats every four rounds and each epoch adds one <code>00110</code>; from epoch 9 on the front sends the same packet of carries into the counter every epoch (checked to epoch 29); the unchanged front grows, the tape grows about 22% per epoch, and the steps grow doubly exponentially with the epoch.",
    "where": "README; <code>py/epochs.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The epoch lemma: four rounds act on the counter alone",
+   "text": "From top visit 28 the tape at every fourth top visit is (00110)<sup>m</sup> F B, with a fixed 90-cell front F. For <i>every</i> tape B, four rounds give (00110)<sup>m+1</sup> F B', where B' comes from B by 2047 visits, one visit of 110&middot;B that leaves 1100&middot;Z, and 253952 visits of Z. The front never reads the counter except through these visits. Proved by a batched symbolic evaluator of the seven visit rules, shown sound once and then run by the kernel on the front.",
+   "where": "<code>epoch</code>, <code>front_run</code>, <code>ev_sound</code>, <code>lean/Epoch.lean</code>, <code>lean/EpochRun.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Never halts if one counter lemma holds",
+   "text": "The run reaches (00110)<sup>11</sup> F B12 at top visit 48 (epoch 12). Any property of the counter that B12 has and that the epoch map keeps proves non-halting. The property, stated in Lean as <code>InvStar</code>: the counter is P f I, with P a fixed 40-token prefix; every prefix of P f has digits minus doublers at most 1, and P f has excess 0; I is one of two 17-digit words; and S(P f), the sum of 2<sup>e</sup> over the tokens (e the excess before the token), is at most 9. <code>CounterLemma</code> (the epoch keeps InvStar) holds at every real epoch checked and in random tests; it is not proved. The weaker bound \"excess 17, proper prefixes at most 16\" is not kept by the epoch.",
+   "where": "<code>not_halts_of_counter_lemma</code>, <code>base12</code>, <code>lean/Counter.lean</code>, <code>lean/EpochRun.lean</code>"
   },
   {
    "level": "open",
