@@ -155,6 +155,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Where every block of a round starts on the last cell of a digit block of the round before, the gap &delta; = n &minus; 2m between the later round's count n and the earlier round's count m becomes &lfloor;&delta;/2&rfloor; + z &minus; (m &minus; z) mod 2 one block later (z = 1 if the block starts with <code>0</code>), so a gap in [&minus;3, 2] stays there. A round that ends with two such blocks and stops on the next <code>0</code> entered them with 4 to 7 visits.</p>
         <p class="where"><code>offset2_gap</code>, <code>offset2_gap_bound</code>, <code>junk_after_digit_count</code>, <code>lean/Deficit.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Every junk shape behind the last doubler, for every length</h3>
+        <p>Behind a round's last doubler, a pass that enters j blocks <code>0 a 0</code> with count c, 2<sup>j</sup> &le; c &lt; 2<sup>j+1</sup>, crosses them and stops on the next <code>0</code> (junk if a <code>1</code> follows), and leaves them all <code>000</code> (the harmless shape) exactly when c = 2<sup>j</sup>. A doubler sends an even count, so with no block behind it the pass never stops there and with one block (all 82 junk events so far) the junk is always harmless.</p>
+        <p class="where"><code>zchain</code>, <code>zout_zero_iff</code>, <code>one_block_safe</code>, <code>no_block_no_stop</code>, <code>holdouts/1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/lean/JunkShapes.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -230,6 +235,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Junk after a digit is missed by one visit</h3>
         <p>A junk event after a digit needs the earlier round's last three blocks to be digits with the next round starting on the last cells of the first two (a third of all rounds), and a count of 4 to 7 there. In the first 400,000 rounds that count is always at least 8, and it is exactly 8 twice (rounds 341,090 and 375,512). The extremes of its two parts (the earlier round's count, smallest 5, and the gap, smallest &minus;6) would reach the window together, so the end of the word alone cannot exclude it.</p>
         <p class="where"><code>holdouts/1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/c/junkgeom.c</code></p>
+      </div>
+      <div class="card">
+        <h3>The run stays above every junk window</h3>
+        <p>Every junk event is the shape above for some j (the stop predicted from the tail of the round before and the count is the real one in all 399,998 rounds checked). In the first 400,000 rounds the count c behind a tail with j blocks is never in the window 2<sup>j</sup> to 2<sup>j+1</sup> &minus; 1 except for j = 1 (the two junk events, harmless): for j = 2 it is at least 8 (exactly 8 twice), for j = 3 at least 22, for j = 4 at least 52, for j = 5 at least 120.</p>
+        <p class="where"><code>holdouts/1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/c/junkpair.c</code>, <code>py/junkmargin.py</code>, <code>py/junkshapes.py</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

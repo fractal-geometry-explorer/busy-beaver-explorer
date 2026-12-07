@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "The three cascade machines: every junk shape listed and checked in Lean",
+ "text": "For 1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---, 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA--- and 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---, every way the junk 11 (the dirty stop) can be left is the same shape: the round's last doubler sends an even count c, then j blocks 0a0, then the stop. Proved in Lean for every j (JunkShapes.lean, kernel only): the round stops there exactly when 2^j <= c < 2^(j+1), and leaves the harmless shape exactly when c = 2^j. So j = 1, the shape of all 82 junk events of the 0LB pair in 15,000,000 rounds and of every dirty stop of the 1LD machine so far, is harmless for every count. Over 400,000 rounds the count stays above every window with j >= 2: by one visit for j = 2 (twice), by 7 or more for j >= 3.",
+ "rests": "lean",
+ "machines": [
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---",
+  "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---",
+  "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---"
+ ]
+}

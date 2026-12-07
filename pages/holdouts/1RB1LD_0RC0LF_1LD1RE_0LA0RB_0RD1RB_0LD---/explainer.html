@@ -204,6 +204,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev c">Computed</span><b>round 4,000,000</b><span class="small">No halt in the accelerated run; the PR59 machines halt in round 161,211.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>10</sup> steps</b><span class="small">No halt in the C simulator.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>7</sup> steps</b><span class="small">No halt, proved in Lean; the first 10,000 by the kernel alone.</span></div>
+    <div class="fact"><span class="ev k">Kernel</span><b>JunkShapes.lean</b><span class="small">A dirty stop is safe exactly when the last doubling block's count is a power of two; one block behind it is always safe.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
     <div class="report wide"><strong>Also formalized in DeepMind cryptids</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.lean">M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Odometer model), with halting left as an open problem. It was not compiled here.<details class="detail"><summary>Their description of the file</summary>
@@ -221,7 +222,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#visitlaw">The visit law</a><a href="#try-visits">Run the visit law yourself</a><a href="#right-end">Clean behind the stop: 1011 and 111 only at the right end</a><a href="#shift">The shift law, and what a dirty stop can do</a><a href="#picture">Two counters and a messenger</a><a href="#carry">The machine as a carry system</a><a href="#left">Binary in blocks of four cells</a><a href="#right">The same count, kept in segments</a><a href="#halt">Where it could stop</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#visitlaw">The visit law</a><a href="#try-visits">Run the visit law yourself</a><a href="#right-end">Clean behind the stop: 1011 and 111 only at the right end</a><a href="#shift">The shift law, and what a dirty stop can do</a><a href="#junkshapes">The count condition, proved for every length</a><a href="#picture">Two counters and a messenger</a><a href="#carry">The machine as a carry system</a><a href="#left">Binary in blocks of four cells</a><a href="#right">The same count, kept in segments</a><a href="#halt">Where it could stop</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -522,6 +523,45 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 </script>
 
 </section>
+<section id="junkshapes">
+  <span class="eyebrow">Every dirty-stop shape</span>
+  <h2>The count condition, proved for every length</h2>
+<p>The section above derives that a dirty stop is dangerous exactly when the count sent by the last doubling block is not a power of 2. That is now a Lean theorem (kernel only) for any number of blocks. Behind the last doubling block, each block <code>000</code> or <code>010</code> passes half its visits on, rounded down; with 2<sup>j</sup> &le; c &lt; 2<sup>j+1</sup> the cascade crosses j of them and stops on the next one, and leaves them all <code>000</code> exactly when c = 2<sup>j</sup>. Only then is the next round kept off <code>011</code> at a dirty stop. Since c is even, one block between the doubling block and the stop (c = 2) is always safe, and every dirty stop seen so far is of that kind.</p>
+<div class="panel" id="js16Panel"><div class="controls">
+<label>blocks behind the doubler, j <select id="js16J"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>count c sent by the doubler <input id="js16C" type="range" min="2" max="16" step="2" value="6" style="width:220px" aria-label="count c"></label> <b id="js16CV">6</b>
+<label>tokens <input id="js16T" type="text" value="BA" size="8" spellcheck="false" aria-label="tokens of the round before, A or B"></label>
+</div>
+<div class="cap">The cells behind the round's last doubler: one block <code>0 a 0</code> per token of the round before (a = 1 for a <code>100</code> token B, 0 for a <code>000</code> token A), then a <code>0</code> and the <code>1</code> where the round before stopped.</div>
+<pre id="js16Out" style="font-size:14px;line-height:1.6;overflow-x:auto"></pre>
+<div id="js16Verdict" class="cap"></div></div>
+<script>
+(function(){
+const J=document.getElementById('js16J'),C=document.getElementById('js16C'),CV=document.getElementById('js16CV'),T=document.getElementById('js16T'),O=document.getElementById('js16Out'),V=document.getElementById('js16Verdict');
+function toks(j){let t=(T.value.toUpperCase().replace(/[^AB]/g,'')+'BBBBBB').slice(0,j);return t;}
+function draw(){
+ const j=+J.value; C.max=Math.max(4,1<<(j+2)); let c=+C.value; if(c>+C.max){c=+C.max;C.value=c;} CV.textContent=c;
+ const tk=toks(j); if(T.value.toUpperCase().replace(/[^AB]/g,'').length!==j) T.value=tk;
+ let cells=[]; for(const a of tk) cells.push(0,a==='B'?1:0,0); const P=cells.length; cells.push(0,1,0,0,0,0,0,0,0,0,0,0);
+ const before=cells.slice(); let pos=0,n=c,stop=-1,wrote=[];
+ for(let g=0;g<200;g++){
+  if(cells[pos]===0){cells[pos]=1;n--; if(n===0){stop=pos;break;} continue;}
+  if(cells[pos+2]===0){const b=(n%2===0)?1:0; cells[pos]=b;cells[pos+1]=0; wrote.push(b); n=Math.ceil(n/2); pos+=3; continue;}
+  break;}
+ const fmt=(a,mark)=>{let s='';for(let i=0;i<P+2;i++){if(i<P&&i%3===0)s+=' ';if(i===P)s+=' ';s+=(i===mark?'['+a[i]+']':a[i]);}return s+' …';};
+ O.textContent='round before   '+fmt(before,-1)+'\nthis round     '+fmt(cells,stop);
+ const lo=1<<j,hi=(1<<(j+1))-1; let v='Junk window for j = '+j+': c from '+lo+' to '+hi+'. ';
+ if(stop<0){v+='The round does not stop here (count left: '+n+').';}
+ else{const junk=cells[stop+1]===1; const nb=wrote.filter(x=>x).length;
+  if(!junk) v+='The round stops on a 0 followed by a 0: no junk.';
+  else if(nb===0) v+='<b>Junk, harmless:</b> every block it crossed is left 000, so the next round meets 0 0 1 1 and passes through 1011.';
+  else v+='<b>Junk, dangerous:</b> a block behind the doubler is left 100, so the next round can meet 0 1 1 (proved shapes: <code>zchain</code>, <code>zout_zero_iff</code>).';}
+ 
+ V.innerHTML=v;}
+[J,C,T].forEach(e=>e.addEventListener('input',draw)); draw();})();
+</script>
+
+</section>
 <section id="picture">
   <span class="eyebrow">The big picture</span>
   <h2>Two counters and a messenger</h2>
@@ -627,6 +667,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: exp/exp</b><p>Left of the start, the visited part of the tape grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.075). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.065).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tmrun 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- 1000000000 records 100000</code></div></div><div><b>A gap growing by 3</b><p>At the left records at 9.9&middot;10<sup>7</sup>, 1.4&middot;10<sup>8</sup>, 2.0&middot;10<sup>8</sup> and 2.7&middot;10<sup>8</sup> steps the longest gap shortly after the (1 0)^n stretch has 19, 22, 25 and 28 zeros. This gap is the lowest right-hand segment emptied out (all digits <code>000</code>) just after an overflow, and it gains one 3-cell digit per growth.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>c/rightgrow.c</code>; read off snapshots, not checked mechanically</div></div><div><b>The right half: a chain of counter segments</b><p>Right of the centre the tape is a chain of segments, each a binary counter with 3-cell digits (one of <code>100</code>, <code>010</code>, <code>001</code> for a one, depending on the segment, and <code>000</code> for a zero), least significant digit nearest the centre, separated by short markers such as <code>101</code> and <code>010 100</code>. The lowest segment changes on every round trip; a segment that overflows carries into the next one. At each growth of the left end the lowest segments are re-laid (one segment gains a digit and changes its phase). The right end grows at irregular values of T (974, 1277, 1405, 1903, ..., 8,360,447, 14,168,192), not at powers of 2. The rule for the re-laying has not been found.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>chain_stop</code>, <code>zout_zero_iff</code>, <code>one_block_safe</code>, <code>holdouts/1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---/lean/JunkShapes.lean</code></div></div><div><b>The count condition at a dirty stop, for every length</b><p>Behind the last doubling block, c visits with 2<sup>j</sup> &le; c &lt; 2<sup>j+1</sup> cross j blocks <code>0 a 0</code> and stop on the next block (dirty if it is <code>010</code>), leaving them all <code>000</code> exactly when c = 2<sup>j</sup>; with <code>fin_r0</code> and <code>dirty_next</code> the next round can meet <code>011</code> only if c is not 2<sup>j</sup>. A doubling block sends an even count, so a dirty stop one block behind it (all those seen so far) is safe.</p></div></div>
     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. In the carry system the question reads: does B ever come to stand in front of <code>0 1 1 1</code>, that is, is rule R1 ever applied in front of a 1? Answering it needs a description of the right half as numbers (which digits sit where when R1 fires), and that has not been found. The community tracker says this machine equals Beaver Math Olympiad problem 10, 'a seven-rule carry system' with rules proved in Rocq; we have not seen that statement, so we cannot say how its seven rules group our eight, nor what arithmetic form it gives the question. In the visit law the question is narrower and proved to be local (<code>halts_iff_right_end</code>): does some round's cascade meet <code>111</code> in its last cells, from two cells before the previous round's stop on? Left of that point the stream is always free of adjacent 1s. After the shift law (<code>lean/Shift.lean</code>) the question is narrower still. A halt needs a dirty stop whose block before it is met at F&minus;1, that is, a row ending in <code>100</code> and then only <code>000</code>s. For dirty stops inside the previous round's row, this means the last doubling block sent a count that is not a power of 2. Why it has been 2 at every dirty stop is the open point.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same tapes at another pace, whatever the states, as 5 other holdouts (listed on the explainer page).</p></div></div>
 </section>
