@@ -93,53 +93,64 @@ def fate : Nat → Nat → Nat
   | 0, u => u
   | f + 1, u => if u = 0 ∨ u = 5 then u else fate f (T3 u)
 
-/-- **The clean-up, counted.** With fuel above the rank, `cnt` E-sends take the block either to all zeros (`fate` 0)
-or to the pair `2 1` after `stp` more zero digits (`fate` 5). -/
-theorem cleanupN : ∀ (f u a n K : Nat) (R : Tape), rk u < f → 2 ≤ n → u < 3 ^ n → rk u ≤ K →
+theorem B_zero (a n K : Nat) (R : Tape) : B a n 0 K R = rep (a + n + K) zw R := by
+  simp only [B, blk_num_zero]; rw [rep_add, rep_add]
+
+theorem B_five (a n K : Nat) (R : Tape) (hn : 2 ≤ n) : B a n 5 K R = P a (n - 2 + K) R := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
+  have e5 : (5 : Nat) / 3 / 3 = 0 := rfl
+  simp only [B, P, num_succ, blk_cons, e5, blk_num_zero, Nat.add_sub_cancel]
+  rw [rep_add]
+
+/-- **The clean-up, counted.** If the clean-up of `u` stops within the fuel (`fate` is 0 or 5) and there are at least
+`stp` zero digits above the number, `cnt` E-sends take the block either to all zeros (`fate` 0) or to the pair `2 1`
+after `stp` more zero digits (`fate` 5). -/
+theorem cleanupN : ∀ (f u a n K : Nat) (R : Tape), 2 ≤ n → u < 3 ^ n → stp f u ≤ K → (fate f u = 0 ∨ fate f u = 5) →
     (fate f u = 0 ∧ Sends (List.replicate (cnt f u) .E) (B a n u K R) (rep (a + n + K) zw R)) ∨
-    (fate f u = 5 ∧ stp f u ≤ K ∧
-      Sends (List.replicate (cnt f u) .E) (B a n u K R) (P (a + stp f u) (n - 2 + (K - stp f u)) R))
-  | 0, _, _, _, _, _, h, _, _, _ => absurd h (Nat.not_lt_zero _)
-  | f + 1, u, a, n, K, R, hf, hn, hu, hK => by
+    (fate f u = 5 ∧ Sends (List.replicate (cnt f u) .E) (B a n u K R) (P (a + stp f u) (n - 2 + (K - stp f u)) R))
+  | 0, u, a, n, K, R, hn, _, _, hf => by
+    simp only [fate] at hf
+    rcases hf with rfl | rfl
+    · left; refine ⟨rfl, ?_⟩; rw [B_zero]; exact .nil _
+    · right; refine ⟨rfl, ?_⟩; simp only [stp, cnt, Nat.add_zero, Nat.sub_zero]; rw [B_five a n K R hn]; exact .nil _
+  | f + 1, u, a, n, K, R, hn, hu, hK, hf => by
     by_cases h0 : u = 0
-    · subst h0
-      left
+    · subst h0; left
       refine ⟨by simp [fate], ?_⟩
       have e1 : cnt (f + 1) 0 = 0 := by simp [cnt]
-      have : B a n 0 K R = rep (a + n + K) zw R := by
-        simp only [B, blk_num_zero]; rw [rep_add, rep_add]
-      rw [e1, this]; exact .nil _
+      rw [e1, B_zero]; exact .nil _
     by_cases h5 : u = 5
-    · subst h5
-      right
-      refine ⟨by simp [fate], by simp [stp], ?_⟩
+    · subst h5; right
+      refine ⟨by simp [fate], ?_⟩
       have e1 : cnt (f + 1) 5 = 0 := by simp [cnt]
       have e2 : stp (f + 1) 5 = 0 := by simp [stp]
-      rw [e1, e2]
-      have : B a n 5 K R = P (a + 0) (n - 2 + (K - 0)) R := by
-        obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-        have e5 : (5 : Nat) / 3 / 3 = 0 := rfl
-        simp only [B, P, num_succ, blk_cons, e5, blk_num_zero, Nat.add_sub_cancel, Nat.add_zero, Nat.sub_zero]
-        rw [rep_add]
-      rw [this]; exact .nil _
-    have hr := rk_lt u h0 h5
-    obtain ⟨K', rfl⟩ : ∃ K', K = K' + 1 := ⟨K - 1, by omega⟩
-    have hs := one_stepN a n u K' R hn hu
-    have hT : T3 u < 3 ^ n := (one_step a n u K' R hn hu).2
+      rw [e1, e2, Nat.add_zero, Nat.sub_zero, B_five a n K R hn]; exact .nil _
     have ec : cnt (f + 1) u = dc u + cnt f (T3 u) := by simp [cnt, h0, h5]
     have es : stp (f + 1) u = 1 + stp f (T3 u) := by simp [stp, h0, h5]
     have ef : fate (f + 1) u = fate f (T3 u) := by simp [fate, h0, h5]
+    rw [es] at hK; rw [ef] at hf
+    obtain ⟨K', rfl⟩ : ∃ K', K = K' + 1 := ⟨K - 1, by omega⟩
+    have hs := one_stepN a n u K' R hn hu
+    have hT : T3 u < 3 ^ n := (one_step a n u K' R hn hu).2
     rw [ec, es, ef]
-    rcases cleanupN f (T3 u) (a + 1) n K' R (by omega) hn hT (by omega) with ⟨hf0, h⟩ | ⟨hf5, hk, h⟩
+    rcases cleanupN f (T3 u) (a + 1) n K' R hn hT (by omega) hf with ⟨hf0, h⟩ | ⟨hf5, h⟩
     · left
       refine ⟨hf0, ?_⟩
       have e : a + 1 + n + K' = a + n + (K' + 1) := by omega
       rw [← e]; exact hs.rep_E h
     · right
-      refine ⟨hf5, by omega, ?_⟩
+      refine ⟨hf5, ?_⟩
       have e1 : a + 1 + stp f (T3 u) = a + (1 + stp f (T3 u)) := by omega
       have e2 : n - 2 + (K' - stp f (T3 u)) = n - 2 + (K' + 1 - (1 + stp f (T3 u))) := by omega
       rw [← e1, ← e2]; exact hs.rep_E h
+
+/-- Zero digits above a number can be counted as digits of it. -/
+theorem blk_num_split (v : Nat) (T : Tape) : ∀ n j, v < 3 ^ n → blk (num (n + j) v) T = blk (num n v) (rep j zw T)
+  | n, 0, _ => rfl
+  | n, j + 1, h => by
+    have h' : v < 3 ^ (n + j) := Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right (by decide) (by omega))
+    rw [show n + (j + 1) = (n + j) + 1 by omega, ← blk_num_ext (n + j) v T h', blk_num_split v (app zw T) n j h,
+      rep_app_comm]
 
 /-- The pair `2 1` crosses `K` zero digits in `K` E-sends. -/
 theorem travelN (R : Tape) : ∀ K a, Sends (List.replicate K .E) (P a K R) (P (a + K) 0 R)
