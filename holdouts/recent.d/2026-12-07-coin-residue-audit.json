@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "negative",
+ "title": "Coin-machine residue audit: none of the nine far residues is computable by modular powering",
+ "text": "For nine machines whose next halting decision is a residue far away, the core map proved in Lean was tested for a fixed branch (which would make the residue computable by modular exponentiation). In all nine the map is a full shift on its branch digits: for every t tested, the branch word of length t is a function of the start mod Q^t and every word occurs equally often, so a decision t steps away depends on the start mod Q^t and on nothing smaller, with t between 10^770 and 2^399,946 (and 3.8*10^11 events for 1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC, whose Lean event map fires 35 different cases between run-outs: the 5 December note that its branch is fixed there was wrong). No machine is decided. tools/coin-audit/.",
+ "rests": "computation (tools/coin-audit/audit.py, exact over all residues; a negative screen, not a proof)",
+ "machines": [
+  "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA",
+  "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE",
+  "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE",
+  "1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA",
+  "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA",
+  "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC",
+  "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE",
+  "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA",
+  "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC"
+ ]
+}
