@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 6 December 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -150,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The four turns at a wall</h3>
         <p>With an unknown tape and a block <code>(10)^(n+4)</code> in place of the blank tape left of the left-end word, the first three turns at the left end are unchanged (same step counts, the block untouched); the fourth shortens the block by one <code>10</code> and hands over in state A instead of B. So walls turn passes like the left end, but the cycle of a zone behind a wall has a different pass sequence, not yet worked out.</p>
         <p class="where"><code>wturn0_gen</code>&ndash;<code>wturn3_gen</code>, <code>lean/Cycle.lean</code> (from <code>py/gen_cycle.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>One whole cycle of a zone behind a wall</h3>
+        <p>At the start of pass R2 the zone right of a wall has the left end <code>H W n a b</code> (any tape <code>W</code>, counter <code>(10)^n</code>, the wall <code>1 1</code>, first block <code>a</code>, second block <code>b</code>). It cycles through the four passes R2, L2, R3, L3, with one new glue (L3 to R2) and two turns at the wall: from <code>H W (n+1) (a+3) (b+1)</code> and bulk pairs <code>(p+3, q+2)</code> it reaches <code>H W n (a+2) (b+3)</code> and pairs <code>(p+1, q+4)</code>, never reading <code>W</code>. With the right end <code>(10)^(c+4) 1</code> both right turns are proved too, so that instance assumes nothing.</p>
+        <p class="where"><code>wall_cycle</code>, <code>wall_example</code>, <code>lean/WallCycle.lean</code> (from <code>py/gen_wallcycle.py</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -255,12 +260,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Traced on a made-up start with an odd block of one <code>10</code>: a wall sits between its counter block on the left and the first block of its zone; while it is the innermost wall both lose one per cycle of the zone; a wall born inside its zone freezes it (here for 350,000 steps); it dies when one of the two runs out, and its zone merges back. In the blank-tape run there are 0 to 8 wall-like marks at a time up to 2&times;10<sup>10</sup> steps (a rough count of the nesting depth).</p>
         <p class="where"><code>py/zone_trace.py</code> (README example), <code>c/walls.c</code>; README, Walls</p>
       </div>
+      <div class="card">
+        <h3>Birth and death of a wall</h3>
+        <p>A wall is born when the left-end cycle brings the <code>p</code> of an R1 pair down to 0 or 1: with R1 pairs <code>(x, y)</code>, <code>(P, q)</code>, <code>(z, w)</code> the new zone's anchor is <code>n = y &minus; 1 + P</code>, <code>a = q &minus; 4 + P</code>, <code>b = z &minus; 12 &minus; P</code> (18 random starts, all matching). When the counter or the first block runs out, the next left-end anchor is a valid start of pass R1 with all pairs in R1 form: the whole life of the wall fits inside one cycle of the enclosing zone.</p>
+        <p class="where"><code>py/wall_birth.py</code>; README, The zone behind a wall</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (7 December 2026).</b> One whole cycle is proved for a zone bounded by the left end (no merger inside, right end as hypotheses), and the four turns at a wall are proved, but the fourth hands over in a different state, so a zone behind a wall cycles through a different pass sequence. Work out that sequence and prove it like <code>cycle_drift</code>; state the birth of a wall from a merger and its death (one of its two neighbouring blocks running out) as symbolic rules; then argue by induction over nested zones that no pass in state A reaches a <code>1 1</code> from the left. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB.</p>
+        <p>Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (7 December 2026).</b> One whole cycle is proved for a zone bounded by the left end and for a zone behind a wall (pass sequence R2 L2 R3 L3); traced runs give the birth of a wall (an R1 pair with <code>p</code> = 0 or 1, counter, first and second block <code>y &minus; 1 + P</code>, <code>q &minus; 4 + P</code>, <code>z &minus; 12 &minus; P</code>) and its death (the enclosing zone resumes at a valid R1 start). Prove birth and death as Lean lemmas over lists of pairs, do the same for a wall born inside a wall zone, then argue by induction over nested zones that no pass in state A reaches a <code>1 1</code> from the left. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB.</p>
       </div>
     </div>
   </section>

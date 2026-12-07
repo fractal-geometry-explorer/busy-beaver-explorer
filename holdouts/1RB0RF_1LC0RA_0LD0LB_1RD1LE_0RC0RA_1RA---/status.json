@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 6 December 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open.</b> A long bouncer over a 1010… background growing to the right (fastest of the batch), with a nearly frozen left end that is reached rarely and grows by single cells; defects (00, 11) sit in the background; open.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 12 shift rules of the sweeps, and one whole cycle between two visits of the left end, for any bulk without a merger (the right end as hypotheses, discharged for one right-end shape); the rest of the description below is observation of the run, marked as such."
@@ -167,9 +167,21 @@
    "where": "<code>py/zone_trace.py</code> (README example), <code>c/walls.c</code>; README, Walls"
   },
   {
+   "level": "kernel",
+   "title": "One whole cycle of a zone behind a wall",
+   "text": "At the start of pass R2 the zone right of a wall has the left end <code>H W n a b</code> (any tape <code>W</code>, counter <code>(10)^n</code>, the wall <code>1 1</code>, first block <code>a</code>, second block <code>b</code>). It cycles through the four passes R2, L2, R3, L3, with one new glue (L3 to R2) and two turns at the wall: from <code>H W (n+1) (a+3) (b+1)</code> and bulk pairs <code>(p+3, q+2)</code> it reaches <code>H W n (a+2) (b+3)</code> and pairs <code>(p+1, q+4)</code>, never reading <code>W</code>. With the right end <code>(10)^(c+4) 1</code> both right turns are proved too, so that instance assumes nothing.",
+   "where": "<code>wall_cycle</code>, <code>wall_example</code>, <code>lean/WallCycle.lean</code> (from <code>py/gen_wallcycle.py</code>)"
+  },
+  {
+   "level": "heuristic",
+   "title": "Birth and death of a wall",
+   "text": "A wall is born when the left-end cycle brings the <code>p</code> of an R1 pair down to 0 or 1: with R1 pairs <code>(x, y)</code>, <code>(P, q)</code>, <code>(z, w)</code> the new zone's anchor is <code>n = y &minus; 1 + P</code>, <code>a = q &minus; 4 + P</code>, <code>b = z &minus; 12 &minus; P</code> (18 random starts, all matching). When the counter or the first block runs out, the next left-end anchor is a valid start of pass R1 with all pairs in R1 form: the whole life of the wall fits inside one cycle of the enclosing zone.",
+   "where": "<code>py/wall_birth.py</code>; README, The zone behind a wall"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (7 December 2026).</b> One whole cycle is proved for a zone bounded by the left end (no merger inside, right end as hypotheses), and the four turns at a wall are proved, but the fourth hands over in a different state, so a zone behind a wall cycles through a different pass sequence. Work out that sequence and prove it like <code>cycle_drift</code>; state the birth of a wall from a merger and its death (one of its two neighbouring blocks running out) as symbolic rules; then argue by induction over nested zones that no pass in state A reaches a <code>1 1</code> from the left. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB.",
+   "text": "Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (7 December 2026).</b> One whole cycle is proved for a zone bounded by the left end and for a zone behind a wall (pass sequence R2 L2 R3 L3); traced runs give the birth of a wall (an R1 pair with <code>p</code> = 0 or 1, counter, first and second block <code>y &minus; 1 + P</code>, <code>q &minus; 4 + P</code>, <code>z &minus; 12 &minus; P</code>) and its death (the enclosing zone resumes at a valid R1 start). Prove birth and death as Lean lemmas over lists of pairs, do the same for a wall born inside a wall zone, then argue by induction over nested zones that no pass in state A reaches a <code>1 1</code> from the left. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB.",
    "where": ""
   },
   {
