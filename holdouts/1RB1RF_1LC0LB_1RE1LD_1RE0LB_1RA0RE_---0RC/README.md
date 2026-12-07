@@ -259,8 +259,20 @@ it removes a word at 7 of the 81 phases, from a 4-word counter at 1 of 27, and *
 1 to 60 digits under all 36 values of t, always ends clean or with exactly one travelling `2 1`. So, in the model, the
 run from w = 317 on is a fixed finite set of local events repeated forever: the E-mode closed form, a clean-up that
 is clean or sends one `2 1`, its walk across the zero run (time margin grows every epoch), and an absorption that
-keeps the 3-word counter. That is the shape of a non-halting proof; the pieces still to prove are the clean-up for
-all digit strings (a carry automaton with one early burst of A-sends) and the 9 arrival cases.
+keeps the 3-word counter. That is the shape of a non-halting proof.
+
+**The clean-up for every digit string** (`py/cleanup_closure.py`, a finite check). (1) For all 36 values of t the
+window makes all its A-sends (0, 8, 16, 32 or 40 of them) before its first E-send, and whenever a send comes back,
+window cell 62 holds 1, so a return in B and a return in D act alike: the window never depends on the block. (2) An
+A-send adds 1 to the block's number (all strings to 9 digits; a run of 2s is crossed uniformly, 1110 → 1101 in
+state A, and restored to 0110 on the way back). (3) E-sends on `0^a X D`, with D an arbitrary row of digits not yet
+touched: starting from X empty, the fronts X reachable form a closed set of 36 words strings (at most 5 words:
+`1`, `2`, `h`, `21`, `h101`, `20001`, ...), every send comes back in B or D, and the head never crosses an internal
+run of three zero words rightwards (which justifies cutting such runs to three, and runs of uniformly crossed 2s to
+four). (4) Once D is all zeros, 35 of the fronts clear and `21` moves up one word per send. So the clean-up after
+every transient ends with a clean block or with exactly one travelling `2 1`, for every width. Left for a proof:
+these four checks in Lean (they are finite), the closed form (E-mode's 243-bounce cycle and L's 3·2^w law), the
+travel-time margin, and the end counter's cycle and 9 arrival cases.
 
 **What this changes.** `nonhalting_of_transients` cannot be used: its hypothesis fails at w = 36 (in the model). A
 non-halting proof now needs (1) the closed form above in Lean (the E-mode odometer and L's law), (2) the clean-up as a
