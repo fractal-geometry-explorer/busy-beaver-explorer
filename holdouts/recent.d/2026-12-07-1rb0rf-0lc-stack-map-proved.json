@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "reduction",
+ "title": "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA: the whole stack map proved, halts iff its orbit from A(103) stops",
+ "text": "Lean now proves every round of the stack map for every size (<code>lean/Orbit.lean</code>): A(a) odd &rarr; A((3a+5)/2), A(a) even &rarr; S(a/2&minus;1; a/2), a push for odd a, and for even a one sweep over the stack in pairs with four ends, two of them a drain back to the left end and two an absorb phase, each computed from the numbers of 01 and 0111 words left behind. Small shapes the rounds do not cover are stepped raw, so the halts-iff needs no assumption: the machine halts from blank tape if and only if the orbit from A(103) stops, which is a run of pushes starting with a + 3 a power of two. The proved map, run on the GMP engine, went 6,841,280 rounds (numbers of 1.87 million bits, more than 10<sup>563,000</sup> machine steps) without a halt.",
+ "rests": "kernel",
+ "machines": ["1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"]
+}

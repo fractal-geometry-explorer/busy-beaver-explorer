@@ -811,6 +811,28 @@
    "evidence": "Exact runs through 3, 3 and 28 epochs; heuristically each epoch halts with chance 1/5, 1/3, and the third about 10^-4 overall."
   },
   {
+   "tier": "orbit",
+   "title": "A push run starts at a + 3 = 2^m",
+   "lead": [],
+   "machines": [
+    "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"
+   ],
+   "condition": "The orbit of the stack map next from A(103) stops: it reaches S(1; c, ...), the end of a run of pushes a -> (a - 3)/2 that started with a + 3 a power of two, or A(0). (A small shape the proved rounds do not cover would be stepped one machine step at a time; the orbit has met none.)",
+   "proved": "halts_iff in lean/Orbit.lean (kernel): every round of the map for all sizes (push, the sweep over the stack in pairs with its four ends), small shapes stepped raw.",
+   "evidence": "6,841,280 rounds on the GMP engine (numbers of 1,873,174 bits, more than 10^563,000 machine steps), no halt and no raw step."
+  },
+  {
+   "tier": "orbit",
+   "title": "DeepMind's map reaches A(a, a)",
+   "lead": [],
+   "machines": [
+    "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC"
+   ],
+   "condition": "The orbit of DeepMind's map from A(2, 0) reaches some A(a, a) (equivalently, the block lists of the fitted map meet [k, k]).",
+   "proved": "deepmind_halts_iff in lean/DMMap.lean (kernel, core Lean).",
+   "evidence": "3·10^9 iterations of the map from A(2, 0), no A(a, a); the counters end at 1,357 and 2,198 bits."
+  },
+  {
    "tier": "nearly",
    "title": "Translated counters: the higher level",
    "lead": [
@@ -857,12 +879,10 @@
    "title": "A fitted map to prove",
    "lead": [],
    "machines": [
-    "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC",
-    "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA",
-    "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"
+    "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"
    ],
-   "condition": "Missing: a proof of the round map, which is fitted from runs. With it the first halts iff the orbit of [1, 1, 1] meets [k, k], the second iff a run of odd rounds starts with x0 + 3 a power of two, the third iff a run of pushes starts with a + 3 a power of two.",
-   "proved": "Parts of each map (Lean): the start, the halting shapes, the odd branch."
+   "condition": "Missing: a proof of the round map, which is fitted from runs. With it the machine halts iff a run of odd rounds starts with x0 + 3 a power of two.",
+   "proved": "Parts of the map (Lean): the start, the halting shapes, the drains."
   },
   {
    "tier": "nearly",
