@@ -7,6 +7,10 @@ the passes R1, L1 and R2 still go through it (two local lemmas, `bl1` and `br2`,
 neighbour), and pass L2 turns at it (`bturn`): a wall is born, with counter y, first block Q and second block z + 2.
 The zone right of it pairs its blocks one block later than before (`repair`).
 
+`birth_one` and `birth_two` do the same for a pair with first block 1 (L3 turns) and 2 (L4 turns); `slow3`, `slow4`
+and `slow5` take a pair with first block 3, 4 or 5 through a whole cycle (it comes back 2 less), with local lemmas
+found by `slow_chain`.
+
 usage: python3 py/gen_birth.py lean/Birth.lean
 """
 import os
@@ -14,8 +18,9 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools', 'py'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bbtools.symtm import prove, tokens, left_term, Ctx  # noqa: E402
+from bbtools.symtm import prove, tokens, left_term, right_term, Ctx, Config, Rep, run, TouchContext  # noqa: E402
 from gen_cycle import S, m, lchain, rchain  # noqa: E402
+from gen_wallcycle import strip_unroll  # noqa: E402
 
 S7 = '0010101'
 F21 = '(fun pq : Nat × Nat => (pq.1 + 2, pq.2 + 1))'
@@ -181,7 +186,7 @@ theorem birth (a b x y Q z w : Nat) (A vs : List (Nat × Nat)) (R0 R1 R2 : Tape)
 
 end H118323
 """]
-    out[-1] = out[-1].replace('end H118323', part_one() + '\nend H118323')
+    out[-1] = out[-1].replace('end H118323', part_one() + part_two() + slow_common() + ''.join(part_slow(P) for P in (3, 4, 5)) + '\nend H118323')
     open(path, 'w').write('\n'.join(out))
 
 
@@ -341,6 +346,424 @@ theorem birth_one (a b x y Q z w : Nat) (A vs : List (Nat × Nat)) (R0 R1 R2 R3 
   rw [repair_R4_R2] at fin
   exact ⟨_, fin⟩
 """
+
+
+def rt(s):
+    return right_term(tokens(s))
+
+
+def part_two():
+    """A bad pair with first block 2: passes R1 to R4 go through, L4 turns at it."""
+    g = [prove(m, 'bl1t_gen', 'Y 0 1 0 0 1 0 (10)^x+5 (01)^y+4 0 0 1 0 1 0 1 0 (01)^Q+3 B> 0 T',
+               'Y B> 0 0 0 1 0 1 0 (10)^x+3 1 0 0 1 (01)^y+3 0 0 1 0 1 0 1 0 0 1 (01)^Q+3 T'),
+         prove(m, 'br2t_gen', 'L A> (10)^x+3 1 0 0 1 (01)^y+3 0 0 1 0 1 0 1 0 0 1 (01)^Q+3 0 0 1 0 1 0 T',
+               'L (01)^x+3 0 0 1 0 1 (01)^y+3 0 0 1 0 1 0 0 1 0 1 (01)^Q+3 0 0 1 0 1 A> T'),
+         prove(m, 'bl2t_gen', 'Y 0 1 0 0 1 0 1 (01)^x+3 0 0 1 0 1 (01)^y+3 0 0 1 0 1 0 0 1 0 1 (01)^Q+2 B> 0 T',
+               'Y B> 0 0 0 1 0 1 0 1 (01)^x+2 0 0 1 0 1 0 1 (01)^y+2 0 0 1 0 1 0 0 1 0 1 0 1 (01)^Q+2 T'),
+         prove(m, 'br3t_gen', 'L F> (01)^x+2 0 0 1 0 1 0 1 (01)^y+2 0 0 1 0 1 0 0 1 0 1 0 1 (01)^Q+2 0 0 1 0 1 0 1 T',
+               'L (10)^x+2 0 1 0 1 0 1 0 1 (01)^y+2 0 0 1 0 0 1 0 1 0 1 0 1 (01)^Q+2 0 0 1 0 1 0 F> T'),
+         prove(m, 'bl3t_gen', 'Y 0 1 0 0 1 0 1 0 (10)^x+2 0 1 0 1 0 1 0 1 (01)^y+2 0 0 1 0 0 1 0 1 0 1 0 1 (01)^Q+1 B> 0 T',
+               'Y B> 0 0 0 1 0 1 0 1 0 (10)^x 1 0 0 1 0 1 0 1 0 1 0 1 (01)^y+1 0 0 1 0 0 1 0 1 0 1 0 1 0 1 (01)^Q+1 T'),
+         prove(m, 'br4t_gen', 'L A> (10)^x 1 0 0 1 0 1 0 1 0 1 0 1 (01)^y+1 0 0 1 0 0 1 0 1 0 1 0 1 0 1 (01)^Q+1 0 0 1 0 1 0 1 0 T',
+               'L (01)^x 0 0 1 0 1 0 1 0 1 0 1 0 1 (01)^y+1 0 0 0 1 0 1 0 1 0 1 0 1 0 1 (01)^Q+1 0 0 1 0 1 0 1 A> T'),
+         prove(m, 'bturnt_gen', 'L (01)^x 0 0 1 0 1 0 1 0 1 0 1 0 1 (01)^y+1 0 0 0 1 0 1 0 1 0 1 0 1 0 1 (01)^Q B> 0 0 0 (10)^z+10 0 1 0 1 0 T',
+               'L (01)^x 0 0 1 0 1 0 1 0 1 0 1 0 1 (01)^y+1 1 0 0 1 0 1 0 1 0 1 0 1 0 1 0 (10)^Q 0 1 0 (10)^z+10 0 1 0 1 A> T')]
+    texts = [t for t, _ in g]
+    fin = g[6][1]
+    BL2 = lt('L (01)^x+3 0 0 1 0 1 (01)^y+3 0 0 1 0 1 0 0 1 0 1 (01)^Q+2')
+    BL3 = lt('L (10)^x+2 0 1 0 1 0 1 0 1 (01)^y+2 0 0 1 0 0 1 0 1 0 1 0 1 (01)^Q+1')
+    BL4 = lt('L (01)^x 0 0 1 0 1 0 1 0 1 0 1 0 1 (01)^y+1 0 0 0 1 0 1 0 1 0 1 0 1 0 1 (01)^Q')
+    BW = lt('L (01)^x 0 0 1 0 1 0 1 0 1 0 1 0 1 0')
+    X1 = rt('(10)^x+3 1 0 0 1 (01)^y+3 0 0 1 0 1 0 1 0 0 1 (01)^Q+3 T')
+    X2 = rt('(01)^x+2 0 0 1 0 1 0 1 (01)^y+2 0 0 1 0 1 0 0 1 0 1 0 1 (01)^Q+2 T')
+    X3 = rt('(10)^x 1 0 0 1 0 1 0 1 0 1 0 1 (01)^y+1 0 0 1 0 0 1 0 1 0 1 0 1 0 1 (01)^Q+1 T')
+    F46 = '(fun pq : Nat × Nat => (pq.1 + 4, pq.2 + 6))'
+    V = '((z + 6, w) :: vs)'
+    VR4 = f'{V}.map {F11}'
+    VR3 = f'({VR4}).map {F21}'
+    VR2 = f'({VR3}).map {F11}'
+    VR1 = f'({VR2}).map {F21}'
+    AR4 = f'A.map {F11}'
+    AR3 = f'({AR4}).map {F21}'
+    AR2 = f'({AR3}).map {F11}'
+    AR1 = f'({AR2}).map {F21}'
+    LR2 = lchain(S['R2L2'], 'K1 a b')
+    LR3 = lchain(S['R3L3'], 'K2 a b')
+    LR4 = lchain(S['R4L4'], 'K3 a b')
+    T2 = f'inL_R2 ({VR2}) R1'
+    T3 = f'inL_R3 ({VR3}) R2'
+    T4 = f'inL_R4 ({VR4}) R3'
+    TW = f'rep (w + 5) [true, false] (cons false (inL_R1 (vs.map {F46}) R4))'
+    s12, s23, s34 = S['L1R2'], S['L2R3'], S['L3R4']
+    s21, s32, s43 = S['R2L2'], S['R3L3'], S['R4L4']
+    L1A = f'inL_L1 ({AR2}).reverse (K0 a b)'
+    L2A = f'inL_L2 ({AR3}).reverse (K1 a b)'
+    L3A = f'inL_L3 ({AR4}).reverse (K2 a b)'
+    O2 = f'outL_R2 ({AR2}) ({LR2})'
+    O3 = f'outL_R3 ({AR3}) ({LR3})'
+    O4 = f'outL_R4 ({AR4}) ({LR4})'
+    return '\n'.join(texts) + f"""
+/-! ## A bad pair with first block 2
+
+It goes through passes R1 to R4 (`bl1t`, `br2t`, `bl2t`, `br3t`, `bl3t`, `br4t`), and pass L4 turns at it
+(`bturnt`); the head runs on into the first pair right of it, where the zone behind the new wall starts. -/
+
+def BL1t (x y Q : Nat) (Y : Tape) : Tape :=
+  rep (Q + 3) [true, false] (rep 2 [false, true] (cons false (cons true (cons false (cons false (out_R1 (x + 5) (y + 4) (cons true (cons false Y))))))))
+
+def X1t (x y Q : Nat) (T : Tape) : Tape := {X1}
+
+def BL2t (x y Q : Nat) (L : Tape) : Tape := {BL2}
+
+def X2t (x y Q : Nat) (T : Tape) : Tape := {X2}
+
+def BL3t (x y Q : Nat) (L : Tape) : Tape := {BL3}
+
+def X3t (x y Q : Nat) (T : Tape) : Tape := {X3}
+
+def BL4t (x y Q : Nat) (L : Tape) : Tape := {BL4}
+
+def BWt (x : Nat) (L : Tape) : Tape := {BW}
+
+def BHt (x y Q z : Nat) (L : Tape) : Tape := {left_term(fin.left)}
+
+theorem bl1t (x y Q : Nat) (Y T : Tape) :
+    ∃ k, steps k ⟨BL1t x y Q Y, cons false T, .B⟩ = some ⟨Y, cons false ({rchain(s12, 'X1t x y Q T')}), .B⟩ :=
+  ⟨_, bl1t_gen Q x y Y T⟩
+
+theorem br2t (x y Q : Nat) (L T : Tape) :
+    ∃ k, steps k ⟨U_R2 L, X1t x y Q ({rchain(s12, 'T')}), .A⟩ = some ⟨U_R2 ({lchain(s21, 'BL2t x y Q L')}), T, .A⟩ :=
+  ⟨_, br2t_gen Q x y L T⟩
+
+theorem bl2t (x y Q : Nat) (Y T : Tape) :
+    ∃ k, steps k ⟨BL2t x y Q ({lchain(s21, 'Y')}), cons false T, .B⟩ = some ⟨Y, cons false ({rchain(s23, 'X2t x y Q T')}), .B⟩ :=
+  ⟨_, bl2t_gen Q x y Y T⟩
+
+theorem br3t (x y Q : Nat) (L T : Tape) :
+    ∃ k, steps k ⟨U_R3 L, X2t x y Q ({rchain(s23, 'T')}), .F⟩ = some ⟨U_R3 ({lchain(s32, 'BL3t x y Q L')}), T, .F⟩ :=
+  ⟨_, br3t_gen Q x y L T⟩
+
+theorem bl3t (x y Q : Nat) (Y T : Tape) :
+    ∃ k, steps k ⟨BL3t x y Q ({lchain(s32, 'Y')}), cons false T, .B⟩ = some ⟨Y, cons false ({rchain(s34, 'X3t x y Q T')}), .B⟩ :=
+  ⟨_, bl3t_gen Q x y Y T⟩
+
+theorem br4t (x y Q : Nat) (L T : Tape) :
+    ∃ k, steps k ⟨U_R4 L, X3t x y Q ({rchain(s34, 'T')}), .A⟩ = some ⟨U_R4 ({lchain(s43, 'BL4t x y Q L')}), T, .A⟩ :=
+  ⟨_, br4t_gen Q x y L T⟩
+
+theorem BHt_H (x y Q z : Nat) (L : Tape) : BHt x y Q z L = H (BWt x L) y (Q + 2) z := by
+{ROT}
+  simp only [BHt, H, BWt, rot, rep_succ, app_cons, app_nil]
+
+theorem bturnt (x y Q z : Nat) (L T : Tape) :
+    ∃ k, steps k ⟨BL4t x y Q L, cons false (cons false (cons false (rep (z + 10) [true, false] (cons false (cons true (cons false (cons true (cons false T)))))))), .B⟩
+      = some ⟨U_R2 (H (BWt x L) y (Q + 2) z), T, .A⟩ := by
+  rw [← BHt_H]
+  exact ⟨_, bturnt_gen Q x y z L T⟩
+
+/-- The pairs right of the new wall (R1 form before, R2 form after), read one block later. -/
+def repair1 : Nat → List (Nat × Nat) → List (Nat × Nat)
+  | _, [] => []
+  | w, (u, v) :: r => (w + 4, u + 3) :: repair1 v r
+
+theorem repair_R1_R2 : ∀ (vs : List (Nat × Nat)) (w : Nat) (R : Tape),
+    rep (w + 5) [true, false] (cons false (inL_R1 (vs.map {F46}) R))
+      = inL_R2 (repair1 w vs) (rep (lastq w vs + 5) [true, false] (cons false R))
+  | [], _, _ => rfl
+  | (u, v) :: r, w, R => by
+{ROT4}
+    have ih := repair_R1_R2 r v R
+    simp only [List.map_cons, inL_R1, in_R1, repair1, lastq, inL_R2, in_R2] at ih ⊢
+    rw [← ih]
+    simp only [rot, rep_succ, app_cons, app_nil]
+
+/-- The birth of a wall from a pair with first block 2, from the start of a left-end cycle to the first start of
+pass R2 behind the new wall, with the four right turns as hypotheses (as in `cycle`). -/
+theorem birth_two (a b x y Q z w : Nat) (A vs : List (Nat × Nat)) (R0 R1 R2 R3 R4 : Tape) (k1 k2 k3 k4 : Nat)
+    (h1 : ∀ t, steps k1 ⟨U_R1 (cons true (cons false (t))), R0, .B⟩ = some ⟨t, cons false ({rchain(s12, 'R1')}), .B⟩)
+    (h2 : ∀ t, steps k2 ⟨U_R2 ({lchain(s21, 't')}), R1, .A⟩ = some ⟨t, cons false ({rchain(s23, 'R2')}), .B⟩)
+    (h3 : ∀ t, steps k3 ⟨U_R3 ({lchain(s32, 't')}), R2, .F⟩ = some ⟨t, cons false ({rchain(s34, 'R3')}), .B⟩)
+    (h4 : ∀ t, steps k4 ⟨U_R4 ({lchain(s43, 't')}), R3, .A⟩ = some ⟨t, cons false (cons false (cons false (R4))), .B⟩) :
+    ∃ k, steps k ⟨U_R1 (G (a + 1) b), inL_R1 ({AR1} ++ (x + 5, y + 4) :: (2, Q + 4) :: {VR1}) R0, .B⟩
+      = some ⟨U_R2 (H (BWt x ({O4})) y (Q + 2) z),
+          inL_R2 (repair1 w vs) (rep (lastq w vs + 5) [true, false] (cons false R4)), .A⟩ := by
+  have e1 := pass_R1 ({AR1} ++ (x + 5, y + 4) :: (2, Q + 4) :: {VR1}) (G (a + 1) b) R0
+  have q1 : outL_R1 ({AR1} ++ (x + 5, y + 4) :: (2, Q + 4) :: {VR1}) (G (a + 1) b)
+      = outL_R1 ({VR1}) (cons true (cons false (BL1t x y Q ({L1A})))) := by
+    rw [outL_R1_append, G_K0, glueL_R1_L1]; rfl
+  rw [q1, glueL_R1_L1] at e1
+  have e2 := h1 (inL_L1 ({VR2}).reverse (BL1t x y Q ({L1A})))
+  have e3 := pass_L1 ({VR2}).reverse (BL1t x y Q ({L1A})) ({rchain(s12, 'R1')})
+  rw [glueL_L1_R2, List.reverse_reverse] at e3
+  obtain ⟨k4, e4⟩ := bl1t x y Q ({L1A}) ({rchain(s12, T2)})
+  have e5 := pass_L1 ({AR2}).reverse (K0 a b) ({rchain(s12, 'X1t x y Q (' + rchain(s12, T2) + ')')})
+  rw [glueL_L1_R2, List.reverse_reverse] at e5
+  obtain ⟨k6, e6⟩ := lturn0 a b (inL_R2 ({AR2}) (X1t x y Q ({rchain(s12, T2)})))
+  have e7 := pass_R2 ({AR2}) ({LR2}) (X1t x y Q ({rchain(s12, T2)}))
+  obtain ⟨k8, e8⟩ := br2t x y Q ({O2}) ({T2})
+  have e9 := pass_R2 ({VR2}) ({lchain(s21, 'BL2t x y Q (' + O2 + ')')}) R1
+  rw [glueL_R2_L2 ({VR3})] at e9
+  have e10 := h2 (inL_L2 ({VR3}).reverse (BL2t x y Q ({O2})))
+  have e11 := pass_L2 ({VR3}).reverse (BL2t x y Q ({O2})) ({rchain(s23, 'R2')})
+  rw [glueL_L2_R3, List.reverse_reverse] at e11
+  obtain ⟨k12, e12⟩ := bl2t x y Q ({L2A}) ({rchain(s23, T3)})
+  rw [← glueL_R2_L2 ({AR3})] at e12
+  have e13 := pass_L2 ({AR3}).reverse (K1 a b) ({rchain(s23, 'X2t x y Q (' + rchain(s23, T3) + ')')})
+  rw [glueL_L2_R3, List.reverse_reverse] at e13
+  obtain ⟨k14, e14⟩ := lturn1 a b (inL_R3 ({AR3}) (X2t x y Q ({rchain(s23, T3)})))
+  have e15 := pass_R3 ({AR3}) ({LR3}) (X2t x y Q ({rchain(s23, T3)}))
+  obtain ⟨k16, e16⟩ := br3t x y Q ({O3}) ({T3})
+  have e17 := pass_R3 ({VR3}) ({lchain(s32, 'BL3t x y Q (' + O3 + ')')}) R2
+  rw [glueL_R3_L3 ({VR4})] at e17
+  have e18 := h3 (inL_L3 ({VR4}).reverse (BL3t x y Q ({O3})))
+  have e19 := pass_L3 ({VR4}).reverse (BL3t x y Q ({O3})) ({rchain(s34, 'R3')})
+  rw [glueL_L3_R4, List.reverse_reverse] at e19
+  obtain ⟨k20, e20⟩ := bl3t x y Q ({L3A}) ({rchain(s34, T4)})
+  rw [← glueL_R3_L3 ({AR4})] at e20
+  have e21 := pass_L3 ({AR4}).reverse (K2 a b) ({rchain(s34, 'X3t x y Q (' + rchain(s34, T4) + ')')})
+  rw [glueL_L3_R4, List.reverse_reverse] at e21
+  obtain ⟨k22, e22⟩ := lturn2 a b (inL_R4 ({AR4}) (X3t x y Q ({rchain(s34, T4)})))
+  have e23 := pass_R4 ({AR4}) ({LR4}) (X3t x y Q ({rchain(s34, T4)}))
+  obtain ⟨k24, e24⟩ := br4t x y Q ({O4}) ({T4})
+  have e25 := pass_R4 ({VR4}) ({lchain(s43, 'BL4t x y Q (' + O4 + ')')}) R3
+  rw [glueL_R4_L4 {V}] at e25
+  have e26 := h4 (inL_L4 {V}.reverse (BL4t x y Q ({O4})))
+  have e27 := pass_L4 {V}.reverse (BL4t x y Q ({O4})) (cons false (cons false R4))
+  rw [glueL_L4_R1, List.map_reverse, List.reverse_reverse] at e27
+  have q27 : inL_R1 ({V}.map {F46}) R4
+      = rep (z + 10) [true, false] (cons false (cons true (cons false (cons true (cons false ({TW})))))) := rfl
+  rw [q27] at e27
+  obtain ⟨k28, e28⟩ := bturnt x y Q z ({O4}) ({TW})
+  have fin := steps_seq trans e1 (steps_seq trans e2 (steps_seq trans e3 (steps_seq trans e4
+    (steps_seq trans e5 (steps_seq trans e6 (steps_seq trans e7 (steps_seq trans e8
+    (steps_seq trans e9 (steps_seq trans e10 (steps_seq trans e11 (steps_seq trans e12
+    (steps_seq trans e13 (steps_seq trans e14 (steps_seq trans e15 (steps_seq trans e16
+    (steps_seq trans e17 (steps_seq trans e18 (steps_seq trans e19 (steps_seq trans e20
+    (steps_seq trans e21 (steps_seq trans e22 (steps_seq trans e23 (steps_seq trans e24
+    (steps_seq trans e25 (steps_seq trans e26 (steps_seq trans e27 e28))))))))))))))))))))))))))
+  rw [repair_R1_R2] at fin
+  exact ⟨_, fin⟩
+"""
+
+
+def _strip_front(toks, word):
+    """Remove the cells `word` from the front of a right token list, unrolling repeats."""
+    toks = list(toks)
+    for x in [int(c) for c in word]:
+        while isinstance(toks[0], Rep):
+            r = toks.pop(0)
+            assert r.n.surely_ge(1), r
+            toks.insert(0, Rep(r.word, r.n - 1))
+            for c in reversed(r.word):
+                toks.insert(0, c)
+        y = toks.pop(0)
+        assert y == x, (y, x)
+    return toks
+
+
+def _go(s):
+    c = Config.parse(s)
+    try:
+        run(m, c, lambda c: False, max_moves=10 ** 6)
+    except TouchContext:
+        return c
+    raise RuntimeError('no touch: ' + s)
+
+
+def _fmt(c, restore):
+    r = list(c.right)
+    if restore:
+        r[0] = 0
+    return ' '.join(map(str, c.left)) + ' ' + 'ABCDEF'[c.state] + '> ' + ' '.join(map(str, r))
+
+
+def slow_chain(P):
+    """Local runs of the neighbour (x+6, y+4) and a pair (P, Q+4) (R1 forms) through one left-end cycle.
+    Returns the (name, start, end) of the 7 local lemmas, the BL tokens of passes L2..L4 and the X tokens."""
+    toks = tokens(f"0 0 1 0 (10)^x+6 (01)^y+4 0 0 1 0 {'1 0 ' * P}(01)^Q+3")
+    seq = [('R1', 'L1', 'R2', 'A'), ('R2', 'L2', 'R3', 'F'), ('R3', 'L3', 'R4', 'A'), ('R4', 'L4', 'R1', 'B')]
+    lemmas, BL, X = [], [], []
+    for (Rp, Lp, Nx, st) in seq:
+        if Rp != 'R1':
+            BL.append('L ' + ' '.join(map(str, toks)))
+        s = 'Y ' + ' '.join(S[Rp + Lp]) + ' ' + ' '.join(map(str, toks)) + ' B> 0 T'
+        c = _go(s)
+        assert len(c.left) == 1 and str(c.left[0]) == 'Y'
+        lemmas.append((Lp.lower(), s, _fmt(c, True)))
+        rt = list(c.right)
+        rt[0] = 0
+        assert str(rt[-1]) == 'T'
+        sw = S[Lp + Nx] if Nx != 'R1' else '00'
+        rest = _strip_front(rt[:-1], '0' + sw)
+        X.append(' '.join(map(str, rest)) + ' T')
+        if Nx == 'R1':
+            break
+        s = f'L {st}> ' + ' '.join(map(str, rest)) + ' ' + ' '.join(sw) + ' T'
+        c = _go(s)
+        assert str(c.left[0]) == 'L' and str(c.right[0]) == 'T' and 'ABCDEF'[c.state] == st
+        lemmas.append((Nx.lower(), s, _fmt(c, False)))
+        toks = strip_unroll(c.left[1:], S[Nx + 'L' + Nx[1]])
+    return lemmas, BL, X
+
+
+def slow_common():
+    return """
+/-! ## A pair with first block 3, 4 or 5
+
+Such a pair goes through a whole left-end cycle (local lemmas for it and its left neighbour in all eight passes) and
+comes back with its first block 2 less, like any other pair: next cycle it is a pair with first block 1, 2 or 3. -/
+
+theorem inL_R1_app : ∀ (l1 l2 : List (Nat × Nat)) (t : Tape), inL_R1 (l1 ++ l2) t = inL_R1 l1 (inL_R1 l2 t)
+  | [], _, _ => rfl
+  | (p, q) :: l1, l2, t => by simp only [List.cons_append, inL_R1, inL_R1_app l1 l2 t]
+"""
+
+
+def part_slow(P):
+    lemmas, BL, X = slow_chain(P)
+    sfx = f's{P}'
+    texts = []
+    for (nm, a, b) in lemmas:
+        t, _ = prove(m, f'b{nm}{sfx}_gen', a, b)
+        texts.append(t)
+    F46 = '(fun pq : Nat × Nat => (pq.1 + 4, pq.2 + 6))'
+    AR4 = f'A.map {F11}'
+    AR3 = f'({AR4}).map {F21}'
+    AR2 = f'({AR3}).map {F11}'
+    AR1 = f'({AR2}).map {F21}'
+    VR4 = f'vs.map {F11}'
+    VR3 = f'({VR4}).map {F21}'
+    VR2 = f'({VR3}).map {F11}'
+    VR1 = f'({VR2}).map {F21}'
+    LR2 = lchain(S['R2L2'], 'K1 a b')
+    LR3 = lchain(S['R3L3'], 'K2 a b')
+    LR4 = lchain(S['R4L4'], 'K3 a b')
+    T2 = f'inL_R2 ({VR2}) R1'
+    T3 = f'inL_R3 ({VR3}) R2'
+    T4 = f'inL_R4 ({VR4}) R3'
+    TL = f'inL_R1 (vs.map {F46}) R4'
+    s12, s23, s34 = S['L1R2'], S['L2R3'], S['L3R4']
+    s21, s32, s43 = S['R2L2'], S['R3L3'], S['R4L4']
+    L1A = f'inL_L1 ({AR2}).reverse (K0 a b)'
+    L2A = f'inL_L2 ({AR3}).reverse (K1 a b)'
+    L3A = f'inL_L3 ({AR4}).reverse (K2 a b)'
+    L4A = 'inL_L4 A.reverse (K3 a b)'
+    O2 = f'outL_R2 ({AR2}) ({LR2})'
+    O3 = f'outL_R3 ({AR3}) ({LR3})'
+    O4 = f'outL_R4 ({AR4}) ({LR4})'
+    B, Xn = f'BL1{sfx}', [f'X{k}{sfx}' for k in (1, 2, 3, 4)]
+    BLn = [f'BL{k}{sfx}' for k in (2, 3, 4)]
+    defs = [f"def {B} (x y Q : Nat) (Y : Tape) : Tape :=\n  rep (Q + 3) [true, false] (rep {P} [false, true] (cons false (cons true (cons false (cons false (out_R1 (x + 6) (y + 4) (cons true (cons false Y))))))))"]
+    for k in range(4):
+        defs.append(f"def {Xn[k]} (x y Q : Nat) (T : Tape) : Tape := {rt(X[k])}")
+        if k < 3:
+            defs.append(f"def {BLn[k]} (x y Q : Nat) (L : Tape) : Tape := {lt(BL[k])}")
+    g = lambda nm: f'b{nm}{sfx}_gen Q x y'  # noqa: E731
+    wr = f"""
+theorem bl1{sfx} (x y Q : Nat) (Y T : Tape) :
+    ∃ k, steps k ⟨{B} x y Q Y, cons false T, .B⟩ = some ⟨Y, cons false ({rchain(s12, Xn[0] + ' x y Q T')}), .B⟩ :=
+  ⟨_, {g('l1')} Y T⟩
+
+theorem br2{sfx} (x y Q : Nat) (L T : Tape) :
+    ∃ k, steps k ⟨U_R2 L, {Xn[0]} x y Q ({rchain(s12, 'T')}), .A⟩ = some ⟨U_R2 ({lchain(s21, BLn[0] + ' x y Q L')}), T, .A⟩ :=
+  ⟨_, {g('r2')} L T⟩
+
+theorem bl2{sfx} (x y Q : Nat) (Y T : Tape) :
+    ∃ k, steps k ⟨{BLn[0]} x y Q ({lchain(s21, 'Y')}), cons false T, .B⟩ = some ⟨Y, cons false ({rchain(s23, Xn[1] + ' x y Q T')}), .B⟩ :=
+  ⟨_, {g('l2')} Y T⟩
+
+theorem br3{sfx} (x y Q : Nat) (L T : Tape) :
+    ∃ k, steps k ⟨U_R3 L, {Xn[1]} x y Q ({rchain(s23, 'T')}), .F⟩ = some ⟨U_R3 ({lchain(s32, BLn[1] + ' x y Q L')}), T, .F⟩ :=
+  ⟨_, {g('r3')} L T⟩
+
+theorem bl3{sfx} (x y Q : Nat) (Y T : Tape) :
+    ∃ k, steps k ⟨{BLn[1]} x y Q ({lchain(s32, 'Y')}), cons false T, .B⟩ = some ⟨Y, cons false ({rchain(s34, Xn[2] + ' x y Q T')}), .B⟩ :=
+  ⟨_, {g('l3')} Y T⟩
+
+theorem br4{sfx} (x y Q : Nat) (L T : Tape) :
+    ∃ k, steps k ⟨U_R4 L, {Xn[2]} x y Q ({rchain(s34, 'T')}), .A⟩ = some ⟨U_R4 ({lchain(s43, BLn[2] + ' x y Q L')}), T, .A⟩ :=
+  ⟨_, {g('r4')} L T⟩
+
+theorem bl4{sfx} (x y Q : Nat) (Y T : Tape) :
+    ∃ k, steps k ⟨{BLn[2]} x y Q ({lchain(s43, 'Y')}), cons false T, .B⟩ = some ⟨Y, cons false (cons false (cons false ({Xn[3]} x y Q T))), .B⟩ :=
+  ⟨_, {g('l4')} Y T⟩
+
+theorem {Xn[3]}_eq (x y Q : Nat) (T : Tape) :
+    {Xn[3]} x y Q (cons false (cons false T)) = in_R1 (x + 4) (y + 6) (in_R1 {P - 2} (Q + 6) T) := by
+{ROT}
+  simp only [{Xn[3]}, in_R1, rot, ← rep_app_comm, rep_zero, app_cons, app_nil]
+
+/-- A pair with first block {P} (and its left neighbour) through one whole left-end cycle, with the four right turns
+as hypotheses (as in `cycle`): it comes back with first block {P - 2}, and every pair moves by -2, +2. -/
+theorem slow{P} (a b x y Q : Nat) (A vs : List (Nat × Nat)) (R0 R1 R2 R3 R4 : Tape) (k1 k2 k3 k4 : Nat)
+    (h1 : ∀ t, steps k1 ⟨U_R1 (cons true (cons false (t))), R0, .B⟩ = some ⟨t, cons false ({rchain(s12, 'R1')}), .B⟩)
+    (h2 : ∀ t, steps k2 ⟨U_R2 ({lchain(s21, 't')}), R1, .A⟩ = some ⟨t, cons false ({rchain(s23, 'R2')}), .B⟩)
+    (h3 : ∀ t, steps k3 ⟨U_R3 ({lchain(s32, 't')}), R2, .F⟩ = some ⟨t, cons false ({rchain(s34, 'R3')}), .B⟩)
+    (h4 : ∀ t, steps k4 ⟨U_R4 ({lchain(s43, 't')}), R3, .A⟩ = some ⟨t, cons false (cons false (cons false (R4))), .B⟩) :
+    ∃ k, steps k ⟨U_R1 (G (a + 1) b), inL_R1 ({AR1} ++ (x + 6, y + 4) :: ({P}, Q + 4) :: {VR1}) R0, .B⟩
+      = some ⟨U_R1 (G a (b + 2)), inL_R1 (A.map {F46} ++ (x + 4, y + 6) :: ({P - 2}, Q + 6) :: vs.map {F46}) R4, .B⟩ := by
+  have e1 := pass_R1 ({AR1} ++ (x + 6, y + 4) :: ({P}, Q + 4) :: {VR1}) (G (a + 1) b) R0
+  have q1 : outL_R1 ({AR1} ++ (x + 6, y + 4) :: ({P}, Q + 4) :: {VR1}) (G (a + 1) b)
+      = outL_R1 ({VR1}) (cons true (cons false ({B} x y Q ({L1A})))) := by
+    rw [outL_R1_append, G_K0, glueL_R1_L1]; rfl
+  rw [q1, glueL_R1_L1] at e1
+  have e2 := h1 (inL_L1 ({VR2}).reverse ({B} x y Q ({L1A})))
+  have e3 := pass_L1 ({VR2}).reverse ({B} x y Q ({L1A})) ({rchain(s12, 'R1')})
+  rw [glueL_L1_R2, List.reverse_reverse] at e3
+  obtain ⟨k4, e4⟩ := bl1{sfx} x y Q ({L1A}) ({rchain(s12, T2)})
+  have e5 := pass_L1 ({AR2}).reverse (K0 a b) ({rchain(s12, Xn[0] + ' x y Q (' + rchain(s12, T2) + ')')})
+  rw [glueL_L1_R2, List.reverse_reverse] at e5
+  obtain ⟨k6, e6⟩ := lturn0 a b (inL_R2 ({AR2}) ({Xn[0]} x y Q ({rchain(s12, T2)})))
+  have e7 := pass_R2 ({AR2}) ({LR2}) ({Xn[0]} x y Q ({rchain(s12, T2)}))
+  obtain ⟨k8, e8⟩ := br2{sfx} x y Q ({O2}) ({T2})
+  have e9 := pass_R2 ({VR2}) ({lchain(s21, BLn[0] + ' x y Q (' + O2 + ')')}) R1
+  rw [glueL_R2_L2 ({VR3})] at e9
+  have e10 := h2 (inL_L2 ({VR3}).reverse ({BLn[0]} x y Q ({O2})))
+  have e11 := pass_L2 ({VR3}).reverse ({BLn[0]} x y Q ({O2})) ({rchain(s23, 'R2')})
+  rw [glueL_L2_R3, List.reverse_reverse] at e11
+  obtain ⟨k12, e12⟩ := bl2{sfx} x y Q ({L2A}) ({rchain(s23, T3)})
+  rw [← glueL_R2_L2 ({AR3})] at e12
+  have e13 := pass_L2 ({AR3}).reverse (K1 a b) ({rchain(s23, Xn[1] + ' x y Q (' + rchain(s23, T3) + ')')})
+  rw [glueL_L2_R3, List.reverse_reverse] at e13
+  obtain ⟨k14, e14⟩ := lturn1 a b (inL_R3 ({AR3}) ({Xn[1]} x y Q ({rchain(s23, T3)})))
+  have e15 := pass_R3 ({AR3}) ({LR3}) ({Xn[1]} x y Q ({rchain(s23, T3)}))
+  obtain ⟨k16, e16⟩ := br3{sfx} x y Q ({O3}) ({T3})
+  have e17 := pass_R3 ({VR3}) ({lchain(s32, BLn[1] + ' x y Q (' + O3 + ')')}) R2
+  rw [glueL_R3_L3 ({VR4})] at e17
+  have e18 := h3 (inL_L3 ({VR4}).reverse ({BLn[1]} x y Q ({O3})))
+  have e19 := pass_L3 ({VR4}).reverse ({BLn[1]} x y Q ({O3})) ({rchain(s34, 'R3')})
+  rw [glueL_L3_R4, List.reverse_reverse] at e19
+  obtain ⟨k20, e20⟩ := bl3{sfx} x y Q ({L3A}) ({rchain(s34, T4)})
+  rw [← glueL_R3_L3 ({AR4})] at e20
+  have e21 := pass_L3 ({AR4}).reverse (K2 a b) ({rchain(s34, Xn[2] + ' x y Q (' + rchain(s34, T4) + ')')})
+  rw [glueL_L3_R4, List.reverse_reverse] at e21
+  obtain ⟨k22, e22⟩ := lturn2 a b (inL_R4 ({AR4}) ({Xn[2]} x y Q ({rchain(s34, T4)})))
+  have e23 := pass_R4 ({AR4}) ({LR4}) ({Xn[2]} x y Q ({rchain(s34, T4)}))
+  obtain ⟨k24, e24⟩ := br4{sfx} x y Q ({O4}) ({T4})
+  have e25 := pass_R4 ({VR4}) ({lchain(s43, BLn[2] + ' x y Q (' + O4 + ')')}) R3
+  rw [glueL_R4_L4 vs] at e25
+  have e26 := h4 (inL_L4 vs.reverse ({BLn[2]} x y Q ({O4})))
+  have e27 := pass_L4 vs.reverse ({BLn[2]} x y Q ({O4})) (cons false (cons false R4))
+  rw [glueL_L4_R1, List.map_reverse, List.reverse_reverse] at e27
+  obtain ⟨k28, e28⟩ := bl4{sfx} x y Q ({L4A}) (cons false (cons false ({TL})))
+  rw [← glueL_R4_L4 A] at e28
+  have e29 := pass_L4 A.reverse (K3 a b) (cons false (cons false ({Xn[3]} x y Q (cons false (cons false ({TL}))))))
+  rw [glueL_L4_R1, List.map_reverse, List.reverse_reverse] at e29
+  obtain ⟨k30, e30⟩ := lturn3 a b (inL_R1 (A.map {F46}) ({Xn[3]} x y Q (cons false (cons false ({TL})))))
+  rw [K4_G] at e30
+  have fin := steps_seq trans e1 (steps_seq trans e2 (steps_seq trans e3 (steps_seq trans e4
+    (steps_seq trans e5 (steps_seq trans e6 (steps_seq trans e7 (steps_seq trans e8
+    (steps_seq trans e9 (steps_seq trans e10 (steps_seq trans e11 (steps_seq trans e12
+    (steps_seq trans e13 (steps_seq trans e14 (steps_seq trans e15 (steps_seq trans e16
+    (steps_seq trans e17 (steps_seq trans e18 (steps_seq trans e19 (steps_seq trans e20
+    (steps_seq trans e21 (steps_seq trans e22 (steps_seq trans e23 (steps_seq trans e24
+    (steps_seq trans e25 (steps_seq trans e26 (steps_seq trans e27 (steps_seq trans e28
+    (steps_seq trans e29 e30))))))))))))))))))))))))))))
+  rw [{Xn[3]}_eq] at fin
+  rw [inL_R1_app (A.map {F46})]
+  exact ⟨_, fin⟩
+"""
+    return '\n'.join(texts) + '\n' + '\n\n'.join(defs) + '\n' + wr
 
 
 if __name__ == '__main__':

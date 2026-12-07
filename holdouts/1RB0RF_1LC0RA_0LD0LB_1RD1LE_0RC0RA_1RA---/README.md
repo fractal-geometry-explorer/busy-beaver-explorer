@@ -260,7 +260,8 @@ python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/wall_birth.py trac
 ```
 
 What a proof still needs: birth and death as Lean lemmas over lists of pairs (local lemmas for the bad pair in
-each pass, chained with the drift lemmas like `wall_cycle`; birth for first blocks 0 and 1 is done, see below), the same for a wall born inside a wall zone, and then
+each pass, chained with the drift lemmas like `wall_cycle`; birth for first blocks 0 to 2, and one cycle for first
+blocks 3 to 5, are done, see below), the same for a wall born inside a wall zone, and then
 the induction over nested zones showing that no pass in state A ever reaches a `1 1` from the left.
 
 ## Birth of a wall in Lean (7 December 2026)
@@ -281,9 +282,20 @@ pass left them). The zone right of the new wall reads its blocks one block later
 of the second block of one old pair and the first of the next (`repair`, `repair4`), and the last block joins the
 right end. The local lemmas need the neighbouring blocks to be a few `10`s long (offsets such as `y+3`, `z+9`).
 
-Traced runs (`py/wall_birth.py trace`, first block P = 2 to 5): with P = 3, 4, 5 the pair passes a whole left-end
-cycle and comes back with P - 2; with P = 2 the wall is born later in the same cycle. These cases, and the
-neighbouring blocks being short, are not in Lean yet.
+**First block 2** (kernel, `birth_two`): passes R1 to R4 go through the bad pair (`bl1t`, `br2t`, `bl2t`, `br3t`,
+`bl3t`, `br4t`), pass L4 turns at it (`bturnt`), and the head runs on into the first pair right of it, which is where
+the zone behind the new wall starts. Its anchor is `H W y (Q+2) z` for R1 pairs `(x+5, y+4)`, `(2, Q+4)`,
+`(z+12, w+4)`; the pairs right of the new wall, still in R1 form, are re-read in R2 form one block later (`repair1`).
+Checked against the traced run `wall_birth.py trace 10 10 40 40 2 40 40 40 300`: the predicted anchor at step 12099
+is the traced one (the tracer counts the counter and the blocks with a different split of the same tape).
+
+**First block 3, 4 or 5** (kernel, `slow3`, `slow4`, `slow5`): all eight passes go through the pair and its left
+neighbour (seven local lemmas each, found by `slow_chain` in the generator), and the cycle ends at the next start of
+pass R1 with every pair moved by -2, +2 as in `cycle`: R1 pairs `(x+6, y+4)`, `(P, Q+4)` become `(x+4, y+6)`,
+`(P-2, Q+6)`. So a first block of 3, 4 or 5 comes back as 1, 2 or 3 and the birth lemmas take over.
+
+Still open here: the neighbouring blocks being short (the lemmas need offsets such as `y+4`), the death of a wall,
+walls born inside wall zones, and the induction over nested zones.
 
 ```sh
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_birth.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/Birth.lean
