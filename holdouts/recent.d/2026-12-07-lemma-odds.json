@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "method",
+ "title": "Lemma odds: which board lemmas survive perturbation",
+ "text": "Each structural lemma on the one-lemma board was tested on perturbed runs of its own model (holdouts/LEMMA_ODDS.md). Structural, no perturbed failure: the rule-102 end layer, the five halt windows with one junction, the overflow-cycle block lists, the even cursor gaps, the carry after a long P2, the zone of 1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA (0 of 900 perturbed zones halt in 2·10^6 laps). Hazard per event, so an orbit question: the Pascal list machine, the carry signatures, the charged pair of 1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB--- (about half of all neighbouring pairs would lose the race if charged), and the parity law of 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE under large changes (14 of 200). A generic tape-level pump screen of 198 machines does not separate the classes: proved non-halters fail under it as often as lemma machines.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA",
+  "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---",
+  "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE",
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

@@ -1,0 +1,202 @@
+lemma {'machines': 43, 'any': 14, 'res': 2, 'late': 13, 'halts': 88, 'trials': 7433} frac any 0.33 res 0.05 late 0.30 rate 0.0118
+orbit {'machines': 73, 'any': 11, 'res': 5, 'late': 10, 'halts': 111, 'trials': 13078} frac any 0.15 res 0.07 late 0.14 rate 0.0085
+nearly {'machines': 10, 'any': 3, 'res': 0, 'late': 2, 'halts': 31, 'trials': 1800} frac any 0.30 res 0.00 late 0.20 rate 0.0172
+neg {'machines': 71, 'any': 19, 'res': 7, 'late': 16, 'halts': 199, 'trials': 12342} frac any 0.27 res 0.10 late 0.23 rate 0.0161
+lemma | No 1 1 1 at a reset sweep | 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- |   0/ 151  residue-keeping  0/ 61  late  0  k=0 0  w=149
+lemma | The Pascal list machine never fails | 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF |   1/ 180  residue-keeping  0/ 90  late  1  k=0 0  w=25336
+lemma | The Pascal list machine never fails | 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF |   1/ 180  residue-keeping  0/ 90  late  1  k=0 0  w=22382
+lemma | The Pascal list machine never fails | 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB |   6/ 180  residue-keeping  0/ 90  late  6  k=0 0  w=28668
+lemma | The Pascal list machine never fails | 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF |   2/ 180  residue-keeping  0/ 90  late  2  k=0 0  w=25858
+lemma | DeepMind's rules, run from the other start | 1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB |  39/ 167  residue-keeping  0/ 77  late 18  k=0 0  w=21268
+lemma | The round map is total (potential below 2) | 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- |   0/ 155  residue-keeping  0/ 65  late  0  k=0 0  w=184
+lemma | Every collision cascade ends before the word  | 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- |   0/ 162  residue-keeping  0/ 72  late  0  k=0 0  w=129
+lemma | Every collision cascade ends before the word  | 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- |   0/ 169  residue-keeping  0/ 79  late  0  k=0 0  w=127
+lemma | Every collision cascade ends before the word  | 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- |   0/ 169  residue-keeping  0/ 79  late  0  k=0 0  w=127
+lemma | Every collision cascade ends before the word  | 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA--- |   0/ 168  residue-keeping  0/ 78  late  0  k=0 0  w=164
+lemma | Every collision cascade ends before the word  | 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- |   0/ 165  residue-keeping  0/ 75  late  0  k=0 0  w=123
+lemma | Every collision cascade ends before the word  | 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE--- |   0/ 173  residue-keeping  0/ 83  late  0  k=0 0  w=127
+lemma | No lone 1 is born in the rule-102 bulk | 1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB |   2/ 180  residue-keeping  0/ 90  late  2  k=0 0  w=19064
+lemma | No inside 000 in the (1110)^n particle system | 1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE |   0/ 172  residue-keeping  0/ 82  late  0  k=0 0  w=8864
+lemma | No inside 000 in the (1110)^n particle system | 1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC |   0/ 172  residue-keeping  0/ 82  late  0  k=0 0  w=7864
+lemma | No inside 000 in the (1110)^n particle system | 1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB--- |   0/ 173  residue-keeping  0/ 83  late  0  k=0 0  w=7984
+lemma | The rule-102 end layer never makes its haltin | 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=16084
+lemma | The rule-102 end layer never makes its haltin | 1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=15668
+lemma | The rule-102 end layer never makes its haltin | 1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=16022
+lemma | The rule-102 end layer never makes its haltin | 1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=15758
+lemma | The rule-102 end layer never makes its haltin | 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- |   0/ 179  residue-keeping  0/ 89  late  0  k=0 0  w=15541
+lemma | The rule-102 end layer never makes its haltin | 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=15910
+lemma | The five halt windows are never met | 1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE |   3/ 150  residue-keeping  1/ 60  late  3  k=0 0  w=289
+lemma | The five halt windows are never met | 1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA |   1/ 150  residue-keeping  0/ 60  late  1  k=0 0  w=289
+lemma | The block rules can be applied forever | 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=12225
+lemma | The block rules can be applied forever | 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB |   1/ 180  residue-keeping  0/ 90  late  1  k=0 0  w=12425
+lemma | The block rules can be applied forever | 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=12369
+lemma | Every carry comes back with a good signature | 1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=24159
+lemma | Every carry comes back with a good signature | 1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=24077
+lemma | Each round's defect dies within one visit | 1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF |   0/ 166  residue-keeping  0/ 76  late  0  k=0 0  w=247
+lemma | Every B-overflow transient recovers | 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC |   0/ 174  residue-keeping  0/ 84  late  0  k=0 0  w=27496
+lemma | Every overflow cycle lands on another block l | 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE |   4/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=24336
+lemma | The parity law of the 0-runs | 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE |   9/ 180  residue-keeping  1/ 90  late  5  k=0 0  w=451
+lemma | Cursors always arrive with an even gap | 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=31384
+lemma | Every pair of blocks stays neutral, or the ch | 1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB--- |   6/ 180  residue-keeping  0/ 90  late  6  k=0 0  w=32016
+lemma | No round's cascade halts at the word's right  | 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- |   5/ 158  residue-keeping  0/ 68  late  5  k=0 0  w=227
+lemma | No round's cascade halts at the word's right  | 1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB--- |   0/ 163  residue-keeping  0/ 73  late  0  k=0 0  w=224
+lemma | No round's cascade halts at the word's right  | 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA--- |   8/ 158  residue-keeping  0/ 68  late  8  k=0 0  w=224
+lemma | The phase orbit stays covered | 1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE--- |   0/ 179  residue-keeping  0/ 89  late  0  k=0 0  w=34745
+lemma | The zone never reaches the right end | 1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=25674
+lemma | The Pascal bulk never sends 303 copy bits in  | 1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=21661
+lemma | The Pascal bulk never sends 303 copy bits in  | 1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=21704
+lemma | The F05 plan (base-5 marker counter) | @F05 | real run halts at 0
+orbit | Antihydra | 1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=19154
+orbit | N is a power of two at a super step | 1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=20751
+orbit | A Euclid coincidence | 1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=13891
+orbit | A carry of value 2^t - 1 or 2^t - 2 at the en | 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=17892
+orbit | A carry of value 2^t - 1 or 2^t - 2 at the en | 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=17892
+orbit | A carry of value 2^t - 1 or 2^t - 2 at the en | 1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=21899
+orbit | The orbit of 4 lands on 5·2^k - k - 6 | 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=19607
+orbit | A power of two reaches the left end | 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=17893
+orbit | The recursion G meets G(4) before G(6) | 1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=11790
+orbit | DeepMind's map visits m = 3b + 1 | 1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=2077
+orbit | A zigzag starts on a halting row | 1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=2448
+orbit | n + 2 a power of two | 1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=10710
+orbit | p + 3 a power of two | 1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=10563
+orbit | F10's halving map reaches a critical frame | 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC |   2/ 180  residue-keeping  2/ 90  late  2  k=0 0  w=2340
+orbit | F10's halving map reaches a critical frame | 1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB |   1/ 180  residue-keeping  0/ 90  late  1  k=0 0  w=1393
+orbit | F10's halving map reaches a critical frame | 1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE |   0/ 179  residue-keeping  0/ 89  late  0  k=0 0  w=2039
+orbit | F10's halving map reaches a critical frame | 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=3129
+orbit | F10's halving map reaches a critical frame | 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA |   2/ 180  residue-keeping  1/ 90  late  2  k=0 0  w=2999
+orbit | Unary blocks used up together | 1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=3778
+orbit | Unary blocks used up together | 1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=3709
+orbit | Unary blocks used up together | 1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=2676
+orbit | A term D_k is a power of two | 1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=1749
+orbit | A phase ends in the halting residue | 1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=13564
+orbit | The two binary counters reach a corner | 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- |   0/ 161  residue-keeping  0/ 71  late  0  k=0 0  w=131
+orbit | The two binary counters reach a corner | 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC--- |   0/ 161  residue-keeping  0/ 71  late  0  k=0 0  w=131
+orbit | The two binary counters reach a corner | 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA--- |  32/ 180  residue-keeping 27/ 90  late 14  k=0 0  w=171
+orbit | The two binary counters reach a corner | 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA--- |  46/ 180  residue-keeping 35/ 90  late 21  k=0 0  w=172
+orbit | The fold map reaches a halt | 1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=7235
+orbit | The fold map reaches a halt | 1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=6563
+orbit | The remainder m_j is 0 | 1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=17424
+orbit | The base 31/10 walk runs out at the wrong pla | 1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA |   0/ 171  residue-keeping  0/ 81  late  0  k=0 0  w=21216
+orbit | A halting odd pool without a bracket | 1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=1680
+orbit | A reset with 2u = v | 1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=2422
+orbit | The orbit of 1 hits a threshold | 1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=19005
+orbit | A doubling leaves exactly one pair | 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=12331
+orbit | Q = 3M - 1, or Q = 3P - 16 / 3P - 24 | 1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA |  16/ 180  residue-keeping  5/ 90  late 16  k=0 0  w=13416
+orbit | Q = 3M - 1, or Q = 3P - 16 / 3P - 24 | 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD |   2/ 180  residue-keeping  0/ 90  late  2  k=0 0  w=14332
+orbit | An overflow lands on (d, M, 2^(d+1) + 1) | 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD |   0/ 166  residue-keeping  0/ 76  late  0  k=0 0  w=122
+orbit | A near-power-of-2 chain | 1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=13297
+orbit | Z_k with k odd and n = 12k + 9 | 1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=5391
+orbit | The counter a runs out | 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=18406
+orbit | The wall counter y returns to 0 off a multipl | 1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=19429
+orbit | Three- and four-counter budgets | 1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=20727
+orbit | Three- and four-counter budgets | 1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=11363
+orbit | Small reductions to a two- or three-number or | 1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=18624
+orbit | Small reductions to a two- or three-number or | 1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=2942
+orbit | Small reductions to a two- or three-number or | 1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB |   3/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=8450
+orbit | Small reductions to a two- or three-number or | 1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=9917
+orbit | Small reductions to a two- or three-number or | 1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=33297
+orbit | Small reductions to a two- or three-number or | 1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=21996
+orbit | Small reductions to a two- or three-number or | 1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=16145
+orbit | Small reductions to a two- or three-number or | 1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=18199
+orbit | Small reductions to a two- or three-number or | 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE |   1/ 180  residue-keeping  0/ 90  late  1  k=0 0  w=14788
+orbit | Small reductions to a two- or three-number or | 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=14017
+orbit | Small reductions to a two- or three-number or | 1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=27446
+orbit | Small reductions to a two- or three-number or | 1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=13105
+orbit | Small reductions to a two- or three-number or | 1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=16360
+orbit | Small reductions to a two- or three-number or | 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=14123
+orbit | E(x, 0) or E(x, 1) | 1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=2406
+orbit | E(x, 0) or E(x, 1) | 1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=2406
+orbit | E(x, 0) or E(x, 1) | 1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=2382
+orbit | E(x, 0) or E(x, 1) | 1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=2386
+orbit | Every run even | 1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=26441
+orbit | Event maps with a counter run-out | 1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=29890
+orbit | Event maps with a counter run-out | 1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=2683
+orbit | Event maps with a counter run-out | 1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=16171
+orbit | Event maps with a counter run-out | 1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=16073
+orbit | Event maps with a counter run-out | 1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE |   1/ 180  residue-keeping  0/ 90  late  1  k=0 0  w=2480
+orbit | Event maps with a counter run-out | 1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=1668
+orbit | Event maps with a counter run-out | 1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=26045
+orbit | Epoch maps that halt when m runs out | 1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=37072
+orbit | Epoch maps that halt when m runs out | 1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC |   5/ 180  residue-keeping  0/ 90  late  5  k=0 0  w=15887
+orbit | Epoch maps that halt when m runs out | 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=13615
+nearly | Translated counters: the higher level | 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=762802
+nearly | Translated counters: the higher level | 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA |  18/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=1030649
+nearly | Translated counters: the higher level | 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=1102562
+nearly | Base-5 wall counter: the merger table | 1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=20954
+nearly | Base-5 wall counter: the merger table | 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=27832
+nearly | Closure with the leaf-versus-block bit | 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=33417
+nearly | A fitted map to prove | 1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC |   7/ 180  residue-keeping  0/ 90  late  7  k=0 0  w=5511
+nearly | A fitted map to prove | 1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=22033
+nearly | A fitted map to prove | 1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=22201
+nearly | Two global events | 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC |   6/ 180  residue-keeping  0/ 90  late  5  k=0 0  w=17836
+neg | decided nonhalting (outside) | 1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LD--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=23359
+neg | decided nonhalting (outside) | 1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=16947
+neg | decided nonhalting (outside) | 1RB0LA_1LC0RD_0LD1LA_1LF0RE_1LB1RE_1RD--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=14354
+neg | decided nonhalting (outside) | 1RB0RE_1LC1LF_1RA0LD_1LB1LA_1RB1RC_---0LA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=12750
+neg | decided nonhalting (outside) | 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=19877
+neg | decided nonhalting (None) | 1RB0LE_1RC---_1RD1RE_1LA0RF_0RC0LA_0LC0RB |   0/ 163  residue-keeping  0/ 73  late  0  k=0 0  w=20303
+neg | decided nonhalting (outside) | 1RB0LA_0RC0LE_0RD1RC_1LD1RE_1LA1RF_---0RB |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=16123
+neg | decided nonhalting (outside) | 1RB1LC_1LA0RD_1LA0LA_---1RE_1RB0RF_1RC0RA |  11/ 180  residue-keeping  2/ 90  late 11  k=0 0  w=27389
+neg | decided nonhalting (outside) | 1RB1LC_1LA1RF_0RD1RD_0RA0LE_1LA0LE_0RC--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=9808
+neg | decided nonhalting (outside) | 1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB |   0/ 166  residue-keeping  0/ 76  late  0  k=0 0  w=9103
+neg | decided nonhalting (outside) | 1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD1RF_1LA--- |   0/ 168  residue-keeping  0/ 78  late  0  k=0 0  w=228
+neg | decided nonhalting (outside) | 1RB0LF_1LC0RD_1LA1LC_---0RE_0RB1RA_1LC1LF |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=1700
+neg | decided nonhalting (outside) | 1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE |   0/ 161  residue-keeping  0/ 71  late  0  k=0 0  w=9605
+neg | decided nonhalting (outside) | 1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF |  25/ 150  residue-keeping  0/ 60  late 20  k=0 0  w=32373
+neg | decided nonhalting (None) | 1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC--- |   0/ 150  residue-keeping  0/ 60  late  0  k=0 0  w=20856
+neg | decided nonhalting (outside) | 1RB1LF_1RC1RB_1RD0RB_0LE0LF_---1LD_0LE1LA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=17944
+neg | decided nonhalting (outside) | 1RB0RA_0RC1LD_0LD0RE_1LB1LE_1RA0LF_0LC--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=21667
+neg | decided nonhalting (outside) | 1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD |   0/ 173  residue-keeping  0/ 83  late  0  k=0 0  w=17381
+neg | decided nonhalting (None) | 1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=18019
+neg | decided nonhalting (outside) | 1RB1RF_0RC0LB_1LD1RE_1LB1RF_---0RF_1RD0RA |   1/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=2151
+neg | decided nonhalting (outside) | 1RB0RF_1LC1RA_0RD0LC_1LB1RE_---0RA_1RC1RA |   2/ 180  residue-keeping  1/ 90  late  1  k=0 0  w=2197
+neg | decided nonhalting (outside) | 1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE |   0/ 175  residue-keeping  0/ 85  late  0  k=0 0  w=13621
+neg | decided nonhalting (outside) | 1RB0LE_1RC0LB_1RD0RC_1LA1RC_---1LF_1LB1LD |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=15406
+neg | decided nonhalting (outside) | 1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=106
+neg | decided nonhalting (outside) | 1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_0LE1LF |  18/ 180  residue-keeping  0/ 90  late  8  k=0 0  w=1863
+neg | decided nonhalting (outside) | 1RB1LE_0RC1RA_0LD0RB_1LA1LF_0LC1RF_---0LA |   0/ 154  residue-keeping  0/ 64  late  0  k=0 0  w=363
+neg | decided nonhalting (outside) | 1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF |   2/ 180  residue-keeping  0/ 90  late  1  k=0 0  w=2258
+neg | decided nonhalting (None) | 1RB0LF_1LC0LA_1RA0RD_---1RE_1LA1RC_0LB0RC |   2/ 180  residue-keeping  0/ 90  late  2  k=0 0  w=16681
+neg | decided nonhalting (outside) | 1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF |   0/ 154  residue-keeping  0/ 64  late  0  k=0 0  w=13787
+neg | decided nonhalting (outside) | 1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC |   0/ 166  residue-keeping  0/ 76  late  0  k=0 0  w=9039
+neg | decided nonhalting (outside) | 1RB1LC_1LA1RB_1LD0LA_1RE1RD_---1RF_1LB0RF |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=244
+neg | decided nonhalting (None) | 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=19271
+neg | decided nonhalting (outside) | 1RB0RD_1RC1RB_1LD0LA_1LE0RA_0LF---_0LA0LC |   0/ 159  residue-keeping  0/ 69  late  0  k=0 0  w=14025
+neg | decided nonhalting (outside) | 1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA |   0/ 168  residue-keeping  0/ 78  late  0  k=0 0  w=38329
+neg | decided nonhalting (outside) | 1RB1LF_0RC0RB_0LD1RB_1LE0LB_0LA1LC_0LB--- |   4/ 180  residue-keeping  3/ 90  late  3  k=0 0  w=348
+neg | decided nonhalting (outside) | 1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA |   0/ 165  residue-keeping  0/ 75  late  0  k=0 0  w=9036
+neg | decided nonhalting (outside) | 1RB1LF_0LC0RE_1LA1RD_0LB1LB_1RC1RD_0LD--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=8948
+neg | decided nonhalting (outside) | 1RB1RB_0LC0LD_0LE1LD_1LB0RE_1RA0RF_1RD--- |   3/ 168  residue-keeping  3/ 78  late  0  k=0 0  w=40338
+neg | decided nonhalting (outside) | 1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC |   4/ 180  residue-keeping  0/ 90  late  3  k=0 0  w=2270
+neg | decided nonhalting (outside) | 1RB0RF_1RC0LD_1RD0RA_1LB1LE_0LB0RE_0RD--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=17894
+neg | decided nonhalting (None) | 1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA |   1/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=17035
+neg | decided nonhalting (outside) | 1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=14428
+neg | decided nonhalting (outside) | 1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE--- |   0/ 154  residue-keeping  0/ 64  late  0  k=0 0  w=162
+neg | decided nonhalting (outside) | 1RB1LE_1RC0RB_1LD1RC_1LA1LE_1LF0LA_1LC--- |  23/ 180  residue-keeping 12/ 90  late 12  k=0 0  w=167
+neg | decided nonhalting (outside) | 1RB1RE_1LC0RA_1LA0LD_1LB0LF_0RB0LE_0LA--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=19413
+neg | decided nonhalting (outside) | 1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=23295
+neg | decided nonhalting (outside) | 1RB0RE_1LC0LB_1RD0LB_1RF0LA_1RC---_0RA0LD |   0/ 173  residue-keeping  0/ 83  late  0  k=0 0  w=22990
+neg | decided nonhalting (outside) | 1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA |   0/ 164  residue-keeping  0/ 74  late  0  k=0 0  w=9602
+neg | decided nonhalting (outside) | 1RB0RC_1RC---_1LD1RE_1LE0LD_1RA0LF_0RC0RB |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=6385
+neg | decided nonhalting (outside) | 1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RF---_0RA0RF |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=32768
+neg | decided nonhalting (outside) | 1RB0RC_0LC0LE_1RA0RD_1LB1RF_1LC1LB_0RA--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=24501
+neg | decided nonhalting (outside) | 1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF |   2/ 169  residue-keeping  0/ 79  late  2  k=0 0  w=16584
+neg | decided nonhalting (outside) | 1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_1LC1LF |  11/ 180  residue-keeping  0/ 90  late  3  k=0 0  w=1977
+neg | decided nonhalting (outside) | 1RB0LC_1LC0RB_0LE0LD_1LC---_0RA1LF_1LA1LF |   5/ 180  residue-keeping  0/ 90  late  5  k=0 0  w=23540
+neg | decided nonhalting (outside) | 1RB1RA_0LC0RA_1RC1LD_0LB1LE_1LF0RC_---0LD |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=12205
+neg | decided nonhalting (outside) | 1RB1LA_1LA1RC_1RD0RB_1LE1LD_---1LF_1RA0LF |   0/ 176  residue-keeping  0/ 86  late  0  k=0 0  w=159
+neg | decided nonhalting (outside) | 1RB0LF_1RC0RB_0RD1LE_0LE0RA_1LC1LA_0LD--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=25835
+neg | decided nonhalting (outside) | 1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC--- |  49/ 180  residue-keeping  0/ 90  late 45  k=0 0  w=21204
+neg | decided nonhalting (outside) | 1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA |  10/ 170  residue-keeping  1/ 80  late 10  k=0 0  w=224
+neg | decided nonhalting (outside) | 1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=14352
+neg | decided nonhalting (outside) | 1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA |   0/ 178  residue-keeping  0/ 88  late  0  k=0 0  w=1698
+neg | decided nonhalting (outside) | 1RB1LC_0RC0RB_1LD0LA_1LE---_1LF1RA_1LA1LC |  22/ 180  residue-keeping 12/ 90  late 13  k=0 0  w=162
+neg | decided nonhalting (outside) | 1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=100
+neg | decided nonhalting (outside) | 1RB0LC_1RC1RF_1LD0RA_1LE0LD_1RC0LA_0LA--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=22231
+neg | decided nonhalting (outside) | 1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD |   0/ 172  residue-keeping  0/ 82  late  0  k=0 0  w=17298
+neg | decided nonhalting (outside) | 1RB0RE_1LC0RA_1RE1LD_0LB0LF_1RA1RA_0LD--- |   4/ 153  residue-keeping  0/ 63  late  2  k=0 0  w=176
+neg | decided nonhalting (outside) | 1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA |   0/ 156  residue-keeping  0/ 66  late  0  k=0 0  w=13661
+neg | decided nonhalting (outside) | 1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_---1RA |   0/ 157  residue-keeping  0/ 67  late  0  k=0 0  w=85
+neg | decided nonhalting (outside) | 1RB0LD_0RC---_0RD0RF_1LE0LA_1LF1LE_1RA0RD |   0/ 160  residue-keeping  0/ 70  late  0  k=0 0  w=13573
+neg | decided nonhalting (outside) | 1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=8433
+neg | decided nonhalting (outside) | 1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LB--- |   0/ 180  residue-keeping  0/ 90  late  0  k=0 0  w=27699
