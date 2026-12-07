@@ -34,6 +34,9 @@ def direct(ds, limit=10 ** 10):
     o = subprocess.run([BIN, str(limit)], input=tape(ds), capture_output=True, text=True).stdout.split()
     if o[0] in ("HALT", "LIMIT", "OOB"):
         return o[0], o[1:]
+    lax = re.match(r"((?:011)*)", o[1][5:]).group(1)
+    if lax:   # x's before the first digit: D is at the left end but the tape is not in digit form
+        return int(o[0]), ["x^%d" % (len(lax) // 3)]
     return int(o[0]), [1] + [1 + len(g) // 3 for g in re.findall(r"0011((?:011)*)", o[1][5:])]
 
 

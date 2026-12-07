@@ -19,8 +19,9 @@ Status: heuristic.  The rule reproduces resets 1 to 9 of the run and predicted r
 read off rsim.py (ending at step 1,837,925,077,378,067).  Every sub-case used by the orbit was checked against
 direct simulation (reset_check.py, dsim.c) on random small digit lists.  The rule is NOT right for every digit
 list: some inputs give events marked untested below (P-no-z with Pm under it, free-empty, no output in a phase,
-Pm with nothing else emitted), and some of those inputs halt, e.g. [1, 2, 8, 3, 6, 8, 1] halts after 284,456
-steps.  The orbit from the blank tape never meets them in the first 2,999 resets (python3 reset_sim.py chain 600).
+Pm with nothing else emitted, a P merge that eats the leading z and keeps a partial), and some of those inputs
+halt, e.g. [1, 2, 8, 3, 6, 8, 1] halts after 284,456 steps.  The orbit from the blank tape never meets them in the first 2,999 resets (python3 reset_sim.py chain 600;
+end-partial was added later and checked to reset 2,347).
 
 usage: python3 reset_sim.py check            # resets 1..10 from the recorded lists
        python3 reset_sim.py chain SECONDS    # follow the orbit reset after reset; stop at an untested event
@@ -29,7 +30,7 @@ import sys
 import time
 import collections
 
-UNTESTED = {'P-no-z', 'free-empty', 'Pm-norest', 'P-into-D'}
+UNTESTED = {'P-no-z', 'free-empty', 'Pm-norest', 'P-into-D', 'end-partial'}
 
 LAST_EVENTS = []
 
@@ -105,7 +106,7 @@ def reset_runs(mid):
                     if stack and stack[-1][0]=='Pm':
                         digs.append([2,1]); events.append(('P-on-P-resume-Pm',))
                     elif stack: events.append(('P-on-P-resume-P',))
-                    else: events.append(('P-on-P-end',))
+                    else: events.append(('P-on-P-end',)); p = -1   # the partial went into the digit
                     for it in raw:
                         if it[0]=='Z': digs.append([2,1])
                         elif it[0]=='X':
@@ -122,6 +123,11 @@ def reset_runs(mid):
             elif t=='Pm':
                 R-=1; p+=4; stack.pop()
         if not stack and R>0:
+            if p>=0:
+                # the cursor ate the leading z inside a P merge and kept a partial p: D reaches the left end with
+                # x^(p+1) in front of the digits, which is not digit form (end-partial; the result below drops
+                # those x's, and the next round trip makes them a digit p+3 instead of a 2)
+                events.append(('end-partial',p))
             res=[[1,1]]
             for v,k in reversed(out):
                 if res[-1][0]==v: res[-1][1]+=k

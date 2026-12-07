@@ -6,9 +6,10 @@ digit moves up one level of a base-3 ladder (d becomes 3d - 2), and the resets g
 step 9,477,912 to step 29,332,144,810 (direct simulation), the tenth to about 1.8·10^15 (accelerated run). Nothing
 beyond the generated bounded runs is proved in Lean here; DeepMind's Lean reduction of the machine to a stack system
 is compiled here and decides nothing by itself. Lean (kernel) proves the simple round trip for every digit list
-(`lean/Round.lean`). An empirical rule for a whole reset (`py/reset_sim.py`, checked against the real machine on
-resets 1 to 10 and on random small digit lists) follows the orbit through 2,999 resets without a halt; it also
-shows how a halt can happen from other digit lists.
+(`lean/Round.lean`) and the reset map as a function on digit lists (`lean/Map.lean`); evaluated by the kernel along
+the orbit, it shows **no halt in the first 10^95 steps** (101 resets, `lean/Run.lean`), and by compiled evaluation
+no halt in the first 10^986 steps (1,001 resets). The reset rule (`py/reset_sim.py`, now matched by the Lean map)
+follows the orbit through 2,999 resets without a halt; it also shows how a halt can happen from other digit lists.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -76,17 +77,23 @@ starts; the resets are not proved.
 tapes from the second on (`py/digits.py`); the simple-phase rule on 289 of the 297 transitions, the others being the
 seven resets above and the first one.
 
+**Lean, the resets** (`lean/Map.lean` to `lean/Run.lean`, kernel, axioms `propext` and `Quot.sound` only):
+`resetMap_sound`, the reset map on digit lists; `orbitFrom_sound`, the chain of round trips and resets from the blank
+tape; `no_halt_1e95`, no halt in the first 10^95 steps, by kernel evaluation of 101 resets; `no_halt_1e986` (native),
+1,001 resets. See the section below.
+
 **Heuristic.** Resets 8 to 10, the level-up rule, and the reset rule of `py/reset_sim.py`, which follows the orbit
 through 2,999 resets without a halt (below).
 
-**Open.** Whether it halts. The reset rule is empirical, and it is not right for every digit list: some lists that
-the orbit has not met so far halt.
+**Open.** Whether it halts. The Lean reset map covers the cases the orbit has met so far, and some digit lists that
+the orbit has not met halt; nothing yet shows that the orbit stays in the covered cases forever.
 
 ## Reproduce
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/check.sh
 python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/gen_rules.py | diff - holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/Rules.lean
+python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/gen_bounce.py | diff - holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/BounceRules.lean
 gcc -O2 -o /tmp/tmrun tools/c/tmrun.c
 /tmp/tmrun 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB 29340000000 at D L 1000000 | python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/digits.py check   # 2 minutes
 python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/resets.py 300   # resets by rsim (heuristic), 5 minutes
@@ -198,6 +205,48 @@ About 3 times larger each time. So halting needs one counter, a number with hund
 hit an exact value. Heuristically that does not happen, but this is no proof: the margin is fixed by the
 arithmetic of the resets, not drawn at random.
 
+## The reset map in Lean, and 10^95 steps (7 December 2026)
+
+`lean/Map.lean` writes the reset rule as a Lean function, `resetMap`, on digit lists kept as runs (value, count),
+and proves it sound (`resetMap_sound`): whenever it returns a list, the machine goes from the trigger visit
+`[1, ..., 1]` to the left-end visit with that list. Where no lemma applies it returns nothing, so an answer is
+never wrong. Everything is checked by Lean's kernel, with the axioms `propext` and `Quot.sound` only. The parts:
+
+- `lean/BounceRules.lean`: 22 tape pieces of a bounce, written by `py/gen_bounce.py` from symbolic traces (the way
+  `py/gen_rules.py` writes `Rules.lean`).
+- `lean/Bounce.lean`: whole bounces for every word list (the cursor eats an x or a z), by induction over the words.
+- `lean/Reset.lean`: the start and the end of a reset, and resets in one phase.
+- `lean/Park.lean` and `lean/Steps.lean`: parks (the counter runs out and the rightmost new digit sets the next
+  counter), and the cursor meeting an old park P or Pm.
+- `lean/PP.lean`: a park meeting an older park. D passes both old cursors, which look to it like x^(r+2), and goes
+  on to the next older park, or to a third park right under them, or to the left end.
+- `lean/Map.lean`: the tape as tokens (x^n, z, P, Pm, and runs of equal digits), one bounce, runs of x's and of whole
+  digits eaten at once, and the whole reset.
+- `lean/Orbit.lean`: the round trips between resets (`rounds`, from `round_trip`) and the chain from the blank tape
+  (`orbitFrom_sound`; D first stands at the visit `[1, 2, 1]` after 127 steps).
+- `lean/Bound.lean` and `lean/Run.lean`: after n steps from the blank tape every cell more than n away from the head
+  is blank, so a visit whose last 1 is far to the right takes at least that many steps.
+
+Lean's kernel evaluates the chain through the visit after the 101st reset in about 90 seconds. That tape's last 1
+lies about 1.2·10^95 cells right of the head, so **the machine does not halt in its first 10^95 steps**
+(`no_halt_1e95`). Compiled evaluation (`native_decide`, which also trusts the compiler) goes on to the visit after
+reset 1,001: no halt in the first 10^986 steps (`no_halt_1e986`, about 40 seconds).
+
+The Lean map and `py/reset_sim.py` agree on every reset of the orbit that the Python rule follows in 4 minutes
+(resets 2 to 2,347, compared by a hash of each list every 250 resets; list by list on resets 2 to 300), and on
+40,000 random digit lists. Every event the orbit uses is covered: P-on-P from reset 21, resume at P from reset 24,
+resume at Pm from reset 123, three parks in a row from reset 229.
+
+The comparison found one ending that the Python rule got wrong. When a P merge eats the leading z, the cursor keeps
+its partial p, and D reaches the left end with x^(p+1) in front of the digits: that tape is not in digit form, and
+the next round trip turns those x's into a digit p + 3 instead of a 2. The Python rule dropped the x's, and so did
+the decoder of `py/reset_check.py`, so the two agreed. Both now mark the case (`end-partial`, untested). The orbit
+does not meet it through reset 2,347.
+
+This decides nothing yet. It proves each reset the orbit goes through, one at a time, up to where the evaluation
+stops. A decision needs an argument that the orbit stays in the covered cases forever, and so never reaches a
+halting list.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/explainer.html`](../../pages/holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/explainer.html)
@@ -205,11 +254,7 @@ arithmetic of the resets, not drawn at random.
 
 ## For later
 
-- Prove the bounce rules of `py/reset_sim.py` as tape rules, the way `lean/Round.lean` does for the round trip.
 - Show that the margin (above) never reaches 1 along the orbit, or find where it does. Step counts for the reset
   map would also give a step bound for the 2,999 resets.
-- Lean, plan: a bounce is a left sweep (D crosses `011` as `110`, z as `1101100`) and a right sweep that runs
-  through modes A, B and F (A restores x and turns into B at a z; B and F alternate over the words after a z), so a
-  bounce theorem is an induction over the words with the mode as part of the statement, like `lean/Round.lean`.
-  The bounces without a z to the right are single symtm rules (`L 011 0 1 (011)^n 0 1 B> 0^inf` becomes
-  `L 0 1 (011)^(n+2) 0 1 B> 0^inf` in 12n+21 steps).
+- Show that the orbit stays in the cases `resetMap` covers: an invariant of the digit lists after each reset (the
+  levels 3^k + 1 and how parks stack up), proved for every reset, would decide the machine.

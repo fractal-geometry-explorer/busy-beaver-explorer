@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 7 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves (kernel) the simple round trip for every digit list: a 2 is inserted after the first digit and the last digit loses 1; DeepMind's Lean reduction to a run-length stack system is compiled here but decides nothing. Computed: no halt in the first 2.93&middot;10<sup>10</sup> steps; between resets every transition follows that rule (289 of 297 transitions), and the seventh reset, which runs from step 9,477,912 to step 29,332,144,810, ends without a halt. An accelerated run (validated, not proved) follows resets 8, 9 and 10, the last ending near step 1.84&middot;10<sup>15</sup>: at each of them nearly every digit moves up one level of a base-3 ladder. An empirical rule for a whole reset, checked against the real machine on resets 1 to 10 (it predicted the tenth exactly) and on random small digit lists, follows the orbit through 2,999 resets without a halt. Some other digit lists do halt in a reset, so the question is whether the orbit ever reaches one."
+  "<b>The question is open.</b> Lean proves (kernel) the simple round trip for every digit list: a 2 is inserted after the first digit and the last digit loses 1. It also proves the reset rule as a function on digit lists, and by evaluating it along the orbit Lean's kernel shows that the machine does not halt in its first 10<sup>95</sup> steps (101 resets; compiled evaluation: 10<sup>986</sup> steps, 1,001 resets); DeepMind's Lean reduction to a run-length stack system is compiled here but decides nothing. Computed: no halt in the first 2.93&middot;10<sup>10</sup> steps; between resets every transition follows that rule (289 of 297 transitions), and the seventh reset, which runs from step 9,477,912 to step 29,332,144,810, ends without a halt. An accelerated run (validated, not proved) follows resets 8, 9 and 10, the last ending near step 1.84&middot;10<sup>15</sup>: at each of them nearly every digit moves up one level of a base-3 ladder. An empirical rule for a whole reset, checked against the real machine on resets 1 to 10 (it predicted the tenth exactly) and on random small digit lists, follows the orbit through 2,999 resets without a halt. Some other digit lists do halt in a reset, so the question is whether the orbit ever reaches one."
  ],
  "claims": [
   {
@@ -44,6 +44,24 @@
    "title": "The simple round trip, for every digit list",
    "text": "For every list of digits in which every digit after the first is at least 2: one round trip of the head from the left end back to the left end turns <code>[1, b<sub>1</sub>+2, &hellip;, b<sub>n</sub>+2, c+2]</code> into <code>[1, 2, b<sub>1</sub>+2, &hellip;, b<sub>n</sub>+2, c+1]</code>, in 12(b<sub>1</sub> + &hellip; + b<sub>n</sub> + c) + 24n + 53 steps, that is 12 times the sum of the digits after the first, plus 29. The proof composes five cell rules (each a symbolic trace checked by <code>rfl</code> steps and shift rules) by induction over the list. So every transition of the simple phase is proved; what happens when the last digit reaches 1 (a reset) is not.",
    "where": "<code>round_trip</code>, <code>round_cost</code> (<code>lean/Round.lean</code>), cell rules <code>start</code>, <code>digitR</code>, <code>turn</code>, <code>digitL</code>, <code>finish</code> (<code>lean/Rules.lean</code>, from <code>py/gen_rules.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The reset map, as a function on digit lists",
+   "text": "<code>resetMap</code> takes a trigger visit <code>[1, d<sub>2</sub>, &hellip;, d<sub>k</sub>, 1]</code> (digits kept as runs) and follows the reset bounce by bounce: the cursor eating x and z, parks, a cursor meeting an old park, parks meeting older parks, three parks in a row, runs of x's and of whole digits eaten at once. Whenever it returns a list, the machine goes from that visit to the left-end visit with that list. Where no lemma applies it returns nothing, so its answers are never wrong. <code>orbitFrom_sound</code> chains it with the round trips from the blank tape. Every reset the orbit has used so far is covered.",
+   "where": "<code>resetMap_sound</code> (<code>lean/Map.lean</code>), <code>orbitFrom_sound</code> (<code>lean/Orbit.lean</code>); bounces in <code>lean/Bounce.lean</code>, <code>lean/Reset.lean</code>, <code>lean/Park.lean</code>, <code>lean/Steps.lean</code>, <code>lean/PP.lean</code>; 22 tape pieces in <code>lean/BounceRules.lean</code>, from <code>py/gen_bounce.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>95</sup> steps",
+   "text": "Lean's kernel evaluates <code>orbitFrom</code> from the blank tape through the left-end visit after the 101st reset (about 90 seconds). The last 1 of that tape lies about 1.2&middot;10<sup>95</sup> cells right of the head, and after n steps from the blank tape every cell more than n away from the head is blank, so the machine runs at least 10<sup>95</sup> steps without halting.",
+   "where": "<code>no_halt_1e95</code> (<code>lean/Run.lean</code>), <code>steps_ge_of_visit</code> (<code>lean/Bound.lean</code>)"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>986</sup> steps",
+   "text": "The same function, run as compiled code, reaches the visit after reset 1,001 (about 40 seconds).",
+   "where": "<code>no_halt_1e986</code> (<code>lean/Run.lean</code>)"
   },
   {
    "level": "trusted",
@@ -78,7 +96,7 @@
   {
    "level": "heuristic",
    "title": "A rule for a whole reset",
-   "text": "A cursor walks left eating one word per bounce; an x adds 3 to its partial and a z emits the partial plus 5, so a digit eaten whole becomes 3d&minus;2. A counter set from the digit before the trigger limits the bounces. When it runs out the cursor parks, the rightmost new digit D sets the next counter to 2D&minus;1, and the other new digits are eaten again. Two rarer events, a park meeting an older park and three parks in a row, have their own rules. This rule reproduces resets 1 to 9. It predicted reset 10 exactly (25 runs of digits) before that reset was read off <code>rsim.py</code>. It also matches direct simulation on 239 of 239 random digit lists and on 60 of 60 lists chosen to use the rare events. It is read off runs, not proved, and it does not cover every digit list: 61 random lists use cases it leaves out, and some of those halt.",
+   "text": "A cursor walks left eating one word per bounce; an x adds 3 to its partial and a z emits the partial plus 5, so a digit eaten whole becomes 3d&minus;2. A counter set from the digit before the trigger limits the bounces. When it runs out the cursor parks, the rightmost new digit D sets the next counter to 2D&minus;1, and the other new digits are eaten again. Two rarer events, a park meeting an older park and three parks in a row, have their own rules. This rule reproduces resets 1 to 9. It predicted reset 10 exactly (25 runs of digits) before that reset was read off <code>rsim.py</code>. It also matches direct simulation on 239 of 239 random digit lists and on 60 of 60 lists chosen to use the rare events. It is read off runs, not proved, and it does not cover every digit list: 61 random lists use cases it leaves out, and some of those halt. Its cases are now proved in Lean as <code>resetMap</code> (above); the Lean map and this rule agree on all 2,347 resets the rule follows in 4 minutes and on 40,000 random lists. The comparison found one ending the rule got wrong (a park merge that eats the leading z and keeps a partial), which is now marked untested; the orbit does not meet it through reset 2,347.",
    "where": "<code>python3 py/reset_sim.py check</code>, <code>python3 py/reset_check.py 1 300 8 5</code>, <code>python3 py/reset_check.py 3 60 12 9 P-on-P-resume-P,P-on-P-resume-Pm,P-on-P-on-P</code>"
   },
   {
@@ -114,7 +132,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Open. It halts exactly when B reads a 0 with a 0 on its left (<code>0 B&gt;0</code>, then C reads 0). Deciding it needs the rule for the tail of a reset (the last few digits, which the reset merges), and then an argument that the merged digits never produce <code>0 B&gt;0</code>.",
+   "text": "Open. It halts exactly when B reads a 0 with a 0 on its left (<code>0 B&gt;0</code>, then C reads 0). The Lean reset map covers every reset the orbit has met so far, but some digit lists the orbit has not met halt in a reset. Deciding it needs an argument that the orbit stays in the covered cases forever.",
    "where": ""
   }
  ],
@@ -122,6 +140,7 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/check.sh",
   "python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/gen_rules.py | diff - holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/Rules.lean",
+  "python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/gen_bounce.py | diff - holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/BounceRules.lean",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB 29340000000 at D L 1000000 | python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/digits.py check    # 2 minutes",
   "python3 holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/py/resets.py 300    # resets 1 to 10 by rsim, 5 minutes"
  ],
@@ -137,6 +156,11 @@
     "level": "kernel",
     "value": "every list",
     "text": "The simple round trip, [1, &hellip;, n+1] &rarr; [1, 2, &hellip;, n], proved in Lean for every digit list."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>95</sup> steps",
+    "text": "No halt: Lean's kernel follows the orbit through 101 resets with the proved reset map."
    },
    {
     "level": "trusted",
@@ -224,6 +248,6 @@
   ]
  },
  "family": "digit list with a simple phase and fast-growing resets",
- "summary": "Between long reorganising sweeps the tape is a list of digits in which each round trip inserts a 2 at the front and takes 1 off the last digit (proved in Lean for every list); at each reorganisation nearly every digit d becomes 3d&minus;2 (a base-3 carry), and the sweeps grow fast: the seventh takes 2.9&middot;10<sup>10</sup> steps, the tenth about 1.8&middot;10<sup>15</sup>; no halt so far. An empirical rule for a whole reset follows the orbit through 2,999 resets without a halt, while some other digit lists do halt in a reset.",
+ "summary": "Between long reorganising sweeps the tape is a list of digits in which each round trip inserts a 2 at the front and takes 1 off the last digit (proved in Lean for every list); at each reorganisation nearly every digit d becomes 3d&minus;2 (a base-3 carry), and the sweeps grow fast: the seventh takes 2.9&middot;10<sup>10</sup> steps, the tenth about 1.8&middot;10<sup>15</sup>; no halt so far. The rule for a whole reset is proved in Lean as a map on digit lists, and Lean's kernel follows the orbit through 101 resets: no halt in the first 10<sup>95</sup> steps. Some other digit lists do halt in a reset.",
  "decision": "open"
 }
