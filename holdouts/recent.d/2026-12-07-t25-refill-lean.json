@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC: the refill round trips proved in Lean",
+ "text": "The first step of the cycle of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC is now three kernel-checked rules (lean/Refill.lean): at the right end, the run of 110 before the final 11 grows by one per round trip, and the parity of the run and the cell left of it decide which of three rules applies. Together they move one 110 of the last list entry into the counter and add four (refill3, 36m+55 steps). They account for 642 of the 716 turns at the right end in the first 3,000,000 steps; the conveyor and left-end round trips are not proved yet.",
+ "rests": "lean",
+ "machines": [
+  "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC"
+ ]
+}
