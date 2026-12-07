@@ -191,9 +191,15 @@
    "where": "<code>slow3</code>, <code>slow4</code>, <code>slow5</code>, <code>lean/Birth.lean</code> (from <code>py/gen_birth.py</code>)"
   },
   {
+   "level": "kernel",
+   "title": "Death of a wall whose counter runs out (wall born from first block 0)",
+   "text": "For a wall born from a pair with first block 0, once its counter is used up (the frozen tape's two trailing <code>10</code>s count as part of it): pass L2 still turns at the wall and erases its <code>1 1</code>, pass L3 turns there once more, and the next pass L2 goes straight through as the enclosing zone's own pass L2, which was frozen when the wall was born. It runs on to the left end and turns, so the machine is at the start of the enclosing zone's pass R3, with the dead zone's blocks read back one block earlier. The dying zone's right turns are hypotheses.",
+   "where": "<code>death</code>, <code>BW_W0</code>, <code>lean/Death.lean</code> (from <code>py/gen_death.py</code>)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (7 December 2026).</b> One whole cycle is proved for a zone bounded by the left end and for a zone behind a wall, the birth of a wall from a pair with first block 0, 1 or 2, and one cycle of a pair with first block 3, 4 or 5 (it comes back 2 less). Still to do in Lean: short neighbouring blocks, the death of a wall (the enclosing zone resumes at a valid R1 start, traced), walls born inside wall zones, and then the induction over nested zones showing that no pass in state A reaches a <code>1 1</code> from the left. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB.",
+   "text": "Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (7 December 2026).</b> One whole cycle is proved for a zone bounded by the left end and for a zone behind a wall, the birth of a wall from a pair with first block 0, 1 or 2, one cycle of a pair with first block 3, 4 or 5 (it comes back 2 less), and the death of a wall born from first block 0 when its counter runs out. Still to do in Lean: short neighbouring blocks, the other deaths (walls born from first blocks 1 and 2, and a zone whose first block runs out first; traced), walls born inside wall zones, and then the induction over nested zones showing that no pass in state A reaches a <code>1 1</code> from the left. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB.",
    "where": ""
   },
   {
