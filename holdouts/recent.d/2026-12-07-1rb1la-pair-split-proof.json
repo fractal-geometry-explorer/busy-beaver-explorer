@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "progress",
+ "title": "A second Lean proof that the 1RB1LA segmented pair halts together",
+ "text": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- and 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC--- differ only in F0. DeepMind's proof of the first machine compiles unchanged for a 7-state variant that splits F0 into two steps and halts if the second step reads 1. So the variant halts only in state F, and the first machine never reads F0 with a 1 to its right. Where it reads F0 with a 0 there, both machines reach the same configuration three steps later. A macro step that jumps over each F0 read is sound for both, which gives IsHalt A ↔ IsHalt B on DeepMind's definitions (axioms propext, Classical.choice, Quot.sound). The pair was already proved on main by writing out DeepMind's successor function. This method needs a proof of only one machine. On five nested-block-counter twin pairs, it leaves open only the cases where the twins part.",
+ "rests": "Lean v4.35.0-rc4 with Mathlib and DeepMind's cryptids library (6718bbb), built from source",
+ "machines": [
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---"
+ ]
+}

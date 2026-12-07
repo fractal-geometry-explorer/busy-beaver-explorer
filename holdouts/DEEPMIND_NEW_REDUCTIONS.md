@@ -168,8 +168,12 @@ machines whose two halves are both restricted.
 ## Leads
 
 1. **Halts-together proof for the segmented F03 pair** (`1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---` and
-   `..._1RC---`): write the successor function of `inv_cryptid_closed`, then assemble as for F03. It needs Mathlib
-   built from source (about 50 to 75 minutes) and one file.
+   `..._1RC---`): **done**, twice. `tools/deepmind/segmented/pair-1RB1LA/` writes the successor function out and
+   assembles as for F03. `tools/deepmind/segmented/pair-1RB1LA/split/` reruns DeepMind's proof on a 7-state machine
+   that splits F0 and so shows that F never reads 0 with a 1 to its right, then jumps over each F0 read. The second
+   method needs a proof for only one machine of a pair. On five of the nested-block-counter twins it leaves only the
+   macro cases where the twins part (table in `split/README.md`), so an orbit invariant that excludes those cases
+   would make the twin results of `EQUIVALENCES.md` unconditional.
 2. **Token-alphabet closed languages.** Run a DFA invariant search on the reduced systems, with DeepMind's tokens
    as letters. Start with the 105 machines where both halves are restricted, ordered by fewest modes. This is the
    route DeepMind took for its 17 non-halting lifts.
