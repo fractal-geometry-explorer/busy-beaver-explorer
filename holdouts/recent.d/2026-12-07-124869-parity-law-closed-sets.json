@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE: the parity law of the 0-runs is not a parity closed set",
+ "text": "The gap-parity law of 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE is a statement about the tape alone (every run of 0s right of the head that a sweep enters has length 1 or even), and by hand it follows from three local facts: closed left blocks are even, sweeps started by E keep A on the parity of the last separator, and when F reaches a separator A erases the block before it and leaves a gap of exactly that length. No closed tape language built from these facts closes (parity grammars times windows of up to 8 cells, run-length windows, run-token k-gram languages learned from the run): each abstract run rebuilds a pattern the run never shows, such as a gap of exactly 4 followed by 1 0 1 1, and reaches an odd gap. The run keeps more than parity (10^9 steps): defects 11 are an odd distance of at least 5 apart, gaps of length 0 mod 4 are never followed by 1 0 1 1, and blocks and gaps are 2 mod 4 except a few near the ends. A proof needs that mod-4 structure; the law is the whole question for this machine.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE"
+ ]
+}

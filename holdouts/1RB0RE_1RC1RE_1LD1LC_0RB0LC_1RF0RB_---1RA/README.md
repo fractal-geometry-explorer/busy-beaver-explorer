@@ -118,6 +118,30 @@ GF(2). What is left is a statistical statement: in the first 60,000 laps the las
 **The long run.** `c/model 1000000` from `001`: 1,000,000 laps (a word of 2,000,007 bits, about 4·10^12 machine
 steps) without a halt; the pass ends in Y four times, all in the first laps, and in P otherwise.
 
+## Powers of g, and the potential of the lead list (7 December 2026)
+
+Lead item 13 of 7 December asked for a potential (zone length against word length) that the pass automaton cannot
+raise past 1. Two results say that no such potential can depend on the zone's shape alone, and that the orbit has no
+finite-state description of the kind that settles counters.
+
+- **Shape-only potentials are ruled out by the halting words above.** `c/allwords.c` already found words that halt
+  with 20 bits of clean block after the zone (9 of 2,048 twelve-bit zones), and zones that gain 273 bits of block in
+  96 laps against 192 bits of growth. Any potential computed from the zone's shape and the block length would have
+  to be large on those words, so it would bound nothing on the real run unless it also encodes where the real orbit
+  is. The drift bound is therefore a statement about the orbit of `001`, not a growth argument.
+- **No self-similar structure in g.** `py/powers.py` builds the Mealy automaton of g^m (started in X) and minimizes
+  it. Every reachable state is distinct, and the counts are 4, 14, 46, 141, 418, 1,212, 3,418, 9,407, 25,461,
+  67,917 for m = 1 to 10 (178,698, 464,543 and 1,195,692 for m = 11 to 13, by the same code), a factor that falls
+  slowly from 3.5 to 2.57 per power. For the binary adding machine the powers a^m have about 2 log2 m states, and
+  for contracting automaton groups the counts grow polynomially; here they grow geometrically. So the orbit of
+  `001` cannot be computed digit by digit by a finite transducer built from g's powers (the "2-adic odometer"
+  route of lead item 3 does not apply to this machine), and g is not affine in the 2-adic sense either (checked on
+  all 12-bit words, both bit orders, all four start states).
+
+So this entry belongs with the arithmetic-orbit questions: the machine halts exactly when the orbit of `001`
+under one explicit invertible automaton map ends a pass in X or Q, and neither a shape invariant nor a finite-state
+renormalization is available. `python3 py/powers.py 10` (2 s).
+
 ## Halting
 
 F0 is the only halting transition and F is entered only by E0 (write 1, move right): the machine halts exactly when E reads two 0s in a row. With every

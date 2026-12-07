@@ -327,6 +327,7 @@ Start: B(5, 0, 1), reached after 12 raw TM steps</pre>
 <section id="structure">
   <span class="eyebrow">Macro structure</span>
   <h2>What the machine does</h2>
+<p><a href="halt.html"><b>Walk the orbit to the halt</b></a>: the A(a, b) recursion visit by visit, checked against the machine in your browser, the 44 near visits on one chart, and a jump to visit 79,859,656,218,973, where b &minus; a = 4 with a even.</p>
 <p>Stop the machine whenever its head first reaches a new cell on the left. With <code>a</code> for <code>10</code>, around step 9.85&middot;10<sup>7</sup>:</p>
 <ul><li>step 98,543,810: <code>B&gt;0^2 a^85 1^1663</code></li><li>step 98,605,493: <code>B&gt;0^2 a^173 1^1490</code></li><li>step 98,852,768: <code>B&gt;0^2 a^349 1^1141</code></li><li>step 99,842,939: <code>B&gt;0^2 a^701 1^440</code></li></ul>
 <p>Each time, the alternating block goes from x to 2x + 3 (85, 173, 349, 701) and the solid block loses the same number of cells (1663 &minus; 173 = 1490, 1490 &minus; 349 = 1141, 1141 &minus; 701 = 440). Rewriting a block of length x costs about x passes of length x, so the step count between left growths grows like the square of the width (61,683, 247,275 and 990,171 steps here), and the width grows like the cube root of the step count. When the solid block runs out a new round starts. This is the same doubling seen in the three machines <code>1RB1RD_0LC1RA_&hellip;_1RF0LD_---0RE</code>, with different states.</p>

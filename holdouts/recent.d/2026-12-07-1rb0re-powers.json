@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA: no shape potential and no finite-state shortcut",
+ "text": "The pass automaton g of the bit model has powers whose Mealy automata need 4, 14, 46, 141, ... 1,195,692 states for m = 1 to 13, all distinct (py/powers.py), so its orbits have no odometer-like finite-state description, and g is not 2-adic affine. With the known halting words that carry 20 clean block bits behind the zone, this rules out a potential on the zone's shape (lead item 13): the drift bound is a question about the orbit of 001. Board entry moved to the orbit tier.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA"
+ ]
+}

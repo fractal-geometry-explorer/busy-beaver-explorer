@@ -182,6 +182,18 @@ machines whose two halves are both restricted.
 4. **Reduced-level halt hunts.** Run the 75 computable maps far deeper. A compiled Lean executable would be faster
    than the interpreter. Compare the depth reached with our accelerators.
 
+## Build check
+
+All 180 segmented proof files of PRs 70 to 74 build with Lean and Mathlib on a 4-core, 15 GB cloud machine, on
+cryptids `main` at `43a2f74` (7 December 2026). Three of them used to run out of memory (over 15 GB) and failed even
+with one Lean thread: `1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD`, `1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA` and
+`1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE`. DeepMind has since split each of those proofs into smaller files
+upstream (commits `43a2f74`, `52369ac` and `ad476fe`), and the split versions build here. An audit file that imports all
+180 modules evaluates each machine table and prints `#print axioms` for each `is_segmented_cryptid`: all 180 tables
+match their names in `BB6_holdouts_608.txt` character for character, and every theorem depends only on `propext`,
+`Classical.choice` and `Quot.sound`. No `sorryAx` and no `Lean.ofReduceBool`. A segmented reduction does not decide a
+machine by itself (see above), so no status changes.
+
 ## Reproduce
 
 ```

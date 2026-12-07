@@ -1,0 +1,8 @@
+python3 ratios.py 500 2000 10000 30000 50000 60000
+round 500 groups 22 pairs 20 below-1 11  min log10 ratio ['-4.59@pos21', '-1.08@pos11', '-1.00@pos5', '-0.86@pos6']  median -0.09  charges []
+round 2000 groups 44 pairs 42 below-1 23  min log10 ratio ['-19.95@pos43', '-1.52@pos25', '-1.27@pos42', '-0.81@pos31']  median -0.04  charges []
+round 10000 groups 101 pairs 99 below-1 51  min log10 ratio ['-2.31@pos101', '-1.53@pos22', '-1.18@pos67', '-0.88@pos28']  median -0.02  charges []
+round 30000 groups 181 pairs 179 below-1 86  min log10 ratio ['-2.54@pos152', '-2.35@pos181', '-2.21@pos120', '-2.13@pos99']  median 0.01  charges []
+round 50000 groups 217 pairs 215 below-1 107  min log10 ratio ['-58.75@pos216', '-8.93@pos215', '-2.26@pos108', '-1.62@pos20']  median 0.01  charges [(3, 1)]
+round 60000 groups 243 pairs 241 below-1 123  min log10 ratio ['-7.75@pos215', '-2.83@pos243', '-2.26@pos108', '-1.62@pos20']  median -0.01  charges [(29, 1)]
+cpert.py 2000 3000 20 1: 20 injected charges near the right end, none resolved in 3000 rounds (races are slow), 0 halts.

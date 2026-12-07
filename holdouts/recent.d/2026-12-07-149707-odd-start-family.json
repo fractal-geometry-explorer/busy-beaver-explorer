@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD: halts iff an odd stretch starts at 2^(t+3) - 2t - 5 (Lean), odds about 6e-11",
+ "text": "lean/Odd.lean proves halts_iff_start: the machine halts from blank tape exactly when the phase map reaches a pass start B>0 0 1^h with h = 2^(t+3) - 2t - 5 (3, 9, 23, 53, ..., 1005, ...). Every entry into odd c is such a pass start, and from there the run is a pure doubling chain that reaches c = 1 exactly for the family. In 10^11 phases (c/oddstarts.c) there are 23 odd starts, none in the family (closest: 989 and 1021 against 1005; 34,464,624,125 against 2^35 - 69). They come at about 0.67 per doubling of the width, which gives halting odds of about 6e-11 from here on (py/odds.py); a longer hunt does not pay.",
+ "rests": "lean",
+ "machines": [
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD"
+ ]
+}

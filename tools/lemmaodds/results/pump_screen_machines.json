@@ -1,0 +1,992 @@
+[
+[
+"lemma",
+"No 1 1 1 at a reset sweep",
+"1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+],
+[
+"lemma",
+"The Pascal list machine never fails",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF"
+],
+[
+"lemma",
+"The Pascal list machine never fails",
+"1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF"
+],
+[
+"lemma",
+"The Pascal list machine never fails",
+"1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB"
+],
+[
+"lemma",
+"The Pascal list machine never fails",
+"1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF"
+],
+[
+"lemma",
+"DeepMind's rules, run from the other start",
+"1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB"
+],
+[
+"lemma",
+"The round map is total (potential below 2)",
+"1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+],
+[
+"lemma",
+"Every collision cascade ends before the word runs out",
+"1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---"
+],
+[
+"lemma",
+"Every collision cascade ends before the word runs out",
+"1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---"
+],
+[
+"lemma",
+"Every collision cascade ends before the word runs out",
+"1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---"
+],
+[
+"lemma",
+"Every collision cascade ends before the word runs out",
+"1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---"
+],
+[
+"lemma",
+"Every collision cascade ends before the word runs out",
+"1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---"
+],
+[
+"lemma",
+"Every collision cascade ends before the word runs out",
+"1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---"
+],
+[
+"lemma",
+"No lone 1 is born in the rule-102 bulk",
+"1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB"
+],
+[
+"lemma",
+"No inside 000 in the (1110)^n particle system",
+"1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE"
+],
+[
+"lemma",
+"No inside 000 in the (1110)^n particle system",
+"1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC"
+],
+[
+"lemma",
+"No inside 000 in the (1110)^n particle system",
+"1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---"
+],
+[
+"lemma",
+"The rule-102 end layer never makes its halting pattern",
+"1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---"
+],
+[
+"lemma",
+"The rule-102 end layer never makes its halting pattern",
+"1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE"
+],
+[
+"lemma",
+"The rule-102 end layer never makes its halting pattern",
+"1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE"
+],
+[
+"lemma",
+"The rule-102 end layer never makes its halting pattern",
+"1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---"
+],
+[
+"lemma",
+"The rule-102 end layer never makes its halting pattern",
+"1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---"
+],
+[
+"lemma",
+"The rule-102 end layer never makes its halting pattern",
+"1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---"
+],
+[
+"lemma",
+"The five halt windows are never met",
+"1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE"
+],
+[
+"lemma",
+"The five halt windows are never met",
+"1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA"
+],
+[
+"lemma",
+"The block rules can be applied forever",
+"1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD"
+],
+[
+"lemma",
+"The block rules can be applied forever",
+"1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB"
+],
+[
+"lemma",
+"The block rules can be applied forever",
+"1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE"
+],
+[
+"lemma",
+"Every carry comes back with a good signature",
+"1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---"
+],
+[
+"lemma",
+"Every carry comes back with a good signature",
+"1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---"
+],
+[
+"lemma",
+"Each round's defect dies within one visit",
+"1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF"
+],
+[
+"lemma",
+"Every B-overflow transient recovers",
+"1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+],
+[
+"lemma",
+"Every overflow cycle lands on another block list",
+"1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE"
+],
+[
+"lemma",
+"The parity law of the 0-runs",
+"1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE"
+],
+[
+"lemma",
+"Cursors always arrive with an even gap",
+"1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---"
+],
+[
+"lemma",
+"Every pair of blocks stays neutral, or the charged pair is harmless",
+"1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---"
+],
+[
+"lemma",
+"No round's cascade halts at the word's right end",
+"1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---"
+],
+[
+"lemma",
+"No round's cascade halts at the word's right end",
+"1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---"
+],
+[
+"lemma",
+"No round's cascade halts at the word's right end",
+"1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---"
+],
+[
+"lemma",
+"The phase orbit stays covered",
+"1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---"
+],
+[
+"lemma",
+"The zone never reaches the right end",
+"1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA"
+],
+[
+"lemma",
+"The Pascal bulk never sends 303 copy bits in a row",
+"1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD"
+],
+[
+"lemma",
+"The Pascal bulk never sends 303 copy bits in a row",
+"1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC"
+],
+[
+"lemma",
+"The F05 plan (base-5 marker counter)",
+"@F05"
+],
+[
+"orbit",
+"Antihydra",
+"1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA"
+],
+[
+"orbit",
+"N is a power of two at a super step",
+"1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB"
+],
+[
+"orbit",
+"A Euclid coincidence",
+"1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA"
+],
+[
+"orbit",
+"A carry of value 2^t - 1 or 2^t - 2 at the end",
+"1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF"
+],
+[
+"orbit",
+"A carry of value 2^t - 1 or 2^t - 2 at the end",
+"1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF"
+],
+[
+"orbit",
+"A carry of value 2^t - 1 or 2^t - 2 at the end",
+"1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD"
+],
+[
+"orbit",
+"The orbit of 4 lands on 5\u00b72^k - k - 6",
+"1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE"
+],
+[
+"orbit",
+"A power of two reaches the left end",
+"1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF"
+],
+[
+"orbit",
+"The recursion G meets G(4) before G(6)",
+"1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB"
+],
+[
+"orbit",
+"DeepMind's map visits m = 3b + 1",
+"1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---"
+],
+[
+"orbit",
+"A zigzag starts on a halting row",
+"1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD"
+],
+[
+"orbit",
+"n + 2 a power of two",
+"1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB"
+],
+[
+"orbit",
+"p + 3 a power of two",
+"1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE"
+],
+[
+"orbit",
+"F10's halving map reaches a critical frame",
+"1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC"
+],
+[
+"orbit",
+"F10's halving map reaches a critical frame",
+"1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB"
+],
+[
+"orbit",
+"F10's halving map reaches a critical frame",
+"1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE"
+],
+[
+"orbit",
+"F10's halving map reaches a critical frame",
+"1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA"
+],
+[
+"orbit",
+"F10's halving map reaches a critical frame",
+"1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA"
+],
+[
+"orbit",
+"Unary blocks used up together",
+"1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB"
+],
+[
+"orbit",
+"Unary blocks used up together",
+"1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB"
+],
+[
+"orbit",
+"Unary blocks used up together",
+"1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA"
+],
+[
+"orbit",
+"A term D_k is a power of two",
+"1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD"
+],
+[
+"orbit",
+"A phase ends in the halting residue",
+"1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA"
+],
+[
+"orbit",
+"The two binary counters reach a corner",
+"1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---"
+],
+[
+"orbit",
+"The two binary counters reach a corner",
+"1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---"
+],
+[
+"orbit",
+"The two binary counters reach a corner",
+"1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---"
+],
+[
+"orbit",
+"The two binary counters reach a corner",
+"1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---"
+],
+[
+"orbit",
+"The fold map reaches a halt",
+"1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB"
+],
+[
+"orbit",
+"The fold map reaches a halt",
+"1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB"
+],
+[
+"orbit",
+"The remainder m_j is 0",
+"1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE"
+],
+[
+"orbit",
+"The base 31/10 walk runs out at the wrong place",
+"1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA"
+],
+[
+"orbit",
+"A halting odd pool without a bracket",
+"1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE"
+],
+[
+"orbit",
+"A reset with 2u = v",
+"1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC"
+],
+[
+"orbit",
+"The orbit of 1 hits a threshold",
+"1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE"
+],
+[
+"orbit",
+"A doubling leaves exactly one pair",
+"1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB"
+],
+[
+"orbit",
+"Q = 3M - 1, or Q = 3P - 16 / 3P - 24",
+"1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA"
+],
+[
+"orbit",
+"Q = 3M - 1, or Q = 3P - 16 / 3P - 24",
+"1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD"
+],
+[
+"orbit",
+"An overflow lands on (d, M, 2^(d+1) + 1)",
+"1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD"
+],
+[
+"orbit",
+"A near-power-of-2 chain",
+"1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD"
+],
+[
+"orbit",
+"Z_k with k odd and n = 12k + 9",
+"1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD"
+],
+[
+"orbit",
+"The counter a runs out",
+"1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB"
+],
+[
+"orbit",
+"The wall counter y returns to 0 off a multiple of 3",
+"1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---"
+],
+[
+"orbit",
+"Three- and four-counter budgets",
+"1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA"
+],
+[
+"orbit",
+"Three- and four-counter budgets",
+"1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE"
+],
+[
+"orbit",
+"Small reductions to a two- or three-number orbit",
+"1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE"
+],
+[
+"orbit",
+"Small reductions to a two- or three-number orbit",
+"1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---"
+],
+[
+"orbit",
+"Small reductions to a two- or three-number orbit",
+"1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB"
+],
+[
+"orbit",
+"Small reductions to a two- or three-number orbit",
+"1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC"
+],
+[
+"orbit",
+"Small reductions to a two- or three-number orbit",
+"1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA"
+],
+[
+"orbit",
+"Small reductions to a two- or three-number orbit",
+"1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB"
+],
+[
+"orbit",
+"Small reductions to a two- or three-number orbit",
+"1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD"
+],
+[
+"orbit",
+"Small reductions to a two- or three-number orbit",
+"1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC"
+],
+[
+"orbit",
+"Small reductions to a two- or three-number orbit",
+"1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE"
+],
+[
+"orbit",
+"Small reductions to a two- or three-number orbit",
+"1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD"
+],
+[
+"orbit",
+"Small reductions to a two- or three-number orbit",
+"1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA"
+],
+[
+"orbit",
+"Small reductions to a two- or three-number orbit",
+"1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE"
+],
+[
+"orbit",
+"Small reductions to a two- or three-number orbit",
+"1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA"
+],
+[
+"orbit",
+"Small reductions to a two- or three-number orbit",
+"1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA"
+],
+[
+"orbit",
+"E(x, 0) or E(x, 1)",
+"1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE"
+],
+[
+"orbit",
+"E(x, 0) or E(x, 1)",
+"1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE"
+],
+[
+"orbit",
+"E(x, 0) or E(x, 1)",
+"1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE"
+],
+[
+"orbit",
+"E(x, 0) or E(x, 1)",
+"1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE"
+],
+[
+"orbit",
+"Every run even",
+"1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA"
+],
+[
+"orbit",
+"Event maps with a counter run-out",
+"1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC"
+],
+[
+"orbit",
+"Event maps with a counter run-out",
+"1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF"
+],
+[
+"orbit",
+"Event maps with a counter run-out",
+"1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC"
+],
+[
+"orbit",
+"Event maps with a counter run-out",
+"1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC"
+],
+[
+"orbit",
+"Event maps with a counter run-out",
+"1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE"
+],
+[
+"orbit",
+"Event maps with a counter run-out",
+"1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD"
+],
+[
+"orbit",
+"Event maps with a counter run-out",
+"1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC"
+],
+[
+"orbit",
+"Epoch maps that halt when m runs out",
+"1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE"
+],
+[
+"orbit",
+"Epoch maps that halt when m runs out",
+"1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC"
+],
+[
+"orbit",
+"Epoch maps that halt when m runs out",
+"1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD"
+],
+[
+"nearly",
+"Translated counters: the higher level",
+"1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+],
+[
+"nearly",
+"Translated counters: the higher level",
+"1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA"
+],
+[
+"nearly",
+"Translated counters: the higher level",
+"1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC"
+],
+[
+"nearly",
+"Base-5 wall counter: the merger table",
+"1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA"
+],
+[
+"nearly",
+"Base-5 wall counter: the merger table",
+"1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---"
+],
+[
+"nearly",
+"Closure with the leaf-versus-block bit",
+"1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB"
+],
+[
+"nearly",
+"A fitted map to prove",
+"1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC"
+],
+[
+"nearly",
+"A fitted map to prove",
+"1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"
+],
+[
+"nearly",
+"A fitted map to prove",
+"1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"
+],
+[
+"nearly",
+"Two global events",
+"1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LD---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LA_1LC0RD_0LD1LA_1LF0RE_1LB1RE_1RD---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RE_1LC1LF_1RA0LD_1LB1LA_1RB1RC_---0LA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---"
+],
+[
+"neg",
+"decided nonhalting (None)",
+"1RB0LE_1RC---_1RD1RE_1LA0RF_0RC0LA_0LC0RB"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LA_0RC0LE_0RD1RC_1LD1RE_1LA1RF_---0RB"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1LC_1LA0RD_1LA0LA_---1RE_1RB0RF_1RC0RA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1LC_1LA1RF_0RD1RD_0RA0LE_1LA0LE_0RC---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD1RF_1LA---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LF_1LC0RD_1LA1LC_---0RE_0RB1RA_1LC1LF"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF"
+],
+[
+"neg",
+"decided nonhalting (None)",
+"1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1LF_1RC1RB_1RD0RB_0LE0LF_---1LD_0LE1LA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RA_0RC1LD_0LD0RE_1LB1LE_1RA0LF_0LC---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD"
+],
+[
+"neg",
+"decided nonhalting (None)",
+"1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1RF_0RC0LB_1LD1RE_1LB1RF_---0RF_1RD0RA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RF_1LC1RA_0RD0LC_1LB1RE_---0RA_1RC1RA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LE_1RC0LB_1RD0RC_1LA1RC_---1LF_1LB1LD"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_0LE1LF"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1LE_0RC1RA_0LD0RB_1LA1LF_0LC1RF_---0LA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF"
+],
+[
+"neg",
+"decided nonhalting (None)",
+"1RB0LF_1LC0LA_1RA0RD_---1RE_1LA1RC_0LB0RC"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1LC_1LA1RB_1LD0LA_1RE1RD_---1RF_1LB0RF"
+],
+[
+"neg",
+"decided nonhalting (None)",
+"1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RD_1RC1RB_1LD0LA_1LE0RA_0LF---_0LA0LC"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1LF_0RC0RB_0LD1RB_1LE0LB_0LA1LC_0LB---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1LF_0LC0RE_1LA1RD_0LB1LB_1RC1RD_0LD---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1RB_0LC0LD_0LE1LD_1LB0RE_1RA0RF_1RD---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RF_1RC0LD_1RD0RA_1LB1LE_0LB0RE_0RD---"
+],
+[
+"neg",
+"decided nonhalting (None)",
+"1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1LE_1RC0RB_1LD1RC_1LA1LE_1LF0LA_1LC---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1RE_1LC0RA_1LA0LD_1LB0LF_0RB0LE_0LA---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RE_1LC0LB_1RD0LB_1RF0LA_1RC---_0RA0LD"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RC_1RC---_1LD1RE_1LE0LD_1RA0LF_0RC0RB"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RF---_0RA0RF"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RC_0LC0LE_1RA0RD_1LB1RF_1LC1LB_0RA---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_1LC1LF"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LC_1LC0RB_0LE0LD_1LC---_0RA1LF_1LA1LF"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1RA_0LC0RA_1RC1LD_0LB1LE_1LF0RC_---0LD"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1LA_1LA1RC_1RD0RB_1LE1LD_---1LF_1RA0LF"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LF_1RC0RB_0RD1LE_0LE0RA_1LC1LA_0LD---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1LC_0RC0RB_1LD0LA_1LE---_1LF1RA_1LA1LC"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LC_1RC1RF_1LD0RA_1LE0LD_1RC0LA_0LA---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RE_1LC0RA_1RE1LD_0LB0LF_1RA1RA_0LD---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_---1RA"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LD_0RC---_0RD0RF_1LE0LA_1LF1LE_1RA0RD"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---"
+],
+[
+"neg",
+"decided nonhalting (outside)",
+"1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LB---"
+]
+]

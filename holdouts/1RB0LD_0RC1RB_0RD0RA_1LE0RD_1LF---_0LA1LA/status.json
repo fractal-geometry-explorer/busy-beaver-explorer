@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. At the left end its tape is two long blocks of 1s split by a single 0 (<code>0 0 1^1428 0 1^2925 0 1 1</code>); by the time the head reaches the right end, the left part has become a long run of 0s and the right part one long block of 1s (<code>1 1 1 1 0^476 1^3868 0 0</code>)."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator shows none in 10<sup>9</sup>. How the split point moves is not yet understood."
+  "<b>The question is open; the dynamics are decoded.</b> In whole rounds, DeepMind's halts-iff map is a map on the pair (x zeros, c ones): (x, c) &rarr; (3x+3, c&minus;2x+2) when c &ge; 2x, and (x&minus;h&minus;2, 3h+5) or (x&minus;h&minus;2, 3h+8) when c = 2h or 2h+1 is smaller; it stops (the machine halts) exactly when c = 2x&minus;2 or 2x&minus;1 (Lean, <code>lean/Rounds.lean</code>, kernel). The total x + c grows by 3 or 5 a round, and the split point u = x/(x+c) follows the expanding map u &rarr; 3u (u &lt; 1/3), u &rarr; (3u&minus;1)/2 (u &gt; 1/3): the machine halts if the split point ever lands exactly on 1/3. A random model gives about 0.35 expected landings per tenfold of rounds, so it expects a halt eventually; none has occurred in the 8.9&middot;10<sup>12</sup> rounds run upstream (about 3.5 expected). A halt hunt on the round map is running."
  ],
  "halting_odds": {
-  "asof": "6 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "DeepMind has a halts-iff map for this machine; no random model of it has been written here.",
-  "proof": "No random model yet.",
-  "basis": "none"
+  "asof": "7 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (0.35 expected hits per tenfold of rounds; 0 in 8.9*10^12 rounds where about 3.5 were expected)",
+  "p_hunt": "about 0.5 for 100 times the 8.9*10^12 rounds run upstream (two more decades)",
+  "outlook": "probably-halts-reachable",
+  "route": "hunt",
+  "target": "exact",
+  "model": "x + c grows by 3 or 5 a round and u = x/(x+c) follows u -> 3u, (3u-1)/2 (uniform invariant density); a round halts when 3x = S+1 or S+2, probability (2/3)/S with S about 4.33 rounds.",
+  "proof": "Two growing numbers must coincide exactly along an expanding map; no congruence excludes it (halting pairs occur in every residue class reached mod 3^j, and have as many ancestors as other pairs), so a proof would need size control along a chaotic orbit.",
+  "basis": "new: lean/Rounds.lean; per-value near-miss counts in 10^10 rounds match the model (c/nearmiss.c)"
  },
  "claims": [
   {
@@ -94,9 +94,27 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "kernel",
+   "title": "The round map",
+   "text": "From <code>P(x, 0, c)</code> (DeepMind's notation: <code>1111 0^x F&gt; 0 1^c 011</code>) the map's inner loop <code>P(b+2, k, c+2) &rarr; P(b+1, k+1, c)</code> runs to the end of the round, which is <code>P(3x+3, 0, c&minus;2x+2)</code> if c &ge; 2x, <code>P(x&minus;h&minus;2, 0, 3h+5)</code> if c = 2h &le; 2x&minus;4, <code>P(x&minus;h&minus;2, 0, 3h+8)</code> if c = 2h+1 &le; 2x&minus;3, and a stop (a halt) if c = 2x&minus;2 or 2x&minus;1 (except two tiny cases). Proved for all sizes about the cited map.",
+   "where": "<code>inner</code>, <code>round_up</code>, <code>round_down_even</code>, <code>round_down_odd</code>, <code>round_halt_even</code>, <code>round_halt_odd</code>, <code>lean/Rounds.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The split point is an expanding map; random model",
+   "text": "x + c grows by 3 or 5 per round, and u = x/(x+c) follows u &rarr; 3u (u &lt; 1/3), u &rarr; (3u&minus;1)/2 (u &gt; 1/3). A halt is u landing exactly on 1/3. With u uniform a round of total S halts with probability (2/3)/S, which sums to about 0.35 per tenfold of rounds: a halt with probability 1, slowly. In 10<sup>10</sup> rounds every near-miss value d = c&minus;2x+2 from &minus;30 to 30 occurs about as often as the model says (1.5 times) except the halting values 0 and 1, which never occur.",
+   "where": "<code>c/nearmiss.c</code>, README \"Decoded\""
+  },
+  {
+   "level": "trusted",
+   "title": "Halt hunt on the round map",
+   "text": "<code>c/hunt.c</code> iterates the round map (1.2&middot;10<sup>8</sup> rounds a second) as a resumable job toward 10<sup>14</sup> rounds; the wiki's analysis reports no halt in 8.9&middot;10<sup>12</sup>. If the model is right, the stretch to 10<sup>14</sup> holds a halt with probability about 0.3.",
+   "where": "<code>c/hunt.c</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The shapes above hold at the switches printed; how the split point moves, and why D never stands on a 0 just right of a 1, are open. <b>Next step (5 December 2026).</b> DeepMind's Lean file proves that this machine halts if and only if a Collatz-like map halts from its start (<code>isHalt_iff_acceleration</code>, compiled here), and the tracker lists it as a cryptid: the question has been reduced to a number-theory problem of the kind left parked in family R15. The useful work left is to run that map exactly much further (the accelerator here reaches 2.81&middot;10<sup>23</sup> steps, the map should go far deeper) and to record the map in this ledger in plain terms.",
+   "text": "Not known. The round map and the expanding map of the split point are worked out (above); whether the split point ever lands exactly on 1/3 is a question about one chaotic orbit. <b>Next step (7 December 2026).</b> Finish the halt hunt to 10<sup>14</sup> rounds; prove the round map from the machine itself so that the cited axiom is no longer needed.",
    "where": ""
   }
  ],
@@ -180,5 +198,5 @@
   ]
  },
  "family": "two long blocks of 1s, regrown from one end",
- "summary": "At the left end the tape is two long blocks of 1s split by one 0; at the right end, a long run of 0s and one long block of 1s. The split point moves erratically. Width ~ t^(1/3). Accelerated run: no halt in 2.81e23 steps."
+ "summary": "BMO problem 8. In whole rounds the split point u = x/(x+c) of the tape follows an expanding map (u -> 3u below 1/3, (3u-1)/2 above) while x + c grows by 3 or 5; it halts exactly when u lands on 1/3 (Lean round lemmas). Random model: halts with probability 1, about 0.35 expected hits per tenfold of rounds; none in 8.9e12 rounds."
 }

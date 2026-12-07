@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 November 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -175,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The periodic block repairs the pass within 10 bits</h3>
         <p>On the block (0011)* the automaton enters its cycle X P X X from each of the 16 combinations of state and phase within 10 bits, and then maps the block to itself two bits along. So a pass that crosses 10 clean block bits ends safely. More generally, a stretch of the word whose runs of equal bits all have even length is only complemented by a pass that enters it in X, and a pass that enters in another state is back in X within 4 runs (enumerated, not proved in Lean).</p>
         <p class="where"><code>README.md</code>, section "The bit model"</p>
+      </div>
+      <div class="card">
+        <h3>No finite-state shortcut for the orbit (7 December 2026)</h3>
+        <p>The Mealy automaton of g<sup>m</sup>, the pass automaton applied m times, has 4, 14, 46, 141, 418, 1,212, 3,418, 9,407, 25,461, 67,917 states for m = 1 to 10 (up to 1,195,692 at m = 13), all distinct after minimizing: a factor of 2.6 to 3.5 per power. Counters and odometers (and contracting automaton groups in general) have powers with polynomially many states, which is what lets their orbits be computed digit by digit; this map has none of that. Together with the halting words that have 20 bits of clean block behind the zone, this says that the bound the run needs is about the orbit of 001 itself, not about the shape of the zone.</p>
+        <p class="where"><code>python3 py/powers.py 10</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

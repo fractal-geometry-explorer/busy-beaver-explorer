@@ -132,8 +132,8 @@
   {
    "level": "heuristic",
    "title": "Even gaps are not a parity fact",
-   "text": "In a relaxed run where the budget may run out at any round (or is cut keeping its residue mod 2, 4 or 8), cursors do arrive with odd gaps and 1111 forms within a few hundred rounds. So the even gaps of the real run depend on the sizes of the budgets, and no invariant on run parities alone can prove them. Still, none of 24 relaxed runs halted (183,924 rounds, 22,621 cuts, 843 round starts with 1111).",
-   "where": "<code>python3 py/relax.py cuts 1-12 20000 0</code>, <code>python3 py/relax.py cuts 1-12 20000 2</code>"
+   "text": "In a relaxed run where the budget may run out at any round (or is cut keeping its residue mod 2, 4 or 8), cursors do arrive with odd gaps and 1111 forms within a few hundred rounds. So the even gaps of the real run depend on the sizes of the budgets, and no invariant on run parities alone can prove them. Still, none of 24 relaxed runs halted (183,924 rounds, 22,621 cuts, 843 round starts with 1111). Sharper (7 December 2026): changing only the budget of the real run, 37 to 35 at round 200, gives an odd arrival 137 rounds later and 1111 three rounds after that; cutting only by multiples of 16 or 64, never below 20, gives odd arrivals too. So no abstraction to run lengths mod 2<sup>k</sup> can prove the even gaps: they depend on the sizes of the budgets.",
+   "where": "<code>python3 py/relax.py cuts 1-12 20000 0</code>, <code>python3 py/relax.py cuts 1-12 20000 2</code>, <code>py/evencut.py</code>"
   },
   {
    "level": "trusted",

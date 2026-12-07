@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD: no halt in the first 2.37*10^611 steps",
+ "text": "The run-length accelerator with proved cycle rules had stopped on 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD at 5.14*10^61 steps because its compiled version counts in 128 bits. Its Python original, with unbounded integers, agrees exactly at that point and continues to 2.37*10^611 steps in 25 minutes without a halt. No rule repeats forever, so the machine stays open; the digit rule of its counter is still the missing piece.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD"
+ ]
+}

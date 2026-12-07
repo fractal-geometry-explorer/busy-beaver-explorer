@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD: no halt in 10^15 cycles of the map, odds about 4e-17",
+ "text": "py/fast.py ports the mirror's memoized (Hashlife-style) run to the two carry waves per cycle of this machine, checked wave by wave against model.py. From the cycle start of step 544 it reaches 10^15 cycles: 14 waves left the tape, with values of 6 to 52 bits, none of the halting form 2^t - 2. With coin-flip low bits and about 3.5 bits gained per exit, the heuristic chance of a halt from here on is about 4e-17.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD"
+ ]
+}

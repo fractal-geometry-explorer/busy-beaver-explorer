@@ -1,0 +1,8 @@
+T=2000 n=4007 real: min gap next 2000 laps = 2607 (min ratio gap/n 0.611)
+trials 200 halts 0 laps 400000 rate per lap 0.00e+00; survivors' min gap/n histogram (tenths): 0 0 0 0 3 132 65 0 0 0
+T=200 n=407 real: min gap next 2000 laps = 303 (min ratio gap/n 0.625)
+trials 300 halts 0 laps 600000 rate per lap 0.00e+00; survivors' min gap/n histogram (tenths): 0 0 0 0 33 219 48 0 0 0
+T=200 n=407 real: min gap next 2000 laps = 303 (min ratio gap/n 0.625)
+trials 300 halts 0 laps 600000 rate per lap 0.00e+00; survivors' min gap/n histogram (tenths): 0 0 0 2 42 197 59 0 0 0
+T=2000 n=4007 real: min gap next 4000 laps = 2607 (min ratio gap/n 0.597)
+trials 100 halts 0 laps 400000 rate per lap 0.00e+00; survivors' min gap/n histogram (tenths): 0 0 0 0 0 72 28 0 0 0

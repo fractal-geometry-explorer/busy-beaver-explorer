@@ -93,6 +93,17 @@ Open.
   says that a halt, if possible at all, needs a rare combination of residues.
 * **Open**: whether it halts.
 
+## DeepMind's segmented reduction (5 December 2026)
+
+DeepMind's cryptids repository (PR 72, `SegmentedReduction/M_1RB1RD_1LC0RD_0LE1RD_1RA0RB_HHH1LF_1RA0LF.lean`,
+compiled here on 6 December with only the standard axioms) proves `IsSegmentedCryptid` for this machine: two head
+modes, the left half-tape as a unary-counter region and a list of words, the right half-tape as a list of words, and
+a description that excludes some factors, so it does not stand for every tape. The blank tape enters the family and
+the family is closed under the machine until a halt. That is the same picture as above (bulk, counters, separators)
+made rigorous at the level of the encoding; it still contains the halting cases, so it decides nothing by itself.
+Its macro step runs in plain Lean (100,000 macro steps from the start, no halt; `holdouts/dm_new_reductions.json`).
+The tracker classes the machine as "Bouncer + Chaotic Edge".
+
 ## Next steps
 
 * Write the reorganisation as an exact map on (separators, counters): the cases are finite (the separators are a

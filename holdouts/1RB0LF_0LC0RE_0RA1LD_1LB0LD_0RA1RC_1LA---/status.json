@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 November 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open.</b> At each left record the tape is <code>0^inf ell B&gt;c (10)^D1 x1 (10)^D2 x2 &hellip;</code> with single cells x = 1 or 0. The blocks form a binary counter, incremented once per long sweep while the first block counts down by 2. An exact <b>block macro machine</b> (<code>py/blockmm.py</code>) maps each record to the next by cached symbolic crossings; it agrees with direct simulation at all 15,144 records of the first 3&middot;10<sup>8</sup> steps. Its 387 crossing rules used in the first 300,000 records are proved in Lean (kernel) for every block size and tape, and so is the even long sweep over any list of blocks (<code>carry_even</code>). The composition of rules is trusted Python, not Lean. The macro run: no halt through 16,409,053 left records and 338,536,834,271,065 steps (3.39&middot;10<sup>14</sup>), across 28 resets. At the resets the countdown block follows X &rarr; 3X/2 + 1 (X even) or (3X + 5)/2 (X odd); this reset map is proved in Lean for the head of the tape, for this machine and its twin, given that every carry into the tail comes back (<code>lean/ResetMap.lean</code>); every carry of the first 130 phases of both runs is checked in Lean, by a proved Hashlife over the carries (<code>lean/TailHashLong.lean</code>, X &asymp; 3.3&middot;10<sup>24</sup>, about 6&middot;10<sup>49</sup> steps), so there the map holds with no assumption, so the long run is a Collatz-like question about the tail; random block lists that look like records can halt, so no simple invariant is available."
  ],
@@ -148,9 +148,27 @@
    "where": "<code>py/random_check.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "The run's own tail halts with another countdown",
+   "text": "The tail <code>T0own</code> of the reset the run reaches after 8,577 steps makes the machine halt when the countdown 40 is replaced by 58: <code>Reset 58 T0own</code> halts at step 205,298 (<code>halts_own58</code>), so <code>&not; &forall; k, GoodN k 58 T0own</code> (<code>not_all_good_own58</code>). The twin's tail <code>T0twin</code> halts with 55 in place of 52 (<code>halts_twin55</code>, step 81,817). So <code>Good</code> in every phase cannot follow from a property of the tail alone; it has to tie the tail to X.",
+   "where": "<code>lean/NotTailOnly.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Many countdowns halt on the reached tails",
+   "text": "<code>c/xscan.c</code>, direct simulation up to 5&middot;10<sup>7</sup> steps: with the tail <code>T0own</code>, 23 of the 565 values X = 36 &hellip; 600 halt (58, 86, 108, 148, 172, &hellip;); with the twin's tail <code>T0twin</code>, 76 (55, 81, 83, 95, &hellip;). In the tail model, an even change of X at the true run's reset 1 or 3 also halts within three phases, and an odd change breaks <code>Good</code> at the next reset.",
+   "where": "<code>c/xscan.c</code>, <code>py/tail_steer.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Carry signatures do not stay bounded",
+   "text": "Every one-carry transform of the tail model is a carry signature (the runs it reads up to the deepest one it changes, counts of 16 or more abstracted). Their number keeps growing, by 100 to 200 a phase: 4,578 by phase 50 here, 7,413 by phase 60 in the twin. Only windows of one or two runs at the turn stop growing (7 and 15 kinds). So there is no finite list of signatures to check for closure.",
+   "where": "<code>py/carry_sigs.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The reset map is proved for the head of the tape (<code>reset_map</code>), so a halt can only happen inside a carry into the tail; missing is a proof that every carry comes back (<code>&forall; k, GoodN k 40 T0own</code> gives <code>never_halts_own</code>), or an invariant of the reachable tails that excludes <code>1 A&gt;1</code>.",
+   "text": "Not known. The reset map is proved for the head of the tape (<code>reset_map</code>), so a halt can only happen inside a carry into the tail; missing is a proof that every carry comes back (<code>&forall; k, GoodN k 40 T0own</code> gives <code>never_halts_own</code>), or an invariant of the reachable pairs (X, T) that excludes <code>1 A&gt;1</code>; an invariant of the tail alone cannot work (<code>halts_own58</code>).",
    "where": ""
   },
   {

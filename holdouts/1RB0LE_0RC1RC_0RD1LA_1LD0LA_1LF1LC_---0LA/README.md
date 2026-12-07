@@ -42,6 +42,7 @@ closed form.
 | kernel | halting configurations; no halt in 10⁴ steps (10⁷ by native_decide) | `lean/Blank.lean` |
 | trusted | no halt in 10⁹ steps | `holdouts/triage.json` |
 | trusted | the b-map table above (b < 70) | `py/explore.py 400 70` |
+| kernel (relative to the cited map) | halts iff a base-3 digit pass runs out of a (parity invariant) | `lean/Parity.lean` |
 | open | f, d in closed form; the turnover; halting | |
 | trusted | the b-map for b < 400 and the exact X/Y relation | `py/bmap.py 400` |
 
@@ -69,6 +70,41 @@ remainders mod 3, which is where the base-3 pattern of f comes from. f in closed
 No pushdown certificate with a small DFA exists: the reduction of `bb6-1RB0LF_1RC0LB/c/pds.c` (one side of the tape
 exact, the other a DFA, post* saturation) reaches a halt for every DFA with at most 6 states, on either side
 (`TM=1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA ./pds 6 L`, then `R`; 1.5 minutes each).
+
+## Decoded: a parity invariant and a digit budget (7 December)
+
+DeepMind's halts-iff map (`lean/DeepMindMap.lean`, cited) has six kinds of state. Three of them can stop the map:
+`H(0, b, m)`, `B(1, 0, 0, d)` and `A_pos(0, 0, q, m)`. `lean/Parity.lean` (kernel) proves an invariant:
+
+| state | invariant |
+|---|---|
+| `D1(a, b, d)` | a + b odd |
+| `B(a, k, b, d)` | a + k + b even |
+| `A_pos(a, k, q, m)` | a + k + q odd |
+| `A_zero(a, q, m)` | a + q odd |
+| `D0(a, b, d)` | a, b even, d > 0 |
+| `H(a, b, m)` | a, b odd |
+
+It holds at the start and every step keeps it (`inv_next`), and it excludes the first two stops (`stop_of_inv`). So,
+relative to the cited map, **the machine halts exactly when the orbit reaches `A_pos(0, 0, q, m)`**
+(`halts_iff_digit_phase`). The X/Y events above are `D1` states; between them the map reads a counter k in base 3
+from the lowest digit (`A_pos(a, k, q, m)`, k → k − 3 adds one to q; a digit 1 recurses on q at the cost of one unit
+of a; a digit 0 or 2 ends the pass). This is where the base-3 pattern of f comes from. A halt needs a pass whose run
+of trailing digit-1 levels uses up a exactly and then meets a digit 0.
+
+Along the run this never comes close after the first 300 events: at each pass, a exceeds the number of base-3 digits
+of k by a slack whose smallest value per window of 250,000 events has 238 bits at 5·10^5 events, 622 at 2·10^6 and 909
+at 4·10^6 (`py/slack.py 4e6 2.5e5`, 15 minutes). If a is treated as never small, an abstract search
+(counters exact below 4, otherwise mod 2) from the state after 1,000 events closes with no halt (`py/absint.py 4 2
+1000`, 347 states). So the open question is a size bound only: does the budget a stay above the number of base-3
+digits of k at every pass? The counters grow exponentially and a is a chaotic share of them, so a halt has
+probability about 2^-909 ≈ 10^-270 in a random model: only a proof can settle this machine.
+
+```sh
+python3 holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/py/parity.py           # Inv kept on all states with counters < 14
+python3 holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/py/absint.py 4 2 1000  # closed, no halt
+python3 holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/py/slack.py 1e6 2.5e5
+```
 
 ## Pages
 

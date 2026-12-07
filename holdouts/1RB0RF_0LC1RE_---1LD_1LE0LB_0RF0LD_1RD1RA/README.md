@@ -1,6 +1,6 @@
 # 1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA
 
-bbchallenge id 55875. A Collatz-like map on C(e) = 0^inf 1 E> 0 (01)^e: odd e goes to (3e+7)/2 (proved in Lean for every odd e); even e takes a halving cascade, and e = 2^k - 6 halts. The blank run passes C(4), C(17), ..., C(70796) by step 9.4·10^9.
+bbchallenge id 55875. A stack machine on block counts. **Lean proves the whole round map and the halts-iff** (`lean/Orbit.lean`, 7 December 2026): the machine halts from blank tape iff the orbit of the stack map from A(103) stops, i.e. iff a run of pushes starts with a + 3 a power of two. The proved map ran 6,841,280 rounds on the GMP engine (1.87-million-bit numbers) without a halt. Earlier view: a Collatz-like map on C(e) = 0^inf 1 E> 0 (01)^e, odd e -> (3e+7)/2, even e a halving cascade.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -10,6 +10,54 @@ bbchallenge id 55875. A Collatz-like map on C(e) = 0^inf 1 E> 0 (01)^e: odd e go
 | D | 1LE | 0LB |
 | E | 0RF | 0LD |
 | F | 1RD | 1RA |
+
+## Proved: the stack map and the halts-iff (7 December 2026)
+
+Tapes at the left end (state E, head left of every 1): `A(a) = 0^inf E> 0 (10)^a 1 0^inf` and
+`S(a; c1..ck) = 0^inf E> 0 (10)^a 1 1 0 [0 (10)^c1] ... [0 (10)^ck] 1 0^inf`. `lean/Orbit.lean` defines the map
+`next` on these (plus a raw configuration for small shapes) and proves `halts_iff`:
+`HaltsFromBlank ↔ ∃ n, orbit next (State.A 103) n = none` (kernel; axioms propext, Classical.choice, Quot.sound).
+
+| from | condition | to | Lean |
+|---|---|---|---|
+| `A(0)`, `S(1; c, τ)` | | halt | `halts_a0`, `halts_s1` |
+| `A(a)` | a odd | `A((3a+5)/2)` | `a_odd` |
+| `A(a)` | a even ≥ 4 | `S(a/2 - 1; a/2)` | `a_even` |
+| `S(a; c, τ)` | a odd ≥ 5 | `S((a-3)/2; (a-1)/2, c+2, τ)` (push; a = 3 gives `S(0; 1, c+2, τ)`) | `push`, `push_3` |
+| `S(a; c1, ..., ck)` | a even ≥ 4 | the sweep `sweepF` below | `sweepF_spec` |
+| anything else | a = 0 or 2 in S, empty stack, a sweep block below 7 (odd) or 4 (even) | one machine step at a time | `lands_raw` |
+
+**The sweep** (`lean/Sweep.lean`). E packs the first block into 0111 words (`a_fwd`) and F goes right over the
+stack a pair of blocks (c even, z) at a time (`fp`), leaving words `01` and `0111` behind it (`tk`). With f and t
+the numbers of 01 and 0111 words so far (f = 3, t = a/2 - 1 after the first block; a pair adds z + 3 and c/2 - 1),
+the pairs stop at the first odd first-of-pair block or at the end of the stack:
+
+| where the pairs stop | end rule | phase | result |
+|---|---|---|---|
+| last block c = 2w + 7 (odd) | `t_odd_last` | absorb | `A(3(w + 4 + t) + f + 2)` |
+| block c = 2w + 7, then v, τ | `t_odd`, `t_odd_end` | drain | `S(w + f + t + 3; v + w + t + 4, τ)` |
+| last block c = 2n + 4 (even) | `t_even_last` | drain | `S(n + f + t + 2; n + t + 2)` |
+| last pair c = 2n + 4, z | `t_pair_last` | absorb | `A(z + 3(n + 1 + t) + f + 6)` |
+
+The drain phase (`bw`): B, going left, takes the words in groups `(01)^m 0111` (`G`, from `gdr_*`), each adding
+m + 1 to the first run right of the head and 1 to the second; `ex` then gives the S-tape. The absorb phase (`qabs`):
+E, going left, takes `01` for one and `0111` for three more `10`s at the right end (`q10`, `q1110`; the second is a
+trip to the right end and back); `q_end` gives the A-tape. In the fitted notation (O = a + c1 + c3 + ..., E = c2 +
+c4 + ...) these are the pop and the two sweep formulas of the section of 4 December below, now for every stack.
+
+The blank run reaches A(103) at step 36,757 (`blank_A103`, kernel on the list simulator). The orbit is started
+there because the first rounds from A(6) pass the small shapes S(2; 3) and S(2; 3, 10, 20, 40), which the map
+would step raw. From A(103) on no small shape occurs in the run below.
+
+**Run of the proved map** (`tools/sweep/maps/m_1RB0RF_0LC1RE_ZZZ1LD_1LE0LB_0RF0LD_1RD1RA.py`, the map case for case;
+it raises `Stuck` where Lean would step raw). `gmp/difftest.py`: 0 mismatches. Against a direct run of the machine:
+3,120 random A and S tapes (counts up to 60, stacks up to 6) give the same next tape or both halt. On the GMP engine
+from A(103), 15 minutes: **6,841,280 rounds, no halt**, numbers of 1,873,174 bits at the end (each round crosses
+the tape, so more than 10^563,000 machine steps). Branch counts: odd A 2,159,236; even A 1,165,463; push
+1,269,141; sweep ends 907,228 / 631,081 / 450,897 / 258,234 (odd last / odd with more / even last / last pair).
+
+Check: `holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh` (StackRules, Stack, Sweep, Orbit);
+`python3 py/stackrules.py > lean/StackRules.lean` regenerates the rules.
 
 ## What it does
 

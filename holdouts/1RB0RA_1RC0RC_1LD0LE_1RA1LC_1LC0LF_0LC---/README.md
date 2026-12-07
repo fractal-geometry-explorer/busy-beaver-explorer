@@ -349,6 +349,50 @@ A gain is the token in front of a Q-like token that answers B. Every maximal run
 And by the subtree law, Q-like or K-like is decided by the subtree each token closes. So the question is how many
 runs of Q-like tokens the inner word must contain. This is now a question about the tree of the word alone.
 
+**The Q-weight of a round word (7 December 2026).** Weigh each K and Q by 2^(−h), h its height before it, in the
+word padded with Ks to end at height 0. W_Q(u) is the total weight of the Qs, W_K(u) that of the Ks, and P(u) that of
+the Ks and Qs that come right after a V (the peaks). So Λ(u) = W_Q + W_K + 2P.
+
+Use the deficit of the potential, δ_i = 1 − m_i·n_i/2^(E_i) with E_i = 1 + h_i + 3c_i. E_i is also the height at
+which the image of token i starts in the next word, by the height law. δ never decreases, and the C-calls are still
+alive while δ < 1. δ grows only at three kinds of token, and each one leaves a mark in the next word at height E:
+
+- a K-like token answering A with n odd: δ grows by 2^(−E), and the token becomes a Q at height E;
+- a V answering B with n even: δ grows by 2^(−E), and the V emits a Q at height E;
+- a gain: δ grows by 2^(−E) (K-like) or 2^(−E−1) (Q-like), and the token becomes a V at height E.
+
+The calls that reach the blank tape are written there in binary, as Qs (1) and Ks (0). Their Qs weigh exactly
+1 − δ_end. So the Qs of the next word weigh the losses plus the rest, and only the gains are missing:
+
+  **W_Q(next(u)) = 1 − G(u)**, where G(u) is the sum of the increments of δ at the gains of the round, including
+  those on the blank tape.
+
+So every round word after round 0 has W_Q ≤ 1. In the run, 1 − W_Q is below 10^(−39) from round 20 on: the Qs of
+a round word weigh 1 almost exactly. `python3 py/qweight.py law 30` checks the law exactly on rounds 0 to 29, and
+`random 100000` checks it on 100,000 random words.
+
+The law gives a survival test that uses no parities. Every K or Q of u costs δ at most half its weight, because
+E ≥ h + 1. The one exception is a V answering B, which can cost the full weight of the peak after it. So
+
+  δ_end ≤ (W_Q(u) + W_K(u) + P(u)) / 2,
+
+and **a round word u has a next round as soon as W_K(u) + P(u) < 1.** This is weaker than Λ < 2, which asks
+W_K + 2P < 2 − W_Q. `qweight.py random 100000` checks both the bound and the test. Of the 100,000 words, 62 have no
+next round, and each of those has (W_Q + W_K + P)/2 ≥ 1. In the run, W_K + P = 2.0157·2^(−a) from round 10 on.
+
+What this does not give is a closed set. W_K + P can jump from 0.0005 to 1.0005 in one round, for example when a
+round word ends in a V, so that the padding K under it is a peak of weight 1/2. Such words survive, but the test does
+not show it. The two measurements below say where the sets that the map keeps can and cannot be:
+
+- `qweight.py images 14` takes every round word that is the image of a word of at most 14 tokens (136,100 of them).
+  249 of them have no next round. All of these start with at most 4 Vs, and all have W_K + P ≥ 1.75. So being a
+  round word is not enough: the set must also limit the low part of the path, as the frozen head does.
+- `qweight.py orbits 1000 30`: 997 random round words, 30 rounds each, and none of them dies.
+- `qweight.py random` also checks that the number a of leading Vs never decreases from a word to the next.
+
+So the open point can now be stated as: **W_K(u_r) + P(u_r) < 1 for every round r.** In the run, the Ks and the
+peaks weigh 2.0157·2^(−a) in every round from 10 to 30.
+
 **Halting.** The only halting transition is F on 1. F is entered only from E on 1 (0LF), and E only from C on 1 (0LE): the machine halts exactly when C reads a 1 with two 1s to its left, `1 1 C>1`. A normal tick cannot halt (it is proved to reach its end), so a halt can only come
 at a phase end. In the round view, a halt needs a round whose C-calls die out before the last V or Q of the word
 (above). This happens only if Λ(u_r) ≥ 2 for some round word, or if the word stops being balanced. Open: whether that ever happens.
@@ -381,6 +425,8 @@ Open.
   254,324 tokens, without halting).
 - Trusted computation: `py/potential.py`, the potential σ ≥ 2 − Λ at every token of rounds 0 to 47, Λ < 2 on each
   round word, and the round defined on 3,000 random balanced words with Λ < 2.
+- Trusted computation: `py/qweight.py`, the Q-weight law W_Q(next(u)) = 1 − G(u) (exact, rounds 0 to 29 and 100,000
+  random words), the bound δ_end ≤ (W_Q + W_K + P)/2, and so the survival test W_K + P < 1 on round words.
 - ngramcps (widths 2–6), `bbtools.ctl` and `bbtools.invariants` (earlier batch runs): nothing.
 
 ## Scripts
@@ -392,6 +438,7 @@ Open.
   of exact round words (`rounds.py` with exact step counts).
 - `py/gen_tokens.py > lean/Tokens.lean`: the one-call rules in Lean.
 - `py/closedset.py counter N` / `staircase N` / `frozen N` / `perturb N` / `random N` / `sawtooth R`: the closed-set search ([CLOSEDSET.md](CLOSEDSET.md)).
+- `py/qweight.py law N` / `random N` / `images L` / `orbits N R`: the Q-weight law, the survival test W_K + P < 1, and which round words die.
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
   "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, the subtree laws of the two registers, and the monotonicity of the inner weight Ψ.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10` — compare with `tmrun` at every visit (a few minutes).
@@ -416,7 +463,9 @@ has Λ(u) < 2. Left:
    the rest never comes below height a + 35. A set described by path shape alone cannot be closed, though: a
    sawtooth (V K)^k holds its weight in place for k rounds, and the inflow bound needs gains in the body. What is
    left is a condition on the body's pseudo-random parities that keeps its weight shrinking like 2^(−a).
-2. The potential lemma in Lean: Λ(u) < 2 and balance give `okW`, the conditions of `next` and decoding.
+   With the Q-weight law (7 December), the condition to keep is W_K + P < 1 rather than Λ < 2.
+2. The potential lemma in Lean: Λ(u) < 2 (or W_Q ≤ 1 and W_K + P < 1) and balance give `okW`, the conditions of
+   `next` and decoding.
    Decoding follows because a final `10` is always preceded by a final ending in `01`.
 3. The same for the three siblings with this table, which follow the same map from their first round word.
 
@@ -433,7 +482,7 @@ has Λ(u) < 2. Left:
 python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 7
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 62
-cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py && python3 potential.py rounds 48 && python3 potential.py random 3000 && python3 potential.py laws 30 && python3 potential.py structure 26 && python3 potential.py psi 40
+cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py && python3 potential.py rounds 48 && python3 potential.py random 3000 && python3 potential.py laws 30 && python3 potential.py structure 26 && python3 potential.py psi 40 && python3 qweight.py law 30 && python3 qweight.py random 100000 && python3 qweight.py images 14
 ```
 
 <!-- related machines: written by holdouts/related.py -->

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---: a zone behind a wall keeps cycling when its first block runs short",
+ "text": "Lean proves that in 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- the wall cycle still goes through when the first block of the zone behind the wall is only 1 to 6 long (wall_small0 to wall_small5, kernel; right turns are hypotheses). The case where that block reaches 0 starts a new kind of pass that is being traced.",
+ "rests": "kernel",
+ "machines": ["1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---"]
+}

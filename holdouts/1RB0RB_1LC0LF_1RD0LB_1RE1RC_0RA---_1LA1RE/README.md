@@ -71,6 +71,8 @@ from there, this machine never halts; `halts_of_blocks`: if they reach a fatal w
 it halts; `halts_iff_blocks`: it halts if and only if they reach a word that no rule covers and the table halts from
 that word. Its `py/handsim.py` with START = E follows them (no uncovered word in its first cycles).
 
+* 7 December 2026: every block of zeros of this run lives the beginning of one fixed run T, and halts exactly when its size is c+2 for a restart or spawn point c of T (see [1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD](../1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/README.md), section "One trajectory behind every near miss"). With that exact jump the shared block rules run from this machine's start through 3,710 cycles, to about 10^4196 steps, with no block of a halting size (`py/farrun.py E` there, `runs/tgram-far-E.json`).
+
 ## For later
 
 - Prove the nested phase from N(P, M) (the end of the top-level rounds is done, `lean/Reset.lean`): the same rounds

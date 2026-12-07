@@ -10,22 +10,23 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open; the structure is partly known.</b> At the moments when the head is in state C at the right end on a 0, the tape is X(a, b) = <code>(10)^a 1^b C&gt; 0</code> or Y(a, b) = <code>(10)^a 1^b 0 C&gt; 0</code>. For a large enough, X(a, b) goes to X or Y (by the parity of b) with b&prime; = f(b) about 3.5b and a&prime; = a &minus; d(b), with f and d irregular but independent of a (checked for b &lt; 70); the run uses this until a cannot pay, and then the large b is turned back into a (for example X(127, 424) &rarr; X(318, 369)). The functions f, d and the turnover are not yet worked out.",
-  "<b>Third pass.</b> No halt in 10<sup>18</sup> steps (macro simulation). Two inner loops of a round are identified; no pushdown certificate with a DFA of at most 6 states exists on either side."
+  "<b>Third pass.</b> No halt in 10<sup>18</sup> steps (macro simulation). Two inner loops of a round are identified; no pushdown certificate with a DFA of at most 6 states exists on either side.",
+  "<b>Decoded (7 December).</b> A parity invariant of DeepMind's map, proved by the kernel (<code>lean/Parity.lean</code>), rules out two of its three ways to stop: relative to the cited map, the machine halts exactly when a base-3 digit phase (each digit 1 of a counter k costs one unit of a budget a) runs out of budget on a digit 0 (<code>halts_iff_digit_phase</code>). Along the run the budget a is huge next to the number of digits of k: after 4&middot;10<sup>6</sup> events the smallest slack is about 2<sup>909</sup> and it grows. So a halt would need an event of probability about 10<sup>&minus;270</sup>; only a proof can settle it."
  ],
  "halting_odds": {
-  "asof": "6 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "The b-map and the turnover are not worked out, so there is nothing to randomize yet.",
-  "proof": "No random model yet.",
-  "basis": "none"
+  "asof": "7 December 2026",
+  "log10_p_ever": -270,
+  "p_ever": "about 10^-270",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "Relative to the cited map, a halt needs a digit pass of k to use up all of a; at entry the slack a - (base-3 digits of k) is spread like the counters (about 2^909 after 4*10^6 events, growing about 2^0.00013 per event), so the chance is about 2^-909 per event, summed over the future.",
+  "proof": "The parity part is proved (lean/Parity.lean); what is left is a size bound: a stays larger than the number of base-3 digits of k at every digit pass. The counters grow exponentially, so the bound is plausible, but they are a chaotic split of one total (as in BMO problem 8), so it is again size control along a chaotic orbit.",
+  "basis": "new: lean/Parity.lean; minimum slack per window of 250,000 events along the DeepMind orbit to 4*10^6 events"
  },
  "claims": [
   {
@@ -113,9 +114,21 @@
    "where": "<code>deepmind_halts_iff</code>, <code>DM.next</code>, <code>lean/DeepMindMap.lean</code> (from <code>tools/deepmind/axioms.py</code>)"
   },
   {
+   "level": "kernel",
+   "title": "A parity invariant of the map: one way to halt is left",
+   "text": "Relative to the cited axiom: a parity invariant (D1(a,b,&middot;): a+b odd; B(a,k,b,&middot;): a+k+b even; A_pos(a,k,q,&middot;): a+k+q odd; A_zero(a,q,&middot;): a+q odd; D0(a,b,d): a, b even and d &ne; 0; H(a,b,&middot;): a, b odd) holds at the start and is kept by every step of DeepMind's map. It excludes the stops H(0, b, m) and B(1, 0, 0, d), so the machine halts exactly when the orbit reaches A_pos(0, 0, q, m): a base-3 digit pass over a counter k (each digit 1 costs one unit of a) that runs out of a on a digit 0.",
+   "where": "<code>inv_next</code>, <code>stop_of_inv</code>, <code>halts_iff_digit_phase</code>, <code>lean/Parity.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The digit pass never comes close",
+   "text": "At every entry into a digit pass after the first 300 events, a exceeds the number of base-3 digits of k by a wide margin: the smallest slack per window of 250,000 events has 238 bits at 5&middot;10<sup>5</sup> events and 909 bits at 4&middot;10<sup>6</sup>, growing with the counters. If the slack behaves like a random split of the counters, a halt has probability about 10<sup>&minus;270</sup>. Under the parity invariant and with that counter assumed never small, an abstract search (counters exact below 4, else mod 2) closes with no halt: 347 abstract states.",
+   "where": "README \"Decoded\" (<code>margin2.py</code>, <code>absint2.py</code>)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known: f has no closed form yet, and the turnover when a cannot pay is not mapped.",
+   "text": "Not known. Relative to the cited map, the machine halts exactly when a base-3 digit pass runs out of budget (Lean). <b>Next step (7 December 2026).</b> A size bound: show that at each digit pass a stays above the number of base-3 digits of k (true along the run by a factor of about 2<sup>900</sup>); with <code>halts_iff_digit_phase</code> that would decide the machine relative to DeepMind's map.",
    "where": ""
   }
  ],
@@ -204,5 +217,5 @@
   ]
  },
  "family": "two counters (10)<sup>a</sup> 1<sup>b</sup>: b follows an irregular map while a pays (not yet mapped)",
- "summary": "Two counters (10)^a 1^b: b follows a fixed irregular map f (about 3.4b, digit-driven in base 3) while a pays; X and Y events share one table (b < 400). Open. Deepest run so far: no halt in 10<sup>322</sup> steps (proved in Lean, checked accelerated simulator)."
+ "summary": "Two counters (10)^a 1^b; b is processed in base-3 digit passes that cost a. Lean (kernel, relative to DeepMind's cited map): a parity invariant leaves one way to halt, a digit pass running out of a; along the run a exceeds what it needs by about 2^909 and growing. Deepest run: no halt in 10^322 steps."
 }

@@ -222,4 +222,44 @@ theorem not_halts_of_inv (Inv : Tape → Prop) (m0 : Nat) (B0 : Tape)
     exact ⟨m, hle, _, hm⟩
   · exact fun _ h => h
 
+
+/-! ## Invariants that return after several epochs -/
+
+/-- `n` epochs in a row. -/
+inductive EpochN : Nat → Tape → Tape → Prop
+  | zero (B : Tape) : EpochN 0 B B
+  | succ {n : Nat} {B B1 B2 : Tape} : Epoch B B1 → EpochN n B1 B2 → EpochN (n + 1) B B2
+
+theorem epochN_reach : ∀ {n : Nat} (m : Nat) {B B' : Tape}, EpochN n B B' →
+    ∃ k, n ≤ k ∧ steps k (top (rep m P (app F B))) = some (top (rep (m + n) P (app F B')))
+  | 0, m, B, _, .zero _ => ⟨0, Nat.le_refl 0, rfl⟩
+  | n + 1, m, _, _, .succ h1 h2 => by
+    obtain ⟨k1, p1, e1⟩ := epoch m h1
+    obtain ⟨k2, p2, e2⟩ := epochN_reach (m + 1) h2
+    refine ⟨k1 + k2, by omega, ?_⟩
+    rw [show m + (n + 1) = m + 1 + n by omega]
+    exact steps_seq trans e1 e2
+
+/-- Like `not_halts_of_inv`, but the property only has to come back after some positive number of epochs. -/
+theorem not_halts_of_inv' (Inv : Tape → Prop) (m0 : Nat) (B0 : Tape)
+    (hb : ∃ n, steps n init = some (top (rep m0 P (app F B0)))) (h0 : Inv B0)
+    (hstep : ∀ B, Inv B → ∃ n B', 0 < n ∧ EpochN n B B' ∧ Inv B') : ¬ HaltsFromBlank := by
+  have key : ∀ e : Nat, ∃ B n m, Inv B ∧ e ≤ n ∧ steps n init = some (top (rep m P (app F B))) := by
+    intro e
+    induction e with
+    | zero =>
+      obtain ⟨n, hn⟩ := hb
+      exact ⟨_, n, m0, h0, Nat.zero_le _, hn⟩
+    | succ e ih =>
+      obtain ⟨B, n, m, hB, hle, hn⟩ := ih
+      obtain ⟨k, B', hk, hE, hB'⟩ := hstep B hB
+      obtain ⟨n1, p1, e1⟩ := epochN_reach m hE
+      exact ⟨B', n + n1, m + k, hB', by omega, steps_seq trans hn e1⟩
+  apply not_halts_of_forall trans
+  apply forall_of_unbounded trans (fun m => ∃ c', steps m init = some c')
+  · intro n
+    obtain ⟨B, m, _, _, hle, hm⟩ := key n
+    exact ⟨m, hle, _, hm⟩
+  · exact fun _ h => h
+
 end H130321

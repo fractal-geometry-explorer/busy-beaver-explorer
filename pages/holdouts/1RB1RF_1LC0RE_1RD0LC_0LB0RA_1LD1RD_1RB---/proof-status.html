@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 21 November 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -149,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A halt needs a charged pair of blocks</h3>
         <p>Call two neighbouring blocks (d, n), (d', n') <em>neutral</em> when n &equiv; d' + 2 (mod 3) and <em>charged</em> otherwise. In a neutral pair an empty block is followed by a digit 1 and the two merge, while every halting pattern starts with an empty block followed by a digit 0. Proved: if every pair of the list is neutral, the next bounce of the model is not a halt, for every n0. The pairs behind the empty blocks that the end of a round leaves at the very end of the list are exempt, so the end of the list needs no argument about sizes.</p>
         <p class="where"><code>good_not_halt</code>, <code>lean/Charge.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Charges are only made when the first block merges into the front block (7 December 2026)</h3>
+        <p>Proved for every size: if every pair of the list is neutral (up to the free tail at the end), every digit is at most 2 and n0 + d<sub>1</sub> &equiv; 1 (mod 3) (not asked when every block is empty, as in the A phases), then one bounce of the model keeps all three, unless it is a <em>front merge</em>: the list starts with (0,0), (1,n) or (1,0), (1,n), so that the first block merges into the front block. With <code>good_not_halt</code> and <code>halts_iff_model</code>: <b>the machine halts from blank tape only if the model's run from (0; (1,5), (0,0)) passes a front merge before the halt.</b> This replaces the enumeration of the claim above for the part about where charges come from. Front merges do happen in the run (rounds 22, 183, 49,668 and the A phase of round 16,952,683,091), so this does not decide the machine; it says the only source of danger is a front merge, and what follows one.</p>
+        <p class="where"><code>goodF_step</code>, <code>halt_needs_front_merge</code>, <code>halts_needs_front_merge</code>, <code>lean/Charge2.lean</code> (kernel, no <code>sorry</code>, axioms propext, Classical.choice, Quot.sound)</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

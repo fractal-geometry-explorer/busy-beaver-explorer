@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB: no lone 1 is not a closed language; the Pascal depth of segments",
+ "text": "The set of tapes with no lone 1 in the bulk is not closed under the round trip, and no finite window closes it: every row of Pascal's triangle mod 2, of any length, turns into the all-110 segment that gives birth to a lone 1. The quantity that matters is a segment's Pascal depth (how far its 0s agree with a power of 1+v over GF(2)), which plain passes keep and only turns change. At the 1,059,006 turns deeper than 12,000 cells in 2.1*10^12 steps it is distributed exactly like a random series (at most 27) while segments there have at least 823 words.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB"
+ ]
+}

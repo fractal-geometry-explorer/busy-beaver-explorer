@@ -14,7 +14,9 @@ rules of `TailRules.lean` end the phase, written here with every block of ones a
 * `d_push2`, `d_zero2`, `d_ones2`: two ones left and a tail `(0 1)^j` followed by a block of at least three ones, by
   an empty block, or by the end of the tape.
 
-What is left open is two ones left over with a block `0 1 1` before the first block of other length.
+* `d_twopush`: two ones left, a tail `(0 1)^j 0 1 1` followed by a block of at least three ones.
+
+What is left open is two ones left over with a block `0 1 1` followed by a block of 0, 1 or 2 ones.
 -/
 
 namespace H103424
@@ -96,6 +98,20 @@ theorem d_ones2 (k j : Nat) :
     rw [show cons true (cons true (cons true blank)) = rep 3 [true] blank from rfl, pairs_rep]
   rw [e] at h
   simp only [ones_cons, pairs_ones] at h
+  exact reach_ps (by omega) ⟨_, h⟩
+
+/-- Two ones left, j blocks `0 1`, a block `0 1 1` and a block of t + 3 ones: 2k + 3 ones and blocks 2j + 6, 1, 1,
+t (7 December 2026). -/
+theorem d_twopush (k j t : Nat) (R : Tape) :
+    Reach (DW k (cons true (cons true (rep j [false, true] (cons false (cons true (cons true
+        (cons false (rep (t + 3) [true] R)))))))))
+      (PS (2 * k + 3) (cons false (rep (2 * j + 6) [true]
+        (cons false (cons true (cons false (cons true (cons false (rep t [true] R))))))))) := by
+  have h := twopush j k t R
+  simp only [ones_cons, pairs_ones] at h
+  have e : 2 * j + 1 + 1 + 1 + 1 + 1 + 1 = 2 * j + 6 := by omega
+  have e' : t + 1 + 1 + 1 = t + 3 := by omega
+  rw [e, e'] at h
   exact reach_ps (by omega) ⟨_, h⟩
 
 end H103424

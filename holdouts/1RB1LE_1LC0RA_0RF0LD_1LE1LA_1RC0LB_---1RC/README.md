@@ -71,6 +71,9 @@ less likely: this is a Collatz-like question, a "cryptid" in the bbchallenge sen
   halts for N < 40.
 - `py/map.py check 4e7`: from blank tape the machine follows the map at all 214 marker configurations up to step
   36,965,083 (`[1021, 819]`).
+- `py/dmorbit.py 3e9`: DeepMind's proved map `DM.next` (transcribed case for case) from A(2, 0): no A(a, a) in
+  3·10^9 iterations (18 minutes); the counters end at 1,357 and 2,198 bits. By `deepmind_halts_iff` that is no halt
+  in the first 3·10^9 map steps.
 - `py/map.py far 3e8`: no list `[k, k]` in 3·10^8 iterations of the map from `[1, 1, 1]` (exact integers, about 3 minutes); the blocks
   are then numbers of about 1,000 bits.
 

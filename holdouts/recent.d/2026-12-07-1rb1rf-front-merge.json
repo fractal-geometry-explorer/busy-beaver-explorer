@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---: charges come only from front merges, in Lean",
+ "text": "lean/Charge2.lean proves for every size that a bounce of the counter model keeps every pair of groups neutral, the digits at most 2 and n0 + d1 = 1 (mod 3), unless the first group merges into the front block. With good_not_halt and halts_iff_model: the machine halts from blank tape only if the model's run passes such a front merge first (halts_needs_front_merge, kernel). This replaces the small-state enumeration of 13 November. It does not decide the machine: front merges happen in the run, and the two charges now carried, and any a later A phase makes, are the open question.",
+ "rests": "lean",
+ "machines": [
+  "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---"
+ ]
+}

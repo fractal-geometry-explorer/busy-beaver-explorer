@@ -2,7 +2,8 @@
 
 usage: python3 phimap.py [PHASES]        (default 30000)
 
-`phi(M, T)` is a copy of the Lean definition (T a list of blocks, `None` where Lean's map is not covered).
+`phi(M, T)` is a copy of the Lean definition (T a list of blocks, `None` where Lean's map is not covered); the case
+`1^j 2 x R` with x >= 3 (`d_twopush`) was added on 7 December 2026, after the orbits met it (see the README).
 1. on every tail of up to 4 blocks of 0..7 ones and each M in 30..32, compares `phi` with `nextps` of phases.py
    (the plain machine) wherever `phi` is defined, and lists the uncovered cases that halt;
 2. iterates `phi` from PS(9, []) for PHASES phases and checks that it never leaves the covered tails (the condition
@@ -28,6 +29,8 @@ def end2(k, T):
         return (2 * k + 3, [6]) if j == 0 and k >= 2 else ((2 * k + 3, [2 * j + 6]) if j > 0 else None)
     if r[0] == 0:
         return (2 * k + 3, [2 * j + 6 + r[1]] + r[2:])
+    if r[0] == 2 and len(r) > 1 and r[1] >= 3:
+        return (2 * k + 3, [2 * j + 6, 1, 1, r[1] - 3] + r[2:])
     if r == [2]:
         return (2 * k + 1, [4, 1, 1, 1]) if j == 0 and k >= 1 else ((2 * k + 3, [2 * j + 2, 6]) if j > 0 else None)
     if r[0] >= 3:

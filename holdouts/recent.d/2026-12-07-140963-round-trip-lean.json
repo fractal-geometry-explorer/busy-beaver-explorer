@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB: the simple round trip proved in Lean for every digit list",
+ "text": "Between resets, one round trip of 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB inserts a digit 2 after the first digit and takes 1 off the last digit. This is now a kernel-checked theorem for every digit list whose digits after the first are at least 2 (lean/Round.lean, round_trip), with the exact cost: 12 times the sum of the digits after the first, plus 29 steps (round_cost). Five symbolic cell rules are chained by induction over the list. The resets, where the digits move up a base-3 ladder, are not proved.",
+ "rests": "lean",
+ "machines": [
+  "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB"
+ ]
+}

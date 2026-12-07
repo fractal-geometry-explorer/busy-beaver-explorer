@@ -7,7 +7,7 @@ all block sizes and all surrounding tapes. The macro run finds no halt in 338,53
 X' = floor(3X/2) + 1 or + 3 is proved in Lean for the head part of the tape (`lean/ResetMap.lean`), so both this
 machine and its twin halt only if a carry into the tail fails to come back. Every carry of the first 130 phases of both runs
 is now checked in Lean (`lean/TailHashLong.lean`, `native_decide`, by Hashlife over the carries): this machine's run reaches the reset with
-X ≈ 3.3·10^24 (about 6·10^49 steps), with no hypothesis. No invariant that excludes the halt in later phases is known.
+X ≈ 3.3·10^24 (about 6·10^49 steps), with no hypothesis. No invariant that excludes the halt in later phases is known The run's own tail makes the machine halt when only the countdown is changed (`Reset 58 T0own` halts, kernel, `lean/NotTailOnly.lean`), so any such invariant must tie the tail to the countdown X.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -290,6 +290,50 @@ linear map on block lengths valid on a polyhedron of tails), rather than X/4 con
 need an invariant on the tails that the 3/2 orbit produces; the transforms are where such an invariant would have to be
 read off.
 
+## Carry signatures do not stay bounded, and the tail alone is not safe (7 Dec)
+
+Leads-50-20261207 item 11 asked whether the open part, `∀ k, GoodN k`, could be settled by a finite list of carry
+signatures closed under the carries. Two findings say it cannot, in that form.
+
+**The signatures grow without bound.** `py/carry_sigs.py` runs the tail model of `py/tailhash.py` (the excursions
+of `Good`, carries skipped by Hashlife) and records every one-carry transform it builds. A transform's pattern is a
+carry's signature: the runs of the tail it reads, up to the deepest run it changes, counts of 16 or more abstracted.
+Distinct signatures, cumulative at phases 10, 20, ...:
+
+| abstraction | this machine (phases 10 ... 50) | twin (phases 10 ... 60) |
+|---|---|---|
+| whole read prefix, counts ≥ 16 abstracted | 259, 920, 1,911, 3,193, 4,578 | 262, 784, 2,042, 3,415, 5,177, 7,413 |
+| last run only, counts 0, 1, ≥ 2 | 7, 7, 7, 7, 7 | 7, 7, 7, 7, 7, 7 |
+| last 2 runs, counts 0, 1, ≥ 2 | 14, 15, 15, 15, 15 | 14, 15, 15, 15, 15, 15 |
+| last 3 runs, counts 0, 1, ≥ 2 | 24, 27, 27, 31, 32 | 25, 26, 29, 29, 32, 33 |
+| last 5 runs, counts exact below 8 | 61, 99, 107, 127, 135 | 65, 95, 114, 123, 139, 142 |
+
+Whole signatures grow by about 100 to 200 a phase, because deep carries read more and more digits of the counter.
+Only windows of one or two runs around the turn have stopped growing, and those are far too small to fix what a
+carry does. So there is no finite list Good to check for closure.
+
+**The tail alone is not safe, and this is now a theorem.** The run's own tail at its first reset makes the machine
+halt when only the countdown is changed. With `Reset X T0own` (the tail of `reach_own`, step 8,577), `c/xscan.c`
+finds halts for 23 of the 565 values X = 36 ... 600 within 5·10^7 steps: 58, 86, 108, 148, 172, 186, 203, 204, 371,
+379, 385, 443, 444, 459, 468, 473, 475, 476, 526, 556, 570, 572, 596. With the twin's tail `T0twin` (`reach_twin`)
+it finds 76, the smallest 55, 81, 83, 95. Two of them are in Lean, by the kernel (`lean/NotTailOnly.lean`):
+
+- `halts_own58`: `Reset 58 T0own` halts (at step 205,298); hence `not_all_good_own58`: `¬ ∀ k, GoodN k 58 T0own`.
+- `halts_twin55`: `Reset 55 T0twin` halts (at step 81,817).
+
+The same happens at later resets of the true run: in the tail model, changing X by an even amount at reset 1
+(61 → 95, 97) or reset 3 (142 → 244, 256) halts within three phases, and random changes of −4, 0 or +4 at each
+reset halt 3 of 60 runs within 14 resets (`py/tail_steer.py`; −40 ... 40: 7 of 60). Changes by an odd amount break
+`Good` at the very next reset (the reset excursion comes back with other cells), so the tail also records the parity
+of the next countdown. This sharpens the steered runs of the next section: there the whole real machine was steered;
+here a single change of X in a configuration that the run really reaches is enough.
+
+**What this means for the lemma.** `∀ k, GoodN k X T` must be proved as a property of the pair (X, T) that the 3/2
+orbit produces, never of the tail T alone: an invariant has to tie the counter digits in the tail to residues of X.
+Since a change of one carry per phase (X ± 4) can already be fatal, it would have to pin down the counter value at
+each reset modulo growing powers of 2, which is the Collatz-like core of the question. This route (a finite closed
+list of signatures) is closed; the board entry now says so.
+
 ## Is the tail safe on its own? (22 Nov, heuristic)
 
 `reset_map` leaves one question: does every carry into the tail come back. Two C programs test whether the tail is
@@ -495,6 +539,7 @@ python3 $D/py/reset_map.py twin3e8.txt       # the countdown map at every reset 
 | `py/accel.py`, `py/run_accel.py` | the carry-skipping run (Hashlife over records on the block macro machine) |
 | `py/tail_counter.py` | the tail as a binary counter of blocks: depth of each carry, periods of the first w blocks |
 | `c/perturb.c`, `c/branch.c` | the real machine with the countdown replaced at resets: steered runs, and branches off the true run |
+| `py/carry_sigs.py`, `py/tail_steer.py`, `c/xscan.c`, `lean/NotTailOnly.lean` | carry signatures grow without bound; the steered tail model; X values that halt on a reached tail; two of them in Lean (kernel) |
 
 ## For later
 

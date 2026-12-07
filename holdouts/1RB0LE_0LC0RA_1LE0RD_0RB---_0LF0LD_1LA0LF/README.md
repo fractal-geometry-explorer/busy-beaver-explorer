@@ -494,6 +494,36 @@ that the real contact rounds lose less than 4 heights, but that is a measurement
 is irregular at the precision that matters, of the same kind as the fourth pass found. It is not a finite or
 inequality question, and `rank.py` now ranks the pair as a digit-statistics question.
 
+## Tenth pass (7 December 2026): the worst case of the floor, computed
+
+Lead item 14 of 7 December proposed to compute exactly how many heights the floor argument of the eighth and ninth
+passes loses in the worst case, and to strengthen the induction by that slack. `py/adversary.py` does this with an
+adversary that controls everything above the exact layers. In chosen rounds, before the visit, it turns every digit
+`I` between the defect and the top F of the exact layers into `O` (F measured on the previous clean tape as in
+`py/conveyor.py`). The doublers stay in place, so every word keeps its height, and the exact layers are not touched.
+On `O` the defect never stops, so in those rounds it runs onto the exact layers and dies there. This is the
+"contact" of the ninth pass, forced.
+
+| adversary acts | from round | what happens (margin = m - log2 of the round's need; the defect dies in its round while it is ≥ 0) |
+|---|---|---|
+| every round | 200 | margin falls by 4 to 8 per round, and so does F; a defect survives its round in round 219 |
+| every round | 400 | the same; at round 435 the defect has eaten the whole digit end |
+| every 2nd round | 200 | F stays at 92 for 160 rounds and the margin at 93 (+1 in each free round, -1 in each contact round) |
+| every 3rd round | 200 | F and the margin grow (margin 129 at round 278, 185 at round 395), need at most 2^14 |
+
+So the slack is not a constant number of heights that a stronger hypothesis could absorb. One contact costs about
+as much as one contact-free round repairs: the floor holds exactly when contacts come at most every other round,
+and contacts in every round wear it down to nothing in about m/5 rounds. A proof along the floor route therefore
+needs to know that the defect does not cross the band above the exact layers in two rounds running. In the real
+run it never reaches the exact layers at all (death height at least 2m + 211 from round 500 on), but the band it
+would have to cross is the irregular layer, and whether it can is the digit statement of the fourth and ninth
+passes. This confirms the ninth pass's hand argument with a computation and moves the entry to the arithmetic-orbit
+tier: it is a question about the digits of the value v, not a lemma with bounded slack.
+
+    python3 py/adversary.py 200 40 1 1      # contact every round: a defect survives in round 219 (1 s)
+    python3 py/adversary.py 200 200 2 40    # every other round: the floor and the margin stay put
+    python3 py/adversary.py 200 200 3 39    # every third round: they grow
+
 ## Status
 
 - Lean (kernel): `Blank.lean` and `Rules.lean` (six sweep rules).
@@ -552,6 +582,9 @@ inequality question, and `rank.py` now ranks the pair as a digit-statistics ques
 
 - `py/conveyor.py ROUNDS [ROUND]`: the eighth pass. The value law, Z against the expansion of 16/15 - c 2^-m, the
   defect's lowest height and death height, the floor window, and the perturbation test started in round ROUND.
+
+- `py/adversary.py START ROUNDS PERIOD`: the tenth pass (the floor against an adversary that forces contact every
+  PERIOD rounds).
 
 - `py/floor.py zshift|c2|cut ...`: the ninth pass (Z as 16 Z + e, the second-order constant, the floor test on cut
   tapes).

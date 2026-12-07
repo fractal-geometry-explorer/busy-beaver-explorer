@@ -15,16 +15,16 @@
   "<b>The question is open, and reduced to an orbit.</b> A step takes <code>W A&gt; 0 b^N 1</code> (b = 110) to <code>W' A&gt; 0 b^N' 1</code> with N' = (3N + c)/2, where the new wall W' and c are computed from the wall W and the parity of N. Lean proves the transfer loop behind the 3/2, the step map for every wall on which its simulator answers, and that, as long as it answers along the orbit, the machine halts from blank tape exactly when the orbit reaches a halting step. Since 22 November non-halting follows from a statement about integers alone: if the integer counter-stack recursion from the step start never makes a count negative (or zero off the pile of empty counters), the machine never halts. The map has been iterated for 40,000 steps without a halt (the plain-simulation map for 300,000), and no wall with a halting step occurs in a search of the walls reachable with either parity. Such walls exist, though (26 November): from <code>1 K(24) K(7) K(1) A&gt; 0 b^N 1</code> the machine halts for every odd N from 252 on (Lean), because two counts of the stack fail together. So the machine has a halting mechanism, of the kind the other 3/2-map cryptids have; no wall of that kind is known to be reachable, and no invariant excluding them is proved."
  ],
  "halting_odds": {
-  "asof": "6 December 2026",
+  "asof": "7 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
+  "p_ever": "not quantified (a naive coin model says about 1, but all of its weight is on pairs checked safe)",
+  "p_hunt": "negligible: each step costs more than N machine steps (N has millions of bits)",
   "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "No halting mechanism is known; the map is proved only while its simulator answers.",
-  "proof": "No random model yet.",
-  "basis": "none"
+  "route": "model",
+  "target": "power",
+  "model": "A halt needs a count of the counter stack to fail (then two counts failing together, which halts in the scans). A count fails only after a run of J odd signals with the top count agreeing with a 2-adic number rho(a, m) in J digits. A naive model with fair coins for both gives about 1.5*10^-3 per 20,000 orbit steps, steady in time (J = 9, 10 for the recurring small pairs such as K(10) over K(2)), hence P = 1; but those pairs are computed exactly and never fail, and pairs made over the pile are safe below 2^4000. What is left is pairs that start later (m >= 1), whose bad start values reach about 0.24 m times the lower count, and no orbit or free-parity pair has come near them.",
+  "proof": "The reduction to integers is proved (not_halts_of_model); left is a 2-adic statement: no reachable pair has its top count in the sparse residue classes that fail.",
+  "basis": "new: 4^-J summed along 100,000 steps of the model orbit (m3292_hazard.py, project folder); README 'Odd runs of a pair'"
  },
  "claims": [
   {

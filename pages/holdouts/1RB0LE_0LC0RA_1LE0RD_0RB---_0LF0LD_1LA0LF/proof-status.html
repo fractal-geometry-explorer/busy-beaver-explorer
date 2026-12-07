@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. Its tape is single 1s separated by gaps of one, two or three 0s, and it grows to the left. At its visits to the left end a prefix made of the word <code>0 0 1</code> grows by one word each time while the time between visits roughly doubles, then shrinks back: the behavior of a counter. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 28 November 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -221,6 +221,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A floor no defect crosses</h3>
         <p>A defect that enters the exact layers of Z (heights 5 to 2m &minus; 8), as <code>x</code>, <code>1</code> or <code>z</code>, dies within 20 words. Its path never goes below height m &minus; 1, so it then needs at most one visit. So any round tape with Z exact below 2m &minus; 11 and its doubler-rich part at height m &minus; 1 or more kills its defect, whatever the irregular digits are. This is not an induction: a death inside the floor would lower it by up to about 20 heights, and nothing rules out such deaths repeating. In the run every death is at least 2m &minus; 9 high, and at least 2m + 211 from round 500 on.</p>
         <p class="where"><code>python3 py/conveyor.py 6000 200</code></p>
+      </div>
+      <div class="card">
+        <h3>The floor argument has no bounded slack (7 December 2026)</h3>
+        <p>An adversary that turns every digit I above the exact layers into O in chosen rounds (heights unchanged) forces the defect onto the exact layers. Forced in every round from round 200, the margin falls by 4 to 8 per round and a defect survives its round in round 219; forced in every second round, the floor and the margin stay exactly where they are for 160 rounds; forced in every third round, both grow. So the worst-case induction cannot be fixed by a constant: it closes only if the defect never crosses the band above the exact layers in two rounds running, which is again the statement about the irregular digits.</p>
+        <p class="where"><code>python3 py/adversary.py 200 40 1 1</code>, <code>... 200 200 2 40</code>, <code>... 200 200 3 39</code></p>
       </div>
       <div class="card">
         <h3>Events in the run</h3>

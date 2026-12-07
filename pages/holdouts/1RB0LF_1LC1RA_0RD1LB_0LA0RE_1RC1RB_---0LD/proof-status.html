@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 November 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a row of digits (runs of <code>1 0^5</code>) separated by two kinds of separators; Lean proves (kernel) one phase of the run, the bounce <code>C (n+1) m &rarr; C n (m+2)</code> for all n and m, and that blank tape enters it. The C simulator finds no halt in the first 10<sup>10</sup> steps. The full digit rule, needed for a reduction like the other machines of this group, is not yet written down.</p>
+      <p><b>The question is open.</b> The tape is a row of digits (runs of <code>1 0^5</code>) separated by two kinds of separators; Lean proves (kernel) one phase of the run, the bounce <code>C (n+1) m &rarr; C n (m+2)</code> for all n and m, and that blank tape enters it. The C simulator finds no halt in the first 10<sup>10</sup> steps, and the run-length accelerator with proved cycle rules none in the first 2.37&middot;10<sup>611</sup>. DeepMind's one-sided word-stack reduction is compiled here but decides nothing. The full digit rule, needed for a reduction like the other machines of this group, is not yet written down.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -156,6 +156,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 4,060,327 macro steps from blank tape without a halt, in 8 seconds. That is more than 5.14&middot;10<sup>61</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD 6b 4060327</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 2.37&middot;10<sup>611</sup> steps (the same accelerator with unbounded integers)</h3>
+        <p>The compiled accelerator stops at 5.14&middot;10<sup>61</sup> steps because its counts overflow 128 bits. Its Python original <code>tools/py/bbtools/rleaccel.py</code> (same algorithm, same proved cycle rules, unbounded integers) gives exactly the same step count at macro step 4,060,327 and continues: in 25 minutes it reaches macro step 461,800,000 (22.5 million cycle jumps) with no halt, after 2.37&middot;10<sup>611</sup> steps (exact count of 612 digits in <code>py/bigrun_out.txt</code>). No rule repeats forever, so this does not decide the machine.</p>
+        <p class="where"><code>python3 py/bigrun.py 1500</code>, <code>py/bigrun_out.txt</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -178,7 +183,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/lean/check.sh
 /home/user/w/tmrun 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD 10000000000 at C L 1000000 | python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/digits.py
-g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD 6 1000000000000000 run.ck 300    # 30 minutes</code></pre>
+g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD 6 1000000000000000 run.ck 300    # 30 minutes
+python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/bigrun.py 1500    # 25 minutes, to 2.37e611 steps</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA (BMO problem 8): the round map in Lean and a random model",
+ "text": "DeepMind's halts-iff map, taken a whole round at a time, is now proved by the kernel to be a map on (x zeros, c ones): (x, c) -> (3x+3, c-2x+2) when c >= 2x, (x-h-2, 3h+5) or (x-h-2, 3h+8) when c = 2h or 2h+1 is smaller, and a halt exactly when c = 2x-2 or 2x-1 (lean/Rounds.lean). The total x + c grows by 3 or 5 a round and the split point u = x/(x+c) follows the expanding map u -> 3u, (3u-1)/2: the machine halts if u ever lands exactly on 1/3. A random model expects 0.35 halts per tenfold of rounds (so a halt eventually); none in 8.9e12 rounds, where about 3.5 were expected. A halt hunt toward 1e14 rounds runs as a longrun job.",
+ "rests": "lean",
+ "machines": [
+  "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA"
+ ]
+}

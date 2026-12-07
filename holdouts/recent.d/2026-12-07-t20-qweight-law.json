@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "structure",
+ "title": "T20: the Qs of a round word weigh exactly 1 minus the gains",
+ "text": "For 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---, weigh each Q of a round word by 2<sup>−height</sup>. Then W<sub>Q</sub>(next(u)) = 1 − G(u), where G is the sum of the deficit increments at the gains of the round (exact on rounds 0 to 29 and on 100,000 random words, <code>py/qweight.py</code>). Losses leave Qs whose weight is exactly the deficit, and the calls written on the blank tape leave Qs that carry the rest. So every round word has W<sub>Q</sub> ≤ 1, and a round word has a next round as soon as its Ks and peaks weigh less than 1, which is weaker than Λ &lt; 2. This still does not give a closed set: the open point is now that W<sub>K</sub> + P stays below 1 in every round. In the run it is 2.0157·2<sup>−a</sup>.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+ ]
+}

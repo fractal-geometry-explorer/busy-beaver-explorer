@@ -3,7 +3,8 @@
 bbchallenge id 69875, a six-state holdout of group G05 (growth class fixed/sqrt). **Open.** The tape is a row of
 *digits* (runs of the word `1 0^5`) separated by two kinds of markers, updated by bouncing sweeps; the digits are
 mostly multiples of 3 and grow from left to right. One phase of the run (the bounce) is proved in Lean for all
-parameters; the full digit rule is not yet found.
+parameters; the full digit rule is not yet found. No halt in the first 2.37·10^611 steps (accelerated run with
+proved cycle rules, 7 December 2026).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -52,7 +53,13 @@ every m and every tape on the left. `lean/Bounce.lean`: `bounceC`, `bounces`, `b
 `lean/Blank.lean`: `step_none_iff`, no halt in 10,000 steps (kernel) and 10^7 steps (`native_decide`).
 
 **Computed (trusted).** `tmrun` (C): no halt in the first 10^10 steps; 139 visits of C to the left end of the tape,
-each listed as a digit tape by `py/digits.py`.
+each listed as a digit tape by `py/digits.py`. The run-length accelerator (proved cycle rules, blocks of 6 and a back
+symbol) with unbounded integers: no halt in the first 2.37·10^611 steps (below).
+
+**DeepMind.** The cryptids repository has a Lean `HasOneSidedWordStackReduction` for this machine (PR 68, compiled
+here on 5 December with only the standard axioms): the tape as a stack of words on one side of the head. Like every
+reduction of this kind it shows that the run stays in a family of tapes that still contains halting configurations,
+so it decides nothing by itself. The tracker classes the machine as "Quadratic Mess".
 
 **Open.** Whether it halts. A proof needs the exact digit rule (a block machine with `halts_iff`, as for the other
 machines of this group) and then an argument about it.
@@ -81,7 +88,17 @@ python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/gen_rules.py > hol
 
 ## Accelerated run
 
-Trusted computation: `tools/c/rleaccel.cpp` (compiled port of `tools/py/bbtools/rleaccel.py`, checked against it by
-`tools/tests/test_rleaccel_cpp.py`), blocks of 6, runs from blank tape without a halt to 2.35·10^17 machine steps (exact; tape:
-587,924,808 cells). It ran about 30 minutes, resumed from a checkpoint after interruptions, so its macro count
-(16,430,000,000) differs from an uninterrupted run's. Command: `g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD 6 1000000000000000 run.ck 300`.
+Trusted computation: the run-length accelerator `tools/py/bbtools/rleaccel.py` and its compiled port
+`tools/c/rleaccel.cpp`, blocks of 6 cells and a back symbol (the head carries the block behind it), runs of a block
+crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all
+lengths above the minimums it needs.
+
+- `rleaccel.cpp` (128-bit counts) stops with OVERFLOW at macro step 4,060,327, after
+  51,483,695,942,685,298,074,124,483,670,969,189,541,267,356,975,161,533,394,170,211 steps (5.14·10^61), in 1 second.
+- `rleaccel.py` with Python integers gives exactly the same step count at that macro step (checked 7 December 2026)
+  and continues: `python3 py/bigrun.py 1500` (25 minutes) reaches macro step 461,800,000 after 22.5 million cycle
+  jumps, with no halt in the first 2.37·10^611 steps (the exact 612-digit count and the progress lines are in
+  `py/bigrun_out.txt`; the tape then spans about 10^306 cells). The steps per second of wall time fall as the counts
+  grow (10^157 after 90 s, 10^340 after 7 minutes, 10^611 after 25 minutes).
+
+It found no rule that repeats forever, so it does not decide the machine.

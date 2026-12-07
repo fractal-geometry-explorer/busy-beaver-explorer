@@ -142,6 +142,17 @@ third runner meets `0 0`. A frozen `2 0` occurs in this machine's run from blank
 particle model, which is exact against the machine to 10^8 steps), so a closed list of frozen-part forms with free
 gaps cannot exclude a halt; a proof has to keep the gaps that decide when emissions happen.
 
+## Timing of the halting chain: a plain row of walls halts (7 December 2026)
+
+Same table as [`1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE`](../1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/README.md#timing-of-the-halting-chain-a-plain-row-of-walls-halts-7-december-2026), where
+the details are. `lean/Resonance.lean` (kernel, written by that machine's `py/resonance.py`) proves
+`resonance_halts`: from the sweep-start tape `4 2 (4) 5 (3) 5 (2) 1 . 5 (2) 1 . 1 | R` (R any tape that starts with a
+1), written with the states renamed (A→C, B→D, C→B, D→E, E→F, F→A; the rightward sweep state is A here), the machine halts after 11,437 steps. The tape is a plain row: the gadget right after an
+emission, the new runner and frozen walls, nothing else. Four runners in a row stop at one place, each frozen by an
+emission in the cycle of its contact, and build the frozen `0`, `2 0`, `1 0` and `0 0`; the fifth halts. So the two
+emissions one cycle after a contact that the halt needs are not excluded by any residue of emission times: a proof
+has to rule out such resonant rows among the frozen rows the run produces.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

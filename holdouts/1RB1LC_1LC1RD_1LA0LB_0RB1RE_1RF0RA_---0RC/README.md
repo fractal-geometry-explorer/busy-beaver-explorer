@@ -256,6 +256,7 @@ start, 1,816 right), 2,754 ones.
 
 - [`pages/holdouts/1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC/explainer.html`](../../pages/holdouts/1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC/explainer.html)
 - [`pages/holdouts/1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC/proof-status.html`](../../pages/holdouts/1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC/proof-status.html)
+- [`pages/holdouts/1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC/halt.html`](../../pages/holdouts/1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC/halt.html) (interactive, written by `py/halt_page.py`)
 
 
 

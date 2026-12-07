@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves the odd branch of the phase map for every odd e: <code>C(2i+1) &rarr; C(3i+5)</code>, and the first, halving stage of the even branch for every even e ≥ 4: <code>C(2i+4)</code> reaches <code>E&gt; 110 (10)<sup>i</sup> 1100 (10)<sup>i+4</sup></code>. The rest of the even branch was tabulated by simulation for e &le; 300: e &equiv; 0 (mod 4) goes to (3e+6)/2, e &equiv; 6 (mod 8) to (3e+12)/2, e &equiv; 2 (mod 8) recursively, and e = 2<sup>k</sup> &minus; 6 halts. The whole run is now an explicit stack map with five affine rule families (push, pop, sweep, odd and even single block), read off an exact extrapolated round map and checked against the machine; it halts exactly when a run of pushes starts with a+3 a power of two, and it has been iterated without a halt for 2.1&middot;10<sup>51,839</sup> steps. Whether the blank orbit ever hits a halting value is the open question.</p>
+      <p><b>The question is open, and now exactly a question about an explicit map.</b> At every left-end visit the tape is <code>A(a) = E&gt; 0 (10)<sup>a</sup> 1</code> or <code>S(a; c<sub>1</sub>..c<sub>k</sub>) = E&gt; 0 (10)<sup>a</sup> 1 1 0 [0 (10)<sup>c<sub>1</sub></sup>] &hellip; [0 (10)<sup>c<sub>k</sub></sup>] 1</code>, and Lean proves the round for every size (kernel, <code>lean/Orbit.lean</code>): A(a) odd &rarr; A((3a+5)/2), A(a) even &rarr; S(a/2&minus;1; a/2), a push for odd a, and for even a one sweep over the stack in pairs with four ways to end. So the machine halts from blank tape if and only if the orbit of this map from A(103) stops, which happens when a run of pushes a &rarr; (a&minus;3)/2 starts with a + 3 a power of two. The proved map was iterated 6,841,280 rounds on the GMP engine (numbers of 1.87 million bits) without a halt. Whether it ever halts is a Collatz-like question.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -126,6 +126,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>Halts if and only if the stack map stops</h3>
+        <p>The machine halts from blank tape if and only if the orbit of <code>next</code> from A(103) (reached at step 36,757, checked by the kernel) stops. <code>next</code> is the whole round map, proved for every size: A(0) and S(1; c, &hellip;) halt; A(a), a odd &rarr; A((3a+5)/2); A(a), a even &ge; 4 &rarr; S(a/2&minus;1; a/2); push S(a; c, &tau;), a odd &ge; 5 &rarr; S((a&minus;3)/2; (a&minus;1)/2, c+2, &tau;); and for even a &ge; 4 the sweep: E packs the first block into 0111 words, F goes right over the blocks a pair at a time leaving words 01 and 0111 behind (<code>fp</code>), and where the pairs stop one of four ends starts either the drain phase back to the left end (B takes the words in groups (01)<sup>m</sup>0111, <code>bw</code>), giving an S-tape, or the absorb phase (E takes 01 for 1 and 0111 for 3, <code>qabs</code>), giving an A-tape; only the two word counts matter (<code>sweepF</code>). Shapes the rounds do not cover (a = 0 or 2 in S, a sweep block below 7 odd or 4 even) are stepped one machine step at a time, so the statement needs no assumption. 32 tape rules from symbolic runs (<code>lean/StackRules.lean</code>, <code>py/stackrules.py</code>). Axioms: propext, Classical.choice, Quot.sound.</p>
+        <p class="where"><code>halts_iff</code>, <code>step_rel</code>, <code>sweepF_spec</code>, <code>lean/Orbit.lean</code>; <code>lean/Sweep.lean</code>, <code>lean/Stack.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The odd branch of the map</h3>
         <p>For every i: <code>C(2i+1) &rarr; C(3i+5)</code>, i.e. e &#8614; (3e+7)/2 for odd e, through <code>P(a,b) = 0<sup>&infin;</sup> 111 (0111)<sup>a</sup> 01 E&gt; 0 (01)<sup>b</sup></code>: <code>C(2i+1) &rarr; P(i,2)</code>, <code>P(a+1,b) &rarr; P(a,b+3)</code> in 6b+10 steps, <code>P(0,b) &rarr; C(b+3)</code>.</p>
         <p class="where"><code>odd_step</code>, <code>rounds</code>, <code>enter_pack</code>, <code>finish_P</code>, <code>lean/Macro.lean</code>; rules <code>enter</code>, <code>pack</code>, <code>round</code>, <code>finish</code> in <code>lean/Rules.lean</code></p>
@@ -151,6 +156,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
+      <div class="card">
+        <h3>No halt in 6,841,280 rounds of the proved map</h3>
+        <p>The proved map, transcribed case for case (<code>tools/sweep/maps/m_1RB0RF_0LC1RE_ZZZ1LD_1LE0LB_0RF0LD_1RD1RA.py</code>; difftest 0 mismatches; agrees with a direct run of the machine on 3,120 random A and S tapes), ran 15 minutes on the GMP engine from A(103): 6,841,280 rounds, no halt and no small shape, ending with numbers of 1,873,174 bits. Each round crosses the tape at least once, so this is more than 10<sup>563,000</sup> machine steps. Branches: 2,159,236 odd A, 1,165,463 even A, 1,269,141 pushes, 2,247,440 sweeps.</p>
+        <p class="where"><code>tools/sweep/gmp/gmpmap</code> on <code>m_1RB0RF_0LC1RE_ZZZ1LD_1LE0LB_0RF0LD_1RD1RA</code>, <code>run --seconds 900</code></p>
+      </div>
       <div class="card">
         <h3>Where it can halt</h3>
         <p>Only C reading 0 halts; C is entered only from B reading 0 (0LC), so the machine halts exactly on <code>0 B&gt; 0</code>. Read off the table.</p>
@@ -183,7 +193,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The stack map in closed form: five rule families</h3>
-        <p>At every left-end visit of the blank-tape run so far the tape is <code>A(a) = E&gt; 0 (10)<sup>a</sup> 1</code> or <code>S(a; c<sub>1</sub>..c<sub>k</sub>) = E&gt; 0 (10)<sup>a</sup> 1 10 0 (10)<sup>c<sub>1</sub></sup> 0 &hellip; 0 (10)<sup>c<sub>k</sub></sup> 1</code>, and one round is one of five affine rule families: A(a), a odd &rarr; A((3a+5)/2); A(a), a even &rarr; S(a/2&minus;1; a/2); push S(a; c<sub>1</sub>, &tau;), a odd &rarr; S((a&minus;3)/2; (a&minus;1)/2, c<sub>1</sub>+2, &tau;); pop S(a; c<sub>1</sub>, c<sub>2</sub>, &tau;), a even, c<sub>1</sub> odd &rarr; S((a+c<sub>1</sub>+3)/2; (a+c<sub>1</sub>&minus;1)/2+c<sub>2</sub>, &tau;); and, for a and c<sub>1</sub> even, one sweep over the whole stack (k even: A(3O/2+E+3), k odd: S(O/2+E+k+1; O/2&minus;(k+1)/2), O = a+c<sub>1</sub>+c<sub>3</sub>+&hellip;, E = c<sub>2</sub>+c<sub>4</sub>+&hellip;). S(1; &tau;) halts in 15 steps, so the machine halts exactly when a run of pushes starts with a+3 a power of two (a &ge; 5): the same doorway as the sibling 1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA. The rules were read off the exact extrapolated round map (58 affine pieces cover the whole run below); not proved.</p>
+        <p>At every left-end visit of the blank-tape run so far the tape is <code>A(a) = E&gt; 0 (10)<sup>a</sup> 1</code> or <code>S(a; c<sub>1</sub>..c<sub>k</sub>) = E&gt; 0 (10)<sup>a</sup> 1 10 0 (10)<sup>c<sub>1</sub></sup> 0 &hellip; 0 (10)<sup>c<sub>k</sub></sup> 1</code>, and one round is one of five affine rule families: A(a), a odd &rarr; A((3a+5)/2); A(a), a even &rarr; S(a/2&minus;1; a/2); push S(a; c<sub>1</sub>, &tau;), a odd &rarr; S((a&minus;3)/2; (a&minus;1)/2, c<sub>1</sub>+2, &tau;); pop S(a; c<sub>1</sub>, c<sub>2</sub>, &tau;), a even, c<sub>1</sub> odd &rarr; S((a+c<sub>1</sub>+3)/2; (a+c<sub>1</sub>&minus;1)/2+c<sub>2</sub>, &tau;); and, for a and c<sub>1</sub> even, one sweep over the whole stack (k even: A(3O/2+E+3), k odd: S(O/2+E+k+1; O/2&minus;(k+1)/2), O = a+c<sub>1</sub>+c<sub>3</sub>+&hellip;, E = c<sub>2</sub>+c<sub>4</sub>+&hellip;). S(1; &tau;) halts in 15 steps, so the machine halts exactly when a run of pushes starts with a+3 a power of two (a &ge; 5): the same doorway as the sibling 1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA. The rules were read off the exact extrapolated round map (58 affine pieces cover the whole run below); they are now proved, in general form, by <code>lean/Orbit.lean</code> (above).</p>
         <p class="where"><code>py/leacc.py</code>, <code>py/orbit.py</code>; README section of 4 December 2026</p>
       </div>
       <div class="card">
@@ -209,7 +219,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Lean proves the odd branch of the map; the even branch (and the halting values 2<sup>k</sup> &minus; 6) are from simulation, and whether the blank orbit, now past C(70796), ever reaches a halting value is a Collatz-like question.</p>
+        <p>Not known. Lean reduces it exactly to the orbit of the stack map from A(103) (<code>halts_iff</code>); the orbit halts when a run of pushes starts with a + 3 a power of two, a Collatz-like question. No halt in 6,841,280 rounds.</p>
       </div>
     </div>
   </section>
@@ -217,6 +227,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh
+python3 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/stackrules.py &gt; holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/StackRules.lean
 python3 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/rules.py &gt; holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/Rules.lean
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA 1000000000
 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_big.sh</code></pre>

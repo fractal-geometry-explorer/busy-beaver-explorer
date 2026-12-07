@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 6 December 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -149,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A frozen <code>2 0</code> can lead to a halt</h3>
         <p>From the sweep-start tape <code>4 . 1 (4) 1 (2) 2 (4) 2 0 | R</code> (the idle gadget, two 1-walls, the first runner, and a frozen resting runner touching a runner fused with a 1-wall; R any tape that starts with a 1) the machine halts after 2,986 steps: the runner merges into the <code>2</code> leaving <code>1 0</code>, an emission in the next cycle freezes it, the next runner fuses with that 1-wall into <code>0 0</code>, another emission freezes that, and the third runner meets <code>0 0</code>. This table is run here with the states renamed. A frozen <code>2 0</code> does occur in the run from blank tape (first at step 107,082), so no list of frozen-part forms that leaves the gaps free can be closed without a halt; what keeps the run alive is that two emissions would each have to fall one cycle after a contact at the same place (in a scan of 36,864 such tapes the 47 that halt satisfy f = 2&middot;d1 + 2 or + 3 and a condition mod 3 on the other gaps).</p>
         <p class="where"><code>frozen20_halts</code>, <code>lean/Frozen.lean</code> (written by <code>holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/py/frozen.py</code>); README, "Frozen-part forms"</p>
+      </div>
+      <div class="card">
+        <h3>A plain row of frozen walls can lead to a halt: timing excludes nothing</h3>
+        <p>From the sweep-start tape <code>4 2 (4) 5 (3) 5 (2) 1 . 5 (2) 1 . 1 | R</code> (the gadget right after an emission, the new runner, and six frozen walls, nothing else; R any tape that starts with a 1) the machine halts after 11,437 steps. This table is run here with the states renamed (A→C, B→D, C→B, D→E, E→F, F→A). Each runner stops at about three times the distance of the first frozen wall, and the walls it crossed freeze again at about 3/2 of their distance; this row is <em>resonant</em>: its leading part <code>4 2 (4) 5 (3) 5</code> comes back at the first three emissions, which are 20 cycles apart, so four runners in a row stop at one place and build, one emission after each contact, the frozen <code>0</code>, <code>2 0</code>, <code>1 0</code> and <code>0 0</code> that the halt needs. So no residue of emission times against runner arrivals can exclude a halt. Such rows are also reached from other plain rows (computed: rows that halt after 5 and 6 emissions build one first).</p>
+        <p class="where"><code>resonance_halts</code>, <code>lean/Resonance.lean</code> (written by <code>holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/py/resonance.py</code>); README of <code>1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE</code>, "Timing of the halting chain"</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -228,8 +233,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card open">
         <h3>A closed language for the frozen part</h3>
-        <p>A list of the forms the frozen part can take, closed under one cycle, cannot by itself exclude a halt: one form the run produces (a frozen <code>2 0</code>) leads to a halt when the walls and runner left of it sit at suitable distances (previous claim, kernel). A proof has to keep the gaps that decide when walls reach the gadget, measured against the distances between frozen runners, and show that two emissions never each fall one cycle after a contact at one frozen <code>2 0</code> (or at the other contact forms that lead to <code>0 0</code>). Windowed closed tape languages (cells, blocks, cells plus a summary of the far side) also fail, for the same reason.</p>
-        <p class="where"><code>README.md</code> (Attempts; Frozen-part forms), <code>py/ctl_search.py</code>, <code>py/frozen_scan.c</code></p>
+        <p>A list of the forms the frozen part can take cannot by itself exclude a halt (a frozen <code>2 0</code> leads to a halt, kernel), and neither can the timing of emissions against contacts (a plain row of frozen walls leads to a halt, kernel). What the run has not done is build a resonant row, one in which four consecutive runners stop at one place next to a 1-wall. A proof has to describe the frozen rows the run produces at its emissions (gaps and wall forms, under the map: cross, refreeze at about 3/2 of the distance from the absorbed wall, absorb the first wall) by an invariant that rules out a four-step resonance. Windowed closed tape languages (cells, blocks, cells plus a summary of the far side) also fail.</p>
+        <p class="where"><code>README.md</code> (Attempts; Frozen-part forms), <code>py/ctl_search.py</code>, <code>py/frozen_scan.c</code>, <code>py/resonance.py</code>, <code>py/plain_scan.c</code></p>
       </div>
     </div>
   </section>

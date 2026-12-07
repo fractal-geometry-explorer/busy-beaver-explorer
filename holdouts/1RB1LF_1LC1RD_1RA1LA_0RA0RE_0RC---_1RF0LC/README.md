@@ -436,6 +436,20 @@ So the remaining step is still the invariant on counts (no count goes negative),
 - **273,141 rounds of the class map without a halt** (heuristic). Iterated with exact integers from the event at step 29,839 of the run (A = `(empty)`, U = `110`, m = 79, B = `1^8 0110 1^3`): 273,141 rounds without meeting a halting class; m then has 79,895 bits (about 10^48,102 steps of the machine). 226 distinct contexts occur, the longest of 4,246 cells. The iteration stops there, at a context too large for the six simulations (a second long block has formed); this is a limit of the tool, not an event of the machine. Command: `python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC R B 1 orbit 273141`
 - **No halting class among 530 contexts** (heuristic). Breadth first from the starting context, with every remainder at every context (whether or not the numbers can really produce that sequence of remainders, and only for m large compared with the contexts): 530 contexts expanded, 530 found, to depth 186. None of them halts; the search is not complete (the set of contexts keeps growing), and it says nothing about a halt that needs a context as long as the block itself. 36 contexts longer than 300 cells were not expanded. Command: `python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC R B 1 bfs 530`
 
+## Halting odds: why a coin model fails here (7 December)
+
+For the odds table this machine needs a random model of its one halting mechanism: a count of the stack fails (a run of
+J odd signals while the top count stays odd, see "What the 2-adic condition says"), and then two counts fail together.
+The naive model (signals and the top's parities both fair coins) gives a failure with probability 4^-J at each step
+with two open counters on top. Summed along 100,000 steps of the model orbit (`py/hazard.py 100000 20000`) that is
+about 1.5·10^-3 per 20,000 steps, the same in every window (J = 9 or 10 for 3,955 of the 4,891 contributing steps):
+a steady hazard, which would make a halt certain in the long run. But that weight sits on a few small pairs that
+recur (such as K(10) over K(2)), whose runs are computed exactly and never fail, and pairs made over the pile are safe
+for every top count below 2^4000 ("Odd runs of a pair"). With those removed nothing quantifiable is left: the
+remaining risk is a pair that starts later (m >= 1) with its top count inside its finite bad range, which neither the
+orbit nor the free-parity walls have come near. So the odds row says "work out the model": the next step is the
+distribution of k/j_m at the later starts of pairs, set against the bad ranges of `py/pairs.py table`.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/explainer.html`](../../pages/holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/explainer.html)

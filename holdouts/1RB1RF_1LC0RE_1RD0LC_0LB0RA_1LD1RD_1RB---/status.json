@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 21 November 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced to a counter with no assumption left.</b> Write <code>x = 1110</code> and <code>a = 10</code>. Most of the time the tape is <code>C&gt; 0 10 x^n0 [1 a^d1 x^n1] ... [1 a^dk x^nk] 1</code>: blocks of <code>x</code> with a ternary digit d in front of each. One round trip of the head is a ternary decrement: the first nonzero digit drops by one, the zeros below it become 2, every block the borrow passes loses one <code>x</code> and the first block gains one. When the counter runs out a new round starts with one more block. Every rule is proved in Lean for all sizes, and <b>the machine halts from blank tape if and only if the counter model reaches a halting pattern</b>: the borrow meeting an empty block followed by a block with digit 0 (<code>halts_iff_model</code>, kernel-checked). Since 12 November the theorem has no hypothesis: the model is a function defined on every list of blocks, including the patterns that never show up in the run, and each of its cases is proved to be what the machine does. The model has run 332,875 rounds (more than 10<sup>292</sup> steps) without halting. <b>A halt needs a charged pair of blocks</b>, two neighbours whose block length and digit do not match mod 3 (Lean, <code>good_not_halt</code>). A round-skipping simulator, tested round by round against the exact model for 60,000 rounds, has followed the model to round 33,199,619 without a halt. The run has carried one such pair since round 49,668 (observed), and the model halts if that pair's block runs out before the block after it; sizes say this is not about to happen, but nothing is proved about the long run."
  ],
@@ -98,6 +98,12 @@
    "title": "Where a charge can be made (all small states)",
    "text": "On every list of up to 6 blocks with digits below 3 and block lengths below 5 in which every pair is neutral (230,592 states): the next bounce is not a halt; if n0 + d<sub>1</sub> &equiv; 1 (mod 3), every pair is neutral afterwards too; and n0 + d<sub>1</sub> &equiv; 1 is kept unless the first block ran out and merged into the front block in that bounce. A charged pair is made only at the end of a round, when n0 &equiv; 1 (mod 3) fails. Checked by enumeration, not proved for all sizes.",
    "where": "<code>python3 py/charge.py exhaust</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Charges are only made when the first block merges into the front block (7 December 2026)",
+   "text": "Proved for every size: if every pair of the list is neutral (up to the free tail at the end), every digit is at most 2 and n0 + d<sub>1</sub> &equiv; 1 (mod 3) (not asked when every block is empty, as in the A phases), then one bounce of the model keeps all three, unless it is a <em>front merge</em>: the list starts with (0,0), (1,n) or (1,0), (1,n), so that the first block merges into the front block. With <code>good_not_halt</code> and <code>halts_iff_model</code>: <b>the machine halts from blank tape only if the model's run from (0; (1,5), (0,0)) passes a front merge before the halt.</b> This replaces the enumeration of the claim above for the part about where charges come from. Front merges do happen in the run (rounds 22, 183, 49,668 and the A phase of round 16,952,683,091), so this does not decide the machine; it says the only source of danger is a front merge, and what follows one.",
+   "where": "<code>goodF_step</code>, <code>halt_needs_front_merge</code>, <code>halts_needs_front_merge</code>, <code>lean/Charge2.lean</code> (kernel, no <code>sorry</code>, axioms propext, Classical.choice, Quot.sound)"
   },
   {
    "level": "trusted",
