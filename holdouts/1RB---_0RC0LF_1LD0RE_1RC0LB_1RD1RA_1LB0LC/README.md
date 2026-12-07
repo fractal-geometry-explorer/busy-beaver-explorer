@@ -82,6 +82,28 @@ returns to the same shape, so it chains), the turn at the counter, which pays on
 configurations of the form `11 B> 0 1 ...` (the boundary shape) have all list entries even. Not proved yet: what
 the head does on reaching the boundary again, and the chaining of the pieces over a list of any length.
 
+## A whole conveyor round trip in Lean (7 December 2026)
+
+`lean/Trip.lean` (hand-written, on the one-block runs of `lean/TripRules.lean` from `lean/trip.py`) proves one
+conveyor round trip **for a list of any length**, by induction on the list. Start: `L 11 B> 0 1 a^(2y+1)` (the odd
+front entry), then entries `0001 a^(2q+2)` (even), the last one followed by the counter `0 1 a^n`. The head crosses
+every entry to the right (one zig-zag each, `seqRU`), turns at the counter, which loses one `001`, and sweeps back
+over every entry to the cell right of the front entry (`seqL'`), with every entry recoded on the way
+(`round_trip_even`, `round_trip_odd` by the parity of the counter; axioms `propext`, `Quot.sound`). Example: step
+341,253 is this start with y = 6, five entries `a^12` and the counter `a^47`. Not proved yet: the turn near the
+boundary that follows (where the head carries the last complemented entry across, or makes the shorter round trip
+that alternates with this one), so the cycle map is not closed.
+
+**One whole conveyor step** (same day, `conveyor_step` in `lean/Trip.lean`): the round trip above, the turn near the
+boundary (`turn_t`), and the other kind of round trip (`a_start`, the same pass and sweep, `a_arrive`) together map
+the boundary shape to itself. With the last complemented entry `1110 (110)^(2x+1) 11` left of the boundary, the odd
+front entry `a^(2y+1)`, any list of even entries and an odd counter `a^(2n+5)`, the machine reaches the same shape
+with front `a^(2x+3)`, the old front now the entry `a^(2y+2)` at the head of the list, the complemented entry
+before it one `110` shorter (its last `110` became the new `11`), and the counter `a^(2n+3)`. Example: steps
+341,253 to 343,427 (x = 8, y = 6, five entries `a^12`, counter `a^47` to `a^45`). So the conveyor preserves "front
+odd, every carried entry even, counter odd" exactly, as long as the complemented entries on the left are even; what
+is left of the cycle is the left end and the refill/conveyor hand-overs.
+
 ## Pages
 
 - [`pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html`](../../pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html)
