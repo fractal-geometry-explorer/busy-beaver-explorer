@@ -25,3 +25,27 @@ Build `gcc -O2 -o epo epo.c` and `gcc -O2 -o carry carry.c` in this folder, then
   `nc.py`: from clean states (tail of <= 3 digits, one mark at most, right after a 0), a burst of carries then 400
   visits: 4,580 clean again, 2,008 keep a frozen `2 x*` pair with a second counter behind it.
 * `scaled.py`: the whole epoch dynamics with the zero run cut short (uses `../py/epochproof.py`).
+
+## The true row end (`rowend/`)
+
+`epo.c` treats the row behind the end counter as endless. The real row is `(1001)^m` followed by one cell 1
+(the word `1000`), and an epoch's visits (about 2/9 of its E-sends) are about as many as m, so whatever a burst
+leaves in the tail reaches the row end within an epoch or two. Run these from `rowend/`.
+
+* `send1.py`, `indep3.py`: for each of the 9 standard phases, both send types and every tail of plain digits with at
+  most one mark (right after a leading `1^a 0`), every single send returns in state B, takes no zero word and
+  turns the counter into the same next phase whatever the tail is (all 1,216 tails of up to 5 digits).
+* `rle.c` (`gcc -O2 -o rle rle.c`; `./rle SEED EPOCHS N0 RHO FRONT`): exact sends on a run-length tape (runs of
+  1001 / 0111 / 0110 / 1101 skipped by `F:1001→0111` right, `C:0111→1001` left, `E:0110→1101` right,
+  `B:1101→0110` left) with the true blank end; epoch k has floor(alpha·2^k) carries and N0·2^k E-sends, and the row
+  starts with RHO·2·N0/9 words. In 16 runs (seeds 2 to 9, RHO 0.5 and 1, 13 epochs, both end shapes) nothing halts
+  and the tape settles to: end counter, `1^R`, `2`, four words over `0111 / 0011 / 0001`, then zero words `0110`.
+  R stops growing; the four words cycle under the visits and the zero words grow (2 per 81 visits).
+  With `FLAT=3000` (random 1..3000 carries and a fixed N0 sends every epoch, far harsher than the real schedule):
+  5,000 epochs, 8.1·10^10 steps, no halt, with further nested counters forming in the tail.
+* `burst3.py`: c carries into the full counter with a tail of 1s, then E-sends: for every 7th c up to 3,000 the
+  tail is clean again within 62 sends except for at most one walking defect `2 0`, which moves one word per visit.
+* `far2.py`, `arrive2.py`: the far shape under visits, and one walking defect arriving at it: it settles back to the
+  same shape (in 81 of 729 cases with one of the four words fewer).
+* The far shape uses the window's t-digit words (`0011 / 0001 / 0111`) and the block's zero word, like the odometer
+  section of the main README, but it has no slot I, so it is not a literal copy of the window.

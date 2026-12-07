@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "evidence",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: the row end after the collision",
+ "text": "Exact simulations of 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC after the collision, now keeping the true end of the row: bursts of carries clear to at most one walking defect, which builds a second counter-like structure at the row end; no halt in 16 realistic runs or in a 5,000-epoch stress run (8.1e10 steps). No invariant yet.",
+ "rests": "computation (collision/rowend/rle.c, collision/rowend/*.py)",
+ "machines": ["1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"]
+}

@@ -199,9 +199,9 @@
   {
    "level": "heuristic",
    "added": true,
-   "title": "After the collision: no halt in realistic runs, no invariant yet",
-   "text": "Once the number fills the zero run (near width 6.45&middot;10<sup>10</sup>), each epoch sends &lfloor;aE/3<sup>Z0</sup>&rfloor; carries into the end counter: 1, then 2 or 3, then doubling. Exact simulations of the far end under these bursts, the arriving <code>2 1</code> and the visits halt in none of 78 runs of 8 to 14 epochs with random start phase and arrivals; the end settles in the 3-word counter or in <code>1101 1011 0110 1101</code> followed by a base-3 counter. The base-3 tail behind the counter is changed by carries (a one-way transducer) and by the counter's trips, and a burst can leave a frozen pair in it with a second counter behind, so the reachable tails form nested counters and no invariant is known. Halts exist only for orders of carries and visits that the real schedule does not produce.",
-   "where": "<code>collision/</code> (<code>real.py</code>, <code>sched.py</code>, <code>epo.c</code>)"
+   "title": "After the collision: no halt in simulations with the true row end, no invariant yet",
+   "text": "Once the number fills the zero run (near width 6.45&middot;10<sup>10</sup>), each epoch sends &lfloor;aE/3<sup>Z0</sup>&rfloor; carries into the end counter: 1, then 2 or 3, then doubling. For plain-digit tails every single send changes the end counter the same way whatever the tail holds. Exact simulations that keep the row's true end show a burst clearing to at most one walking defect, which reaches the row end; there a second structure forms (<code>2</code>, four digits, then growing zero words) and the row stops growing. 16 realistic runs and a 5,000-epoch run with a much harsher schedule (8.1&middot;10<sup>10</sup> steps) do not halt, but the tail can hold nested counters and no invariant is known. Halts exist only for orders of carries and visits that the real schedule does not produce.",
+   "where": "<code>collision/</code> (<code>rowend/rle.c</code>, <code>rowend/indep3.py</code>, <code>real.py</code>, <code>epo.c</code>)"
   },
   {
    "level": "open",

@@ -298,12 +298,14 @@ just below the collision width (about 6.45·10^10); past it nothing is proved.
 
 **After the collision (7 December 2026, exploratory).** `collision/` holds exact simulations of the far end once the
 number overflows (no proof). Each epoch then sends floor(aE/3^Z0) carries into the end counter (1, then 2 or 3, then
-doubling). In 78 realistic runs (random start phase and arrivals) nothing halts, and the end settles either in the
-3-word counter or in a second shape, `1101 1011 0110 1101` followed by a base-3 counter. Carries on the full counter
-run a one-way transducer through the base-3 tail behind it, and visits reach the tail through the counter's trips;
-but a burst of carries can leave a frozen pair in the tail with a second counter behind it, so the tails form nested
-counters and no simple invariant is known. Halts exist only for interleavings the real schedule does not produce.
-See `collision/README.md`.
+doubling). Carries on the full counter run a one-way transducer through the base-3 tail behind it, visits reach the
+tail through the counter's trips, and for plain-digit tails every single send changes the counter the same way
+whatever the tail holds. With the row's true end kept (`collision/rowend/rle.c`), a burst of carries clears within a
+few dozen sends to at most one defect that walks to the row end; there a second structure forms (`2`, four digits
+over `0111 / 0011 / 0001`, then zero words that keep growing) and the row stops growing. Sixteen realistic runs
+settle this way and a 5,000-epoch stress run with a much harsher schedule builds further nested counters; nothing
+halts. Halts exist only for orders of carries and visits that the real schedule does not produce, and no invariant
+is known yet. See `collision/README.md`.
 
 ## Evidence
 
