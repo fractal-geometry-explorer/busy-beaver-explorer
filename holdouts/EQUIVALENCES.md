@@ -282,6 +282,45 @@ decide halting, and there the tests disagree. By the fatal lists proved in each 
 32·2^k − 2k − 13 = 28·2^j − 2j − 13 would need 2^(j+2)·(2^(k−j+3) − 7) = 2(k − j), which has no solution. So at a shared all-ones moment (below 10^5, and at every length if the formulas hold beyond) at most one of them halts: the maps cannot show that the two
 machines halt together, and they are two questions, like the mirror pair above.
 
+## Running the GoodPair pairs far (7 December 2026)
+
+`tools/c/pairrun.cpp` follows a pair with the exact accelerator of `tools/c/rleaccel.cpp` instead of cell by cell.
+Both runs use the one table (from blank tape in the two start states of the `inscheck` lines above), with blocks of 4
+cells and a back symbol; the short run's blocks are aligned so that, while the coupling holds, both runs have the
+same blocks on each side of the word (4 divides the word length). At every 16th visit of the short run's head to a
+blank end, the long run is advanced to its visit with the same side, state and width plus the word length, and the
+two tapes are compared cell for cell through polynomial hashes of their run lists: the coupling holds there exactly
+when the long tape is the short one with the word's cells inserted somewhere (`Rel` of `tools/lean/TM/Insert.lean`;
+`Good` keeps `Rel` true, so a failed comparison would show `GoodPair` false). A passed comparison is evidence, not a
+proof: `Good` also asks how the head crosses the word in between. Feeding it a wrong word length (4 for the F11 pair,
+8 for the F06 pair) finds no match, as it should.
+
+| pair | reached (short run's steps) | comparisons | end visits | where the word sits |
+|---|---|---|---|---|
+| F11 (1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE / 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE) | 1.05·10^15 | 716,662 | 11,466,576 | among the sparse defects of the background near the right end, 660 to 667 cells from the right end at the end; it moves away from the end slowly (59 cells at the start, 400 at 1.4·10^8 steps, 502 at 1.6·10^12, 610 at 1.6·10^14) |
+| F06 (1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- / 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---) | 1.0·10^17 | 14,436,137 | 230,978,182 | within 100 cells of the right end (where the far-end items are); it is crossed only at the rare sweeps that reach those items: the long run's lead grows from 7 steps to 703 in 29 jumps, the last at step 6.65·10^16 |
+
+**F11.** Coupled at every comparison up to 1.05·10^15 steps of the short run (tape width 4.6·10^7 cells), 10^5 times
+further than the cell-level check of 10^10 and past the bounce (2.67·10^14) where the F08 pair broke. The long run's
+lead grows steadily (7.3·10^8 steps at the end), so the head does cross the word on many sweeps and every crossing so
+far leaves it in place. The run continues as a longrun job; the next numbers go in its `log.txt`. By the lead's own
+yardstick (survival to 10^15) a proof attempt of `GoodPair` for this pair is now worth making; what it needs is still a
+description of the defect region near the right end, in which the word sits (previous section).
+
+**F06.** Coupled at every comparison to 10^17 steps, a cell-exact check that agrees with the item model of
+`c/items_pair.c` over that whole range (the model's coupling holds until sweep 72,734,792,369, step 1.016·10^22).
+The break of the previous section, at 10^22, is beyond this accelerator (its speed falls as the counter's items
+grow), so it still rests on the item model alone. On the board (`one_lemma_away.json`) the F06 pair now leaves the
+GoodPair entry: `GoodPair` is false for it on the item model, so proving it is not a route.
+
+    g++ -O2 -o pairrun tools/c/pairrun.cpp
+    ./pairrun 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE E 3 A 26 8 4 1e15 --every 16
+    ./pairrun 1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- A 11 C 18 4 4 1e17 --every 16    # about 35 minutes
+
+The long runs were longrun jobs `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE-goodpair-run` and
+`1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA----goodpair-run` (project files, `jobs/`; their `log.txt` lists every check
+at a power of two and once a minute).
+
 ## F05 twins: ten pairs with one question each (18 November 2026)
 
 Twenty F05 machines come in pairs whose exact block-list runs (`f05_run.py`) have the same block list at every

@@ -7,11 +7,11 @@ Every open holdout whose halting question is reduced to **one stated condition**
 | tier | what it means | entries | machines |
 |---|---|---|---|
 | [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 16 | 33 |
-| [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 2 | 24 |
+| [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 2 | 22 |
 | [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 47 | 130 |
 | [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 4 | 6 |
 
-In all, 173 of the 493 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
+In all, 171 of the 493 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
 ## Shortlist
 
@@ -275,22 +275,20 @@ One condition makes two open questions one. Proving it does not decide either ma
 
 **Work list.** leads-50-20261206 item 1.
 
-### GoodPair: two inserted-word pairs
+### GoodPair: the F11 inserted-word pair
 
-**Condition.** GoodPair: the followed run of the shorter configuration never brings the head back to the inserted word (01010101 for the F11 pair, 0101 for the F06 pair) in a state other than the one it entered.
+**Condition.** GoodPair: the followed run of the shorter configuration never brings the head back to the inserted word 01010101 in a state other than the one it entered.
 
-**Machines (4).**
+**Machines (2).**
 
 - [1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE](1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/)
 - [1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE](1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/)
-- [1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---](1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/)
-- [1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---](1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/)
 
 **Proved.** halt_together from TM/Insert.lean's halts_iff_of_good, in each machine's lean/Insert_<partner>.lean (kernel).
 
-**Evidence.** GoodPair holds for 10^10 steps for both. The F08 pair of the same screen broke GoodPair at bounce 2.674·10^14, and in the F06 pair the longer item drifts toward the far end, so this coupling may break before it matters.
+**Evidence.** GoodPair holds for 10^10 steps (cell level, tools/c/inscheck.c), and the coupling it keeps (the second tape is the first with 01010101 inserted) holds at all 716,662 comparisons up to 1.05·10^15 steps (tools/c/pairrun.cpp, exact accelerated runs compared cell for cell; 7 Dec), past the bounce 2.674·10^14 where the F08 pair of the same screen broke. The word sits 660 cells from the right end, among the background's defects.
 
-**Note.** Listed in consecutive pairs. A local window argument does not close; it needs a fact about the whole run.
+**Note.** A local window argument does not close; it needs a fact about the whole run. The F06 pair (1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- / 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---) left this entry on 7 December: its coupling breaks at step 1.016·10^22 on the item model (EQUIVALENCES.md), so GoodPair is false for it.
 
 ## Halts-iff arithmetic orbits
 
@@ -969,6 +967,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 - The vampire orbit O4 pair (1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD with 1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA), parked on 5 December.
 - Machines whose only reduction is an opaque abstract machine (DeepMind's stack, segmented and one-sided reductions, Coq hybrid simulators) with no condition that fits in a sentence.
 - Proved equivalences between two open machines with no single condition yet (the R04 pair, the twins of 1RB0RC_1LC1LA, the shadow pairs of 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF): see EQUIVALENCES.md.
+- The F06 inserted-word pair (1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- with 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---): GoodPair is false for it (the coupling breaks at step 1.016·10^22 on the item model, and holds cell for cell to 10^17), and neither machine has another one-sentence condition yet.
 
 ## Index
 
@@ -979,7 +978,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA](1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA/) | The five halt windows are never met (lemma) |
 | [1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE](1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE/) | The rule-102 end layer never makes its halting pattern (lemma) |
 | [1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE](1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE/) | The rule-102 end layer never makes its halting pattern (lemma) |
-| [1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE](1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/) | GoodPair: two inserted-word pairs (pair) |
+| [1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE](1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/) | GoodPair: the F11 inserted-word pair (pair) |
 | [1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD](1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/) | Z_k with k odd and n = 12k + 9 (orbit) |
 | [1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD](1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/) | An overflow lands on (d, M, 2^(d+1) + 1) (orbit) |
 | [1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD](1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/) | A near-power-of-2 chain (orbit) |
@@ -1030,7 +1029,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF](1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/) | A power of two reaches the left end (orbit) |
 | [1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB](1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/) | DeepMind's rules, run from the other start (lemma) |
 | [1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE](1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/) | Small reductions to a two- or three-number orbit (orbit) |
-| [1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---](1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/) | GoodPair: two inserted-word pairs (pair) |
 | [1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---](1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/) | The wall counter y returns to 0 off a multiple of 3 (orbit) |
 | [1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF](1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/) | Each round's defect dies within one visit (orbit) |
 | [1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---](1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/) | Small reductions to a two- or three-number orbit (orbit) |
@@ -1043,7 +1041,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA](1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA/) | Base-5 wall counters: two mergers close together (orbit) |
 | [1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA](1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA/) | Small reductions to a two- or three-number orbit (orbit) |
 | [1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---](1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---/) | Every carry comes back with a good signature (lemma) |
-| [1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE](1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/) | GoodPair: two inserted-word pairs (pair) |
+| [1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE](1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/) | GoodPair: the F11 inserted-word pair (pair) |
 | [1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---](1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/) | The round map is total (potential below 2) (lemma) |
 | [1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB](1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/) | Small reductions to a two- or three-number orbit (orbit) |
 | [1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE](1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/) | No block of zeros gets a halting size (orbit) |
@@ -1068,7 +1066,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF](1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/) | The Pascal list machine never fails (lemma) |
 | [1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE](1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/) | No inside 000 in the (1110)^n particle system (orbit) |
 | [1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---](1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/) | The phase orbit stays covered (an orbit question) (orbit) |
-| [1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---](1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/) | GoodPair: two inserted-word pairs (pair) |
 | [1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB](1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/) | Small reductions to a two- or three-number orbit (orbit) |
 | [1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF](1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/) | The Pascal list machine never fails (lemma) |
 | [1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/) | The zone never reaches the right end (orbit) |
