@@ -394,6 +394,12 @@ starts a transient that the steady words do not describe:
   sends only in that mode while the cycle sends only in the other (so no E-send precedes the last A-send in A-mode,
   and vice versa). **`sends_uniform`**: every bounce's sends are all A or all E. The data facts are checked by
   `decide +kernel`; `#print axioms bounce_at` lists only `propext` and `Quot.sound`.
+* `lean/Epoch.lean` (by hand, kernel): **a whole epoch with the block left open**. `epoch`: from the flip of width
+  w (`Lf w`) with the window at the start of an A-mode orbit `oA`, and `oE` the E-mode orbit starting where `oA` is
+  after N = 3·2^w bounces, the machine reaches `Lf (w + 1)` with the window at bounce N of `oE`, provided the block
+  tape gets through `cnt oA .A N` A-sends, `cnt oA .E N` E-sends, `cnt oE .E N` E-sends and `cnt oE .A N` A-sends,
+  in that order. Built from `epoch_L` and `bounce_at`. `cnt o s N` counts the s-sends of the first N bounces along
+  o; **`cnt_closed`** gives it in closed form (pre-period sum, whole cycles, part of a cycle).
 * `lean/Blank.lean`: the halting configurations (only F reading 0 halts), no halt in 10^7 steps.
 
 No `sorry`; `#print axioms nonhalting_of_transients` lists only `propext`, `Classical.choice`, `Quot.sound` and the
