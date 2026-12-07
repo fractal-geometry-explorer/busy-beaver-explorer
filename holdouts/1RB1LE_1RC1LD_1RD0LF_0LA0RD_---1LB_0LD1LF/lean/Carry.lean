@@ -119,4 +119,47 @@ theorem zcarry (j v : Nat) (hv : v < 3) (L R : Tape) :
   have h123 := steps_seq trans h12 h3
   exact steps_congr trans (by omega) h123
 
+
+/-! ## The extension: the carry out of the top word
+
+At the right end of the tape Z ends with its words and one more cell holding 1, then blank tape.  When every word is
+3, the carry runs off the top word: `zext_end` is the 43 steps at the end (with the last word left as `0111` by D),
+which turn the end `1` into `0 1011` and finish the last word, and `zext` is the whole carry for any number `j + 1`
+of words: all words become 0, the end becomes `0 1011`, in 16 j + 49 steps.  So the extension is a rule with Z's
+length as a variable; in it F reads 0 only with a 1 next to it on the left. -/
+
+theorem zext_end' (L : Tape) :
+    steps 43 ⟨app [true, true, true, false] (app [true] L), app [true] blank, .D⟩ =
+      some ⟨L, app [true] (app (zw 0) (app [false, true, false, true, true, false] blank)), .F⟩ := rfl
+
+theorem zext_end (L : Tape) :
+    steps 43 ⟨app [true, true, true, false] (app [true] L), app [true] blank, .D⟩ =
+      some ⟨L, app [true] (app (zw 0) (app [false, true, false, true, true] blank)), .F⟩ := by
+  have e : app [false, true, false, true, true, false] blank = app [false, true, false, true, true] blank := by
+    rw [show [false, true, false, true, true, false] = [false, true, false, true, true] ++ [false] from rfl,
+      ← app_app]
+    congr 1
+    exact cons_false_blank
+  rw [← e]; exact zext_end' L
+
+theorem zext (j : Nat) (L : Tape) :
+    steps (16 * j + 49) ⟨app [true] L, rep (j + 1) (zw 3) (app [true] blank), .D⟩ =
+      some ⟨L, app [true] (rep (j + 1) (zw 0) (app [false, true, false, true, true] blank)), .F⟩ := by
+  have h1 := cross_r trans (s := 6) (u := []) (w := zw 3) (v := [true, true, true, false])
+    (fun L R => d_cross3 L R) (j + 1) (app [true] L) (app [true] blank)
+  simp only [app_nil] at h1
+  have e : rep (j + 1) [true, true, true, false] (app [true] L) =
+      app [true, true, true, false] (app [true] (rep j [true, true, false, true] L)) := by
+    rw [rep_succ, (rep_rotate j [true] [true, true, false, true] [true, true, true, false] rfl L).symm]
+  rw [e] at h1
+  have h2 := zext_end (rep j [true, true, false, true] L)
+  have h3 := cross_l trans (s := 10) (u := [true]) (w := [true, true, false, true]) (v := [true, false, true, true])
+    (fun L R => f_back L R) j L (app (zw 0) (app [false, true, false, true, true] blank))
+  have h12 := steps_seq trans h1 h2
+  have h123 := steps_seq trans h12 h3
+  have e2 : rep j [true, false, true, true] (app (zw 0) (app [false, true, false, true, true] blank)) =
+      rep (j + 1) (zw 0) (app [false, true, false, true, true] blank) := rep_app_comm j _ _
+  rw [e2] at h123
+  exact steps_congr trans (by omega) h123
+
 end H51101

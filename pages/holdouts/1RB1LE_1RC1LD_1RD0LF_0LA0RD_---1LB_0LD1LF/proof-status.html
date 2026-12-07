@@ -138,6 +138,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>zcarry</code>, <code>lean/Carry.lean</code></p>
       </div>
       <div class="card">
+        <h3>The extension boundary, for any length of Z</h3>
+        <p>At the right end of the tape Z's top words are followed by one cell holding 1 and then blank tape. When all j+1 words there are 3, the carry runs off the top: all words become 0 and the end 1 becomes 0 1011, in 16j + 49 steps, for every j (<code>zext</code>). This is the extension boundary as a rule with Z's length as a variable. All six extensions to 1.69·10<sup>34</sup> (n = 64, 124, 202, 244, 283, 325) start from this shape: the cells past Z's lowest unchanged digit are (1100)<sup>k</sup> 1 with every word 3. In it F reads 0 only with a 1 next to it on the left.</p>
+        <p class="where"><code>zext</code>, <code>lean/Carry.lean</code>; shapes: <code>py/jumper/jumper.py</code> with <code>JUMPS=</code></p>
+      </div>
+      <div class="card">
         <h3>M3 is T with its states renamed</h3>
         <p><code>1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF</code> is <code>1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF</code> with the states renamed A→D, B→A, C→B, D→C (every transition, halts included), so its run from blank tape is the run of <code>1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF</code> started in state B on blank tape: one 1 fewer at the left than T's own run after its first step. <code>m3_iff</code>.</p>
         <p class="where"><code>lean/Family.lean</code></p>
