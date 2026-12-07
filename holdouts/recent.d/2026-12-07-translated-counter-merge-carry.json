@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "progress",
+ "title": "The translated counter's merge in Coq: the three pending-carry walkers",
+ "text": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: the second half of the merge is now proved in Coq for the three real walkers that end with a pending carry (the 7-to-22, 52-to-115 and 115-to-238 merges). A counter is handled as its token list: a sweep round is generic in the tokens, and the steps at the bottom between rounds are local rules. Where a D3 sits one place up, busycoq's right pass with its D3 trigger does the first round. Each walker resumes as a busycoq RecT counter. Still open: the first half for remains that contain a D3 digit.",
+ "rests": "Coq (busycoq BB6 69c20cb, closed under the global context)",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+ ]
+}

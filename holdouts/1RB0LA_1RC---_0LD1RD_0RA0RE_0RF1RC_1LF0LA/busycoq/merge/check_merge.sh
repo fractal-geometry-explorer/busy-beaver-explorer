@@ -1,8 +1,8 @@
 #!/bin/sh
 # usage: sh check_merge.sh /path/to/busycoq   (ccz181078/busycoq, branch BB6, tested at 69c20cb, Coq 8.18.0)
 # Builds TCGenH.v (busycoq's translated-counter Section Gen for this holdout, see mkTCGenH.py), HoldRules.v (the
-# section's local rules proved for this machine), HoldMerge.v and HoldMerge2.v (the merge). Each file ends with
-# Print Assumptions lines; expect only "Closed under the global context". About 12 minutes, mostly TCGenH.
+# section's local rules proved for this machine), HoldMerge.v to HoldMerge4.v (the merge). Each file ends with
+# Print Assumptions lines; expect only "Closed under the global context". About 13 minutes, mostly TCGenH.
 set -e
 V=${1:?give the path of a busycoq checkout}/verify
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -17,4 +17,4 @@ if coqc --version | grep -q "version 8\.\(1[0-9]\)\."; then cp "$HERE/Compat820.
 coqc -Q . BusyCoq -Q ./BigInt BigInt Compat820.v
 python3 "$HERE/mkTCGenH.py"
 coqc -Q . BusyCoq -Q ./BigInt BigInt TCGenH.v
-for f in HoldRules HoldMerge HoldMerge2; do cp "$HERE/$f.v" .; coqc -Q . BusyCoq -Q ./BigInt BigInt $f.v > $f.out; grep -v "Tactic call" $f.out || true; done
+for f in HoldRules HoldMerge HoldMerge2 HoldMerge3 HoldMerge4; do cp "$HERE/$f.v" .; coqc -Q . BusyCoq -Q ./BigInt BigInt $f.v > $f.out; grep -v "Tactic call" $f.out || true; done
