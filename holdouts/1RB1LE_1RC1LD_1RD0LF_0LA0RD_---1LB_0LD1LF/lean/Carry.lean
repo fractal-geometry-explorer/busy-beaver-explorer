@@ -255,4 +255,28 @@ theorem ginc (L R : Tape) :
     steps 29 ⟨L, app [true, true, true, true, false, true, true] R, .D⟩ =
       some ⟨app [true, true, true] L, app [true, false, true, false] R, .F⟩ := rfl
 
+theorem tbeat (X Y : Tape) :
+    steps 4 ⟨app [false] X, app [false] (app [false] Y), .D⟩ = some ⟨app [true, true, true] X, Y, .D⟩ := rfl
+
+theorem cfix (Y W : Tape) :
+    steps 8 ⟨app [false, false] Y, app (zw 0) W, .D⟩ = some ⟨Y, app [false, false] (app (zw 1) W), .D⟩ := rfl
+
+/-- One whole count of the late regime, for any run of ones `r` at the left counter's low end and any number
+`j + 1` of right-counter words at their maximum: the left counter gains 1 (its low ones become zeros and the
+000 digit above them becomes 111) and the right counter gains 2 (the words read `1, 0, …, 0, v + 1` afterwards). -/
+theorem count2 (r j v : Nat) (hv : v < 3) (P R : Tape) :
+    steps (2 * r + 16 * (j + 1) + 23 + tz v)
+      ⟨app [false] (rep r [true] (app [false, false, false] P)),
+        app [false] (app [false] (rep (j + 1) (zw 3) (app (zw v) R))), .D⟩ =
+      some ⟨rep (r + 1) [false] (app [true, true, true] P),
+        app [false] (app [false] (app (zw 1) (rep j (zw 0) (app (zw (v + 1)) R)))), .D⟩ := by
+  have h1 := tbeat (rep r [true] (app [false, false, false] P)) (rep (j + 1) (zw 3) (app (zw v) R))
+  have h2 := zcarry (j + 1) v hv (app [true, true] (rep r [true] (app [false, false, false] P))) R
+  have h3 := carry (r + 2) P (rep (j + 1) (zw 0) (app (zw (v + 1)) R))
+  have h4 := cfix (rep (r + 1) [false] (app [true, true, true] P)) (rep j (zw 0) (app (zw (v + 1)) R))
+  have h12 := steps_seq trans h1 h2
+  have h123 := steps_seq trans h12 h3
+  have h1234 := steps_seq trans h123 h4
+  exact steps_congr trans (by omega) h1234
+
 end H51101
