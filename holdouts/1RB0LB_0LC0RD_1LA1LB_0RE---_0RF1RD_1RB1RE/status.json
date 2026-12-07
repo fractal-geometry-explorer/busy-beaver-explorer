@@ -65,9 +65,9 @@
   },
   {
    "level": "kernel",
-   "title": "The two alternating sweeps, for every length",
-   "text": "<code>L (01)^a+1 10 (01)^b+1 0 (01)^c+1 0 F&gt; 0^inf</code> becomes <code>L (01)^a 00 (01)^b+1 0 (01)^c+3 0 F&gt; 0^inf</code> in 4b+4c+22 steps, and <code>L (01)^a+1 00 (01)^b+1 0 (01)^c+1 0 F&gt; 0^inf</code> becomes <code>L (01)^a+1 10 (01)^b 0 (01)^c+3 0 F&gt; 0^inf</code> in 4b+4c+20 steps, for every a, b, c and every tape L. Checked by Lean's kernel.",
-   "where": "<code>sweep_k2a</code>, <code>sweep_k2b</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)"
+   "title": "Sweeps with 2, 4 and 6 counters, for every length",
+   "text": "<code>L (01)^a+1 10 (01)^b+1 0 (01)^c+1 0 F&gt; 0^inf</code> becomes <code>L (01)^a 00 (01)^b+1 0 (01)^c+3 0 F&gt; 0^inf</code> in 4b+4c+22 steps, and <code>L (01)^a+1 00 (01)^b+1 0 (01)^c+1 0 F&gt; 0^inf</code> becomes <code>L (01)^a+1 10 (01)^b 0 (01)^c+3 0 F&gt; 0^inf</code> in 4b+4c+20 steps, for every a, b, c and every tape L. Checked by Lean's kernel. The same pattern is proved with four counters behind the marker (sweep_k4a, sweep_k4b: the inner counters change by +1 and &minus;1, the last by +2) and with six (sweep_k6a). Odd numbers of counters do not follow this form, and no rule for every k is proved.",
+   "where": "<code>sweep_k2a</code>, <code>sweep_k2b</code>, <code>sweep_k4a</code>, <code>sweep_k4b</code>, <code>sweep_k6a</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)"
   },
   {
    "level": "heuristic",

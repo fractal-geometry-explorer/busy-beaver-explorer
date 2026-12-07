@@ -59,7 +59,7 @@ The counters `(01)^n` are grouped by markers `00`/`10`, and only the rightmost m
 - **E2:** when a or b1 reaches 3 it is deleted with its marker, the marker before becomes active, and a 4 is appended.
 - With no marker left the left wall acts as the marker (first at 1.398·10^9 steps).
 
-`py/stack.py` checks this event by event: of 281 events between 9.2·10^8 and 4·10^9 steps the model reaches the same markers at 230 (counts within 13); the misses are transients, double events and the wall. The two sweeps with k = 2 are proved for every length: `sweep_k2a` (4b+4c+22 steps) and `sweep_k2b` (4b+4c+20 steps) in `lean/Rules.lean`.
+`py/stack.py` checks this event by event: of 281 events between 9.2·10^8 and 4·10^9 steps the model reaches the same markers at 230 (counts within 13); the misses are transients, double events and the wall. The two sweeps with k = 2 are proved for every length: `sweep_k2a` (4b+4c+22 steps) and `sweep_k2b` (4b+4c+20 steps) in `lean/Rules.lean`. With four and six counters the same sweeps are proved too (`sweep_k4a`, `sweep_k4b`, `sweep_k6a`): the inner counters alternate +1 and −1 and the last gains 2. With three counters the sweep does not take this form; a rule for every even k would need an induction that is not written yet.
 
 The table is the mirror image of 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE, started in its state C. No decision.
 
