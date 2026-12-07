@@ -405,12 +405,36 @@ blocks below 8, 5 below 6, 6 below 4, 7 below 3; within these ranges the shortes
 None of these lists is known to arise from blank tape. In the run from blank tape every overflow tape has only runs
 2 and 4 (for example `2^8192 4 4 2^1014 4 2^3 4 ...`, runs of the overflow tape written as a list). The halting
 lists never reach a left-end visit: the passes between the right end and the left end leave long runs of ones
-(cells `11011111111111111111111` before the last pass) and the head halts at the left end. A proof would
-therefore have to restrict the lists to an invariant that the blank run keeps: the natural one is "at every overflow,
-all runs are 2 or 4", and the open step is a Lean law for the overflow pass (head from the right end back to the
-left end) on such tapes. That pass is not a sequence of fixed per-run moves: tried here with the image tokens
-`111(01)^j` the head crosses token boundaries in states E, F or B depending on the tokens further right, so the law
-will need a small state machine over the tokens, not a single rule.
+(cells `11011111111111111111111` before the last pass) and the head halts at the left end.
+
+**The overflow law and the reduction to a list map** (`lean/OverflowLaw.lean`, `lean/Cycle.lean`, kernel-checked,
+axioms `propext` and `Quot.sound` only). If every run of a left-end visit is 2 or 4, the forward pass leaves blocks
+of ones separated by single 0s: going right, a first and inner blocks of `3w+4` ones and a last block of `3a+2`
+(a run 2 adds three ones to the current block, a run 4 closes it). The head turns at the right end and sweeps left
+once. It reaches the 0 left of each block in state B with `0 0 1 1 0` on its right, and the block `3w+4` becomes
+`0 1 1 0 (110)^w 1 0 1 0 1` after it. Eight generated lemmas (`py/overflowlaw.py`) cover the last block (2 or `3a+5`
+ones), an inner block in the two contexts that occur, the first block, and the case of a single block.
+`overflow_law_runs` proves that the next left-end visit has the runs `ovfF x` for every such list `x`.
+(`py/listmap.py` checks this against the machine on 3,000 random tapes.)
+
+With the round law this turns the machine into a map on lists of runs. `stepL x` is the round when `x` has an odd
+run, `ovfF x` when all runs are 2 or 4, and `none` otherwise, which leaves only an overflow with an even run of 6 or
+more. Proved:
+
+- `never_halts_of_iter`: if the list map from `x` is defined at every step, the machine never halts from `lv x`;
+- `blank_lv`: blank tape reaches `lv [1, 2, 1]` at step 20, so `never_halts_of_listmap`: **if the list map from
+  `[1, 2, 1]` never reaches an overflow with a run of 6 or more, the machine never halts from blank tape**;
+- `never_halts_B_of_listmap`: the same from `[1, 1]` (blank tape started in state B, step 5), which by the twin's
+  `lean/Twin.lean` is the question for 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD.
+
+So both holdouts now reduce, in Lean, to the statement **"at every overflow of the list map from the start list,
+all runs are 2 or 4"**, a statement about lists of numbers with no Turing machine left in it. It is not proved.
+Evidence: `py/ovfwatch.py` reruns the accelerator (`py/accel.py`) and records the walls at every overflow sweep.
+Every one had only `W3` walls (runs 4) besides the runs 2: 255 overflows on the way to 4.7·10^73 steps from start A,
+and 228 to 5.4·10^68 steps from start B, each in 5 to 8 minutes. Overflows inside applied macros are not seen one
+by one, but a macro applies only to the wall shapes it was derived on. Proving the statement means controlling the
+timers (that each is refilled before a 6 can reach an overflow), which is the numeric question described under
+"What did not work".
 
 ## Pages
 

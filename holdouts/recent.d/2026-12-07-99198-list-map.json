@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE and its twin reduced in Lean to a map on lists of runs",
+ "text": "The overflow of 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE (the sweep through the timers) is now a kernel-checked law for every tape of runs 2 and 4 (lean/OverflowLaw.lean). With the round law, lean/Cycle.lean proves that the machine never halts from blank tape if the list map from [1, 2, 1] never reaches an overflow with a run of 6 or more. It proves the same from [1, 1] for the start in state B, which is the question for the twin 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD. That list statement is open. The accelerator saw 255 overflows to 4.7e73 steps (start A) and 228 to 5.4e68 (start B), and every one had only runs 2 and 4.",
+ "rests": "lean",
+ "machines": [
+  "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE",
+  "1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD"
+ ]
+}
