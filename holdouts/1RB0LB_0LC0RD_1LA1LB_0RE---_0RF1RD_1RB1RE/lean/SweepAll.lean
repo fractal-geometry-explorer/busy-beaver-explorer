@@ -236,4 +236,19 @@ theorem sweep_after_odd_even (b n : Nat) (ps : List (Nat × Nat)) (X Y : Tape) (
 /-! With one counter behind the active gap the sweep is a single symbolic rule (`single_*` in `Pieces.lean`, for each
 of the six turns, at the usual end of the tape and after an odd sweep). -/
 
+/-! ## The turn at any gap
+
+The six turns above are instances of two: C on a separator turns the same way for every tape beyond it, once it
+sees a 0 (`turn0`, any gap ending in `00`, and the blank tape) or `11` (`turn11`, any gap ending in `110`, and the gap
+`10` behind a counter, whose last cell is the other 1).  The only other thing C can find to its left after a counter
+is `01` preceded by `1`, that is the pattern `1101` on the tape; the run never shows it (`py/sweepcov.py`). -/
+
+theorem turn0 (b : Nat) (L : Tape) :
+    Turn b (cons false L) (cons false (cons false (rep b [true, false] (cons false (cons true L))))) :=
+  fun R => Reach.of (p_turn0 b L R)
+
+theorem turn11 (b : Nat) (L : Tape) :
+    Turn b (cons true (cons true L)) (cons false (cons false (cons true (rep b [false, true] (cons false (cons false L)))))) :=
+  fun R => Reach.of (p_turn11 b L R)
+
 end H37222

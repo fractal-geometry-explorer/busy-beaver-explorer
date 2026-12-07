@@ -8,6 +8,7 @@ A sweep starts when the head is in F on the blank cell right of the tape.  The t
   - every gap right of it is a single 0, and
   - the tape ends `0 F>` (an even number of counters: sweep_even; odd: sweep_odd) or `0 0 F>` (after an odd sweep:
     sweep_after_odd, sweep_after_odd_even), with one counter covered by the rules single_*.
+A tape with the pattern 1101 counts as uncovered (see the end of lean/SweepAll.lean).
 Prints the kinds of sweeps with their counts, and the uncovered ones.
 """
 import collections
@@ -57,7 +58,10 @@ def main(argv):
         if pos > hi:
             hi = pos
         if st == 5 and pos == hi and tape[pos] == 0 and n > 50:
-            key, ok = classify(bytes(tape[:pos]).decode("latin1").translate({0: "0", 1: "1"}))
+            text = bytes(tape[:pos]).decode("latin1").translate({0: "0", 1: "1"})
+            key, ok = classify(text)
+            if "1101" in text:
+                key, ok = ("pattern 1101", "", ""), False
             kinds[key, ok] += 1
             if not ok and len(bad) < 10:
                 bad.append((n + 1, key))

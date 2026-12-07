@@ -67,7 +67,12 @@ The counters `(01)^n` are grouped by markers `00`/`10`, and only the rightmost m
 - for each of six turns, `Turn b X Y`: at the gaps `10` and `00`, at `000`, `100` and `110` (left by events), and at the blank tape (`turn10`, `turn00`, `turn000`, `turn100`, `turn110`, `turn_wall`);
 - with one counter, by twelve single rules (`single_*` in `lean/Pieces.lean`).
 
-A counter that runs down to 0 just becomes a new gap, so the events E1/E2 above are these sweeps; no extra rule is needed. `py/sweepcov.py 1e9` checks that every one of the 41,282 sweeps in the first 10^9 steps is an instance of one of these theorems (about 2 minutes). The missing step for a nonhalting proof is closure: that the tape each theorem leaves is again a covered form (the gaps stay among the six, and nothing else appears at the left).
+A counter that runs down to 0 just becomes a new gap, so the events E1/E2 above are these sweeps; no extra rule is needed. `py/sweepcov.py 1e9` checks that every one of the 41,282 sweeps in the first 10^9 steps is an instance of one of these theorems (about 2 minutes). **What is left to decide it.** The turn works the same for every gap ending in `00` or `110` (`turn0`, `turn11`, any tape beyond), so the only way a sweep can go differently is for C to find `01` preceded by `1` after a counter: the pattern `1101` on the tape. Every tape with `1101` that was tried halts within a few dozen steps, and none of the sweeps to 10^9 steps has one (`py/sweepcov.py` checks this too). Reading the rules (not proved), a `1101` can be made only when a counter runs out between two gaps that together read `1..0 1..` (for example `110` then `10`), or when C turns at a gap `11000`. Whether this ever happens depends on the counts, not just on the shapes:
+
+- `tools/py/satctl.py` finds no regular invariant with automata of up to 10 states on each side (UNSAT), so a closed tape language is not enough;
+- markers only one counter apart, the first ingredient, do occur (172 sweeps in the first 3·10^8 steps).
+
+So the open step is an arithmetic invariant of the marker stack: no counter runs out next to a marker in a way that joins the gaps above.
 
 The table is the mirror image of 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE, started in its state C. No decision.
 

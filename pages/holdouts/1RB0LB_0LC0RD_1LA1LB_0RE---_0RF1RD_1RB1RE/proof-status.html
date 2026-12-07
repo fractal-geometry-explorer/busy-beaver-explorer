@@ -158,7 +158,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Every sweep of the first 10<sup>9</sup> steps is one of these</h3>
-        <p><code>py/sweepcov.py</code> reads the tape at each of the 41,282 sweeps in the first 10<sup>9</sup> steps (runs (01)<sup>n</sup>, n &ge; 1, separated by gaps) and finds every one in a form covered by a theorem above: an active gap from the six, only single 0s right of it, and the tape ending <code>0 F&gt;</code> or <code>0 0 F&gt;</code>. What is missing for a proof that the machine never halts is the closure: that the tape every theorem leaves is again of a covered form.</p>
+        <p><code>py/sweepcov.py</code> reads the tape at each of the 41,282 sweeps in the first 10<sup>9</sup> steps (runs (01)<sup>n</sup>, n &ge; 1, separated by gaps) and finds every one in a form covered by a theorem above: an active gap from the six, only single 0s right of it, and the tape ending <code>0 F&gt;</code> or <code>0 0 F&gt;</code>. None of these tapes contains the pattern 1101.</p>
         <p class="where"><code>python3 holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/py/sweepcov.py 1e9</code> (about 2 minutes)</p>
       </div>
       <div class="card">
@@ -192,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
+      <div class="card open">
+        <h3>Closure: does the pattern 1101 ever appear?</h3>
+        <p>The turn works the same for every gap ending in 00 or 110 (<code>turn0</code>, <code>turn11</code>), so a sweep can only go a new way when C finds <code>01</code> preceded by <code>1</code>, the pattern 1101; a tape with 1101 halts within a few dozen steps in every case tried. Reading the rules (not proved), 1101 can be made only when a counter runs out between two gaps that together read 1&middot;&middot;0 1&middot;&middot; (for example 110 and 10), or when C turns at a gap 11000. Whether that ever happens depends on the counts, not only on the shapes: no regular invariant exists with automata of up to 10 states on each side (<code>tools/py/satctl.py</code>, UNSAT), and markers only one counter apart do occur (172 times in the first 3&middot;10<sup>8</sup> steps). This is the step left to decide the machine.</p>
+        <p class="where"><code>lean/SweepAll.lean</code> (end), <code>py/sweepcov.py</code></p>
+      </div>
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
         <p>Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet.</p>
