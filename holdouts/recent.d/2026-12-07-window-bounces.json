@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: every window bounce proved in Lean",
+ "text": "The 369 region passes of the window of 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC are joined into one kernel-checked lemma per bounce (4,311 window states), for any behaviour of the block on each send, plus one uniform lemma indexed by node number. The 36 A-mode and 18 E-mode orbits are proved to cycle with periods 81 and 243, with all of one mode's sends before any of the other's.",
+ "rests": "kernel",
+ "machines": ["1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"]
+}
