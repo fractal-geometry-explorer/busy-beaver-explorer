@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
   "<b>The question is open, and the run is now an explicit map.</b> Read in cell pairs, the tape is a bit string. The run is a base-4 countdown on its blocks <code>010</code>: separators pass borrows along like the digits of a counter, and the block grown at the near end becomes the new timer at each overflow. Nine rules, the ticks and two overflows, are proved in Lean. The map reproduces every tick boundary of the first 6&middot;10<sup>9</sup> steps exactly, and runs on to 1.0&middot;10<sup>19</sup> steps without a halting event. Halting could only come from the far end once its last block wears away. Proved in Lean: the machine writes exactly the same tape as 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC until that twin halts, and it cannot halt before it."
  ],
@@ -140,6 +140,12 @@
    "title": "The era law: 15 far-end arrivals multiply the steps by 81",
    "text": "Logged at every arrival of the head at the far end of the exact region-memo run of the lockstep product (28,090 arrivals, to 10<sup>2625</sup> steps): between bursts, each arrival takes exactly 2&middot;4<sup>j</sup> from the block j places from the far end (20,244 of 20,244 arrivals), and the largest block obeys X(a+15) = 9X(a) + c with c fixed by the phase (75 phases, no exception), so 15 arrivals multiply the step count by 81. Block j then runs out after x<sub>j</sub>/(2&middot;4<sup>j</sup>) arrivals, at about S&middot;81<sup>m/15</sup> steps (checked: predicted 10<sup>295.41</sup>, actual 10<sup>295.60</sup>). Bursts, where the front regrows a lead block while the step count keeps its number of digits, end the stretches and have no closed form yet. Applied to the list at 10<sup>73459</sup>, the block before the last (90,403,965) runs out first, near 10<sup>1.5&middot;10<sup>6</sup></sup> steps, if the law holds for its separators.",
    "where": "<code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/eralaw.py 240</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The next two far-end events do not halt (cut copies at 10<sup>73459</sup>)",
+   "text": "Run on from the saved exact state at 2.247&middot;10<sup>73459</sup> steps, the wear law holds on that tape (4,345 arrivals: 2, 8, ..., 2&middot;4<sup>5</sup> per arrival). In copies of that state with one block shortened, the event when the block before the last (90,403,965) runs out, and the event when the last block (1,275,792,951) runs out, both go on without a halt into a regrowth burst; at the second the far end changes from <code>8 1</code> to <code>8 2</code>. Heuristic, because the shortened copy assumes the skipped arrivals wear the list uniformly.",
+   "where": "<code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/cutcopy.py</code>"
   },
   {
    "level": "open",
