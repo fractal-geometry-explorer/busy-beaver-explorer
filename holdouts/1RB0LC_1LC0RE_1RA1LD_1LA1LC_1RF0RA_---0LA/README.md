@@ -148,7 +148,12 @@ does.**
   the higher levels have no fixed rule.
 - Since random zones never halt, the most promising route is a closed set in which U is unknown: the front reads U
   once, cell by cell, and everything right of it was written by the machine. The set has to remember what a bounce
-  wrote on its left (the right-halves-only search fails for that reason).
+  wrote on its left (the right-halves-only search fails for that reason). `c/zoneclosed.cpp` tries exactly that:
+  NGramCPS windows from the carry entry with U unknown, the body as one symbol entered only through Lean's `trip`,
+  unvisited cells marked, and exact distances (up to a cap) to the unvisited part of U and to the body. It does not
+  close: windows 4/8 to 10/20 either reach a spurious failure (a trip with the front only 2 cells deep, or A on the
+  body) or pass 6-8·10^7 configurations. The windows forget where in the 77 fixed cells of `cycle`'s end and in the
+  front's dense region the head is; a proof will need those regions described exactly, not by n-grams.
 - The zone itself: a deterministic system of a few hundred cells with no visible order. If its width is bounded,
   the zone model is a finite system and must eventually repeat (non-halting) or halt, but the number of possible
   zones is far too large for a repeat to be seen. A useful next step is a model of the zone's left burst (30 cells

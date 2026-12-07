@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA</p>
     <p class="stand merged"><b>Decided by an outside Lean proof: it never halts</b><span>An open pull request (42) to DeepMind's cryptids repository proves it in Lean, and the proof was compiled here with only the standard axioms. It is their proof, on their definitions, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
     <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; an outside Rocq proof has since shown that it never halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 6 December 2026.</p>
+    <p class="asof">Status as of 7 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -232,7 +232,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape? (this repository’s own ledger)</h3>
-        <p>Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it never halts (see the verdict). From this repository's own work: it is the zone's question: a deterministic system of a few hundred cells beside a mirror, with a fixed low digit, a second digit of three or four cycles and no fixed rule above. Since random zones never halt, a closed set that leaves the zone unknown is the most promising route; one that keeps only the right half of the tape (n-grams up to 24) fails, and NGramCPS with windows up to 8/20 and with history augmentations leaves it open. That every round trip has the form of <code>trip</code> is observed, not proved.</p>
+        <p>Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it never halts (see the verdict). From this repository's own work: it is the zone's question: a deterministic system of a few hundred cells beside a mirror, with a fixed low digit, a second digit of three or four cycles and no fixed rule above. Since random zones never halt, a closed set that leaves the zone unknown is the most promising route; one that keeps only the right half of the tape (n-grams up to 24) fails, NGramCPS with windows up to 8/20 and with history augmentations leaves it open, and so does a search from the carry entry with the zone unknown, the body entered only through <code>trip</code> and exact distances to the zone's unvisited part and to the body (<code>c/zoneclosed.cpp</code>, windows up to 10/20). That every round trip has the form of <code>trip</code> is observed, not proved.</p>
       </div>
     </div>
   </section>
