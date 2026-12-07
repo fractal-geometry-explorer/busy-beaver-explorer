@@ -185,6 +185,42 @@ python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/wall_cycle.py
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/merger_survey.py      # ~10 min
 ```
 
+## Walls: turns in Lean, and their life cycle (7 December 2026)
+
+**The four turns at a wall** (kernel, `wturn0_gen` to `wturn3_gen` in `lean/Cycle.lean`). Replace the blank tape
+left of the left-end word `G` by an unknown tape `W` and a block `(10)^(n+4)`. The first three turns are then the
+same as at the left end, with the same step counts, and do not touch the block. The fourth (L4 to R1, the one that
+passes through the visit of C at the left end) shortens the block by one `10` and hands over to the bulk in state A
+instead of B, so the pass that follows at a wall is not R1. The cycle of a zone behind a wall is therefore not the
+cycle of `cycle_drift`, and its pass sequence is not worked out yet.
+
+**Life cycle of a wall** (heuristic, `py/zone_trace.py` on a made-up start with a one-`10` odd block; blocks as
+lengths, `[1]` a `1 1` junction, `[00]` a double 0):
+
+    step   8,000:  40 41 39 40 [1] 1 42 ...       a wall is born where the odd block was
+    step 120,000:  40 41 39 19 [00] 21 80 [1] 1 ...  the wall's two neighbours went 39/41 -> 19/21; a second wall
+                                                     inside its zone, behind the block 80
+    step 465,000:  40 41 39 19 [00] 21 23 [00] 1 ...  the inner wall's right neighbour ran down 55 -> 1, one per
+                                                     cycle; the outer wall stayed frozen at 19/21 all along
+    step 475,000:  40 41 39 19 [00] 21 23 188 3 ...   the inner wall is gone, its zone merged into the outer one
+    step 590,000:  40 41 39 [01] 1 2 60 ...           the outer wall resumed, both neighbours down to 0-1
+    step 600,000:  40 41 40 1 62 149 42 ...           the outer wall is gone; passes reach the left end again
+
+So a wall sits between a block on its left (its counter) and the first block of its zone; while it is the innermost
+wall, both lose one per cycle of the zone; a wall inside its zone freezes it; it dies when one of the two runs out,
+and its zone merges back into the enclosing one. In the blank-tape run (`c/walls.c`, marks `1 1` or `0 0 0` away from
+the head and the right end, every 10^8 steps to 2·10^10) there are 0 to 8 such marks at a time, 8 at the end; not
+all marks are walls (some are crossed by later passes), so this is only a rough count of the nesting depth.
+
+What a proof still needs: the pass sequence of a zone behind a wall (as `cycle_drift` for the left end), the
+birth of a wall from a merger and its death as symbolic rules, and then an induction over nested zones showing that
+no pass in state A ever reaches a `1 1` from the left.
+
+```sh
+python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/zone_trace.py '1 0 (10)^40 0 (10)^40 0 (10)^40 0 (10)^41 0 (10)^1 0 (10)^43 0 (10)^40 0 (10)^45 0 (10)^32 1' 610000 5000
+gcc -O2 -o walls holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/c/walls.c && ./walls 20000000000 100000000   # ~1.5 min
+```
+
 ## For later
 
 Record the turning points of the passes and the defect positions; the t^0.6 growth suggests passes of geometrically distributed length.

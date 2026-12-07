@@ -155,9 +155,21 @@
    "where": "<code>python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/merger_survey.py</code>; README, The ends in Lean, and walls"
   },
   {
+   "level": "kernel",
+   "title": "The four turns at a wall",
+   "text": "With an unknown tape and a block <code>(10)^(n+4)</code> in place of the blank tape left of the left-end word, the first three turns at the left end are unchanged (same step counts, the block untouched); the fourth shortens the block by one <code>10</code> and hands over in state A instead of B. So walls turn passes like the left end, but the cycle of a zone behind a wall has a different pass sequence, not yet worked out.",
+   "where": "<code>wturn0_gen</code>&ndash;<code>wturn3_gen</code>, <code>lean/Cycle.lean</code> (from <code>py/gen_cycle.py</code>)"
+  },
+  {
+   "level": "heuristic",
+   "title": "Life cycle of a wall",
+   "text": "Traced on a made-up start with an odd block of one <code>10</code>: a wall sits between its counter block on the left and the first block of its zone; while it is the innermost wall both lose one per cycle of the zone; a wall born inside its zone freezes it (here for 350,000 steps); it dies when one of the two runs out, and its zone merges back. In the blank-tape run there are 0 to 8 wall-like marks at a time up to 2&times;10<sup>10</sup> steps (a rough count of the nesting depth).",
+   "where": "<code>py/zone_trace.py</code> (README example), <code>c/walls.c</code>; README, Walls"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (6 December 2026).</b> One whole cycle is now proved in Lean, left end included, for any bulk without a merger and any right end that satisfies four turn hypotheses (proved for the right end <code>(10)^(c+4) 1</code>). Mergers are the open part, and they are recursive: a merger leaves a <code>1 1</code> wall that acts as a moving left end, whose counter is the block on its left, and the zone right of the wall runs its own cycles, mergers and walls. A proof would state the cycle of <code>lean/Cycle.lean</code> with a wall in place of the left end, prove the wall's birth and death symbolically, and then argue by induction over nested zones that A never meets <code>11</code>. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB.",
+   "text": "Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (7 December 2026).</b> One whole cycle is proved for a zone bounded by the left end (no merger inside, right end as hypotheses), and the four turns at a wall are proved, but the fourth hands over in a different state, so a zone behind a wall cycles through a different pass sequence. Work out that sequence and prove it like <code>cycle_drift</code>; state the birth of a wall from a merger and its death (one of its two neighbouring blocks running out) as symbolic rules; then argue by induction over nested zones that no pass in state A reaches a <code>1 1</code> from the left. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB.",
    "where": ""
   },
   {
