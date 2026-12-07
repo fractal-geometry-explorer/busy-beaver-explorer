@@ -17,6 +17,18 @@ exact accelerated simulation follows the model to 1.1*10^17 steps (16 transients
 exception. **Halting is open**; the earlier wording "almost certainly never halts" is withdrawn: no halt is in sight,
 but there is no argument either that the clean-up always succeeds.
 
+**7 December 2026: the transients tabulated, and the lemma fails.** With the counter L cut out, the whole epoch is a
+finite computation: the transient leaves the block value **v(w) = 8·⌊(2^(w+1) − 7)/81⌋** (checked for w = 13..1200),
+the window's phase and digits t are periodic in w with period 54, and the clean-up is a fixed sequence of sends.
+This model reproduces all 16 transients below exactly. It says the clean-up leaves a travelling `2 1` at 57 of the
+widths 13..400, **the first at w = 36** (about 10^22 steps): the pattern walks the 4·10^10-word block, arrives
+about 15,000 bounces before the next B-overflow, and turns the far end into a small base-3 counter followed by a
+growing row of `1001` words. No sweep reaches the blank end again, so **the hypothesis `H` of
+`nonhalting_of_transients` is false** for the run from blank tape (in the model; the w = 36 clean-up and the birth of
+the end counter are confirmed on the real machine, L included). A whole-tape model then follows the run through
+the new regime to w = 2,359 (beyond 10^700 steps) with no halt. Halting is still open. See "The transients tabulated"
+below.
+
 | state | read 0 | read 1 |
 |---|---|---|
 | A | 1RB | 1RF |
@@ -179,6 +191,71 @@ tape hashes at 223 checkpoints (every 1000th crossing of the seam) up to 3 * 10^
 (The visit numbers differ by 0 to 40 between start and end: those are the "transient visits" of the older
 description; the block digits and the final-loop lengths show no pattern in w.)
 
+## The transients tabulated (7 December 2026)
+
+Tools: `py/epochs.py` (the window and block with L replaced by a reflector, cell by cell), `py/rlmodel.py` (the
+whole tape through every regime), `c/lonly.c` (L alone). Results: `results/transients-w13-400.txt`,
+`results/rlmodel-w13-2359.txt`.
+
+**The model.** L is replaced by a reflector: every time the head enters L (in state B or D) it comes back at the
+seam in state A or E, and the window and block are simulated cell by cell. That is exact as long as L keeps its law,
+and L's law is simple: from an E→A flip at width w (L = `11 (01)^(w-1) 0` in 3-cell words), the head leaves L in
+state A for exactly 3·2^w bounces, then in state E for exactly 3·2^w bounces (the E-mode of width w+1), and so on
+(`c/lonly.c`, entering in B or in D, w = 13..26; the moves are `inc_zero`, `inc_ones` and the overflows of
+`lean/Dense.lean`). The model reproduces the 16 transients of the table above (digits, clean-up bounces) and the block
+length at every flip (2,675, 7,522, 17,178, 36,563, ... words, as `c/odo.c` prints them).
+
+**E-mode is an exact odometer.** From each of the 18 window phases G' in which E-mode starts, the window (G' and
+t0..t3) repeats with period 243 bounces after a pre-period of a few bounces, and each period makes 32 A-sends, each
+of which adds 1 to the block. So the block's value at the end of E-mode is a closed form:
+
+    v(w) = 8·⌊(2^(w+1) − 7)/81⌋          (w = 13..1200, no exception)
+
+that is, 2^(w+4) − 81·v(w) = 8e with e ≡ 2^(w+1) (mod 81), 7 ≤ e ≤ 87. The window phase at the start of E-mode and
+the digits t at its end are periodic in w with period 54 = ord_81(2), from w = 13 on (18 phases, 36 values of t). So
+the lowest k base-3 digits of v are periodic in w with period 2·3^(k+3); only the high digits carry the
+"number-theoretic" dependence on 2^w. The window never depends on the block: the window-only recurrence gives the
+same t as the whole-tape model at all 948 widths compared.
+
+| w mod 54 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | ... |
+|---|---|---|---|---|---|---|---|---|---|
+| t at the flip (t0 t1 t2 t3) | 2 1 1 0 | 1 2 0 1 | 2 1 0 0 | 1 1 0 0 | 0 2 2 0 | 1 2 2 1 | 0 1 2 0 | 0 0 0 2 | (`epochs.py table`) |
+| e | 22 | 44 | 7 | 14 | 28 | 56 | 31 | 62 | doubling mod 81 |
+
+**The clean-up.** After the flip the window sends one burst of A-sends (8, 16 or 32, fixed by t) and then a burst of
+8 E-sends every 39 or 42 bounces. An E-send acts on the lowest nonzero digit (1 → h → 0 in two sends; 2 → 0 adding 4
+to the digits above), so the digits are cleared from the bottom with a carry of at most 6; the clean-up succeeds
+unless the carry that leaves the top digit is 5 (`2 1`, the fixed point), which then travels one word per E-send.
+Over w = 13..400 the clean-up travels at **57 widths: 36, 38, 41, 44, 46, 57, 71, 74, 76, 84, 95, 101, 104, 112, ...**
+(15%; the naive estimate above was about 1/9). The outcome has no law in w mod 54: every residue class has both outcomes
+(`results/transients-w13-400.txt`). So there is no clean-up invariant to find; the lemma is false at w = 36.
+
+**What happens at w = 36.** The block then has 40,722,649,898 zero words. The `2 1` crosses them in as many E-sends
+and arrives 2,950 E-sends (about 15,000 bounces) before L's next B-overflow; the margin grows from one epoch to the
+next, so every later travelling pattern also arrives in time. At the far end it builds an **end counter**: 5 words
+over `1100`, `1101`, `0100`, `0101`, followed by a row `(1001)^k`. Each E-send now increments that counter instead of
+appending a zero word; with k counter words the row grows by 2 words every 3^(k−1) E-sends (measured for
+k = 1..5), and no sweep reaches the blank end again:
+
+    w = 36, end of A-mode:  ... 0^40722649898  1100 0101 1100 0101 1101  (1001)^71  1000  0^inf
+
+`python3 py/epochs.py flip36` runs the real machine (with the real counter L) from the w = 36 flip for 6,000
+bounces (1,007,910 steps; block shortened to 82 words, which only shortens the walk) and finds window and block
+equal to the model cell for cell, including the end counter.
+
+**After w = 36** (`py/rlmodel.py`: the whole tape as runs of 4-cell words, a run crossed in one state rewritten in
+one go, and repeating bounce patterns continued in one jump after three identical repeats). Every epoch still cleans
+the low digits or sends one more `2 1` across the zero run into the end counter. The end counter has 5 words from
+w = 36, 4 from w = 74 and 3 from w = 317: an arriving `2 1` can turn its top word into a row word. No halt, no head
+state other than B or D entering L, no stray word in the low part, up to w = 2,359 (more than 10^700 steps). What
+the end counter does when it has no words left is not known (fed E-sends with no counter word in front, the row
+`(1001)^k` turns into another counter of `1000`/`1011` words, synthetic test).
+
+**What this changes.** `nonhalting_of_transients` cannot be used: its hypothesis fails at w = 36 (in the model). A
+non-halting proof now needs (1) the closed form above in Lean (the E-mode odometer and L's law), (2) the clean-up as a
+carry automaton, (3) the end counter and its row, including what an arriving `2 1` does to it, and (4) whatever
+happens when the end counter runs out. A halt, if any, is past w = 2,359.
+
 ## Evidence
 
 * `c/visits.c` simulates the machine, parses every visit and checks every consecutive pair against the rule:
@@ -250,6 +327,9 @@ No `sorry`; `#print axioms nonhalting_of_transients` lists only `propext`, `Clas
 
 ## Status and the remaining gap
 
+(7 December 2026: the hypothesis below fails at w = 36 in the epoch model; see "The transients tabulated". The text
+of this section is the state of 15 November.)
+
 Open. Non-halting is exactly the hypothesis of `nonhalting_of_transients`: each B-overflow transient ends at a
 steady visit. The dedicated pass that was meant to prove it found instead why it is hard (see "Why the remaining
 lemma is hard" above): the transient leaves the block with base-3 digits that depend on the width
@@ -320,6 +400,11 @@ cmp /tmp/p.txt /tmp/a.txt && wc -l /tmp/p.txt                     # 223 equal ta
 python3 py/block.py rules; python3 py/block.py halt               # the block's send rules; an unsafe send sequence
 gcc -O2 -o /tmp/seam c/seam.c && /tmp/seam 9 0 0 200 400000000 7 21 0000 0   # the travelling 2 1 pattern
 python3 py/glue.py overflow > lean/Overflow.lean; python3 py/glue.py steps > lean/Steps.lean   # regenerate
+python3 py/epochs.py check          # the 16 transients, v(w) = 8*floor((2^(w+1)-7)/81) and period 54 to w = 1200 (20 s)
+python3 py/epochs.py flip36         # real machine from the w = 36 flip against the model (1 s)
+python3 py/epochs.py table 400      # results/transients-w13-400.txt (about 15 minutes)
+python3 py/rlmodel.py 2359          # results/rlmodel-w13-2359.txt (about 2 hours)
+gcc -O2 -o /tmp/lonly c/lonly.c && /tmp/lonly 13 1 24 && /tmp/lonly 13 3 24   # L alone: 3*2^w bounces per mode
 ```
 
 <!-- related machines: written by holdouts/related.py -->

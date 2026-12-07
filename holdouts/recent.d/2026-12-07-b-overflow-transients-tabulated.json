@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: the B-overflow lemma fails at width 36",
+ "text": "With the counter L cut out of the tape, each B-overflow transient of 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC is a finite computation: it leaves the block value 8*floor((2^(w+1)-7)/81) (checked to w = 1200), with the window's phase periodic in w with period 54, and the model reproduces all 16 transients of the exact run. The clean-up that follows fails at 57 of the widths 13..400, first at w = 36 (about 10^22 steps): a travelling 2 1 crosses the 4*10^10-word block and turns its far end into a small base-3 counter, after which no sweep reaches the blank end. So the hypothesis of nonhalting_of_transients is false for this run (the w = 36 step is confirmed on the real machine with the real counter). A whole-tape model follows the new regime to w = 2,359 (beyond 10^700 steps) without a halt; the machine stays open, now as a question about the end counter.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}
