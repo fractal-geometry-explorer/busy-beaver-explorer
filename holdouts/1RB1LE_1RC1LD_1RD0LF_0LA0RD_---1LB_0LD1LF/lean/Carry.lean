@@ -243,4 +243,16 @@ theorem dstop (L R : Tape) :
     steps 23 ⟨L, app [true, true, true, true, false, true, true] R, .D⟩ =
       some ⟨app [true, true, true] L, app [false, true, true, false] R, .F⟩ := rfl
 
+/-- The gap `111101` and the bit after it (`0` = 1, `1` = 0) form one binary digit of the right counter.
+A carry arriving in D crosses a gap whose bit is 1 in 21 steps and goes on in D (the gap is left shifted;
+the return pass, `shift_pass`, puts it back). -/
+theorem gcross (L R : Tape) :
+    steps 21 ⟨L, app [true, true, true, true, false, true, false] R, .D⟩ =
+      some ⟨app [true, true, true, false, true, true, true] L, R, .D⟩ := rfl
+
+/-- A carry arriving at a gap whose bit is 0 sets the bit to 1 and turns: 29 steps later F walks left. -/
+theorem ginc (L R : Tape) :
+    steps 29 ⟨L, app [true, true, true, true, false, true, true] R, .D⟩ =
+      some ⟨app [true, true, true] L, app [true, false, true, false] R, .F⟩ := rfl
+
 end H51101
