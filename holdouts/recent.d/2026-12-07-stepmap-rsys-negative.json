@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "negative",
+ "title": "No local closed set for the near-miss-blocked DeepMind step maps: 30 maps translated to rsys, two abstract screens, the halt stays reachable",
+ "text": "30 of DeepMind's segmented step maps (those whose halting arm is approached within one unit and never hit) were translated to the shared rsys format, each checked against the Lean map for 3,000 macro steps. Neither the shared absint screen nor a new 2-factor list abstraction (tools/deepmind/stepmap-rsys/absint2.py, 4 settings) finds a closed set without a reachable halt door. For the marker-counter machines the would-be lemma is not local: the 1-above-0 pair that halts 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE--- does occur deep in its left list and is consumed before the head meets it in mode mD, so the blocking is the family's open merge question.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---"
+ ]
+}

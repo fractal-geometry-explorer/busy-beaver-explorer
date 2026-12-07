@@ -1,0 +1,670 @@
+{
+ "format": "rsys/0.1",
+ "name": "dm-segmented",
+ "machine": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
+ "description": "DeepMind's segmented stepMacro (cryptids), translated by dm2rsys.py; L and R top first",
+ "source": {
+  "kind": "deepmind",
+  "ref": "m016.lean",
+  "level": "kernel"
+ },
+ "counters": [],
+ "stacks": {
+  "L": {
+   "default": null
+  },
+  "R": {
+   "default": null
+  }
+ },
+ "modes": [
+  "mD",
+  "mER",
+  "mAR",
+  "mCR",
+  "mBR",
+  "mAL",
+  "mCL"
+ ],
+ "init": {
+  "mode": "mAR",
+  "counters": {},
+  "stacks": {
+   "L": [
+    0
+   ],
+   "R": [
+    1
+   ]
+  }
+ },
+ "order": "first",
+ "rules": [
+  {
+   "mode": "mD",
+   "pop": {
+    "L": [],
+    "R": []
+   },
+   "guard": "len(L) == 0",
+   "push": {
+    "L": [],
+    "R": [
+     "1"
+    ]
+   },
+   "to": "mAR"
+  },
+  {
+   "mode": "mD",
+   "pop": {
+    "L": [
+     0
+    ],
+    "R": []
+   },
+   "push": {
+    "L": [],
+    "R": []
+   },
+   "to": "mAL"
+  },
+  {
+   "mode": "mD",
+   "pop": {
+    "L": [
+     1
+    ],
+    "R": []
+   },
+   "guard": "len(L) == 0",
+   "push": {
+    "L": [],
+    "R": [
+     "2"
+    ]
+   },
+   "to": "mER"
+  },
+  {
+   "mode": "mD",
+   "pop": {
+    "L": [
+     1,
+     0
+    ],
+    "R": []
+   },
+   "to": "HALT"
+  },
+  {
+   "mode": "mD",
+   "pop": {
+    "L": [
+     1,
+     "v1"
+    ],
+    "R": []
+   },
+   "guard": "v1 >= 1",
+   "push": {
+    "L": [
+     "(v1 - 1)"
+    ],
+    "R": [
+     "2"
+    ]
+   },
+   "to": "mER"
+  },
+  {
+   "mode": "mD",
+   "pop": {
+    "L": [
+     "v2"
+    ],
+    "R": []
+   },
+   "guard": "v2 >= 2",
+   "push": {
+    "L": [
+     "(v2 - 2)"
+    ],
+    "R": [
+     "1"
+    ]
+   },
+   "to": "mAR"
+  },
+  {
+   "mode": "mER",
+   "pop": {
+    "L": [],
+    "R": []
+   },
+   "guard": "len(L) == 0",
+   "push": {
+    "L": [],
+    "R": [
+     "0"
+    ]
+   },
+   "to": "mAR"
+  },
+  {
+   "mode": "mER",
+   "pop": {
+    "L": [
+     0
+    ],
+    "R": []
+   },
+   "guard": "len(L) == 0",
+   "push": {
+    "L": [],
+    "R": [
+     "1"
+    ]
+   },
+   "to": "mER"
+  },
+  {
+   "mode": "mER",
+   "pop": {
+    "L": [
+     0,
+     0
+    ],
+    "R": []
+   },
+   "to": "HALT"
+  },
+  {
+   "mode": "mER",
+   "pop": {
+    "L": [
+     0,
+     "v3"
+    ],
+    "R": []
+   },
+   "guard": "v3 >= 1",
+   "push": {
+    "L": [
+     "(v3 - 1)"
+    ],
+    "R": [
+     "1"
+    ]
+   },
+   "to": "mER"
+  },
+  {
+   "mode": "mER",
+   "pop": {
+    "L": [
+     "v4"
+    ],
+    "R": []
+   },
+   "guard": "v4 >= 1",
+   "push": {
+    "L": [
+     "(v4 - 1)"
+    ],
+    "R": [
+     "0"
+    ]
+   },
+   "to": "mAR"
+  },
+  {
+   "mode": "mAR",
+   "pop": {
+    "L": [],
+    "R": []
+   },
+   "guard": "len(L) == 0",
+   "push": {
+    "L": [],
+    "R": []
+   },
+   "to": "mBR"
+  },
+  {
+   "mode": "mAR",
+   "pop": {
+    "L": [
+     0
+    ],
+    "R": []
+   },
+   "push": {
+    "L": [],
+    "R": [
+     "0"
+    ]
+   },
+   "to": "mCR"
+  },
+  {
+   "mode": "mAR",
+   "pop": {
+    "L": [
+     "v5"
+    ],
+    "R": []
+   },
+   "guard": "v5 >= 1",
+   "push": {
+    "L": [
+     "(v5 - 1)"
+    ],
+    "R": []
+   },
+   "to": "mBR"
+  },
+  {
+   "mode": "mCR",
+   "pop": {
+    "L": [],
+    "R": []
+   },
+   "guard": "len(L) == 0 and len(R) == 0",
+   "push": {
+    "L": [],
+    "R": [
+     "1"
+    ]
+   },
+   "to": "mAR"
+  },
+  {
+   "mode": "mCR",
+   "pop": {
+    "L": [],
+    "R": [
+     "n"
+    ]
+   },
+   "guard": "len(L) == 0",
+   "push": {
+    "L": [],
+    "R": [
+     "n + 1"
+    ]
+   },
+   "to": "mAR"
+  },
+  {
+   "mode": "mCR",
+   "pop": {
+    "L": [
+     0
+    ],
+    "R": []
+   },
+   "push": {
+    "L": [],
+    "R": []
+   },
+   "to": "mCL"
+  },
+  {
+   "mode": "mCR",
+   "pop": {
+    "L": [
+     "v6"
+    ],
+    "R": []
+   },
+   "guard": "v6 >= 1 and len(R) == 0",
+   "push": {
+    "L": [
+     "(v6 - 1)"
+    ],
+    "R": [
+     "1"
+    ]
+   },
+   "to": "mAR"
+  },
+  {
+   "mode": "mCR",
+   "pop": {
+    "L": [
+     "v7"
+    ],
+    "R": [
+     "n"
+    ]
+   },
+   "guard": "v7 >= 1",
+   "push": {
+    "L": [
+     "(v7 - 1)"
+    ],
+    "R": [
+     "n + 1"
+    ]
+   },
+   "to": "mAR"
+  },
+  {
+   "mode": "mBR",
+   "pop": {
+    "L": [],
+    "R": []
+   },
+   "guard": "len(L) == 0",
+   "push": {
+    "L": [
+     "0"
+    ],
+    "R": []
+   },
+   "to": "mCL"
+  },
+  {
+   "mode": "mBR",
+   "pop": {
+    "L": [
+     0
+    ],
+    "R": []
+   },
+   "push": {
+    "L": [],
+    "R": [
+     "1"
+    ]
+   },
+   "to": "mD"
+  },
+  {
+   "mode": "mBR",
+   "pop": {
+    "L": [
+     "v8"
+    ],
+    "R": []
+   },
+   "guard": "v8 >= 1",
+   "push": {
+    "L": [
+     "0",
+     "(v8 - 1)"
+    ],
+    "R": []
+   },
+   "to": "mCL"
+  },
+  {
+   "mode": "mAL",
+   "pop": {
+    "L": [],
+    "R": []
+   },
+   "guard": "len(R) == 0",
+   "push": {
+    "L": [
+     "0"
+    ],
+    "R": []
+   },
+   "to": "mCL"
+  },
+  {
+   "mode": "mAL",
+   "pop": {
+    "L": [],
+    "R": [
+     0
+    ]
+   },
+   "push": {
+    "L": [
+     "0"
+    ],
+    "R": []
+   },
+   "to": "mCL"
+  },
+  {
+   "mode": "mAL",
+   "pop": {
+    "L": [],
+    "R": [
+     "v9"
+    ]
+   },
+   "guard": "v9 >= 1",
+   "push": {
+    "L": [
+     "(v9 - 1) + 1"
+    ],
+    "R": []
+   },
+   "to": "mCL"
+  },
+  {
+   "mode": "mCL",
+   "pop": {
+    "L": [],
+    "R": []
+   },
+   "guard": "len(L) == 0 and len(R) == 0",
+   "push": {
+    "L": [],
+    "R": [
+     "1"
+    ]
+   },
+   "to": "mAR"
+  },
+  {
+   "mode": "mCL",
+   "pop": {
+    "L": [
+     "k"
+    ],
+    "R": []
+   },
+   "guard": "len(R) == 0",
+   "push": {
+    "L": [
+     "k + 1"
+    ],
+    "R": [
+     "1"
+    ]
+   },
+   "to": "mAR"
+  },
+  {
+   "mode": "mCL",
+   "pop": {
+    "L": [],
+    "R": [
+     0
+    ]
+   },
+   "guard": "len(L) == 0 and len(R) == 0",
+   "push": {
+    "L": [],
+    "R": [
+     "1"
+    ]
+   },
+   "to": "mAR"
+  },
+  {
+   "mode": "mCL",
+   "pop": {
+    "L": [
+     "k"
+    ],
+    "R": [
+     0
+    ]
+   },
+   "guard": "len(R) == 0",
+   "push": {
+    "L": [
+     "k + 1"
+    ],
+    "R": [
+     "1"
+    ]
+   },
+   "to": "mAR"
+  },
+  {
+   "mode": "mCL",
+   "pop": {
+    "L": [],
+    "R": [
+     0,
+     "n"
+    ]
+   },
+   "guard": "len(L) == 0",
+   "push": {
+    "L": [],
+    "R": [
+     "n + 1"
+    ]
+   },
+   "to": "mAR"
+  },
+  {
+   "mode": "mCL",
+   "pop": {
+    "L": [
+     "k"
+    ],
+    "R": [
+     0,
+     "n"
+    ]
+   },
+   "push": {
+    "L": [
+     "k + 1"
+    ],
+    "R": [
+     "n + 1"
+    ]
+   },
+   "to": "mAR"
+  },
+  {
+   "mode": "mCL",
+   "pop": {
+    "L": [],
+    "R": [
+     1
+    ]
+   },
+   "guard": "len(L) == 0",
+   "push": {
+    "L": [],
+    "R": []
+   },
+   "to": "mAL"
+  },
+  {
+   "mode": "mCL",
+   "pop": {
+    "L": [
+     "k"
+    ],
+    "R": [
+     1
+    ]
+   },
+   "push": {
+    "L": [
+     "k + 2"
+    ],
+    "R": []
+   },
+   "to": "mAL"
+  },
+  {
+   "mode": "mCL",
+   "pop": {
+    "L": [],
+    "R": [
+     2
+    ]
+   },
+   "guard": "len(L) == 0",
+   "push": {
+    "L": [],
+    "R": [
+     "0"
+    ]
+   },
+   "to": "mCR"
+  },
+  {
+   "mode": "mCL",
+   "pop": {
+    "L": [
+     "k"
+    ],
+    "R": [
+     2
+    ]
+   },
+   "push": {
+    "L": [
+     "k + 3"
+    ],
+    "R": [
+     "0"
+    ]
+   },
+   "to": "mCR"
+  },
+  {
+   "mode": "mCL",
+   "pop": {
+    "L": [],
+    "R": [
+     "v10"
+    ]
+   },
+   "guard": "v10 >= 3 and len(L) == 0",
+   "push": {
+    "L": [],
+    "R": [
+     "(v10 - 3) + 2"
+    ]
+   },
+   "to": "mBR"
+  },
+  {
+   "mode": "mCL",
+   "pop": {
+    "L": [
+     "k"
+    ],
+    "R": [
+     "v11"
+    ]
+   },
+   "guard": "v11 >= 3",
+   "push": {
+    "L": [
+     "k + 1"
+    ],
+    "R": [
+     "(v11 - 3) + 2"
+    ]
+   },
+   "to": "mBR"
+  }
+ ]
+}
