@@ -279,8 +279,7 @@ sizes, not remainders: the first leaf must fit in the gap and the fresh leaf mus
 The fresh leaf's share fell from 0.85 to 0.357 and then settled: from A = 64158746165 on it is
 `a' = 3a - 2` or `3a - 6` (two steps so far) while `A' = 3A + 2`, so a/A stays at 0.34966 and its 6a zeros are
 1.049 times the whole gap. If that recursion holds, the fresh leaf can never fit. The first
-leaf is the previous refill's owed leaf up to A = 21386248721 and then a smaller one (2167337621, 3214996701, 0.034A
-and 0.017A). So in the run the two-leaf shape, and with it A' = 3A + 2, holds to about step 6·10^24. What is left to
+leaf is always the previous refill's owed leaf (less o); its share falls (0.034A and 0.017A at the last two). So in the run the two-leaf shape, and with it A' = 3A + 2, holds to about step 6·10^24. What is left to
 prove is that the fresh leaf keeps `a' = 3a - 2` (its share then stays above 1/3) and `o = z - 4`.
 
 **The sub-run in a gap, and where it is cut.** When a leaf dies, the erase leaves a gap, and a fresh unit starts a
@@ -298,6 +297,18 @@ sub-run is cut, and whether it then eats or spawns, decides the fresh leaf (4804
 recursive in this cut rule: a *refill calculator* that applies the rule level by level, given A and the top frames,
 should reproduce A' and the sizes of the next top gap without simulating. Built and checked against the run, it is
 the level accelerator, and the induction behind it is the proof that A' = 3A + 2 goes on.
+
+**A first refill calculator.** `py/refillcalc.py` predicts one epoch of the top gap from five numbers: o (4 or
+6), the first leaf a1 and its right run b1 (the rounds the last fresh leaf still owes), and the last fresh leaf's
+size f_prev. The first leaf makes all its rounds; its death gap has 2 f_prev - 4 zeros and holds the sub-run of the
+cut rule; if that cut falls on a round boundary the cut leaf eats the block (d1 = its rounds owed), else d1 = 0; the
+block is then spawned as the fresh leaf `f = 3 a1 + b1 + 2 - d1`, which cannot finish in what is left of the top
+gap. That gives `A' = 3A + 2`, `o' = z - 4`, `a1' = f - kf - o'` and `b1' = 3 kf + z`, with kf the fresh leaf's
+rounds and z its zeros left. On the run it predicts every number exactly in 9 of the 13 epochs from A = 362177 to
+A = 192476238497, including all 7 from A = 792083285 on (to step 6·10^24, with the long run's data). In the other 4
+(A = 362177, 3259601, 9778805, 264027761) a frame below a1 still has rounds to make after a1's death (its parent's
+half step), uses the death gap first, and f comes out different; A', kf, z and o' are still right. A full
+calculator has to carry those frames as well.
 
 **An exact accelerated simulator.** `py/msim.py` keeps runs of `10`, `11` and `00` (crossed by shift rules) and
 jumps countdowns with the three Lean jumps. It agrees with the C simulator at every visit of the right end it stops at
