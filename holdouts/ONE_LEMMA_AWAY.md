@@ -299,7 +299,7 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 ### No inside 000 in the (1110)^n particle system
 
-**Condition.** Three 0s in a row never appear inside the tape (for the third machine: state E never reads a 0 with 1 0 0 to its left). A frozen 2 0 occurs in all three runs and can lead to a halt, so this comes down to a timing coincidence: two emissions each falling one cycle after a contact at the same place.
+**Condition.** Three 0s in a row never appear inside the tape (for the third machine: state E never reads a 0 with 1 0 0 to its left). Equivalently, the run never builds a resonant row: four runners in a row stopping at one place next to a 1-wall (each runner stops at about three times the distance of the first frozen wall).
 
 **Machines (3).**
 
@@ -307,9 +307,9 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 - [1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC](1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/)
 - [1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---](1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---/)
 
-**Proved.** The sweep rules, the eleven one-cycle particle rules and the only halting pattern (kernel); for 1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB--- also: it never halts if the pattern never appears. New 6 December (kernel, every tape beyond the window): the sweep-start tape 4 . 1 (4) 1 (2) 2 (4) 2 0 halts after 2,986 steps through a frozen 2 0.
+**Proved.** The sweep rules, the eleven one-cycle particle rules and the only halting pattern (kernel); for 1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB--- also: it never halts if the pattern never appears. New 6 December (kernel, every tape beyond the window): the sweep-start tape 4 . 1 (4) 1 (2) 2 (4) 2 0 halts after 2,986 steps through a frozen 2 0. New 7 December (kernel, all three machines): the plain row 4 2 (4) 5 (3) 5 (2) 1 . 5 (2) 1 . 1 (a fresh runner and frozen walls, nothing else) halts after 11,437 steps, so no residue of emission times against contacts can exclude the halt either.
 
-**Evidence.** Never seen in 1.2·10^11 direct steps; the cycle-level particle model reaches 10^15 steps with no near miss. A frozen 2 0 first appears at steps 1,979,130, 107,082 and 357,548 of the three runs; one emission one cycle after a contact happened 2 to 6 times per run (to 10^10 or 10^11 steps), two at the same place never.
+**Evidence.** Never seen in 1.2·10^11 direct steps; the cycle-level particle model reaches 10^15 steps with no near miss. A frozen 2 0 first appears at steps 1,979,130, 107,082 and 357,548 of the three runs; one emission one cycle after a contact happened 2 to 6 times per run (to 10^10 or 10^11 steps), two at the same place never. To 10^11 steps of each run: 2,555 / 3,881 / 1,930 runners frozen fused with a wall, 4 / 12 / 6 frozen 2 0, never a third runner at the same place (scans of small plain rows pass each stage at 1 to 2%).
 
 **Note.** Moved from the lemma tier on 7 December: the frozen 2 0 halt shows that any list of frozen-part forms with free gaps contains a halting tape, so the planned closed list cannot exist; what is left is how often the particle run lines up two emissions, a question about the whole run.
 
