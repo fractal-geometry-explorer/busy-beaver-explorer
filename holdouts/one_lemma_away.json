@@ -143,7 +143,7 @@
   },
   {
    "tier": "orbit",
-   "title": "The block rules can be applied forever",
+   "title": "No block of zeros gets a halting size",
    "lead": [
     3
    ],
@@ -152,10 +152,10 @@
     "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB",
     "1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE"
    ],
-   "condition": "The run never reaches a round start that none of the 30 block rules covers; the near misses to that event are set by the distances of the zero blocks to powers of 3.",
+   "condition": "Every block of zeros lives the beginning of one fixed run T and halts the machine exactly when its size is c+2 for a point c where T restarts or spawns (2, 28, 74, 114, 288, 622, ...). The run must never make a block of such a size (nor a spawn with r = 2 or 3 away from the end).",
    "proved": "not_halts_of_blocks for 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD; the other two are its table in a mirror, started in E and in C (kernel), and busycoq PR 127 proves a halts-iff for them in Coq.",
-   "evidence": "29 cycles, no uncovered round start to 4.3·10^31 steps. The small near misses (zero blocks 33, 61, 97, 105, 123 and the spawn with r = 124) recur in every cycle, but new kinds of entry into zeros appear every second cycle with larger gaps; the gap Z − r takes every residue modulo every small modulus tried and the zeros range from 0.19 to 7·10^10 times the planted block, so no finite near-miss list, congruence or linear bound closes it (6 December).",
-   "note": "Three starts of one table. Moved from the lemma tier on 7 December: the near misses are not a closed set, and a proof would have to follow distances to powers of 3 exactly."
+   "evidence": "Exact jump on T (py/tgram.py): 3,641, 3,661 and 3,710 cycles from the three starts, to about 10^4205 steps, no block of a halting size. The near misses are an exact recursive grammar (T inside T) but not a substitution: factor complexity above n^2, restart points set by distances to powers of 3 (7 Dec). Heuristic odds of a halt beyond the runs below 10^-1000.",
+   "note": "Three starts of one table, one run T behind all of them; a proof must compare the sizes made with the points of T. Moved from the lemma tier on 7 December."
   },
   {
    "tier": "lemma",

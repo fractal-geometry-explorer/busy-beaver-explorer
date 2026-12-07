@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RF_1LC0RA_1LD1LB trio: every near miss is a piece of one run",
+ "text": "In 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD (and the same table started in C and E: 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB, 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE) every block of zeros lives the beginning of one fixed run T, a fresh head block on endless zeros, so it halts the machine exactly when its size is c+2 for a point c where T restarts or spawns (2, 28, 74, 114, 288, 622, ...; direct runs confirm exactly these below 4,000). With T as an exact jump the block rules reach 3,641, 3,661 and 3,710 cycles (about 10^4205, 10^4213, 10^4196 steps; before: 10^42) with no block of a halting size. Leads item 19's substitution test is negative: T's event word has factor complexity above n^2 and its restart ratios do not repeat (a ternary exit map drives it), so the near misses form an exact recursive grammar that does not close; heuristic odds of a halt beyond the runs are below 10^-1000.",
+ "rests": "computation (py/tgram.py, checked against py/handsim.py cycle for cycle; c/gapdirect.c direct runs)",
+ "machines": [
+  "1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD",
+  "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB",
+  "1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE"
+ ]
+}

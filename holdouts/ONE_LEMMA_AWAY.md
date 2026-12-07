@@ -325,9 +325,9 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Work list.** leads-50-20261206 items 11, 47.
 
-### The block rules can be applied forever
+### No block of zeros gets a halting size
 
-**Condition.** The run never reaches a round start that none of the 30 block rules covers; the near misses to that event are set by the distances of the zero blocks to powers of 3.
+**Condition.** Every block of zeros lives the beginning of one fixed run T and halts the machine exactly when its size is c+2 for a point c where T restarts or spawns (2, 28, 74, 114, 288, 622, ...). The run must never make a block of such a size (nor a spawn with r = 2 or 3 away from the end).
 
 **Machines (3).**
 
@@ -337,9 +337,9 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** not_halts_of_blocks for 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD; the other two are its table in a mirror, started in E and in C (kernel), and busycoq PR 127 proves a halts-iff for them in Coq.
 
-**Evidence.** 29 cycles, no uncovered round start to 4.3·10^31 steps. The small near misses (zero blocks 33, 61, 97, 105, 123 and the spawn with r = 124) recur in every cycle, but new kinds of entry into zeros appear every second cycle with larger gaps; the gap Z − r takes every residue modulo every small modulus tried and the zeros range from 0.19 to 7·10^10 times the planted block, so no finite near-miss list, congruence or linear bound closes it (6 December).
+**Evidence.** Exact jump on T (py/tgram.py): 3,641, 3,661 and 3,710 cycles from the three starts, to about 10^4205 steps, no block of a halting size. The near misses are an exact recursive grammar (T inside T) but not a substitution: factor complexity above n^2, restart points set by distances to powers of 3 (7 Dec). Heuristic odds of a halt beyond the runs below 10^-1000.
 
-**Note.** Three starts of one table. Moved from the lemma tier on 7 December: the near misses are not a closed set, and a proof would have to follow distances to powers of 3 exactly.
+**Note.** Three starts of one table, one run T behind all of them; a proof must compare the sizes made with the points of T. Moved from the lemma tier on 7 December.
 
 **Work list.** leads-50-20261206 item 3.
 
@@ -1019,7 +1019,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE](1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/) | GoodPair: two inserted-word pairs (pair) |
 | [1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---](1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/) | The round map is total (potential below 2) (lemma) |
 | [1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB](1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/) | Small reductions to a two- or three-number orbit (orbit) |
-| [1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE](1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/) | The block rules can be applied forever (orbit) |
+| [1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE](1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/) | No block of zeros gets a halting size (orbit) |
 | [1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC](1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC/) | Small reductions to a two- or three-number orbit (orbit) |
 | [1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA](1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/) | F10's halving map reaches a critical frame (orbit) |
 | [1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD](1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/) | The Pascal bulk never sends 303 copy bits in a row (lemma) |
@@ -1046,7 +1046,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF](1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/) | The Pascal list machine never fails (lemma) |
 | [1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/) | The zone never reaches the right end (orbit) |
 | [1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/) | A fitted map to prove (nearly) |
-| [1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD](1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/) | The block rules can be applied forever (orbit) |
+| [1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD](1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/) | No block of zeros gets a halting size (orbit) |
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/) | Every collision cascade ends before the word runs out (lemma) |
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/) | Every collision cascade ends before the word runs out (lemma) |
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/) | Every collision cascade ends before the word runs out (lemma) |
@@ -1102,7 +1102,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC](1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC/) | The Pascal bulk never sends 303 copy bits in a row (lemma) |
 | [1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE](1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/) | F10's halving map reaches a critical frame (orbit) |
 | [1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC](1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/) | Event maps with a counter run-out (orbit) |
-| [1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB](1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB/) | The block rules can be applied forever (orbit) |
+| [1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB](1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB/) | No block of zeros gets a halting size (orbit) |
 | [1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE](1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/) | Small reductions to a two- or three-number orbit (orbit) |
 | [1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE](1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/) | The orbit of 1 hits a threshold (orbit) |
 | [1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC](1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC/) | Event maps with a counter run-out (orbit) |
