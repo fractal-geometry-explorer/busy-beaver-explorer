@@ -115,7 +115,7 @@ def tower(Ts, cells, u, v, rin, w, maxlev=300):
         if len(levels) >= maxlev: raise Fail('too many levels')
         last = None
         for wl in ws:
-            content = tuple(cells[start:start+wl]) + (0,) * max(0, start + wl - ext)
+            content = tuple(cells[start:start+wl]); content += (0,) * (wl - len(content))
             rout = {}
             e = start + wl
             learn = lambda q, e=e: excursion(Ts, cells, e, q)

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "negative",
+ "title": "closedjump with return context: no holdout certified",
+ "text": "The closed-jump finder now lets a visit's return state depend on the last k (sent, returned) pairs across the same boundary (tools/py/closedjump/cjk.py, independent checker verify_cjk.py, tests in tools/tests/test_closedjump_ctx.py). It certifies 235 of 3,322 nonhalting random 3- to 5-state machines (217 before), but none of the 608 holdouts with k up to 6. On the holdouts the answers across the hub boundary are not a function of any short history (40,914 hub context conflicts), so the old mismatches come from information arriving from far out at irregular times. Also fixes a block-padding bug in cj.py.",
+ "rests": "computation",
+ "machines": []
+}
