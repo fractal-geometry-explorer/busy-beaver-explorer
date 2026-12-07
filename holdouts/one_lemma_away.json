@@ -170,7 +170,7 @@
    "evidence": "387 crossing rules proved; the block macro machine agrees with direct simulation at all 15,144 records of 3·10^8 steps."
   },
   {
-   "tier": "lemma",
+   "tier": "orbit",
    "title": "Each round's defect dies within one visit",
    "lead": [],
    "machines": [
@@ -178,7 +178,7 @@
    ],
    "condition": "From round 9 on, each round's defect needs at most one visit of A (a number given by a short recursion over the round's starting tape).",
    "proved": "Round law and visit functions (Lean): from round 9 (step 5,848) the machine never halts if that holds.",
-   "evidence": "The defect needs 3 or 4 visits and gets 2^(k/2) in 500,000 rounds; the induction that would make the exact top layers a floor loses a few heights in the worst case."
+   "evidence": "The defect needs 3 or 4 visits and gets 2^(k/2) in 500,000 rounds. But the floor induction has no bounded slack (7 Dec, py/adversary.py): an adversary that clears the digits above the exact layers in every round kills the margin within 19 rounds, in every second round it holds it exactly, so a proof needs the irregular digits never to let the defect through two rounds running."
   },
   {
    "tier": "lemma",
@@ -226,15 +226,15 @@
    "evidence": "No 1111 in 10^10 steps; no halt in 10^11."
   },
   {
-   "tier": "lemma",
-   "title": "Every pair of blocks stays neutral, or the charged pair is harmless",
+   "tier": "orbit",
+   "title": "No charge left by a front merge ever halts the counter",
    "lead": [],
    "machines": [
     "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---"
    ],
-   "condition": "The borrow never meets an empty block followed by a block with digit 0; since a halt needs a charged pair of neighbours, it is enough that the one charged pair the run has carried since round 49,668 never has its block run out first.",
-   "proved": "halts_iff_model with no hypothesis, and good_not_halt (kernel).",
-   "evidence": "33,199,619 rounds of the model (round-skipping, checked against the exact model) without a halt."
+   "condition": "A halt needs a front merge (the first block running out into the front block) and then a charged block running out before its right neighbour; the two charges carried now (from rounds 49,668 and 16,952,683,092) never do, and no later A phase makes one that does.",
+   "proved": "halts_iff_model with no hypothesis, good_not_halt, and (7 Dec) halts_needs_front_merge: every bounce that is not a front merge keeps all pairs neutral (kernel, lean/Charge2.lean).",
+   "evidence": "No halt in 1.94*10^10 rounds of the exact model; the old charge is harmless on its own to about round 10^108; whether the A phase of round 1.6*10^16 makes a third charge depends on a chaotic front no computation can reach."
   },
   {
    "tier": "lemma",
@@ -261,7 +261,7 @@
    "evidence": "Covered for 30,000 phases (past 10^25000 steps); the nearest halting class needs 108 prescribed residues mod 3 in a row, so this is close to the orbit tier."
   },
   {
-   "tier": "lemma",
+   "tier": "orbit",
    "title": "The zone never reaches the right end",
    "lead": [],
    "machines": [
@@ -269,7 +269,7 @@
    ],
    "condition": "The irregular left zone of the bit word never reaches the periodic right block, which always brings the pass back to a safe state within 10 bits.",
    "proved": "The 4-state pass automaton (Lean): halts iff the orbit of the word 001 stops.",
-   "evidence": "The zone stays near 0.42 of the word in 10^6 round trips."
+   "evidence": "The zone stays near 0.42 of the word in 10^6 round trips. Short zones followed by 20 bits of clean block do halt, so no bound on the zone's shape can work, and g has no finite-state renormalization: its powers g^m need 4, 14, 46, ..., 1,195,692 states for m = 1..13 (7 Dec, py/powers.py)."
   },
   {
    "tier": "lemma",

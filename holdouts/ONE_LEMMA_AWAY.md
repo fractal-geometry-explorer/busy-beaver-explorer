@@ -6,9 +6,9 @@ Every open holdout whose halting question is reduced to **one stated condition**
 
 | tier | what it means | entries | machines |
 |---|---|---|---|
-| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 19 | 37 |
+| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 16 | 34 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 2 | 24 |
-| [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 40 | 123 |
+| [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 43 | 126 |
 | [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 4 | 8 |
 
 In all, 172 of the 493 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
@@ -158,16 +158,6 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Evidence.** 387 crossing rules proved; the block macro machine agrees with direct simulation at all 15,144 records of 3·10^8 steps.
 
-### Each round's defect dies within one visit
-
-**Condition.** From round 9 on, each round's defect needs at most one visit of A (a number given by a short recursion over the round's starting tape).
-
-**Machine.** [1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF](1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/)
-
-**Proved.** Round law and visit functions (Lean): from round 9 (step 5,848) the machine never halts if that holds.
-
-**Evidence.** The defect needs 3 or 4 visits and gets 2^(k/2) in 500,000 rounds; the induction that would make the exact top layers a floor loses a few heights in the worst case.
-
 ### Every B-overflow transient recovers
 
 **Condition.** After each B-overflow (once every second doubling) the clean-up loop brings the long block back to zeros, whatever base-3 digits the transient left behind.
@@ -210,16 +200,6 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Evidence.** No 1111 in 10^10 steps; no halt in 10^11.
 
-### Every pair of blocks stays neutral, or the charged pair is harmless
-
-**Condition.** The borrow never meets an empty block followed by a block with digit 0; since a halt needs a charged pair of neighbours, it is enough that the one charged pair the run has carried since round 49,668 never has its block run out first.
-
-**Machine.** [1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---](1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/)
-
-**Proved.** halts_iff_model with no hypothesis, and good_not_halt (kernel).
-
-**Evidence.** 33,199,619 rounds of the model (round-skipping, checked against the exact model) without a halt.
-
 ### No round's cascade halts at the word's right end
 
 **Condition.** No visit meets 1011 or 111 two cells before the cell where the previous round's cascade stopped (for the 0LB machines: the junk 11 left when a count runs out next to the word end is always harmless).
@@ -243,16 +223,6 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 **Proved.** not_halts_of_covered (kernel).
 
 **Evidence.** Covered for 30,000 phases (past 10^25000 steps); the nearest halting class needs 108 prescribed residues mod 3 in a row, so this is close to the orbit tier.
-
-### The zone never reaches the right end
-
-**Condition.** The irregular left zone of the bit word never reaches the periodic right block, which always brings the pass back to a safe state within 10 bits.
-
-**Machine.** [1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/)
-
-**Proved.** The 4-state pass automaton (Lean): halts iff the orbit of the word 001 stops.
-
-**Evidence.** The zone stays near 0.42 of the word in 10^6 round trips.
 
 ### The Pascal bulk never sends 303 copy bits in a row
 
@@ -362,6 +332,36 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Note.** Three starts of one table. Moved from the lemma tier on 7 December: the near misses are not a closed set, and a proof would have to follow distances to powers of 3 exactly.
 
 **Work list.** leads-50-20261206 item 3.
+
+### Each round's defect dies within one visit
+
+**Condition.** From round 9 on, each round's defect needs at most one visit of A (a number given by a short recursion over the round's starting tape).
+
+**Machine.** [1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF](1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/)
+
+**Proved.** Round law and visit functions (Lean): from round 9 (step 5,848) the machine never halts if that holds.
+
+**Evidence.** The defect needs 3 or 4 visits and gets 2^(k/2) in 500,000 rounds. But the floor induction has no bounded slack (7 Dec, py/adversary.py): an adversary that clears the digits above the exact layers in every round kills the margin within 19 rounds, in every second round it holds it exactly, so a proof needs the irregular digits never to let the defect through two rounds running.
+
+### No charge left by a front merge ever halts the counter
+
+**Condition.** A halt needs a front merge (the first block running out into the front block) and then a charged block running out before its right neighbour; the two charges carried now (from rounds 49,668 and 16,952,683,092) never do, and no later A phase makes one that does.
+
+**Machine.** [1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---](1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/)
+
+**Proved.** halts_iff_model with no hypothesis, good_not_halt, and (7 Dec) halts_needs_front_merge: every bounce that is not a front merge keeps all pairs neutral (kernel, lean/Charge2.lean).
+
+**Evidence.** No halt in 1.94*10^10 rounds of the exact model; the old charge is harmless on its own to about round 10^108; whether the A phase of round 1.6*10^16 makes a third charge depends on a chaotic front no computation can reach.
+
+### The zone never reaches the right end
+
+**Condition.** The irregular left zone of the bit word never reaches the periodic right block, which always brings the pass back to a safe state within 10 bits.
+
+**Machine.** [1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/)
+
+**Proved.** The 4-state pass automaton (Lean): halts iff the orbit of the word 001 stops.
+
+**Evidence.** The zone stays near 0.42 of the word in 10^6 round trips. Short zones followed by 20 bits of clean block do halt, so no bound on the zone's shape can work, and g has no finite-state renormalization: its powers g^m need 4, 14, 46, ..., 1,195,692 states for m = 1..13 (7 Dec, py/powers.py).
 
 ### The F05 plan (base-5 marker counter)
 
@@ -994,7 +994,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE](1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/) | Small reductions to a two- or three-number orbit (orbit) |
 | [1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---](1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/) | GoodPair: two inserted-word pairs (pair) |
 | [1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---](1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/) | The wall counter y returns to 0 off a multiple of 3 (orbit) |
-| [1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF](1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/) | Each round's defect dies within one visit (lemma) |
+| [1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF](1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/) | Each round's defect dies within one visit (orbit) |
 | [1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---](1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/) | Small reductions to a two- or three-number orbit (orbit) |
 | [1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB](1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/) | The recursion G meets G(4) before G(6) (orbit) |
 | [1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---](1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/) | DeepMind's map visits m = 3b + 1 (orbit) |
@@ -1033,7 +1033,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---](1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/) | GoodPair: two inserted-word pairs (pair) |
 | [1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB](1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/) | Small reductions to a two- or three-number orbit (orbit) |
 | [1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF](1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/) | The Pascal list machine never fails (lemma) |
-| [1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/) | The zone never reaches the right end (lemma) |
+| [1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/) | The zone never reaches the right end (orbit) |
 | [1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/) | A fitted map to prove (nearly) |
 | [1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD](1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/) | The block rules can be applied forever (orbit) |
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/) | Every collision cascade ends before the word runs out (lemma) |
@@ -1103,7 +1103,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC](1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/) | Translated counters: the higher level (nearly) |
 | [1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB](1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/) | A doubling leaves exactly one pair (orbit) |
 | [1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC](1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/) | Every B-overflow transient recovers (lemma) |
-| [1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---](1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/) | Every pair of blocks stays neutral, or the charged pair is harmless (lemma) |
+| [1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---](1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/) | No charge left by a front merge ever halts the counter (orbit) |
 | [1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC](1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/) | Event maps with a counter run-out (orbit) |
 | [1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD](1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/) | Event maps with a counter run-out (orbit) |
 | [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---/) | Every collision cascade ends before the word runs out (lemma) |
