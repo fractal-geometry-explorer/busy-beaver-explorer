@@ -178,6 +178,8 @@ def dm_more_entry(r, name, what):
             "text": text + (f"The version first submitted did not build here; DeepMind fixed it (commit "
                             f"<code>{r['fixed']['commit']}</code>, {r['fixed']['date']}) and merged the fix. "
                             if r.get("fixed") else "")
+                    + ("The version first submitted ran out of memory here; DeepMind split its proof into smaller "
+                       "files before merging it. " if r.get("split") else "")
                     + f"We built it with Lean {c['lean']} on {c['date']} at their commit "
                     f"<code>{c['at']}</code>: the theorem <code>{html.escape(c['theorem'])}</code> rests only "
                     f"on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine. "
