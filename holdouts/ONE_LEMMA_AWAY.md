@@ -18,7 +18,7 @@ In all, 172 of the 493 open holdouts appear on the board. The cheapest wins are 
 The entries that look cheapest now, and why.
 
 1. [DeepMind's rules, run from the other start](#deepminds-rules-run-from-the-other-start): the rules are already proved facts about the table; only a run certificate from state C is missing, the kind of check a closed-set search produces.
-2. [The carry after a long P2 returns in C](#the-carry-after-a-long-p2-returns-in-c): Lean already reduces every halt to a long P2 window; the 56 long P2 contexts of the far run are the cases a description of the left counter's words at an overflow sweep has to cover.
+2. [A long P2 never carries through every counter level](#a-long-p2-never-carries-through-every-counter-level): Lean reduces every halt to a long P2 whose +3 carries out of H (lean/LongP2.lean); the 27 long P2s of the far run that carry into the older levels are the cases a description of the counter levels has to cover.
 3. [Every carry comes back with a good signature](#every-carry-comes-back-with-a-good-signature): 387 crossing rules and the reset map are in Lean; the open part is that the list Good of carry signatures is closed, a finite check if the signatures stay bounded, and it covers two machines.
 4. [The five halt windows are never met](#the-five-halt-windows-are-never-met): seven visit rules and the round law are in Lean; only window avoidance remains, for two machines.
 5. [The parity law of the 0-runs](#the-parity-law-of-the-0-runs): the law rules out both ways into the halt (B meeting 0 0 1, A meeting 0 0 0 1), and abstracting the machine's rewriting rules to run parities is a finite check.
@@ -27,17 +27,17 @@ The entries that look cheapest now, and why.
 
 A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins.
 
-### The carry after a long P2 returns in C
+### A long P2 never carries through every counter level
 
-**Condition.** After every long P2 window (C writes the third 1 of a 1 1 1 at cell a with 1 0 1 to its left, so A erases a-3 and carries into the left counter), the head comes back to a in state C, not in B, E or F.
+**Condition.** After a long P2 (C on a 0 with 1 1 to its right and 1 1 0 1 to its left) the +3 that the excursion adds to the low counter, passed up as +3 per wrap from level to level, is absorbed before it reaches the left end; equivalently, the head comes back to the window in C.
 
 **Machine.** [1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---](1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/)
 
-**Proved.** halts_needs_long_p2 and not_halts_of_no_long_p2 in lean/No111.lean (kernel): eleven of the twelve ways to write 1 1 1 are harmless by the invariant Good, a short P2 returns to Good after 8 steps, so the machine halts only through a long P2; halt_iff_2 (halts iff the run reaches B> 1 1 1) in lean/HaltPred.lean; event rules in lean/Events.lean.
+**Proved.** halt_iff_2 in lean/HaltPred.lean; halts_needs_long_p2 in lean/No111.lean; halts_needs_overflowing_long_p2 in lean/LongP2.lean (44 rules: every residue of low and of H, so only a +3 that carries out of H can lead to a halt) (kernel).
 
-**Evidence.** Blockjump with a window logger to 5.41·10^279 steps: 149 P2 windows, 56 long, the head came back to every one in C (after 64 to 17,492 steps); contexts in py/blockjump/results/p2_1e279.txt. Over arbitrary left words the carry fails about a third of the time (all 2^16 prefixes), so the proof needs the left counter's words at an overflow sweep.
+**Evidence.** 56 long P2s to 5.4·10^279 steps: 19 carry inside low, 10 inside H, 27 into the older levels; all come back in C. 704 close calls to 3.02·10^119 steps, every one 1 1 0.
 
-**Note.** Narrowed on 6 December from the no-111 lemma (every 111 erased before the next reset sweep) to this one case.
+**Note.** Narrowed on 6 December from the no-111 lemma (every 111 erased before the next reset sweep) to the long-P2 case, and on 7 December (lean/LongP2.lean) to a +3 that carries out of H.
 
 **Work list.** leads-50-20261206 items 4, 41, 45.
 
@@ -986,7 +986,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE](1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/) | Three- and four-counter budgets (orbit) |
 | [1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD](1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/) | A carry of value 2^t - 1 or 2^t - 2 at the end (orbit) |
 | [1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/) | Cursors always arrive with an even gap (lemma) |
-| [1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---](1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/) | The carry after a long P2 returns in C (lemma) |
+| [1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---](1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/) | A long P2 never carries through every counter level (lemma) |
 | [1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA](1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/) | Q = 3M - 1, or Q = 3P - 16 / 3P - 24 (orbit) |
 | [1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE](1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/) | The orbit of 4 lands on 5·2^k - k - 6 (orbit) |
 | [1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF](1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/) | A power of two reaches the left end (orbit) |

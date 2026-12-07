@@ -10,7 +10,7 @@
  "entries": [
   {
    "tier": "lemma",
-   "title": "The carry after a long P2 returns in C",
+   "title": "A long P2 never carries through every counter level",
    "lead": [
     4,
     41,
@@ -19,10 +19,10 @@
    "machines": [
     "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
    ],
-   "condition": "After every long P2 window (C writes the third 1 of a 1 1 1 at cell a with 1 0 1 to its left, so A erases a-3 and carries into the left counter), the head comes back to a in state C, not in B, E or F.",
-   "proved": "halts_needs_long_p2 and not_halts_of_no_long_p2 in lean/No111.lean (kernel): eleven of the twelve ways to write 1 1 1 are harmless by the invariant Good, a short P2 returns to Good after 8 steps, so the machine halts only through a long P2; halt_iff_2 (halts iff the run reaches B> 1 1 1) in lean/HaltPred.lean; event rules in lean/Events.lean.",
-   "evidence": "Blockjump with a window logger to 5.41·10^279 steps: 149 P2 windows, 56 long, the head came back to every one in C (after 64 to 17,492 steps); contexts in py/blockjump/results/p2_1e279.txt. Over arbitrary left words the carry fails about a third of the time (all 2^16 prefixes), so the proof needs the left counter's words at an overflow sweep.",
-   "note": "Narrowed on 6 December from the no-111 lemma (every 111 erased before the next reset sweep) to this one case."
+   "condition": "After a long P2 (C on a 0 with 1 1 to its right and 1 1 0 1 to its left) the +3 that the excursion adds to the low counter, passed up as +3 per wrap from level to level, is absorbed before it reaches the left end; equivalently, the head comes back to the window in C.",
+   "proved": "halt_iff_2 in lean/HaltPred.lean; halts_needs_long_p2 in lean/No111.lean; halts_needs_overflowing_long_p2 in lean/LongP2.lean (44 rules: every residue of low and of H, so only a +3 that carries out of H can lead to a halt) (kernel).",
+   "evidence": "56 long P2s to 5.4·10^279 steps: 19 carry inside low, 10 inside H, 27 into the older levels; all come back in C. 704 close calls to 3.02·10^119 steps, every one 1 1 0.",
+   "note": "Narrowed on 6 December from the no-111 lemma (every 111 erased before the next reset sweep) to the long-P2 case, and on 7 December (lean/LongP2.lean) to a +3 that carries out of H."
   },
   {
    "tier": "lemma",
@@ -877,8 +877,8 @@
    "the rules are already proved facts about the table; only a run certificate from state C is missing, the kind of check a closed-set search produces."
   ],
   [
-   "The carry after a long P2 returns in C",
-   "Lean already reduces every halt to a long P2 window; the 56 long P2 contexts of the far run are the cases a description of the left counter's words at an overflow sweep has to cover."
+   "A long P2 never carries through every counter level",
+   "Lean reduces every halt to a long P2 whose +3 carries out of H (lean/LongP2.lean); the 27 long P2s of the far run that carry into the older levels are the cases a description of the counter levels has to cover."
   ],
   [
    "Every carry comes back with a good signature",

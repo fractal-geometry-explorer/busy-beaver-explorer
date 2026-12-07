@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---: a long P2 adds 3 to the left counter, harmless while the carry stays inside H",
+ "text": "The one case left by the no-111 reduction of 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- is now sharper. After a long P2 the head enters the left counter three times; each entry adds 1 to the low counter and each wrap of low adds 3 to H. 44 kernel-checked rules (every residue of low mod 4 and of H mod 4, 8 or 16, any carry length, any tape further left) show the head then comes back in C, so a halt needs a long P2 whose +3 carries out of H (halts_needs_overflowing_long_p2, lean/LongP2.lean). Of the 56 long P2s to 5.4·10^279 steps, 29 are covered; the other 27 carry on into a chain of older counters (digit words the rotations of 1 0 b 0, each level getting 3 per wrap below), and returned in C too.",
+ "rests": "lean",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+ ]
+}
