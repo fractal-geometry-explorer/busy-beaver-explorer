@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---: deaths of walls born from first block 1 or 2",
+ "text": "Lean proves both ways a wall dies in 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- for walls born from a pair with first block 1 or 2: the dying zone does not depend on what lies left of the wall, and the last pass runs on as the enclosing zone's frozen pass L3 or L4 and turns at the left end (kernel; the dying zone's right turns are hypotheses).",
+ "rests": "kernel",
+ "machines": ["1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---"]
+}

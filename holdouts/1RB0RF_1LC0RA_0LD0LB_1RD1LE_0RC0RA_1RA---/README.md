@@ -343,6 +343,22 @@ run `10 10 40 40 0 12 40 40 300` this is the lap from step 85,741 (`HZ W 28 0 62
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_death2.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/Death2.lean
 ```
 
+**Deaths of walls born from first block 1 or 2** (kernel, `death_p`, `death_first_p`, `death_t`, `death_first_t` in
+`lean/Death3.lean`; right turns are hypotheses). The local turns of both deaths read at most the last cell of the
+frozen tape left of the wall, so they hold for any frozen tape `W` (`gd1`, `gd2`, `ge1`, `ge2`); only the last pass,
+which runs through the dead wall into the enclosing zone, depends on the birth. A wall born from first block 1 leaves
+`BWp x L = L (10)^x 0 (10)^4`, i.e. `W0p x L = L (10)^x 0` with 4 more on the counter (`BWp_W0p`), and the enclosing
+zone is frozen in pass L3: the last pass runs on as that L3 and turns into R4 (`lturn2`). A wall born from first
+block 2 leaves `BWt x L = L (01)^x 0 0 (10)^6`, i.e. `W0 x L` with 6 more on the counter (`BWt_W0`), and the enclosing
+zone is frozen in pass L4: the last pass runs on as that L4 and turns into R1 (`lturn3`). On the concrete runs
+`10 10 40 40 P 12 40 40 300` this is what happens: for P = 1 the outer left end turns at steps 118,656 (L3 end) and
+121,931 (L4 end) before the next R1 start at 122,070; for P = 2 it turns once, at 151,995, before the R1 start at
+152,134.
+
+```sh
+python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_death3.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/Death3.lean
+```
+
 ```sh
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_birth.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/Birth.lean
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/wall_birth.py trace 10 10 40 40 2 40 40 40 300 200000
