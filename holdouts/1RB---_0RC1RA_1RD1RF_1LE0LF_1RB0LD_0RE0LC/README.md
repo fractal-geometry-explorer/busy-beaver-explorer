@@ -25,6 +25,9 @@ that folder, trusted); the 6 others are the start and the overflows at steps 194
 At an overflow the carry runs off the top digit, the whole tape is converted into another period, and the counter
 runs again over the converted tape (a counter of counters); the visits to the left end in between are ordinary
 turns at the blank. Left to prove: the overflow pass and the moves at the front of the excursion.
+The excursions are studied on the other machine's page: there the tape right of the groups is a stack of layers
+(front word, converted counter, frozen front words) with few words and never `11` or `0000` in a screen
+(`py/old_tape_screen.py` there, trusted); a closed set for nested excursions is not found yet.
 
 ## What it does
 
