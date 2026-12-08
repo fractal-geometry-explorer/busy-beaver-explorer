@@ -101,7 +101,7 @@ theorem lp (x y : Nat) (L R : Tape) :
   | zero => exact lpass0 x L R
   | succ y =>
     have h := lpassS x y L R
-    simp only [lpc, Nat.succ_ne_zero y, if_false, Nat.add_sub_cancel]
+    simp only [lpc, Nat.succ_ne_zero y, ite_false, Nat.add_sub_cancel]
     have e : cons false (rep y [true, false] (cons true (cons true R))) = rep (y + 1) [false, true] (cons true R) :=
       rot false true y (cons true R)
     simp only [lo]; rw [← e]; exact h

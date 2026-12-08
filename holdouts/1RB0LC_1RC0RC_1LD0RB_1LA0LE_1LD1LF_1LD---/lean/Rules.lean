@@ -132,7 +132,7 @@ theorem r_wall (P P' : List It) (V : Nat) (h : ins P = some P') (os : List (Nat 
 theorem iwm_pd (o : Nat × Nat) : iwm (pd o) = some (pdm o) := rfl
 
 /-- O-Z: the blocker `d0 (u + 1) 0` becomes `Y u`; the top passed digit `pd top` becomes `d1 1 (top.1 + 2)`. -/
-theorem r_oz (P : List It) (PP : Tape) (hP : enc P blank = cons true PP) (u : Nat) (top : Nat × Nat)
+theorem r_oz (P : List It) (u : Nat) (top : Nat × Nat)
     (os : List (Nat × Nat)) (a b : Nat) :
     Reach (Kc (P ++ [It.d false (u + 1) 0] ++ ((os ++ [top]).map pd).reverse) (a + 1) (b + 1))
       (Kc (P ++ [.Y u, .d true 1 (top.1 + 2)] ++ (bsh top.2 os).1 ++ [.d true ((bsh top.2 os).2 + 1) (a + 1)]) (b + 4) 1) := by
@@ -141,20 +141,20 @@ theorem r_oz (P : List It) (PP : Tape) (hP : enc P blank = cons true PP) (u : Na
   rw [e]
   refine (start _ (pd top) (pdm top) rfl os a b).trans (Reach.trans ?_ (b_tail _ top.2 os a b))
   obtain ⟨x, y⟩ := top
-  have eP : enc (P ++ [.d false (u + 1) 0]) blank = cons false (cons false (rep (u + 1) [false, true] (cons true PP))) := by
-    rw [enc_snoc, hP]; rfl
+  have eP : enc (P ++ [.d false (u + 1) 0]) blank = cons false (cons false (rep (u + 1) [false, true] (enc P blank))) := by
+    rw [enc_snoc]; rfl
   have eQ : enc (P ++ [.Y u, .d true 1 (x + 2)]) blank
-      = cons true (cons false (rep (x + 1) [true, false] (cons false (cons true (cons true (rep u [false, true] (cons true PP))))))) := by
-    rw [enc_append, hP]; rfl
+      = cons true (cons false (rep (x + 1) [true, false] (cons false (cons true (cons true (rep u [false, true] (enc P blank))))))) := by
+    rw [enc_append]; rfl
   simp only [pdm]
   rw [eP, eQ]
   cases y with
   | zero =>
-    have h := oz0 u x PP (lfo os (RA a b))
+    have h := oz0 u x (enc P blank) (lfo os (RA a b))
     refine Reach.of (h.trans ?_)
     simp only [bt]; rw [rep_cons2 x true false]; rfl
   | succ y =>
-    have h := ozS u x y PP (lfo os (RA a b))
+    have h := ozS u x y (enc P blank) (lfo os (RA a b))
     refine Reach.of (h.trans ?_)
     simp only [bt]; rw [rep_cons2 x true false, rep_cons2 y false true]
 
@@ -212,6 +212,22 @@ theorem r_wm (P P' : List It) (V : Nat) (h : ins P = some P') (hne : P ≠ []) (
   | succ w =>
     simp only [iw]; rw [rot1]
     have h := wmS w g (lfo os (RA a b))
+    refine Reach.of (h.trans ?_)
+    rw [rep_cons2 w false true]; rfl
+
+/-- WM at the top of the tape: as `r_wm` with `P = []`; `ins [] = [d1 1 1]`. -/
+theorem r_wmtop (V : Nat) (os : List (Nat × Nat)) (a b : Nat) :
+    Reach (Kc ([.d true 1 (V + 1), .M] ++ (os.map pd).reverse) (a + 1) (b + 1))
+      (Kc ([.d true 1 1, .d false (V + 1) 0] ++ (os.map cd).reverse) (a + 2) (b + 3)) := by
+  have e : [.d true 1 (V + 1), .M] ++ (os.map pd).reverse = ([] ++ [.d true 1 (V + 1)]) ++ [.M] ++ (os.map pd).reverse := by
+    simp
+  rw [e]
+  refine (start _ .M _ rfl os a b).trans (Reach.trans ?_ (c_tail _ os a b))
+  cases V with
+  | zero => exact Reach.of (wmtop0 _)
+  | succ w =>
+    simp only [List.nil_append, enc, iw]; rw [rot1]
+    have h := wmtopS w (lfo os (RA a b))
     refine Reach.of (h.trans ?_)
     rw [rep_cons2 w false true]; rfl
 

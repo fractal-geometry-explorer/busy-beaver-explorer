@@ -1,10 +1,9 @@
-import FF
-import Step
+import Run
 
 /-!
-Differential test: Lean's `astep` and `ff`/`ffOK` against `py/abs/absm.py` and `counter.fast_forward`.
+Differential test: Lean's `astep`, `ff`/`ffOK` and `evstep` against `py/abs/absm.py` and `counter.fast_forward`.
 Reads `cases.tok` from the working directory; `py/abs/difftest.py` writes it and runs this file.
-A line is `S items | a b items' | a' b'` (a sweep) or `F digits | K digits' |` (digits least significant first).
+A line is `S items | a b items' | a' b'` (a sweep), `E` the same for a whole event, or `F digits | K digits' |` (digits least significant first).
 -/
 
 open H83065
@@ -26,6 +25,7 @@ def runTests : IO Unit := do
   let mut bad := 0
   let mut ns := 0
   let mut nf := 0
+  let mut ne := 0
   for line in s.splitOn "\n" do
     let toks := (line.splitOn " ").filter (· ≠ "")
     match toks with
@@ -40,6 +40,17 @@ def runTests : IO Unit := do
       if !ok then
         bad := bad + 1
         if bad ≤ 5 then IO.println s!"step mismatch: {line.take 200}"
+    | "E" :: t =>
+      ne := ne + 1
+      let ok := match parseItems t [] with
+        | some (i1, a :: b :: r) =>
+          match parseItems r [] with
+          | some (i2, [a2, b2]) => evstep i1 a.toNat! b.toNat! == some (i2, a2.toNat!, b2.toNat!)
+          | _ => false
+        | _ => false
+      if !ok then
+        bad := bad + 1
+        if bad ≤ 5 then IO.println s!"event mismatch: {line.take 200}"
     | "F" :: t =>
       nf := nf + 1
       let ok := match parseItems t [] with
@@ -54,6 +65,6 @@ def runTests : IO Unit := do
         bad := bad + 1
         if bad ≤ 5 then IO.println s!"fast_forward mismatch: {line.take 200}"
     | _ => pure ()
-  IO.println s!"{ns} step cases, {nf} fast_forward cases, {bad} mismatches"
+  IO.println s!"{ns} step cases, {nf} fast_forward cases, {ne} event cases, {bad} mismatches"
 
 #eval runTests

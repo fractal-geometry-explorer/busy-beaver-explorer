@@ -6,7 +6,9 @@ Runs N events of T (halt_evidence.py's trimmed run from sweep checkpoint 5000; d
   - every EVERY-th special sweep (default 20) and every sweep of a rare rule: absm.step's input and output,
     compared with Lean's `astep` (lean/Step.lean);
   - every EVERY-th fast_forward with K > 0: the segment, K and the result, compared with Lean's `ff`, and the
-    plain-carry condition `ffOK ds K = true`, `ffOK ds (K + 1) = false` (lean/FF.lean).
+    plain-carry condition `ffOK ds K = true`, `ffOK ds (K + 1) = false` (lean/FF.lean);
+  - every EVERY-th whole event (fast_forward, then the special sweep), compared with Lean's `evstep`
+    (lean/Run.lean), which computes K itself.
 It then evaluates lean/test/DiffTest.lean on them.  Needs the Lean files built (lean/check.sh) and LEAN, LEANLIB
 as for tools/lean/check.sh.  Under 2 minutes for the defaults.
 """
@@ -51,9 +53,10 @@ def tok(x):
 def toks(it): return ' '.join(tok(x) for x in it) + ' |'
 
 
-lines = []; ns = nf = 0
+lines = []; ns = nf = ne = 0
 it, a, b = start(); it = trim(it)
 for n in range(N):
+    it0, a0, b0 = it, a, b
     top, seg = split(it); ds = seg[::-1]
     if ds:
         X = value(ds); j, why = next_special(ds, X); K = j - 1
@@ -65,6 +68,8 @@ for n in range(N):
     r = absm.step(it, a, b)
     if n % EVERY == 0 or r[3] not in ('carry', 'wall', 'O-Z', 'wall-Y', 'O-M0'):
         lines.append('S %s %d %d %s %d %d' % (toks(it), a, b, toks(r[0]), r[1], r[2])); ns += 1
+    if n % EVERY == 0:
+        lines.append('E %s %d %d %s %d %d' % (toks(it0), a0, b0, toks(r[0]), r[1], r[2])); ne += 1
     it, a, b = trim(r[0]), r[1], r[2]
     if a < H: a = H + a % 2
     if b < H: b = H + b % 2
@@ -76,7 +81,7 @@ env = dict(os.environ, LEAN_PATH=':'.join([lib, os.path.join(lean, 'out'),
 with tempfile.TemporaryDirectory() as d:
     with open(os.path.join(d, 'cases.tok'), 'w') as f:
         f.write('\n'.join(lines) + '\n')
-    print('%d events: %d step cases, %d fast_forward cases' % (N, ns, nf))
+    print('%d events: %d step cases, %d fast_forward cases, %d event cases' % (N, ns, nf, ne))
     p = subprocess.run([os.environ.get('LEAN', 'lean'), os.path.join(os.path.abspath(lean), 'test', 'DiffTest.lean')],
                        cwd=d, env=env, capture_output=True, text=True)
     sys.stdout.write(p.stdout + p.stderr)

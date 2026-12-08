@@ -5,7 +5,7 @@ import Rules
 
 `astep its a b` is `py/abs/absm.py`'s `step` (with `normalize` before and after): one special sweep on an item
 list.  It returns `none` where `absm` raises, and also where a hypothesis of the rule theorems fails (a wall with
-`V = 0`, `WM` at the top of the tape, an item above an O-Z blocker that does not end in 1, `a = 0` or `b = 0`).
+`V = 0`, `a = 0` or `b = 0`).  O-Z holds whatever is above the blocker, and WM also at the top of the tape.
 
 `astep_sound`: if `astep its a b = some (its', a', b')`, the machine goes from `Kc its a b` to `Kc its' a' b'`.
 -/
@@ -54,27 +54,6 @@ theorem items_split (its : List It) :
 /-- `ins` with the item list given least significant first. -/
 def insR (prevR : List It) : Option (List It) := ins prevR.reverse
 
-/-- Does the encoding of `P` start (on the tape: end) with a 1? -/
-def ends1L (P : List It) : Bool :=
-  match P.getLast? with
-  | some x => (iwm x).isSome
-  | none => false
-
-theorem ends1L_tape (P : List It) (h : ends1L P = true) : ∃ PP, enc P blank = cons true PP := by
-  unfold ends1L at h
-  cases hl : P.getLast? with
-  | none => simp [hl] at h
-  | some x =>
-    simp [hl] at h
-    obtain ⟨f, hf⟩ := Option.isSome_iff_exists.mp h
-    obtain ⟨Q, rfl⟩ : ∃ Q, P = Q ++ [x] := by
-      have hne : P ≠ [] := by intro hP; simp [hP] at hl
-      refine ⟨P.dropLast, ?_⟩
-      have := List.dropLast_concat_getLast hne
-      rw [List.getLast?_eq_getLast hne] at hl
-      simp at hl; rw [← hl]; exact this.symm
-    exact ⟨f (enc Q blank), by rw [enc_snoc, iw_ends1 x f hf]⟩
-
 /-- The result of a step: items and blocks. -/
 abbrev Res := List It × Nat × Nat
 
@@ -94,7 +73,7 @@ def stepWalk (os : List (Nat × Nat)) (u v : Nat) (W : List (Nat × Nat)) (rest2
 def stepM (os : List (Nat × Nat)) (prevR : List It) (a b : Nat) : Option Res :=
   match prevR with
   | .d true 1 (V + 1) :: prevR2 =>
-    if prevR2 = [] then none else
+    if prevR2 = [] then some ([.d true 1 1, .d false (V + 1) 0] ++ (os.map cd).reverse, a + 2, b + 3) else
     match insR prevR2 with
     | none => none
     | some P' => some (P' ++ [.d false (V + 1) 0] ++ (os.map cd).reverse, a + 2, b + 3)
@@ -115,10 +94,8 @@ def stepB (os : List (Nat × Nat)) (blk : It) (prevR : List It) (a b : Nat) : Op
     match os.getLast? with
     | none => none
     | some top =>
-      if ends1L prevR.reverse then
-        some (prevR.reverse ++ [.Y u, .d true 1 (top.1 + 2)] ++ (bsh top.2 os.dropLast).1
-          ++ [.d true ((bsh top.2 os.dropLast).2 + 1) (a + 1)], b + 4, 1)
-      else none
+      some (prevR.reverse ++ [.Y u, .d true 1 (top.1 + 2)] ++ (bsh top.2 os.dropLast).1
+        ++ [.d true ((bsh top.2 os.dropLast).2 + 1) (a + 1)], b + 4, 1)
   | .M => stepM os prevR a b
   | _ => none
 
@@ -188,8 +165,9 @@ theorem stepM_sound (os : List (Nat × Nat)) (prevR : List It) (a b : Nat) (r : 
   | .d true 1 (V + 1) :: prevR2, h =>
     simp only [stepM] at h
     by_cases hne : prevR2 = []
-    · simp [hne] at h
-    · simp only [hne, if_false] at h
+    · subst hne; simp only [ite_true, Option.some.injEq] at h; subst h
+      simpa using r_wmtop V os a b
+    · simp only [hne, ite_false] at h
       cases hP : insR prevR2 with
       | none => simp [hP] at h
       | some P' =>
@@ -238,13 +216,10 @@ theorem stepB_sound (os : List (Nat × Nat)) (blk : It) (prevR : List It) (a b :
     | none => simp [hl] at h
     | some top =>
       simp only [hl] at h
-      by_cases he : ends1L prevR.reverse = true
-      · simp only [he, if_true, Option.some.injEq] at h; subst h
-        obtain ⟨PP, hPP⟩ := ends1L_tape _ he
-        have h' := r_oz _ PP hPP u top os.dropLast a b
-        rw [← getLast_split os top hl] at h'
-        exact h'
-      · simp [he] at h
+      simp only [Option.some.injEq] at h; subst h
+      have h' := r_oz prevR.reverse u top os.dropLast a b
+      rw [← getLast_split os top hl] at h'
+      exact h'
   | .M, h => exact stepM_sound os prevR a b r h
   | .d false 0 0, h => simp [stepB] at h
   | .d true 0 _, h => simp [stepB] at h
