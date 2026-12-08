@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pascal depth / 1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB</title>
+<meta name="description" content="A step-through explainer of Pascal depth for the 6-state holdout 1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB and the rule-102 group: segments as GF(2) polynomials, passes as multiplication by 1+v, and real-run depth histograms.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --sunk:#eceef2; --line:#d9dce3; --line-strong:#b9bec9;
+  --fg:#14171d; --fg2:#4a505c; --muted:#7a808c; --accent:#2350a8; --accent-soft:#e3eaf8;
+  --ink:#1b2230; --cell0:#ffffff; --head:#d2551f;
+  --kernel:#1c7a4d; --kernel-bg:#e2f3ea; --native:#2350a8; --native-bg:#e3eaf8;
+  --computed:#9a6400; --computed-bg:#fbf0d9; --heur:#7a4fb5; --heur-bg:#efe8f8; --open:#b3363a; --open-bg:#f8e3e3;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#11141a; --surface:#181c24; --sunk:#0d1015; --line:#2a303b; --line-strong:#3c4452;
+  --fg:#e9ecf2; --fg2:#b4bac6; --muted:#858c99; --accent:#8fb0f0; --accent-soft:#1d2a44;
+  --ink:#dfe5f0; --cell0:#11141a; --head:#f08a55;
+  --kernel:#5cc893; --kernel-bg:#14301f; --native:#8fb0f0; --native-bg:#1d2a44;
+  --computed:#e7b453; --computed-bg:#33280f; --heur:#b99cf0; --heur-bg:#2a2040; --open:#f08488; --open-bg:#3a1c1e;
+  color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#11141a; --surface:#181c24; --sunk:#0d1015; --line:#2a303b; --line-strong:#3c4452;
+  --fg:#e9ecf2; --fg2:#b4bac6; --muted:#858c99; --accent:#8fb0f0; --accent-soft:#1d2a44;
+  --ink:#dfe5f0; --cell0:#11141a; --head:#f08a55;
+  --kernel:#5cc893; --kernel-bg:#14301f; --native:#8fb0f0; --native-bg:#1d2a44;
+  --computed:#e7b453; --computed-bg:#33280f; --heur:#b99cf0; --heur-bg:#2a2040; --open:#f08488; --open-bg:#3a1c1e;
+  color-scheme:dark; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.62 var(--body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 64px}
+.wrap{max-width:1080px;margin:0 auto}
+.col{max-width:68ch}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,5vw,3.3rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.45rem,3vw,1.95rem);font-weight:700;margin-bottom:.6rem}
+h3{font-size:1.12rem;font-weight:700;margin:1.4rem 0 .4rem}
+p{margin:.65rem 0}
+a{color:var(--accent);overflow-wrap:anywhere}
+code,.mono{font-family:var(--mono);font-size:.86em}
+code{background:var(--sunk);padding:.08em .32em;border-radius:4px;overflow-wrap:anywhere}
+section{padding-block:44px 8px;border-top:1px solid var(--line)}
+.eyebrow{font:600 .74rem/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.7rem;display:block}
+.lede{font-size:1.14rem;color:var(--fg2)}
+.small{font-size:.88rem;color:var(--fg2)}
+.ev{display:inline-flex;align-items:center;gap:.35em;font:600 .72rem/1 var(--body);letter-spacing:.04em;text-transform:uppercase;
+  padding:.32em .55em;border-radius:999px;white-space:nowrap;vertical-align:.12em}
+.ev.k{color:var(--kernel);background:var(--kernel-bg)} .ev.k::before{content:"\25C6"}
+.ev.n{color:var(--native);background:var(--native-bg)} .ev.n::before{content:"\25C8"}
+.ev.c{color:var(--computed);background:var(--computed-bg)} .ev.c::before{content:"\25B2"}
+.ev.h{color:var(--heur);background:var(--heur-bg)} .ev.h::before{content:"\2248"}
+.ev.o{color:var(--open);background:var(--open-bg)} .ev.o::before{content:"?"}
+header.hero{padding-block:48px 28px}
+.crumb{font-size:.88rem;color:var(--muted);overflow-wrap:anywhere;margin:0 0 18px}
+.machine-id{font-family:var(--mono);font-size:clamp(.78rem,2.2vw,1rem);color:var(--fg2);word-break:break-all;margin:.8rem 0 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:26px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.fact b{font:700 1.4rem/1.15 var(--display)}
+.stand{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;margin:18px 0 0;padding:10px 14px;border-radius:10px;
+  background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--muted);max-width:68ch}
+.stand b{font-family:var(--display);font-size:1.02rem;white-space:nowrap}
+.stand.here{border-left-color:var(--kernel)} .stand.here b{color:var(--kernel)}
+.stand.merged{border-left-color:var(--native)} .stand.pr{border-left-color:var(--computed)}
+.stand.cryptid{border-left-color:var(--heur)} .stand.open{border-left-color:var(--open)}
+.blocks{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-top:10px;font-family:var(--mono);font-size:.78rem;max-height:9.5em;overflow:auto}
+.blocks .bk{border-radius:4px;padding:1px 5px;border:1px solid var(--line-strong);white-space:nowrap;background:var(--surface)}
+.blocks .bk sup{font-weight:700;font-size:.9em}
+.bk.b0{background:var(--kernel-bg);border-color:var(--kernel)} .bk.b1{background:var(--native-bg);border-color:var(--native)}
+.bk.b2{background:var(--computed-bg);border-color:var(--computed)} .bk.b3{background:var(--heur-bg);border-color:var(--heur)}
+.bk.b4{background:var(--open-bg);border-color:var(--open)} .bk.b5{background:var(--sunk);border-color:var(--fg2)}
+.blocks .lit{color:var(--fg2);overflow-wrap:anywhere}
+.blocks .hd{color:var(--surface);background:var(--head);border-radius:4px;padding:1px 5px;font-weight:700}
+#st{cursor:crosshair}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:12px}
+.cmp>div{min-width:0} .cmp .stwrap{max-height:520px;overflow:auto}
+.cmp h3{margin:0 0 .3rem;font:600 .78rem var(--mono);overflow-wrap:anywhere}
+.stp .tapeform{font-family:var(--mono);font-size:.92rem;background:var(--sunk);border-radius:8px;padding:12px;overflow-wrap:anywhere;margin:10px 0}
+.stp .tapeform b{color:var(--head)}
+.stp .vars{display:grid;gap:6px;margin:10px 0;font-size:.9rem}
+.stp .vars div{display:grid;grid-template-columns:minmax(6em,14em) minmax(0,1fr);gap:10px;align-items:center}
+.stp .vars i{display:block;height:10px;border-radius:3px;background:var(--accent);min-width:2px}
+.stp .vars span b{font-family:var(--mono);overflow-wrap:anywhere}
+.stp .rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.stp .rule .controls{justify-content:flex-end}
+.stp .rule p{margin:.2rem 0;font-size:.92rem}
+.stp button:disabled{opacity:.4;cursor:not-allowed}
+.stp .log div{grid-template-columns:3em minmax(0,1fr)}
+@media (max-width:560px){ .stp .rule{grid-template-columns:1fr} .stp .rule .controls{justify-content:flex-start} }
+.rw .stream{display:flex;flex-wrap:wrap;gap:2px;font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius:8px;padding:10px;max-height:11em;overflow:auto;margin:10px 0}
+.rw .stream span{padding:0 3px;border-radius:3px;border:1px solid var(--line-strong)}
+.rw .rules{width:100%;margin:8px 0} .rw .rules td,.rw .rules th{padding:.3rem .6rem;font-size:.86rem}
+.rw .rules td:nth-child(1),.rw .rules td:nth-child(2){font-family:var(--mono)}
+.rw .trace{font-family:var(--mono);font-size:.78rem;max-height:16em;overflow:auto;border-top:1px solid var(--line);margin-top:10px;padding-top:8px;white-space:pre}
+.rw .halted{color:var(--open);font-weight:700}
+.else{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:18px}
+.else>div{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--heur);border-radius:10px;padding:12px 16px;font-size:.93rem}
+.else>div.proof{border-left-color:var(--kernel)} .else>div.report{border-left-color:var(--native)}
+.else strong{display:block;font-family:var(--display);font-size:1rem;margin-bottom:.2rem}
+.sg{display:grid;grid-template-columns:minmax(0,420px) minmax(240px,1fr);gap:22px;align-items:start}
+@media (max-width:760px){ .sg{grid-template-columns:1fr} }
+.sg svg{width:100%;height:auto;display:block}
+.sg svg text{font-family:var(--mono);fill:var(--fg2)}
+.sg .node circle{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5}
+.sg .node text{font-weight:700;font-size:15px;fill:var(--fg)}
+.sg .node.on circle{fill:var(--head);stroke:var(--head)} .sg .node.on text{fill:var(--surface)}
+.sg .edge path{fill:none;stroke:var(--line-strong);stroke-width:1.4}
+.sg .edge.s1 path{stroke-dasharray:5 3}
+.sg .edge text{font-size:10px}
+.sg .edge.next path{stroke:var(--head);stroke-width:3}
+.sg .edge.next text{fill:var(--head);font-weight:700}
+.sg .edge.halt path{stroke:var(--open)} .sg .edge.halt text{fill:var(--open);font-weight:700}
+.sg .edge.dim{opacity:.18}
+.use{display:grid;gap:3px;font-family:var(--mono);font-size:.8rem}
+.use div{display:grid;grid-template-columns:5.6em minmax(0,1fr) 6.5em;gap:8px;align-items:center;padding:1px 4px;border-radius:4px;cursor:default}
+.use div.next{background:var(--accent-soft)}
+.use div.halt span:first-child{color:var(--open);font-weight:600}
+.use i{display:block;height:9px;background:var(--accent);border-radius:2px;min-width:0}
+.use div.never i{background:transparent}
+.use .t{text-align:right;color:var(--fg2)}
+table.tt td.next{background:var(--accent-soft);outline:2px solid var(--head);outline-offset:-2px}
+.key{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;align-items:center}
+.key div{display:flex;gap:8px;align-items:center;font-size:.86rem;color:var(--fg2)}
+nav.toc{margin-top:26px;display:flex;flex-wrap:wrap;gap:6px}
+nav.toc a{font-size:.84rem;text-decoration:none;color:var(--fg2);border:1px solid var(--line);border-radius:999px;padding:.25em .7em;background:var(--surface)}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.tw{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.42rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--fg2);font-size:.8rem;letter-spacing:.03em}
+table.tt td{text-align:center;font-family:var(--mono)} table.tt th{text-align:center}
+td.halt{color:var(--open);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.grid2>*{min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;margin:22px 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input[type=text]{font:500 .9rem var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:.45em .8em}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text]{font-family:var(--mono);min-width:0;width:11em;max-width:100%}
+.readout{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 6px;font-size:.9rem;color:var(--fg2)}
+.readout b{font-family:var(--mono);color:var(--fg);font-weight:600}
+.statechip{display:inline-block;min-width:1.6em;text-align:center;font:700 .9rem var(--mono);color:var(--surface);background:var(--head);border-radius:5px;padding:0 .3em}
+.cells{display:flex;gap:2px;justify-content:center;margin:14px 0 4px;overflow:hidden}
+.cell{width:22px;height:30px;flex:0 0 22px;border:1px solid var(--line-strong);border-radius:3px;background:var(--cell0);position:relative}
+.cell.one{background:var(--ink);border-color:var(--ink)}
+.cell.out{border-style:dashed;opacity:.5}
+.cell.hd{outline:2px solid var(--head);outline-offset:2px}
+.cell.hd::after{content:attr(data-s);position:absolute;top:-24px;left:50%;transform:translateX(-50%);font:700 .8rem var(--mono);color:var(--head)}
+.cellwrap{padding-top:22px}
+.config{font-family:var(--mono);font-size:.82rem;background:var(--sunk);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere;margin-top:10px}
+canvas{display:block;max-width:100%}
+.stwrap{overflow-x:auto;margin-top:12px}
+.cap{font-size:.8rem;color:var(--muted);margin-top:6px}
+.log{font-family:var(--mono);font-size:.8rem;max-height:300px;overflow:auto;border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
+.log div{display:grid;grid-template-columns:7.5em 1.5em 3.5em minmax(0,1fr);gap:10px;padding:2px 0}
+.log div span:last-child{overflow-wrap:anywhere}
+.log .t{color:var(--muted);text-align:right}
+.claim{border-left:3px solid var(--line-strong);padding:.15rem 0 .15rem .9rem;margin:1rem 0}
+.claim.k{border-color:var(--kernel)} .claim.n{border-color:var(--native)} .claim.c{border-color:var(--computed)}
+.claim.h{border-color:var(--heur)} .claim.o{border-color:var(--open)}
+.claim .where{font-size:.8rem;color:var(--muted);margin-top:.2rem}
+.claim p{margin:.35rem 0}
+.lfilter{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.lfilter button{font-size:.8rem;padding:.3em .7em;border-radius:999px}
+.lfilter button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.litem{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.litem .w{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.litem p{margin:.25rem 0}
+pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius:8px;padding:12px;overflow-x:auto;line-height:1.5}
+footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
+@media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
+@media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
+</style>
+<style>
+.lab .row{display:flex;align-items:center;gap:10px;min-height:20px}
+.lab .row .lbl{flex:0 0 9.5em;font:500 .74rem/1.2 var(--mono);color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab .row .lbl.turn{color:var(--head)}
+.lab .row .dd{flex:0 0 5.5em;font:500 .74rem var(--mono);color:var(--fg2)}
+.words{display:flex;gap:2px;flex-wrap:nowrap}
+.w{width:16px;height:16px;border-radius:3px;border:1px solid var(--line-strong);background:var(--surface);flex:0 0 16px;position:relative}
+.w.y{background:var(--accent);border-color:var(--accent)}
+.w.in{box-shadow:0 4px 0 -1px var(--kernel)}
+.w.stop{outline:2px solid var(--open);outline-offset:1px}
+.w.gone{opacity:.15}
+.hist-wrap{max-height:420px;overflow:auto;background:var(--sunk);border-radius:8px;padding:10px 8px;margin-top:12px}
+.cur .w{width:26px;height:26px;flex-basis:26px;cursor:pointer}
+.cur .w.fixed{cursor:not-allowed}
+.cur .w span{position:absolute;inset:auto 0 -17px 0;text-align:center;font:500 .62rem var(--mono);color:var(--muted)}
+.cellsline{font-family:var(--mono);font-size:.86rem;background:var(--sunk);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere;margin:22px 0 8px}
+.cellsline b{color:var(--accent)}
+.poly{font-family:var(--mono);font-size:.9rem;overflow-wrap:anywhere}
+.flag{display:inline-block;padding:.2em .6em;border-radius:6px;font-weight:600;font-size:.86rem}
+.flag.ok{background:var(--kernel-bg);color:var(--kernel)} .flag.bad{background:var(--open-bg);color:var(--open)}
+.peel .row{display:flex;gap:12px;align-items:center;margin:4px 0}
+.peel .row .lbl{flex:0 0 17em;font:500 .78rem var(--mono);color:var(--fg2)}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{font-family:var(--mono);font-size:11px;fill:var(--fg2)}
+.chart .bar{fill:var(--accent)} .chart .pred{fill:none;stroke:var(--head);stroke-width:2}
+.chart .pt{fill:var(--accent);opacity:.75} .chart .axis{stroke:var(--line-strong)} .chart .grid{stroke:var(--line);stroke-dasharray:2 3}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.84rem;color:var(--fg2);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.mathbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:14px 0;font-size:.95rem}
+.mathbox code{background:transparent;padding:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <p class="crumb"><a href="../../index.html">Busy Beaver Explorer</a> / <a href="../index.html">holdouts</a> / <a href="explainer.html">1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB</a> / Pascal depth</p>
+  <span class="eyebrow">A step-through explainer · Status as of 8 December 2026</span>
+  <h1>Pascal depth: why a halt would be a coincidence</h1>
+  <p class="machine-id">1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB, and the rule-102 group</p>
+  <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. This page explains one measure, Pascal depth, that turns the open question into a precise one.</span></p>
+  <div class="col">
+    <p class="lede">Between two walls, this machine's tape holds a <em>segment</em>: a string of 3-cell words <code>111</code> and <code>110</code>. Read it as a polynomial with bits as coefficients. Every pass of the head multiplies it by <code>1 + v</code>, which is Pascal's triangle mod 2. A halt needs a segment that is entirely <code>110</code> words at a turn. That only happens when the segment is, along its whole length, a row of Pascal's triangle. How far along it agrees with some row is its <b>Pascal depth</b>. In the real run the depth behaves like a string of coin flips and stays hundreds of words short of the segment's length.</p>
+  </div>
+  <div class="facts">
+    <div class="fact"><span class="ev k">Kernel</span><b>3 depth facts</b><span class="small">A pass keeps the depth, a left-wall turn only cuts it, and full depth is exactly what can become all <code>110</code>. Lean, every length (<code>lean/Depth.lean</code>).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>1,059,006 bulk turns</b><span class="small">Depth measured at every turn more than 12,000 cells from the right end, in 2&middot;10<sup>6</sup> round trips (2.1&middot;10<sup>12</sup> steps).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>Largest depth 27</b><span class="small">Against segments at least 823 words long there. The smallest margin (length minus depth) is 820.</span></div>
+    <div class="fact"><span class="ev h">Heuristic</span><b>Coin flips</b><span class="small">The depth histogram matches a random series to within the noise. A full-depth bulk segment would have odds of about 2<sup>&minus;800</sup>.</span></div>
+  </div>
+  <div class="key" aria-label="Evidence levels used on this page">
+    <div><span class="ev k">Kernel</span> proved in Lean, checked by the kernel only</div>
+    <div><span class="ev c">Computed</span> C or Python in the repository, tested but not proved</div>
+    <div><span class="ev h">Heuristic</span> evidence and estimates</div>
+    <div><span class="ev o">Open</span> not known</div>
+  </div>
+  <nav class="toc" aria-label="Sections"><a href="#segment">A segment is a polynomial</a><a href="#lab">Step through passes and turns</a><a href="#depth">Measuring the depth</a><a href="#lone">Why a lone 1 needs full depth</a><a href="#check">Check every segment</a><a href="#run">Depth in the real run</a><a href="#group">The rule-102 group</a><a href="#ledger">What is proved</a></nav>
+</header>
+
+<section id="segment">
+  <span class="eyebrow">1 · Background</span>
+  <h2>A segment is a polynomial over GF(2)</h2>
+  <div class="col">
+    <p>The <a href="explainer.html#cells">main explainer</a> shows that one round trip of the head is a cellular automaton on cells: up to the turn, every cell becomes <code>c'[p] = 1 xor c[p] xor c[p+3]</code> (<code>lean/Trip.lean</code>). Only cells three apart talk to each other, so the 0s fall into three interleaved copies. A <b>segment</b> is a maximal stretch of 0s in one copy, read in 3-cell words: <code>y = 110</code> (the word holds a 0) and <code>x = 111</code> (it does not). Between segments sit <b>walls</b>, where the data passes from one copy to another.</p>
+    <p>Number the words from the segment's top 0 (its rightmost 0) leftwards, <code>j = 0, 1, …, n</code>, and write a 1 for every <code>y</code>:</p>
+    <div class="mathbox"><code>T(v) = 1 + t<sub>1</sub>v + t<sub>2</sub>v<sup>2</sup> + … + t<sub>n</sub>v<sup>n</sup></code>, with <code>t<sub>j</sub> = 1</code> exactly when word <code>j</code> is <code>110</code>. The top and bottom words hold 0s, so <code>t<sub>0</sub> = t<sub>n</sub> = 1</code>. Arithmetic is mod 2: <code>1 + 1 = 0</code>.</div>
+    <p>Three things happen to a segment, and each is simple in this language:</p>
+    <ul>
+      <li><b>A pass</b> (the head sweeps through without turning): every 0 spreads to the word three cells left, and two 0s that meet cancel. That is <code>T &rarr; (1 + v)·T</code>. Lean: <code>pass_seg</code>.</li>
+      <li><b>A turn at the segment's left wall</b>: the bottom 0 is deleted. The polynomial is cut short.</li>
+      <li><b>A turn at its right wall</b>: a pass, then the top 0 is deleted and the segment is read again from its next 0. This is the only move that brings in a new low-order coefficient.</li>
+    </ul>
+    <p>Multiplying by <code>1 + v</code> again and again builds Pascal's triangle mod 2: <code>(1 + v)<sup>k</sup></code> has a 1 at <code>v<sup>j</sup></code> exactly when <code>C(k, j)</code> is odd. The segment that halts the machine is all <code>110</code> words, which is <code>1 + v + v<sup>2</sup> + … + v<sup>n</sup></code>.</p>
+  </div>
+</section>
+
+<section id="lab">
+  <span class="eyebrow">2 · Interactive</span>
+  <h2>Step through passes and turns</h2>
+  <div class="col"><p>Click a word to flip it between <code>111</code> and <code>110</code>. The tape runs left to right as on the machine, so the top 0 (<code>j = 0</code>) is on the right. Blue words are <code>110</code>. The green underline marks the depth: the words that agree with a row of Pascal's triangle. It starts with a single 0 at the top, <code>T = 1</code>: press <b>Pass</b> and Pascal's triangle grows row by row, until after 15 passes all 16 words are <code>110</code>. Then press <b>Random segment</b> for a typical one: passes scramble it but the depth stays put. Only the turn buttons change it.</p></div>
+  <div class="panel lab" id="labPanel">
+    <div class="controls">
+      <label class="small">Words <select id="labN"></select></label>
+      <button id="labRand">Random segment</button>
+      <button id="labRow">Pascal row</button>
+      <label class="small">s = <input type="text" id="labS" value="5" style="width:4em" aria-label="Pascal row number"></label>
+      <button id="labOne">Top 0 only</button>
+      <button id="labAll">All 110</button>
+    </div>
+    <div class="controls" style="margin-top:10px">
+      <button class="primary" id="labPass">Pass &times;(1+v)</button>
+      <button id="labPass8">8 passes</button>
+      <button id="labL">Turn at left wall</button>
+      <button id="labR">Turn at right wall</button>
+      <button id="labUndo">Undo</button>
+    </div>
+    <div class="cur" style="margin-top:16px;overflow-x:auto;padding-bottom:20px"><div class="words" id="labCur"></div></div>
+    <div class="cellsline" id="labCells"></div>
+    <div class="poly" id="labPoly"></div>
+    <div class="readout" id="labRead"></div>
+    <div id="labFlag" style="margin:6px 0"></div>
+    <div class="hist-wrap" id="labHist" aria-label="History of the segment, newest row at the bottom"></div>
+    <p class="cap">History, newest row at the bottom. Each row is the segment after the move named on its left; the number on the right is its depth. Rows have the same length here, as in <code>lean/Depth.lean</code>: the model follows the segment's first <code>n + 1</code> words.</p>
+  </div>
+</section>
+
+<section id="depth">
+  <span class="eyebrow">3 · The measure</span>
+  <h2>Measuring the depth</h2>
+  <div class="col">
+    <p>The powers <code>(1 + v)<sup>s</sup></code> form a group, and a pass multiplies by one of its members. So a pass never changes which <em>coset</em> of that group the segment lies in. The depth records how much of the segment looks like a group member:</p>
+    <div class="mathbox"><b>depth(T)</b> = the largest <code>m</code> such that <code>T mod v<sup>m</sup></code> equals <code>(1 + v)<sup>s</sup> mod v<sup>m</sup></code> for some <code>s</code>. It is <b>full</b> when <code>m = n + 1</code>, the whole segment.</div>
+    <p>There is a fast way to compute it, because <code>(1 + v)<sup>2<sup>i</sup></sup> = 1 + v<sup>2<sup>i</sup></sup></code> mod 2. Walk up the coefficients from <code>j = 1</code>. A 1 at a power-of-2 index <code>k</code> can be cleared by dividing by <code>1 + v<sup>k</sup></code> without touching anything below <code>k</code>. A 1 at any other index cannot be cleared by any member of the group that leaves the lower coefficients alone, so the depth stops there. Below is the walk for the segment in the lab above.</p>
+  </div>
+  <div class="panel peel" id="peel"></div>
+  <div class="col">
+    <p>Two consequences can be read straight off the walk. The depth is never a power of 2 unless it is full (<code>depth_not_pow2</code>). And if the coefficients were fair coins, every index that is not a power of 2 would stop the walk with probability 1/2: <code>P(depth = 3) = 1/2</code>, <code>P(5) = 1/4</code>, <code>P(6) = 1/8</code>, <code>P(7) = 1/16</code>, then <code>9, 10, …</code>, skipping 4, 8, 16, 32.</p>
+  </div>
+</section>
+
+<section id="lone">
+  <span class="eyebrow">4 · The argument</span>
+  <h2>Why a lone 1 needs full depth</h2>
+  <div class="col">
+    <p>The machine halts only through a lone 1 (<code>0 1 0</code>) that the right sweep meets in token mode, with <code>110</code> words after it up to a 0 (<code>lean/Token.lean</code>, <code>tok_halt</code>). The <a href="explainer.html">main explainer</a> shows both ends of the tape are closed systems, so the lone 1 has to come from the bulk. A bulk lone 1 is born only at a turn whose segment is all <code>110</code> words and has a <code>111</code> wall on its left (a "PRE" trip). There were 5 of those in the run, the last at round trip 3,403, all within 94 cells of the right end.</p>
+    <p>All <code>110</code> is <code>1 + v + … + v<sup>n</sup> = (1 + v)<sup>&minus;1</sup></code> mod <code>v<sup>n+1</sup></code>, a member of the group. Passes keep the coset, so passes can only reach it from a segment that was already a group member along its whole length:</p>
+    <div class="claim k"><p><span class="ev k">Kernel</span> <b>Some number of passes makes the segment all <code>110</code> if and only if its depth is full</b>, and then fewer than <code>2<sup>b</sup></code> passes do it, where <code>2<sup>b</sup> &ge; n + 1</code>.</p><p class="where"><code>reach_full</code>, <code>reach_full_bounded</code> in <code>lean/Depth.lean</code>; the same Pascal-row statement for the defect gap is <code>pascal_reach</code> in <code>lean/Gaps.lean</code>.</p></div>
+    <div class="claim k"><p><span class="ev k">Kernel</span> <b>Passes keep the depth, and a left-wall turn only cuts it:</b> after any mix of passes and cuts the depth is the smaller of the starting depth and the current length.</p><p class="where"><code>inG_mz</code>, <code>depth_pass</code>, <code>depth_cut</code>, <code>depth_run</code>, <code>full_run</code>.</p></div>
+    <div class="claim k"><p><span class="ev k">Kernel</span> <b>A right-wall turn gives a fresh depth:</b> it re-reads the segment from a new top, and two segments that agree on everything the old depth saw can come out with different depths.</p><p class="where"><code>rturn_fresh</code>.</p></div>
+    <p>So the only routes to a birth are: a right-wall turn that happens to produce a full-depth segment, or left-wall turns that cut a segment down to its depth. In the bulk, segments are hundreds of words long and the depth is a few words, so both would need a long run of lucky coefficients. Nothing local forbids that, which is why the machine is still open.</p>
+    <div class="claim o"><p><span class="ev o">Open</span> <b>At every turn in the bulk, the segment's depth stays below its length.</b> This one statement would rule out every bulk birth, and with the two closed ends, every halt. The cell-level step "a birth needs an all-110 segment at a turn" is checked in every trip of the run but is not yet a Lean theorem.</p></div>
+  </div>
+</section>
+
+<section id="check">
+  <span class="eyebrow">5 · Interactive</span>
+  <h2>Check every segment yourself</h2>
+  <div class="col"><p>This runs the three facts on every segment of a given length in your browser, the same check as <code>py/pascal_depth.py</code>. For each segment it checks that a pass keeps the depth, and that some number of passes below <code>2<sup>b</sup></code> makes it all <code>110</code> exactly when the depth is full.</p></div>
+  <div class="panel">
+    <div class="controls"><label class="small">Up to <select id="chkN"></select> words</label><button class="primary" id="chkGo">Check</button></div>
+    <div class="tw"><table id="chkTab"><thead><tr><th>words</th><th>segments</th><th>pass keeps depth</th><th>full depth</th><th>reach all 110</th><th>depth counts</th></tr></thead><tbody></tbody></table></div>
+    <p class="cap">Full depth is rare: <code>2<sup>b</sup></code> of the <code>2<sup>n</sup></code> segments of <code>n + 1</code> words, where <code>2<sup>b</sup></code> is the first power of 2 at least <code>n + 1</code>.</p>
+  </div>
+</section>
+
+<section id="run">
+  <span class="eyebrow">6 · Data</span>
+  <h2>Depth in the real run</h2>
+  <div class="col"><p><code>PD=1 PDALL=1 ./trips 2000000 0</code> (<code>c/trips.c</code>) runs 2&middot;10<sup>6</sup> round trips, 2.1&middot;10<sup>12</sup> steps, and measures the depth of the segment ending at every turn. Turns more than 12,000 cells from the right end go into the histogram. Nearer turns are inside the right-end window that <code>c/rend_orbit.c</code> follows exactly.</p></div>
+  <div class="panel chart">
+    <h3 style="margin-top:0">Bulk turns by depth (log scale)</h3>
+    <div id="histChart"></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>observed, 1,059,006 turns</span><span><i style="background:var(--head);height:3px"></i>random series: halves at every index that is not a power of 2</span></div>
+    <div class="tw"><table id="histTab"></table></div>
+  </div>
+  <div class="col">
+    <p>The fit is close everywhere: depth 3 holds 50.02% of turns against 50% for coin flips, and the counts keep halving out to depth 23. Powers of 2 never occur, as <code>depth_not_pow2</code> says. The deepest turn reached 27. The segments there are at least 823 words long, so the depth is never within 820 words of full.</p>
+  </div>
+  <div class="panel chart">
+    <h3 style="margin-top:0">Where full depth does happen</h3>
+    <div id="fullChart"></div>
+    <p class="cap">Every turn in the run whose segment had full depth and at least 4 words: 155 turns, plotted by round trip (log scale) and distance of the turn from the right end. All lie within 356 cells of the end. After round trip 37,426 every one sits at 24, 66 or 116 cells, recurring with the right end's cycle. None comes anywhere near the 12,000 cells where the bulk histogram starts.</p>
+  </div>
+</section>
+
+<section id="group">
+  <span class="eyebrow">7 · Six more machines</span>
+  <h2>The rule-102 group: same algebra, different danger</h2>
+  <div class="col">
+    <p>Six other holdouts run the same XOR rule in their bulk, written in 4-cell letters <code>s = 0111</code>, <code>c = 1111</code>:</p>
+    <ul class="mono small" style="line-height:1.8">
+      <li><a href="../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/explainer.html">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</a></li>
+      <li><a href="../1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE/explainer.html">1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE</a></li>
+      <li><a href="../1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE/explainer.html">1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE</a></li>
+      <li><a href="../1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---/explainer.html">1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---</a></li>
+      <li><a href="../1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---/explainer.html">1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---</a></li>
+      <li><a href="../1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---/explainer.html">1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---</a></li>
+    </ul>
+    <p>There the round trip replaces the letter word by its running XOR (<code>lean/Sweep.lean</code>, <code>lean/Bulk.lean</code> in the first machine's folder). Read from the left end with <code>z = 1</code> for <code>s</code>, that is <code>W &rarr; W / (1 + v)</code>: rule 102 run backwards. Division by <code>1 + v</code> is multiplication by another group member, so in the bulk the depth is kept again. The difference is the anchor. Information flows rightwards from a fixed left end, so there is one long word per machine instead of many segments, and the left end's short cycle rewrites its first letters every round trip, which moves the depth between a few small values.</p>
+  </div>
+  <div class="panel">
+    <h3 style="margin-top:0">Depth of the whole letter word, at every round trip to 2&middot;10<sup>7</sup> steps</h3>
+    <div class="tw"><table id="grpTab"><thead><tr><th>machine</th><th>round trips</th><th>letters, last trip</th><th>depth 3</th><th>depth 5</th><th>depth 6</th><th>depth 7</th></tr></thead><tbody></tbody></table></div>
+    <p class="cap">Measured with the letter reader of <code>py/ca_check.py</code> (word from the first group start up to the right-end layer, about 1,250 to 1,300 letters at the end of the run). Every round trip of all six machines has depth 3, 5, 6 or 7, alternating with the left end's cycle.</p>
+  </div>
+  <div class="col">
+    <p>So in the group the depth is tiny, but it does not decide anything. A halt in these machines needs the token <code>1_0</code> born at the right end to meet a "fuse": an even group of size 2 mod 4 followed by a run of groups of size 3 mod 4. Those sizes are a different reading of the tape from the letter word's bits, and the end-layer thread found that fuse runs grow without a bound visible from depth: up to 7 groups by search depth 40 (<code>rule102-endlayer</code> notes, 7 December). The open piece there is a rule for what the bulk can deliver to the end zone.</p>
+    <p><b>The Lean depth facts are machine-free.</b> Everything in <code>lean/Depth.lean</code> except <code>pass_seg</code> is about series over GF(2). A rule-102 machine that proves its own <code>pass_seg</code> can reuse them unchanged.</p>
+    <div class="claim o"><p><span class="ev o">Open</span> <b>A bulk-side rule for the rule-102 end layer.</b> The depth is kept in the bulk, but no one has linked it to the fuse sizes that a halt needs.</p></div>
+  </div>
+</section>
+
+<section id="ledger">
+  <span class="eyebrow">8 · Summary</span>
+  <h2>What is proved, and what is not</h2>
+  <div class="col">
+    <div class="claim k"><p><span class="ev k">Kernel</span> One round trip is <code>c'[p] = 1 xor c[p] xor c[p+3]</code> up to the first <code>00</code>, for every tape with no lone 1 before it.</p><p class="where"><code>lean/Trip.lean</code>, <code>trip</code></p></div>
+    <div class="claim k"><p><span class="ev k">Kernel</span> On a segment that is a pass times <code>1 + v</code>; passes keep the depth; cuts only truncate it; a right-wall turn re-reads it; full depth is exactly reachability of all <code>110</code>; a short depth is never a power of 2.</p><p class="where"><code>lean/Depth.lean</code>: <code>pass_seg</code>, <code>depth_pass</code>, <code>depth_run</code>, <code>rturn_fresh</code>, <code>reach_full</code>, <code>depth_not_pow2</code></p></div>
+    <div class="claim c"><p><span class="ev c">Computed</span> The same facts, exhaustively for every segment up to 14 words (32,766 segments).</p><p class="where"><code>py/pascal_depth.py</code></p></div>
+    <div class="claim c"><p><span class="ev c">Computed</span> 1,059,006 bulk turns in 2&middot;10<sup>6</sup> round trips: largest depth 27, smallest margin 820; full depth only within 356 cells of the right end.</p><p class="where"><code>PD=1 PDALL=1 ./trips 2000000 0</code> (<code>c/trips.c</code>)</p></div>
+    <div class="claim h"><p><span class="ev h">Heuristic</span> Bulk depths are distributed like those of random series, so a full-depth bulk turn has odds around <code>2<sup>&minus;820</sup></code> per turn and less as segments grow. That makes the machine a probabilistic non-halter, not a proved one.</p></div>
+    <div class="claim o"><p><span class="ev o">Open</span> Depth below length at every bulk turn, forever. And, in Lean, the step from a birth to an all-110 segment at a turn.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Run it</h2>
+<pre>M=holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB
+python3 $M/py/pascal_depth.py 14                    # the three facts, every segment up to 14 words
+gcc -O3 -o trips $M/c/trips.c
+PD=1 PDALL=1 ./trips 2000000 0                      # the histogram above (about 7 minutes)
+. /etc/profile.d/lean.sh &amp;&amp; $M/lean/check.sh        # Depth.lean and the rest, kernel only</pre>
+  <footer class="foot">Part of the <a href="../index.html">holdouts explorer</a>. See also the <a href="explainer.html">full explainer</a> and <a href="proof-status.html">proof status</a> for this machine, and the <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/README.md">README</a>.</footer>
+</section>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+/* ---- algebra: a segment is an array t[0..n], t[0]=1 ---- */
+/* divide by (1+v^k): R[i] ^= R'[i-k] where R' is the already-divided series, so go upward */
+function depth(t){var R=t.slice(),n=R.length;for(var k=1;k<n;k++){if(R[k]){if((k&(k-1))===0){for(var i=k;i<n;i++)R[i]^=R[i-k];}else return k;}}return n;}
+function depthStepsUp(t){var R=t.slice(),n=R.length,steps=[{k:0,R:R.slice(),act:"start"}];
+  for(var k=1;k<n;k++){ if(R[k]){ if((k&(k-1))===0){ for(var i=k;i<n;i++) R[i]^=R[i-k]; steps.push({k:k,R:R.slice(),act:"div"}); } else { steps.push({k:k,R:R.slice(),act:"stop"}); return {d:k,steps:steps}; } } }
+  return {d:n,steps:steps};}
+function mul(t){var u=t.slice();for(var i=t.length-1;i>0;i--)u[i]=t[i]^t[i-1];return u;}
+function allOnes(t){for(var i=0;i<t.length;i++)if(!t[i])return false;return true;}
+function pascalRow(s,n){var r=[];for(var j=0;j<n;j++)r.push(((j&s)===j)?1:0);return r;}
+function polyStr(t){var p=[];for(var j=0;j<t.length;j++)if(t[j])p.push(j===0?"1":j===1?"v":"v^"+j);return p.join(" + ")||"0";}
+/* ---- lab ---- */
+var seg=[],hist=[],undo=[],N=16;
+var sel=$("labN");for(var n=4;n<=28;n++){var o=el("option",null,n);o.value=n;if(n===16)o.selected=true;sel.appendChild(o);}
+function rnd(n){var t=[1];for(var j=1;j<n;j++)t.push(Math.random()<.5?1:0);t[n-1]=1;return t;}
+function setSeg(t,label){seg=t;hist=[{t:t.slice(),lbl:label}];undo=[];render();}
+function push(t,label,turn){undo.push({seg:seg,hist:hist.slice()});seg=t;hist.push({t:t.slice(),lbl:label,turn:turn});render();}
+function wordsRow(t,d,opts){var box=el("div","words");var off=(opts&&opts.pad)||0;
+  for(var p=0;p<off;p++){var g=el("div","w gone");g.style.visibility="hidden";box.appendChild(g);}
+  for(var i=t.length-1;i>=0;i--){var w=el("div","w"+(t[i]?" y":"")+(i<d?" in":""));w.title="word "+i+": "+(t[i]?"110":"111");
+    if(opts&&opts.cur){var s=el("span",null,i);w.appendChild(s);if(i===0)w.classList.add("fixed");else{(function(j){w.addEventListener("click",function(){var u=seg.slice();u[j]^=1;push(u,"flip word "+j);});})(i);}}
+    if(opts&&opts.stop===i)w.classList.add("stop");
+    box.appendChild(w);}
+  return box;}
+function render(){var t=seg,n=t.length,d=depth(t);
+  var cur=$("labCur");cur.innerHTML="";var r=wordsRow(t,d,{cur:true});while(r.firstChild)cur.appendChild(r.firstChild);
+  var cells="";for(var i=n-1;i>=0;i--)cells+=(t[i]?"<b>110</b>":"111")+" ";
+  $("labCells").innerHTML="cells, left to right: "+cells+"<span class=small>&larr; top 0 on the right</span>";
+  $("labPoly").textContent="T(v) = "+polyStr(t);
+  $("labRead").innerHTML="<span>length <b>"+n+"</b> words</span><span>depth <b>"+d+"</b>"+(d===n?" (full)":"")+"</span><span>margin <b>"+(n-d)+"</b></span><span>passes so far <b>"+hist.filter(function(h){return /^pass/.test(h.lbl);}).length+"</b></span>";
+  var f=$("labFlag");
+  if(n>1&&allOnes(t)) f.innerHTML='<span class="flag bad">All 110 words. At a turn, with a 111 wall on its left, this is where a lone 1 is born (a PRE trip).</span>';
+  else if(d===n) f.innerHTML='<span class="flag bad">Full depth: some number of passes below '+(1<<Math.max(1,Math.ceil(Math.log2(n))))+' makes this segment all 110.</span>';
+  else f.innerHTML='<span class="flag ok">Depth '+d+' &lt; length '+n+': no number of passes can make this segment all 110.</span>';
+  var H=$("labHist");H.innerHTML="";var maxn=0;hist.forEach(function(h){if(h.t.length>maxn)maxn=h.t.length;});
+  hist.forEach(function(h){var row=el("div","row");var l=el("div","lbl"+(h.turn?" turn":""),h.lbl);row.appendChild(l);var dd=depth(h.t);
+    row.appendChild(wordsRow(h.t,dd,{pad:maxn-h.t.length}));row.appendChild(el("div","dd","d="+dd+(dd===h.t.length?" full":"")));H.appendChild(row);});
+  H.scrollTop=H.scrollHeight;
+  $("labUndo").disabled=!undo.length;
+  renderPeel();}
+function renderPeel(){var P=$("peel");P.innerHTML="";var r=depthStepsUp(seg);
+  r.steps.forEach(function(s){var row=el("div","row");var txt=s.act==="start"?"segment T":s.act==="div"?"÷ (1 + v^"+s.k+")  clears index "+s.k:"index "+s.k+" is 1: stop";
+    row.appendChild(el("div","lbl",txt));row.appendChild(wordsRow(s.R,s.act==="stop"?s.k:(s.act==="div"?s.k+1:1),{stop:s.act==="stop"?s.k:undefined}));P.appendChild(row);});
+  var last=r.steps[r.steps.length-1];
+  P.appendChild(el("p","small",r.d===seg.length?("Every 1 above index 0 sat at a power of 2 and was cleared: the segment is a row of Pascal's triangle along its whole length. Depth "+r.d+" = full."):("Index "+last.k+" is not a power of 2, so no power of (1 + v) matches the segment past index "+(last.k-1)+". Depth "+r.d+".")));}
+sel.addEventListener("change",function(){N=+sel.value;setSeg(rnd(N),"random");});
+$("labRand").addEventListener("click",function(){setSeg(rnd(N),"random");});
+$("labRow").addEventListener("click",function(){var s=parseInt($("labS").value,10)||0;var t=pascalRow(s,N);setSeg(t,"Pascal row "+s);});
+$("labOne").addEventListener("click",function(){var t=[1];for(var j=1;j<N;j++)t.push(0);setSeg(t,"top 0 only");});
+$("labAll").addEventListener("click",function(){var t=[];for(var j=0;j<N;j++)t.push(1);setSeg(t,"all 110");});
+$("labPass").addEventListener("click",function(){push(mul(seg),"pass");});
+$("labPass8").addEventListener("click",function(){var t=seg;undo.push({seg:seg,hist:hist.slice()});for(var k=0;k<8;k++){t=mul(t);hist.push({t:t.slice(),lbl:"pass"});}seg=t;render();});
+$("labL").addEventListener("click",function(){var t=seg.slice();if(t.length<=1)return;t.pop();while(t.length>1&&!t[t.length-1])t.pop();push(t,"left-wall turn",true);});
+$("labR").addEventListener("click",function(){var u=mul(seg);var j=1;while(j<u.length&&!u[j])j++;
+  if(j>=u.length){var t=[1];push(t,"birth: one 0 left",true);return;}
+  var t=u.slice(j);for(var k=t.length;k<seg.length;k++)t.push(Math.random()<.5?1:0);t[t.length-1]=1;push(t,"right-wall turn",true);});
+$("labUndo").addEventListener("click",function(){if(!undo.length)return;var u=undo.pop();seg=u.seg;hist=u.hist;render();});
+(function(){var t=[1];for(var j=1;j<N;j++)t.push(0);setSeg(t,"top 0 only");})();
+/* ---- exhaustive check ---- */
+var cs=$("chkN");for(var m=4;m<=16;m++){var o2=el("option",null,m);o2.value=m;if(m===12)o2.selected=true;cs.appendChild(o2);}
+$("chkGo").addEventListener("click",function(){var tb=$("chkTab").tBodies[0];tb.innerHTML="";var maxN=+cs.value,n1=1;
+  function step(){if(n1>maxN)return;var b=Math.max(1,Math.ceil(Math.log2(n1))),P=1<<b,tot=0,keep=0,full=0,reachEq=0,cnt={};
+    for(var bits=0;bits<(1<<(n1-1));bits++){var t=[1];for(var j=1;j<n1;j++)t.push((bits>>(j-1))&1);var d=depth(t);cnt[d]=(cnt[d]||0)+1;tot++;
+      if(depth(mul(t))===d)keep++; var u=t,reach=false;for(var k=0;k<P;k++){if(allOnes(u)){reach=true;break;}u=mul(u);} if(reach===(d===n1))reachEq++; if(d===n1)full++;}
+    var tr=el("tr");[n1,tot,keep===tot?"all "+keep:keep+" of "+tot,full,reachEq===tot?"iff full depth":"FAILS",Object.keys(cnt).map(function(k){return k+":"+cnt[k];}).join(" ")].forEach(function(x){tr.appendChild(el("td",null,x));});
+    tb.appendChild(tr);n1++;setTimeout(step,0);}
+  step();});
+/* ---- real-run histogram ---- */
+var H2={3:529759,5:264467,6:132251,7:66072,9:33280,10:16594,11:8227,12:4235,13:2032,14:1082,15:490,17:255,18:129,19:62,20:36,21:15,22:14,23:3,24:2,27:1};
+var TOT=1059006;
+function pred(d){if((d&(d-1))===0)return 0;var c=0;for(var k=3;k<=d;k++)if(k&(k-1))c++;return TOT*Math.pow(2,-c);}
+var NS="http://www.w3.org/2000/svg";
+function sv(tag,attrs,txt){var e=document.createElementNS(NS,tag);for(var a in attrs)e.setAttribute(a,attrs[a]);if(txt!=null)e.textContent=txt;return e;}
+(function(){var W=760,Hh=300,ml=56,mr=10,mt=10,mb=34,ds=[];for(var d=2;d<=28;d++)ds.push(d);
+  var svg=sv("svg",{viewBox:"0 0 "+W+" "+Hh,role:"img","aria-label":"Histogram of Pascal depth at bulk turns, observed against a random-series prediction"});
+  var lmax=6,y=function(v){return mt+(Hh-mt-mb)*(1-Math.log10(Math.max(v,1))/lmax);},bw=(W-ml-mr)/ds.length;
+  for(var e=0;e<=lmax;e++){svg.appendChild(sv("line",{x1:ml,x2:W-mr,y1:y(Math.pow(10,e)),y2:y(Math.pow(10,e)),"class":"grid"}));svg.appendChild(sv("text",{x:ml-6,y:y(Math.pow(10,e))+4,"text-anchor":"end"},e===0?"1":"10^"+e));}
+  var pts=[];
+  ds.forEach(function(d,i){var x=ml+i*bw;var v=H2[d]||0;
+    if(v){var r=sv("rect",{x:x+2,y:y(v),width:bw-4,height:y(1)-y(v),"class":"bar"});r.appendChild(sv("title",{},"depth "+d+": "+v.toLocaleString()+" turns (random series: "+Math.round(pred(d)).toLocaleString()+")"));svg.appendChild(r);}
+    var p=pred(d);if(p>=0.5)pts.push([x+bw/2,y(p)]);
+    svg.appendChild(sv("text",{x:x+bw/2,y:Hh-mb+14,"text-anchor":"middle"},d));});
+  var path="";var prevx=null;pts.forEach(function(q){path+=(path?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1);});
+  svg.appendChild(sv("path",{d:path,"class":"pred"}));
+  svg.appendChild(sv("text",{x:(W+ml)/2,y:Hh-4,"text-anchor":"middle"},"Pascal depth of the segment at the turn"));
+  $("histChart").appendChild(svg);
+  var tab=$("histTab"),hr=el("tr");hr.appendChild(el("th",null,"depth"));var r1=el("tr");r1.appendChild(el("th",null,"observed"));var r2=el("tr");r2.appendChild(el("th",null,"random series"));
+  Object.keys(H2).forEach(function(k){hr.appendChild(el("th",null,k));r1.appendChild(el("td",null,H2[k].toLocaleString()));r2.appendChild(el("td",null,Math.round(pred(+k)).toLocaleString()));});
+  tab.appendChild(hr);tab.appendChild(r1);tab.appendChild(r2);})();
+/* ---- full-depth turns near the end ---- */
+var FULL=[[92,4,37],[108,4,24],[110,5,37],[123,4,24],[155,4,24],[174,4,50],[176,4,24],[197,4,24],[221,4,24],[252,4,24],[266,6,53],[296,4,24],[313,5,78],[332,5,99],[336,4,66],[347,4,24],[382,7,91],[413,4,24],[419,7,104],[448,4,97],[457,6,115],[502,4,24],[519,5,138],[590,4,24],[602,5,144],[604,4,69],[624,8,175],[665,5,66],[694,4,24],[730,7,107],[806,5,66],[824,5,82],[865,4,24],[866,5,101],[944,6,285],[973,8,301],[1008,5,66],[1047,4,24],[1260,5,66],[1264,7,194],[1330,4,24],[1396,5,116],[1582,5,66],[1592,5,104],[1600,7,82],[1658,4,24],[1738,9,169],[1822,6,105],[1891,5,66],[1904,8,129],[1958,4,24],[2122,5,66],[2138,4,138],[2159,4,82],[2200,4,24],[2389,5,66],[2489,4,24],[2608,4,116],[2747,5,66],[2805,4,24],[3116,4,24],[3278,5,66],[3344,4,24],[3403,8,94],[3518,5,66],[3608,4,24],[3679,6,94],[3870,4,116],[4094,5,66],[4161,4,24],[4360,5,66],[4461,4,24],[4640,6,122],[4768,5,66],[4805,9,116],[4855,5,144],[4900,4,24],[5302,5,66],[5420,5,116],[5483,4,24],[5762,6,147],[5840,6,127],[5879,5,66],[6014,5,116],[6017,4,24],[6112,6,169],[6718,5,66],[6791,6,203],[6861,5,116],[6929,4,24],[7280,5,122],[7562,5,66],[7752,5,116],[7834,4,24],[8983,5,66],[9226,5,116],[9309,4,24],[10624,5,66],[10994,5,116],[11111,4,24],[12640,5,66],[13182,5,116],[13454,4,24],[15518,5,66],[15873,5,116],[15900,4,24],[16038,7,138],[17214,4,147],[18250,5,66],[18624,5,116],[19036,4,24],[21809,5,66],[22736,5,116],[22829,4,24],[24971,10,212],[26744,5,66],[27647,5,116],[27893,4,24],[28291,7,212],[29784,5,233],[32680,5,66],[33225,7,356],[33847,5,116],[33909,5,255],[34309,4,24],[37426,7,267],[41267,5,66],[42062,5,116],[42788,4,24],[50019,5,66],[52243,5,116],[53648,4,24],[62039,5,66],[64342,5,116],[65305,4,24],[77378,5,66],[79520,5,116],[81608,4,24],[97437,5,66],[98541,5,116],[101247,4,24],[121628,5,66],[126743,5,116],[128660,4,24],[151922,5,66],[155425,5,116],[159373,4,24],[192695,5,66],[197792,5,116],[201089,4,24],[235435,5,66],[246544,5,116],[253766,4,24],[299303,5,66],[307567,5,116],[311240,4,24],[364990,5,66],[373075,5,116],[385009,4,24],[463332,5,66],[482028,5,116],[495185,4,24],[598301,5,66],[620554,5,116],[630536,4,24],[747647,5,66],[776857,5,116],[787241,4,24],[931443,5,66],[959341,5,116],[979810,4,24],[1155167,5,66],[1192851,5,116],[1219341,4,24],[1468518,5,66],[1502363,5,116],[1536398,4,24],[1855571,5,66],[1907085,5,116],[1932884,4,24]];
+(function(){var W=760,Hh=300,ml=56,mr=10,mt=12,mb=34;
+  var svg=sv("svg",{viewBox:"0 0 "+W+" "+Hh,role:"img","aria-label":"Full-depth turns by round trip and distance from the right end"});
+  var x=function(k){return ml+(W-ml-mr)*Math.log10(k)/Math.log10(2e6);},y=function(c){return mt+(Hh-mt-mb)*(1-c/400);};
+  [0,100,200,300,400].forEach(function(c){svg.appendChild(sv("line",{x1:ml,x2:W-mr,y1:y(c),y2:y(c),"class":"grid"}));svg.appendChild(sv("text",{x:ml-6,y:y(c)+4,"text-anchor":"end"},c));});
+  [10,100,1000,1e4,1e5,1e6].forEach(function(k){svg.appendChild(sv("text",{x:x(k),y:Hh-mb+14,"text-anchor":"middle"},k>=1e4?"10^"+Math.round(Math.log10(k)):k));});
+  svg.appendChild(sv("line",{x1:x(3403),x2:x(3403),y1:mt,y2:Hh-mb,"class":"axis","stroke-dasharray":"4 3"}));
+  svg.appendChild(sv("text",{x:x(3403)-4,y:mt+12,"text-anchor":"end"},"last birth, trip 3,403"));
+  FULL.forEach(function(f){var c=sv("circle",{cx:x(f[0]),cy:y(f[2]),r:2+f[1]*0.45,"class":"pt"});c.appendChild(sv("title",{},"round trip "+f[0].toLocaleString()+": "+f[1]+" words, full depth, "+f[2]+" cells from the right end"));svg.appendChild(c);});
+  svg.appendChild(sv("text",{x:(W+ml)/2,y:Hh-4,"text-anchor":"middle"},"round trip (log scale)"));
+  svg.appendChild(sv("text",{x:14,y:(Hh-mb)/2,transform:"rotate(-90 14 "+((Hh-mb)/2)+")","text-anchor":"middle"},"cells from right end"));
+  $("fullChart").appendChild(svg);})();
+/* ---- rule-102 group ---- */
+var GRP=[["1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---",1317,1289,{3:330,5:659,6:328}],["1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE",1282,1267,{3:640,5:482,7:160}],["1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE",1310,1296,{3:655,5:491,7:164}],["1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---",1290,1263,{3:322,5:646,6:322}],["1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",1277,1252,{3:637,5:480,6:160}],["1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",1304,1279,{3:652,5:490,6:162}]];
+var gb=$("grpTab").tBodies[0];GRP.forEach(function(g){var tr=el("tr");var td=el("td","mono");td.textContent=g[0];td.style.fontSize=".78rem";tr.appendChild(td);tr.appendChild(el("td",null,g[1].toLocaleString()));tr.appendChild(el("td",null,g[2].toLocaleString()));[3,5,6,7].forEach(function(d){tr.appendChild(el("td",null,g[3][d]?g[3][d].toLocaleString():"–"));});gb.appendChild(tr);});
+})();
+</script>
+</body>
+</html>

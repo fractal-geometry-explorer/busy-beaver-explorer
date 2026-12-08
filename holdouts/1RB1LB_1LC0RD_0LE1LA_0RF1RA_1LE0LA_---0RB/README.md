@@ -531,6 +531,7 @@ of: B with 1 under the head, 0 right, 0 two right.
 
 - [`pages/holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/explainer.html`](../../pages/holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/explainer.html)
 - [`pages/holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/proof-status.html`](../../pages/holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/proof-status.html)
+- [`pages/holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/pascal-depth.html`](../../pages/holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/pascal-depth.html): step-through explainer of Pascal depth (segments as GF(2) polynomials, passes as `1 + v`, the real-run depth histogram of `PD=1 PDALL=1 ./trips 2000000 0`, and the rule-102 group)
 
 ## Check
 
