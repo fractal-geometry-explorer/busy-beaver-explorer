@@ -62,8 +62,21 @@ then a long run `c^n` (the counter), and the head at the right end.
    (8 times at steps 13,379,860 to 13,494,513, each extension adding one `b`, that is one entry 0), and a new cycle
    starts with a rightward pass that complements everything again.
 
-The irregular values in the list (a 16 or 18 among 4s and 6s) come from the left end, where runs of 0-entries are
-merged and recoded; that part was not decoded.
+After the last extension (step 13,494,581) the head runs right once over the whole list, one entry at a time (a
+zig-zag of about 175 steps per entry, steps 13,499,470 to 13,506,508), and complements it unchanged: the front
+`0 1 a b^7 a^4 b a^2 ...` becomes `1 0 d^7 c^4 d c^2 ...`, so the 0-entries are not merged or recoded, they stay
+as entries `d` (0 copies of `c`). Then the refill starts at the right end with the last entry, and the next cycle
+runs as above. The values that look irregular (a 16 or 18 among 4s and 6s) are entries of different ages: each
+cycle adds 2 to every entry, and the left end adds new 0-entries.
+
+**What is proved in Lean (7 December 2026).** The refill (`lean/Refill.lean`) and one whole conveyor step
+(`conveyor_step` in `lean/Trip.lean`, by induction on the list): with the last complemented entry
+`1110 (110)^(2x+1) 11` left of the boundary, an odd front entry, even entries and an odd counter, two round trips
+and the turn between them carry that entry across and return to the same shape. **Not proved yet:** the conveyor
+step when the complemented entry before it is a 0-entry `d` (the lemma needs at least one `110` there), the left
+end extensions, the complementing pass, and the hand-overs between the phases. Those close the cycle map; the
+invariant "front odd, carried entries even, counter odd" that `conveyor_step` preserves is the natural candidate for
+the list invariant that rules out `111` ahead of the head.
 
 **Halt door.** Only A reading 1 halts; A is entered only by E1 → 1RA, and E only by C1 → 0RE. So a halt at step t
 needs, at step t − 2, the head in state **C reading 1 with `1 1` on the two cells to its right**, so a `111` that
@@ -122,9 +135,9 @@ the cycle map.
 
 For T25: the cycle map (refill, conveyor, left end) as Lean rules on lists of runs (the refill is done:
 three rules, `refill_even`, `refill_odd0`, `refill_odd1`, and their composition `refill3`), then an invariant on lists that
-includes "every carried entry is even" and the shape of the left end. The conveyor round trip is the natural first
-rule (README item 1 of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC); the left-end recoding of 0-entries is the part not
-understood. Proving the side invariant "no `111` ahead of the head" is then a corollary that holds for all three start
+includes "every carried entry is even" and the shape of the left end. The conveyor step is now proved
+(`conveyor_step`); what remains is the 0-entry case of that step, the left-end extensions, the complementing pass and
+the hand-overs (section 2). Proving the side invariant "no `111` ahead of the head" is then a corollary that holds for all three start
 states. For T89 and 1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---, the list is not monotone, so an order-based argument
 would need a different potential (for 1RB0LA_0LC0RD the sums x + y of the pairs are the candidate).
 
