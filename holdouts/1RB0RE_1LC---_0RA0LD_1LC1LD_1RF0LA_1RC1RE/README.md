@@ -143,6 +143,7 @@ of: C with 0 under the head, 0 right, 1 two right.
 
 - [`pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/explainer.html`](../../pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/explainer.html)
 - [`pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/proof-status.html`](../../pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/proof-status.html)
+- [`pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/runners-and-walls.html`](../../pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/runners-and-walls.html): runners and walls of the shared table, the resonant row that halts, and the 22 near misses of the three runs, replayed on the machine
 
 ## Check
 

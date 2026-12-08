@@ -110,6 +110,7 @@ of: B with 0 under the head, 0 right, 1 two right.
 
 - [`pages/holdouts/1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/explainer.html`](../../pages/holdouts/1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/explainer.html)
 - [`pages/holdouts/1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/proof-status.html`](../../pages/holdouts/1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/proof-status.html)
+- [`pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/runners-and-walls.html`](../../pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/runners-and-walls.html): runners and walls of the shared table, the resonant row that halts, and the 22 near misses of the three runs, replayed on the machine
 
 ## Check
 

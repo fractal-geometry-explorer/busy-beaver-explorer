@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Runners and walls: what a halt needs / 1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE and its two kin</title>
+<meta name="description" content="Runs the table shared by three six-state holdouts in the browser and draws its runners and walls: how a runner freezes, the resonant row that halts after 11,437 steps, and the 22 near misses of the real runs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --sunk:#eceef2; --line:#d9dce3; --line-strong:#b9bec9;
+  --fg:#14171d; --fg2:#4a505c; --muted:#7a808c; --accent:#2350a8; --accent-soft:#e3eaf8;
+  --kernel:#1c7a4d; --kernel-bg:#e2f3ea; --computed:#9a6400; --computed-bg:#fbf0d9; --open:#b3363a; --open-bg:#f8e3e3;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* particle colours (read by the canvas too) */
+  --p-bg1:#dfe2e9; --p-bg0:#f5f6f8; --p-gad:#1c7a4d; --p-w1:#5b8def; --p-w5:#1f3f99; --p-run:#f0901f;
+  --p-f0:#d3203b; --p-f4:#a63b0c; --p-ww:#7a4fb5; --p-oth:#555b66; --p-empty:#ffffff; --p-watch:#d3203b;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#11141a; --surface:#181c24; --sunk:#0d1015; --line:#2a303b; --line-strong:#3c4452;
+  --fg:#e9ecf2; --fg2:#b4bac6; --muted:#858c99; --accent:#8fb0f0; --accent-soft:#1d2a44;
+  --kernel:#5cc893; --kernel-bg:#14301f; --computed:#e7b453; --computed-bg:#33280f; --open:#f08488; --open-bg:#3a1c1e;
+  --p-bg1:#2a303b; --p-bg0:#181c24; --p-gad:#4fbf86; --p-w1:#6f9cf5; --p-w5:#3557c4; --p-run:#f5a54a;
+  --p-f0:#ff4d63; --p-f4:#d0632c; --p-ww:#b99cf0; --p-oth:#9aa1ad; --p-empty:#11141a; --p-watch:#ff4d63;
+  color-scheme:dark; } }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.62 var(--body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 64px}
+.wrap{max-width:1080px;margin:0 auto}
+.col{max-width:70ch}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(1.9rem,4.6vw,3rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:700;margin-bottom:.6rem}
+h3{font-size:1.1rem;font-weight:700;margin:1.3rem 0 .4rem}
+p{margin:.65rem 0}
+a{color:var(--accent);overflow-wrap:anywhere}
+code,.mono{font-family:var(--mono);font-size:.86em}
+code{background:var(--sunk);padding:.08em .32em;border-radius:4px;overflow-wrap:anywhere}
+pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius:8px;padding:12px;overflow-x:auto;line-height:1.5;margin:.8rem 0}
+section{padding-block:40px 8px;border-top:1px solid var(--line)}
+.eyebrow{font:600 .74rem/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.7rem;display:block}
+.lede{font-size:1.12rem;color:var(--fg2)}
+.small{font-size:.88rem;color:var(--fg2)}
+header.hero{padding-block:44px 26px}
+.crumb{font-size:.88rem;color:var(--muted);margin:0 0 16px}
+.ids{font-family:var(--mono);font-size:clamp(.74rem,2vw,.92rem);color:var(--fg2);word-break:break-all;margin:.9rem 0 0;padding-left:1.1em}
+.ids li{margin:.15rem 0}
+.ev{display:inline-flex;align-items:center;gap:.35em;font:600 .72rem/1 var(--body);letter-spacing:.04em;text-transform:uppercase;
+  padding:.32em .55em;border-radius:999px;white-space:nowrap;vertical-align:.12em}
+.ev.k{color:var(--kernel);background:var(--kernel-bg)} .ev.k::before{content:"\25C6"}
+.ev.c{color:var(--computed);background:var(--computed-bg)} .ev.c::before{content:"\25B2"}
+.ev.o{color:var(--open);background:var(--open-bg)} .ev.o::before{content:"?"}
+nav.toc{margin-top:22px;display:flex;flex-wrap:wrap;gap:6px}
+nav.toc a{font-size:.84rem;text-decoration:none;color:var(--fg2);border:1px solid var(--line);border-radius:999px;padding:.25em .7em;background:var(--surface)}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:20px 0}
+button,select{font:500 .9rem var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:.42em .75em}
+button{cursor:pointer} button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls label{font-size:.86rem;color:var(--fg2);display:inline-flex;gap:6px;align-items:center}
+.controls .sep{flex:0 0 1px;align-self:stretch;background:var(--line);margin:0 4px}
+#scenario{max-width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem;color:var(--fg2);margin:10px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line-strong)}
+.stage{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.stage div{font:600 .8rem/1.2 var(--body);padding:.4em .7em;border-radius:999px;border:1px solid var(--line-strong);color:var(--muted);background:var(--surface)}
+.stage div b{font-family:var(--mono)}
+.stage div.on{background:var(--p-f0);border-color:var(--p-f0);color:#fff}
+.stage div.reached{border-color:var(--p-f0);color:var(--p-f0)}
+.stage div.on b,.stage div.reached b{color:inherit}
+.viewer{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
+.canvasbox{position:relative;max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--p-empty)}
+canvas{display:block}
+.axis{display:flex;justify-content:space-between;font:500 .74rem/1 var(--mono);color:var(--muted);margin-top:4px}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.status div{background:var(--sunk);border-radius:8px;padding:8px 10px;font-size:.8rem;color:var(--fg2)}
+.status b{display:block;font:600 1.02rem/1.25 var(--mono);color:var(--fg)}
+.line{font-family:var(--mono);font-size:.78rem;background:var(--sunk);border-radius:8px;padding:8px 10px;white-space:pre;overflow-x:auto;margin-top:10px}
+.log{font-family:var(--mono);font-size:.76rem;max-height:13em;overflow:auto;white-space:pre;border-top:1px solid var(--line);margin-top:10px;padding-top:8px;color:var(--fg2)}
+.check{font-size:.86rem;margin-top:8px}
+.check.ok{color:var(--kernel)} .check.bad{color:var(--open)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+th{font-weight:600;color:var(--fg2);font-size:.8rem}
+td.num{text-align:right;font-family:var(--mono);font-size:.82rem;white-space:nowrap}
+tr.grp td{background:var(--sunk);font-family:var(--mono);font-size:.78rem;word-break:break-all;color:var(--fg)}
+tr.hl td{background:var(--accent-soft)}
+td button{font-size:.78rem;padding:.25em .6em}
+.bar{display:block;width:180px;height:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card h3{margin-top:0}
+@media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <p class="crumb"><a href="../index.html">Holdouts</a> / <a href="explainer.html">1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE</a> / runners and walls</p>
+  <span class="eyebrow">Three holdouts, one table</span>
+  <h1>Runners and walls: what a halt needs</h1>
+  <p class="lede col">Three six-state holdouts run one table from three different start states. On their tapes, <b>runners</b> move right, <b>walls</b> drift left, and every time a wall reaches the left end a new runner is born and the old one <b>freezes</b> where it stands. A halt needs four runners in a row to freeze at the same place. This page runs the machine in your browser and shows a row of walls that does exactly that, next to the 22 times the real runs got halfway there.</p>
+  <ul class="ids">
+    <li>1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE (the table below, started in A)</li>
+    <li>1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC (the same table, started in F)</li>
+    <li>1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB--- (the same table mirrored, started in D)</li>
+  </ul>
+  <nav class="toc" aria-label="Sections"><a href="#cast">The cast</a><a href="#player">Watch it</a><a href="#resonance">The resonant row</a><a href="#nearmiss">The 22 near misses</a><a href="#proof">What a proof needs</a><a href="#sources">Sources</a></nav>
+</header>
+
+<section id="cast">
+  <span class="eyebrow">Particles</span>
+  <h2>The cast</h2>
+  <div class="col">
+    <p>Cut the tape into blocks <code>1…1 0</code> and write each block as its number of 1s. Almost every block is a <code>3</code> (the background word <code>1110</code>). The rest are particles:</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3><span class="sw" style="background:var(--p-gad)"></span> The gadget</h3><p class="small">The leftmost block, <code>4</code> when idle. Every sweep starts here: the head runs right to the first runner and comes back.</p></div>
+    <div class="card"><h3><span class="sw" style="background:var(--p-w1)"></span><span class="sw" style="background:var(--p-w5)"></span> Walls <code>1</code>, <code>5</code></h3><p class="small">Left of the first runner, every sweep flips a wall (1 ↔ 5), and every two sweeps it drifts one block left. When a wall reaches the gadget it is absorbed in three sweeps and a new runner is emitted (<code>4 2</code>).</p></div>
+    <div class="card"><h3><span class="sw" style="background:var(--p-run)"></span> Runners <code>2</code></h3><p class="small">The first runner moves one block right per sweep. It passes through a wall in two sweeps (fused as <code>0</code> with a 1-wall, <code>4</code> with a 5-wall) and leaves the wall behind it, flipped. Two runners that meet merge into a 1-wall.</p></div>
+    <div class="card"><h3><span class="sw" style="background:var(--p-f0)"></span> Frozen</h3><p class="small">The head never goes past the first runner, so everything right of it is frozen. When a new runner is born, the old one freezes exactly where it stands, fused or not, until a later runner arrives.</p></div>
+  </div>
+  <div class="col">
+    <p>Lean proves these moves, one sweep each, for every gap size (<code>lean/Cycles.lean</code>, eleven rules) <span class="ev k">Lean, kernel</span>, and that a halt needs the rightward state to read <code>0 0 0 1</code>: two <code>0</code> blocks side by side (<code>halt_needs_pattern</code>) <span class="ev k">Lean, kernel</span>. A <code>0</code> lasts one sweep unless it freezes, so a halt needs frozen <code>0</code>s, built in four steps:</p>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <div class="reached">1 · frozen <b>0</b></div><div class="reached">2 · frozen <b>2 0</b></div><div class="reached">3 · frozen <b>1 0</b></div><div class="reached">4 · frozen <b>0 0</b></div><div class="reached">halt</div>
+  </div>
+  <div class="col">
+    <p class="small">1: a runner freezes fused with a 1-wall. 2: the next runner freezes touching it. 3: the next one merges with that resting runner (2 + 2 → a 1-wall) in the very sweep before an emission, so <code>1 0</code> freezes. 4: the next one fuses with that 1-wall in the sweep before an emission: <code>0 0</code>. The runner after that reads <code>0 0 0 1</code> and the machine halts. Each stage needs an emission to land in one exact sweep.</p>
+  </div>
+</section>
+
+<section id="player">
+  <span class="eyebrow">The machine, running in your browser</span>
+  <h2>Watch it</h2>
+  <div class="col"><p>Each row is one sweep start, top to bottom; each column is one tape cell. Pick a tape: the resonant row, one of the near misses (the real tape of the run, three emissions before the frozen <code>2 0</code>), or the start of a run from blank tape. The page runs the bare Turing machine on it, step by step, and colours each cell by the block it belongs to.</p>
+  <p>How to read it: an orange streak running down and to the right is a runner (one block per sweep); blue blocks sliding down and to the left are walls, alternating light and dark as they flip; a wall that reaches the green gadget is absorbed and a new runner starts at the left edge (a tick ▸ in the left margin marks each emission, red once a frozen <code>2 0</code> is on the tape). Whatever lies right of the first runner does not change: those are the frozen columns.</p></div>
+  <div class="panel">
+    <div class="controls">
+      <label>Tape <select id="scenario"></select></label>
+    </div>
+    <div class="controls" style="margin-top:8px">
+      <button id="play" class="primary">Play</button>
+      <button id="stepRow">+1 sweep</button>
+      <button id="stepEm">To next emission</button>
+      <button id="toEnd">Show all</button>
+      <button id="reset">Restart</button>
+      <span class="sep"></span>
+      <label>Speed <select id="speed"><option value="1">slow</option><option value="4" selected>medium</option><option value="16">fast</option></select></label>
+      <label>Row height <select id="rowh"><option>1</option><option>2</option><option selected>3</option><option>5</option></select></label>
+      <button id="zoom" aria-pressed="false" title="Show only the cells near the watched place">Close-up</button>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--p-gad)"></i>gadget</span>
+      <span><i class="sw" style="background:var(--p-w1)"></i>1-wall</span>
+      <span><i class="sw" style="background:var(--p-w5)"></i>5-wall</span>
+      <span><i class="sw" style="background:var(--p-run)"></i>runner 2</span>
+      <span><i class="sw" style="background:var(--p-f0)"></i>runner fused with a 1-wall (0)</span>
+      <span><i class="sw" style="background:var(--p-f4)"></i>runner fused with a 5-wall (4)</span>
+      <span><i class="sw" style="background:var(--p-ww)"></i>walls in contact (7, 9)</span>
+      <span><i class="sw" style="background:var(--p-bg1)"></i>background</span>
+      <span>▸ emission &nbsp;│ watched place</span>
+    </div>
+    <div class="stage" id="stages"></div>
+    <div class="viewer">
+      <div class="canvasbox" id="box"><canvas id="cv" width="10" height="10" role="img" aria-label="Space-time diagram of the tape at each sweep start"></canvas></div>
+    </div>
+    <div class="axis"><span id="axL"></span><span id="axM"></span><span id="axR"></span></div>
+    <div class="status">
+      <div>step<b id="sStep">0</b></div>
+      <div>sweep<b id="sRow">0</b></div>
+      <div>emissions<b id="sEm">0</b></div>
+      <div>since last emission<b id="sSince">0</b></div>
+      <div>stage at watched place<b id="sStage">–</b></div>
+    </div>
+    <div class="line" id="tapeLine" aria-label="Current tape in block notation"></div>
+    <p class="check" id="check"></p>
+    <div class="log" id="log" aria-label="Emission log"></div>
+  </div>
+  <p class="small col">Notation in the line above: blocks by their number of 1s, <code>(n)</code> for a run of n background blocks, <code>.</code> for one, as in the machine's README. The mirrored machine's real tape is this picture flipped left to right; its run here uses the shared table started in D.</p>
+</section>
+
+<section id="resonance">
+  <span class="eyebrow">A halting row</span>
+  <h2>The resonant row</h2>
+  <div class="col">
+    <p>The sweep-start tape <code>4 2 (4) 5 (3) 5 (2) 1 . 5 (2) 1 . 1 | R</code>, a fresh runner and six frozen walls, halts after <b>11,437 steps</b> whatever <code>R</code> holds after its first cell (<code>resonance_halts</code>, <code>lean/Resonance.lean</code>, in all three machine folders) <span class="ev k">Lean, kernel</span>. Its emissions come exactly 20 sweeps apart, and each runner stops where the one before it did:</p>
+  </div>
+<pre>^42(4)5(3)5(2)1.5(2)1.1      the row
+^42(4)5(3)5(2)1(4)1(2)0      sweep 20: the runner freezes fused with the last 1-wall         stage 1
+^42(4)5(3)5(6)1(2)20         sweep 40: the next runner stops at the same place: frozen 2 0    stage 2
+^42(4)5(9)5(3)10             sweep 60: the next merges there: frozen 1 0                      stage 3
+^42(13)5(5)00                sweep 80: the next fuses with that 1-wall: frozen 0 0            stage 4
+                             sweep 99: the next reaches 0 0, the rightward state reads 0 0 0 1: halt</pre>
+  <div class="col">
+    <p>Why it works: a runner crosses the frozen walls one by one, and each wall it crosses becomes active, drifts left at half a block per sweep and reaches the gadget, whose absorption emits the next runner. So a runner stops at about <b>three times the distance of the first frozen wall</b>, and the walls it crossed refreeze at about <b>3/2</b> of their old distance. One frozen row decides where the next runner stops and what the row after it is. A row is <i>resonant</i> when this map sends it back to itself near one place, four times running. <button id="playRes">Play the resonant row</button></p>
+  </div>
+</section>
+
+<section id="nearmiss">
+  <span class="eyebrow">The real runs</span>
+  <h2>The 22 near misses</h2>
+  <div class="col">
+    <p>In the first 10<sup>11</sup> steps of each run, a runner freezes fused with a wall (stage 1) 2,555, 3,881 and 1,930 times, and the next runner freezes touching it (stage 2, frozen <code>2 0</code>) 4, 12 and 6 times: 22 near misses <span class="ev c">computed</span>. Stage 3 never happens. Each row below is the real tape of the run around one of them (cut a little right of the frozen <code>2 0</code>; the page checks that its step count at the near miss matches the run's). Stage 3 needed the next runner to merge with the frozen <code>2</code> in the sweep just before an emission. The bar shows when it merged (●) against when the emission came (│).</p>
+  </div>
+  <div class="tablewrap panel" style="padding:8px">
+    <table id="nmTable">
+      <thead><tr><th>step of the frozen 2 0</th><th>what the next runner did</th><th>timing (sweeps after the near miss)</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="col">
+    <p class="small">What the table shows <span class="ev c">computed</span>: the next runner reached the <code>2</code> and merged in 10 of the 22 cases, between /*MERGE_MIN*/ and /*MERGE_MAX*/ sweeps before the emission that would have frozen the <code>1 0</code>; the <code>1 0</code> then thawed and the runner carried on. In the other 12 the emission came first, with the runner still short. The closest is at step 5,192,634,320 of 1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC: the runner froze touching the <code>2</code> (a frozen <code>2 2 0</code>), one sweep short. Three near misses (one at step 332,509,432 of 1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE, two at steps 1,238,217,431 and 1,306,317,195 of 1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC) start from the same 215 cells, from the left end of the tape to just past the frozen <code>2 0</code>, three emissions before it: the same local history in two different runs. Two of the mirror's (steps 1,779,465 and 6,198,171) coincide in the same way.</p>
+  </div>
+</section>
+
+<section id="proof">
+  <span class="eyebrow">Status: open <span class="ev o">open</span></span>
+  <h2>What a proof needs</h2>
+  <div class="col">
+    <p>Neither the shapes of the frozen particles (<code>frozen20_halts</code>) nor the timing of emissions (<code>resonance_halts</code>) can rule out a halt by themselves: both are Lean theorems that exhibit halting tapes built from the most common pieces of the run. What the runs have not done is build a resonant row.</p>
+    <p><b>The exact emission map</b> (8 December 2026; README section "Exact emission map"). Measure cells from the gadget and give each wall a drift position P (its cell for a 1-wall, its cell + 2 for a 5-wall). If the first frozen wall sits at P<sub>1</sub>, the next emission comes P<sub>1</sub>/2 + 2 sweeps after that wall is crossed, the runner stops about three times as far out, and every wall it crossed refreezes at</p>
+    <p style="text-align:center;font-family:var(--mono)">P′ = (3/2)(P − P<sub>1</sub>) − (f − f<sub>1</sub>) − σ</p>
+    <p>that is 3/2 of its distance from the absorbed wall, give or take one cell per wall form passed (f is the wall's form, σ a sum over the walls crossed before it). One cycle of any row of active walls is proved in Lean (<code>lean/Row.lean</code>) <span class="ev k">Lean, kernel</span>. The map reproduces 89 to 95% of the emissions of all three runs cell for cell, with no mismatches; the rest (two walls reaching the gadget close together, sweeps to the right end, rare contacts) is flagged, not guessed <span class="ev c">computed</span>.</p>
+    <p>So the halting question is now arithmetic: <b>does the 3/2 refreeze map ever line up four stopping points in a row?</b> The resonant row above does; a proof would need an invariant of the rows the runs produce that rules it out.</p>
+    <p>Rates <span class="ev c">computed</span>: each stage passes about 1 to 2% of the small plain rows that reach the stage before it (scans of up to 12 million rows), and about 0.2 to 0.3% in the real runs, whose gaps are larger. At those rates about 0.3 stage-3 events were expected among the 22 near misses, so their absence is not yet evidence of an obstruction.</p>
+  </div>
+</section>
+
+<section id="sources">
+  <span class="eyebrow">Where this comes from</span>
+  <h2>Sources</h2>
+  <div class="col small">
+    <p>Machine folders: <a href="../../../holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/README.md">1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE</a> (sections "Frozen-part forms" and "Timing of the halting chain"), <a href="../../../holdouts/1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/README.md">1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC</a>, <a href="../../../holdouts/1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---/README.md">1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---</a>. Explainers: <a href="explainer.html">this table from A</a>, <a href="../1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/explainer.html">from F</a>, <a href="../1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---/explainer.html">mirrored from D</a>.</p>
+    <p>The near-miss tapes were cut from the particle model's frames (<code>particle-model/pmc.cpp</code>, frames at every sweep start) at the emissions listed by <code>py/emissions.c</code>, and each cut tape was checked against the uncut frames with a cell-level run of the machine at every sweep start of its window. Scripts: <code>pages/src/runners-and-walls/gen/</code>; the page is built by <code>pages/src/runners-and-walls/build.py</code>.</p>
+  </div>
+</section>
+</div>
+
+<script>
+"use strict";
+const NEARMISS = /*NEARMISS_DATA*/;
+const NAMES = {A:"1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE", F:"1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC", D:"1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---"};
+const START = {A:0, F:5, D:3};
+// the shared table, states A..F = 0..5 (this is 1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE)
+const WR = [[1,0],[1,-1],[0,0],[1,1],[1,0],[1,1]];
+const MV = [[1,1],[-1,0],[1,-1],[-1,-1],[1,-1],[1,1]];
+const NX = [[1,4],[2,-1],[0,3],[2,3],[5,0],[2,4]];
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US");
+
+function tok2cells(tok){ const c=[]; for(const b of tok){ if(b<0){ for(let j=0;j<-b;j++) c.push(1,1,1,0); } else { for(let j=0;j<b;j++) c.push(1); c.push(0); } } return c; }
+
+// colour codes
+const C_EMPTY=0,C_BG1=1,C_BG0=2,C_GAD=3,C_W1=4,C_W5=5,C_RUN=6,C_F0=7,C_F4=8,C_WW=9,C_OTH=10;
+const PRIO=[0,2,1,6,4,4,7,9,8,5,3];
+function code(k){ return k===3?-1 : k===1?C_W1 : k===5?C_W5 : k===2?C_RUN : k===0?C_F0 : k===4?C_F4 : (k===7||k===9)?C_WW : C_OTH; }
+
+// Run the bare machine and record every sweep start (state F on the second cell of the leftmost block, nothing left of it).
+function simulate(sc){
+  const ORG = 1<<14, N = ORG + sc.cells.length + (sc.full ? 1<<16 : 64);
+  const t = new Uint8Array(N); t.set(sc.cells, ORG);
+  let p = ORG + sc.head, s = sc.state, lo = sc.sweepStart ? p-1 : p, steps = 0, halted = false, why = "";
+  const rows = [];
+  const snap = () => {
+    // blocks from lo to the last 1
+    let hi = N-1; while(hi>lo && !t[hi]) hi--;
+    const blocks=[]; let k=0, st=lo;
+    for(let i=lo;i<=hi+1;i++){ if(t[i]){k++;continue;} blocks.push([st-ORG,k]); k=0; st=i+1; }
+    const codes = new Uint8Array(hi+2-lo);
+    blocks.forEach(([x,b],j)=>{ const c = j===0 ? C_GAD : code(b); const o=x+ORG-lo;
+      for(let i=0;i<=b;i++) codes[o+i] = c<0 ? (i<b?C_BG1:C_BG0) : c; });
+    rows.push({step:steps, lo:lo-ORG, codes, blocks});
+  };
+  if(sc.sweepStart) snap();
+  const maxRows = sc.rows, maxSteps = sc.maxSteps || 5e8;
+  while(rows.length < maxRows){
+    const x=t[p], nx=NX[s][x];
+    if(nx<0){ halted=true; why="halt"; break; }
+    t[p]=WR[s][x]; p+=MV[s][x]; s=nx; steps++;
+    if(p<lo) lo=p;
+    if(p<2 || p>=N-2){ why="edge"; break; }
+    if(s===5 && t[p-1]===1){ let ok=true; for(let i=lo-1;i<p-1;i++) if(t[i]){ok=false;break;} if(ok){ lo=p-1; snap(); } }
+    if(steps>maxSteps){ why="limit"; break; }
+  }
+  // emissions and chain stages
+  const em=[];
+  rows.forEach((r,i)=>{ const b=r.blocks; if(b.length>1 && b[0][1]===4 && b[1][1]===2){
+      let st=0, at=null;
+      for(let j=2;j<b.length;j++){ const k=b[j][1], n=j+1<b.length?b[j+1][1]:-1;
+        let v=0; if(k===0&&n===0) v=4; else if(k===1&&n===0) v=3; else if(k===2&&n===0) v=2; else if(k===0) v=1;
+        if(v>st){ st=v; at=b[j][0]; } }
+      r.emission=true; r.stage=st; r.stageAt=at; em.push(i); } });
+  return {rows, em, halted, why, steps};
+}
+
+// ---------- scenarios ----------
+const SC = [];
+SC.push({id:"res", label:"Resonant row: 4 2 (4) 5 (3) 5 (2) 1 . 5 (2) 1 . 1 | 1 (halts at step 11,437)",
+  cells: tok2cells([4,2,-4,5,-3,5,-2,1,-1,5,-2,1,-1,1]).concat([1]), head:1, state:5, sweepStart:true, rows:200, full:true, watch:null,
+  check: r => r.halted ? (r.steps===11437 ? ["ok","The page ran the machine: it halted at step 11,437, as resonance_halts states."] : ["bad","Halted at step "+fmt(r.steps)+", expected 11,437."]) : ["bad","Did not halt."]});
+NEARMISS.forEach((d,i)=>{
+  SC.push({id:"nm"+i, nm:d, label:NAMES[d.run]+" · near miss at step "+fmt(d.nmstep),
+    cells: tok2cells(d.start), head:1, state:5, sweepStart:true, rows:d.cycles, full:!!d.full, watch:d.nmcell, base:d.startstep,
+    check: r => { const row=r.rows[d.nmcycle]; const st=row? d.startstep+row.step : null;
+      return (row && st===d.nmstep && row.emission) ? ["ok","Checked: the run reaches the frozen 2 0 at sweep "+d.nmcycle+" of this window, at step "+fmt(st)+" of the run from blank tape, as recorded."] : ["bad","Mismatch with the recorded run."]; }});
+});
+for(const r of ["A","F","D"]) SC.push({id:"blank"+r, label:NAMES[r]+" · from blank tape, first 1,500 sweeps",
+  cells:[0], head:0, state:START[r], sweepStart:false, rows:1500, full:true, watch:null, base:0,
+  check: r2 => ["ok","Ran "+fmt(r2.steps)+" steps from blank tape."]});
+
+// ---------- player ----------
+const cv=$("cv"), box=$("box"), ctx=cv.getContext("2d");
+let cur=null, res=null, shown=0, timer=null, zoom=false, palette=null;
+function readPalette(){
+  const cs=getComputedStyle(document.documentElement), g=n=>cs.getPropertyValue(n).trim();
+  const hex=h=>{ h=h.replace("#",""); if(h.length===3) h=h.split("").map(x=>x+x).join(""); const v=parseInt(h,16); return [v>>16&255,v>>8&255,v&255]; };
+  palette=[g("--p-empty"),g("--p-bg1"),g("--p-bg0"),g("--p-gad"),g("--p-w1"),g("--p-w5"),g("--p-run"),g("--p-f0"),g("--p-f4"),g("--p-ww"),g("--p-oth")].map(hex);
+  palette.watch=hex(g("--p-watch")); palette.mark=hex(g("--fg2"));
+}
+function view(){
+  let lo=Infinity, hi=-Infinity;
+  for(const r of res.rows){ lo=Math.min(lo,r.lo); hi=Math.max(hi,r.lo+r.codes.length); }
+  if(cur.watch!=null){ hi=Math.min(hi, cur.watch+48); if(zoom) lo=Math.max(lo, cur.watch-200); }
+  return [lo-2, hi+2];
+}
+function draw(upto){
+  const dpr=Math.min(2,window.devicePixelRatio||1), rh=+$("rowh").value, G=10;
+  const W=Math.max(300, box.clientWidth-2), H=Math.max(1,res.rows.length)*rh;
+  cv.style.width=W+"px"; cv.style.height=H+"px"; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  const [x0,x1]=view(), PW=cv.width-Math.round(G*dpr), cpp=(x1-x0)/PW;
+  const img=ctx.createImageData(cv.width,cv.height), D=img.data;
+  const bgc=palette[0];
+  for(let i=0;i<D.length;i+=4){ D[i]=bgc[0];D[i+1]=bgc[1];D[i+2]=bgc[2];D[i+3]=255; }
+  const gx=Math.round(G*dpr), wx = cur.watch!=null ? gx+Math.floor((cur.watch-x0)/cpp) : -1;
+  for(let r=0;r<Math.min(upto,res.rows.length);r++){
+    const row=res.rows[r], y0=Math.round(r*rh*dpr), y1=Math.round((r+1)*rh*dpr);
+    const line=new Uint8Array(PW);
+    for(let px=0;px<PW;px++){
+      const a=Math.floor(x0+px*cpp), b=Math.max(a+1,Math.floor(x0+(px+1)*cpp));
+      let best=0;
+      for(let c=a;c<b;c++){ const o=c-row.lo; if(o<0||o>=row.codes.length) continue; const v=row.codes[o]; if(PRIO[v]>PRIO[best]) best=v; }
+      line[px]=best;
+    }
+    for(let y=y0;y<y1;y++){ let o=(y*cv.width+gx)*4;
+      for(let px=0;px<PW;px++,o+=4){ const c=palette[line[px]]; D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2]; } }
+    if(row.emission){ const c=row.stage>=2?palette.watch:palette.mark; for(let y=y0;y<y1;y++) for(let x=0;x<gx-2;x++){ const o=(y*cv.width+x)*4; D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2]; } }
+  }
+  if(wx>gx && wx<cv.width){ const c=palette.watch; const h=Math.min(upto,res.rows.length)*rh*dpr;
+    for(let y=0;y<h;y+=3) for(let k=0;k<Math.max(1,dpr);k++){ const o=(y*cv.width+wx+k)*4; if(D[o+3]!==undefined){ D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2]; } } }
+  ctx.putImageData(img,0,0);
+  $("axL").textContent="cell "+x0; $("axR").textContent="cell "+x1;
+  $("axM").textContent= cpp>1 ? "1 pixel ≈ "+cpp.toFixed(1)+" cells" : Math.round(1/cpp)+" pixels per cell";
+}
+function blockLine(row){
+  const out=[]; let run=0;
+  const flush=()=>{ if(run===1) out.push("."); else if(run>1) out.push("("+run+")"); run=0; };
+  row.blocks.forEach(([x,k],j)=>{ if(j>0 && k===3){ run++; return; } flush(); out.push(String(k)); });
+  flush(); let s="^"+out.join(""); if(s.length>400) s=s.slice(0,400)+"…"; return s;
+}
+const STAGES=["frozen <b>0</b>","frozen <b>2 0</b>","frozen <b>1 0</b>","frozen <b>0 0</b>","halt"];
+function update(){
+  const n=Math.min(shown,res.rows.length), row=res.rows[Math.max(0,n-1)];
+  draw(n);
+  const ems=res.em.filter(i=>i<n), last=ems.length?ems[ems.length-1]:null;
+  $("sStep").textContent=fmt((cur.base||0)+(row?row.step:0)) + (cur.base? "" : "");
+  $("sRow").textContent=fmt(Math.max(0,n-1));
+  $("sEm").textContent=fmt(ems.length);
+  $("sSince").textContent= last==null? "–" : fmt(n-1-last)+" sweeps";
+  // highest stage reached so far near the watched place (or anywhere when there is none)
+  let best=0;
+  for(const i of ems){ const r=res.rows[i]; if(cur.watch==null || (r.stageAt!=null && Math.abs(r.stageAt-cur.watch)<=12)) best=Math.max(best,r.stage); }
+  const halted = res.halted && n>=res.rows.length;
+  if(halted) best=5;
+  $("sStage").textContent = best? ["","frozen 0","frozen 2 0","frozen 1 0","frozen 0 0","HALT"][best] : "–";
+  $("stages").innerHTML = STAGES.map((s,i)=>'<div class="'+(i+1===best?"on":(i+1<best?"reached":""))+'">'+(i+1<5?(i+1)+" · ":"")+s+'</div>').join("");
+  $("tapeLine").textContent = row? blockLine(row) : "";
+  const L=[];
+  for(const i of ems){ const r=res.rows[i], prev=ems[ems.indexOf(i)-1];
+    L.push("sweep "+String(i).padStart(4)+"  step "+fmt((cur.base||0)+r.step).padStart(16)+"  emission"+(prev!=null?" ("+(i-prev)+" sweeps after the last)":"")+(r.stage? "   frozen "+["","0","2 0","1 0","0 0"][r.stage]+" at cell "+r.stageAt : "")); }
+  if(halted) L.push("HALT at step "+fmt((cur.base||0)+res.steps));
+  $("log").textContent=L.join("\n");
+  box.scrollTop = Math.max(0, n*(+$("rowh").value) - box.clientHeight + 20);
+  const [cls,msg]= n>=res.rows.length ? cur.check(res) : ["",""];
+  $("check").className="check "+cls; $("check").textContent=msg;
+}
+function stop(){ if(timer){ clearInterval(timer); timer=null; } $("play").textContent="Play"; }
+function play(){ if(timer){ stop(); return; } if(shown>=res.rows.length) shown=1;
+  $("play").textContent="Pause";
+  timer=setInterval(()=>{ shown=Math.min(res.rows.length, shown + +$("speed").value); update(); if(shown>=res.rows.length) stop(); }, 60); }
+function load(i){
+  stop(); cur=SC[i]; $("scenario").value=i;
+  res=simulate(cur); shown=1; update();
+}
+function init(){
+  readPalette();
+  const sel=$("scenario"); let og=null, lastGroup="";
+  SC.forEach((s,i)=>{ const g = s.id==="res" ? "The resonant row" : s.nm ? "Near misses of "+NAMES[s.nm.run] : "Runs from blank tape";
+    if(g!==lastGroup){ og=document.createElement("optgroup"); og.label=g; sel.appendChild(og); lastGroup=g; }
+    const o=document.createElement("option"); o.value=i; o.textContent = s.nm ? NAMES[s.nm.run]+", near miss at step "+fmt(s.nm.nmstep) : s.label; og.appendChild(o); });
+  sel.onchange=()=>load(+sel.value);
+  $("play").onclick=play;
+  $("stepRow").onclick=()=>{ stop(); shown=Math.min(res.rows.length,shown+1); update(); };
+  $("stepEm").onclick=()=>{ stop(); const nx=res.em.find(i=>i>=shown); shown = nx!=null? nx+1 : res.rows.length; update(); };
+  $("toEnd").onclick=()=>{ stop(); shown=res.rows.length; update(); };
+  $("reset").onclick=()=>{ stop(); shown=1; update(); };
+  $("rowh").onchange=update;
+  $("zoom").onclick=()=>{ zoom=!zoom; $("zoom").setAttribute("aria-pressed",zoom); update(); };
+  $("playRes").onclick=()=>{ load(0); $("player").scrollIntoView({behavior:"smooth"}); play(); };
+  window.addEventListener("resize",()=>{ if(res) update(); });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ readPalette(); update(); });
+  buildTable();
+  load(0);
+}
+function buildTable(){
+  const tb=$("nmTable").querySelector("tbody"); let last="";
+  NEARMISS.forEach((d,i)=>{
+    if(d.run!==last){ const tr=document.createElement("tr"); tr.className="grp"; tr.innerHTML='<td colspan="4">'+NAMES[d.run]+'</td>'; tb.appendChild(tr); last=d.run; }
+    const E=d.nextE, m=d.merge;
+    let what;
+    if(m!=null) what="merged with the frozen <code>2</code> at sweep +"+m+"; the emission came at +"+E+", "+(E-m)+" sweeps later, and the <code>1 0</code> thawed";
+    else if(d.short===0) what="froze touching it (frozen <code>2 2 0</code>) at the emission at +"+E+": <b>one sweep short</b>";
+    else if(d.short!=null) what="was still "+d.short+" block"+(d.short===1?"":"s")+" short when the emission came at +"+E;
+    else what="did not reach it before the emission at +"+E;
+    const max=Math.max(E, m||0)+4, X=v=>8+v/max*164;
+    const svg='<svg class="bar" viewBox="0 0 180 18" aria-hidden="true"><line x1="8" y1="9" x2="172" y2="9" stroke="currentColor" stroke-opacity=".3"/>'+
+      '<line x1="'+X(E)+'" y1="2" x2="'+X(E)+'" y2="16" stroke="var(--fg)" stroke-width="2"/>'+
+      (m!=null? '<circle cx="'+X(m)+'" cy="9" r="4" fill="var(--p-f0)"/>' : '')+'</svg>';
+    const tr=document.createElement("tr"); if(m==null && d.short===0) tr.className="hl";
+    tr.innerHTML='<td class="num">'+fmt(d.nmstep)+'</td><td>'+what+'</td><td>'+svg+'</td><td><button data-i="'+(i+1)+'">Replay</button></td>';
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll("button").forEach(b=>b.onclick=()=>{ load(+b.dataset.i); $("player").scrollIntoView({behavior:"smooth"}); });
+}
+init();
+</script>
+</body>
+</html>

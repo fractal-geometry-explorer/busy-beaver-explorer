@@ -164,6 +164,7 @@ of: B with 1 two left, 0 left, 0 under the head.
 
 - [`pages/holdouts/1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---/explainer.html`](../../pages/holdouts/1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---/explainer.html)
 - [`pages/holdouts/1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---/proof-status.html`](../../pages/holdouts/1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---/proof-status.html)
+- [`pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/runners-and-walls.html`](../../pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/runners-and-walls.html): runners and walls of the shared table, the resonant row that halts, and the 22 near misses of the three runs, replayed on the machine
 
 ## Check
 
