@@ -17,6 +17,8 @@ with our folders, and a screen of the open holdouts for transfer (script in [`to
 
 **Update, 30 November 2026:** busycoq PRs 122 to 125: a translated cycler after 1.6·10^12 steps, an exact cycle in counter space, and a generated (not stored) pushdown automaton. See [`upstream-prs-122-125-nov30.md`](upstream-prs-122-125-nov30.md).
 
+**Update, 8 December 2026:** busycoq PRs 132 to 137 (Alex Havrilla): an era transducer with a capacity invariant for four renamed copies of one system, a halt proved with the counter tracked only modulo 2^M, and a halt proved inside another start's machine. See [`upstream-prs-132-137-dec08.md`](upstream-prs-132-137-dec08.md). Using the last idea, `1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---` is now decided: its run joins the closed family of its proved same-table sibling at step 77,699,191 (tools in [`tools/sibling-fam/`](tools/sibling-fam/)).
+
 **Survey, 26 November 2026:** [`technique-survey-nov26.md`](technique-survey-nov26.md) classifies every technique
 that has decided a holdout, lists what failed and on which machines, and ranks eight new techniques to try.
 

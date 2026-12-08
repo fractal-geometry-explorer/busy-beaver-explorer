@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC: the cycle has more branches; two hand-overs proved in Lean",
+ "text": "Following whole cycles of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC shows that in about half of them the counter runs out before the conveyor reaches the left end (28 of 61 refills in the first 10<sup>9</sup> steps), so the refill starts and the conveyor restarts at the right end while the old boundary stays frozen in the list. lean/Turns.lean proves that the zig-zag crosses a 0-entry like any other entry (passing through state A on a 0) and that the turn at the right end with one 001 or none left hands over to the refill. The turn next to a 0-entry, the turn at a frozen boundary, the extension round trip and the end of the refill are still to prove.",
+ "rests": "lean",
+ "machines": [
+  "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC"
+ ]
+}

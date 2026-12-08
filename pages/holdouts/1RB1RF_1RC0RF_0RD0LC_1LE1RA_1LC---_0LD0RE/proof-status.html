@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. It has a twin that behaves the same way step for step, up to a fixed delay. This page lists what is established, sorted by what each result rests on; the macro structure is not yet found.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 8 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -135,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Five shift rules for all n and any surrounding tape, e.g. B crosses <code>(1100)^n</code> leaving <code>(0011)^n</code>, D crosses <code>(11000)^n</code> leaving <code>(11110)^n</code>.</p>
         <p class="where"><code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The run is the orbit of one map, built from seven visit rules</h3>
+        <p>A <em>visit</em> of B on a half tape <code>S</code> is the run from B on the first cell of <code>S</code> until the head first steps left of it; it ends in state C with a half tape <code>V(S)</code>. Seven window rules hold for every half tape behind the window and every tape on the left: <code>V(01 S) = 00 S</code>, <code>V(000 S) = 011 S</code>, <code>V(0010 S) = 0110 V(S)</code>, <code>V(1100 S) = 1100 V(V(S))</code>, <code>V(00110 S) = 01100 V(S)</code>, <code>V(0011100 S) = 0110110 V(S)</code>, <code>V(11011000110 S) = 11001100011 S</code>. The outer loop is proved too: with <code>111</code> and blank tape on the left, a visit of <code>S</code> is followed by a visit of <code>0 V(S)</code> one cell further left, again with <code>111</code> and blank tape on the left, and the first such visit starts on <code>11</code>. So the machine never halts if every visit on the orbit <code>S &#8614; 0 V(S)</code> from <code>11</code> ends (<code>nonhalt_of_visits</code>). The rules and the loop are the same for both twins (only the step counts differ), which makes the twin question part of the same one.</p>
+        <p class="where"><code>lean/Visit.lean</code>, written by <code>holdouts/1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE/py/genvis.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -146,6 +151,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
+      <div class="card">
+        <h3>Words, and where the open part is</h3>
+        <p>On half tapes made of the words <code>0110</code>, <code>0010</code>, <code>1100</code> (then blank) the rules give a closed calculus: <code>V(0110 W) = 0010 W</code>, <code>V(0010 W) = 0110 V(W)</code>, <code>V(1100 W) = 1100 V(V(W))</code>, <code>V(blank) = 0110 blank</code>, a binary counter in which <code>1100</code> doubles everything beyond it. Checked against the machine on 500 random word tapes and as a closed 11-state automaton (<code>py/visit_lang.py</code>). Since <code>V(00110 S) = 01100 V(S)</code>, the map passes through a prefix <code>(00110)^k</code>, and the top tapes are <code>(00110)^k X</code> with X cycling through four stages. In 3&middot;10<sup>6</sup> steps 99.7% of all visit tapes are clean word tapes and the rest have at most two short defects, near the end of the prefix. A SAT search for a closed automaton (read from the head, at most 21 states) that covers the top orbit and allows only the seven windows found none; the visits there need windows such as <code>110 (1100)^m</code> whose result depends on the first cells of <code>V</code> of the tail, which the seven rules express only through nested visits.</p>
+        <p class="where"><code>py/visit_lang.py</code>, <code>/mnt/project-files/g12-family3/twin/</code></p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 324 cells have been visited and 193 of them hold a 1.</p>

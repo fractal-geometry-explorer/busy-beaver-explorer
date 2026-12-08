@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---: all 20 walls born from a pair at -1, and 13 born at a zone's first pair",
+ "text": "In 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---, a zone pair at -1 gives birth to a new wall in the zone's next lap; Lean proves it for an odd pair followed by another pair (any pairs around, right turns as hypotheses) and for the odd pair as the zone's last at the tape's right edge (no hypotheses). This covers all 20 such births in the census to 2·10^10 steps, with the predicted first anchors (kernel). Also kernel: walls born at a zone's first pair with first block 0, all 13 such births.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---"
+ ]
+}

@@ -104,6 +104,18 @@ before it one `110` shorter (its last `110` became the new `11`), and the counte
 odd, every carried entry even, counter odd" exactly, as long as the complemented entries on the left are even; what
 is left of the cycle is the left end and the refill/conveyor hand-overs.
 
+**The cycle has more branches** (8 December 2026, `holdouts/recent-proofs/followup/monotone-list.md`). Every
+round trip runs from the boundary (or the left end) to the counter at the right end and back. In about half of the
+cycles the counter runs out before the boundary reaches the left end: in the first 10^9 steps, 28 of 61 refills
+started that way, leaving the old boundary frozen in the list until a later sweep reaches it. The other cycles reach
+the left end, where each further round trip pushes one 0-entry onto the front until the counter is empty.
+`lean/Turns.lean` (from `turns.py`, checked) proves two more pieces: the rightward zig-zag crosses a 0-entry like
+any other entry (`zero_entry_A`, `zero_entry_B`; it passes through state A, reading a 0), and the turn at the right
+end when the counter holds one `001` or none (`exhaust_one`, `exhaust_zero`) ends with C on the blank cell after
+`11`, where the refill rules start. Still open: the turn at the boundary when the entry before is a 0-entry (the
+head then goes on right in state C instead of returning), the turn at a frozen boundary, the extension round trip
+and the end of the refill.
+
 ## Pages
 
 - [`pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html`](../../pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html)

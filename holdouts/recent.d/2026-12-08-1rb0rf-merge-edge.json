@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---: a dying wall that becomes a new wall at the tape's right edge",
+ "text": "In 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---, the one wall in the census whose counter runs out while its first block is 1 does not die: at the tape's right edge its zone merges with the block the enclosing zone left frozen and a new wall starts, in 20b+18c+587 steps (kernel).",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---"
+ ]
+}

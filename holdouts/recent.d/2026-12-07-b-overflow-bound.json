@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: no halt before the width-31,814,570,200 flip, in Lean",
+ "text": "Lean follows 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC epoch by epoch: a block step per epoch proved sound, 305 concrete steps from width 13 to width 318 checked by the kernel, and one generic step for every later width while the base-3 number leaves room for its clean-up. The machine reaches the flip of every width up to 31,814,570,200 (more than 2^(3e10) steps) without halting.",
+ "rests": "native",
+ "machines": ["1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"]
+}

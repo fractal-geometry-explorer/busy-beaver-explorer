@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: the tail cleans up in logarithmically many trips, in Lean",
+ "text": "For the collision regime of 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, Lean now proves that the tail's clean-up map always ends with a clean tail or with a single walking defect, within a number of steps logarithmic in the tail's value, and that each step of that map is one or two trips of the machine.",
+ "rests": "Lean kernel",
+ "machines": ["1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"]
+}

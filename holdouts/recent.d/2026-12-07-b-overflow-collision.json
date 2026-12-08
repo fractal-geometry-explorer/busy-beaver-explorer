@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "evidence",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: what the far end does after the collision",
+ "text": "Exact simulations of the far end of 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC once the base-3 number overflows into it (near width 6.45e10): no halt in 78 realistic runs; the end settles in one of two shapes, but bursts of carries build nested counters in the tail behind the end counter, so no invariant is known yet.",
+ "rests": "computation (collision/epo.c, collision/*.py)",
+ "machines": ["1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"]
+}

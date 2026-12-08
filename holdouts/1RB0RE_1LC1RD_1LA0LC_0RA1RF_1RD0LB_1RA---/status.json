@@ -8,13 +8,26 @@
  "home": "../index.html",
  "source": "holdouts/1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. A Lean proof in this repository shows that it never halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 8 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is made of the words <code>100</code> and <code>101</code>, grouped into regions. The head works for a long time at the boundary between two regions before it moves on. Full sweeps across the tape come at steps 25,912, 827,042 and 1,021,956,316, ever further apart, as in a nested counter. Lean proves three shift rules. The macro structure has not been decoded."
+  "<b>It never halts.</b> Lean proves <code>H152969Sib.never_halts</code> (<code>holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/lean/Sibling.lean</code>). This machine has the same table as <a href=\"../1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/README.md\">1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---</a>, which never halts by a kernel-only Lean proof, with the states renamed and left and right exchanged; its run from blank tape is the mirror image of that table's run started in state B instead of A. That run enters the closed family <code>Fam</code> of the other machine's proof at step 77,699,191, at the sweep configuration <code>cfg 2 (lv 0 3912 (encs [(2, 6)] (tl 9)))</code>, and from then on <code>famStep</code> applies unchanged. The 77,699,191 steps are evaluated by compiled code (<code>native_decide</code>); everything after them is kernel-checked. <code>#print axioms</code> lists <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code> and the one <code>native_decide</code> axiom.",
+  "Idea from busycoq pull request 137 (Alex Havrilla, 6 December 2026), which proves a halt of 1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE by working in the table of 1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_---1LE, another start of the same table. See <code>holdouts/recent-proofs/upstream-prs-132-137-dec08.md</code>."
  ],
  "claims": [
+  {
+   "level": "native",
+   "title": "It never halts",
+   "text": "From blank tape the run is the mirror image of the run of 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---'s table from blank tape in state B (<code>trans_conj</code>, <code>steps_mir</code>, <code>mir_blank</code>, kernel). After 77,699,191 steps that run is at <code>cfg 2 (lv 0 3912 (encs [(2, 6)] (tl 9)))</code> (<code>sib_start</code>: the list simulator of <code>TM/Fin.lean</code>, evaluated by compiled code), which is in the closed family <code>Fam</code> of 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- (<code>sib_fam</code>: levels <code>(2, 6)</code>, tape end 9, p = 2, y = 3912). <code>famStep</code> (kernel) takes every member of <code>Fam</code> to another one after at least one step, so the run never halts.",
+   "where": "<code>H152969Sib.never_halts</code>, <code>holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/lean/Sibling.lean</code> (checked by that folder's <code>lean/check.sh</code>)"
+  },
+  {
+   "level": "trusted",
+   "title": "The entry into the other start's family, by two simulators",
+   "text": "The plain C simulator, on this machine's own table, gives at step 77,699,191 state B at the right end of the tape and the 11,838 cells read leftwards equal to the configuration above. Run as the other table from state B, a scan of every left-end sweep start shows this is the first configuration of the run in <code>Fam</code> (shapes N, cfgOne and Cp all tested); the scan finds the other machine's own entry at its step 58,429, as its proof says.",
+   "where": "<code>holdouts/recent-proofs/tools/sibling-fam/</code>"
+  },
   {
    "level": "kernel",
    "title": "The halting configurations",
@@ -70,18 +83,6 @@
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA--- 3 3600 mirror</code>; <code>holdouts/regaccel.json</code>"
   },
   {
-   "level": "heuristic",
-   "title": "Why it is hard",
-   "text": "The gaps between full sweeps grow faster than geometrically: 25,912, then 827,042, then about 10<sup>9</sup>. This is the mark of nested counters, where each region of the tape is used up one unit at a time by the region to its left. To decode it, one has to find the counting rule at each kind of boundary, and there are several kinds.",
-   "where": ""
-  },
-  {
-   "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. The machine halts if F reads a 1.",
-   "where": ""
-  },
-  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
@@ -95,8 +96,13 @@
   "holdouts/1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---/lean/check_big.sh"
  ],
  "explainer": {
-  "lede": "Nobody knows. The machine spends almost all its time inside the tape, working at the boundaries between regions made of the words 100 and 101. Sweeps across the whole tape get rarer and rarer: one at step 827,042, the next at step 1,021,956,316.",
+  "lede": "It never halts, and Lean proves it. It is the same machine as 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- with the states renamed and the tape mirrored, only started in a different state. After 77,699,191 steps its tape has the shape that the other machine's proof handles: a row of counter levels with one of 32 known tape ends. From there the other proof applies word for word.",
   "facts": [
+   {
+    "level": "native",
+    "value": "It never halts",
+    "text": "Proved in Lean: 77,699,191 steps by compiled evaluation, then the kernel-checked closed family of 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---."
+   },
    {
     "level": "trusted",
     "value": "1.75&middot;10<sup>25,107</sup> steps",
@@ -163,8 +169,10 @@
      "<p><b>Same table as the machine below, started in another state.</b> Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10<sup>7</sup> steps of each, no configuration of this machine's run occurs in the other, even up to a shift of the tape. So each of these holdouts is its own halting question, and settling one does not settle another.</p><ul><li><a href=\"../1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/explainer.html\">1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---</a>: rename A→B, B→C, C→A, D→D, E→E, F→F and exchange left and right; it is this table started in state C, in a mirror</li></ul>"
     ]
    }
-  ]
+  ],
+  "title": "This machine never halts"
  },
- "summary": "Words 100 and 101 in nested regions, each counting off the one to its right; sweeps across the whole tape are rare (the last two at steps 827,042 and 1,021,956,316) and the structure is not yet decoded. Deepest run so far: no halt in 3.18&middot;10<sup>97,153</sup> steps (region-memo accelerator).",
- "family": "nested counters in words 100/101 (irregular)"
+ "summary": "Never halts (Lean): the same table as 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- started in another state; its run joins that machine's proved closed family at step 77,699,191.",
+ "family": "Collatz-like nested counter (y -> 4y/3), other start of 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---",
+ "decision": "nonhalting"
 }

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: the window schedule for every width in Lean",
+ "text": "For 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, Lean now proves for every width w >= 13 which window orbits the A-mode and E-mode of the epoch follow (periodic in w with period 54), that each mode ends where the next begins, and the epoch's four send counts in closed form.",
+ "rests": "kernel",
+ "machines": ["1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"]
+}

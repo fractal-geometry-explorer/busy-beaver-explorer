@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and the route to a proof has changed.</b> The machine is a binary counter that gains 39 or 42 every 8 sweeps. Lean proves that a halt can only come out of a <em>B-overflow</em> transient (once every second doubling), and that the machine never halts if every such transient ends in a normal sweep again. On 7 December the transients were tabulated with the counter cut out of the tape: the digits a transient leaves are a closed form, 8&middot;&lfloor;(2<sup>w+1</sup> &minus; 7)/81&rfloor;, and the clean-up that follows fails for the first time at width 36 (around 10<sup>22</sup> steps). There a travelling digit pattern crosses the whole block and turns its far end into a small base-3 counter, and the machine never makes a normal sweep again. So the one-lemma route is closed. A model of the whole tape follows the run through this new regime to width 2,359 (beyond 10<sup>700</sup> steps) without a halt.</p>
+      <p><b>The question is open, and the route to a proof has changed.</b> The machine is a binary counter that gains 39 or 42 every 8 sweeps. Lean proves that a halt can only come out of a <em>B-overflow</em> transient (once every second doubling), and that the machine never halts if every such transient ends in a normal sweep again. On 7 December the transients were tabulated with the counter cut out of the tape: the digits a transient leaves are a closed form, 8&middot;&lfloor;(2<sup>w+1</sup> &minus; 7)/81&rfloor;, and the clean-up that follows fails for the first time at width 36 (around 10<sup>22</sup> steps). There a travelling digit pattern crosses the whole block and turns its far end into a small base-3 counter, and the machine never makes a normal sweep again. So the one-lemma route is closed. A model of the whole tape follows the run through this new regime to width 2,359 (beyond 10<sup>700</sup> steps) without a halt. Lean now proves that no halt happens before the flip of width 63,629,140,425 (more than 2<sup>6&middot;10<sup>10</sup></sup> steps); past that width the number the machine writes meets the far end, and what happens there is not known.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -172,6 +172,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Non-halting follows from one lemma about the B-overflows</h3>
         <p>If every steady B-overflow visit is followed by a steady visit, the machine never halts from blank tape.</p>
         <p class="where"><code>nonhalting_of_transients</code> (<code>lean/Steady.lean</code>)</p>
+      </div>
+      <div class="card">
+        <h3>No halt before the width-63,629,140,425 flip</h3>
+        <p>Lean follows the run epoch by epoch: at each E&rarr;A flip the tape right of the window is a base-3 number, a run of zero words and the end (blank, or a 3-, 4- or 5-word counter and its row of <code>1001</code> words). One block step takes the epoch's sends in order (the A-mode's A-sends, the clean-up, the travel and arrival of a <code>2 1</code>, visits to the end counter, the E-mode's A-sends) and is proved sound against the whole-epoch theorem. The kernel checks the 305 steps from width 13 to width 318, where the 3-word counter has come to stay with 40,722,649,898 zero words in front of it, and one generic step covers every later width while the number (at most about 0.64&middot;w base-3 digits) leaves room for its clean-up. So the machine reaches the flip of every width up to 63,629,140,425 without halting; the epoch of width w alone is 6&middot;2<sup>w</sup> bounces. Only the start-up to width 13 uses <code>native_decide</code>. At about width 6.45&middot;10<sup>10</sup> the number meets the end counter, which no lemma covers yet.</p>
+        <p class="where"><code>no_halt_bound</code>, <code>lean/EpochG.lean</code> (with <code>blockStep_sound</code>, <code>lean/EpochB.lean</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -258,6 +263,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No verdict from heuristics</h3>
         <p>Earlier versions of this page said the machine almost certainly never halts. That is withdrawn: 16 transients recover and no halt is in sight, but every transient leaves different base-3 digits on the block, a naive model gives the long-clean-up pattern a density of about 1/9, and nothing is known about what happens then at large widths. (7 December: the long clean-up occurs at 15% of widths, first at 36, and the run then changes regime; still no verdict.)</p>
         <p class="where">README (Status)</p>
+      </div>
+      <div class="card">
+        <h3>After the collision: no halt in simulations with the true row end, no invariant yet</h3>
+        <p>Once the number fills the zero run (near width 6.45&middot;10<sup>10</sup>), each epoch sends &lfloor;aE/3<sup>Z0</sup>&rfloor; carries into the end counter: 1, then 2 or 3, then doubling. For plain-digit tails every single send changes the end counter the same way whatever the tail holds. Exact simulations that keep the row's true end show a burst clearing to at most one walking defect, which reaches the row end; there a second structure forms (<code>2</code>, four digits, then growing zero words) and the row stops growing. 16 realistic runs and a 5,000-epoch run with a much harsher schedule (8.1&middot;10<sup>10</sup> steps) do not halt, but the tail can hold nested counters and no invariant is known. Halts exist only for orders of carries and visits that the real schedule does not produce.</p>
+        <p class="where"><code>collision/</code> (<code>rowend/rle.c</code>, <code>rowend/indep3.py</code>, <code>real.py</code>, <code>epo.c</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

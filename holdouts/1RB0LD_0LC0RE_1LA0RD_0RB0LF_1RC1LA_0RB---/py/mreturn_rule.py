@@ -14,6 +14,8 @@ event cell where D reads a 1 is found; the cells left of it are compared with th
 of first D1'), the cells right of it with the family's C-wave rule (`stage_change.predict`, None where it does not
 apply), and the place of that D1 is classified: the `01` of an item, or the cell before the `11` of an item, with the
 phases (a, b) there.
+Last check ('right of D1'): the cells right of that first D1 at the end of the return are compared with the tape
+at the moment of the D1.
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -65,7 +67,9 @@ while stage<int(os.environ.get('ST','40')):
             # D1 positions right of e during the return
             c=copy_sim(OLDS); t=c.t; d1=[]; n_=0
             while n_<10**6:
-                if c.st==3 and t[c.p]==1 and c.p>e: d1.append(c.p-e)
+                if c.st==3 and t[c.p]==1 and c.p>e:
+                    if not d1: SNAP=bytes(t)
+                    d1.append(c.p-e)
                 y=c.tr[(c.st,t[c.p])]; t[c.p]=y[0]; c.p+=y[1]; c.st=y[2]; n_+=1
                 if c.st==0 and t[c.p]==0 and c.p==e and L.read(c,e) is not None: break
             hi=sp[-1][1]+4*len(old[3][1] or [])+8
@@ -78,6 +82,18 @@ while stage<int(os.environ.get('ST','40')):
                 oks = None if bad_sib is None else all(x<=D1 for x in bad_sib)
                 key=('drop law left of first D1', okd, 'sibling rule right of it', oks, 'D1 count', len(d1))
             stats[key]=stats.get(key,0)+1
+            if d1:
+                x0=e+d1[0]; hi2=max(i for i in range(x0, x0+3000) if s.t[i] or SNAP[i])+1
+                rng=range(x0+1, hi2)
+                sh=[i-x0 for i in rng if s.t[i]!=SNAP[i-2]]
+                same=[i-x0 for i in rng if s.t[i]!=SNAP[i]]
+                k3=('right of D1: equal to the tape at the first D1 except cells', tuple(same[:3]) if len(same)<=2 else 'more')
+                stats[k3]=stats.get(k3,0)+1
+                if SHOWN[0]<int(os.environ.get('SHOW','0')) and same and sh:
+                    SHOWN[0]+=1
+                    print('R', 'D1', d1[:3], 'len', hi2-x0, 'diff vs moved', sh[:16], len(sh), 'diff vs same', same[:8], len(same))
+                    print('  snap ', ' '.join(''.join(map(str,SNAP[i:i+2])) for i in range(x0-1, min(hi2,x0+80), 2)))
+                    print('  new  ', ' '.join(''.join(map(str,s.t[i:i+2])) for i in range(x0-1, min(hi2,x0+80), 2)))
             if D1 is not None:
                 m=len(sp); kind2=None
                 for k,x in enumerate(sp):

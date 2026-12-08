@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: a whole epoch in Lean with the block left open",
+ "text": "For 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, one Lean theorem now takes the machine from the counter flip of width w to the flip of width w + 1 (3*2^w A-mode bounces, then 3*2^w E-mode bounces), assuming only that the block gets through the epoch's sends in order; the send counts are given in closed form.",
+ "rests": "kernel",
+ "machines": ["1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"]
+}

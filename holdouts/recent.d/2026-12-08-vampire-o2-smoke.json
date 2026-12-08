@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "progress",
+ "title": "Vampire orbit O2: the Lean halt certificate is ready to run, parked for want of memory",
+ "text": "The smoke test of the 2-adic checker (bb6-vampire-family/lean/run/run.sh smoke: build, then 2^28 passes of 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- by native_decide) passes on current main in 14 minutes. The full run, which would prove in Lean that 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---, 1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF and 1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA halt, needs about 256 GB of memory for about 4 days in one piece and stays parked.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---",
+  "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+  "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA"
+ ]
+}

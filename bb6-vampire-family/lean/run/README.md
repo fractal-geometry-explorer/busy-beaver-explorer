@@ -35,3 +35,10 @@ besides the usual three.
 
 If the run returns false or reports `out`, the checker did not find the halt within the 22 segments; that would
 contradict two independent computations and should be reported, not retried with other parameters.
+
+## Readiness check, 8 December 2026
+
+`run.sh smoke` on main b9fd5029, on a fresh 4-core, 15 GB container: Lean 4.34.0 installed, every module built and
+compiled, `O2.smoke` checked with compiled code: **ALL CHECKED** in 14 minutes in all. The long run is ready to start;
+it stays parked until a machine with about 256 GB of memory is available (log in the project files,
+`vampire-halt-run/lean-smoke-20261208/`).
