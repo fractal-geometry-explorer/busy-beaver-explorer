@@ -252,9 +252,9 @@
   },
   {
    "level": "kernel",
-   "title": "A wall born at a zone's first pair, at the tape's right edge",
-   "text": "When a zone's only pair is its first pair with first block 0 and the tape's last two blocks (10)^E (01)^F follow, the zone runs one whole cycle and then pass L2 turns at the first pair: from HZ W (n+1) (m+3) B the next start of pass R2 is the first anchor (B+2, q+3, E-1) of a new wall, with (10)^(F+6) 1 and blank tape right of it. No hypothesis. This is the birth of 7 of the 37 walls born at a zone's first pair in the census to 2·10^10 steps, with the predicted first anchors.",
-   "where": "<code>first_pair_edge</code> in <code>lean/FirstPair.lean</code>; axioms <code>propext</code>, <code>Quot.sound</code>"
+   "title": "Walls born at a zone's first pair with first block 0",
+   "text": "When a zone's first pair has first block 0, the zone runs one whole cycle and then pass L2 turns at the first pair: from HZ W (n+1) (m+3) B the next start of pass R2 is the first anchor (B+2, q+3, p) of a new wall, p the next block. first_pair_edge: the first pair is the only one and the tape's last two blocks follow (no hypothesis); first_pair_in: more pairs follow (the zone's three right turns as hypotheses, as in wall_cycle). This is the birth of all 13 such walls in the census to 2·10^10 steps, with the predicted first anchors; the other 24 births at a first pair (at -1, in a zone with no pairs yet) are not yet covered.",
+   "where": "<code>first_pair_edge</code> in <code>lean/FirstPair.lean</code>, <code>first_pair_in</code> in <code>lean/FirstPairIn.lean</code>; axioms <code>propext</code>, <code>Quot.sound</code>"
   },
   {
    "level": "trusted",
