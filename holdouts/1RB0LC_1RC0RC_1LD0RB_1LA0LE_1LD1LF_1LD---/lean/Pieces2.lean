@@ -222,6 +222,12 @@ theorem wmtop0 (R : Tape) :
   have h0 : steps 23 ⟨cons false (cons false (cons true (cons false (cons false (cons true (blank)))))), cons true (R), .E⟩ = some ⟨cons false (cons false (cons false (cons false (cons false (cons true (cons true (cons false (cons false (cons true (blank)))))))))), R, .C⟩ := rfl
   exact steps_congr trans (a := 23) (by omega) (h0)
 
+/-- M below d1(1, 0) (after the fatal deferral): the pair becomes I d1(1, 0); C turns. -/
+theorem wmz (P R : Tape) :
+    steps (7) ⟨cons false (cons false (cons false (cons true (cons true (P))))), cons true (R), .E⟩ = some ⟨cons false (cons false (cons false (cons true (cons true (cons true (P)))))), R, .C⟩ := by
+  have h0 : steps 7 ⟨cons false (cons false (cons false (cons true (cons true (P))))), cons true (R), .E⟩ = some ⟨cons false (cons false (cons false (cons true (cons true (cons true (P)))))), R, .C⟩ := rfl
+  exact steps_congr trans (a := 7) (by omega) (h0)
+
 /-- O-M1/WM1: E passes M and d1(u+2, w+2) above it. -/
 theorem mwalkS (u w : Nat) (P R : Tape) :
     steps (2 * u + 2 * w + 11) ⟨cons false (cons false (cons true (rep (w + 1) [false, true] (cons false (rep (u + 2) [false, true] (cons true (P))))))), cons true (R), .E⟩ = some ⟨P, cons true (cons false (rep (u) [true, false] (cons true (cons false (cons true (cons true (cons false (rep (w) [true, false] (cons true (cons false (cons true (cons true (cons true (R)))))))))))))), .E⟩ := by

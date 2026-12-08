@@ -156,4 +156,28 @@ theorem ff_reach (P : List It) (ds : List Dig) (K a b : Nat) (h : ffOK ds K = tr
     have e4 : b + 1 + 2 * (K + 1) = b + 2 * K + 3 := by omega
     rw [e1, e2, e3, e4]; exact this
 
+/-! ## A run split into a lower and an upper part -/
+
+/-- The number of carries that leave the digits `xs` (least significant first) when `K` carries enter them. -/
+def cout : List Dig → Nat → Nat
+  | [], K => K
+  | (k, _, _) :: r, K => cout r ((k.toNat + K) / 2)
+
+/-- `ffOK` without the condition that no carry leaves the digits. -/
+def ffOKp : List Dig → Nat → Bool
+  | [], _ => true
+  | (k, u, v) :: r, K =>
+    (K == 0 || decide (K + 1 ≤ v)) && (!k || K == 0 || decide (2 ≤ u)) && (k || u != 0 || decide (K ≤ 1))
+      && ffOKp r ((k.toNat + K) / 2)
+
+theorem ff_append (xs ys : List Dig) (K : Nat) : ff (xs ++ ys) K = ff xs K ++ ff ys (cout xs K) := by
+  induction xs generalizing K with
+  | nil => rfl
+  | cons d r ih => obtain ⟨k, u, v⟩ := d; simp [ff, cout, ih]
+
+theorem ffOK_append (xs ys : List Dig) (K : Nat) : ffOK (xs ++ ys) K = (ffOKp xs K && ffOK ys (cout xs K)) := by
+  induction xs generalizing K with
+  | nil => simp [ffOKp, cout]
+  | cons d r ih => obtain ⟨k, u, v⟩ := d; simp [ffOK, ffOKp, cout, ih, Bool.and_assoc]
+
 end H83065
