@@ -166,7 +166,8 @@
   "python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlayer.py check 1e8   # the end-layer model on all six machines",
   "python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlaws.py check 30000   # the recursive laws of the round trip against G",
   "python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlaws.py cover 100000   # the laws alone on the tails reached from the start",
-  "python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/fuses.py stats 300000   # particles, 1_0 births and fuses on all six machines"
+  "python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/fuses.py stats 300000   # particles, 1_0 births and fuses on all six machines",
+  "python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endrules.py write   # rewrites the EndRules.lean / EndMirror.lean files of all six machines"
  ],
  "explainer": {
   "lede": "Nobody knows, but the rewriting is now understood. The tape is a list of numbers written in unary, each a block of 4k+3 ones; every round trip of the head replaces the list, written in two 4-cell letters, by its running XOR. This page shows the encoding, the proved rules, and what a halt would need.",

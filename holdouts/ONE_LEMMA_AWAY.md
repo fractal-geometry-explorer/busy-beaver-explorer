@@ -103,11 +103,11 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 - [1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---](1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---/)
 - [1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---](1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---/)
 
-**Proved.** For 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---: the rule-102 bulk, the end-layer model and its halting pattern (Lean). For the other five the bulk is proved on that machine's tapes; their end layer is the same model by observation.
+**Proved.** For 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---: the rule-102 bulk, the end-layer model and its halting pattern (Lean). For the other five the bulk is proved on that machine's tapes, and the same end-layer rules and halting pattern are proved in Lean in each machine's own states (lean/EndRules.lean, or lean/EndMirror.lean through the mirror for the two 1RB---_0RC0LA machines); the recursion laws of the end layer give the simulated round trip on the first 100,000 reachable tails of each of the six (endlaws.py cover).
 
 **Evidence.** No halt in 10^10 steps; the bulk checked on every letter of 2·10^8-step runs.
 
-**Note.** One invariant of the reachable tails would serve all six; for the five others it also needs their end layer written as the same model in Lean.
+**Note.** One invariant of the reachable tails would serve all six: their end layers are the same model, with the same theorem names, in Lean.
 
 **Work list.** leads-50-20261206 item 12.
 

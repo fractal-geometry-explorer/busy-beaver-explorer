@@ -116,6 +116,10 @@ rightward sweep writes are the running XOR of the letters it read. Backwards in 
 102, which is what the CA fit found (`holdouts/recent-proofs/followup/ca-fits.md`). Kernel only; the two ends of the
 tape, where a halt would have to come from, are not covered.
 
+## The right-end layer, in Lean (`lean/EndRules.lean`)
+
+The end layer of [1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---](../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/README.md#the-right-end-layer-pyendlayerpy-leanendruleslean) is this machine's too: the same tokens, the same round trip `G` of the tail, and the same halting pattern, in this machine's states. `lean/EndRules.lean` (kernel only, generated from this machine's table by `py/endrules.py write` of that machine) proves the seven sweep rules at the defects of the group form for every size of group, with the theorem names used there: the rightward sweep meets a group in B (first slot of a pair, `even_E`, `gap2_E`, `touch_E`) or C (second slot, `even_A`, `gap2_A`, `touch_A`), and the leftward sweep in D turns right again at an even block (`even_block_B`). `halt_even_touch`: an even group read in B, followed after its `000` by a single 1 that touches the next group, halts for every size (F reads a 1). `py/endlaws.py check 30000 5` and `cover 100000 5` of that machine run on this machine's table: the recursion laws are exact on 30,000 random front patterns, and computed from the laws alone `G` equals the simulated round trip on all of the first 100,000 tails reached with every parity input (the only tail outside the laws is `2_0 1$`). So an invariant of the reachable tails proved for the model applies to this machine through these rules.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
