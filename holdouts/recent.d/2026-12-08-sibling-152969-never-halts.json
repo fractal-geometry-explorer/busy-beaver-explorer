@@ -3,8 +3,8 @@
  "prs": [],
  "kind": "nonhalting",
  "title": "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA--- never halts: it is another start of a proved table",
- "text": "This holdout is the table of 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- (proved never halting on 6 December) with the states renamed and the tape mirrored, started in that table's state B. Its run reaches, at step 77,699,191, a configuration of the closed family Fam of that proof (p = 2, y = 3,912, one level (2, 6), tape end 9), and famStep applies from there. Lean: H152969Sib.never_halts in 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/lean/Sibling.lean; the first 77,699,191 steps by native_decide, the rest kernel. The idea comes from busycoq PR 137, which proves a halt by working in another start's machine; holdouts/recent-proofs/upstream-prs-132-137-dec08.md explains PRs 132 to 137 and screens the open holdouts for transfer.",
- "rests": "Lean: native_decide for the first 77,699,191 steps, kernel for the rest (the other start's famStep and the renaming)",
+ "text": "This holdout is the table of 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- (proved never halting on 6 December) with the states renamed and the tape mirrored, started in that table's state B. Its run reaches, at step 77,699,191, a configuration of the closed family Fam of that proof (p = 2, y = 3,912, one level (2, 6), tape end 9), and famStep applies from there. Lean, kernel only: H152969Sib.never_halts_kernel in 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/lean/SibKernel.lean; the first 77,699,191 steps are 19 clean phases by the other proof's sweep lemma and 18,351,499 steps of kernel runs in pieces of at most 40,000 steps (about 2.7 hours of kernel time). The idea comes from busycoq PR 137, which proves a halt by working in another start's machine; holdouts/recent-proofs/upstream-prs-132-137-dec08.md explains PRs 132 to 137 and screens the open holdouts for transfer.",
+ "rests": "Lean, kernel only (propext, Classical.choice, Quot.sound)",
  "machines": [
   "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---",
   "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---"

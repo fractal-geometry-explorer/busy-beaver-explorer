@@ -19,3 +19,25 @@ python3 comp.py < sib.txt | less  # the run in words: W = 110, V = 100, Wn / Vn 
 (tl i))`, with every side condition of the Lean definition (`DeepT`, `BigL`, the 32 tape ends of
 `data/tails.json`, the bounds on p, y, X, a, b, n, w). It parses the levels in all ways (the split of a tape into
 levels and a tape end is not unique) and reports the first parse that satisfies them.
+
+## Kernel-only version (`gen.py`, `plan.py`, `dump.c`)
+
+```sh
+gcc -O2 -o dump dump.c
+./simall 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- B 77699192 > sib.txt
+python3 plan.py            # clean phases (sweep lemma) vs kernel segments: 19 phases, 59,347,692 steps by `phase`,
+                           # 18,351,499 steps in 20 kernel segments; writes seg.json
+python3 gen.py OUTDIR 250000 40000   # SibK000..SibK089.lean (files of at most 250,000 steps, kernel pieces of
+                                     # at most 40,000) and SibKernel.lean
+```
+
+A 40,000-step piece takes about 16 s and 2.5 GB of kernel time and memory (memory grows with the steps of one
+evaluation: 250,000 steps in one piece ran out of 15 GB). The files were checked as four long-run jobs
+(`1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA----kernel-c1` to `-c4`).
+
+## Other screens of 8 December 2026
+
+- `otherstart.py N`: for every open holdout and each of the five other start states, do the two runs of the one table
+  share a configuration within N steps (`tools/c/cfgmatch.c`)? Result at N = 10^6 below and in the note.
+- `wphase.py MACHINE LOG10`: the phase table of a clock-and-word machine (block, word length, ticks per phase), with
+  `clock.py` of `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE`.
