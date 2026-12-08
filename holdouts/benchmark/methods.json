@@ -113,5 +113,15 @@
   "1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE": ["N4", "low", "Spaghetti defects in 1010 background (PR 123)"],
 
   "1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA": ["N5", "high", "bouncer with a 51-cell right crystal and a 3-cell left crystal (PR 124)"],
-  "1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD": ["N5", "high", "fractal in bouncer, base-3 regrouping (FIBv7.v)"]
+  "1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD": ["N5", "high", "fractal in bouncer, base-3 regrouping (FIBv7.v)"],
+  "1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE": ["H1", "high", "binary-number token stacks, super-accelerator sweep rules, checked schedule to the halt (PR 137)"],
+  "1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB": ["N2", "high", "era lists of three words V, K, Q; step function preserves the invariant good199B (PR 132)"],
+  "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---": ["N2", "high", "closed family Fam of three phase-start shapes over counter levels and 32 end words (Lean, kernel only, this project)"],
+  "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---": ["N2", "high", "same table as 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- from another state; joins its closed family Fam at step 77,699,191 (Lean, kernel only, this project)"],
+  "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF": ["H1", "high", "same 3/2-Collatz orbit as 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- (shift proved in Lean, Orbits.lean), run exactly to pass 731,899,010,930"],
+  "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA": ["H1", "high", "same 3/2-Collatz orbit as 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- (shift proved in Lean, Orbits.lean), run exactly to pass 731,899,010,931"],
+  "1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF": ["N2", "high", "era lists of three words V, K, Q; step function preserves the invariant good199B (PR 133)"],
+  "1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF": ["N2", "high", "era lists of three words V, K, Q; step function preserves the invariant good199B (PR 135)"],
+  "1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB": ["H1", "high", "left counter plus 2-bit block list, exact bounce rules (counter mod 32), checked run of 400 checkpoints to the halt (PR 136)"],
+  "1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF": ["N2", "high", "era lists of three words V, K, Q; step function preserves the invariant good199B (PR 134)"]
 }
