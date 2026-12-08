@@ -137,3 +137,45 @@ theorem stretch (n m k x z : Nat) (hx : x + n < 2 ^ m) (hz : z + 2 * n < 4 ^ (k 
     exact steps_seq trans ha hb
 
 end H51101
+
+namespace H51101
+open TM
+
+theorem lbits_blank1 (m x : Nat) (h : x < 2 ^ m) : Lenc (lbits (m + 1) x) blank = Lenc (lbits m x) blank := by
+  induction m generalizing x with
+  | zero =>
+    have hx : x = 0 := by simp at h; omega
+    subst hx
+    show app [false, false, false] blank = blank
+    simp only [app, cons_false_blank]
+  | succ m ih =>
+    have h' : x / 2 < 2 ^ m := by rw [Nat.pow_succ] at h; omega
+    show app (dig (x % 2 == 1)) (Lenc (lbits (m + 1) (x / 2)) blank) = app (dig (x % 2 == 1)) (Lenc (lbits m (x / 2)) blank)
+    rw [ih (x / 2) h']
+
+theorem lbits_blank (d m x : Nat) (h : x < 2 ^ m) : Lenc (lbits (m + d) x) blank = Lenc (lbits m x) blank := by
+  induction d with
+  | zero => rfl
+  | succ d ih =>
+    have h' : x < 2 ^ (m + d) := Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right (by omega) (by omega))
+    rw [show m + (d + 1) = (m + d) + 1 from by omega, lbits_blank1 _ _ h', ih]
+
+/-- With blank tape beyond the left counter's top digit, the left counter never overflows: its new top digits
+are written on blank cells.  So a late-regime stretch ends only when the right counter overflows. -/
+theorem stretch_blank (n m k x z : Nat) (hx : x < 2 ^ m) (hz : z + 2 * n < 4 ^ (k + 1)) (hodd : z % 2 = 1)
+    (R : Tape) : ∃ N, steps N
+      ⟨app [false] (Lenc (lbits m x) blank), app [false] (app [false] (Zenc (zdig (k + 1) z) R)), .D⟩ =
+      some ⟨app [false] (Lenc (lbits (m + n) (x + n)) blank),
+        app [false] (app [false] (Zenc (zdig (k + 1) (z + 2 * n)) R)), .D⟩ := by
+  have hM : x + n < 2 ^ (m + n) := by
+    have h2 : n < 2 ^ n := Nat.lt_two_pow_self
+    rw [Nat.pow_add]
+    have h6 := Nat.mul_le_mul (show x + 1 ≤ 2 ^ m by omega) (show n + 1 ≤ 2 ^ n by omega)
+    have h5 : (x + 1) * (n + 1) = x * n + x + n + 1 := by
+      simp only [Nat.add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one]; omega
+    omega
+  have e := lbits_blank n m x hx
+  rw [← e]
+  exact stretch n (m + n) k x z hM hz hodd blank R
+
+end H51101
