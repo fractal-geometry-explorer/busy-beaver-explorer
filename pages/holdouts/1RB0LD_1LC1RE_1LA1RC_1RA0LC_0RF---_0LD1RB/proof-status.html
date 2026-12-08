@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 18 November 2026.</p>
+    <p class="asof">Status as of 8 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The pieces of a sweep are proved in Lean for every size (leftward recoding of even blocks into pairs, the turn at an odd block, the rightward regrouping of pairs by threes); the global dynamics, a few defects drifting through a background of <code>1^8</code> blocks, is described from simulation only. No halt in the first 10<sup>11</sup> steps (The C simulator <code>tools/c/tmrun.c</code> runs 10<sup>11</sup> steps from blank tape without a halt (522,424 cells visited).).</p>
+      <p><b>The question is open, and an accelerated run predicts a halt.</b> Lean proves the machine halts exactly when DeepMind's table 1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA halts from state C. An event explorer that jumps that run along DeepMind's carry rule reaches a halt at its 18th event; the jumps rest on a measured rule, so this is not a proof.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -163,6 +163,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Blocks of 3d+2, defects in a background of 1^8</h3>
         <p>At the right-end moments of the first 3&middot;10<sup>7</sup> steps every block right of the start cell but the first (cut at the start cell) and the last (3) has 3d+2 ones; 1^8 (d = 2) is the background: its 3 pairs plus segment end regroup to 1^5 plus 3 = 1^8 again. A handful of defects (digit groups such as <code>4 1</code>, <code>7</code>, <code>1 5</code>, <code>3 1</code>, <code>6</code>, <code>1 2 1</code>) sit between long runs of 8s; the runs to their left shrink and those to their right grow by one per pass, so the defects drift left, and the leftmost group of digits changes slowly, like the top digits of a counter.</p>
         <p class="where"><code>README.md</code></p>
+      </div>
+      <div class="card">
+        <h3>Predicted to halt: an accelerated run from state C reaches the halt</h3>
+        <p>On DeepMind's table run from state C (see the next claim), every right-end pass shortens the k-th long block from the far end by 4<sup>k-1</sup> (DeepMind's carry rule, measured each time over whole periods of 12 to 36 passes). An event explorer jumps the 40 far-end blocks straight to the next time one of them runs out, then runs DeepMind's macro rules exactly through the event. Started from the true orbit (after 1,377,569 macro commands from the start), it passes 17 such events. At event 18 the outermost block, about 3.0&times;10<sup>7</sup> long, runs out, and the machine halts 63,243 macro commands later. The halt also happens with jumps shorter by 1 and 5 periods (one period later each time) and with the near-head part of the tape replaced by an earlier one. Caveat: during a jump the explorer leaves the near-head part of the tape (about 800 runs with blocks around 10<sup>243</sup>) unchanged, while the real run keeps rewriting it. The halt comes far too late to simulate directly, so this is a prediction, not a proof.</p>
+        <p class="where">Event explorer on DeepMind's macro rules (<code>BusyBeaver/BB6</code> cryptids framework, <code>q4</code>/<code>qZ</code>); run logs kept with the project's analysis files</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

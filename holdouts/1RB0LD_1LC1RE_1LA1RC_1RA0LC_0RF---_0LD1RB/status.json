@@ -10,19 +10,19 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 18 November 2026.",
+ "asof": "Status as of 8 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The pieces of a sweep are proved in Lean for every size (leftward recoding of even blocks into pairs, the turn at an odd block, the rightward regrouping of pairs by threes); the global dynamics, a few defects drifting through a background of <code>1^8</code> blocks, is described from simulation only. No halt in the first 10<sup>11</sup> steps (The C simulator <code>tools/c/tmrun.c</code> runs 10<sup>11</sup> steps from blank tape without a halt (522,424 cells visited).)."
+  "<b>The question is open, and an accelerated run predicts a halt.</b> Lean proves the machine halts exactly when DeepMind's table 1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA halts from state C. An event explorer that jumps that run along DeepMind's carry rule reaches a halt at its 18th event; the jumps rest on a measured rule, so this is not a proof."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet",
   "p_hunt": "unknown",
-  "outlook": "unknown",
+  "outlook": "likely halts (accelerated run, unproved jumps)",
   "route": "decode",
   "target": "unknown",
-  "model": "Defects drift through a background of 1^8 blocks (halving and grouping by threes); Lean proves it halts iff DeepMind's table 1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA halts from state C, which is a certificate question with no random element to model.",
+  "model": "Defects drift through a background of 1^8 blocks (halving and grouping by threes); Lean proves it halts iff DeepMind's table 1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA halts from state C, which is a certificate question with no random element to model. An event explorer jumping the far-end blocks by DeepMind's carry rule reaches a halt at its 18th event (robust to the jump phase and to the near-head region).",
   "proof": "No random model yet.",
   "basis": "Status claim 'Halts if and only if DeepMind's table halts from state C'; LEMMA_ODDS.md lists it with no odds (a certificate question).",
   "confidence": "low"
@@ -75,6 +75,12 @@
    "title": "Halts if and only if DeepMind's table halts from state C",
    "text": "Lean proves that this machine halts from blank tape exactly when <code>1RB0LD_1RC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB</code> does. That machine is <code>1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA</code> with its states renamed so that it starts in state C. Google DeepMind's cryptids repository proves that table never halts when it starts in state A (<code>BusyBeaver/BB6/NonHalt/M_1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RFHHH_0LD1RA.lean</code>), so this holdout is the same table's other start, one transition away. The two machines differ only in B0 (<code>1LC</code> here, <code>1RC</code> there). B is entered only by <code>1RB</code>, so the cell left of the head is always 1 in B, and here B0 followed by C1 (<code>1RC</code>) does in two steps what B0 does in one there. The check is a re-sync certificate over a closed tape language (<code>TM.Sync.halts_iff</code>, 67 abstract configurations). It does not settle the holdout, because DeepMind's proof is for the other start. Their macro rules are facts about the table, so they hold here too; what is missing is a run certificate from state C.",
    "where": "<code>halts_iff</code>, <code>lean/SyncDM.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Predicted to halt: an accelerated run from state C reaches the halt",
+   "text": "On DeepMind's table run from state C (see the next claim), every right-end pass shortens the k-th long block from the far end by 4<sup>k-1</sup> (DeepMind's carry rule, measured each time over whole periods of 12 to 36 passes). An event explorer jumps the 40 far-end blocks straight to the next time one of them runs out, then runs DeepMind's macro rules exactly through the event. Started from the true orbit (after 1,377,569 macro commands from the start), it passes 17 such events. At event 18 the outermost block, about 3.0&times;10<sup>7</sup> long, runs out, and the machine halts 63,243 macro commands later. The halt also happens with jumps shorter by 1 and 5 periods (one period later each time) and with the near-head part of the tape replaced by an earlier one. Caveat: during a jump the explorer leaves the near-head part of the tape (about 800 runs with blocks around 10<sup>243</sup>) unchanged, while the real run keeps rewriting it. The halt comes far too late to simulate directly, so this is a prediction, not a proof.",
+   "where": "Event explorer on DeepMind's macro rules (<code>BusyBeaver/BB6</code> cryptids framework, <code>q4</code>/<code>qZ</code>); run logs kept with the project's analysis files"
   },
   {
    "level": "open",
