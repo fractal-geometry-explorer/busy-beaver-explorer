@@ -55,6 +55,7 @@ Automata tried (none closes):
 - `c/gaps.c`: the gap-parity counts, `./gaps M 3000000000` (about 30 s).
 - `c/at.c`: the tape each time the head is in a state on a symbol, `./at M 300000000 E 0 1000`.
 - `c/grammar.c`: the refined side grammars checked on the run, `./grammar 1000000000` (about 5 s).
+- `py/token_machine.py`: token parse and one-step replay of the run (section "The token machine").
 - `py/parity_ctl.py`: the closed-language explorer of "The parity law", `python3 py/parity_ctl.py WL WR`.
 - `c/far.c`: the finite-automata-reduction search, `./far M 7` and `./far M 7 m` (shared by the batch).
 - The near-miss counts come from `c/ctxcount.c` and `c/forbid.c` in
@@ -92,14 +93,30 @@ to 7 and mod 4 above; the grams of 10^9 steps are those of 10^8, so the failures
 abstract run forgets something it needs (that a gap was exactly 4, or that the far side is the tape end), rebuilds
 `gap 4, 1 0 11`, fills it to `11 0 11` and reaches an odd gap.
 
+## The token machine (8 December)
+
+Stop the run at two kinds of points: **D** (state D reading 0) and **S** (C reading 1 right after a right move). At
+every such point of the run the tape parses as closed blocks of 1s with single-0 separators, an open block of c ones,
+the head, a gap of g zeros (at D), then *chains* `(k, z)`: k ones at step 2 followed by z zeros (z = 0 is a `11`
+defect). `py/token_machine.py` parses the tape and replays one step from the tokens alone; it reproduces the run, and
+each step changes at most two tokens per side:
+
+- D, c odd: push chain ((c+1)/2, g-1), go to S with c = 1;
+- D, c even: erase the two nearest blocks b2, b3, push (c/2, g-1), go to D with c = b3+3, g = b2+1;
+- S at (k, z): close block c+1; then z >= 4: D with c = 2k, g = z-3; z = 2: S with c = 2k-1; **z = 3: halt**;
+- S at a defect (k, 0) then (k2, z2): D with c+4, g = 2k-3, next chain (k2-1, z2) (gaps merge when k2 = 1).
+
+So c at S is always odd, closed blocks are always even, and pushed gaps are even. The only events that can break the law
+are a defect followed by a lone 1 (the gaps merge into an even g), a defect with k = 1, and the left end. In the run the
+right side is a generic interior (k odd >= 3, z = 2 mod 4) followed by a short irregular tail at the blank end, where
+the last gap counts down by 4 per visit. Token n-gram closures (2 to 4 tokens) and token-level CTLs with irregular-token
+counters do not close. They lose the distance to the tape end, or the life cycle of a 0-mod-4 block.
+
 ## Next steps
 
-The law is the whole question for this machine (a halt is exactly a break of it), so it needs an invariant that also
-carries the mod-4 class of gaps and the spacing of defects. Two routes: a closed language over run tokens whose
-automaton tracks gap length mod 4 and the distance (mod 2, capped) to the next defect inside a stretch, with the part
-near the head exact (`py/parity_ctl.py` takes any such inward DFA); or a token-level proof: write the round (right
-sweep to a turn, left sweep back) as the rewriting rules of the cases above, prove the token invariant by induction,
-and the rules in Lean with `bbtools.symtm` (block lengths as variables).
+Follow each irregular token (0-mod-4 gap, `11` defect, even chain, 0-mod-4 block) from birth in the right-end tail to its
+death, write that life cycle as a finite table, turn it into the token invariant, and prove the five rules in Lean with
+`bbtools.symtm` (lengths as variables). Thread notes with all tools: project folder `parity-law/` (NOTES sections 10-14).
 
 ## Pages
 
