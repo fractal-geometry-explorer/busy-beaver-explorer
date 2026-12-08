@@ -207,6 +207,16 @@ emission in the cycle of its contact, and build the frozen `0`, `2 0`, `1 0` and
 emissions one cycle after a contact that the halt needs are not excluded by any residue of emission times: a proof
 has to rule out such resonant rows among the frozen rows the run produces.
 
+## Exact emission map (8 December 2026)
+
+The map from one frozen row to the next is exact: see [the section of 1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE](../1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/README.md)
+("Exact emission map"). In cell coordinates a crossed wall refreezes at 3/2 of its distance from the absorbed wall
+(corrected by one cell per wall form passed) and the runner stops about three times as far out as the absorbed wall;
+contacts are local events run on the machine. Checked on this machine's run (`py/emap.py check` there, start state
+3): every emission of the first 3·10^8 steps and every 40th to 10^10, the map reproduces the next emission row cell
+for cell in 90% (3·10^8) and 95% (10^10) of the cases and never differs; the rest (a second wall reaching the left end during an absorption,
+sweeps to the right end, rare contacts) it flags as not covered yet. The Lean row rules are proved for the unmirrored table (1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE and the twin); this machine runs the same table with left and right exchanged.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
