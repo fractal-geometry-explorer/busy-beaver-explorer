@@ -35,6 +35,13 @@ Lean build cache).
 
 `#print axioms H152969Sib.never_halts_kernel`: `propext`, `Classical.choice`, `Quot.sound`.
 
+**Rocq.** [busycoq pull request 138](https://github.com/ccz181078/busycoq/pull/138) (8 December 2026, open) is the
+same proof on busycoq's definitions: `verify/H152969.v`, theorem `nonhalt : ~ halts tm152969 c0`, closed under the
+global context. It runs the other table from state B for 77,699,191 steps by `vm_compute` (about 30 s), shows the
+configuration is in `Fam` of the Rocq port of the other machine's proof
+([pull request 130](https://github.com/ccz181078/busycoq/pull/130), which it needs) and uses `famStep` from there;
+busycoq's `Perm` and `flip_halts` carry the result over.
+
 Before it joins `Fam`, the run goes through the same regimes as the other start (clean phases `y -> 4y/3`, the
 `y ≡ 1` regime with its secondary bouncers), but behind levels and tape ends that are not among the 32; the scan in
 `holdouts/recent-proofs/tools/sibling-fam/` checks every sweep start of the run against the three shapes of `Fam`.
