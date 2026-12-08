@@ -26,7 +26,7 @@ a 3-cell closed tape language shows a mark is read only where the two agree.
 if and only if the G07 carry-wave map on digit lists reaches `none` (Lean, kernel only: `halts_iff` in the pair's
 `lean/Wave.lean`, `H141594.halts_iff_iter` in
 [`1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/lean/SameOrbit.lean`](1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/README.md);
-Coq on busycoq: `CarryWave.eqv12` and `eqv13` in that folder's `coq/Eqv_CarryWave.v`). The tables are 6 to 8
+Coq on busycoq: `CarryWave.eqv12` in that folder's `coq/Eqv_CarryWave.v`, `CarryWave3.eqv13` in `coq/Eqv_CarryWave3.v`). The tables are 6 to 8
 transitions apart, so no table screen links them; the embedding screen ([EMBEDDING_SCREEN.md](EMBEDDING_SCREEN.md))
 found the shared tapes. The pair zigzags a carry wave through the digits; the third machine runs the same orbit with a
 moving gap whose block holds the wave value plus one.

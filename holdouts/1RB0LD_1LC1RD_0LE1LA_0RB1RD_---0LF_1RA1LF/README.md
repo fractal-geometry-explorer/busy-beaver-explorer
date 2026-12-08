@@ -96,14 +96,14 @@ tables are 6 to 8 transitions apart up to renaming, so no table comparison had l
 
 ## The same result in Coq (8 December 2026)
 
-`coq/Eqv_CarryWave.v` proves the three-machine result again in Coq, on busycoq (branch `BB6` of
+`coq/Eqv_CarryWave.v` (tm1, tm2) and `coq/Eqv_CarryWave3.v` (tm3) prove the three-machine result again in Coq, on busycoq (branch `BB6` of
 [ccz181078/busycoq](https://github.com/ccz181078/busycoq), Coq 8.20.1):
 
-    Theorem halts1_iff : halts tm1 c0 <-> iter_halts next [26; 13; 9; 6].   (* tm1 = 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF *)
-    Theorem halts2_iff : halts tm2 c0 <-> iter_halts next [26; 13; 9; 6].   (* tm2 = 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF *)
-    Theorem halts3_iff : halts tm3 c0 <-> iter_halts next [26; 13; 9; 6].   (* tm3 = this machine *)
-    Theorem eqv12 : halts tm1 c0 <-> halts tm2 c0.
-    Theorem eqv13 : halts tm1 c0 <-> halts tm3 c0.
+    Theorem CarryWave.halts1_iff : halts tm1 c0 <-> iter_halts next [26; 13; 9; 6].   (* tm1 = 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF *)
+    Theorem CarryWave.halts2_iff : halts tm2 c0 <-> iter_halts next [26; 13; 9; 6].   (* tm2 = 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF *)
+    Theorem CarryWave3.halts3_iff : halts tm3 c0 <-> iter_halts next [26; 13; 9; 6].   (* tm3 = this machine *)
+    Theorem CarryWave.eqv12 : halts tm1 c0 <-> halts tm2 c0.
+    Theorem CarryWave3.eqv13 : halts tm1 c0 <-> halts tm3 c0.
 
 `Print Assumptions` says both `eqv` theorems are closed under the global context. `next` is the G07 digit map
 (`wave`, `waveL`, `next` of `Wave.lean`; `waveL` carries explicit fuel, and `waveL_fuel` shows any fuel above `a`
@@ -115,10 +115,12 @@ wave of value `a` is the gap at a block of `a + 1` ones (`W3`), as in `SameOrbit
 tape to the first cycle start (6,517, 6,053 and 7,741 steps) are evaluated with `vm_compute`; the three cycles
 (5,369, 5,009 and 6,300 steps, with the next digit and the rest of the tape as variables) by `execute`.
 
-Build: `sh coq/build.sh /path/to/busycoq` (copies the file into `verify/`, builds the core it needs, compiles it;
-about 9 minutes with Coq 8.20.1, almost all in the three cycle lemmas; `coqchk` accepts it). The file is on the busycoq fork
-([fractal-geometry-explorer/busycoq](https://github.com/fractal-geometry-explorer/busycoq), branch
-`claude/project-thread-zsz09z`); it has not been submitted upstream.
+Build: `sh coq/build.sh /path/to/busycoq` (copies both files into `verify/`, builds the core they need, compiles them;
+about 5 + 3 minutes with Coq 8.20.1, almost all in the cycle lemmas; `coqchk` accepts both). The proof is split in
+two so it can go upstream as two pull requests: `Eqv_CarryWave.v` holds the shared map, the `Sim` section and tm1, tm2;
+`Eqv_CarryWave3.v` imports it and adds tm3. Both are on the busycoq fork
+([fractal-geometry-explorer/busycoq](https://github.com/fractal-geometry-explorer/busycoq), branches
+`claude/project-thread-zsz09z` and `claude/project-thread-zsz09z-tm3`); neither has been submitted upstream.
 
 ## Reproduce
 
@@ -139,7 +141,7 @@ gcc -O2 -o sweeps holdouts/1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/c/sweeps.c 
 | `lean/Reduce.lean` | the invariant, `halts_iff`, the power-of-two characterization |
 | `lean/MacroRun.lean` | the block machine run 2·10^7 macro steps with `native_decide` |
 | `lean/Axioms.lean` | the axioms of the main theorems |
-| `coq/Eqv_CarryWave.v`, `coq/build.sh` | the three-machine result in Coq on busycoq |
+| `coq/Eqv_CarryWave.v`, `coq/Eqv_CarryWave3.v`, `coq/build.sh` | the three-machine result in Coq on busycoq |
 | `py/macro.py` | the block machine in Python, checked against the machine; left-end visits |
 | `c/sweeps.c` | the block machine in C, one sweep at a time, for 10^11 sweeps |
 

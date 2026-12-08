@@ -90,5 +90,5 @@ The G05 holdout `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF` writes the same tape
 `lean/SameOrbit.lean`) that it halts iff this folder's `iter` reaches `none`: the same question as `halts_iff`
 here. See that folder's README and `holdouts/EMBEDDING_SCREEN.md`.
 
-The same result is proved in Coq on busycoq: `CarryWave.halts1_iff`, `halts2_iff`, `halts3_iff`, `eqv12` and `eqv13`
-in `../1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/coq/Eqv_CarryWave.v` (closed under the global context). Here this machine is `tm2`.
+The same result is proved in Coq on busycoq: `CarryWave.halts1_iff`, `halts2_iff` and `eqv12`
+in `../1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/coq/Eqv_CarryWave.v`, and `CarryWave3.halts3_iff` and `eqv13` in `Eqv_CarryWave3.v` next to it (closed under the global context). Here this machine is `tm2`.

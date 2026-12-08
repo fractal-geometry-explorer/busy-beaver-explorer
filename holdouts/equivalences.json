@@ -560,7 +560,7 @@
    ],
    "label": "G07 carry-wave trio",
    "how": "All three halt iff one map on digit lists reaches none: the G07 pair zigzags a carry wave through the digits, the G05 machine runs the same orbit with a moving gap whose block is the wave value plus one.",
-   "rests": "Lean kernel (halts_iff in the G07 pair's Wave.lean, H141594.halts_iff_iter in SameOrbit.lean); also Coq (Eqv_CarryWave.v, busycoq fork branch, not yet submitted)",
+   "rests": "Lean kernel (halts_iff in the G07 pair's Wave.lean, H141594.halts_iff_iter in SameOrbit.lean); also Coq (Eqv_CarryWave.v and Eqv_CarryWave3.v, busycoq fork branches, not yet submitted)",
    "date": "2026-12-08",
    "src": "holdouts/EQUIVALENCES.md"
   }
