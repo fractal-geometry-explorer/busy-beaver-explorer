@@ -112,33 +112,33 @@ theorem ff_succ (ds : List Dig) (K : Nat) (h : ffOK ds (K + 1) = true) : carry1 
     obtain ⟨m, rfl | rfl⟩ : ∃ m, K = 2 * m ∨ K = 2 * m + 1 := ⟨K / 2, by omega⟩
     · cases k with
       | false =>
-        have e1 : (false.toNat + 2 * m) % 2 = 0 := by simp only [Bool.toNat_false, Bool.toNat_true]; omega
-        have e2 : (false.toNat + (2 * m + 1)) % 2 = 1 := by simp only [Bool.toNat_false, Bool.toNat_true]; omega
-        have e3 : (false.toNat + (2 * m + 1)) / 2 = (false.toNat + 2 * m) / 2 := by simp only [Bool.toNat_false, Bool.toNat_true]; omega
+        have e1 : (false.toNat + 2 * m) % 2 = 0 := by first | (simp; done) | (simp; omega)
+        have e2 : (false.toNat + (2 * m + 1)) % 2 = 1 := by first | (simp; done) | (simp; omega)
+        have e3 : (false.toNat + (2 * m + 1)) / 2 = (false.toNat + 2 * m) / 2 := by first | (simp; done) | (simp; omega)
         simp only [ff, e1, e2, e3]
         simp [carry1] at h1 ⊢
         refine ⟨?_, ?_, ?_⟩ <;> omega
       | true =>
-        have e1 : (true.toNat + 2 * m) % 2 = 1 := by simp only [Bool.toNat_false, Bool.toNat_true]; omega
-        have e2 : (true.toNat + (2 * m + 1)) % 2 = 0 := by simp only [Bool.toNat_false, Bool.toNat_true]; omega
-        have e3 : (true.toNat + (2 * m + 1)) / 2 = (true.toNat + 2 * m) / 2 + 1 := by simp only [Bool.toNat_false, Bool.toNat_true]; omega
+        have e1 : (true.toNat + 2 * m) % 2 = 1 := by first | (simp; done) | (simp; omega)
+        have e2 : (true.toNat + (2 * m + 1)) % 2 = 0 := by first | (simp; done) | (simp; omega)
+        have e3 : (true.toNat + (2 * m + 1)) / 2 = (true.toNat + 2 * m) / 2 + 1 := by first | (simp; done) | (simp; omega)
         rw [e3] at h4
         simp only [ff, e1, e2, e3, carry1, decide_true, ih _ h4]
         simp at h1 h2 ⊢
         refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> omega
     · cases k with
       | false =>
-        have e1 : (false.toNat + (2 * m + 1)) % 2 = 1 := by simp only [Bool.toNat_false, Bool.toNat_true]; omega
-        have e2 : (false.toNat + (2 * m + 1 + 1)) % 2 = 0 := by simp only [Bool.toNat_false, Bool.toNat_true]; omega
-        have e3 : (false.toNat + (2 * m + 1 + 1)) / 2 = (false.toNat + (2 * m + 1)) / 2 + 1 := by simp only [Bool.toNat_false, Bool.toNat_true]; omega
+        have e1 : (false.toNat + (2 * m + 1)) % 2 = 1 := by first | (simp; done) | (simp; omega)
+        have e2 : (false.toNat + (2 * m + 1 + 1)) % 2 = 0 := by first | (simp; done) | (simp; omega)
+        have e3 : (false.toNat + (2 * m + 1 + 1)) / 2 = (false.toNat + (2 * m + 1)) / 2 + 1 := by first | (simp; done) | (simp; omega)
         rw [e3] at h4
         simp only [ff, e1, e2, e3, carry1, decide_true, ih _ h4]
         simp at h1 h3 ⊢
         refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> omega
       | true =>
-        have e1 : (true.toNat + (2 * m + 1)) % 2 = 0 := by simp only [Bool.toNat_false, Bool.toNat_true]; omega
-        have e2 : (true.toNat + (2 * m + 1 + 1)) % 2 = 1 := by simp only [Bool.toNat_false, Bool.toNat_true]; omega
-        have e3 : (true.toNat + (2 * m + 1 + 1)) / 2 = (true.toNat + (2 * m + 1)) / 2 := by simp only [Bool.toNat_false, Bool.toNat_true]; omega
+        have e1 : (true.toNat + (2 * m + 1)) % 2 = 0 := by first | (simp; done) | (simp; omega)
+        have e2 : (true.toNat + (2 * m + 1 + 1)) % 2 = 1 := by first | (simp; done) | (simp; omega)
+        have e3 : (true.toNat + (2 * m + 1 + 1)) / 2 = (true.toNat + (2 * m + 1)) / 2 := by first | (simp; done) | (simp; omega)
         simp only [ff, e1, e2, e3]
         simp [carry1] at h1 ⊢
         refine ⟨?_, ?_, ?_⟩ <;> omega
