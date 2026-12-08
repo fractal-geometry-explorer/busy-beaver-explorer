@@ -1,7 +1,7 @@
 # Extending Word199 (busycoq PRs 132-135) to the open clock-and-word machines
 
 8 December 2026. Follows the notes on busycoq PRs 132 to 137 (sections 1 and 6 of `upstream-prs-132-137-dec08.md` in the project notes). Scripts are in this folder
-(raw phase words in the project's shared folder `word199-ext/`); all of them drive the exact accelerated simulator `clock.py` of
+(raw phase words and run outputs in the project's shared folder `word199-ext/`); all of them drive the exact accelerated simulator `clock.py` of
 `holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/` (trusted, cross-checked against `tmrun`).
 
 ## Short answer
@@ -131,3 +131,66 @@ alphabet is infinite, but `1^*` is regular. The share of long tokens (runs >= 5)
 - `ticks.py MACHINE LOG10 lo hi [width]`: every visit, the word as run lengths.
 - `marker.py MACHINE LOG10 lo F`: test 3.
 Run them from any directory, e.g. `python3 holdouts/recent-proofs/tools/word199-ext/passtest.py 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE 20`.
+`bitsvstok.py` and `topbottom.py` read a phase file written by `phases.py` (argument).
+
+## 5. The phase end of `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE` in detail (8 December, later)
+
+### The clock only counts P-steps
+
+Inside a phase the word runs through the P-orbit W, P(W), P^2(W), ... until the first P-step that does not come back
+(the *abnormal* one), at a word W_M after M normal P-steps (`porbit.py`; M is computed exactly with the memoized
+P^(2^k)). The clock is a binary counter of P-steps. When the abnormal P-step starts, the tape left of the word is a
+*stack* `1000 p p ... p 0 0 F>1^(3+2j) 0 W_M`, where each pair p is `10` (1) or `00` (0). The pairs are the
+binary digits of m = M - (2^K - 1), top level first, with the level in progress last (checked on the phase from step 1.197e7:
+M = 12,533,110, 22 pairs = the bits of m apart from its last bit) (`endtrace.py`).
+
+The abnormal P-step sends the head left. It recodes the stack pair by pair, and the result becomes the
+front of the next word: the top of the stack ends up at the front of the word (traces in `endtrace.py`).
+
+### Random stacks are safe, random words are not
+
+- **Stack.** The real W_M of that phase with 400 random stacks (random pairs, random level 0 to 4): never a halt,
+  always a new phase with block 1^1 (`endmut.py`).
+- **Window languages.** Window-k languages learned from the real words (cells, k = 12, 16, 24; run-length tokens,
+  k = 4) are not closed under the P-step and the phase end. They admit junk words that halt (`closure.py`).
+- **Structure of the real words.** A real word is a front of a few tokens, then a body of odd runs of 1s separated by
+  single 0s, then a tail `...1110 0010 101101 (001)^n`. Runs of even length occur only in the last 6 tokens of the
+  body.
+- **Random bodies, real fronts and tails, exact dynamics** (`exactnoisy.py`, from the visit `E> 0 1 0 W`, run by
+  `clock.Hybrid`): no halt in about 1,000 runs of 5 phases with bodies of 20 to 100 tokens. With bodies of only 5 to 10 tokens,
+  3 halts in 300 runs. Example: `E> 0 1 0 W` with
+  W = `10101010101111101011101011101010111011101101010110101001001` halts after **2,035,373** steps (confirmed by a
+  plain step-by-step simulation, `plaincheck.py`), at a phase end with the head between the recoded stack and W_M.
+  So the body is not free: an invariant has to constrain it, at least for short words.
+
+### What goes wrong before those halts: phase ends that keep a block
+
+In the perturbed runs some phase ends do not restart from the block 1^1. Over 800 runs (`residue.py`), every such phase
+had an M ending in t binary ones (M mod 256 = 1, 3, 7, ..., 255), and the next phase started with a block of 2t + 2
+cells (t = 1 to 8 gave L = 4, 6, ..., 18; 3 cases gave L = 20 or 22 for M mod 256 = 255, so more than 8 ones). The
+condition is necessary, not sufficient: for M mod 64 = 63, 10 phases ended normally and 6 kept a block. The W_M fronts in these
+cases were `1001010111...` or `1011111...`. Each traced halt came after such a phase end.
+In the real run, every phase from step 1,445 on restarts with 1^1. From step 1.2e7 on, M mod 8 is always 6, 3 or 1.
+
+### Where the low bits of M come from
+
+Real run (`topbottom.py`): the top bits of M stay fixed for many phases (`1011111100111110` for four phases from
+step 1.2e7, `1111110011111000` for eight phases from 2.1e15, `1111100001001111` from 1.3e57). The low bits of the
+*next* phase's M change one phase after the top bits do (M mod 8 = 6 until 2.1e15, 3 from 2.7e18, 1 from
+2.1e67). That fits the stack picture: the top of the stack (the top bits of M) becomes the front of the next word,
+which is the low end of the next counter. The top bits of M come from the end of the word, the oldest and slowest
+part, where the `(001)^n` run changes from phase to phase (n = 18, 15, 15, 12, ..., 3, 6, 12, 44, 57, 41, 54, 38).
+
+### What this means for the template
+
+For this machine the "numeric part" of a Word199-type invariant is a **congruence**, not an inequality. Phase-start
+words should lie in a structured regular language (front, odd-run body, tail), *and* the low bits of each M must
+avoid the block-keeping residues. Those low bits are set by the top bits of the previous M, which come from the tail. So a
+proof needs the dynamics of the tail: a second, slow process at the far end of the word that changes only when
+the pass reaches it. Whether the tail stays in a finite set of shapes (which would make the whole invariant finite
+state) is the open question. It is the next thing to measure: list the tail and the top 20 bits of M at every
+phase of the real run to 1e300, and check whether they cycle through a few patterns.
+
+Scripts added: `porbit.py`, `endtrace.py`, `endmut.py`, `closure.py`, `bodymut.py`, `noisy.py`,
+`exactnoisy.py`, `plaincheck.py`, `tracephases.py`, `mres.py`, `residue.py`, `topbottom.py`, `bitsvstok.py`;
+run outputs in the shared folder.
