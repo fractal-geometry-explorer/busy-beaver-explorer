@@ -9,7 +9,8 @@ compile here (Coq 8.20.1 on BB6 69c20cb, closed under the global context, coqchk
 table of our proved `1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---` started in another state, and its run joins that
 proof's closed family at step 77,699,191. Lean proof: `H152969Sib.never_halts` in
 [`../1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/lean/Sibling.lean`](../1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/lean/Sibling.lean)
-(one `native_decide` for the first 77,699,191 steps, everything after them kernel-checked). Details in section 4.
+(first version with one `native_decide` for the first 77,699,191 steps); kernel only since the same day:
+`H152969Sib.never_halts_kernel` in `SibKernel.lean` there (section 6). Details in section 4.
 
 | PR | machine | verdict | proof size | compile here |
 |---|---|---|---|---|
@@ -195,8 +196,66 @@ reaches the exit. Twelve holdouts got one (F05-family F-row variants such as `1R
 transducer without the counter and the numeric invariant. Turning one into a verdict needs exactly what PR 132 added:
 an invariant of the macro orbit.
 
+## 6. Follow-ups (8 December 2026, later)
+
+### More copies of decided runs: none found
+
+- **Same table, another start, against everything decided here.** `related.json` (all 720 renamings, both
+  orientations) has, among open holdouts, exactly the four pairs of section 4; with today's decisions included
+  (PRs 132 to 137) no new open–decided pair appears. The four of PRs 132 to 135 are only related to each other.
+- **Same tapes / same run / slowed copies** with a decided partner: the only ones are 12 `same_tapes` pairs whose
+  partner halts (a halting partner tells nothing about the open machine). No decided never-halting partner.
+- **Runs from the other five start states of each open holdout** (`tools/sibling-fam/otherstart.py`, 2,440 pairs,
+  10^6 steps, `cfgmatch` up to a shift): 352 pairs share configurations. Most merge within the first few steps
+  (the run from state s writes 0s and walks into the holdout's own start, or the reverse); a few dozen merge later,
+  up to step 221,776. None of the merged runs is, after renaming, another holdout or a decided machine of ours; as
+  TNF machines they are not on the list of 608. Such a machine was removed from the list by bbchallenge's deciders or by its
+  equivalence reduction, and we have no record of which, so none of these is a transfer we can use. DeepMind's
+  never-halting tables were already compared with all renamings (`tools/deepmind/neighbours/screen.py`).
+
+### The Word199 test on the clock-and-word-map machines: the word bounds the clock, not the reverse
+
+`tools/sibling-fam/wphase.py` lists the phases (block L reset, word W) of five of the six machines (the sixth,
+`1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD`, runs through its own mirror simulator and was not redone). Within a
+phase the word keeps its length (±4 cells) while the clock ticks; the phase ends when the counter written in the
+word overflows, and the next phase restarts from a short block with a longer word:
+
+| machine | phase starts: word length | largest block per phase |
+|---|---|---|
+| `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE` | 32, 38, 43, 52, 68, 87, 96, 123, 162, 213, 283, 354 | 4, 3, 7, 13, 13, 7, 25, 37, 49, 67, 67, 75 |
+| `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` | 2, 10, 22, 40, 64, 94, 136, 192, 220 | 3, 7, 13, 19, 25, 37, 51, 23, 77 |
+| `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---` | 5, 15, 28, 46, 72, 94, 132, 148, 198, 246 | 5, 7, 13, 21, 17, 33, 11, 45, 43, 53 |
+| `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` | 53, 60, 67, 74, 91, 92, 106, 129, 161, 200, 207, 251 | 19, 19, 19, 19, 16, 25, 34, 30, 55, 55, 55, 58 |
+| `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF` | 182 to 226 by 4 (one tick each), then 226 | 1, ..., 1, then 153 |
+| PR 132's `1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB` (for comparison) | 27, 60, 101 | 34, 82, 109 |
+
+(Runs to 10^12 or 10^13 steps.) In all of them the largest block stays below about a third of the word length: the
+word is the counter and caps the clock. That is the opposite of `good199B`, where the leading clock grows by one
+`V` per era and bounds the numeric value of the rest. On PR 132's machine too our "phases" end, but the next phase
+starts with a large block (10, then 52), which is what lets Havrilla's era (one pass through the list) keep a clock
+that only grows. For the three machines whose block resets to 1^1 at every phase end, the clock does not survive a
+phase end, so an invariant of the `good199B` shape (a growing clock bounding the rest) cannot hold at era starts.
+The template still applies one level up: the era would be a whole phase, the transducer the phase map
+W ↦ W' (a binary counter in W run to overflow, then the phase-end rewrite), and the invariant a regular language
+for the words at phase starts with a bound on how the length grows. That is a new project per machine, not a
+reuse of `Word199`.
+
+### Kernel-only proof of the new decision
+
+`tools/sibling-fam/plan.py` splits the 77,699,191 steps: 19 clean phases (59,347,692 steps) go by the sweep lemma
+`phase` of `Macro.lean` (`phase_lc` in `lean/SibKBase.lean`); the other 18,351,499 steps are 90 files of
+at most 250,000 steps (`SibK000.lean` ... `SibK089.lean`), each a chain of kernel evaluations of the list simulator
+of at most 40,000 steps (tapes written in runs of `110` and `100`, `rl`), all chained in `SibKernel.lean`
+(`H152969Sib.never_halts_kernel`). Practical limits found on the way: one kernel evaluation keeps every
+intermediate configuration (about 50 kB a step on these 12,000-cell tapes: 100,000 steps took 5 GB, 250,000 steps
+ran out of memory), and long ones need `set_option maxRecDepth` raised; with 40,000-step pieces a piece takes about
+16 s and 2.5 GB. The 90 files took about 2.7 hours of kernel time, run once as the long-run jobs
+`1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA----kernel-c1` to `-c4`; they are checked by the anchor's `lean/check_big.sh`,
+run by hand (too long for CI; about 90 s with the shared build cache), while CI's `check.sh` stops at `Sibling.lean`. `#print axioms H152969Sib.never_halts_kernel`: `propext`,
+`Classical.choice`, `Quot.sound`. **The new decision is now kernel-only.**
+
 ## Next steps
 
-1. Kernel-only version of the new proof (sweep lemma plus kernel runs, or chunked kernel runs as a long run).
-2. Word lists and era maps for the six open clock-and-word-map machines, then the capacity test of section 1.
+1. Done: the new decision is kernel-only (section 6).
+2. For the clock-and-word-map machines, the phase map W ↦ W' as a transducer (section 6: the Word199 shape itself does not fit).
 3. Mod-2^M counter tracking in an exact accelerator, tried on the halt-hunt machines with bitwise-consumed counters.

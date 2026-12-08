@@ -48,18 +48,22 @@ theorem sib_fam : Fam (cfg 2 (lv 0 3912 (encs [(2, 6)] (tl 9)))) :=
   Or.inl ⟨2, 3912, _, rfl, ⟨[(2, 6)], 9, rfl, BigL.lv (by unfold BigLv; omega) BigL.nil, by omega,
     fun h => absurd h (List.cons_ne_nil _ _)⟩, rfl, by omega⟩
 
-/-- This table never halts from blank tape in state B. -/
-theorem never_halts_B : ¬ TM.Halts trans (blankCfg .B) := by
+/-- Once the run from blank tape in state B is at that configuration, `famStep` keeps it going forever. -/
+theorem never_halts_B_of (hs : steps 77699191 (blankCfg .B) = some (cfg 2 (lv 0 3912 (encs [(2, 6)] (tl 9))))) :
+    ¬ TM.Halts trans (blankCfg .B) := by
   have hP : ∀ N, ∃ m, N ≤ m ∧ ∃ c, steps m (blankCfg .B) = some c ∧ Fam c := by
     intro N
     induction N with
-    | zero => exact ⟨77699191, by omega, _, sib_start, sib_fam⟩
+    | zero => exact ⟨77699191, by omega, _, hs, sib_fam⟩
     | succ N ih =>
       obtain ⟨m, hm, c, hc, hf⟩ := ih
       obtain ⟨k, c', hk, h, hf'⟩ := famStep c hf
       exact ⟨m + k, by omega, c', steps_seq trans hc h, hf'⟩
   exact not_halts_of_forall trans
     (forall_of_unbounded trans (fun m => ∃ c, steps m (blankCfg .B) = some c ∧ Fam c) hP (fun _ ⟨c, hc, _⟩ => ⟨c, hc⟩))
+
+/-- This table never halts from blank tape in state B. -/
+theorem never_halts_B : ¬ TM.Halts trans (blankCfg .B) := never_halts_B_of sib_start
 
 end H112769
 
@@ -131,11 +135,11 @@ theorem mir_blank : mir (blankCfg .B) = blankCfg .A := by
   congr 1
   · exact cons_false_blank
 
-/-- **1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA--- never halts from blank tape.** -/
-theorem never_halts : ¬ TM.Halts trans (blankCfg .A) := by
+/-- The mirror image: if the other table never halts from blank tape in state B, this machine never halts. -/
+theorem never_halts_of (hB : ¬ TM.Halts H112769.trans (blankCfg .B)) : ¬ TM.Halts trans (blankCfg .A) := by
   rintro ⟨n, c', h, hn⟩
   rw [← mir_blank, steps_mir] at h
-  apply H112769.never_halts_B
+  apply hB
   rcases e : steps H112769.trans n (blankCfg .B) with _ | c
   · rw [e] at h; cases h
   · rw [e] at h
@@ -146,6 +150,9 @@ theorem never_halts : ¬ TM.Halts trans (blankCfg .A) := by
     rcases e2 : step H112769.trans c with _ | c2
     · rfl
     · rw [e2] at hn; cases hn
+
+/-- **1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA--- never halts from blank tape.** -/
+theorem never_halts : ¬ TM.Halts trans (blankCfg .A) := never_halts_of H112769.never_halts_B
 
 end H152969Sib
 
