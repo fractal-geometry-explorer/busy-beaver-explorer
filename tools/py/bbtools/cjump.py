@@ -42,6 +42,7 @@ from fractions import Fraction
 from collections import Counter
 DEBUG = False
 GAPMAX = 24     # longest fixed stretch allowed between the lowest digit and the next
+SEPMAX = 24     # longest separator learned online (cells)
 NOGAP = set()   # hub keys where a model with such a stretch failed its probation
 ALLOW_GAP = False   # such models are tried only after ordinary learning has failed 10 times in a row
 HINT = {}       # side -> (w, p, q) of the last model's digits: a stretch model must keep them (counters keep their words)
@@ -325,10 +326,11 @@ def primitive(wd):
     return wd
 
 
-def find_seps(tapes, ch, lo, side, x, w, p, q, maxsep=24):
+def find_seps(tapes, ch, lo, side, x, w, p, q, maxsep=None):
     """trusted separator words walking outward from x (the outer edge of the digit block next to the lowest
     one) in the last snapshot: a separator is the non-digit stretch between digit runs, located with the cells
     that changed beyond it in the observed events (none of its own cells may change)."""
+    if maxsep is None: maxsep = SEPMAX
     t = tapes[-1]
     D = [i for i in range(w) if p[i] != q[i]]
     seps = []
@@ -489,7 +491,7 @@ def learn_sep_online(model, before, after, lo):
             beyond = [z for z in chg if z < x]
             if not beyond: continue
             y = max(beyond) - max(D) + w
-            if not (x - 24 <= y < x) or any(y <= z < x for z in chg): continue
+            if not (x - SEPMAX <= y < x) or any(y <= z < x for z in chg): continue
             if f.seg(y - w, y) not in (p, q): continue
             sw = primitive(f.seg(y, x))
             if sw not in model.sepL:
@@ -500,7 +502,7 @@ def learn_sep_online(model, before, after, lo):
             beyond = [z for z in chg if z >= x]
             if not beyond: continue
             y = min(beyond) - min(D)
-            if not (x < y <= x + 24) or any(x <= z < y for z in chg): continue
+            if not (x < y <= x + SEPMAX) or any(x <= z < y for z in chg): continue
             if f.seg(y, y + w) not in (p, q): continue
             sw = primitive(f.seg(x, y))
             if sw not in model.sepR:

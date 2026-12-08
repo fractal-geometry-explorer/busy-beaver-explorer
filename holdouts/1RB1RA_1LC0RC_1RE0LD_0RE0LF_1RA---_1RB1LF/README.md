@@ -149,3 +149,12 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF`](../1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF/README.md): 9,942,119 configurations, the last at step 10,000,000 here and step 9,945,848 there
 
 <!-- end of related machines -->
+
+## Same halting question as 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF (8 December 2026)
+
+The G05 holdout `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF` writes the same tapes, and Lean proves (kernel only, `H141594.halts_iff_iter` in its
+`lean/SameOrbit.lean`) that it halts iff this folder's `iter` reaches `none`: the same question as `halts_iff`
+here. See that folder's README and `holdouts/EMBEDDING_SCREEN.md`.
+
+The same result is proved in Coq on busycoq: `CarryWave.halts1_iff`, `halts2_iff`, `halts3_iff`, `eqv12` and `eqv13`
+in `../1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/coq/Eqv_CarryWave.v` (closed under the global context). Here this machine is `tm1`.

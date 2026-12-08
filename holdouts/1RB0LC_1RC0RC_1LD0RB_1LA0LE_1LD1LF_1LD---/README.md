@@ -119,9 +119,10 @@ Not a proof; one step is unproven. Code: `py/abs/` (abstract digit model `absm.p
   Over the whole run no other value from below the cut is ever visible (symbolic run), and sweeps that stop below
   the cut, including every deep drop, change nothing above it (from the rules). Each digit below the cut loses
   exactly twice what the digit above it loses, up to one rounding unit per level per event, so the two digits at
-  the cut keep about 2^31 to spare; the lent value comes back exactly in every cycle checked. What remains is to
-  prove that the overflow cycle is regular for all cycles (checked on every cycle of the first 6,000 events) and
-  to write the doubling law as a lemma.
+  the cut keep about 2^31 to spare. A symbolic run that keeps the cut digit as an explicit item reaches the same
+  halt and computes its drift exactly: it dips by at most 1.2·10^9 against values of 2.7·10^9 and 1.3·10^10, and
+  ends exactly 2L + 513 lower (L the loss of the digit above). What remains is to write the case analysis
+  (the lower tape is read only through these requests) as a formal statement.
 
 The partner run, 1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA--- (this table from D), showed no halt in about 2·10^8
 accelerated sweeps with the same method, after which every item was above the threshold.

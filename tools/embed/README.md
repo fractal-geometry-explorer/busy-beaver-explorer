@@ -16,3 +16,7 @@ Used for `holdouts/EMBEDDING_SCREEN.md`.
   (state of N, side of entry) and symbol, M run inside one block.
 - `tdist.py`: table distance up to renaming and mirror.
 - `runfrom.c`: run a machine from a given tape and state; hashes of the tapes at right records on stderr.
+- `aff.c` + `affjoin.py`: the stretched (affine) fingerprint: 0-runs exact, 1-runs as (l_i - l_0)/gcd; `affjoin.py
+  ev out.json` lists matching pairs. `affchk.py out.json BB6_holdouts_608.txt ids5.txt ./tapeat` rebuilds the tape
+  at each pair's last match (`tapeat.c`: run a machine n steps, print the run-length tape) and counts repeated
+  1-run lengths, which separates real stretches from `(10)^k` coincidences.

@@ -77,6 +77,49 @@ log2(v)/v; with v >= 10^10 and the visits ever rarer, the chance of a halt after
 blocks, a Collatz-like dependence; no invariant excluding powers of two is visible (the values have no fixed residue
 mod 3, 5 or 7).
 
+## Same halting question as the G07 carry-wave pair (8 December 2026)
+
+`lean/SameOrbit.lean`, kernel only: **`halts_iff_iter : HaltsFromBlank ↔ ∃ k, G07.iter k = none`**, where
+`G07.iter` is the digit map of `1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF` and of its twin `1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF` (group G07), copied verbatim from their
+`lean/Wave.lean` (`tools/embed/same_defs.py` checks the copies). So the three machines halt together or not at all.
+
+The correspondence: the G07 cycle start `S0 ds` is the gap `P ds = gap 2 ([4, 6, 7, 14] ++ ds) []`; from
+`P (x :: rs)` 68 macro steps reach `Wv (x + 61) rs []` (`cycle_prefix`), where `Wv a rs ps = gap (a + 1) rs
+(0 :: ps ++ [14, 7, 6, 4, 2])` is the G07 wave `W a rs ps`: the block at the gap is the wave value plus one. An odd
+wave value passing on is an even block passing on (`w_pass`, `wl_pass`), an even value stopping is an odd block
+closing (`w_stop`, `wl_stop`), and the G07 halt at value 1 is the halt of the block 1 here (`wl_one`). The blank
+tape reaches `P [26, 13, 9, 6]` after 90 macro steps (`start`), as the G07 machine reaches `S0 [26, 13, 9, 6]`.
+
+Consequence: the G07 map's exact accelerated run (no `none` in 4.6·10^24 cycles) gives no halt here in the first
+3·10^26 steps (each cycle is at least 68 macro steps). The link was found by `holdouts/EMBEDDING_SCREEN.md`: the
+tables are 6 to 8 transitions apart up to renaming, so no table comparison had linked them.
+
+## The same result in Coq (8 December 2026)
+
+`coq/Eqv_CarryWave.v` proves the three-machine result again in Coq, on busycoq (branch `BB6` of
+[ccz181078/busycoq](https://github.com/ccz181078/busycoq), Coq 8.20.1):
+
+    Theorem halts1_iff : halts tm1 c0 <-> iter_halts next [26; 13; 9; 6].   (* tm1 = 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF *)
+    Theorem halts2_iff : halts tm2 c0 <-> iter_halts next [26; 13; 9; 6].   (* tm2 = 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF *)
+    Theorem halts3_iff : halts tm3 c0 <-> iter_halts next [26; 13; 9; 6].   (* tm3 = this machine *)
+    Theorem eqv12 : halts tm1 c0 <-> halts tm2 c0.
+    Theorem eqv13 : halts tm1 c0 <-> halts tm3 c0.
+
+`Print Assumptions` says both `eqv` theorems are closed under the global context. `next` is the G07 digit map
+(`wave`, `waveL`, `next` of `Wave.lean`; `waveL` carries explicit fuel, and `waveL_fuel` shows any fuel above `a`
+gives the same answer). The file is a separate proof, not a translation of the Lean files: each machine's step rules
+are proved for all parameters by busycoq's `execute_with_shift_rule`, the zigzags (tm1, tm2), the rounds at the gap
+(tm3) and the runs back to the right end by induction, and one section (`Sim`) composes five rules (cycle, odd wave,
+even wave, left end, halt at value 1) into `halts_iff` of busycoq's `TM.v` for any machine that has them. Here the
+wave of value `a` is the gap at a block of `a + 1` ones (`W3`), as in `SameOrbit.lean`. The three runs from blank
+tape to the first cycle start (6,517, 6,053 and 7,741 steps) are evaluated with `vm_compute`; the three cycles
+(5,369, 5,009 and 6,300 steps, with the next digit and the rest of the tape as variables) by `execute`.
+
+Build: `sh coq/build.sh /path/to/busycoq` (copies the file into `verify/`, builds the core it needs, compiles it;
+about 9 minutes with Coq 8.20.1, almost all in the three cycle lemmas; `coqchk` accepts it). The file is on the busycoq fork
+([fractal-geometry-explorer/busycoq](https://github.com/fractal-geometry-explorer/busycoq), branch
+`claude/project-thread-zsz09z`); it has not been submitted upstream.
+
 ## Reproduce
 
 ```sh
@@ -96,6 +139,7 @@ gcc -O2 -o sweeps holdouts/1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/c/sweeps.c 
 | `lean/Reduce.lean` | the invariant, `halts_iff`, the power-of-two characterization |
 | `lean/MacroRun.lean` | the block machine run 2·10^7 macro steps with `native_decide` |
 | `lean/Axioms.lean` | the axioms of the main theorems |
+| `coq/Eqv_CarryWave.v`, `coq/build.sh` | the three-machine result in Coq on busycoq |
 | `py/macro.py` | the block machine in Python, checked against the machine; left-end visits |
 | `c/sweeps.c` | the block machine in C, one sweep at a time, for 10^11 sweeps |
 
