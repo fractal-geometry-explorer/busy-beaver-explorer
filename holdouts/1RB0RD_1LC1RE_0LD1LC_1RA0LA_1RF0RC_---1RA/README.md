@@ -46,7 +46,9 @@ stretches of counting at once; it matched direct runs exactly at every check.
 **Overflows.** When the left counter runs out the hub moves and the counters are laid out again; the accelerator
 then simulates directly until it can learn the new layout. Seen so far: the hub turn moved to cells -73, -100 and -125 at steps 4.8·10^6, 2.8·10^8 and 5.0·10^9. The left counter is short, so its overflows are frequent: they are the drops of n that the first look saw.
 
-**Accelerated halt hunt.** A 30-minute run of `cjump.py` reached step 11,563,284,563 (1.16·10^10) with 282 cells visited and no halt. The left counter stays short (a few digits), so jumps are short and most events are simulated directly.
+**Accelerated halt hunt.** A 30-minute run of `cjump.py` reached step 11,563,284,563 (1.16·10^10) with 282 cells visited and no halt. The left counter stays short (a few digits), so jumps are short and most events are simulated directly. That was the hub choice: the hub at -100 has a 21-digit left counter, and the hub at -73 (used then) sees only the 27-cell gearbox between the two. `tools/py/bbtools/cjump_wide.py` (separators and stretches up to 40 cells) learns the -100 hub and, keeping separators learned in earlier layouts, reaches 5.33·10^34 steps in 4 minutes with no halt (exact step count; equal to a direct run in tape, head, state and step count at step 1.5·10^10, after four relayouts). Right-counter overflows (the relayouts) at steps 1.0·10^8, 2.8·10^8, 5.0·10^9, 1.37·10^10, 1.64·10^11, 9.9·10^12, with the hub at -73, -100, -125, -130, -145, -155.
+
+**The relayout is a shift** (thread "Decode the counter resets for #136 jumps", `/mnt/project-files/reset-decode-136/NOTES.md`). The left counter runs out every 2^m hub events and is refilled half a digit longer at the left end. When the right counter overflows, the hub moves left by s left-counter digits (s = 5, 1, 3, 2 so far); a perturbation test at the overflow of step 4.99·10^9 shows the left digits from s up pass through unchanged and only the low s digits are rebuilt into the new right side. Within an epoch every refill cycle is a multiple of 2^s events, so the overflow reads the event count only modulo 2^s.
 
 ## Status
 
@@ -56,7 +58,7 @@ Open.
 - Lean (`lean/Blank.lean`): `step_none_iff`, no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`.
 - Lean, kernel (`lean/Counter.lean`): the borrow and carry rules of the two counters.
 - C: no halt in 2·10^10 steps.
-- Accelerated (`tools/py/bbtools/cjump.py`, trusted computation): no halt in 1.16·10^10 steps.
+- Accelerated (`tools/py/bbtools/cjump.py`, trusted computation): no halt in 1.16·10^10 steps; with `cjump_wide.py`, no halt in 5.33·10^34 steps.
 
 ## Next steps
 
