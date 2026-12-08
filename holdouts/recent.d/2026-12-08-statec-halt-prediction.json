@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "progress",
+ "title": "Accelerated run predicts 1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB halts",
+ "text": "Jumping DeepMind's state-C run along its carry rule (the k-th block from the far end loses 4^(k-1) per pass) and running each event exactly with DeepMind's macro rules, the run from the true orbit passes 17 events. At event 18 the outermost block (about 3×10^7) runs out and the machine halts. Shorter jumps and a swapped near-head region give the same halt. The jumps leave the near-head region unchanged, so this is a prediction; a proof needs a closed form for the whole tape.",
+ "rests": "Exact macro runs between jumps; the jumps rest on a measured, unproved carry rule",
+ "machines": [
+  "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB"
+ ]
+}

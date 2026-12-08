@@ -11,7 +11,8 @@ values of its parameters p, i and all surrounding tapes L, R, proved in Lean by 
   (2.(p+1) 2.1^(q/3-1) or 2.p 2.1^(q/3));
 * mergeA / mergeB: the same in state E, right after a turn at p.1: the first restored group merges with it;
 * start1 / startP, fin1 / finP, mergeEnd1 / mergeEndP: the right end (1.0 or e.0) at the start and the end of a pass;
-* bounce: the carry arriving at the blank left of the tape.
+* bounce: the carry arriving at the blank left of the tape;
+* frontW: the steady end move at the front of an overflow excursion (see `Front.lean`).
 
 `lean/Groups.lean` restates them with the words as functions of (p, q) and `lean/Pass.lean` composes them into a
 pass on any list of groups (`pass_sound`).
@@ -44,6 +45,12 @@ def right_is(kind):
     return lambda c: len(c.right) == 1 and isinstance(c.right[0], kind)
 
 
+def at_B001_tt(c):
+    """state B, 001 on the right and 11 on the left: a carry start after a group with q >= 1."""
+    l, r = c.left, c.right
+    return c.state == B and len(r) >= 3 and r[:3] == [0, 0, 1] and len(l) >= 3 and l[-2:] == [1, 1]
+
+
 def state_and(st, f):
     return lambda c: c.state == st and f(c)
 
@@ -65,6 +72,7 @@ FAM = [
     ("mergeEnd1", "L 111 E> 0^inf", state_and(B, right_is(Blank))),
     ("mergeEndP", "L 111 E> (01)^p+1 0^inf", state_and(B, right_is(Blank))),
     ("bounce", "0^inf B> 001 R", state_and(E, right_is(Ctx))),
+    ("frontW", "L 010 C> 0101010001 00101001 R", at_B001_tt),
 ]
 
 

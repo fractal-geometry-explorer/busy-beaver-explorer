@@ -198,4 +198,9 @@ theorem bounce_raw (R : Tape) :
   have h0 : steps 5 ⟨blank, cons false (cons false (cons true (R))), .B⟩ = some ⟨cons true (cons true (cons true (cons true (blank)))), R, .E⟩ := rfl
   exact steps_congr trans (a := 5) (by omega) (h0)
 
+theorem frontW_raw (L R : Tape) :
+    steps (35) ⟨cons false (cons true (cons false (L))), cons false (cons true (cons false (cons true (cons false (cons true (cons false (cons false (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons false (cons false (cons true (R)))))))))))))))))), .C⟩ = some ⟨cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons false (L)))))))), cons false (cons false (cons true (cons false (cons true (cons false (cons true (cons false (cons true (cons false (cons false (cons false (cons true (R))))))))))))), .B⟩ := by
+  have h0 : steps 35 ⟨cons false (cons true (cons false (L))), cons false (cons true (cons false (cons true (cons false (cons true (cons false (cons false (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons false (cons false (cons true (R)))))))))))))))))), .C⟩ = some ⟨cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons false (L)))))))), cons false (cons false (cons true (cons false (cons true (cons false (cons true (cons false (cons true (cons false (cons false (cons false (cons true (R))))))))))))), .B⟩ := rfl
+  exact steps_congr trans (a := 35) (by omega) (h0)
+
 end H89727
