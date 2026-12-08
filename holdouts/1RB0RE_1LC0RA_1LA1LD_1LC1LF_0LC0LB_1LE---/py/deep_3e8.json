@@ -1,0 +1,483 @@
+{
+ "what": "py/deep.py: orbits of phiG (lean/MapG.lean) for 3e8 phases; phases counted from the start phase; local_run_phases = phases that phi of lean/Map.lean does not cover (decided by the local run)",
+ "date": "2026-12-08",
+ "orbits": {
+  "1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---": {
+   "start": "PS(9, [])",
+   "phases": 300000000,
+   "halt": null,
+   "fail": null,
+   "M_bits": 424511254,
+   "M_sha256_16": "2c402fc093ed62ae",
+   "final_tail": [
+    1,
+    1,
+    11
+   ],
+   "table_keys": 1224,
+   "local_run_phases": 8,
+   "first_local_run": {
+    "phase": 42416675,
+    "M_mod_3": 1,
+    "tail": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     2,
+     1,
+     1,
+     3
+    ]
+   },
+   "local_run_keys": [
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ]
+   ],
+   "max_tail_cells": 38,
+   "max_tail": {
+    "phase": 118744633,
+    "tail": [
+     1,
+     1,
+     33
+    ]
+   },
+   "max_blocks": 16,
+   "job": "/mnt/project-files/jobs/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE----phiG-deep"
+  },
+  "1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA": {
+   "start": "PS(11, [6])",
+   "phases": 300000000,
+   "halt": null,
+   "fail": null,
+   "M_bits": 424511254,
+   "M_sha256_16": "390ef888961648db",
+   "final_tail": [],
+   "table_keys": 1232,
+   "local_run_phases": 9,
+   "first_local_run": {
+    "phase": 36894998,
+    "M_mod_3": 1,
+    "tail": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     2,
+     1,
+     1,
+     3
+    ]
+   },
+   "local_run_keys": [
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      2,
+      1,
+      1,
+      3
+     ]
+    ]
+   ],
+   "max_tail_cells": 38,
+   "max_tail": {
+    "phase": 66326827,
+    "tail": [
+     1,
+     1,
+     33
+    ]
+   },
+   "max_blocks": 15,
+   "job": "/mnt/project-files/jobs/1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA-phiG-deep"
+  },
+  "1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---": {
+   "start": "PS(15, [])",
+   "phases": 300000000,
+   "halt": null,
+   "fail": null,
+   "M_bits": 424511254,
+   "M_sha256_16": "35767d8a1255faf3",
+   "final_tail": [],
+   "table_keys": 1194,
+   "local_run_phases": 8,
+   "first_local_run": {
+    "phase": 35795532,
+    "M_mod_3": 1,
+    "tail": [
+     1,
+     1,
+     1,
+     1,
+     2,
+     1,
+     1,
+     3
+    ]
+   },
+   "local_run_keys": [
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ]
+   ],
+   "max_tail_cells": 38,
+   "max_tail": {
+    "phase": 5923021,
+    "tail": [
+     1,
+     1,
+     33
+    ]
+   },
+   "max_blocks": 15,
+   "job": "/mnt/project-files/jobs/1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE----phiG-deep"
+  },
+  "1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---": {
+   "start": "PS(5, [])",
+   "phases": 300000000,
+   "halt": null,
+   "fail": null,
+   "M_bits": 424511253,
+   "M_sha256_16": "e959902eb30634e3",
+   "final_tail": [],
+   "table_keys": 1249,
+   "local_run_phases": 13,
+   "first_local_run": {
+    "phase": 25915143,
+    "M_mod_3": 1,
+    "tail": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     2,
+     1,
+     1,
+     3
+    ]
+   },
+   "local_run_keys": [
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ],
+    [
+     1,
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3
+     ]
+    ]
+   ],
+   "max_tail_cells": 41,
+   "max_tail": {
+    "phase": 241060974,
+    "tail": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     24
+    ]
+   },
+   "max_blocks": 15,
+   "job": "/mnt/project-files/jobs/1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD----phiG-deep"
+  }
+ }
+}
