@@ -282,7 +282,7 @@ happens when the end counter runs out. A halt, if any, is past w = 2,359.
 **The collision (7 December 2026).** `py/epochproof.py` is the epoch-level model that the Lean proof follows
 (window counts from the orbits, the clean-up as the T3 map, travel, arrival by symbolic sends, visits by the
 counter's cycle). It reproduces `results/rlmodel-w13-2359.txt` (zero run, counter words, row lengths) and runs to
-w = 2,359 in seconds (`results/epochproof-w13-2359.txt.gz`). From w = 36 on the zero run in front of the end counter
+w = 2,359 in seconds (`results/epochproof-w13-2359.part1.txt` and `.part2.txt`, split to keep files under 1 MB). From w = 36 on the zero run in front of the end counter
 stays at Z = 40,722,649,898 words (an arriving `2 1` turns into two of its own zero words), while the number that
 E-mode writes into the block has about 0.63 (w + 1) base-3 digits. Near **w = 6.45 * 10^10** the number reaches the
 end counter. In a small test (three digits 2 in front of the 3-word counter) an A-send carries into the counter and
