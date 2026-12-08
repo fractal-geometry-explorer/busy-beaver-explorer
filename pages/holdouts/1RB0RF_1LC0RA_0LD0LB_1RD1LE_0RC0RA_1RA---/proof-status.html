@@ -212,9 +212,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>merge_edge</code> in <code>lean/Merge.lean</code>; axioms <code>propext</code>, <code>Quot.sound</code></p>
       </div>
       <div class="card">
-        <h3>A wall born from a pair at -1 at the tape's right edge</h3>
-        <p>When a zone's last pair is at -1 and only two blocks (10)^E (01)^F follow before blank tape, the zone's next lap is proved with no hypothesis on the right end: from the zone's anchor H W (n+1) (a+3) (b+1) and any pairs, pass L3 turns at the odd pair and the next start of pass R2 is the first anchor (y+2, q+2, E) of a new wall, with (10)^(F+3) 1 and blank tape right of it. This is the birth of 5 of the 20 walls born from a pair at -1 in the census to 2·10^10 steps, with the predicted first anchors.</p>
-        <p class="where"><code>odd_edge</code> in <code>lean/OddEdge.lean</code>; axioms <code>propext</code>, <code>Quot.sound</code></p>
+        <h3>Walls born from a pair at -1</h3>
+        <p>When a zone pair reaches -1, the zone's next lap gives birth to a new wall there: passes R2, L2, R3 cross the odd pair, pass L3 turns at it, and the next start of pass R2 is the new wall's first anchor (y+2, q+2, B). odd_in covers an odd pair followed by another pair, with any pairs around them (the zone's right turns as hypotheses, as in wall_cycle); odd_edge, odd_edge2, odd_edge1 cover the odd pair as the zone's last pair at the tape's right edge, in three tail shapes, with no hypotheses. All 20 births from a pair at -1 in the census to 2·10^10 steps have one of these shapes, with the predicted first anchors.</p>
+        <p class="where"><code>odd_in</code> in <code>lean/OddIn.lean</code>; <code>odd_edge</code>, <code>odd_edge2</code>, <code>odd_edge1</code> in <code>lean/OddEdge.lean</code>; axioms <code>propext</code>, <code>Quot.sound</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
