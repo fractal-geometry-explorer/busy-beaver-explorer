@@ -59,8 +59,32 @@ At every step where the head enters a cell never visited before, the trimmed tap
     step). Blocks added on the right (the counter's low end, which the real run never perturbs) do break the
     agreement.
 
-  If the link is proved (a conjugacy of the two Lean block maps), the three machines are one question, and the G07
-  pair's exact run to 9·10^52 steps without a halt also covers the G05 machine (its own run stops at 1.95·10^22).
+  **Proved (kernel only):** `H141594.halts_iff_iter` in
+  `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/lean/SameOrbit.lean`: the G05 machine halts iff the G07 map `iter`
+  reaches `none`, which is the right-hand side of both G07 machines' `halts_iff` (definitions copied verbatim,
+  checked by `tools/embed/same_defs.py`). A G07 cycle start `S0 ds` is the G05 gap `gap 2 ([4, 6, 7, 14] ++ ds) []`;
+  68 G05 macro steps reach the wave; the G05 block at the gap is the G07 wave value plus one. So three holdouts in
+  two groups are one question, and the G07 map's exact run (no `none` in 4.6·10^24 cycles) gives the G05 machine
+  no halt in its first 3·10^26 steps (it had 2.2·10^14 in Lean and 1.95·10^22 by simulation).
+
+## Affine block-length screen (second pass)
+
+A third fingerprint catches tapes that agree up to a stretch of the 1-blocks: at each record event the 0-run
+lengths are kept exactly and the 1-run lengths l_i become (l_i - l_0)/g, with g the gcd of the differences, so two
+tapes whose blocks satisfy l -> a*l + b hash alike (`tools/embed/aff.c`, joined by `tools/embed/affjoin.py`). Over
+the 608 holdouts and the 66 BB5 machines at 10^9 steps it hashed 23.7 million events and found 5,661 matching pairs,
+3,435 of them with a real stretch (a, b) != (1, 0); 134 distinct pairs match at 20 or more events.
+
+- The best match (2,593 events) is `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA` against
+  `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA`, blocks doubled. Lean already proves these two halt together
+  (EQUIVALENCES.md), so the screen finds a known link.
+- Every other pair matches only on tapes made of one repeated block, `(10)^k` or `(110)^k` with a short word at
+  each end (checked by rebuilding the tape at the last match of each pair; at most two 1-run lengths occur more
+  than once). Many Collatz-like holdouts grow such tapes through every k, so they meet at the same k at unrelated
+  times (the matched step counts differ by factors up to 500). The stretch only maps a block of 1 to a block of 2
+  or 3. These are coincidences, not links.
+
+So the stretched screen adds no new link. It confirms one known equivalence and finds nothing else.
 
 ## What this leaves
 
@@ -69,4 +93,3 @@ At every step where the head enters a cell never visited before, the trimmed tap
   demands every transition of every reachable state), and embeddings that start after 10^9 steps.
 - Closed families of decided machines entered by a different table's run need each proof's family as an
   executable predicate; only the sibling proof of section 4 of the upstream note has one (`tools/sibling-fam/`).
-- The G05/G07 link above: a Lean statement that the two block maps are conjugate.

@@ -83,3 +83,9 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF`](../1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/README.md): 9,942,119 configurations, the last at step 9,945,848 here and step 10,000,000 there
 
 <!-- end of related machines -->
+
+## Same halting question as 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF (8 December 2026)
+
+The G05 holdout `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF` writes the same tapes, and Lean proves (kernel only, `H141594.halts_iff_iter` in its
+`lean/SameOrbit.lean`) that it halts iff this folder's `iter` reaches `none`: the same question as `halts_iff`
+here. See that folder's README and `holdouts/EMBEDDING_SCREEN.md`.

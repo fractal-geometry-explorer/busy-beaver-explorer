@@ -77,6 +77,23 @@ log2(v)/v; with v >= 10^10 and the visits ever rarer, the chance of a halt after
 blocks, a Collatz-like dependence; no invariant excluding powers of two is visible (the values have no fixed residue
 mod 3, 5 or 7).
 
+## Same halting question as the G07 carry-wave pair (8 December 2026)
+
+`lean/SameOrbit.lean`, kernel only: **`halts_iff_iter : HaltsFromBlank ↔ ∃ k, G07.iter k = none`**, where
+`G07.iter` is the digit map of `1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF` and of its twin `1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF` (group G07), copied verbatim from their
+`lean/Wave.lean` (`tools/embed/same_defs.py` checks the copies). So the three machines halt together or not at all.
+
+The correspondence: the G07 cycle start `S0 ds` is the gap `P ds = gap 2 ([4, 6, 7, 14] ++ ds) []`; from
+`P (x :: rs)` 68 macro steps reach `Wv (x + 61) rs []` (`cycle_prefix`), where `Wv a rs ps = gap (a + 1) rs
+(0 :: ps ++ [14, 7, 6, 4, 2])` is the G07 wave `W a rs ps`: the block at the gap is the wave value plus one. An odd
+wave value passing on is an even block passing on (`w_pass`, `wl_pass`), an even value stopping is an odd block
+closing (`w_stop`, `wl_stop`), and the G07 halt at value 1 is the halt of the block 1 here (`wl_one`). The blank
+tape reaches `P [26, 13, 9, 6]` after 90 macro steps (`start`), as the G07 machine reaches `S0 [26, 13, 9, 6]`.
+
+Consequence: the G07 map's exact accelerated run (no `none` in 4.6·10^24 cycles) gives no halt here in the first
+3·10^26 steps (each cycle is at least 68 macro steps). The link was found by `holdouts/EMBEDDING_SCREEN.md`: the
+tables are 6 to 8 transitions apart up to renaming, so no table comparison had linked them.
+
 ## Reproduce
 
 ```sh
