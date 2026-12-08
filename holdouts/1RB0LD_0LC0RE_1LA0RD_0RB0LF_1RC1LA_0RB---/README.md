@@ -168,6 +168,21 @@ in C from the end of the chain, as in the family (the sibling's `CWave.lean`), u
 the chain; there it turns back, and everything left of that cell becomes the chain-law event with the carry dropped.
 Left for a rule in Lean: the C-wave of this table up to that cell (a port of `CWave.lean`), which cell it is (from the
 phases), the 13 returns without a D1, and the changes to a new event cell.
+
+**Where the return turns back, from the phases (8 December 2026, trusted).** The sibling's `CWave.lean` does not
+port: copied to this table, every row that fails is one that uses D1 or F (`w_qtop_F`, `cw2`, `item_a*`, `nb_a*`,
+`last_11`), which are the places where this machine turns back instead. Measured on the run instead
+(`py/mreturn_hit.py`, `stagerun/mreturn_hit_60.txt`, 60 stages, 233 returns): going left from the end of the chain,
+the return meets the items from the last one down, and with (a, b) the phases of an item
+
+- b = 2: D first reads a 1 at the item's `01`;
+- else a = 2: at the cell before the item's `11`;
+- else (a and b in {1, 3}) the wave crosses the item, leaving it in A when a = 1 and in D when a = 3, and goes on;
+  if no item stops it there is no D1.
+
+This predicts the place exactly in 217 of the 233 returns (212 places, 5 with none). The 16 others all involve an
+item with an empty P, where the phases from the chain law do not say what the wave meets (13 with no D1 although the
+rule gives one, 3 at another item); that case needs the entering state as well.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 
