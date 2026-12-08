@@ -1,0 +1,5 @@
+∀ {s : Nat} {S : List Sg} {C : List Nat} {a' j : Nat} {G' : List Nat},
+    XF s S = some (C, a', G', j) → okS S = true → nmis (flat S) ≤ 1 → zs S = none → mc (mres (flat S)) ≠ 0 →
+    j % 2 = 0 ∧ C.headD 1 % 2 = 1 ∧ 3 ≤ Eb C + j / 2 ∧ 1 ≤ a' ∧ a' + psum G' ≤ 1 + 2 * s + T + psum (flat S) ∧ nmis G' ≤ 2 ∧
+    (mc (mres2 G') = 2 ∨ (mc (mres2 G') = 1 ∧ mc (mres (flat S)) = 1 ∧
+      a' + kn20 G' ≤ 2 * s + T + 1 + kn0 (flat S) ∧ 2 ≤ kn0 (flat S)))
