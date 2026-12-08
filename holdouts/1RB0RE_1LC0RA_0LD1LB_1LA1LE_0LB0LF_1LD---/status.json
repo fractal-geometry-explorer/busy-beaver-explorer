@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 8 December 2026.",
  "verdict": [
   "<b>The question is open; the phase map is now proved far beyond the first m ≡ 2 case.</b> The tape at a phase start is <code>A&gt; 1110 10 1<sup>m</sup></code> followed by a list of <em>remnants</em> <code>0 (10)<sup>k</sup> 1<sup>c</sup></code>. Lean proves a phase map on (m, remnant list) with exact step counts that covers every case except m ≡ 2 (mod 3) in front of a remnant with c = 2 (or in front of a non-final remnant with c ≤ 1). In particular the m ≡ 2 case of a clean phase is S(3j+2) → S(10j−2) followed by the remnant <code>0 (10)<sup>6</sup> 1111</code> (j ≥ 2). From blank tape the proved map carries the run through 61,963 phases (m of 107,632 bits), so if the machine halts it does so after more than 2<sup>6953</sup> steps (kernel) / 2<sup>215260</sup> steps (compiled evaluation). Phase 61,964 is the first uncovered case: m ≡ 2 in front of the remnant <code>0 (10)<sup>75</sup> 11</code>."
  ],
@@ -116,6 +116,24 @@
    "title": "Growth shape: exp/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.487). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.032).",
    "where": "<code>tools/py/bbtools/triage.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Halts only if the stack map reaches a small case",
+   "text": "In the state names of 1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---, the tape at each event is a stack of levels <code>1^n (01)^m</code> with the head in state C at the right end. A map phi (trips, zero, and a carry that walks through every level with two 1s) is proved to take each stack it covers to a later configuration of the machine. 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD--- reaches the stack <code>[(12,3)]</code> (mirrored) from blank tape in 78 steps, so it halts only if the orbit of phi from there reaches a stack phi does not cover (small levels with two 1s, or level 1 with at most one 1).",
+   "where": "<code>phi_sound</code>, <code>not_halts_from</code>, <code>lean/Stack.lean</code>; <code>not_halts145615</code>, <code>lean/Twins.lean</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)"
+  },
+  {
+   "level": "trusted",
+   "title": "The real orbit of the stack map stays covered",
+   "text": "phi agrees with the plain machine on 5,000 random stacks. Run for 900 seconds, the orbit of phi from each of the four start stacks of this table takes about 2,340,000 steps without reaching an uncovered stack, at most 3 levels deep. A plain run of every small stack (level 1 = (0,30) or (2,30), up to 3 upper levels with n in {0,2..8}, m &le; 8; 757,010 stacks) finds no halt before the head is next in state C at the right end.",
+   "where": "<code>py/stackmap.py check</code>, <code>orbit</code>; <code>py/haltscan.py 3</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)"
+  },
+  {
+   "level": "heuristic",
+   "title": "Odds of an uncovered case: about 9&middot;10<sup>-14</sup> per event",
+   "text": "In a random-residue model of the stack (sizes of levels random modulo the cases of phi), an uncovered stack comes up with probability about 8.8&middot;10<sup>-14</sup> per event and needs at least 33 random events in a row; a Monte Carlo run of 4&middot;10<sup>6</sup> events meets none. Meeting one is not halting: no small case in the scan halts. So probably nonhalting.",
+   "where": "<code>py/odds.py chain 60</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)"
   },
   {
    "level": "open",

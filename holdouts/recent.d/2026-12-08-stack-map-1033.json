@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "progress",
+ "title": "One table, four holdouts: halts only if a stack map reaches a small case",
+ "text": "For the table shared by 1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD, 1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---, 1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA--- and 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---, Lean proves a map on stacks of counter levels (trips, zero, and a carry through any number of levels) and that each of the four halts only if its orbit reaches one of a few small uncovered cases. The real orbits stay covered for about 2.34 million steps of the map; no small stack halts in a scan of 757,010; a random model gives about 9e-14 per event for meeting one.",
+ "rests": "kernel",
+ "machines": [
+  "1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD",
+  "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---",
+  "1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---"
+ ]
+}

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 8 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves the trip rule and the seven rules that end an epoch in the common cases, for every size (<code>lean/Rules.lean</code>). Followed with these rules, the run from blank tape has not halted in 10<sup>39,417</sup> steps: 37,692 epochs, all but one of which are instances of the proved rules. Whether it ever halts depends on the residues modulo 3 of numbers that grow by about 10/3 per epoch, a Collatz-like question."
  ],
@@ -74,6 +74,24 @@
    "title": "What the December screens found",
    "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 10<sup>75,410</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). It finds 0 one-cycle Collatz rules (each checked against direct runs, no mismatch), which take a 30 s run from 10<sup>42,215</sup> to 10<sup>40,013</sup> steps (<code>collatz-rules.tsv</code>). Order splits take the accelerator from 10<sup>53,012</sup> to 10<sup>53,557</sup> steps (<code>order-splits.tsv</code>). Drain jumps: 10<sup>47,650</sup> steps in 30 s (<code>drain-jumps.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 80% of the time; 100% of the 96 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
+   "level": "kernel",
+   "title": "Halts only if the stack map reaches a small case",
+   "text": "In the state names of 1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---, the tape at each event is a stack of levels <code>1^n (01)^m</code> with the head in state C at the right end. A map phi (trips, zero, and a carry that walks through every level with two 1s) is proved to take each stack it covers to a later configuration of the machine. 1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC--- reaches the stack <code>[(4,3)]</code> from blank tape in 32 steps, so it halts only if the orbit of phi from there reaches a stack phi does not cover (small levels with two 1s, or level 1 with at most one 1).",
+   "where": "<code>phi_sound</code>, <code>not_halts_from</code>, <code>lean/Stack.lean</code>; <code>not_halts47099</code>, <code>lean/Twins.lean</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)"
+  },
+  {
+   "level": "trusted",
+   "title": "The real orbit of the stack map stays covered",
+   "text": "phi agrees with the plain machine on 5,000 random stacks. Run for 900 seconds, the orbit of phi from each of the four start stacks of this table takes about 2,340,000 steps without reaching an uncovered stack, at most 3 levels deep. A plain run of every small stack (level 1 = (0,30) or (2,30), up to 3 upper levels with n in {0,2..8}, m &le; 8; 757,010 stacks) finds no halt before the head is next in state C at the right end.",
+   "where": "<code>py/stackmap.py check</code>, <code>orbit</code>; <code>py/haltscan.py 3</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)"
+  },
+  {
+   "level": "heuristic",
+   "title": "Odds of an uncovered case: about 9&middot;10<sup>-14</sup> per event",
+   "text": "In a random-residue model of the stack (sizes of levels random modulo the cases of phi), an uncovered stack comes up with probability about 8.8&middot;10<sup>-14</sup> per event and needs at least 33 random events in a row; a Monte Carlo run of 4&middot;10<sup>6</sup> events meets none. Meeting one is not halting: no small case in the scan halts. So probably nonhalting.",
+   "where": "<code>py/odds.py chain 60</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)"
   },
   {
    "level": "open",
