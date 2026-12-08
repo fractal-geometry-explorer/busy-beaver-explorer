@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "progress",
+ "title": "G11-X twins: the deep middle rests on parities of huge carries",
+ "text": "In the real run, each epoch's final run of digits has length exactly 2(c_H + z_R) + 4 in the next epoch (epochs 12 to 33), where z_R counts the conversions inside the run and c_H those in the middle. The run's bits are the counter value's binary digits (122873.0068659064953046..., 57% ones), so the run alone would shrink by about 0.84 per epoch. It grows by about 1.2 per epoch only because of conversions in the middle, which are parities of carry counts with hundreds of digits. The counter converges to a fixed infinite word over D and o whose factor counts grow like 2^(0.8 n). So the remaining counter lemma looks Cryptid-like. Measured, not proved: py/conv.py deep.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
+  "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA"
+ ]
+}

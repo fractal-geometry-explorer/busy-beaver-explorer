@@ -168,6 +168,9 @@ The same files as the twin's, for this machine (see the twin's README for the fu
   walk ends in a pure counter, its doubler pattern is this one followed by digits.
 - `lean/Counterex.lean` (kernel): `Pre o^10 o^9 i^6 D o` satisfies `invC 2000`, and the computed epoch leaves an
   impure counter, so `CounterLemma2` is false.
+- Why the deep middle resists an invariant (twin's README, `py/conv.py deep`): the counter's final run of digits
+  has length `2(c_H + z_R) + 4` in the next epoch, and it only keeps growing because of conversions in the middle,
+  which are parities of carries with hundreds of digits. This looks Cryptid-like.
 
 ## Status
 
