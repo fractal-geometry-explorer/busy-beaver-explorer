@@ -231,6 +231,30 @@ theorem r_wmtop (V : Nat) (os : List (Nat × Nat)) (a b : Nat) :
     refine Reach.of (h.trans ?_)
     rw [rep_cons2 w false true]; rfl
 
+/-- `M` below `d1 1 0` (what the fatal deferral leaves): the pair becomes `I, d1 1 0`, and C returns as in a carry. -/
+theorem r_wmz (P : List It) (PP : Tape) (hP : enc P blank = cons true PP) (os : List (Nat × Nat)) (a b : Nat) :
+    Reach (Kc (P ++ [.d true 1 0, .M] ++ (os.map pd).reverse) (a + 1) (b + 1))
+      (Kc (P ++ [.I, .d true 1 0] ++ (os.map cd).reverse) (a + 2) (b + 3)) := by
+  have e : P ++ [.d true 1 0, .M] ++ (os.map pd).reverse = (P ++ [.d true 1 0]) ++ [.M] ++ (os.map pd).reverse := by
+    simp
+  rw [e]
+  refine (start _ .M _ rfl os a b).trans (Reach.trans ?_ (c_tail _ os a b))
+  have e1 : enc (P ++ [.d true 1 0]) blank = cons false (cons true (cons true PP)) := by rw [enc_snoc, hP]; rfl
+  have e2 : enc (P ++ [.I, .d true 1 0]) blank = cons false (cons true (cons true (cons true PP))) := by
+    rw [enc_append, hP]; rfl
+  rw [e1, e2]
+  exact Reach.of (wmz PP _)
+
+/-- The halt: E passes the digits below `I` and reads `I`'s 1 with a 1 to its left; F reads that 1 (F1 is the halting
+transition). -/
+theorem r_haltI (P : List It) (PP : Tape) (hP : enc P blank = cons true PP) (os : List (Nat × Nat)) (a b : Nat) :
+    TM.Halts trans (Kc (P ++ [.I] ++ (os.map pd).reverse) (a + 1) (b + 1)) := by
+  have h := start P .I (fun X => X) rfl os a b
+  rw [hP] at h
+  generalize lfo os (RA a b) = R at h
+  have h1 : Reach ⟨cons true PP, cons true R, .E⟩ ⟨PP, cons true (cons true R), .F⟩ := Reach.of (n := 1) rfl
+  exact (h.trans h1).halts rfl
+
 /-- The walk of O-M1 and WM1: E passes `M`, the digit `d1 (u + 2) (v + 1)` above it and the digits `W` above that,
 and reaches the last cell of `stop`. -/
 theorem walk (P : List It) (stop : It) (f : Tape → Tape) (hf : iwm stop = some f) (W : List (Nat × Nat))

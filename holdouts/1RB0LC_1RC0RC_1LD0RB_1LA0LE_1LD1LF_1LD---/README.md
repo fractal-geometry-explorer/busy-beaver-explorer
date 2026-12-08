@@ -139,8 +139,13 @@ condition `ffOK`. `python3 py/abs/difftest.py` checks Lean's `astep`, `ff` and `
 the trimmed run (100,000 events: 20,316 sweeps, 4,999 fast-forwards and 5,000 whole events, no mismatch). A whole
 event (`evstep`, `py/abs/fastabs.py`'s `fstep`) and runs of events (`frun_sound`) are in `lean/Run.lean`. From
 blank tape: 4,713 steps to the first counter configuration (`lean/Start.lean`, kernel), then 5,000 events to
-checkpoint 5000, the start of `halt_evidence.py` (`reach5000` in `lean/Early.lean`, by `native_decide`). Still
-missing for a proof: the replay of the visible run in Lean and the hidden-part lemma below the cut. The counter-level accelerator ran to 2.6·10^1067 steps without a halt.
+checkpoint 5000, the start of `halt_evidence.py` (`reach5000` in `lean/Early.lean`, by `native_decide`). Then
+`halts_of_hidHyp` in `lean/Final.lean`: the machine halts from blank tape if the hidden part (the items from the cut
+item c down) satisfies an invariant with the closure properties `HidHyp` in `lean/ARun.lean` (the deep fuel, still
+open). The visible run is replayed in Lean on abstract values (exact, or at least a bound; hidden tokens ≥ 2^28;
+`lean/Abs.lean`, `AStep.lean`), every abstract event is proved sound (`ASound.lean`, `ARun.lean`), the run of
+4,468,397 events is checked by `native_decide` (77 s with compiled code), and the last two events are `r_wmz` (M
+below d1(1,0) becomes I) and `r_haltI`. Still missing for a proof: the hidden-part hypotheses. The counter-level accelerator ran to 2.6·10^1067 steps without a halt.
 Deciders tried without success: `bbtools.ctl` with windows K = 2..6 (no closed language without halts), `ngramcps`
 with widths 2..6, plain and with `-H 2`, `-H 3`, `-U`.
 

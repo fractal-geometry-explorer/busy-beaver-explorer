@@ -66,6 +66,7 @@ PIECES = [
  ('wm0', 'P 1 1 0 0 1 0 0 E> 1 R', 'R', 'WM: E reaches M below d1(1, 1); C turns.'),
  ('wmtopS', '0^inf 1 0 0 (10)^w+1 1 0 0 E> 1 R', 'R', 'WM at the top: as wmS, with blank tape above d1(1, w+2).'),
  ('wmtop0', '0^inf 1 0 0 1 0 0 E> 1 R', 'R', 'WM at the top: as wm0, with blank tape above d1(1, 1).'),
+ ('wmz', 'P 1 1 0 0 0 E> 1 R', 'R', 'M below d1(1, 0) (after the fatal deferral): the pair becomes I d1(1, 0); C turns.'),
  ('mwalkS', 'P 1 (10)^u+2 0 (10)^w+1 1 0 0 E> 1 R', 'L', 'O-M1/WM1: E passes M and d1(u+2, w+2) above it.'),
  ('mwalk0', 'P 1 (10)^u+2 0 1 0 0 E> 1 R', 'L', 'O-M1/WM1: E passes M and d1(u+2, 1) above it.'),
  ('bpass', 'L B> ' + LO + ' R', 'R', 'Overflow rebuild: B passes the trace of a passed digit.'),
