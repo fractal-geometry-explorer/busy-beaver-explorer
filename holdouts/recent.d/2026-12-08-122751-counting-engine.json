@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---: between overflows, one fixed engine and three counters",
+ "text": "Between two overflows the whole tape of 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- is a 3-cell engine (010, 110, 000, 100 in turn, head in C on its first cell) between two counters. On the left is the chain of binary counters with x3 regions, behind a single cell 1. On the right is its mirror image: a base-3 counter (digits 010, 110, 100) with x2 blocks (1010), ending in a 1 that turns into a new digit when the carry reaches it. Each engine cycle adds 3 to the chain and 1 to the right counter, and the right side never refuses a call, so only the chain overflows. In Lean (lean/Engine.lean, theorem counting): n cycles do exactly this, for every n, chain and right counter. Computed on the 2,354 overflows of the run to 4.2·10^1397 steps: 2,313 tapes return to exactly this shape (median 12,000 steps after the overflow). All 731 P2 windows found, 286 of them long, come before that. At every long P2 the chain is empty, and the +3 stops within 33 regions.",
+ "rests": "lean",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+ ]
+}
