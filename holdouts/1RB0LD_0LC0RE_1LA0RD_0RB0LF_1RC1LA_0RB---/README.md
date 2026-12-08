@@ -160,6 +160,14 @@ chain. Right of it the tape is rewritten differently: the item's `11` becomes `1
 right (P words of ones are cleared on the way), which the family's C-wave rule does not describe (it applies in 6 of
 these returns and matches in 5). So the open part of a return is the stretch right of the first D1; left of it the
 proved chain law (with the carry dropped) is the whole story.
+
+**The return in two halves (8 December 2026, trusted).** Right of that first D1 the head does not come back: at the
+end of the return the cells right of it are the tape at the moment of the D1, except the cell next to it (the 1 that
+D1 = `1RB` and B0 = `1LC` leave), in 135 of the 137 returns (2 also differ 3 cells right). So a return is: the return
+in C from the end of the chain, as in the family (the sibling's `CWave.lean`), until D first reads a 1 at a block of
+the chain; there it turns back, and everything left of that cell becomes the chain-law event with the carry dropped.
+Left for a rule in Lean: the C-wave of this table up to that cell (a port of `CWave.lean`), which cell it is (from the
+phases), the 13 returns without a D1, and the changes to a new event cell.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 
