@@ -78,6 +78,37 @@ end extensions, the complementing pass, and the hand-overs between the phases. T
 invariant "front odd, carried entries even, counter odd" that `conveyor_step` preserves is the natural candidate for
 the list invariant that rules out `111` ahead of the head.
 
+**Correction and the full set of phases (8 December 2026).** Following the head's turning points over whole cycles
+(not only the boundary moments) changes the picture above in three ways.
+
+- *Every round trip goes to the right end.* The conveyor's round trips run from the boundary to the counter and back
+  (slow zig-zag right, fast sweep left), and so do the "extensions" at the left end: each of those is one more round
+  trip from the left end, costing one counter `001` and pushing one 0-entry onto the front. They stop when the
+  counter is empty. The "rightward pass that complements everything" after the last extension is simply the last
+  round trip, which finds no counter at the right end.
+- *The counter often runs out before the boundary reaches the left end.* The refill then starts at the right end
+  anyway and the conveyor restarts from the right end, while the old boundary stays frozen in the list (a short odd
+  word such as `0 1`, `0 5` or `.1` among the entries) until a later sweep reaches it. In the first 10^9 steps there
+  are 61 refills (`tools/monolist/t25refills.c`, starts less than 10^6 steps apart counted as one): in 28 the counter ran out before the left end (no extension), in 28 the boundary reached the left
+  end and 2 to 63 extensions followed, and 5 had exactly one. At most two frozen boundaries were seen at once.
+- *0-entries are crossed by the zig-zag, but they change the turn.* The rightward zig-zag crosses an entry `0001`
+  with no `001` like any other: it passes through state A on the first cell after it, as it does at every entry
+  (`zero_entry_A`, `zero_entry_B` in `lean/Turns.lean`; that cell is always 0). What differs is the turn near the
+  boundary: when the complemented entry before the one being carried is a 0-entry `1110`, the head does not come
+  back to the boundary as in `turn_t` but goes on right in state C over the whole restored list, a different pass.
+
+So the cycle map has more branches than "refill, conveyor, left end": the pieces still to prove are the turns at a
+0-entry and at a frozen boundary, the passes they start, the extension round trip, and the refill when it reaches
+the entry before the last. `lean/Turns.lean` proves the zig-zag over a 0-entry and the hand-over out of the
+conveyor into the refill, `exhaust_one` / `exhaust_zero`: the turn at the right end when the counter holds one `001`
+or none, it ends with C on the blank cell after `11`, the shape where the refill rules start.
+
+A shape explorer was started for the remaining branches (`/mnt/project-files/t25-cycle/`, not in the repository
+yet): a symbolic run in which a whole list of entries is one token and is crossed in one step by a rule found
+automatically from a single entry (`zigzag` and `sweep` rules come out as in `Trip.lean`). It already reproduces the
+conveyor round trip; the turns at the boundary need entries cut at a different place than the sweeps that made
+them, which is the next thing to handle.
+
 **Halt door.** Only A reading 1 halts; A is entered only by E1 → 1RA, and E only by C1 → 0RE. So a halt at step t
 needs, at step t − 2, the head in state **C reading 1 with `1 1` on the two cells to its right**, so a `111` that
 starts under the head in a state other than D. Call "no `111` right of the head, except one starting under the head
@@ -149,4 +180,5 @@ gcc -O3 -o chk111 chk111.c && ./chk111 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC
 g++ -O2 -o ectl ectl.cpp && ./ectl 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC 3 6 6 20000000 997 1000000 000,111
 gcc -O2 -o rwin rwin.c && ./rwin 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC 30000000 8 100003 12 > rw8.txt
 python3 backwin.py 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC 60 rw8.txt lw8.txt 300000   # lw8.txt from lwin.c
+gcc -O2 -o t25refills t25refills.c && ./t25refills 1000000000 50000   # refill starts, extensions before each
 ```

@@ -58,6 +58,12 @@
    "where": "<code>lean/Rules.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Refill bounces, one whole conveyor step, and two hand-overs",
+   "text": "The short round trips at the right end (refill), one whole conveyor step for a list of entries of any length (two round trips and the turn between them return to the same boundary shape, front odd, entries even, counter odd, the counter two 001 shorter), the zig-zag over a 0-entry, and the turn at the right end when the counter holds one 001 or none, which hands over to the refill. Not yet proved: the turn next to a 0-entry, the turn at a frozen boundary, the extension round trip and the end of the refill, so the cycle map is not closed.",
+   "where": "<code>lean/Refill.lean</code>, <code>lean/Trip.lean</code> (<code>conveyor_step</code>), <code>lean/Turns.lean</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Every entry +2",
    "text": "Write the tape at B's visits to the left end as a list of the lengths of the <code>001</code> runs. Between steps 7,203,647 and 8,576,224 the list 8, 4 (7 times), 8, 6, 6, 6, 10, 8, 8, 8, 8, 6, 8, 10, 10, 8, 10, 8, 22, 12, ... becomes 4, 2, then 10, 6 (7 times), 10, 8, 8, 8, 12, 10, 10, 10, 10, 8, 10, 12, 12, 10, 12, 10, 24, 14, ...: every entry is up by exactly 2, and two new entries came in at the left.",

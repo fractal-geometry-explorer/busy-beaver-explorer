@@ -126,6 +126,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>E&gt; (001)^n &rarr; (110)^n E&gt;</code>, <code>D&gt; (010)^n &rarr; (101)^n D&gt;</code>, <code>C&gt; (100)^n &rarr; (011)^n C&gt;</code>, <code>A&gt; (0001)^n &rarr; (1101)^n A&gt;</code>, <code>E&gt; (1000)^n &rarr; (1110)^n E&gt;</code> and leftward <code>(0111)^n C&gt; 0 &rarr; C&gt; 0 (0001)^n</code>, for every n.</p>
         <p class="where"><code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Refill bounces, one whole conveyor step, and two hand-overs</h3>
+        <p>The short round trips at the right end (refill), one whole conveyor step for a list of entries of any length (two round trips and the turn between them return to the same boundary shape, front odd, entries even, counter odd, the counter two 001 shorter), the zig-zag over a 0-entry, and the turn at the right end when the counter holds one 001 or none, which hands over to the refill. Not yet proved: the turn next to a 0-entry, the turn at a frozen boundary, the extension round trip and the end of the refill, so the cycle map is not closed.</p>
+        <p class="where"><code>lean/Refill.lean</code>, <code>lean/Trip.lean</code> (<code>conveyor_step</code>), <code>lean/Turns.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
