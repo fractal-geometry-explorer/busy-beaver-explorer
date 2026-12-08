@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---: fuses survive two passes; what can kill a fresh touching 1",
+ "text": "For the six rule-102 machines, the Pascal depth becomes a fuse length: lean/Fuse.lean proves that a stretch of odd groups is a fuse (all 3 mod 4) exactly when no s letter stands at an odd position, and that two passes of the bulk act on those letters by a prefix XOR, so a fuse keeps its length from a first slot. It does not bound fuses (lengths halve like a fair coin). The parity bit the bulk hands the end layer is a fair coin in the real run. An exhaustive search (py/bulkrule.py) finds that a touching 1 in any of its six birth windows can be driven to a halt only by a left side with a 3_0 followed by a non-even token or an even group followed by 3_2; proving that this never happens near a touching 1 is the remaining bulk-side lemma.",
+ "rests": "lean",
+ "machines": [
+  "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---"
+ ]
+}

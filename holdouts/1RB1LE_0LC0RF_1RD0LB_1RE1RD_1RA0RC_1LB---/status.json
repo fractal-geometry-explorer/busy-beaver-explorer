@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 8 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a list of numbers in unary (blocks of 4k+3 ones) that each round trip rewrites. The rewrite is now decoded and proved in Lean: in 4-cell letters (s = <code>0111</code>, c = <code>1111</code>) a round trip replaces the word by its running XOR, so backwards in time the list evolves by the XOR cellular automaton rule 102. The layer of a few groups at the right end, where a halt would have to come from, is now decoded too: it runs as its own small machine that learns one bit from the bulk per round trip, the same model for all six machines of the two tables, and its only halting pattern (an even group followed by a touching 1) is proved in Lean. Open: an invariant of the reachable tails that excludes that pattern. No halt in 10<sup>10</sup> steps."
  ],
@@ -153,6 +153,18 @@
    "title": "No halt in the first 10<sup>13</sup> steps (memoised chunks)",
    "text": "The same exact simulator <code>c/chunkrun.c</code> (16-cell memoised chunks, checked against its single-step mode), continued under the checkpointed long-run job <code>1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB----chunkrun-1e13</code>, ran 10,000,000,000,000 steps from blank tape without a halt (4 December 2026); 3,660,048 cells between the outermost nonempty chunks at the end.",
    "where": "longrun job <code>1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB----chunkrun-1e13</code> (final checkpoint 00000012-fbe3f6c8)"
+  },
+  {
+   "level": "kernel",
+   "title": "A fuse survives two passes of the bulk",
+   "text": "In letters (s = 1), a stretch of odd groups is a fuse (every group 3 mod 4) exactly when no s stands at an odd position. One pass of the bulk swaps the odd-position letters with the XOR of each aligned pair and takes a prefix XOR of the latter, so two passes act on the odd-position letters by a prefix XOR: a fuse at the front of a stretch keeps its length after two passes from a first slot, and turns into the opposite pattern from a second slot. This is the rule-102 form of the Pascal depth of 1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB; it does not bound fuses (their lengths behind even groups halve like a fair coin in 100,000 tails reached with every parity input).",
+   "where": "<code>odds_two_passes</code>, <code>fuse_two_passes</code>, <code>odds_groups3</code>, <code>lean/Fuse.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "What can kill a fresh touching 1",
+   "text": "A touching 1 (the halting ingredient) is born in one of six windows such as <code>5 3 5 1 1_0 1$</code>. Every left side of up to 4 tokens that drives one of them to a halt within 8 round trips, for some parity sequence, has a <code>3_0</code> followed by a token that is not an even group, or an even group followed by <code>3_2</code> (2,856 of 193,260); with four local rules on the left side, none of 872,448 left sides of up to 5 tokens does. Every reachable tail with a touching 1 obeys those rules, and no reachable tail has an even group before <code>3_2</code>. Proving that rule near a touching 1 is the missing bulk-side lemma.",
+   "where": "<code>py/bulkrule.py classify 8 4</code>, <code>py/bulkrule.py doom 8 5 local</code>; README \"What the bulk has to deliver\""
   },
   {
    "level": "open",
