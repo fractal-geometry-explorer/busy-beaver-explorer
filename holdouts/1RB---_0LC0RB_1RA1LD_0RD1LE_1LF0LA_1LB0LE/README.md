@@ -235,7 +235,39 @@ Kernel only, no `native_decide`, for both twins (`lean/Epoch.lean`, `lean/EpochR
   uses `InvC 2000`: the counter is pure, starts with `Pre`, has excess 17 with every prefix at most 17, and `S` without
   the top 17 tokens is at most 2000. Without the prefix bound it fails: a doubler in the top lets the excess reach 18
   and the widget then needs 794,890 visits. With the bound, in adversarial searches the worst `S` after two epochs is
-  78, and the slowest widget crossing found takes 206,090 visits out of 253,952. Both statements are open.
+  78, and the slowest widget crossing found takes 206,090 visits out of 253,952. `CounterLemmaK` is open;
+  `CounterLemma2` is false (next section).
+
+## The epoch's widget walk, solved for its doubler pattern (8 December 2026)
+
+Tokens `D` = `1100`, `o` = `0110`, `i` = `0010`. In an epoch the counter `W` gets 2047 visits (giving `X`, which starts
+with `i`), then the `110` visit leaves the widget `011` in front of the rest of `X`, and 253,952 visits walk the
+widget over it (`lean/Walk.lean`). `py/conv.py` copies that walk at token level.
+
+- **The conversion automaton** (`lean/Conv.lean`, kernel only, both twins). Run `m := 0` over `X`. A doubler sets
+  `m := 2m + 1`. A digit with bit `b` sets `m := (b + m) / 2`. It becomes a doubler of the new counter if `b + m` is
+  even, and stays a digit if `b + m` is odd. After `X`, the pending `m` is written as digits, and with `m = 0` from
+  there on each `o` becomes a doubler and each `i` stays a digit (`patE`). `walk_pattern`: whenever the walk ends in
+  a pure counter, its doubler pattern is `patE 0 X` followed by digits. `epoch_pattern` packages this with the
+  epoch's three parts: the result is `Epoch W W'`.
+  Why it holds: the widget consumes the old tokens one by one, either in state `001` (it writes a digit) or in a
+  `110` sweep (it writes a doubler). It is in state `001` before token `j + 1` exactly when token `j` was a digit
+  whose bit, at that moment, is 1. The only writes into the part not yet consumed are single carries right after
+  each doubler (`001 D S` and `U(D S)` both visit `S` once). So that part is always `inc m (X.drop j)`.
+- **Length and value of the epoch** (`python3 py/conv.py check`, measured on 300 counters, not proved). The new
+  index where each widget step happens follows from the same automaton. Let `C` be the sum of 2^(new excess) over
+  the widget steps, and `Post` the same sum over the post-carries of `U(o S) = D V(U S)`. The walk ends within
+  `C + Cap + 1` visits, where `Cap` is the sum of 2^excess over the new digits. The new value is
+  `Val(W') = 122880 - C + Post + 2^e` when `W'` has excess 17. Here `Val` sums `bit * 2^(excess before)` over the
+  digits, and `e` is the excess where blank tape was first written. On the real run `C` is about 7 (almost all
+  of it inside `Pre`), so the value stays at 122873 plus small deep sums.
+- **`CounterLemma2` is false** (`lean/Counterex.lean`, kernel). `wbad = Pre o^10 o^9 i^6 D o` satisfies
+  `invC 2000`. The computed epoch takes it to a tape that is not a pure counter (`epoch_wbad`, `not_invC_B1`). The
+  token-level walk and `py/vx.py` show it is still impure after epochs 2 and 3, and pure again after epoch 4, with
+  no halt. The reason is the automaton: with a doubler in the top, the new counter can climb to excess 16-17 twice,
+  and each widget step there costs about 2^16 visits. With the bound "every prefix at most 17", a top can cost up
+  to about 2^19 visits. On the real run, every epoch from 12 to 29 ends its walk after 8 visits. The new excess after
+  `Pre` never exceeds -8, because many digits of the active zone turn into doublers.
 
 ## Status
 
@@ -250,7 +282,10 @@ The epoch is now a recursive program, and behind the frozen front it is a counte
 Next: show that the epoch map never offers a visit one of the windows `10`, `111`, `1101` (not followed by `100`),
 `001111`, `0011101`. The way in is to prove that each epoch's junction reaches the end of the counter before `tail` makes
 the next one; the one-junction lemma then covers everything else.
-The exact target is `CounterLemma` in `lean/Counter.lean`: with it, `not_halts_of_counter_lemma` proves non-halting.
+The exact target is a property of the counter kept by the epoch (`not_halts_of_inv'` in `lean/EpochRun.lean`).
+Bounds on `S` and on the top's excess are not enough (`Counterex.lean`). The conversion automaton (`lean/Conv.lean`)
+gives the new doubler pattern exactly, so a corrected property can describe the real counter's deep middle: after
+`Pre` the new excess stays at most -8, a final run of digits, and one of the two integer parts.
 
 ## Scripts
 
@@ -259,6 +294,8 @@ the top visits of a direct run written by `c/topdump.c`, as `./topdump MACHINE 1
 `c/runto.c` prints the configuration at a given step). `py/epochs.py N` prints the epoch table for both twins.
 `py/epochmap.py` checks the counter's epoch map (`--iface E` prints the front's calls into the counter).
 `py/junctions.py` is the junction calculus (one-junction lemma).
+`py/conv.py` is the token-level widget walk and the conversion automaton (`check`: pattern and value formula on
+random counters; `bad`: the `InvC 2000` counterexample; `real E`: the real run's epochs).
 `py/visits_lean.py MACHINE NAMESPACE OUT` writes `lean/Visits.lean`.
 `py/events.py` writes `lean/Events.lean` (`--coverage STEPS [SHOW]`: every engine visit of the run against the rules, with `c/xdump.c`).
 `py/rules.py` writes `lean/Rules.lean`; `py/g11rules.py` (shared by the batch) generates the rule files. The C tools

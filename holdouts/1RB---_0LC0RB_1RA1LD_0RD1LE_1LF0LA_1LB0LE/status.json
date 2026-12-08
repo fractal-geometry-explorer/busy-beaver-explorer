@@ -10,7 +10,7 @@
  "intro": [
   "This six-state machine is a holdout of the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 8 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The run is a recursive program on the tape (seven visit rules and a round law, proved in Lean): a binary counter with doublers behind a front that repeats every four rounds and adds one level per epoch. It halts only if a visit meets one of five windows outside the rules; none does up to round 148, about 10<sup>1099</sup> steps. In Lean, each epoch is a map on the counter alone, and non-halting follows from one counter lemma (the counter keeps a fixed shape: a fraction part of excess at most 1, then one of two 17-digit integer parts), which is not proved yet."
  ],
@@ -146,6 +146,24 @@
    "title": "Never halts if one counter lemma holds",
    "text": "The run reaches (00110)<sup>11</sup> F B12 at top visit 48 (epoch 12). Any property of the counter that B12 has and that the epoch map keeps proves non-halting. The property, stated in Lean as <code>InvStar</code>: the counter is P f I, with P a fixed 40-token prefix; every prefix of P f has digits minus doublers at most 1, and P f has excess 0; I is one of two 17-digit words; and S(P f), the sum of 2<sup>e</sup> over the tokens (e the excess before the token), is at most 9. <code>CounterLemma</code> (the epoch keeps InvStar) holds at every real epoch checked and in random tests; it is not proved. The weaker bound \"excess 17, proper prefixes at most 16\" is not kept by the epoch.",
    "where": "<code>not_halts_of_counter_lemma</code>, <code>base12</code>, <code>lean/Counter.lean</code>, <code>lean/EpochRun.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The doubler pattern after an epoch",
+   "text": "In an epoch, the widget left by the <code>110</code> visit re-cuts the counter on the new grid. Which new tokens are doublers is a carry automaton on the counter <i>X</i> after its first 2047 visits. Run <i>m</i> := 0 over <i>X</i>. A doubler sets <i>m</i> := 2<i>m</i>+1. A digit with bit <i>b</i> sets <i>m</i> := (<i>b</i>+<i>m</i>)/2, and it becomes a doubler exactly when <i>b</i>+<i>m</i> is even. Whenever the epoch's walk ends in a pure counter, that counter's doubler pattern is this one, followed by digits. Proved for every counter.",
+   "where": "<code>walk_pattern</code>, <code>epoch_pattern</code>, <code>lean/Conv.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The two-epoch candidate InvC 2000 is not kept",
+   "text": "The counter <code>Pre o<sup>10</sup> o<sup>9</sup> i<sup>6</sup> D o</code> has the shape <code>InvC 2000</code>: it starts with Pre, has excess 17, every prefix has excess at most 17, and S of its head is about 12. Its computed epoch leaves a tape that is not a pure counter. Simulation shows the counter is still impure after epochs 2 and 3, and pure again after epoch 4, with no halt. So the two-epoch statement <code>CounterLemma2</code> is false. Bounds on S and on the top's excess do not make an invariant.",
+   "where": "<code>epoch_wbad</code>, <code>not_invC_B1</code>, <code>lean/Counterex.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "How long an epoch takes, and the new counter's value",
+   "text": "The same automaton fixes the new index of every widget step. Let C be the sum of 2<sup>excess</sup> over the widget steps, and Post the same sum over the post-carries of a sweep. The epoch's walk ends within C plus the capacity of the new digits. The new value is 122880 &minus; C + Post + 2<sup>e</sup> when the new counter has excess 17, where e is the excess at which blank tape was first written. Checked on 300 random counters. On the real run C is about 7, almost all of it inside Pre, so every epoch from 12 to 29 ends its walk after 8 visits.",
+   "where": "<code>python3 py/conv.py check</code>, <code>python3 py/conv.py real 29</code>"
   },
   {
    "level": "open",

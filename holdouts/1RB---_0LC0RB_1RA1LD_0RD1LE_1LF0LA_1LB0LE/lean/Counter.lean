@@ -125,8 +125,9 @@ theorem inv_B12C : InvC 2000 (app B12 blank) := by
   rw [this, ← app_app]
   simp only [app_cons, app_nil, cons_false_blank]
 
-/-- Open: `InvC 2000` comes back after two epochs (tested; worst `S` after two epochs 78; slowest widget crossing
-found 206,090 visits of 253,952). -/
+/-- `InvC 2000` comes back after two epochs: **false** (8 December 2026). `Counterex.lean`: `wbad = Pre o^10 o^9 i^6 D o`
+satisfies `invC 2000`, and the computed epoch leaves an impure counter (`epoch_wbad`, `not_invC_B1`); simulation
+shows it still impure after the second and third epochs. Kept as a statement for reference. -/
 def CounterLemma2 : Prop := ∀ B, InvC 2000 B → ∃ B', EpochN 2 B B' ∧ InvC 2000 B'
 
 theorem not_halts_of_counter_lemma2 (h : CounterLemma2) : ¬ HaltsFromBlank :=
