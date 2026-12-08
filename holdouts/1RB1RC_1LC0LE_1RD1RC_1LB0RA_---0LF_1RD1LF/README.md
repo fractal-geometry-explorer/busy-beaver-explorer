@@ -89,3 +89,6 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 The G05 holdout `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF` writes the same tapes, and Lean proves (kernel only, `H141594.halts_iff_iter` in its
 `lean/SameOrbit.lean`) that it halts iff this folder's `iter` reaches `none`: the same question as `halts_iff`
 here. See that folder's README and `holdouts/EMBEDDING_SCREEN.md`.
+
+The same result is proved in Coq on busycoq: `CarryWave.halts1_iff`, `halts2_iff`, `halts3_iff`, `eqv12` and `eqv13`
+in `../1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/coq/Eqv_CarryWave.v` (closed under the global context). Here this machine is `tm2`.

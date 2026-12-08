@@ -21,6 +21,16 @@ tape if and only if `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` does (`R04.halts
 on equal tapes; the proof runs both on one tape with a third symbol (a mark where the first has 1 and the second 0), and
 a 3-cell closed tape language shows a mark is read only where the two agree.
 
+**Update (8 December 2026).** Three machines are linked: `1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF`, its twin
+`1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF` and `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF` each halt from blank tape
+if and only if the G07 carry-wave map on digit lists reaches `none` (Lean, kernel only: `halts_iff` in the pair's
+`lean/Wave.lean`, `H141594.halts_iff_iter` in
+[`1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/lean/SameOrbit.lean`](1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/README.md);
+Coq on busycoq: `CarryWave.eqv12` and `eqv13` in that folder's `coq/Eqv_CarryWave.v`). The tables are 6 to 8
+transitions apart, so no table screen links them; the embedding screen ([EMBEDDING_SCREEN.md](EMBEDDING_SCREEN.md))
+found the shared tapes. The pair zigzags a carry wave through the digits; the third machine runs the same orbit with a
+moving gap whose block holds the wave value plus one.
+
 ## Method
 
 **Re-sync bisimulation (`tools/lean/TM/Sync.lean`, `tools/py/syncpair.py`).** X and Y run on one tape. A *pair* (p, q)
