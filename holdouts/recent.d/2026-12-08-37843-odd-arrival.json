@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---: the run builds 1111 at step 20,328,981,448, so cursors do not always arrive with an even gap",
+ "text": "At round 134,330 a cursor reaches the stalled | 1 \"110\" that had stood since round 10,250, across an odd run, and the tape holds | 1 \"1110\" 3 |: four 1s in a row (a plain C simulation agrees cell for cell). The 1110 is still the moving cursor and walks on, and a run follows it, so nothing halts. Lean proves the four rounds of such an odd arrival for all lengths (lean/OddArrival.lean). A second cursor halts a 1110 that stays only when a separator follows it and the arrival is even (504 tapes), so the board condition becomes: no 1110 stalls directly before a separator.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---"
+ ]
+}

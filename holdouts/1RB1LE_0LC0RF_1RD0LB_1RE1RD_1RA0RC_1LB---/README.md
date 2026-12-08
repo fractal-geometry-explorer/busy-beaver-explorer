@@ -222,6 +222,48 @@ often an even group), not more search. The XOR "Pascal depth" of the 1RB1LB_1LC0
 holdout does not bound fuses here: the runs of groups of size 3 (mod 4) behind a group of size 2 (mod 4) grow with
 depth (up to 7 by depth 40).
 
+## What the bulk has to deliver (8 December 2026, `lean/Fuse.lean`, `py/bulkrule.py`)
+
+Brainstorm item 4 of 8 December asked for a proved rule on what the XOR bulk can hand to the end zone, trying the
+"Pascal depth" of 1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB. Three results.
+
+**The bit from the bulk is a fair coin.** In the real run (first 10^9 steps, 9,270 round trips) the tail is followed
+by both parities: of the 248 different tails, 129 are seen with each, and the most common ones are close to 50:50
+(`2$`: 410 and 487). So a proof cannot lean on the parity sequence; it has to hold for every parity input, which is
+the system `endlaws.py bfs` explores. The "bulk" that matters is the stretch of odd groups and particles inside the
+tail, left of the end zone.
+
+**Pascal depth here is a fuse length, kept by two passes (kernel).** In letters (s = 1), a stretch of odd groups is a
+fuse (every group 3 mod 4) exactly when no `s` stands at an odd position (`odds_groups3`). Split a letter word into its
+odd-position letters and the XOR of each aligned pair. One pass of the bulk swaps the two halves and takes a prefix
+XOR of one of them (`odds_pxor`, `pairx_pxor`), so two passes act on the odd-position letters by one prefix XOR
+(`odds_two_passes`). Hence a fuse at the front of a stretch has the same length after two passes when the stretch
+starts in a first slot, and turns into the opposite pattern (every odd position `s`) when it starts in a second slot
+(`fuse_two_passes`, `fuse_two_passes_carry`). This is the rule-102 form of the Pascal depth: only turns and slot
+changes at particles change a fuse. It does not bound fuses, though: behind even groups of size 2 (mod 4) in 100,000
+tails reached with every parity input, the fuse length (letter pairs) is 0, 1, 2, ... in 34,175, 12,878, 6,083,
+2,947, 1,482, 621, 286, 82, 35, 8 tails, halving like a fair coin (`bulkrule.py fuses`), the same picture as that
+machine's depth.
+
+**What a fresh touching 1 can be killed by.** A `1_0` only occurs in six birth windows (`bulkrule.py windows`:
+`5 3 5 1 1_0 1$`, `3 7 1 1 1_0 1$`, `9 3 5 1 1_0 1$`, `3 3 5 1 1_0 1$`, `1 3 1 1 1_0 1$`, `3 3 1 1 1_0 1$`).
+While it lives, the stretch before it gets no pass (a pass reaching it destroys it), so it only changes from the
+left, by payouts and fuses. `bulkrule.py classify 8 4` puts every left side of up to 4 tokens (groups 1 to 9, `3_0`,
+`3_2`, with and without a partner 1 in front) before each window and tries every parity sequence for 8 round trips:
+2,856 of 193,260 reach a halt, and every one of them has a `3_0` followed by something other than an even group, or an
+even group directly followed by `3_2`. With four local rules (a `3_0` is followed by an even group, a `3_2` by an odd
+group, a `3_2` comes right after a `1`, no three even groups in a row), none of 872,448 left sides of up to 5 tokens (the rule on three even groups is needed: without it 192 of them halt, e.g. `1 2 4 2 3_0 2 5 3 5 1 1_0 1$`)
+reaches a halt in 8 round trips (`bulkrule.py doom 8 5 local`). In the tails reached from `2$`, every left side of a
+`1_0` obeys these rules (148 tails of 300,001). They are not all true of every reachable tail: a `3_0` is followed
+by an odd group in 8,102 of them (68 at least two tokens from the front and four from the end). An even group directly
+before a `3_2`, on the other hand, occurs in none. Neither rule is inductive on its own: on random tails over the
+interior tokens that obey all four rules, a round trip breaks one of them in about a fifth of the images (adjacent
+even groups pay out into `3_0` and an odd group, `e 1 x` pays out into `3_2` and a particle), although "even then
+`3_2`" itself never appeared broken. So **the bulk rule to prove is: left of a touching 1, a `3_0` is always followed
+by an even group and no even group is followed by `3_2`.** It is a statement about the moment of birth plus how
+payouts and fuses change the stretch while the `1_0` lives (that stretch gets no pass), not a closed language of
+whole tails.
+
 ## Halting
 
 F1 is the only halting transition; F is entered only by B1 (write 0, move right), so the machine halts exactly when B reads a 1 followed by a

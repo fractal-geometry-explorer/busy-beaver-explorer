@@ -150,7 +150,8 @@ python3 holdouts/1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD/py/forecast.py run sa
 By `lean/Twin.lean` this machine halts from blank tape exactly when 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE halts
 from blank tape started in state B. That machine's `lean/Cycle.lean` now proves `never_halts_B_of_listmap`: started in
 state B it reaches the left-end visit with runs `[1, 1]` at step 5, and it never halts if the list map `stepL` from
-`[1, 1]` (round law and overflow law on lists of runs, both proved) never reaches an overflow with a run of 6 or more.
+`[1, 1]` (round law and overflow law on lists of runs, both proved) never reaches an overflow with a run of 6 or more
+(since 8 December, with `SixLaw.lean`: a run of 8 or more; runs of 6 are handled by the list map).
 So this machine never halts if that list statement holds. It is not proved, but the accelerator saw 228 overflows
 to 5.4·10^68 steps and all of them had only runs 2 and 4. See the other machine's README, section "The round law
 in Lean".

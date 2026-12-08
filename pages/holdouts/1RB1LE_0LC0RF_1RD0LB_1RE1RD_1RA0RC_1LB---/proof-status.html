@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 8 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -149,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The same table as 1RB1RA_1RC0RE</h3>
         <p>Renaming A, B, C, D, E, F to C, D, E, A, B, F gives the table of <code>1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---</code>, so this machine is that one started in state C.</p>
         <p class="where">the transition tables</p>
+      </div>
+      <div class="card">
+        <h3>A fuse survives two passes of the bulk</h3>
+        <p>In letters (s = 1), a stretch of odd groups is a fuse (every group 3 mod 4) exactly when no s stands at an odd position. One pass of the bulk swaps the odd-position letters with the XOR of each aligned pair and takes a prefix XOR of the latter, so two passes act on the odd-position letters by a prefix XOR: a fuse at the front of a stretch keeps its length after two passes from a first slot, and turns into the opposite pattern from a second slot. This is the rule-102 form of the Pascal depth of 1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB; it does not bound fuses (their lengths behind even groups halve like a fair coin in 100,000 tails reached with every parity input).</p>
+        <p class="where"><code>odds_two_passes</code>, <code>fuse_two_passes</code>, <code>odds_groups3</code>, <code>lean/Fuse.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -233,6 +238,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Blocks of 4k+3 ones</h3>
         <p>At every 7th visit to the right end in the first 3·10<sup>8</sup> steps, 553,908 of the 554,278 blocks of ones between single 0s have a length 4k+3; the few others are where the head was still working. After a leftward sweep a block of 4k+3 ones has become 2k+1 single 1s (<code>000 (10)^(2k+1)</code>), the groups separated by <code>000</code>.</p>
         <p class="where"><code>py/sweeps.py</code></p>
+      </div>
+      <div class="card">
+        <h3>What can kill a fresh touching 1</h3>
+        <p>A touching 1 (the halting ingredient) is born in one of six windows such as <code>5 3 5 1 1_0 1$</code>. Every left side of up to 4 tokens that drives one of them to a halt within 8 round trips, for some parity sequence, has a <code>3_0</code> followed by a token that is not an even group, or an even group followed by <code>3_2</code> (2,856 of 193,260); with four local rules on the left side, none of 872,448 left sides of up to 5 tokens does. Every reachable tail with a touching 1 obeys those rules, and no reachable tail has an even group before <code>3_2</code>. Proving that rule near a touching 1 is the missing bulk-side lemma.</p>
+        <p class="where"><code>py/bulkrule.py classify 8 4</code>, <code>py/bulkrule.py doom 8 5 local</code>; README "What the bulk has to deliver"</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

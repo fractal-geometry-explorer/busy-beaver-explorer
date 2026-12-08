@@ -6,10 +6,10 @@ Every open holdout whose halting question is reduced to **one stated condition**
 
 | tier | what it means | entries | machines |
 |---|---|---|---|
-| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 10 | 19 |
+| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 11 | 20 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 2 | 22 |
 | [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 51 | 138 |
-| [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 5 | 12 |
+| [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 4 | 11 |
 
 In all, 171 of the 486 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
@@ -47,6 +47,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 | [Every carry comes back with a good signature](#every-carry-comes-back-with-a-good-signature) | 2 | H |
 | [Every overflow cycle lands on another block list](#every-overflow-cycle-lands-on-another-block-list) | 2 | S |
 | [The parity law of the 0-runs](#the-parity-law-of-the-0-runs) | 1 | H |
+| [No cursor stalls as a 1110 before a separator](#no-cursor-stalls-as-a-1110-before-a-separator) | 1 | · |
 | [No round's cascade halts at the word's right end](#no-rounds-cascade-halts-at-the-words-right-end) | 3 | · |
 | [The Pascal bulk never sends 303 copy bits in a row](#the-pascal-bulk-never-sends-303-copy-bits-in-a-row) | 2 | V |
 | [Every change of stage returns to the stage layout](#every-change-of-stage-returns-to-the-stage-layout) | 1 | · |
@@ -164,6 +165,16 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 **Evidence.** 438 million right moves in 3·10^9 steps obey the law. Perturbed in the machine's own grammar: 0 of 800 residue-keeping changes (±4 or ±12 cells, ±2 or ±4 copies of 01) halt, but 14 of 200 changes by 60 copies do, all from blocks or gaps of length 2 mod 4.
 
 **Note.** Token n-gram closures (2 to 4 tokens) and token-level CTLs with irregular-token counters do not close: they lose the distance to the tape end, or the life cycle of a 0-mod-4 block. What is left is to follow each irregular token (0-mod-4 gap, 11 defect, even chain, 0-mod-4 block) from its birth in the right-end tail to its death and write that life cycle as a finite table.
+
+### No cursor stalls as a 1110 before a separator
+
+**Condition.** No 1110 ever stays put (the budget running out in the round it is made) with a separator directly after it, the only configuration found from which a second cursor halts the machine. (The earlier condition, every cursor arrives with an even gap, is false: the run builds 1111 at step 20,328,981,448.)
+
+**Machine.** [1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/)
+
+**Proved.** Ten rewriting rules between visits of A and the halting shape (Lean); a collision can halt (the tape m+2 | a+2 "0" 1 "1110" | halts, Lean); the rounds of an odd arrival at a stalled | 1 "110", which make | 1 "1110" (lean/OddArrival.lean). That every halt goes through a stalled 1110 before a separator rests on one-round scans, not on Lean.
+
+**Evidence.** The one odd arrival in the run (round 134,330) left a run of 3 after the 1110, which walked on. No 110 or 1110 has stood directly before a separator to 1.7·10^13 steps (accelerated, observed); no halt in 10^11 steps (C). A halt needs a 110 before a separator, an odd arrival there and a budget ending in one exact round (8 Dec).
 
 ### No round's cascade halts at the word's right end
 
@@ -1027,7 +1038,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | entry | machines | lemma odds |
 |---|---|---|
 | [The rule-102 end layer never makes its halting pattern](#the-rule-102-end-layer-never-makes-its-halting-pattern) | 6 | S |
-| [Cursors always arrive with an even gap](#cursors-always-arrive-with-an-even-gap) | 1 | S |
 | [Translated counters: the higher level](#translated-counters-the-higher-level) | 3 | · |
 | [Closure with the leaf-versus-block bit](#closure-with-the-leaf-versus-block-bit) | 1 | · |
 | [Two global events](#two-global-events) | 1 | · |
@@ -1054,20 +1064,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 **Note.** Moved from the lemma tier on 8 December: every finite end-zone invariant tried fails, sound abstract interpreters of the end layer either leak false halts (windows of fewer than two exact tokens, or two particles) or keep growing (three or four particles: hundreds of thousands of abstract words, no closure), so the statement about the end layer alone is not the missing piece (project notes rule102-endlayer/NOTES.md). One bulk-side rule would serve all six: their end layers are the same model, with the same theorem names, in Lean.
 
 **Work list.** leads-50-20261206 item 12.
-
-### Cursors always arrive with an even gap
-
-**Condition.** Missing: a size inequality between each cursor's budget and the odd runs it has to cross, which would give that every cursor reaching a stalled cursor arrives with an even gap, so the cell pattern 1111 (needed for A to read 1 with 1101 on its left) is never built.
-
-**Machine.** [1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/)
-
-**Proved.** Ten rewriting rules between visits of A and the halting shape (Lean); a collision can halt (the tape m+2 | a+2 "0" 1 "1110" | halts, Lean).
-
-**Lemma odds.** class S (structural: perturbed runs of the lemma's own model never fail).
-
-**Evidence.** No 1111 in 10^10 steps; no halt in 10^11. Not a parity statement: one even cut of the real run's budget (37 to 35 at round 200, py/evencut.py) gives an odd arrival, and so do cuts by multiples of 64, so a proof must compare budget sizes with run lengths (7 Dec).
-
-**Note.** Moved from the lemma tier on 8 December: the even gap is not a parity fact. One even cut of the real run's budget (37 to 35 at round 200) gives an odd arrival, and so do cuts by multiples of 64, so parity and mod-2^k abstractions cannot work; the rule-level closed-set tool finds no abstract halt in 400,000 configurations but no closure. Brainstorm-20-dec08 item 11 is the remaining route.
 
 ### Translated counters: the higher level
 
@@ -1162,7 +1158,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, · |
 | [1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE](1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/) | Three- and four-counter budgets (orbit) | · |
 | [1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD](1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/) | A carry of value 2^t - 1 or 2^t - 2 at the end (orbit) | · |
-| [1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/) | Cursors always arrive with an even gap (nearly) | S |
+| [1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/) | No cursor stalls as a 1110 before a separator (lemma) | · |
 | [1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---](1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/) | A long P2 never carries through every counter level (lemma) | S |
 | [1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---](1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---/) | Every change of stage returns to the stage layout (lemma) | · |
 | [1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA](1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/) | Q = 3M - 1, or Q = 3P - 16 / 3P - 24 (orbit) | · |

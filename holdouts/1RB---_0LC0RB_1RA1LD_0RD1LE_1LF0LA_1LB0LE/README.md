@@ -269,6 +269,36 @@ widget over it (`lean/Walk.lean`). `py/conv.py` copies that walk at token level.
   to about 2^19 visits. On the real run, every epoch from 12 to 29 ends its walk after 8 visits. The new excess after
   `Pre` never exceeds -8, because many digits of the active zone turn into doublers.
 
+## Why the deep middle resists an invariant (8 December 2026)
+
+`python3 py/conv.py deep 33` measures the real run. A proof that every epoch's walk finishes in time needs one
+thing in the end: the counter keeps a long, deep middle. That depends on parities of numbers with hundreds of
+digits, which is the kind of question the Cryptids and Antihydra pose.
+
+- **The top is fine once the value is fixed.** The counter's value is 122873 + d, with d = 0.0068659064953046...
+  from epoch 19 on, in binary 0.00000001110000011111011011... Phase 1 adds 2047. The final digits of the counter
+  then hold 124920 + d, and its bits from weight -8 to 16 are fixed and contain 12 zeros. Each zero is a digit
+  that becomes a doubler, and that lowers the new excess of everything after it by 2. So with one more conversion
+  anywhere below, the top 25 tokens get new excess at most -8, and the walk crosses them cheaply. The value stays
+  fixed as long as the sums `C` and `Post` outside `Pre` are tiny, which holds whenever the middle is deep.
+- **The depth comes from the middle, not from the top.** Let `L` be the length of the counter's final run of
+  digits. Let `z_R` be the conversions inside that run, and `c_H` the conversions between `Pre` and the run. Then
+  the next run has length exactly `L' = 2(c_H + z_R) + 4` in every epoch from 12 to 33. This follows from the total
+  excess staying 17. The run's bits are the binary digits of the value, and those are 57% ones, so `z_R` is only
+  about 0.42 L. With `c_H = 0` the run would shrink by about 0.84 each epoch, until the middle is no longer deep
+  and the value is no longer fixed. The real run grows by about 1.2 per epoch only because `c_H` is about 0.17 to
+  0.22 L.
+- **`c_H` has no visible structure.** A conversion in the middle happens where `b + m` is even. Here `m` is the
+  carry count of the automaton, which at the start of the final run has hundreds of digits (about 2^2700 at
+  epoch 30). The counter converges to a fixed infinite word: the first 3,912 of 8,449 tokens at epoch 33 already
+  equal epoch 34's. From token 200 on that word uses only `D` and `o` (one third `o`). Its factor counts, 52, 435
+  and 1,705 for lengths 6, 10 and 14, grow like 2^(0.8 n), so it is not a morphic word with an easy description.
+- **What a proof would need.** A lower bound of about L/10 on `c_H` in every epoch, that is, on how often a carry
+  of hundreds of digits is even at given positions. No invariant built only from the value's digits can replace it:
+  with the middle adversarial (`c_H = 0`), the depth bound shrinks by a constant factor each epoch. Heuristically,
+  a halt needs these parities to fail for about L tokens in a row, with L at least 1,800 and growing by 20% per
+  epoch, so the halting odds are negligible. A proof is not in sight.
+
 ## Status
 
 Open. Lean, kernel only: the seven visit rules, the round law and the start of the run (`lean/Visits.lean`); the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
@@ -284,8 +314,9 @@ Next: show that the epoch map never offers a visit one of the windows `10`, `111
 the next one; the one-junction lemma then covers everything else.
 The exact target is a property of the counter kept by the epoch (`not_halts_of_inv'` in `lean/EpochRun.lean`).
 Bounds on `S` and on the top's excess are not enough (`Counterex.lean`). The conversion automaton (`lean/Conv.lean`)
-gives the new doubler pattern exactly, so a corrected property can describe the real counter's deep middle: after
-`Pre` the new excess stays at most -8, a final run of digits, and one of the two integer parts.
+gives the new doubler pattern exactly. The remaining gap is the deep middle: a proof needs a lower bound on the
+conversions there in every epoch, and those are parities of huge carry counts (section above), so this machine is
+probably Cryptid-like.
 
 ## Scripts
 
@@ -295,7 +326,8 @@ the top visits of a direct run written by `c/topdump.c`, as `./topdump MACHINE 1
 `py/epochmap.py` checks the counter's epoch map (`--iface E` prints the front's calls into the counter).
 `py/junctions.py` is the junction calculus (one-junction lemma).
 `py/conv.py` is the token-level widget walk and the conversion automaton (`check`: pattern and value formula on
-random counters; `bad`: the `InvC 2000` counterexample; `real E`: the real run's epochs).
+random counters; `bad`: the `InvC 2000` counterexample; `real E`: the real run's epochs; `deep E`: the final run's
+length recursion, the limit word and the value's binary digits).
 `py/visits_lean.py MACHINE NAMESPACE OUT` writes `lean/Visits.lean`.
 `py/events.py` writes `lean/Events.lean` (`--coverage STEPS [SHOW]`: every engine visit of the run against the rules, with `c/xdump.c`).
 `py/rules.py` writes `lean/Rules.lean`; `py/g11rules.py` (shared by the batch) generates the rule files. The C tools

@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 8 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is a recursive program on the tape (seven visit rules and a round law, proved in Lean): a binary counter with doublers behind a front that repeats every four rounds and adds one level per epoch. It halts only if a visit meets one of five windows outside the rules; none does up to round 148, about 10<sup>1099</sup> steps. In Lean, each epoch is a map on the counter alone, and non-halting follows from one counter lemma (the counter keeps a fixed shape: a fraction part of excess at most 1, then one of two 17-digit integer parts), which is not proved yet."
+  "<b>The question is open.</b> The run is a recursive program on the tape (seven visit rules and a round law, proved in Lean): a binary counter with doublers behind a front that repeats every four rounds and adds one level per epoch. It halts only if a visit meets one of five windows outside the rules; none does up to round 148, about 10<sup>1099</sup> steps. In Lean, each epoch is a map on the counter alone, and non-halting follows from one counter lemma, which is not proved. What the lemma would need is a deep middle in every epoch, and that depends on parities of carries with hundreds of digits, as in the Cryptids."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -147,6 +147,12 @@
    "title": "The level map",
    "text": "Behind the transparent <code>00110</code> words the front repeats every four rounds and each epoch adds one <code>00110</code>; from epoch 9 on the front sends the same packet of carries into the counter every epoch (checked to epoch 29); the unchanged front grows, the tape grows about 22% per epoch, and the steps grow doubly exponentially with the epoch.",
    "where": "README; <code>py/epochs.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The deep middle rests on parities of huge carries",
+   "text": "Every epoch's final run of digits has length exactly 2(c<sub>H</sub> + z<sub>R</sub>) + 4 in the next epoch, where z<sub>R</sub> counts the conversions inside the run and c<sub>H</sub> those in the middle (epochs 12 to 33). The run's bits are the value's binary digits, 57% ones, so the run alone would shrink by about 0.84 per epoch. It grows by about 1.2 because c<sub>H</sub> is 0.17 to 0.22 of its length. Those conversions are parities of a carry count with hundreds of digits. The counter converges to a fixed infinite word over D and o with no easy description, so a proof would need Cryptid-like control of these parities.",
+   "where": "README (deep middle); <code>py/conv.py deep</code>"
   },
   {
    "level": "kernel",

@@ -235,17 +235,15 @@
    "note": "Token n-gram closures (2 to 4 tokens) and token-level CTLs with irregular-token counters do not close: they lose the distance to the tape end, or the life cycle of a 0-mod-4 block. What is left is to follow each irregular token (0-mod-4 gap, 11 defect, even chain, 0-mod-4 block) from its birth in the right-end tail to its death and write that life cycle as a finite table."
   },
   {
-   "tier": "nearly",
-   "title": "Cursors always arrive with an even gap",
+   "tier": "lemma",
+   "title": "No cursor stalls as a 1110 before a separator",
    "lead": [],
    "machines": [
     "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---"
    ],
-   "condition": "Missing: a size inequality between each cursor's budget and the odd runs it has to cross, which would give that every cursor reaching a stalled cursor arrives with an even gap, so the cell pattern 1111 (needed for A to read 1 with 1101 on its left) is never built.",
-   "proved": "Ten rewriting rules between visits of A and the halting shape (Lean); a collision can halt (the tape m+2 | a+2 \"0\" 1 \"1110\" | halts, Lean).",
-   "evidence": "No 1111 in 10^10 steps; no halt in 10^11. Not a parity statement: one even cut of the real run's budget (37 to 35 at round 200, py/evencut.py) gives an odd arrival, and so do cuts by multiples of 64, so a proof must compare budget sizes with run lengths (7 Dec).",
-   "odds": "S",
-   "note": "Moved from the lemma tier on 8 December: the even gap is not a parity fact. One even cut of the real run's budget (37 to 35 at round 200) gives an odd arrival, and so do cuts by multiples of 64, so parity and mod-2^k abstractions cannot work; the rule-level closed-set tool finds no abstract halt in 400,000 configurations but no closure. Brainstorm-20-dec08 item 11 is the remaining route."
+   "condition": "No 1110 ever stays put (the budget running out in the round it is made) with a separator directly after it, the only configuration found from which a second cursor halts the machine. (The earlier condition, every cursor arrives with an even gap, is false: the run builds 1111 at step 20,328,981,448.)",
+   "proved": "Ten rewriting rules between visits of A and the halting shape (Lean); a collision can halt (the tape m+2 | a+2 \"0\" 1 \"1110\" | halts, Lean); the rounds of an odd arrival at a stalled | 1 \"110\", which make | 1 \"1110\" (lean/OddArrival.lean). That every halt goes through a stalled 1110 before a separator rests on one-round scans, not on Lean.",
+   "evidence": "The one odd arrival in the run (round 134,330) left a run of 3 after the 1110, which walked on. No 110 or 1110 has stood directly before a separator to 1.7·10^13 steps (accelerated, observed); no halt in 10^11 steps (C). A halt needs a 110 before a separator, an odd arrival there and a budget ending in one exact round (8 Dec)."
   },
   {
    "tier": "orbit",

@@ -21,6 +21,7 @@ Facts (lean/Conv.lean proves the first one, for every counter):
 usage: conv.py check [N]     random counters: pattern and value formula
        conv.py bad           the InvC 2000 counter whose epochs 1-3 are impure (lean/Counterex.lean)
        conv.py real E1       the real run from epoch 12: flush visits, excess profile
+       conv.py deep E1       the real run's final digit run: L' = 2(c_H + z_R) + 4, the limit word, the fraction
 """
 import sys, random
 from fractions import Fraction as Fr
@@ -270,6 +271,48 @@ def real(e1):
         w = W2
 
 
+def deep(e1):
+    """Per epoch: L = length of the final digit run of W, c_H = conversions (digit -> doubler) between Pre and
+    that run, z_R = conversions inside it. The next run has length exactly 2(c_H + z_R) + 4."""
+    w = PRE + F12 + I0
+    tapes = []
+    for e in range(12, e1 + 1):
+        X = list(w)
+        pure_inc(X, 2047)
+        p = pat_e(X)
+        k = len(X)
+        while X[k - 1] != 'D':
+            k -= 1
+        cH = sum(1 for j in range(40, k) if X[j] != 'D' and p[j])
+        zR = sum(1 for j in range(k, len(X)) if p[j])
+        tapes.append(''.join(w))
+        W2, _, _ = epoch(w)
+        k2 = len(W2)
+        while W2[k2 - 1] != 'D':
+            k2 -= 1
+        print('epoch %d: L %d, c_H %d (%.3f L), z_R %d (%.3f L), 2(c_H+z_R)+4 = %d, next L %d'
+              % (e, len(X) - k, cH, cH / (len(X) - k), zR, zR / (len(X) - k), 2 * (cH + zR) + 4, len(W2) - k2))
+        w = W2
+    last = ''.join(w)
+    for e, t in enumerate(tapes, 12):
+        n = 0
+        while n < len(t) and t[n] == last[n]:
+            n += 1
+        print('epoch %d: first %d of %d tokens already equal to epoch %d' % (e, n, len(t), e1 + 1))
+    q = last[200:len(tapes[-1]) // 2]
+    print('limit word from token 200 (%d tokens): D %d, o %d, i %d' % (len(q), q.count('D'), q.count('o'), q.count('i')))
+    for n in (6, 10, 14):
+        print('  distinct factors of length %d: %d' % (n, len(set(q[j:j + n] for j in range(len(q) - n)))))
+    x = val(w) - int(val(w))
+    bits = []
+    for _ in range(2000):
+        x *= 2
+        bits.append(int(x >= 1))
+        x -= bits[-1]
+    print('fraction %.15f, binary 0.%s..., ones among 2000 bits: %d' % (float(val(w) - int(val(w))),
+          ''.join(map(str, bits[:60])), sum(bits)))
+
+
 if __name__ == '__main__':
     a = sys.argv[1:] or ['check']
     if a[0] == 'check':
@@ -278,3 +321,5 @@ if __name__ == '__main__':
         bad()
     elif a[0] == 'real':
         real(int(a[1]) if len(a) > 1 else 20)
+    elif a[0] == 'deep':
+        deep(int(a[1]) if len(a) > 1 else 33)

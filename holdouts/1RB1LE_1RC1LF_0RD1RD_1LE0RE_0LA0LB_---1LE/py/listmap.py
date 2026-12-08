@@ -1,6 +1,7 @@
 """The list map `stepL` of lean/Cycle.lean (round law and overflow law on lists of runs) in Python.
 
-    python3 py/listmap.py            # the overflow law against the machine on 3,000 random tapes of runs 2 and 4
+    python3 py/listmap.py            # the overflow law against the machine on 3,000 random tapes of runs 2 and 4,
+                                     # and (SixLaw.lean, 8 December) on 3,000 random tapes of runs 2, 4 and 6
     python3 py/listmap.py iter N     # N steps of the list map from [1, 2, 1] (blank tape), overflows listed
 """
 import sys, random
@@ -31,10 +32,30 @@ def ovfL(a,ws):
         if len(ws)==1: return [1,1]+tailF([2]*ws[0]+[1,2,1])
         return sweepOutL(ws[1],ws[2:],[2]*ws[0]+[1,2,1])
     return sweepOutL(ws[0],ws[1:],[2]*(a-1)+[1,1])
+# lean/SixLaw.lean: a run 6 closes the block like a 4 and leaves a block of a single 1 (group 'o').
+def shapeG(x):
+    a,gs=0,[]
+    for r in x:
+        if r==2: a+=1
+        else: gs=[('n' if r==4 else 'o',a)]+gs; a=0
+    return a,gs
+def midOneL(w,r): return [2]*w+[1,2]+tailF(tailF(r))
+def midGL(g,r): return midOutL(g[1],r) if g[0]=='n' else midOneL(g[1],r)
+def sweepGL(g,hs,r):
+    for h in hs: r=midGL(g,r); g=h
+    return [1,1]+tailF(midGL(g,r))
+def ovfLG(a,gs):
+    if not gs: return ovfL(a,[])
+    if a==0:
+        k,w=gs[0]; base=[2]*w+([1,2,1] if k=='n' else [1,2,2,1])
+        if len(gs)==1: return [1,1]+tailF(base)
+        return sweepGL(gs[1],gs[2:],base)
+    return sweepGL(gs[0],gs[1:],[2]*(a-1)+[1,1])
+def ovfF6(x): return ovfLG(*shapeG(x))
 def stepL(x):
     y=scanF(x)
     if y is not None: return 'R',[2]+y
-    if all(r in (2,4) for r in x): return 'O',ovfL(*ovfShape(x))
+    if all(r in (2,4,6) for r in x): return 'O',ovfF6(x)
     return 'X',None
 def tm_next(x,maxsteps=10**7):
     s='0'+'0'.join('1'*r for r in x)
@@ -62,3 +83,8 @@ elif __name__=='__main__':
         x=[rng.choice([2,4]) for _ in range(rng.randint(1,12))]
         if tm_next(x)!=ovfL(*ovfShape(x)): bad+=1; print(x,tm_next(x),ovfL(*ovfShape(x)))
     print('overflow mismatches',bad)
+    bad=0
+    for t in range(3000):
+        x=[rng.choice([2,2,4,6]) for _ in range(rng.randint(1,12))]
+        if tm_next(x)!=ovfF6(x): bad+=1; print(x,tm_next(x),ovfF6(x))
+    print('overflow mismatches with runs 6',bad)

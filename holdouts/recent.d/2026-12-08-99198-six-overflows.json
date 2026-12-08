@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "result",
+ "title": "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE: an overflow with a run of 6 does not halt",
+ "text": "The Lean reduction of 7 December leaves open that the list map never meets an overflow with an even run of 6 or more. That is stronger than non-halting: every all-even visit of up to 5 runs from 2 to 12 comes back to the left end, and the smallest one-pass halt found is the overflow 16 2. In the timer view a 6 appears exactly when a timer at place j runs out holding 2·4^j − 1, on the last pass of its cycle; changing one timer of the real run by 6 words produces one, and the run goes on. A halt needs about six adjacent timers on their last pass in one cycle. Applies to the twin 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD too (computed).",
+ "rests": "trusted",
+ "machines": [
+  "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE",
+  "1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD"
+ ]
+}

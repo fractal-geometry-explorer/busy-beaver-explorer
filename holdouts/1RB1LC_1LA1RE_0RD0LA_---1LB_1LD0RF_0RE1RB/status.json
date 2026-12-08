@@ -11,7 +11,7 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "Its run is a binary counter on the left, whose overflows come at doubling times, and a word of binary digits on the right through which each overflow moves a marker one block; when the marker reaches the end of the tape the word is rebuilt longer and the counter starts again."
  ],
- "asof": "Status as of 17 November 2026.",
+ "asof": "Status as of 8 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 1.2&middot;10<sup>70</sup> steps: a certificate written by the accelerated simulator is accepted by a checker whose soundness is checked by Lean's kernel (the check itself is one <code>native_decide</code> evaluation). The C simulator finds no halt in the first 10<sup>11</sup> steps.",
   "<b>What it does.</b> At each overflow of its left counter the tape is <code>C&gt;0 (1 0)^z W</code>. Every shuttle of the head adds one to the z-digit counter L on the left and one to a binary counter R whose bits sit in fixed slots of W; when L overflows (z grows by one) R has gained 2<sup>z</sup>, and W changes by exactly one binary carry starting at slot z. Late in an epoch that carry moves a marker bit one block right per overflow, with gaps obeying D' = 2D + 2 exactly. When R overflows the word is rebuilt (steps 17,682,600, 5,745,422,543, 49,800,461,566).",
@@ -120,6 +120,12 @@
    "title": "The right end of the tape in 1.6&middot;10<sup>45</sup> steps",
    "text": "In the accelerated run to 1.6&middot;10<sup>45</sup> steps (842 events, 23 rebuilds, the last at 1.47&middot;10<sup>42</sup>, W grown to 782 digits) the head reaches blank tape at the right 83 times, in E (24) or B (59), never in F: three times an epoch, ending <code>...011011011</code>, <code>...110110101</code>, <code>...101101101</code>.",
    "where": "<code>py/accel.py run 1e45</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The right end is a residue of the word, and the run keeps it away from 2 mod 3",
+   "text": "With k the number of trailing 1 digits of W at an event, the last block is 2k cells long, so a sweep reaching it in E halts exactly when k &equiv; 2 (mod 3). Over the 1,280 events of the accelerated run to 1.5&middot;10<sup>67</sup> steps k is 3, 4, 6 or 7 (once 1), never 2 mod 3. Replacing the trailing run by k' = 1..9 at every event whose transition visits the end (to 3&middot;10<sup>9</sup> steps, exact runs) gives an outcome fixed by k' mod 3 once the tail has 3 or more slots: 0 &rarr; R overflows, k = 4; 1 &rarr; rebuild, k = 3; 2 &rarr; halt. The rebuild writes k = 3 for every z from 10 to 21 and every tail slot count from 0 to 10 tried. Not proved: that the end is visited only at these two moments, that the rebuild always writes k = 3, and that carries into the end add multiples of 3 (true while the last slots are three digits apart; the number of such slots left by a rebuild falls by 2 every two epochs).",
+   "where": "<code>py/endres.py count</code>, <code>py/endres.py vary</code>, <code>c/evsim.c</code>"
   },
   {
    "level": "open",
