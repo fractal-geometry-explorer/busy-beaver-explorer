@@ -84,7 +84,7 @@ whole tape as a block list). Jobs `<machine>-particle-model` in the project's lo
 the length of the right-end crystal, the number of runner emissions, and `n000inside`, the number of times the
 rightward state read three 0s with a 1 still to its right (the step before every halt; see `../lean/Halt.lean`).
 
-**Result: no halt to 10^15 steps in any of the three runs**, and `n000inside` stays 0 throughout (the rightward state
+**Result: no halt to 10^16 steps in any of the three runs** (10^15 first; the 10^16 rows come from the continuation below), and `n000inside` stays 0 throughout (the rightward state
 never reads three 0s with a 1 to their right). Each run took about 1.2 to 1.6 core-hours. Lines at each power of ten
 (walls = blocks 1, 5, 7, 9; runners = even blocks right of the gadget, fused ones included, at that sweep start;
 emissions = runners born at the gadget so far):
@@ -101,6 +101,7 @@ emissions = runners born at the gadget so far):
 | 10^13 | 324,331,951 | 1,675,490 | 201,662 | 7 | 1,266,853 | 0 |
 | 10^14 | 1,582,811,664 | 4,610,611 | 530,222 | 4 | 3,541,257 | 0 |
 | 10^15 | 8,378,601,925 | 13,659,852 | 1,269,375 | 11 | 11,104,454 | 0 |
+| 10^16 | 42,169,057,295 | 59,085,985 | 10,201,063 | 0 | 38,640,326 | 0 |
 
 `1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC` (largest runner count in any summary line: 12)
 
@@ -114,6 +115,7 @@ emissions = runners born at the gadget so far):
 | 10^13 | 339,466,051 | 1,748,253 | 156,778 | 6 | 1,428,157 | 0 |
 | 10^14 | 1,613,830,518 | 4,953,065 | 646,627 | 4 | 3,650,057 | 0 |
 | 10^15 | 7,243,269,513 | 10,590,923 | 576,223 | 8 | 9,422,564 | 0 |
+| 10^16 | 44,294,118,050 | 43,587,713 | 4,033,806 | 4 | 35,485,279 | 0 |
 
 `1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---` (largest runner count in any summary line: 8)
 
@@ -127,6 +129,7 @@ emissions = runners born at the gadget so far):
 | 10^13 | 299,464,637 | 1,591,543 | 224,867 | 0 | 1,137,240 | 0 |
 | 10^14 | 1,678,364,870 | 5,055,125 | 665,381 | 6 | 3,715,706 | 0 |
 | 10^15 | 8,355,818,545 | 13,755,254 | 1,194,520 | 5 | 11,348,650 | 0 |
+| 10^16 | 46,984,501,554 | 58,786,569 | 7,996,658 | 2 | 42,748,821 | 0 |
 
 What the numbers say about the particles: walls are about a third of all blocks (the rest is background), but
 runners never pile up: at most a dozen exist at once, and a 0-block (a runner fused with a 1-wall) is seen at most
@@ -141,8 +144,27 @@ resume): the number of emissions at which the just-frozen runner is fused with a
 deepest stage of the halting chain among the first 64 tokens of the tape (a frozen `2 0`, `1 0` or `0 0`), counted
 when it first appears and logged with the tokens (first 2,000 events). The summary lines carry the counts as
 `nm(fused,2_0,1_0,0_0)`. From blank tape to 10^11 steps: `2 0` first appears 5 / 18 / 8 times (start A / F / D), `1 0`
-and `0 0` never. The longrun jobs `<machine>-particle-model-1e17` continue the three 10^15 runs to 10^17 steps with
-these counters.
+and `0 0` never. The longrun jobs `<machine>-particle-model-1e17` continued the three 10^15 runs to 10^16 steps
+(the 10^17 target was lowered) with these counters. **From 10^15 to 10^16 steps, `2 0` first appears 11 / 11 / 13
+times (start A / F / D), and `1 0` and `0 0` never**; `n000inside` stays 0. The largest runner count in any summary
+line in that stretch is 11 / 12 / 9.
+
+**Frozen rows kept whole** (8 December 2026). Past 10^15 steps almost the whole tape is the right-end crystal, a single
+row of 1 to 10 million walls that all sit in the moving frame. At each emission the previous `pmc.cpp` turned that
+whole row back into tokens, and a few hundred cycles later, when the new runner merged and promoted the row, rebuilt
+it entry by entry. That was most of the run time. `pmc.cpp` now keeps a flushed row of 4,096 or more entries whole, as
+one sentinel token in the pending list together with the parity of its current forms. When the head passes the row
+again, it is adopted whole as the new moving row: the cost of the pass is the row's stored cost sum, and the few
+entries in front of it are pushed onto its front. Wherever real tokens are needed (the gadget's window, or a runner
+crossing the first frozen wall), entries are peeled off the front one at a time, or, as a last resort, the whole row
+is expanded as before.
+
+Check: starting from the production checkpoints at 2.06e15 / 2.63e15 / 3.95e15 steps, the new program reached each
+job's own later checkpoint (2.10e15 / 2.79e15 / 4.09e15 steps, written by the previous program) with the same token
+list, step count, cycle count, emission count and near-miss counters. It also matched the previous program on 10^12-
+and 3·10^12-step stretches from those starts. It is about 8 to 10 times faster at this depth and 4 to 40 times faster
+on the shorter tests. The jobs switched to it at 2.1e15 / 2.8e15 / 4.1e15 steps, and all three reached 10^16 by
+16:35 UTC the same day.
 
 ```sh
 g++ -O2 -o pmc pmc.cpp
