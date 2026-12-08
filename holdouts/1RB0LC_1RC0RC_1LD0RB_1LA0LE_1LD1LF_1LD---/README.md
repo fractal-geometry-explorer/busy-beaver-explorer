@@ -113,10 +113,15 @@ Not a proof; one step is unproven. Code: `py/abs/` (abstract digit model `absm.p
   while the low part overflows only through its top digit. The local rules are checked for this run by the oracle mode;
   general proofs (Lean, as `M_spec` and `O_spec` in Sk1Class2_v2) would make the run checkable without simulation.
   The halting time is astronomically large and has not been estimated.
-- **Progress on that lemma (8 Dec).** Each digit below the cut loses exactly twice what the digit above it loses
-  (from the closed form of the carry count), up to one rounding unit per level per sweep. With the cut at 2^44, that
-  bound keeps the 186 digits from the cut down to the drop zone positive for the whole run. What remains is the
-  low-region invariant that a sweep always stops below that band.
+- **Progress on that lemma (8 Dec).** It now has the shape of busycoq PR 137's hidden-part argument. The top
+  items are run exactly; the part below the cut only has to (1) let sweeps pass, at most 65,535 between two top
+  events, and (2) lend one value to the item just above the cut at each overflow and take it back at the next.
+  Over the whole run no other value from below the cut is ever visible (symbolic run), and sweeps that stop below
+  the cut, including every deep drop, change nothing above it (from the rules). Each digit below the cut loses
+  exactly twice what the digit above it loses, up to one rounding unit per level per event, so the two digits at
+  the cut keep about 2^31 to spare; the lent value comes back exactly in every cycle checked. What remains is to
+  prove that the overflow cycle is regular for all cycles (checked on every cycle of the first 6,000 events) and
+  to write the doubling law as a lemma.
 
 The partner run, 1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA--- (this table from D), showed no halt in about 2·10^8
 accelerated sweeps with the same method, after which every item was above the threshold.
