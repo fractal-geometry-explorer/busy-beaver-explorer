@@ -2,8 +2,8 @@
  "date": "2026-12-08",
  "prs": [],
  "kind": "lemma",
- "title": "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---: a dying wall that becomes a new wall at the tape's right edge",
- "text": "In 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---, the one wall in the census whose counter runs out while its first block is 1 does not die: at the tape's right edge its zone merges with the block the enclosing zone left frozen and a new wall starts, in 20b+18c+587 steps (kernel).",
+ "title": "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---: new walls at the tape's right edge, from a dying wall and from a pair at -1",
+ "text": "In 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---, two more ways a wall starts at the tape's right edge are proved with no hypothesis on the right end (kernel): the one wall in the census whose counter runs out while its first block is 1 does not die but merges with the frozen block to its left into a new wall; and a zone whose last pair is at -1 gives birth to a new wall there (5 of the 20 such births in the census).",
  "rests": "kernel",
  "machines": [
   "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---"

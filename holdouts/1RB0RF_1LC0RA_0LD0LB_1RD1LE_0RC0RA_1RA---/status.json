@@ -245,6 +245,12 @@
    "where": "<code>merge_edge</code> in <code>lean/Merge.lean</code>; axioms <code>propext</code>, <code>Quot.sound</code>"
   },
   {
+   "level": "kernel",
+   "title": "A wall born from a pair at -1 at the tape's right edge",
+   "text": "When a zone's last pair is at -1 and only two blocks (10)^E (01)^F follow before blank tape, the zone's next lap is proved with no hypothesis on the right end: from the zone's anchor H W (n+1) (a+3) (b+1) and any pairs, pass L3 turns at the odd pair and the next start of pass R2 is the first anchor (y+2, q+2, E) of a new wall, with (10)^(F+3) 1 and blank tape right of it. This is the birth of 5 of the 20 walls born from a pair at -1 in the census to 2·10^10 steps, with the predicted first anchors.",
+   "where": "<code>odd_edge</code> in <code>lean/OddEdge.lean</code>; axioms <code>propext</code>, <code>Quot.sound</code>"
+  },
+  {
    "level": "trusted",
    "title": "Census of walls in the blank-tape run",
    "text": "Every start of pass R2 of a zone behind a wall in the first 2·10<sup>10</sup> steps, followed wall by wall: 107 walls, 101 die in one of the proved ways, 1 has its counter run out with first block 1 and becomes a new wall at the tape's right edge (merge_edge), 5 are alive or frozen at the end. Irregular steps between anchors come from a zone with no pairs yet (the tape's right end next to the wall) and from inner walls, which freeze the zone and change its second block when they die.",
