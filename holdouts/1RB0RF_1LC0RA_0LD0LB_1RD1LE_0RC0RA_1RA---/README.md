@@ -369,8 +369,8 @@ or 1. `zone_any`: `HZ W (n+1) (m+1) B` goes to `HZ W n m (B+2)` for all `m` and 
 **Census of walls in the blank-tape run** (trusted computation, `c/wall_anchors.c` and `py/wall_census.py`). Every
 start of pass R2 of a zone behind a wall is logged as `(n, m, B)`; a wall is followed by where its frozen tape ends.
 To step 1.8·10^10 (the last anchor before 2·10^10): 107 walls, 56 die when the counter runs out and 45 when the
-first block runs out, all within the proved cases below; 1 dies when the counter runs out with first block 1 (not
-covered); 5 are still alive or frozen at the end. Irregular steps between anchors: 38 of the form `(n, m, B) ->
+first block runs out, all within the proved cases below; 1 has its counter run out with first block 1 (at the
+tape's right edge it becomes a new wall, `merge_edge` below); 5 are still alive or frozen at the end. Irregular steps between anchors: 38 of the form `(n, m, B) ->
 (n-1, m, B+5)` early in a wall's life while the zone has no pairs yet (the tape's right end is next to the wall),
 and 40 across the life of an inner wall (the zone is frozen meanwhile and `B` changes when the inner wall dies).
 
@@ -380,7 +380,7 @@ with counter 1. `death_c{T}{V}`: the counter runs out with first block `a+5` or 
 `death`, then the last pass runs through. `death_f{T}{n}`: the first block runs out with counter 0 or 1. Each for the
 three birth types `T` (first block 0, 1, 2). The generator finds the local turns by running the machine symbolically,
 so the lemma statements are not typed by hand. With first block 1 the counter death goes another way (after two turns
-it continues like a first-block death); that case is open.
+it continues like a first-block death); the one census case is `merge_edge` below.
 
 ```sh
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_death4.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/Death4.lean
@@ -403,6 +403,16 @@ are born inside another wall's zone: 23 from a pair at -2 with a left neighbour 
 after the same right-end turn: `... 0 0 (01)^(c+5) 0 0 1 0 1 1 0 1 0 1 0 [C] 1 1` then blank tape. The head runs
 left over the last block, writes `1 1 0 0` at the `0 0` before it, and the next start of pass R2 is the new wall's
 first anchor `HZ (0 L) (a+4) (c+4) 1`. That the right end reaches this shape is not yet proved.
+
+**A counter that runs out with first block 1, at the tape's right edge** (kernel, `merge_edge` in `lean/Merge.lean`,
+around a lemma generated with `bbtools.symtm.prove`). The census has one such wall: its anchor `(0, 1, 199)` at step
+691,192,872, with only the block `(10)^744`, a `1` and blank tape to its right. It does not die like the others.
+From `HZ (W0 (x+3) Y) 0 1 (b+9)` with right `(10)^(c+10) 1` the machine reaches, in `20 b + 18 c + 587` steps
+(17,599 here), the first anchor `HZ (0 Y) (x+3) (b+11) (c+10)` of a new wall. Its counter is the block the enclosing
+zone left frozen (255), its first block is the old second block plus 2 (201), and its second block is the edge block
+(744). The frozen tape `Y` further left is never read. With zone pairs to its right instead of the edge, the same
+local turns at the wall are followed by two passes of new kinds (in state A over pairs, packet `1101010`); that
+version is not yet in Lean.
 
 ```sh
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_birth.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/Birth.lean
