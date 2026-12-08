@@ -10,6 +10,7 @@ struct Ent{ vector<ll> f[2]; ll dL[2],dR[2],cost[2]; ll g0; }; // f[p]: form at 
 static u64 HR=0x9E3779B97F4A7C15ULL|1, HRI=0;
 static u64 dbgcnt=0;
 static void dbgfail(const vector<ll>&m,int why){ dbgcnt++; if(getenv("DBG") && (dbgcnt%5000)==1){ printf("fail%d:",why); for(ll x:m) printf(" %lld",x); printf("\n"); } }
+static size_t FZMIN=4096;
 struct Model2{
   vector<ll> gad;            // gadget cluster (forward order)
   ll headgap=0;              // actual gap between gadget cluster and deque front (if deque non-empty)
@@ -18,6 +19,55 @@ struct Model2{
   vector<ll> pend;           // reversed: pend.back() is the next token after the deque (or after the gadget if deque empty); starts with a gap token when non-empty
   u64 steps=0,cycles=0,flushes=0,emits=0; u64 n000=0; u64 why[6]={0}; u64 touches=0, grouped=0, touchOK=0; u64 pendLocal=0;
   bool halted=false;
+  // Frozen rows: a large deque flushed at an emission is kept whole (with the label parity of its current forms) and
+  // stands in pend as one sentinel token SENT+i. It is expanded to tokens wherever the code needs tokens, and adopted
+  // whole as the new deque when the head passes it again (fast path in cycle()).
+  struct Fz{ deque<Ent> d; ll Cs[2]; int Pf; bool used; };
+  vector<Fz> fz; u64 adopts=0, mats=0, peels=0;
+  static constexpr ll SENT=1LL<<60;
+  static bool isS(ll x){ return x>=SENT; }
+  static ll gapAtD(const deque<Ent>&d,size_t i,int p){ const Ent&e=d[i]; if(p==0) return e.g0; return e.g0+d[i-1].dR[0]+e.dL[0]; }
+  static void fzTokens(const Fz&F,vector<ll>&fw){ for(size_t i=0;i<F.d.size();i++){ if(i){ ll g=gapAtD(F.d,i,F.Pf); if(g>0) push(fw,-g);} for(ll x:F.d[i].f[F.Pf]) fw.push_back(x);} }
+  // take the first entry of the frozen row at pend[pos] out as tokens (in front of the sentinel)
+  void peelAt(size_t pos){ ll id=pend[pos]-SENT; Fz&F=fz[id]; deque<Ent>&d=F.d;
+    vector<ll> tok; ll g1=0;
+    while(true){
+      if(d.size()<2){ // put the peeled tokens back is not needed: expand the rest and the peeled part together
+        vector<ll> above(pend.begin()+pos+1,pend.end()); pend.resize(pos+1); for(size_t i=tok.size();i-->0;) pend.push_back(tok[i]); for(ll x:above) push(pend,x);
+        materializeAt(pos,8); return; }
+      g1=gapAtD(d,1,F.Pf);
+      for(int p=0;p<2;p++){ F.Cs[p]-=d[0].cost[p]; F.Cs[p]-=d[1].cost[p]+6*gapAtD(d,1,p)+4*gapAtD(d,1,1-p); F.Cs[p]+=d[1].cost[p]; }
+      for(ll x:d[0].f[F.Pf]) tok.push_back(x); d.pop_front(); d[0].g0=0; peels++;
+      if(g1>=1) break;
+      if(g1<0){ fprintf(stderr,"peel: gap %lld\n",g1); exit(12);} }
+    vector<ll> above(pend.begin()+pos+1,pend.end()); pend.resize(pos+1);
+    pend.push_back(-g1);
+    for(size_t i=tok.size();i-->0;) pend.push_back(tok[i]);
+    for(ll x:above) push(pend,x); }
+  // replace the sentinel at pend[pos] by its tokens
+  void materializeAt(size_t pos,int why=0){ if(getenv("FZDBG")){ fprintf(stderr,"MAT why=%d pos=%zu n=%zu top:",why,pos,pend.size()); for(size_t q=pend.size();q-->0&&q+6>pend.size();) fprintf(stderr," %lld",isS(pend[q])?-999999:pend[q]); fprintf(stderr," cyc=%llu\n",cycles);}  ll id=pend[pos]-SENT; Fz&F=fz[id]; vector<ll> fw; fzTokens(F,fw);
+    vector<ll> above(pend.begin()+pos+1,pend.end()); pend.resize(pos);
+    for(size_t i=fw.size();i-->0;) push(pend,fw[i]);
+    for(ll x:above) push(pend,x);
+    F.d.clear(); F.d.shrink_to_fit(); F.used=false; mats++; }
+  // make sure the next gap+cluster on pend (and the token after it) contain no sentinel unless it is a lone cluster
+  // preceded by a gap >=1 and followed by a gap (fast-path shape); with strict=true, expand any sentinel there.
+  void guardTop(bool strict){
+    while(true){ size_t n=pend.size(); if(!n) return; size_t i=n; bool done=true;
+      // scan: optional gap, then cluster tokens, then the next token
+      size_t j=n-1; bool hadGap=false; if(pend[j]<0){ hadGap=true; if(j==0) return; j--; }
+      size_t cs=j; // cluster tokens from cs down
+      size_t k=cs; while(true){ if(isS(pend[k])){
+          bool lone = (k==cs) && hadGap && (k==0 || pend[k-1]<0 ? false : false);
+          // lone sentinel: preceded by a gap, the cluster is just it, followed by a gap (k>0 and pend[k-1]<0)
+          lone = (k==cs) && hadGap && k>0 && pend[k-1]<0;
+          if(strict||!lone){ peelAt(k); done=false; }
+          break; }
+        if(k==0||pend[k-1]<0) break; k--; }
+      if(done){ // also the token right after the cluster must not be a sentinel touching it
+        if(k>0 && isS(pend[k-1]) ){ peelAt(k-1); continue; }
+        return; }
+      (void)i; } }
   static void pushGap(vector<ll>&v,ll g){ if(g>0) push(v,-g); }
   static void push(vector<ll>&v,ll x){ if(x<0&&!v.empty()&&v.back()<0) v.back()+=x; else v.push_back(x); }
   ll gapAt(size_t i,int p){ // interior gap before entry i (i>=1) at parity p
@@ -65,6 +115,21 @@ struct Model2{
   // move the whole deque into pend (actual current forms); pend front gap becomes the tail gap
   void flush(){
     if(dq.empty()) return; flushes++;
+    if(dq.size()>=FZMIN){
+      // split off the tail entries whose gap before them is <1 at this parity (keep the sentinel followed by a gap)
+      vector<ll> tailfw; { vector<vector<ll>> parts; ll gfound=0; size_t taken=0;
+        while(dq.size()>=2 && taken<64){ size_t k=dq.size()-1; ll g=gapAt(k,P); parts.push_back(dq[k].f[P]); addSums(k,-1); dq.pop_back(); taken++; if(g>=1){ gfound=g; break; } }
+        if(gfound>=1) tailfw.push_back(-gfound);
+        for(size_t i=parts.size();i-->0;) for(ll x:parts[i]) tailfw.push_back(x); }
+      if(dq.size()>=FZMIN/2 && !tailfw.empty() && tailfw[0]<0){
+        for(size_t i=tailfw.size();i-->0;) push(pend,tailfw[i]);
+        size_t id=0; while(id<fz.size()&&fz[id].used) id++; if(id==fz.size()) fz.emplace_back();
+        Fz&F=fz[id]; F.d.swap(dq); dq.clear(); F.Cs[0]=Csum[0]; F.Cs[1]=Csum[1]; F.Pf=P; F.used=true;
+        pend.push_back(SENT+(ll)id); pushGap(pend,headgap); Csum[0]=Csum[1]=0; return; }
+      // fall back: put the tail tokens back as an entry list is not possible; append them after the flushed tokens
+      vector<ll> fw0; for(size_t i=0;i<dq.size();i++){ if(i) pushGap(fw0,gapAt(i,P)); for(ll x:dq[i].f[P]) fw0.push_back(x); }
+      for(ll x:tailfw) push(fw0,x);
+      for(size_t i=fw0.size();i-->0;) push(pend,fw0[i]); pushGap(pend,headgap); dq.clear(); Csum[0]=Csum[1]=0; return; }
     vector<ll> fw; // forward tokens: gap_head? no: deque tokens starting with first form, followed by tail is pend
     for(size_t i=0;i<dq.size();i++){ if(i) pushGap(fw,gapAt(i,P)); for(ll x:dq[i].f[P]) fw.push_back(x); }
     // pend currently starts with the tail gap (or empty = end of tape)
@@ -75,11 +140,12 @@ struct Model2{
   // turning window: start with win, add the next gap+cluster until the head provably stays inside the window
   void growWindow(char left,vector<ll>&win,const Res*&r,char&right){
     while(true){
+      if(!pend.empty()&&isS(pend.back())) peelAt(pend.size()-1);
       if(pend.empty()){ right='e'; r=&local(left,'e',win); return; }
       ll gt=-pend.back(); right='f'; r=&local(left,'f',win);
       if(r->halt) return;
       if(r->passes && r->beyond < 4*min(gt,(ll)PAD)-1 && gt+r->dR>=1 && r->dR>-PAD) return;
-      win.push_back(pend.back()); pend.pop_back(); while(!pend.empty()&&pend.back()>=0){ win.push_back(pend.back()); pend.pop_back(); }
+      guardTop(true); win.push_back(pend.back()); pend.pop_back(); while(!pend.empty()&&pend.back()>=0){ win.push_back(pend.back()); pend.pop_back(); }
     } }
   void pullTail(vector<ll>&outp,int Pn){
     size_t k=dq.size()-1; vector<ll> f=dq[k].f[Pn]; ll gg = k? (Pn==0? dq[k].g0 : dq[k].g0+dq[k-1].dR[0]+dq[k].dL[0]) : headgap;
@@ -116,6 +182,10 @@ struct Model2{
     vector<ll> outp; bool canDq=true; bool turned=false; vector<pair<vector<ll>,ll>> staged;
     while(true){
       if(pend.empty()){ fprintf(stderr,"tape ended without turning\n"); exit(8);} 
+      guardTop(false);
+      if(pend.size()>=3 && pend.back()<0 && isS(pend[pend.size()-2]) && canDq && outp.empty()){
+        if(adopt(staged,carry,acc,Pn)) continue;
+        materializeAt(pend.size()-2,4); }
       ll gap=0; bool touchTail=false; if(pend.back()<0){ gap=-pend.back(); pend.pop_back(); } else { if(dq.empty()||!staged.empty()||!outp.empty()){ fprintf(stderr,"pend gap 0 unexpected\n"); exit(8);} touchTail=true; }
       vector<ll> cl; while(!pend.empty()&&pend.back()>=0){ cl.push_back(pend.back()); pend.pop_back(); }
       bool last=pend.empty(); const Res* r; char right; pendLocal++;
@@ -146,6 +216,7 @@ struct Model2{
       if(right!='p'){ turned=true; break; }
     }
     // put outp back on pend (front), with carry applied to the next gap
+    if(!pend.empty()&&isS(pend.back())) materializeAt(pend.size()-1,6);
     if(!pend.empty()){ pend.back()-=carry; if(pend.back()==0) pend.pop_back(); else if(pend.back()>0){ fprintf(stderr,"neg tail\n"); exit(6);} }
     for(size_t i=outp.size();i-->0;) push(pend,outp[i]);
     // gadget: if deque empty and pend starts with a block (gap 0) -> merge into gadget; if deque non-empty and headgap==0 -> merge front
@@ -153,9 +224,36 @@ struct Model2{
     P=Pn;
     normalize();
     steps+=acc; cycles++; return true; }
+  // the head reaches a frozen row (pend: ..., gapAfter, SENT, gapBefore): pass it whole and make it the deque
+  bool adopt(vector<pair<vector<ll>,ll>>&staged,ll&carry,ll&acc,int&Pn){
+    size_t n=pend.size(); ll gap=-pend[n-1]; ll id=pend[n-2]-SENT; Fz&F=fz[id]; int Pf=F.Pf; int Pnew=1-Pf;
+    ll ngJ=gap+carry+F.d[0].dL[Pf]; if(ngJ<0) return false;
+    // items in front of F after this cycle: the active deque (post forms) then the staged clusters
+    vector<pair<vector<ll>,ll>> L;
+    for(size_t i=0;i<dq.size();i++) L.push_back({dq[i].f[Pn], i? gapAt(i,Pn) : headgap});
+    for(auto&x:staged) L.push_back(x);
+    // build entries at label Pnew and check the gaps, front to back; the gap after item j is L[j+1].second (or ngJ)
+    vector<Ent> E(L.size());
+    for(size_t j=0;j<L.size();j++){ if(!makeEnt(L[j].first,Pnew,E[j])) return false; }
+    deque<Ent>&D=F.d;
+    for(size_t j=L.size();j-->0;){ const Ent&nx = j+1<L.size()? E[j+1] : D[0]; ll g = j+1<L.size()? L[j+1].second : ngJ;
+      ll g0= Pnew==0? g : g-E[j].dR[0]-nx.dL[0]; ll g1=g0+E[j].dR[0]+nx.dL[0]; if(g0<1||g1<1) return false; }
+    // commit: cost of passing F this cycle
+    acc+=6*gap+4*ngJ+F.Cs[Pf]; carry=D.back().dR[Pf];
+    pend.pop_back(); pend.pop_back();
+    // new deque = E + F, label Pnew; Csum from F's sums plus the new items
+    dq.clear(); dq.swap(D); F.used=false; Csum[0]=F.Cs[0]; Csum[1]=F.Cs[1];
+    int Psave=P; P=Pnew;
+    for(size_t j=L.size();j-->0;){ ll g = j+1<L.size()? L[j+1].second : ngJ; // gap between E[j] and current front at label Pnew
+      Ent e=E[j]; Ent&old=dq[0]; ll g0= Pnew==0? g : g-e.dR[0]-old.dL[0];
+      addSums(0,-1); old.g0=g0; e.g0=0; dq.push_front(e); addSums(0,1); addSums(1,1); }
+    headgap = L.empty()? ngJ : L[0].second;
+    P=Psave; Pn=Pnew; staged.clear(); adopts++;
+    return true; }
   void normalize(){
     while(true){
       if(!dq.empty()){ if(headgap==0){ for(ll x:dq[0].f[P]) gad.push_back(x); popFront(); continue; } break; }
+      if(!pend.empty()&&isS(pend.back())){ materializeAt(pend.size()-1,5); continue; }
       if(!pend.empty()&&pend.back()>=0){ while(!pend.empty()&&pend.back()>=0){ gad.push_back(pend.back()); pend.pop_back(); } continue; }
       break; }
     // pend must start with a gap if deque non-empty and pend non-empty: if pend.back()>=0 -> pull last entry out
@@ -167,6 +265,7 @@ struct Model2{
     if(r->halt){ halted=true; return false; }
     steps+=r->n; n000+=r->n000; ll carry=r->dR; emits++;
     vector<ll> body=r->body;
+    if(!pend.empty()&&isS(pend.back())) materializeAt(pend.size()-1,6);
     if(!pend.empty()){ pend.back()-=carry; if(pend.back()==0) pend.pop_back(); }
     // body[0] is the new gadget block; the rest goes on pend
     gad.clear(); gad.push_back(body[0]);
@@ -175,7 +274,7 @@ struct Model2{
   u64 nmFused=0,nmStage[4]={0,0,0,0}; int nmPrev=0; string nmLog; u64 nmLogN=0;
   void nearmiss(){
     // tokens after the gadget: dq is empty after an emission; scan the first tokens of pend (front = back of vector)
-    vector<ll> v; v.push_back(gad.empty()?-99:gad[0]); for(size_t i=pend.size(); i-->0 && v.size()<64;) v.push_back(pend[i]);
+    vector<ll> v; v.push_back(gad.empty()?-99:gad[0]); for(size_t i=pend.size(); i-->0 && v.size()<64;){ if(isS(pend[i])){ vector<ll> fw; const Fz&F=fz[pend[i]-SENT]; for(size_t q=0;q<F.d.size()&&fw.size()<80;q++){ if(q){ ll g=gapAtD(F.d,q,F.Pf); if(g>0) fw.push_back(-g);} for(ll x:F.d[q].f[F.Pf]) fw.push_back(x);} for(ll x:fw){ if(v.size()>=64) break; v.push_back(x);} } else v.push_back(pend[i]); }
     // frozen runner = second even nonnegative token after position 0
     int seen=0; size_t k=0; for(size_t i=1;i<v.size();i++){ if(v[i]>=0 && v[i]%2==0){ seen++; if(seen==2){k=i;break;} } }
     if(k && (v[k]==0||v[k]==4)) nmFused++;
@@ -183,7 +282,7 @@ struct Model2{
     int rising= st>nmPrev; nmPrev=st; if(rising) nmStage[st]++;
     if(rising && nmLogN<2000){ nmLogN++; char b[128]; snprintf(b,sizeof b,"stage%d emit=%llu steps=%llu :",st,emits,steps); nmLog+=b; for(size_t i=0;i<v.size()&&i<40;i++){ snprintf(b,sizeof b," %lld",v[i]); nmLog+=b; } nmLog+="\n"; }
   }
-  vector<ll> tokens(){ vector<ll> v=gad; for(size_t i=0;i<dq.size();i++){ ll g= i? gapAt(i,P):headgap; pushGap(v,g); for(ll x:dq[i].f[P]) push(v,x); } for(size_t i=pend.size();i-->0;) push(v,pend[i]); return v; }
+  vector<ll> tokens(){ vector<ll> v=gad; for(size_t i=0;i<dq.size();i++){ ll g= i? gapAt(i,P):headgap; pushGap(v,g); for(ll x:dq[i].f[P]) push(v,x); } for(size_t i=pend.size();i-->0;){ if(isS(pend[i])){ vector<ll> fw; fzTokens(fz[pend[i]-SENT],fw); for(ll x:fw) push(v,x);} else push(v,pend[i]); } return v; }
   u64 hash(){ if(!HRI){ HRI=HR; for(int i=0;i<6;i++) HRI*=2-HR*HRI; } u64 h=0,pw=1; auto cell=[&](int v){ if(v) h+=pw; pw*=HR; };
     for(ll b:tokens()){ if(b<0){ for(ll j=0;j<-b;j++){cell(1);cell(1);cell(1);cell(0);} } else { for(ll j=0;j<b;j++) cell(1); cell(0);} } return h*HRI; }
 };
@@ -241,4 +340,5 @@ int main(int argc,char**argv){
     if(!M.cycle()){ sums+="HALT in a local rule at cycle "+to_string(M.cycles)+" steps~"+to_string(M.steps)+"\n"; checkpoint(); writeFile(ckdir+"/RESULT.txt","HALT\n"); printf("HALT\n"); return 0; }
     if((M.cycles&1023)==0){ time_t now=time(0); if(now-lastck>=300 || now>=deadline-90){ checkpoint(); lastck=now; } }
   }
+  fprintf(stderr,"FZ adopts %llu mats %llu peels %llu flushes %llu\n",M.adopts,M.mats,M.peels,M.flushes);
   sums+=summary(M)+"\n"; checkpoint(); writeFile(ckdir+"/RESULT.txt","no halt up to target\n"); printf("DONE %s\n",summary(M).c_str()); return 0; }
