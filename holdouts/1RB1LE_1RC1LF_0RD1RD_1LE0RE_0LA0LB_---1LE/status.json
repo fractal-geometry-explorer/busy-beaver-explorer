@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "4 December 2026",
+ "asof": "8 December 2026",
  "verdict": [
-  "<b>The question is open.</b> The counter rounds, the E-chain that leads to the halting transition and the bouncer are proved in Lean for all lengths. From its second right-end visit on, the run is a sequence of overflow cycles between lists of blocks of length 1 mod 3, so the machine halts exactly when the cycle from some reachable list halts. In every list tried (more than 120,000, including every residue of the top timer at its run-out) the cycle ends in another such list or in the bouncer; that this holds for every list is not proved."
+  "<b>The question is open.</b> The counter rounds, the E-chain that leads to the halting transition and the bouncer are proved in Lean for all lengths, and the machine is reduced in Lean to a map on lists of runs: it never halts if that map never reaches an overflow with an even run of 6 or more. That statement is stronger than needed and probably false somewhere: an overflow with a run of 6 does not halt (computed), and a single timer changed by a few words in the real run produces one. A one-pass halt needs a run of 16 or more, about six adjacent timers running out on their last pass in the same cycle."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -161,9 +161,15 @@
    "where": "README, section of 4 December 2026"
   },
   {
+   "level": "trusted",
+   "title": "Overflows with a run of 6 do not halt",
+   "text": "Every all-even left-end visit of at most 5 runs from 2 to 12 (9,330 lists) comes back to a left-end visit; with runs up to 14, the 154 of 19,607 lists that halt have at least 9 timers of −1, and with up to 3 runs from 2 to 40 the smallest halting one is 16 2 (6 timers of −1). A run 6 is a timer of −1 word; with isolated ones the overflow law has a closed form, checked against the machine on 3,883 random lists. In the timer view, a timer at place j that runs out holding 2·4<sup>j</sup> − 1 (on the last pass of its cycle) is what puts a 6 into the next overflow. Changing one timer of the real run's 40th overflow from 325 to 319 gives a 6 nine cycles later, and the run goes on normally.",
+   "where": "<code>py/sixlaw.py</code>, <code>c/vcycle.c</code>; README, section of 8 December 2026"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The halting question is the one-cycle property: does the overflow cycle from every list of blocks 1 mod 3 end in another such list or in the bouncer? It holds in every case tested but is not proved; the timer map at overflows is known (computed) and no exact run reaches the top run-outs of the real run (the full state costs 10 to 20 s per cycle).",
+   "text": "Not known. In Lean the machine never halts if the list map from [1, 2, 1] never meets an overflow with an even run of 6 or more; that statement is probably too strong, since runs 6 to 14 at an overflow come back (computed). The useful open statement is the list map extended by an overflow law for even runs, which can fail only when several adjacent timers run out on the last pass of the same cycle.",
    "where": ""
   }
  ],

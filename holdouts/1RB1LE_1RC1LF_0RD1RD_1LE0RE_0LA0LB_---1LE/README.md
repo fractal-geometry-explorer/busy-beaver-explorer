@@ -436,6 +436,75 @@ by one, but a macro applies only to the wall shapes it was derived on. Proving t
 timers (that each is refilled before a 6 can reach an overflow), which is the numeric question described under
 "What did not work".
 
+## Overflows with a run of 6 come back: the open statement of 7 December is too strong (8 December 2026)
+
+**Result (computed, not proved).** The reduction of 7 December leaves open "the list map never reaches an overflow
+with a run of 6 or more". That statement is stronger than non-halting and probably false somewhere in the real run.
+An overflow with a run 6 is not a halt: the machine comes back to the left end, and the timer that caused it is used
+up in the next cycle. A one-pass halt from an overflow needs a run of 16 or more, which means about six timers next to
+each other running out on their last pass in the same cycle.
+
+**Overflows with long even runs** (`py/sixlaw.py`, against the machine itself, `listmap.tm_next`):
+
+| family | lists | back at the left end | halt |
+|---|---|---|---|
+| every all-even list of at most 5 runs from 2 to 12 | 9,330 | all | 0 |
+| every all-even list of at most 5 runs from {2, 4, ..., 14} | 19,607 | 19,453 | 154, each with at least 9 timers of −1, smallest `12 14 2` |
+| every all-even list of at most 3 runs from 2 to 40 | 8,420 | 7,621 | 799, smallest `16 2` (6 timers of −1) |
+
+A run 2j+2 at an overflow is a 4 followed by j−1 *timers of −1 word*: the forward pass closes the current block of
+ones (3w+4) and leaves j−1 blocks of a single 1 (blocks of 0 words, one less than the `3w+4` = 3(w+1)+1 of an empty
+timer). With one such entry between ordinary groups, the overflow law has a closed form (`ovfX` in `py/sixlaw.py`;
+right to left, a group v followed by a −1 entry gives `2^v 1 2 T(T(R))` instead of `2^v 1 1 T(R)`, T = `tailF`). It
+agrees with the machine on 3,883 random overflow lists with isolated runs 6 (`python3 py/sixlaw.py law`).
+
+**The timer view.** Write an overflow as its vector V = v0 v1 ... v(k−1) a for the list `2^v0 4 2^v1 4 ... 4 2^a`.
+The entry at place j from the right is a timer with decrement D(0) = 3, D(j) = 2·4^j. `c/vcycle.c` runs the list map
+on run-length coded lists, one cycle at a time (40 cycles from blank tape in 45 s; with the −1 entries above). When no
+timer runs out, a cycle maps V to (D(k+1), v0 − D(k), ..., a − D(0)): a new timer on the left and the old ones
+lowered. A timer at place j that holds t < D(j) runs out during the cycle; the result is affine in t with a period of
+4 (place 2, other timers large, `./vcycle 300000 100000 50000 t 7000 3001`):
+
+| t = 4q + s | next vector |
+|---|---|
+| t = 0 | the timer is dropped; the places above it move down and lose D + {−2, −4, −16, ...}; its right neighbour loses D − 1 |
+| s = 0, 1, 2 (q ≥ 1 for s = 0) | the same; the place above loses D + 12q + {2, 7, 13}, the next D + 48q + {8, 32, 56}, then 4× that per place; the right neighbour loses D − 1, D + 1, D + 2 |
+| s = 3, t < D − 1 | the timer goes and its two neighbours merge into one timer (`7000 + 50000 − 23 − 16q` at place 1) |
+| **t = D − 1** | **the next overflow has a run 6**: the timer runs out on the last pass of the cycle and is left at −1 |
+
+The same holds at places 1, 2 and 3 for every t (`python3 py/sixlaw.py runout J`): with large neighbours, t = D(j) − 1
+is the only value that gives a 6.
+
+**A single changed timer gives a 6, and the run goes on.** The real run from blank tape (start A) at its 40th
+overflow has V = `106692712 6881254 573439 70971401 14437374 1366785 8384 3222448 327336 1136114 325 202 73`.
+Changing the timer at place 2 from 325 to 319 (319 ≡ 31 mod 32) makes it run out on its last pass 9 cycles later; the
+overflow then has a run 6 (V ends `... 1134834 −1 122 43`). The next cycle uses up the −1 timer and its right
+neighbour, and the vector is ordinary again (`... 322168 1134945 40`); 12 cycles later still nothing unusual. So
+whether a 6 ever appears depends on the exact residue of each timer mod 2·4^j when it runs out, which a change of a
+few words flips; the lemma-odds class S recorded for this machine holds for halting, not for the 7 December statement.
+
+**What this changes.**
+- In the timer view each run-out at place j is on the last pass with chance about 1/(2·4^j) if residues are
+  unstructured, so over the infinite run a 6 is to be expected at some overflow; a proof that never meets a 6 cannot
+  exist in that case. The proof target should be the list map extended by the overflow law for even runs, which is
+  undefined only for overflows with long runs (the smallest halting one found is `16 2`).
+- A halt then needs about six adjacent timers on their last pass in one cycle (or −1 timers that pile up, which the
+  perturbed run does not show: the −1 is gone after one cycle).
+- Next steps: generate the Lean sweep lemma for a block of a single 1 (the −1 timer) and extend `ovfF`/`stepL` with
+  it; then the open statement becomes "no overflow has two adjacent −1 timers", or with more lemmas, "no run of 16".
+- The twin (start in state B, list `[1, 1]`, first overflow V = `2`) runs the same list map; everything above applies
+  to it unchanged (`MAXC=40 ./vcycle 2`).
+
+```sh
+cd holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE
+gcc -O2 -o vcycle c/vcycle.c
+MAXC=40 ./vcycle 6                                           # 40 overflows from blank tape, 45 s
+python3 py/sixlaw.py law                                     # extended overflow law vs the machine, 1 minute
+python3 py/sixlaw.py scan 5 "[2,4,6,8,10,12,14]"             # seconds; scan 3 "list(range(2,41,2))" takes 20 minutes
+python3 py/sixlaw.py runout 2                                # t = 31 is the only one that gives a 6
+MAXC=12 ./vcycle 106692712 6881254 573439 70971401 14437374 1366785 8384 3222448 327336 1136114 319 202 73
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/explainer.html`](../../pages/holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/explainer.html)
