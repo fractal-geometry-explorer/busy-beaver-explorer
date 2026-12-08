@@ -1,25 +1,26 @@
-import OverflowLaw
+import SixLaw
 
 /-!
 # The cycle as a map on lists of runs (7 December 2026)
 
 `RoundLaw.lean` and `OverflowLaw.lean` together: from a left-end visit, the next left-end visit is given by `stepL`
-on the list of runs, as long as the visit has an odd run (a round) or only runs 2 and 4 (an overflow).  The one case
-left open is an overflow with an even run of 6 or more, where `stepL` gives `none`.  `never_halts_of_iter`: if the
+on the list of runs, as long as the visit has an odd run (a round) or only runs 2 and 4 (an overflow).  Since
+8 December (`SixLaw.lean`) an overflow may also have runs of 6.  The one case left open is an overflow with an even
+run of 8 or more, where `stepL` gives `none`.  `never_halts_of_iter`: if the
 list map never reaches that case, the machine never halts.  From blank tape the first left-end visit is `[1, 2, 1]`
 (step 20), so the machine (and, by `Twin.lean`, its twin, whose start in state B gives `[1, 1]` at step 5) never
-halts if the list map from that list never reaches an overflow with a run of 6 or more.
+halts if the list map from that list never reaches an overflow with a run of 8 or more.
 -/
 
 namespace H99198
 
 open TM
 
-/-- One left-end visit to the next, on the list of runs: a round, an overflow from runs 2 and 4, or `none`. -/
+/-- One left-end visit to the next, on the list of runs: a round, an overflow from runs 2, 4 and 6, or `none`. -/
 def stepL (x : List Nat) : Option (List Nat) :=
   match scanF x with
   | some y => some (2 :: y)
-  | none => if x.all (fun r => r == 2 || r == 4) then some (ovfF x) else none
+  | none => if x.all (fun r => r == 2 || r == 4 || r == 6) then some (ovfF6 x) else none
 
 /-- `n` steps of the list map. -/
 def iterL : Nat → List Nat → Option (List Nat)
@@ -89,6 +90,34 @@ theorem pos_ovfL (a : Nat) (ws : List Nat) : Pos (ovfL a ws) := by
   | 0, w :: v :: vs => exact pos_sweepOutL vs v _ (pos_append _ _ (pr w) p121)
   | a + 1, w :: vs => exact pos_sweepOutL vs w _ (pos_append _ _ (pr a) p11)
 
+theorem pos_midOneL (w : Nat) (r : List Nat) (h : Pos r) : Pos (midOneL w r) :=
+  pos_append _ _ (pos_append _ _ (pos_rep _ _ (by decide)) (pos_lit _ (by decide))) (pos_tailF _ (pos_tailF _ h))
+
+theorem pos_midGL (g : Grp) (r : List Nat) (h : Pos r) : Pos (midGL g r) := by
+  cases g with
+  | n w => exact pos_midOutL w r h
+  | o w => exact pos_midOneL w r h
+
+theorem pos_sweepGL : ∀ (hs : List Grp) (g : Grp) (r : List Nat), Pos r → Pos (sweepGL g hs r) := by
+  intro hs
+  induction hs with
+  | nil => intro g r h; exact pos_append _ _ (pos_lit _ (by decide)) (pos_tailF _ (pos_midGL g r h))
+  | cons h hs ih => intro g r hr; exact ih h _ (pos_midGL g r hr)
+
+theorem pos_ovfLG (a : Nat) (gs : List Grp) : Pos (ovfLG a gs) := by
+  have p11 : Pos [1, 1] := pos_lit _ (by decide)
+  have p121 : Pos [1, 2, 1] := pos_lit _ (by decide)
+  have p1221 : Pos [1, 2, 2, 1] := pos_lit _ (by decide)
+  have pr : ∀ n, Pos (List.replicate n 2) := fun n => pos_rep n 2 (by decide)
+  match a, gs with
+  | 0, [] => exact pos_ovfL 0 []
+  | a + 1, [] => exact pos_ovfL (a + 1) []
+  | 0, [.n w] => exact pos_ovfL 0 [w]
+  | 0, [.o w] => exact pos_append _ _ p11 (pos_tailF _ (pos_append _ _ (pr w) p1221))
+  | 0, .n w :: h :: hs => exact pos_sweepGL hs h _ (pos_append _ _ (pr w) p121)
+  | 0, .o w :: h :: hs => exact pos_sweepGL hs h _ (pos_append _ _ (pr w) p1221)
+  | a + 1, g :: gs => exact pos_sweepGL gs g _ (pos_append _ _ (pr a) p11)
+
 /-- One step of the list map is at least one step of the machine, from one left-end visit to the next. -/
 theorem stepL_sound (x y : List Nat) (hx : Pos x) (h : stepL x = some y) :
     Pos y ∧ ∃ n, steps (n + 1) (lv x) = some (lv y) := by
@@ -106,14 +135,14 @@ theorem stepL_sound (x y : List Nat) (hx : Pos x) (h : stepL x = some y) :
     · exact pos_scanF x y' hx hs a ha
   | none =>
     rw [hs] at h
-    by_cases ha : x.all (fun r => r == 2 || r == 4) = true
+    by_cases ha : x.all (fun r => r == 2 || r == 4 || r == 6) = true
     · simp only [ha, ite_true, Option.some.injEq] at h
       subst h
-      have h24 : ∀ r ∈ x, r = 2 ∨ r = 4 := by
+      have h246 : ∀ r ∈ x, r = 2 ∨ r = 4 ∨ r = 6 := by
         intro r hr
         have := List.all_eq_true.mp ha r hr
-        simpa using this
-      exact ⟨pos_ovfL _ _, overflow_law_runs x h24⟩
+        simpa [or_assoc] using this
+      exact ⟨pos_ovfLG _ _, overflow_law_runs6 x h246⟩
     · simp [ha] at h
 
 /-- If the list map from `x` is defined at every step, the machine runs forever from the left-end visit `lv x`. -/
@@ -171,7 +200,7 @@ theorem never_halts_from (c : Config) (k : Nat) (x : List Nat) (hk : steps k c =
     exact ⟨c', by rw [show m = k + (m - k) by omega]; exact steps_seq trans hk hc'⟩
 
 /-- **Never halts from blank tape** if the list map from `[1, 2, 1]` is defined at every step, that is, never
-reaches an overflow with a run of 6 or more. -/
+reaches an overflow with a run of 8 or more. -/
 theorem never_halts_of_listmap (h : ∀ n, iterL n [1, 2, 1] ≠ none) : ¬ HaltsFromBlank :=
   never_halts_from init 20 [1, 2, 1] blank_lv (pos_lit _ (by decide)) h
 

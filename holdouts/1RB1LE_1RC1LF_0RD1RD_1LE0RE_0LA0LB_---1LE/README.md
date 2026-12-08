@@ -492,6 +492,7 @@ few words flips; the lemma-odds class S recorded for this machine holds for halt
   perturbed run does not show: the −1 is gone after one cycle).
 - Next steps: generate the Lean sweep lemma for a block of a single 1 (the −1 timer) and extend `ovfF`/`stepL` with
   it; then the open statement becomes "no overflow has two adjacent −1 timers", or with more lemmas, "no run of 16".
+  (Done the same day for the first part: see the next section.)
 - The twin (start in state B, list `[1, 1]`, first overflow V = `2`) runs the same list map; everything above applies
   to it unchanged (`MAXC=40 ./vcycle 2`).
 
@@ -503,6 +504,30 @@ python3 py/sixlaw.py law                                     # extended overflow
 python3 py/sixlaw.py scan 5 "[2,4,6,8,10,12,14]"             # seconds; scan 3 "list(range(2,41,2))" takes 20 minutes
 python3 py/sixlaw.py runout 2                                # t = 31 is the only one that gives a 6
 MAXC=12 ./vcycle 106692712 6881254 573439 70971401 14437374 1366785 8384 3222448 327336 1136114 319 202 73
+```
+
+## Runs of 6 in Lean: the open case is now an overflow with a run of 8 or more (8 December 2026)
+
+**Result (kernel-checked, axioms `propext` and `Quot.sound` only).** `lean/SixLaw.lean` proves the overflow law for
+left-end visits whose runs are 2, 4 or 6, and `lean/Cycle.lean` now uses it: `stepL x` is `ovfF6 x` when every run
+is 2, 4 or 6. So `never_halts_of_listmap` and `never_halts_B_of_listmap` now say: **if the list map from `[1, 2, 1]`
+(from `[1, 1]` for 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD) never reaches an overflow with an even run of 8 or
+more, the machine never halts.** A run 6 anywhere, alone or next to other 6s, is covered; what is left open is two
+timers of −1 in a row (a run 8), which in the timer view needs two adjacent timers to run out on the last pass of the
+same cycle.
+
+How it works. A run 6 closes the current block of ones like a run 4 and leaves a block of a single 1 behind it (the
+forward pass gives `... 0 1 1 1 (111)^w 1 0 1 0 ...`). On the sweep back the single 1 turns the block before it into
+`0 1 1 0 (110)^w 1 0 1 1 0 1 1` instead of `0 1 1 0 (110)^w 1 0 1 0 1`: on runs, a group w followed by a −1 timer gives
+`2^w 1 2 T(T(R))` instead of `2^w 1 1 T(R)` (T = `tailF`), the closed form found above. Four generated lemmas
+(`py/sixlaw_lean.py`, with `bbtools.symtm`) cover the block before a single 1 inside the tape and at the left end, each
+with a following block or the blank right end. `overflow_law_runs6` puts them together with the lemmas of
+`OverflowLaw.lean` for any sequence of runs 2, 4 and 6. `py/listmap.py` has the same `ovfF6` and checks it against
+the machine on 3,000 random tapes of runs 2, 4 and 6 (0 mismatches), next to the old check for runs 2 and 4.
+
+```sh
+python3 py/sixlaw_lean.py > /tmp/six.lean      # regenerates the four sweep lemmas of SixLaw.lean
+python3 py/listmap.py                          # both overflow laws against the machine, under a second
 ```
 
 ## Pages

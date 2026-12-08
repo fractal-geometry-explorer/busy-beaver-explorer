@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The counter rounds, the E-chain that leads to the halting transition and the bouncer are proved in Lean for all lengths, and the machine is reduced in Lean to a map on lists of runs: it never halts if that map never reaches an overflow with an even run of 6 or more. That statement is stronger than needed and probably false somewhere: an overflow with a run of 6 does not halt (computed), and a single timer changed by a few words in the real run produces one. A one-pass halt needs a run of 16 or more, about six adjacent timers running out on their last pass in the same cycle.</p>
+      <p><b>The question is open.</b> The counter rounds, the E-chain that leads to the halting transition and the bouncer are proved in Lean for all lengths, and the machine is reduced in Lean to a map on lists of runs: it never halts if that map never reaches an overflow with an even run of 8 or more. Runs of 6, which a single timer changed by a few words in the real run produces, are handled by the map since 8 December. A one-pass halt needs a run of 16 or more, about six adjacent timers running out on their last pass in the same cycle.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -149,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The bouncer never halts</h3>
         <p>From the tape <code>0 (110)<sup>n+1</sup> 1</code> with the head in state E on the blank cell at the left end, one round gives <code>0 (110)<sup>n+2</sup> 1</code>, for every n, so the machine never halts from it. Cycles that use up every timer end here (for example from the block lists 4 1, 7 7 and 10 10).</p>
         <p class="where"><code>bounce</code> in <code>lean/Rules.lean</code>, <code>bounce_never_halts</code> in <code>lean/Bouncer.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The list map handles overflows with runs of 6</h3>
+        <p><code>overflow_law_runs6</code>: from a left-end visit whose runs are all 2, 4 or 6 the machine reaches the left-end visit with the runs <code>ovfF6 x</code>. The list map <code>stepL</code> uses it, so <code>never_halts_of_listmap</code> and <code>never_halts_B_of_listmap</code> now leave open only an overflow with an even run of 8 or more. Axioms propext and Quot.sound; <code>ovfF6</code> also agrees with the machine on 3,000 random tapes.</p>
+        <p class="where"><code>lean/SixLaw.lean</code>, <code>lean/Cycle.lean</code>, <code>py/sixlaw_lean.py</code>, <code>py/listmap.py</code>; README, section “Runs of 6 in Lean”</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -244,7 +249,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. In Lean the machine never halts if the list map from [1, 2, 1] never meets an overflow with an even run of 6 or more; that statement is probably too strong, since runs 6 to 14 at an overflow come back (computed). The useful open statement is the list map extended by an overflow law for even runs, which can fail only when several adjacent timers run out on the last pass of the same cycle.</p>
+        <p>Not known. In Lean the machine never halts if the list map from [1, 2, 1] never meets an overflow with an even run of 8 or more (two adjacent timers of −1). Runs of 6 are covered by the overflow law since 8 December. A run 8 needs two adjacent timers to run out on the last pass of the same cycle; runs up to 14 at an overflow still come back (computed), and the smallest one-pass halt is the overflow 16 2.</p>
       </div>
     </div>
   </section>

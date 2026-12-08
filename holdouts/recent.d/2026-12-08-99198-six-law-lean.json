@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "result",
+ "title": "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE: the Lean list map handles overflows with runs of 6",
+ "text": "New lean/SixLaw.lean proves the overflow law for left-end visits whose runs are 2, 4 or 6 (four generated sweep lemmas for a block of a single 1), and the list map of lean/Cycle.lean now uses it. The machine, and its twin 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD started from [1, 1], never halts if the list map never meets an overflow with an even run of 8 or more, that is, two adjacent timers running out on the last pass of the same cycle. Kernel-checked, axioms propext and Quot.sound.",
+ "rests": "kernel",
+ "machines": [
+  "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE",
+  "1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD"
+ ]
+}
