@@ -11,6 +11,12 @@ bbchallenge id 38215. One of the six-state holdouts whose halting from blank tap
 | E | 0LB | 1LE |
 | F | --- | 1LB |
 
+
+## Decided upstream (3 December 2026): never halts
+
+[busycoq pull request 132](https://github.com/ccz181078/busycoq/pull/132) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0`.
+Compiled here on 8 December 2026 (Coq 8.20.1, BB6 69c20cb, 1023 s, closed under the global context). The proof writes the tape, at the start of each sweep cycle (an 'era'), as a list of three fixed words (V, K and Q), checks by computation that an executable step function sends each such list to the next one exactly as the machine does, and proves for every list a checkable invariant (`good199B`) that the step function preserves and that keeps a next era defined. The run from blank tape reaches such a list after a short checked start, so the machine never halts. The same engine (about 28,000 lines) is used for all four machines Alex Havrilla submitted on 3 December (pull requests 132 to 135).
+
 ## What it does
 
 **The clock.** One step before every visit of the left end in state E the tape is `E>1 1^(3+3k) 0 W`: a block

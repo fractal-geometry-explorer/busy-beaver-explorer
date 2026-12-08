@@ -11,6 +11,12 @@ bbchallenge id 97431. One of the six-state holdouts whose halting from blank tap
 | E | 0RF | 0RC |
 | F | --- | 0RB |
 
+
+## Decided upstream (3 December 2026): halts
+
+[busycoq pull request 136](https://github.com/ccz181078/busycoq/pull/136) (Alex Havrilla, open) proves `halt : halts tm c0`.
+Compiled here on 8 December 2026 (Coq 8.20.1, BB6 69c20cb, 131 s, closed under the global context). The proof keeps the tape as a left counter and a list of 2-bit blocks and proves exact arithmetic rules for the counter's bounces (case analysis on the counter modulo 32); a checked run of 400 checkpoints in this accelerated form then reaches the halting configuration.
+
 ## What it does
 
 Each time the head reaches a new cell at the left end in state A followed by `1 0`, the tape reads

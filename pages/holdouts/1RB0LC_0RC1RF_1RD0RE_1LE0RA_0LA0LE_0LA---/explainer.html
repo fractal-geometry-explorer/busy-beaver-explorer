@@ -180,6 +180,12 @@ pre{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border-radius
 footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+
+.else>div.wide{grid-column:1/-1}
+.detail{margin-top:.5rem;font-size:.88rem}
+.detail summary{cursor:pointer;color:var(--accent)}
+.detail pre{overflow-x:auto;font-size:.78rem;background:var(--bg);padding:8px 10px;border-radius:6px}
+.detail .src{color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -198,6 +204,10 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>7</sup> steps</b><span class="small">No halt, proved in Lean; the first 10,000 by the kernel alone.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
+    <div class="proof wide"><strong>A transducer reduction in DeepMind's Lean, compiled here (halting stays open)</strong><a href="https://github.com/google-deepmind/cryptids/blob/584a483/BusyBeaver/BB6/Accelerations/TransducerReduction/M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LAHHH.lean">M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LAHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/83">google-deepmind/cryptids pull request 83</a> (Tom Zahavy, commit <code>584a483</code>, 7 December 2026; merged into their main branch on 7 December 2026, merge commit <code>584a483</code>) proves <code>HasTransducerReduction target</code>: from blank tape the run enters a closed system in which both halves of the tape are stacks of words from small block alphabets, and each macro step is a sweep of the head across one side acting as a finite-state transducer that rewrites the words it passes until it meets a stopping pattern or the blank edge; sweeps grow without bound in both directions, and leaving the system leads to a halt that the proof checks. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 8 December 2026 at their commit <code>272ee41</code>: the theorem <code>BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LAHHH.has_transducer_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. The file merged into their main branch is identical to the one built here. <details class="detail"><summary>Their description of the reduction</summary>
+<p><b>Busy Beaver Machine <code>1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---</code> — <code>HasTransducerReduction</code></b></p>
+<p class="src">Quoted from the module docstring of <code>Accelerations/TransducerReduction/M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LAHHH.lean</code> (commit <code>272ee41</code>, 2026-12-07, 38 lines); math is shown as plain text. This is their description, not something checked here.</p>
+</details></div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Skelet 1-like Class 1</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">

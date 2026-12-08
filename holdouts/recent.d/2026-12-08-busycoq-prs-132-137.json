@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "halts",
+ "title": "Six more holdouts decided upstream: busycoq pull requests 132 to 137 (two halt, four never halt)",
+ "text": "Alex Havrilla's busycoq pull requests 132 to 137 (open, not merged) all compile here with Coq 8.20.1 on the BB6 branch (69c20cb), closed under the global context. <a href=\"https://github.com/ccz181078/busycoq/pull/136\">136</a> proves that 1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB halts, with exact arithmetic rules for its left counter and a checked run of 400 accelerated checkpoints; <a href=\"https://github.com/ccz181078/busycoq/pull/137\">137</a> proves that 1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE halts, through a checked schedule of whole-sweep macro rules on binary-number token stacks. Pull requests <a href=\"https://github.com/ccz181078/busycoq/pull/132\">132</a> to <a href=\"https://github.com/ccz181078/busycoq/pull/135\">135</a> share one engine (eras written as lists of three words with a preserved invariant) and prove that 1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB, 1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF, 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF and 1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF never halt.",
+ "rests": "coq",
+ "machines": [
+  "1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB",
+  "1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE",
+  "1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB",
+  "1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF",
+  "1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF",
+  "1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF"
+ ]
+}

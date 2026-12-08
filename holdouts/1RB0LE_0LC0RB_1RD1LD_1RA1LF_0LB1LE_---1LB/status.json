@@ -8,11 +8,12 @@
  "home": "../index.html",
  "source": "holdouts/1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB/status.json",
  "intro": [
-  "Nobody knows whether this six-state machine halts from blank tape. Its tape is a block of 1s at the left end and a word of short blocks on its right. The block is a clock: each tick makes it 3 cells longer and sends the head into the word twice as many times as the tick before; every trip rewrites the word by one fixed map P. This page lists what has been established, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 3 December 2026 an outside Rocq proof settled it: it never halts. Its tape is a block of 1s at the left end and a word of short blocks on its right. The block is a clock: each tick makes it 3 cells longer and sends the head into the word twice as many times as the tick before; every trip rewrites the word by one fixed map P. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 November 2026.",
+ "asof": "Status as of 8 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The clock is proved in Lean for every k: tick k applies P 2<sup>k</sup> times whenever the 2<sup>k</sup> trips all return (a hypothesis met by the actual run, checked in Lean for its first 15 trips). An exact accelerated simulator built on it follows the run through 65 phases to 6.04·10<sup>187</sup> steps without a halt; what happens at a phase end (a trip that does not return) is not described by a formula."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> <a href=\"https://github.com/ccz181078/busycoq/pull/132\">Busycoq pull request 132</a> (Alex Havrilla, 3 December 2026; open, not merged) contains <code>verify/M_1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_HHH1LB.v</code>, whose theorem <code>nonhalt : ~ halts tm c0</code> we compiled on 8 December 2026 with Coq 8.20.1 on busycoq's BB6 branch (69c20cb): 1023 s, <code>Print Assumptions</code> says closed under the global context, and <code>tm</code> is this machine. The proof writes the tape, at the start of each sweep cycle (an 'era'), as a list of three fixed words (V, K and Q), checks by computation that an executable step function sends each such list to the next one exactly as the machine does, and proves for every list a checkable invariant (<code>good199B</code>) that the step function preserves and that keeps a next era defined. The run from blank tape reaches such a list after a short checked start, so the machine never halts. The same engine (about 28,000 lines) is used for all four machines Alex Havrilla submitted on 3 December (pull requests 132 to 135). It is their proof, not one written in this repository; everything else on this page is what this repository found on its own.",
+  "<b>From this repository's own work alone, the question is open.</b> The clock is proved in Lean for every k: tick k applies P 2<sup>k</sup> times whenever the 2<sup>k</sup> trips all return (a hypothesis met by the actual run, checked in Lean for its first 15 trips). An exact accelerated simulator built on it follows the run through 65 phases to 6.04·10<sup>187</sup> steps without a halt; what happens at a phase end (a trip that does not return) is not described by a formula."
  ],
  "claims": [
   {
@@ -131,7 +132,7 @@
   "python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB run 170"
  ],
  "explainer": {
-  "lede": "Nobody knows whether it halts. A block of 1s at the left end is a clock: tick k makes it 3 cells longer and sends the head 2<sup>k</sup> times into the word on its right, each trip applying one fixed rewrite P to the word.",
+  "lede": "It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. A block of 1s at the left end is a clock: tick k makes it 3 cells longer and sends the head 2<sup>k</sup> times into the word on its right, each trip applying one fixed rewrite P to the word.",
   "facts": [
    {
     "level": "trusted",
@@ -236,6 +237,8 @@
    }
   ]
  },
- "summary": "A clock at the left end: the block 1^(4+3k) grows by 3 per tick and tick k applies one word map P 2^k times to the word on its right whenever the 2^k trips into the word all return (proved in Lean for every k); followed exactly through 65 phases to 6.04·10^187 steps without a halt. Accelerated run: no halt in 5.59e9 steps.",
- "family": "clock and word map (block grows by 3 at the left end)"
+ "summary": "A clock at the left end: the block 1^(4+3k) grows by 3 per tick and tick k applies one word map P 2^k times to the word on its right whenever the 2^k trips into the word all return (proved in Lean for every k); followed exactly through 65 phases to 6.04·10^187 steps without a halt. Accelerated run: no halt in 5.59e9 steps. Decided outside: busycoq PR 132 (Rocq, compiled here) proves it never halts.",
+ "family": "clock and word map (block grows by 3 at the left end)",
+ "decision": "nonhalting",
+ "decision_level": "outside"
 }
