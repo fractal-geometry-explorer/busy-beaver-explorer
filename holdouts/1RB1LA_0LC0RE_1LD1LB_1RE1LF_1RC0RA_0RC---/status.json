@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 November 2026.",
+ "asof": "Status as of 8 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>100</code>, incremented from the right end. Lean proves one sweep for every carry chain (any length) for every edge event seen: the overflow, four kinds of merger and seven left-end cases; an exact digit simulator, checked against the direct run, ran to 2.2&middot;10<sup>15</sup> steps without a halt or an unknown event (accelerated by symbolic macros, 16 November: to 2.88&middot;10<sup>90</sup> steps). No closed set of digit configurations has been found: the safe mergers depend on a mod-4 relation between neighbouring digits."
  ],
@@ -124,9 +124,21 @@
    "where": "<code>carry_K</code>, <code>iter_K</code>, <code>merge_phase</code>, <code>lean/Invariant.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The drift of two neighbouring digits",
+   "text": "In the abstract digit model, for neighbouring digits x z the drift &Delta; = life(z) &minus; 4&middot;life(x) + phase(z), with life(p, r) = 4(r + [p &ge; 2]) + 2 &minus; p, does not change while both live, and when x merges z is S0 with run r and &Delta; = 4r + 2.",
+   "where": "<code>carry_drift</code>, <code>iter_drift</code>, <code>drift_at_merge</code>, <code>lean/Drift.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Merger table: every halt goes through a U wall",
+   "text": "15,960 exact digit-model runs of a merger (any left wall and run, the right neighbour's run 0..6 or large, one more digit after it): 551 halt, all through the wall U = <code>11000</code>, which is made when an S1 of run 0 merges after an S1 (K = 1). Made at once, it halts only when the right neighbour's run is 0, 1 or 2 (&Delta; &isin; {2, 6, 10}); the other halts are two mergers close together. Random digit tapes with every run &ge; 8 halt in 9 of 400 cases, so no table of single mergers closes.",
+   "where": "<code>py/merger_table.py</code>, <code>data/merger_table_halts.txt</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Missing: a closed set of digit configurations. n-gram languages over (wall, run class), with classes 0/1/&ge;2 or with residues mod 4, compounds and a marked left end, all fail to close in <code>py/closure.py</code>, and cell-level closed tape languages (windows of 3..7 cells, block trackers) do not close within 4&middot;10<sup>5</sup> abstract configurations. Also missing: carry chains with an S3 of run 0 in <code>seqtm</code>, and the assembly in Lean.",
+   "text": "Not known. Missing: a closed set of digit configurations. n-gram languages over (wall, run class), with classes 0/1/&ge;2 or with residues mod 4, compounds and a marked left end, all fail to close in <code>py/closure.py</code>, and cell-level closed tape languages (windows of 3..7 cells, block trackers) do not close within 4&middot;10<sup>5</sup> abstract configurations. Also missing: carry chains with an S3 of run 0 in <code>seqtm</code>, and the assembly in Lean. Reduction checked on data (8 December): it halts only if an S1 of run 0 merges after an S1 while its right neighbour has run at most 2 (K = 1 and &Delta; &isin; {2, 6, 10}); not proved that the merger table covers every neighbourhood.",
    "where": ""
   }
  ],
