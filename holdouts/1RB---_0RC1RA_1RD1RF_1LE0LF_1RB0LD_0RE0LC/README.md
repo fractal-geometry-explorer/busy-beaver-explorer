@@ -14,7 +14,17 @@ bbchallenge id 87823.
 ## Status
 
 **Open.** The counter passes are described and checked against the simulator over 10^8 steps (`py/passes.py`); the
-rare rebuilds of the left part are not understood, so there is no decision. No halt in 2·10^10 steps.
+rare rebuilds of the left part are overflows of the counter (8 December 2026, below). No decision. No halt in
+2·10^10 steps.
+
+**The group pass (8 December 2026).** This table is the table of
+[`1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA`](../1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/README.md) with its state B
+renamed D, and the group pass written out and proved there (`pass_sound`, kernel) covers this machine's passes: 18,306
+of the 18,312 passes up to 2·10^9 steps follow it (`group_pass.py 2e9 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC D` in
+that folder, trusted); the 6 others are the start and the overflows at steps 194, 527, 2,150, 6,217 and 37,772,736.
+At an overflow the carry runs off the top digit, the whole tape is converted into another period, and the counter
+runs again over the converted tape (a counter of counters); the visits to the left end in between are ordinary
+turns at the blank. Left to prove: the overflow pass and the moves at the front of the excursion.
 
 ## What it does
 

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA and 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC: one pass of the counter, proved in Lean",
+ "text": "For the shared table of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA and its sister 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC, one pass of the counter (carry left, turn, return) is a single rule on groups (01)^p (11)^q, proved in Lean for every tape of groups. Every pass of both runs follows it except the overflows (6,926 of 6,930 up to 3e8 steps, 18,306 of 18,312 for the sister up to 2e9), and the sister's unexplained rebuilds turn out to be overflows. The overflow pass and the moves at the front of the excursion after it are still only simulated; a model built from them reproduces both overflow excursions of the first machine.",
+ "rests": "Lean kernel (the pass); simulation (the fit and the excursions)",
+ "machines": ["1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA", "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC"]
+}
