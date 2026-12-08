@@ -15,6 +15,19 @@
   "<b>The question is open.</b> A bouncer over a 1010… background (fast left side) with a slowly growing right end where defects (00, 11, longer gaps) accumulate; chaotic, open. Close relative of 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF (part03).",
   "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 8 shift rules of the sweeps; the rest of the description below is observation of the run, marked as such."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer over a 10 background with a gas of defects; a halt needs E reading 1 with 10100, 10101 or 10110 to its left (5-cell closed language), and the defect dynamics are not decoded, so there is no model.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'Where a halt can happen (closed tape language, 5-cell windows)' and 'Macro structure'; Markov resamples of its own tape almost never halt while i.i.d. ones do (random-tape screen).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

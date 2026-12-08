@@ -15,6 +15,19 @@
   "<b>The question is open.</b> The machine is a base-4 counter whose digits carry timers. Lean proves the sweep rule (one increment, any number of carries) for all values, and also that tapes of the same counter shape with short timers halt: so nonhalting cannot follow from the shape of the tape alone, it depends on the timer values the run from blank tape produces. An accelerated simulation that applies the rule in closed form and simulates every irregular sweep exactly reaches 10<sup>2000</sup> steps without a halt (10<sup>7387</sup> with the local version <code>py/accel2.py</code>, and 10<sup>70169</sup> with the lazy-timer version <code>py/accel3.py</code>), never with more than one irregular pattern inside the counter at a time.",
   "Lean proves that this machine halts from blank tape if and only if <a href=\"../1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/explainer.html\"><code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code></a> does (<code>R04.halts_iff</code>): a joint machine with a third tape symbol for the cells where the two tapes differ runs both, step for step up to a three-step detour, so the two holdouts are one open question."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not computed (small: a bad window gets rarer as timers grow)",
+  "p_hunt": "unknown",
+  "outlook": "unlikely",
+  "route": "model",
+  "target": "exact",
+  "model": "A base-4 counter whose blocks are countdown timers; a halt needs timers to run out in a bad combination (Lean shows short-timer tapes of the same shape halt). Random timer tapes halt less and less often as timers grow, so the real run, far past that stage, probably survives, but the per-run-out chance of a bad window has not been measured. Proved in Lean to be one question with 1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "Status claims 'Many counter tapes with other timers halt' (22 of 300 random tapes within 10^150 steps: 20 at 10^6 to 10^25, one near 10^52, one near 10^89), 'A cryptid-like tail', accelerated run to 10^70169 steps.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

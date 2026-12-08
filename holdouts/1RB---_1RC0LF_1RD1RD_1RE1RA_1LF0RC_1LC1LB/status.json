@@ -16,6 +16,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine halts exactly from <code>C&gt; x 1 1</code> (both directions in Lean), never seen in 1.5·10<sup>12</sup> steps. The run goes in phases: inside a phase every new right cell in state E takes twice as long as the previous one (up to a few hundred steps), one more 0 is appended to the list and a carry walks one number to the left. The phases seen end at steps 142,951,915, 776,063,293 and 1,601,996,125, each after the carry has reached the left end and changed the first number; the fourth ended at step 136,228,769,152 exactly as the earlier ones (first number 4, then 1, <code>1 3</code>, 5, end), and the fifth repeats the corrections to doubling of the fourth, record for record, 7.7 times slower."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A list of numbers 1^(3m+2) 0 run as a binary clock in phases; a halt needs C> x 1 1, which could only be written at the left end at a phase end. The phase ends seen repeat the same sequence (first number 4, then 1, 1 3, 5), but the carry rule is not decoded, so there is no model to randomize.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'The halting context', 'Phases and doubling', 'Phases repeat' and 'The clock test'; near misses only at the right end (28 times E sees 1 1 1 0 in 10^10 steps).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

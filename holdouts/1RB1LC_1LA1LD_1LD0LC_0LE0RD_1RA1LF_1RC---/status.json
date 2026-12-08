@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> One round of an epoch is proved in Lean for all sizes (<code>round</code> in <code>lean/Rules.lean</code>). The end of an epoch, which builds the next stack, is only described from simulation."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Rounds are proved; epochs rebuild a stack of q-blocks by a Collatz-like rule that has not been extracted, and a halt (E on a 1 with a 1 to its left) could only come at an epoch end. Without the epoch map there is no random model.",
+  "proof": "No random model yet.",
+  "basis": "none: status claims 'One round of an epoch' (Lean) and the observed epoch tops",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

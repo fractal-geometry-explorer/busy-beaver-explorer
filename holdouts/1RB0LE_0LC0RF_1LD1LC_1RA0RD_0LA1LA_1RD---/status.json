@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the exact way a halt would happen (<code>D&gt;0 0 1 1</code>, D moving right) and that the other way in is harmless; the C simulator finds no halt in the first 10<sup>11</sup> steps, and the halting pattern never comes close to appearing. No invariant that excludes it is known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A halt needs D, moving right, to read 0 0 1 1; the tape is irregular, and tapes resampled from its own blocks never halt while uniform random tapes do, which points to a block-level invariant rather than a random target.",
+  "proof": "No random model yet.",
+  "basis": "digest VERDICT and next step (random-tape screen); no halt in 10^11 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves where and how a halt would have to happen (an isolated 0 in front of B, or two 0s in front of E) and the sweep rules for any length; the C simulator finds no halt in the first 10<sup>11</sup> steps, and at every sweep end so far every block of 1s has odd length and every 0 is isolated. No invariant that rules the halt out is known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A halt needs B or E to meet the wrong kind of 0, which would break the observed shape (odd blocks of 1s, isolated 0s); the block lengths after a sweep look random, but the sweep map is not written down and no break of the shape has a measured chance.",
+  "proof": "No random model yet.",
+  "basis": "digest VERDICT and open question; no halt in 10^11 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -16,6 +16,19 @@
   "<b>What it does.</b> At the left end the tape is a mix of runs of the word <code>001011</code> and short blocks like <code>000 10 11 0 11 0 11</code>; at the right end it is stretches of <code>1010&hellip;</code> separated by <code>00</code>. The sweeps translate between the two; C erases blocks of 1s going right and D erases them going left. The mixture changes without visible order.",
   "<b>Where a halt would come from.</b> Only F reading a 1 halts; F is entered from E reading a 1, so <code>1 E&gt;1</code> halts. F itself is rare (111 thousand visits in 2&middot;10<sup>8</sup> steps), always on a 0."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A two-sided bouncer that translates between runs of 001011 and stretches of (10)^n 00, with a mixture that changes without visible order; the halt is 1 E>1, but no macro rule for the mixture is known.",
+  "proof": "No random model yet.",
+  "basis": "status claims (F reads 0 at all 111,044 visits in 2*10^8 steps; one of 50 three-flip perturbations halts); no decoding",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

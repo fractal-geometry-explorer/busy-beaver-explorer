@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the twelve shift rules that make the leftward sweep turn v-words into u-words. The tape is a growing run of v on the left and a region of u-blocks separated by short markers on the right whose sizes form a counter-like hierarchy; the rule by which the markers move was not derived. The machine halts only on <code>1 D&gt; 1</code>."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer turning 8-cell words v into u with markers between u-blocks whose spacings halve like counter digits; a halt needs 1 D> 1, but the marker rule is not derived, so there is no halting mechanism to randomize.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'Where it can halt', 'A bouncer with a counter' and 'The tape at step 10^9' (observed only).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

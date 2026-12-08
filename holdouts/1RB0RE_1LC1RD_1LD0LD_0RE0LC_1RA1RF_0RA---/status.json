@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small (structural, not quantified)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A marker drifts through an alternating sea one cell per sweep while a base-3 counter at the right end counts the sweeps; it is a deterministic counter with resets one cell wider, and the halting read (E meeting 1 1, the F1 halt) never occurred in the first 10^8 steps although the state is entered about 75,000 times, always on a 0.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'A marker counted in base 3' and 'The halting state, seen from the run' (about 75,000 entries of F, all on 0); no halt in 10^15 steps of the exact macro simulator; same model as its twin 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- (README)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

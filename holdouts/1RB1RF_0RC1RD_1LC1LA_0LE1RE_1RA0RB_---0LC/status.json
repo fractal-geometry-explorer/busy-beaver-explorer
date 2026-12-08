@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The run is understood at the level of passes: between two visits of the head to the wall the list of blocks changes by a short recursive rule, and every one of the 1,901,400 wall visits in the first 10<sup>9</sup> steps follows it (C simulator plus <code>py/passmap.py</code>, not a proof). The rule itself never halts; what is not understood is the rare pass in which the list reaches the wall, where in the sibling machine <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code> the whole structure collapses and restarts. Lean proves the bounded runs and that the machine halts if and only if the run reaches <code>E&gt;0 1 0</code>."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small: near misses died out early",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "receding",
+  "model": "The same pass map as two G13 siblings; the only halting pattern E> 0 1 0 needs E on a 0, which happened 73 times in 10^9 steps, the last at step 459,739, and never with 1 0 next; what the rare wall passes do is not proved.",
+  "proof": "Approaches to the halting configuration die out as the numbers grow; a size or monotonicity lemma is the natural route.",
+  "basis": "status claims 'State E reads a 0 only 73 times in 10^9 steps' and 'The only way to halt' (kernel)",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

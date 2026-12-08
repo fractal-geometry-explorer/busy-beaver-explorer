@@ -17,6 +17,19 @@
   "<b>What it does.</b> At each overflow the tape reads <code>C&gt;0 1 0 1^(4j+1) 0 W</code>. Since the last restructure, at step 1,354,998, j has grown by one per overflow, 30 times, to <code>1^125</code> at step 73,018,175,570, and the gap between overflows has doubled (ratio 2.0000 at the last 15). W has 54 to 56 blocks, and the first block that changes from one overflow to the next has moved from block 0 to block 50.",
   "<b>Why it is hard.</b> The sweep should reach the end of W within a few more overflows (a few times 10<sup>11</sup> steps); what happens then, a restructure or possibly a halt (state F reading a 1), depends on a rule that has not been worked out."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A block grows at each overflow while a change sweeps through the word W; what happens when the sweep reaches the end of W (a restructure or possibly F reading a 1) depends on a rule not yet worked out.",
+  "proof": "No random model yet.",
+  "basis": "digest VERDICT and next step; no halt in 10^11 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

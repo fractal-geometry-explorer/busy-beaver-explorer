@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The head sweeps the whole tape. The left part is a long run of the period-3 word <code>100</code>, and the sweeps over it are proved shift rules. The right part is a row of blocks of 1s separated by <code>00</code>, whose lengths are 7, 13, 19, 25, ... (6k+1), sorted by level, with the number of blocks falling at each level: it looks like a counter, but its carry rule has not been found. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer over (100)^N with a counter-like hierarchy of blocks 1^(6k+1); a halt needs C> 1 0, and the carry rule is not known. Its left turning points match those of 1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---, which halts (busycoq PR 93), for the last 93 turns of a 3*10^10-step run, so it may follow that machine's run to the point where that one halts.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'Levels of blocks 1^(6k+1)' and 'Same turning points as the halting 1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---' (observed).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

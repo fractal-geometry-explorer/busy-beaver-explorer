@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Same table as 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 2.72·10<sup>177</sup> steps, no halt. A halt can only come at a phase end."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small: the potential's margin to 2 grows toward 1 on the orbit",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "receding",
+  "model": "The table's round map (token rules proved in Lean for the same table) runs this machine; a halt needs a round whose calls die out before the last V or Q of the word, i.e. the potential reaching 2, and on the orbit it is 1 + 3*2^-a, moving away from 2.",
+  "proof": "Approaches to the halting configuration die out as the numbers grow; a size or monotonicity lemma is the natural route.",
+  "basis": "status claim 'The round map of the same table runs this machine' (first 8 round starts); LEMMA_ODDS.md 'The round map is total' for 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- (class M: huge margin, model not closed on generic words); clock run to 2.72*10^177 steps",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

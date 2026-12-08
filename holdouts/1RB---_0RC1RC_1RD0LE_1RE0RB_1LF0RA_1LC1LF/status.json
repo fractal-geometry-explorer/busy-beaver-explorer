@@ -14,6 +14,19 @@
  "verdict": [
   "<b>Open.</b> The right side is a regular bouncer (3 new cells per sweep); the left side is a sequence of blocks (0111)<sup>n</sup> and 1<sup>k</sup> that the sweeps rewrite irregularly. No macro rule has been found."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer over runs of 0111 whose slowly consumed left side is rewritten irregularly; a halt needs D on 0 1 1, and no macro rule for the left side is known.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'Where a halt can come from' and 'The structure of the run'; block-resampled random tapes never halt while uniform ones do (random-tape screen).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

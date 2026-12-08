@@ -16,6 +16,19 @@
   "<b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 5.4&middot;10<sup>200</sup> steps without a halt.",
   "<b>Twin.</b> Proved in Lean to share one question with <code>1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---</code>: both runs meet a bad F-entry together, and if they never do, the two machines halt together."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown; locally blocked like its twin: one unit from a halting arm 46,718 times in 10^9 macro steps, never on it",
+  "p_hunt": "not estimated: deeper runs repeat the same blocked approach, and a halt would need a rare event the near misses do not see",
+  "outlook": "unknown",
+  "route": "proof",
+  "target": "blocked",
+  "model": "Nested base-5 block counter (visit rule proved for every depth); a halt needs an F-event that reads a 1, which the proved F-event kind never does, so it needs two exceptional events close together, that is a drift near 0 when a block runs out. Its twin 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE--- (same run except two steps per F-event, Lean resync) has the halting arm `.mD, _, 1 :: 0 :: _` approached as (2, 0) and never as (1, 0).",
+  "proof": "The neighbours of the halting configuration occur all the time and the configuration itself never: a local invariant (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
+  "basis": "reused from the twin 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE--- (halting_odds in its status.json, near-miss entry m025)",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The run is a sequence of linear phases: in each, the head bounces at the left end and moves one word w = 1111110 from a block into a run of 1s (or builds w's out of a run), at constant rates; seen to 3·10<sup>9</sup> steps. Lean proves the eight shift rules across the words. Halting needs B to read 0 with a 0 on its left; where a phase ends and the next begins is where that could happen, and the map from one phase to the next was not derived."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A register machine of linear phases moving words 1111110 into runs of 1s; the halting pattern 0 B> 0 could only come at a phase change, and the map between phases (presumably Collatz-like) was not derived.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'Linear phases', 'No halt to 3*10^9 steps; the registers' and 'Does it halt from blank tape?' (open); same table as 1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

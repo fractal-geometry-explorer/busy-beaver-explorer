@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The head sweeps the whole tape. The background is the pair <code>10</code>, and the leftward sweep over it is a proved shift rule. Short walls split it into domains whose lengths near the left end nearly halve one after the other, which suggests a binary counter, but the rule by which the walls move has not been found. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer over 10 whose domains near the left end nearly halve, suggesting a binary counter; the wall rule is not found, so the halt (A> 0 1 at a wall) has no model.",
+  "proof": "No random model yet.",
+  "basis": "status claim 'Nearly halving domains' (heuristic); no halt to 3.09*10^13 steps",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

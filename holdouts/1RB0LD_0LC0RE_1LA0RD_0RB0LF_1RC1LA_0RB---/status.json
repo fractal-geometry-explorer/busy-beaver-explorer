@@ -18,6 +18,19 @@
   "<b>Where a halt would come from.</b> Only F1 halts and F is entered only from D reading 1 (<code>0LF</code>), millions of times (3,571,420 in 10<sup>8</sup> steps), always with a 0 left of D. The rare transition is E1 (66 times in 10<sup>8</sup> steps), the counterpart of the rare D1 events of its relative.",
   "<b>What is missing.</b> One condition (<code>StageChanges</code>, proved to imply non-halting): every change of stage returns to the stage layout. Also an invariant explaining why D never reads 1 next to a 1."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "about 0 (structural, not proved)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A cascade of counters (base 3 and binary, proved for every size) around the stage layout of the family; F is entered only from D reading 1 and has always had a 0 beside it. The run is regular with no arithmetic coincidence to randomize, and the halting pattern is excluded on the observed shape, not proved.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'The halting pattern never forms' (3,571,420 F entries in 10^8 steps, all reading 0) and 'The stage law' (365 stages, about 10^280 events); missing lemma StageChanges",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

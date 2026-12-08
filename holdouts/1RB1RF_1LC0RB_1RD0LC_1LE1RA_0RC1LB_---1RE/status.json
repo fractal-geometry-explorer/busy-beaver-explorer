@@ -15,6 +15,19 @@
  "verdict": [
   "<b>The question is open.</b> No halt in the first 10<sup>10</sup> steps (C simulator); the macro configuration and its rules are not yet known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Counter-like blocks on both sides with no macro rules found, so there is nothing to randomize yet.",
+  "proof": "No random model yet.",
+  "basis": "none (status: macro configuration family not found; no halt in 2.89*10^10 steps)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

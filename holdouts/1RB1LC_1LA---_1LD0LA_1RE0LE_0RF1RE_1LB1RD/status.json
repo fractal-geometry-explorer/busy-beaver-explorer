@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and it is now a question about one end of the tape.</b> Every move of the machine belongs to one of two <em>sweeps</em> that rewrite the tape a few cells at a time (Lean, for every tape): a left sweep in state C turns <code>b 1</code> into <code>1 &not;b</code> and <code>1010</code> into <code>1111</code> and turns back at <code>1 1 0</code>; a right sweep in state E turns <code>0 1^k 0</code> (k odd) into <code>0 (10)^((k-1)/2) 1 1</code> and turns back at an even run. Lean proves that the run from blank tape can halt only at the pattern <code>0 0 1 C&gt;0</code>. Since no rule writes two zeros side by side, that needs the left end of the tape, which is <code>(111110)^n</code>: its first word stops the one parity of left sweep that could halt there. In 3&middot;10<sup>10</sup> steps every left sweep that reached the end was of the safe parity, and none of the others came within 318 cells of it. At the right end the rounds (P, Q) &rarr; (P &minus; 2, Q + 2) are proved in Lean; a phase end is a walk of sweeps into the tape left of the block that stops at the first <em>stopper</em> (a word <code>1^k 0</code>, k &ge; 2, whose 0 has the sweep's parity): a near stopper gives P&prime; = 2P + c (the chain 37, 85, ..., 3,145,717 eats one word <code>1^7 0</code> per doubling), no stopper sends the sweeps across the whole tape and P&prime; restarts small."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "about 0 for structural reasons (observed, not proved)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "Lean proves the run can halt only at 0 0 1 C>0, which needs a left sweep of the wrong parity to reach the left end (111110)^n. Every one of the 181 left sweeps that reached the end in 3*10^10 steps had the safe parity; under a fair-coin model that would have chance 2^-181, so the parity is almost certainly kept by a structural invariant rather than by luck.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "digest claims 'The left end of the tape is (111110)^n and is reached only safely' (181 of 181 safe, no other turn within 318 cells) and the random-tape screen (all gaps between defects even); the 2^-181 is my own calculation",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

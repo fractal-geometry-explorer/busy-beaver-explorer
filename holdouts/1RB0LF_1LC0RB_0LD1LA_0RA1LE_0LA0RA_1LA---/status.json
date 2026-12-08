@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean now proves whole rounds, not just sweeps: from a round start <code>A&gt; (10)^4 110 (10)^N 10010 T</code>, for every N in a residue class mod 4 and the short or long tail T, the machine reaches the next round start, with an exact step count (four branches: N &rarr; (3N+5)/2, 9N/4 + 24, 11N/4 + 47/2 (with the tail's length), (3N+10)/2). Chaining them from blank tape, Lean's kernel proves that the machine reaches the round with N = 19,199 at exactly step 1,842,640,229 without halting. The tail keeps changing shape (a new one appears at N = 19,199), so the rounds do not yet close into a single map whose orbit decides the question."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not quantified",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "blocked",
+  "model": "Mirror of the same table as 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---, whose transducer reduction should carry over. Lean reduces the table to two sweep transducers on the gap list: a halt needs a bounce (a right sweep that turns early, which needs 00 111 on the stack) and then F meeting the 0-gap it leaves. No bounce has occurred, and no random element has been tied to the stack contents. Here the halt is 1 A> 1, and A read a 1 92 million times in 10^9 steps, always with a 0 on its left.",
+  "proof": "The neighbours of the halting configuration occur all the time and the configuration itself never: a local invariant (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
+  "basis": "status claims 'The shape of a halt' and 'Near misses'; the transducer description of the same table 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

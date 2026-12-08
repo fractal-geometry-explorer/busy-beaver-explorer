@@ -15,6 +15,19 @@
   "<b>The question is open.</b> A long bouncer over a 1010… background growing to the right (fastest of the batch), with a nearly frozen left end that is reached rarely and grows by single cells; defects (00, 11) sit in the background; open.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 12 shift rules of the sweeps, and one whole cycle between two visits of the left end, for any bulk without a merger (the right end as hypotheses, discharged for one right-end shape); the rest of the description below is observation of the run, marked as such."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small, not quantified: every event kind met is a Lean lemma that cannot halt",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "Deterministic nested zones: separators drift by -2, +2 per cycle, mergers make walls that act as moving left ends with their own zones, and walls are born and die by proved rules. A halt needs F reading 1 (a pass in A reaching 1 1 from the left), which none of the proved cycles, births or deaths allows; no arithmetic coin, the open cases are induction over nested zones.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "Claims 'One whole cycle, left end included', 'One whole cycle of a zone behind a wall', the birth and death lemmas, and 'Census of walls in the blank-tape run' (107 walls to 2*10^10 steps, 101 die in proved ways, 1 in a covered merge at the edge, 5 alive).",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

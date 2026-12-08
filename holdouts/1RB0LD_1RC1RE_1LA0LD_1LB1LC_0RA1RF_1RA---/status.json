@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The run is described exactly (checked against direct simulation) by an item-level counter whose sweeps are a binary carry chain on the parities of the block lengths. The item simulator ran 5·10<sup>10</sup> sweeps (4.3·10<sup>21</sup> machine steps) without meeting a sweep it does not model; a halt needs one particular small pattern in the slowly changing tail of the list. Lean proves the main sweep rules for all block lengths, that the halting pattern does halt, and (through the mirror) the ordinary-visit counter rule of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- for this machine."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "about 0 for structural reasons on the observed run: the counter list never reaches an unmodelled sweep",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "An exact item model (a parity carry chain over (10)-blocks) runs the machine; a halt needs one small pattern in the slowly changing tail of the list, and through the mirror twin's counter rule no case outside the rule occurs in 10^703 sweeps.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "README (item model exact on 37,000 random lists; 5*10^10 sweeps, 4.3*10^21 steps; via_twin.py far: 10^703 sweeps, smallest counter next to a slot 103) and the twin 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

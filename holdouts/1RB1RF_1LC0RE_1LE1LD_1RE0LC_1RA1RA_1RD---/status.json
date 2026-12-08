@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> A two-level counter: blocks of 2 at the right end grow by one per round in doubling time while an 11 walks left through a list of 5s; rebuilt at 2e5, 1.1e7, 1.8e8 steps; open."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated (no model)",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A two-level counter: a fast tail of 2s and a walker 11 in a list of 5s, rebuilt at 2*10^5, 1.1*10^7 and 1.8*10^8 steps; the rebuild and the halting route are not decoded.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Two-level counter' (observed) and 'Three rounds of the run' (kernel); no halt in 1.27*10^10 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

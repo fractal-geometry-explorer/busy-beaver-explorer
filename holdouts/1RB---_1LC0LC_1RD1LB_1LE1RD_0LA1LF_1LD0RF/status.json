@@ -14,6 +14,19 @@
  "verdict": [
   "<b>Open, with strong evidence that it never halts.</b> The tape is a list of blocks of 1s; the head alternates between a pass to the right that erases every other block and a sweep to the left that rebuilds them. Lean proves these block rules for all block lengths, and that the sweep meeting a gap of exactly four 0s halts; reading the table backwards, that is the only way to the halt. In 2&middot;10<sup>10</sup> steps every gap met there is odd. The counter built from these rules (a chain of units, each a quarter as fast as the one before) is described from the run but not yet proved."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "about 0 (structural, not proved)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A chain of base-4 units; the only way to the halt is a leftward sweep meeting a gap of exactly four 0s (Lean), and every block erased is odd and every gap B met is odd (never 4), with the head keeping a fixed parity per state: a parity invariant, not a coincidence of large numbers.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'The halting pattern' (Lean) and 'The rules against the run' (7.1*10^8 passes, gaps 1, 3, 5, 7, 11, 17, 55, over 59, never 4); counter jumps to 1.37*10^15 steps without a halt",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

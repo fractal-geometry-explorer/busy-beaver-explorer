@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The macro words and the transfer phase are identified, and Lean proves the sweeps over <code>(10)^n</code>; the rule for a whole round is not known yet."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "One long block grows about 4/3 per round with a list of counters on the left; the round rule is not known and the class-map search found no halting class, so no halting mechanism or random element is identified.",
+  "proof": "No random model yet.",
+  "basis": "none: status claims 'Round starts to 5*10^9 steps' and 'No halting class among 2,209 contexts'",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

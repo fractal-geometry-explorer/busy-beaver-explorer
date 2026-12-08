@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> At each left record the tape is <code>0^inf ell B&gt;c (10)^D1 x1 (10)^D2 x2 &hellip;</code> with single cells x = 1 or 0. The blocks form a binary counter, incremented once per long sweep while the first block counts down by 2. An exact <b>block macro machine</b> (<code>py/blockmm.py</code>) maps each record to the next by cached symbolic crossings; it agrees with direct simulation at all 15,144 records of the first 3&middot;10<sup>8</sup> steps. Its 387 crossing rules used in the first 300,000 records are proved in Lean (kernel) for every block size and tape, and so is the even long sweep over any list of blocks (<code>carry_even</code>). The composition of rules is trusted Python, not Lean. The macro run: no halt through 16,409,053 left records and 338,536,834,271,065 steps (3.39&middot;10<sup>14</sup>), across 28 resets. At the resets the countdown block follows X &rarr; 3X/2 + 1 (X even) or (3X + 5)/2 (X odd); this reset map is proved in Lean for the head of the tape, for this machine and its twin, given that every carry into the tail comes back (<code>lean/ResetMap.lean</code>); every carry of the first 130 phases of both runs is checked in Lean, by a proved Hashlife over the carries (<code>lean/TailHashLong.lean</code>, X &asymp; 3.3&middot;10<sup>24</sup>, about 6&middot;10<sup>49</sup> steps), so there the map holds with no assumption, so the long run is a Collatz-like question about the tail; random block lists that look like records can halt, so no simple invariant is available."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 if the steered-run hazard (0.3 to 1% per reset) applies to the true orbit",
+  "p_hunt": "about 10^-2 or less: a few more phases, each at well under 1%",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "The 3/2 reset map is proved for the head of the tape, so a halt can only happen when a carry into the tail fails to come back; steered runs with irregular phase lengths halt at a steady rate per reset, so in that model each phase carries a fixed small hazard and a halt eventually comes.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "Status claim 'The tail is not safe by itself' (21 of 200 steered runs over 30 resets, 25 of 100 with large X: about 0.4% to 1% per reset by my calculation) and LEMMA_ODDS.md 'carry signatures', class H. The true run turns in the rough part of the tail 20 times less often (0.7% against 14.4% of records) and has survived about 370 phases (deepest run 9.48*10^134 steps at 2.25 times the steps per phase), so its hazard is probably lower. Twin of 1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---, same model.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

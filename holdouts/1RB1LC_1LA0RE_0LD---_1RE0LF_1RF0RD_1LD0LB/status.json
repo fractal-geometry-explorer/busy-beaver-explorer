@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Left of the start the tape is a list of blocks of <code>a = 10</code> separated by <code>s = 01100</code>, with one junction cell j somewhere. Lean proves three kinds of rounds, each for all block lengths: the junction in the first block moves a word over (two more on the left, one fewer on the right); the junction in a later block makes the first block pay one word, the block before the junction gain three and the block after it lose one, the blocks in between being crossed unchanged (proved with up to two blocks between); and with no junction, the first block pays one word into a run of <code>1001100</code> words at the right end. The second kind is the tripling: a block of c words that the junction passes comes back as 3c plus a few. Jumping over these rounds, the run is followed exactly (checked against the machine to 10<sup>11</sup> steps) to 10<sup>12</sup> steps without a halt. What remains is the bounded work where the junction meets a separator or the right end."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Three kinds of tripling rounds are proved and cannot halt; a halt could only come in the bounded stretches where the junction meets a separator or the tail, which are simulated but not written as rules or modelled.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'No halt to 10^12 steps' and 'Does it halt from blank tape?' (open)",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a list of blocks of the word <code>110</code>, and a zigzag at each block boundary moves units from one block to the next. Each time the head returns to the left end, block i (counted from the left, i = 0, 1, 2, ...) has lost about 4<sup>i</sup> words, so the list acts like a base-4 counter. Lean proves the two shift rules of a sweep. The map on lists, with its carries and new blocks, has not been worked out."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A base-4 countdown on block lengths (family R04); the exact law between refills is known on 10 of 13 visit pairs, but the carries and new blocks are not a map, so the halt (D reading 1) has no model yet.",
+  "proof": "No random model yet.",
+  "basis": "none: no map or random element in the repo yet",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -17,6 +17,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a first-in first-out queue of blocks of ones; the law by which blocks move through the queue is checked in simulation at every visit of the first 3&middot;10<sup>9</sup> steps, and the sweep moves are proved in Lean (kernel). How the new blocks at the right end are formed from the removed one is not yet worked out."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A queue of blocks of ones aging like the words of a tag system; how the removed front block becomes the new blocks at the back is not known, so neither the halting route nor a random element is named.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The queue law' (69,068 checks) and 'Does it halt from blank tape?'",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

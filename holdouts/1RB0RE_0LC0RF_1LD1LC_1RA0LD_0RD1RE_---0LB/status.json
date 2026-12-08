@@ -17,6 +17,19 @@
  "verdict": [
   "<b>The question is open.</b> The run is a sequence of <em>levels</em>, each about 2 to 6.6 times as long as the one before. Every single visit of the left end in the common phases is a Lean theorem for all block sizes, and for the four common level types the map from one level to the next is an exact formula. But some levels contain a binary counter, and what follows them depends on the binary digits of a block length; no closed description of those levels has been found. The machine halts exactly when the head, in state A, stands on a 0 followed by 1 0; that has not happened in 5.6&middot;10<sup>15</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "The level map is exact for 12 of 14 level types and never halts; the other two contain a binary counter whose digits set the next level. The halting pattern A> 0 1 0 has not been located in any level type (about 25,000 random level starts and 69 counter levels never halt), so there is a random element but no halting mechanism to attach a chance to.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'The level map for every b (12 of 14 level types)', 'No level start that was tried halts', 'Twelve levels of the real run'; no halt in 5.6*10^15 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

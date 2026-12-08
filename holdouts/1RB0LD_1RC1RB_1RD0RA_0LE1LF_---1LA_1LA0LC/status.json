@@ -16,6 +16,19 @@
   "<b>What it does.</b> At the left end the tape reads <code>(01)<sup>k&#8321;</sup> 1 (01)<sup>k&#8322;</sup> 1 (01)<sup>k&#8323;</sup> &hellip;</code>, a list of numbers k, most of them odd (3 is the most common), with rare defects such as <code>10100</code>. At the right end the same list appears in the words <code>1110</code>, <code>1101</code>, <code>1011</code>, <code>0111</code>. The sweeps translate between the two forms; the numbers near the left end change irregularly from trip to trip (stretches merge and split), while the list further right is carried along almost unchanged.",
   "<b>Where a halt would come from.</b> Only E reading a 0 halts; E is entered from D reading a 0, so <code>0 D&gt;0</code> halts. In 2&middot;10<sup>8</sup> steps E always reads a 1."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A two-sided bouncer on a list of (01)-stretches; the left end of the list merges and splits irregularly with no described rule, and the halting pattern 0 D>0 has never come close (E always reads a 1), so no model can be stated.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'E never reads a 0 in 2*10^8 steps' and 'Does it halt from blank tape?' (open); no halt in 2.45*10^10 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

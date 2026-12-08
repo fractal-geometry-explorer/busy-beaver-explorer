@@ -422,14 +422,15 @@ def odds_md(out):
     order = ["verify", "hunt", "neither", "proof", "model", "decode"]
     rows.sort(key=lambda x: (order.index(x["odds"]["route"]),
                              -(x["odds"]["log10_p_ever"] if x["odds"]["log10_p_ever"] is not None else -1e12),
-                             {"power": 0, "exact": 1, "walk": 2}.get(x["odds"]["target"], 3), x["m"]))
-    L = ["## Halting odds of the halts-iff machines", "",
-         f"{len(rows)} undecided machines whose halting Lean reduces to an explicit map carry a `halting_odds` field "
-         "in `status.json`: the chance that the run ever halts if the map's residues behave like random numbers, "
-         "counted from the deepest point checked, and the chance of a halt within about 100 times the compute "
-         "already spent. Heuristics, not results. Machines with odds near 1 are where a halt hunt pays, if the halt "
-         "is in reach; machines with negligible odds can only be settled by a proof, which is most plausible where "
-         "the halting set is a residue condition (target `power`).", "",
+                             {"power": 0, "regular": 0, "exact": 1, "walk": 2}.get(x["odds"]["target"], 3), x["m"]))
+    L = ["## Halting odds of the undecided machines", "",
+         f"{len(rows)} undecided machines carry a `halting_odds` field in `status.json`: the chance that the run "
+         "ever halts if its residues or words behave like random ones, counted from the deepest point checked, and "
+         "the chance of a halt within about 100 times the compute already spent. Heuristics, not results. Machines "
+         "with odds near 1 are where a halt hunt pays, if the halt is in reach; machines with negligible odds can "
+         "only be settled by a proof, which is most plausible where the halting set is a residue condition (target "
+         "`power`) or the decoded run is regular (target `regular`). Route `decode` means no random model exists "
+         "yet: the decode queue.", "",
          "| route | machine | P(ever halts) | next 100x compute | halting target | rank |",
          "|---|---|---|---|---|---:|"]
     for x in rows:

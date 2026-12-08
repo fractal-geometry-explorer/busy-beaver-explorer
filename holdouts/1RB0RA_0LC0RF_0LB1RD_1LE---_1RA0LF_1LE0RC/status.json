@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The two long passes of an excursion over the <code>11010</code> block are proved in Lean for every block length (kernel). In between, the head works on a counter whose digits and carry rule are not decoded yet. The C simulator runs 10<sup>11</sup> steps without a halt."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A halt needs C to read a 1 with a 1 on its right; the block passes are proved, but the counter's digits and carry rule are not decoded.",
+  "proof": "No random model yet.",
+  "basis": "digest VERDICT and open question; accelerated run to 4.94*10^13 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

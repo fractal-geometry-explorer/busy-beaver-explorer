@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a binary counter written with four-valued digits on a periodic background (the reading of its same-table sister 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC), with a short irregular part at the left end; when a carry runs off the top, the whole tape is re-encoded and the counter runs again over it, each old digit becoming a new one (a counter of counters). Tapes of the counter shape did not halt in a screen of 4,400 scrambled and random tapes, so the open part seems to be the left end alone; no closed set has been found. The machine can only stop when the head in state D reads two 1s. One pass of the counter, from one B-at-the-right moment to the next, is now a single rule on groups (01)<sup>p</sup>(11)<sup>q</sup>, proved in Lean for every tape; what is left unproved is the overflow pass and the moves at the front of the excursion that follows it.  No halt in 10<sup>11</sup> steps (plain run) or 2.17&middot;10<sup>13</sup> (accelerated)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small (structural, not quantified)",
+  "p_hunt": "small",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A counter of counters with four-valued digits on a periodic background; a halt needs D to read 1 1. No tape of the counter shape halted in 4,400 scrambled or random tapes, and halts appear only when groups that occur only at the left end are put into the body, so the open part looks like the left end, which changes only at carries off the top.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "Status claims 'No tape of the counter shape halted', 'The pass rules', 'The overflow excursion'.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

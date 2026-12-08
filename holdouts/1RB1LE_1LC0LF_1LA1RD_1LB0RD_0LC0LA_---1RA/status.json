@@ -17,6 +17,19 @@
   "<b>Where a halt would come from.</b> The machine halts only in state F reading 0, and F is entered only from B reading 1 and stepping left (<code>0LF</code>). In the first 10<sup>8</sup> steps that happens 11,363,688 times and F always reads a 1.",
   "<b>What a proof needs.</b> A token model of the counter with rules proved for all digit words (as for 1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD), then the overflow law (measured exactly: gap 2D + 20) and the epoch change."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A counter of counters with exact overflow law (gap 2D + 20) and epoch restarts; F always reads a 1 so far, and the epoch change is not described, so no halting mechanism is located.",
+  "proof": "No random model yet.",
+  "basis": "none: no map or random element in the repo yet",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

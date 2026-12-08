@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the exact way a halt would happen (C reading 1 with an isolated 0 after it) and the main shift rules; the C simulator finds no halt in the first 10<sup>11</sup> steps. The middle zone is the low end of a binary counter that the two sweeps update by an exact rotation of order 6; perturbing its digits at random never leads to a halt, so a digit-free invariant is the next thing to find."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small (structural, not quantified)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "The middle zone is a binary counter updated by an order-6 rotation; random digits and random words over the tokens never lead to a halt (C>1 0 1), so the run is safe for a reason that ignores the digits.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "Status claims 'Not halting does not depend on the digits' (18 runs with random digit flips) and 'Any word over the tokens is safe' (54 runs with random 200-word tails), and 'C never meets an isolated 0' in 10^8 steps.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

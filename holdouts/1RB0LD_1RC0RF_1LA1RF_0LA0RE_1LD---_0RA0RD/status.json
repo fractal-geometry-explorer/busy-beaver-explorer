@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is one ternary counter: every bounce of the head adds one, the rule of a bounce is proved in Lean for any number of carry digits, and each digit loses 2 blocks per 9 of its counts, so digits run out and the counter collapses. An exact accelerator follows the run through the collapses forecast in November, to about 10<sup>100</sup> steps, and the region-memo accelerator to 3.88&times;10<sup>196</sup> steps, without a halt. Whether some collapse can reach the halting transition is not known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "negligible: the next forecast collapse is near 10^560 steps",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Nested ternary counter; a halt can only come at a collapse, and what a collapse does in general is not decoded (the passed collapses gave no halt), so there is no random element to model.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The next collapses' (fit) and the open claim (halting needs D on 1 with 1 to its right)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

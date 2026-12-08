@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The counter rounds, the E-chain that leads to the halting transition and the bouncer are proved in Lean for all lengths. From its second right-end visit on, the run is a sequence of overflow cycles between lists of blocks of length 1 mod 3, so the machine halts exactly when the cycle from some reachable list halts. In every list tried (more than 120,000, including every residue of the top timer at its run-out) the cycle ends in another such list or in the bouncer; that this holds for every list is not proved."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small (structural, not quantified)",
+  "p_hunt": "small: the forecast passes the next two run-outs of the top timer without a halt",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "Halting is exactly an E-chain on a run of length 2 mod 3 (Lean), and the question reduces to the one-cycle property: every overflow cycle from a block list ends in another list or in the proved bouncer. It held for every one of more than 120,000 lists tried at every residue of the top timer, so the obstacle looks structural rather than arithmetic.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "Status claims 'One overflow cycle from more than 120,000 block lists', 'The top timer's residue does not decide a halt', 'Forecast: the first two run-outs ... do not halt'; LEMMA_ODDS.md classes the lemma as S (structural on the list form).",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

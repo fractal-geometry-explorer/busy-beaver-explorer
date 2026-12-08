@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> In its first regime the machine is exactly two counters fed by one engine: per pair of visits the left side gets 3 (binary) and the right side gets 1 (base 3); these event rules are proved in Lean for every size (kernel), and a simulator built on them reproduces the run step for step through the first regime (computed, <code>py/phase1.py</code>). Each overflow of the left counter changes the layout and writes junk into the base-3 side; halting needs one of the sweeps after an overflow to find three 1s, which has not happened in 3.02&middot;10<sup>119</sup> steps (an exact accelerator that jumps from overflow to overflow, checked against direct simulation; 704 close calls, every one <code>1 1 0</code>)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "about 0 (structural, not proved)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A halt needs a long P2 whose +3 carries through the whole chain of binary counters onto a 1 0 end (Lean); long P2s come just after a reset, when the chain is empty or half full, at least 1,472,895 calls from carrying off. Counter arithmetic, no random element.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'A long P2 is harmless unless its +3 carries through the whole chain' (kernel) and 'At every long P2 so far the left counter is at most half full' (256 long P2s to 6.7*10^1251 steps); LEMMA_ODDS class S (0 of 56 against about 1/3 per event for random left words)",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The visit-to-visit rule of the counter list is known in every case met by the run (ordinary carries and four kinds of rebuild) and checked against the machine; Lean now proves every ordinary visit for every list. An exact accelerated run that computes the binary odometer in closed form reaches 10<sup>1757</sup> visits without a halt. A halt needs a rebuild that finds a counter equal to 1 next to an emptied counter, and even then happens only sometimes; the counters met there are in the thousands or much larger, so a halt looks very unlikely, but nothing rules the coincidence out."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -6,
+  "p_ever": "about 10^-6 or less",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "exact",
+  "model": "A halt needs a rebuild at an emptied counter that finds the counter x on its left equal to 1, and then only about 2% of such events halt; treating x as random, the chance of a future x = 1 is about the sum of 1/x over future rebuilds.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "Status claims 'A halt looks very unlikely' (sum of 1/x is 2*10^-5 after visit 2^2000; the run reached 10^1757, about 2^5837, visits) and 'What a halt needs' (8 of 400 random lists with x = 1 halt). My calculation: 2*10^-5 * 0.02 = 4*10^-7, an upper value since the run is already past 2^2000.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

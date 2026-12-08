@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "progress",
+ "title": "Heuristic halting odds for every open machine",
+ "text": "The 374 open holdouts that had no halting_odds field now have one, so all 482 do: 1 halt to certify, 3 where a halt hunt pays, 24 that probably halt out of reach, 122 where only a proof can settle it (59 of them with a regular decoded run), 48 with a halting mechanism but no worked-out odds and 176 with no random model yet (the decode queue). Table: holdouts/HALTING_ODDS.md. Heuristics, not results.",
+ "rests": "heuristic",
+ "machines": []
+}

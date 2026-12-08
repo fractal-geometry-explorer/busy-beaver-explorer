@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> This is the slow twin of the Pascal table 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF started in F, a run that halts after 17,825,053 steps. This machine survives that halt (it is a break of the twin relation, not a halt here) and afterwards, from step 26,845,278, follows the Pascal machine's list program from a new start (observed for 28,672 list states up to 10<sup>9</sup> steps). That list program ran 5.35&middot;10<sup>6</sup> list steps from there without a failure."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not computed (perturbed Pascal list orbits fail at 0.5 to 1% per crossing; the real orbit has not)",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "coin",
+  "model": "After step 26,845,278 the run follows the Pascal machine's list program from a new start; perturbed orbits of that program fail at 0.5 to 1% per crossing (lemma class H), but on the real orbits the dangerous crossings stopped early, so the per-crossing hazard of this orbit is not known, nor whether a list failure is a halt of this machine.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "Status claims 'A Pascal list orbit after the twin's halt' and '6.87*10^7 list steps without a failure'; LEMMA_ODDS.md and ONE_LEMMA_AWAY.md ('The Pascal list machine never fails', class H).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

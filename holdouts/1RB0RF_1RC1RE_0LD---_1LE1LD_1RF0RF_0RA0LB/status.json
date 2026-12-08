@@ -16,6 +16,19 @@
   "Lean proves no halt in the first 10<sup>7</sup> steps (10,000 by the kernel alone); the C simulator finds none in 10<sup>9</sup>.",
   "December 2026: a closed-set search over explicit side automata handles the bulk of the tape but does not close. It fails at the right end, where the run builds unbounded stretches of single 1s in front of the tail. Over 10<sup>9</sup> steps, no <code>000</code> ever appears to the right of F inside the tape, and every <code>00</code> there lies within 21 cells of the right end. The work is parked; see the machine notes."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A unary counter beside a chaotic region of odd blocks; the halt needs B>0 1, never seen in 29 million reads, but how the right region feeds the counter is not understood, so there is nothing to randomize.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The halt needs B>0 1' and the open item; the closed-set search is parked",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

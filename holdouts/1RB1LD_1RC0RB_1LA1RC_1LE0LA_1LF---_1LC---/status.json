@@ -16,6 +16,19 @@
   "<b>The question is open.</b> The rebuild is now one short recursion on the counter (checked against the exact rebuild, not proved); with it the run from blank tape goes through 100 million rebuilds, more than 10<sup>257,000,000</sup> steps, without a halt. Lean proves the ticks, whole tick phases for arbitrary counters, and 11 rebuild rules.",
   "<b>Where a halt would come from.</b> Only from a rebuild whose walk runs through the whole counter up to its top two digits. In 100 million rebuilds the longest walk read 1,877 of 74 million digits. Long walks have a power-law tail, so no size argument excludes them, and the invariant that settled two sibling machines (busycoq PRs #57, #58) is about a different regime, where every rebuild reads the whole counter."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -15,
+  "p_ever": "below 10^-15",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "A halt needs a rebuild whose walk crosses the whole counter, i.e. every block boundary at an odd position; walk lengths have a power-law tail (each doubling of j costs a factor 8 to 10), while the counter grows by about 0.74 digits per rebuild.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "Status claims 'How long the walks get' (j >= 1025 in 5 of 10^8 rebuilds, factor about 9 per doubling, counter 74 million digits). My extrapolation: P(j >= 7.4*10^7) per rebuild is about 5*10^-8*(7.2*10^4)^-3.2 = 10^-22.7; summed over all later rebuilds (counter proportional to rebuild count) about 10^8*10^-22.7/2.2 = 10^-15. The README's block-parity model (each isolated 1 stops the walk with chance 1/2) gives far less, so this is an upper estimate.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

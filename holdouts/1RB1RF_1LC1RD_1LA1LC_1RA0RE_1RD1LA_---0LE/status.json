@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The run is a Collatz-like map g &rarr; 3g/2 + c on a counter, whose residues mod 4 drive a slowly growing stack R; the inner sweep is proved in Lean, the epoch map is checked against simulation, and 300 epochs of it (about 10<sup>110</sup> steps) show no halt. Like Antihydra, a proof would need control of the residues of a 3/2 map."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -51,
+  "p_ever": "below about 10^-51",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "word",
+  "model": "Residues of a 3/2 map (binary digits of the counter) are fed into a stack that grows about 0.6 runs per phase; a halt needs a word of about 170 prescribed residues that wears the bottom of the stack down to a lone 1, and the stack keeps getting deeper, so the hazard falls with time.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "status claims 'With free residues a halting tail is reachable' (171 residues) and 'Why a halt looks unlikely'; README: one given word has probability about 2^-170 = 10^-51 per epoch; the word was found from the first tail of 13 runs, the stack had about 190 runs at epoch 300, so the real hazard is smaller still. Same mechanism as 1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

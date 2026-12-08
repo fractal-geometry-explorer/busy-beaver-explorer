@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open; the machine is a probable cryptid.</b> Lean proves, by the kernel alone, the rule of the main regime for all sizes and that the run from blank tape enters it. Lean also proves (with <code>native_decide</code>, replaying a symbolic class search of 185 shapes) that the machine halts from blank tape if and only if its run reaches one of two shapes with block counts P and Q on an exact line: Q = 3P &minus; 16 in one shape, Q = 3P &minus; 24 in the other (P odd, at least 21). The run from blank tape has not hit either line in about 10<sup>111</sup> steps (accelerated, exact); whether it ever does is not known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -2950,
+  "p_ever": "about 10^-2,950",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "Halts iff the block counts (P, Q) land exactly on Q = 3P - 16 at shape A or Q = 3P - 24 at shape B (Lean, native_decide); at each visit of these shapes the distance Q - 3P + c is a number of the same size as P, so a visit hits the line with chance about 1/P.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claims 'Halts if and only if the run hits one of the two lines' and PQMAP.md (2,051,711 exact nodes, counts up to 2,954 digits, no hit). New: pqmap.py orbit for 240 s (467,066 nodes, 875 visits of the two shapes): the distance has the same number of digits as P, give or take one, at 99% of visits; so the next visit hits with chance about 10^-2,954, and later visits, with larger P, add little",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the whole round from an odd first block (lengths 4k+3 and 4k+5, any second block) and no halt in the first 10<sup>7</sup> steps. Rounds from an even first block sweep on through the hole into the next block and are not yet rules. All 669 round starts in 10<sup>9</sup> steps had single holes only."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Rounds of sweep and gliders move single holes through a nearly solid block; odd rounds are proved, even rounds run on through the hole and are not yet rules. A halt needs the same two-0 pattern ahead of a sweep, never seen, and the rounds that could produce it are not written as rules; the closure of the simple class 'single holes, blocks at least 2' fails, so the invariant is unknown and no random element is identified.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'Every round starts on single holes' (668 of 668), 'A class of round starts that is nearly closed'; twin of 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA; no halt in 3.09*10^21 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

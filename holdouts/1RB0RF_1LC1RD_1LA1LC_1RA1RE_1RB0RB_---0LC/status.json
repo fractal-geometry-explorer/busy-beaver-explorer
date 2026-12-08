@@ -15,6 +15,19 @@
   "<b>The question is open, but the bulk of the run is now an exact, proved map.</b> Read the tape as a list of numbers (blocks <code>1^(3k+2) 0</code>). Each round trip of the head from the right end applies a recursive map W: if the last number is 0, add 2 to the one before it; if it is m &ge; 1, erase it, recurse on the list two shorter, then repeat the whole round trip m&minus;1 more times. The left-end code <code>1^(3a+1) 0^(3b+2)</code> is the call stack of this recursion written on the tape. Lean proves every round trip covered by the map, with its exact step count, and the map never halts. A halt can only come from the left end of the tape, where the recursion bottoms out. That part is not decoded.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (10,000 by the kernel alone); the C simulator finds none in 10<sup>9</sup>."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "The bulk is an exact recursive list map W proved in Lean that never halts; a halt can only come from the left end, where the recursion bottoms out and the block 1^(3e) is consumed and rebuilt, and that part is not decoded, so no halting mechanism or random element is named.",
+  "proof": "No random model yet.",
+  "basis": "digest verdict and 'Does it halt from blank tape?' (open); shared lead with the other two list-code machines; left end grows in bursts that are multiples of 1,065 cells and re-create the same leftmost structure; no halt in 1.27*10^10 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

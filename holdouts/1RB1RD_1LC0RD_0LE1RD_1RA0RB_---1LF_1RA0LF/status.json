@@ -15,6 +15,19 @@
   "<b>The question is open.</b> The machine keeps a long block of identical words and, right of it, a row of unary counters. For long stretches each period of 160 new cells does the same thing (block +14 words, first counter &minus;6, the next two +4 each); when the first counter runs out the row is reorganised in a way that depends on the counters' residues, as in a Collatz-type map.",
   "An exact accelerated simulator followed it through 100,000 such regimes without a halt: the machine does not halt in its first 9.53&middot;10<sup>2780</sup> steps (trusted computation, validated against a plain simulator and against a second implementation). Whether it ever halts is not known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet (no halting residue combination identified; 100,000 reorganisations passed without one)",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "unknown",
+  "model": "A cascade of unary counters reorganised Collatz-like by residues each time the first counter runs out (about 73 regimes per tenfold of events); a halt needs B to read 1 1 0 during a reorganisation, but no map from residues to that pattern has been written, so the chance per reorganisation is not known. If it were a fixed chance p per regime, 100,000 clean regimes put p below about 3*10^-5.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'Where it can halt', 'The linear regime' and 'Two exact accelerated simulators' (no halt in 9.53*10^2780 steps, 100,000 regimes); the bound on p is my own (no hit in 10^5 trials).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

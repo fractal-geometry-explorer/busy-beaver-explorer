@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is always blocks 1<sup>k</sup>&nbsp;0 separated by single zeros, and the machine halts exactly if B meets <code>0 0 1</code>: a double zero inside the tape (proved shape: Lean). This is the table of <a href=\"../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html\">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a> started in another state, and that machine's whole Lean reduction carries over: the holdout is now one question about one list program. If the list machine <code>astep</code> never fails from this run's first right turn (step 48), the machine never halts (<code>not_halts_of_arun</code>, Lean). It has not failed in 40,000 list steps (observed)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not quantified",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "word",
+  "model": "By the ported Lean reduction it halts only if the Pascal list machine fails (a crossing runs out of witnesses). Perturbed list orbits fail at 0.5 to 1% per crossing, but the real orbit has survived on the order of 10^8 crossings, which that rate would allow with chance about e^-500,000, so the real orbit is protected by structure that is not yet named and the perturbed hazard is not a model of it.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "LEMMA_ODDS.md 'The Pascal list machine never fails' (class H, 2.35*10^8 list steps); status claims 'The list machine has not failed' (23,381 crossing turns in 40,000 list steps); new: the survival comparison above",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

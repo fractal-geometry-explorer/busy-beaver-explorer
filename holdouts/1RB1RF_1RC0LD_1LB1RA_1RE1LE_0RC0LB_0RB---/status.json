@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The run is understood at the level of passes: the tape is a run of 1s with a few 0s; one 0 (the marker) moves right by 4 cells per bounce while the right end moves by 1, so a marker that starts g cells from the end catches it after about g/3 bounces and the pass ends with the tape g/3 cells wider. New markers start near the left end, so the width is multiplied by about 4/3 per pass (checked for the 21 passes to 1.6&middot;10<sup>10</sup> steps). Which marker comes next is decided by a short prefix at the left end and by residues of the width mod 3; whether that Collatz-like process ever lines up to halt is not known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not quantified (small if any)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "model",
+  "target": "unknown",
+  "model": "Each pass multiplies the width by about 4/3, and the next marker depends on the width mod 3 and a short prefix; a halt needs a rightward sweep to meet triples out of phase. The run has survived about 450,000 passes (my estimate: width about 10^56,000 at 3.64*10^112,456 steps, growing 4/3 per pass), so a fixed chance per pass would have to be below about 10^-5.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Growth by 4/3 per pass' and the region-memo run to 3.64*10^112,456 steps; pass count is my calculation (steps about width^2, log of width over log(4/3))",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

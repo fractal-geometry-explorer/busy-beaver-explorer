@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a list of blocks <code>(010)^n</code> separated by short walls <code>(10)^s</code> (s = 4, 5, 6 or 8) and, near the right end, by single 1s. Each time the head comes back to the left end in state C, the first block has lost 4 copies and the <i>i</i>-th block 3&middot;4<sup><i>i</i>&minus;1</sup> copies: a counter in base 4 whose digits are whole blocks. When the first block is down to 5 copies, a wall phase of <i>s</i>&minus;1 visits eats 3 copies per visit from the second block, which then becomes the new first block (seen: 48 &rarr; 17; predicted next: 792 &rarr; 773). The tail at the right end runs a cycle of four visits that adds one block of 4<sup>k</sup>-sized length. Shift rules are proved in Lean; the list rule is checked against the run. The halting condition at the level of the list is not identified yet."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A deterministic base-4 counter of (010)^n blocks; the list rule is incomplete and the halting condition (F reading 1) is not located on the list, so no model. Nothing random is in sight: if decoded it is likely regular (odds about 0).",
+  "proof": "No random model yet.",
+  "basis": "status claims 'A deterministic counter, no sign of a halt' and 'Does it halt'; the same table started elsewhere, 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF, is a base-4 odometer followed to 10^1520 steps with no halting shape",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

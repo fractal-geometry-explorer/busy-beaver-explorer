@@ -14,6 +14,19 @@
  "verdict": [
   "<b>Open, partly decoded.</b> At the left end of the tape the machine runs a doubling chain: a block of x ones becomes 2x+12 ones each time an item <code>1^7 0</code> follows it, by a transfer that moves the ones two at a time into copies of <code>10</code> (both proved in Lean). The chains make the giant blocks of ones and take nearly all the running time. What the sweeps do to the rest of the word, and so how long each chain gets, is not decoded; no halt in 1.92&middot;10<sup>14</sup> steps (run-length accelerator)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated (no model)",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "The left-end doubling chain is proved, but the number of items 1^7 0 that feed it is made by a sweeping transducer over the rest of the word that is not decoded; halting needs D on 0 then 1 or 0 0, and no random element is identified.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The doubling chain' and 'The transfer at the left end' (kernel); no halt in 1.92*10^14 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

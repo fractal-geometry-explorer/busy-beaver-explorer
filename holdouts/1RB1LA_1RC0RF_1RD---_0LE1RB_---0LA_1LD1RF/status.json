@@ -14,6 +14,19 @@
  "verdict": [
   "<b>Open.</b> Listed on the bbchallenge wiki as a potential Cryptid (chaotic). The tape is a handful of blocks of 1s separated by single 0s; the blocks merge and split, often in near-doubling chains, with no rule found. Both ends grow slowly (4,515 cells in 10<sup>9</sup> steps). Lean proves (closure by native_decide) that any halt happens within six cells of the left end."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A potential Cryptid: blocks of 1s that merge and split in near-doubling chains with no rule; Lean confines any halt to within six cells of the left end, but what reaches the left end is not described.",
+  "proof": "No random model yet.",
+  "basis": "digest claim 'Halting only next to the left end' (closed tape language, native_decide) and the bbchallenge potential-Cryptid listing; no halt in 1.94*10^22 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

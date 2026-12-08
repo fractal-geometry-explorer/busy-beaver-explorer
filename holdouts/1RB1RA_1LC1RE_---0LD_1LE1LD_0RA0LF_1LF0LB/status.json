@@ -18,6 +18,19 @@
   "<b>The question is open.</b> This machine is the mirror image of 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD with its states renamed, started in another state (an exact comparison of the two tables). The two runs stay in step: the same irregular word W next to a run of 1s that counts the visits, this machine's run one cell shorter.",
   "It halts only if W eats the whole run between two visits (a Lean theorem). An exact simulation that keeps the run as a number followed it for 3&middot;10<sup>9</sup> visits (8.6&middot;10<sup>18</sup> steps): the run gains 0.96 cells a visit and W never eats more than 18 cells at once. W behaves like a small chaotic engine with exponential tails, so a halt is extremely unlikely, but there is no proof."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -1400000000,
+  "p_ever": "about 10^-1,400,000,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "walk",
+  "model": "Halts iff the chaotic word W eats the whole run of 1s in one excursion (Lean); the run gains 0.96 cells a visit and the cells eaten per excursion have an exponential tail (record 18), so visit v halts with chance about 10^(-v/2).",
+  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
+  "basis": "status claim 'It almost certainly never halts', evaluated at 3*10^9 visits (run of 2,881,805,589 cells, so about 10^(-1.44*10^9)); mirror of 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

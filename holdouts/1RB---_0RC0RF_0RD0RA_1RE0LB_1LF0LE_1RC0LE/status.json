@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Each sweep of the head lengthens a block of the background 1010&hellip; at the left end by one cell; behind it, a slowly growing region of defects is rearranged a cell at a time, and nobody has found the rule it follows."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer with a growing first block and a slowly growing defect field rearranged a cell at a time; the rule for the defects is unknown. Coupled (Lean, given GoodPair) to 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE.",
+  "proof": "No random model yet.",
+  "basis": "status claims and the open item",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -17,6 +17,19 @@
   "<b>What it does.</b> A mixed-radix counter written in words: base-3 digits <code>110</code> and base-2 digits <code>10</code>, <code>1000</code>, with a busiest point in the middle of the tape from which the crossings fall by a factor 3 per digit to the left and 2 per digit to the right (measured in one stretch of 1.9&middot;10<sup>7</sup> steps).",
   "<b>Why it is hard.</b> The digits are not fixed in place: the junction factors 5/2, 3/10 and 3/5 show blocks of one base turning into the other, and no rule for that, nor for the moment of the next left extension, is known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A mixed-radix word counter (base 3 and base 2 words) whose junction rule, and hence the next left extension, is unknown; a halt needs F on a 1, and no random element is identified.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'Same turns as 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB, different middle' and 'The rule, and the question itself' (open); no halt in 10^11 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> At each new cell on the right the tape is <code>2 3^16 5 3 5 3^a1 5 3^a2 ... 5 3^am TAIL</code> (lengths of runs of 1s), and the counts a<sub>i</sub> follow a closed-form law P<sub>n</sub> &rarr; Q<sub>n</sub> &rarr; R<sub>n</sub> &rarr; P<sub>n+1</sub>, checked against direct simulation on every event to 10<sup>9</sup> steps. An exact model of the whole tape as one ternary counter follows the machine through the first collapse (2.5&times;10<sup>18</sup> steps) and the middle collapse at 2.06&times;10<sup>35</sup>; a lean accelerator (17 November 2026) carries it on through a second middle collapse at 2.58&times;10<sup>54</sup> steps and the collapse of the third regime's oldest segment (2.8&times;10<sup>54</sup> to 3.0&times;10<sup>54</sup>; the end counter goes 126 &rarr; 127), and on (18 November) through about 87 more middle collapses and the end counter running out at 4.8&times;10<sup>54</sup> (124 blocks, merged into the oldest segment (290 &rarr; 414)) to 6.1&times;10<sup>135</sup> steps, with no halt. The oldest segment now holds 241 blocks."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -95,
+  "p_ever": "about 10^-95",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "A collapse can halt only with 5 blocks or fewer beside it; for today's digits the margins are conserved pair quantities and none comes near 5. Later-born digits collapse more than 200 places from the far end, where a margin of 5 needs two lifetimes to agree to about 95 decimal places: chance about 10^-95 per such collapse.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status open claim 'Can a collapse ever come within 5 blocks?' (3^200 is about 10^95 blocks per cycle) and 'Every collapse of today's digits, and its margin' (smallest margin 47, then above 10^27)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

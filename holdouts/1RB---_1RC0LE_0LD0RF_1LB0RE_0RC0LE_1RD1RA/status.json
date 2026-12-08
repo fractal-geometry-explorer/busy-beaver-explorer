@@ -15,6 +15,19 @@
   "verdict": [
     "<b>The question is open.</b> The events follow seven rules proved in Lean for every size (97.9% of the 92 million events of the first 3&middot;10<sup>9</sup> steps; 99.8% with 176 rarer rules, also proved); none halts (each ends at the next event). Halting needs C on <code>1 1 1</code> (from the table); C has even seen <code>1 1</code> only 9 times in 3&middot;10<sup>9</sup> steps, 7 before the first event and 2 during reorganizations (steps 2,425,727 and 153,303,845)."
   ],
+  "halting_odds": {
+    "asof": "8 December 2026",
+    "log10_p_ever": null,
+    "p_ever": "no model yet",
+    "p_hunt": "not estimated (no model)",
+    "outlook": "unknown",
+    "route": "decode",
+    "target": "unknown",
+    "model": "An engine adds to a binary counter on the left and a base-3 counter on the right (7 rules proved for all sizes); a halt needs C on 1 1 1, and C meets 1 1 only right after the rare left-end visits (spaced about 36 times apart in events), where the third cell has always been 0; the irregular middle that decides that cell is not decoded.",
+    "proof": "No random model yet.",
+    "basis": "status claims 'Where C meets 1 1' (9 times in 3*10^9 steps), 'Visits to the left end', 'The counter rules, for every size' (kernel)",
+    "confidence": "medium"
+  },
   "claims": [
     {
       "level": "kernel",

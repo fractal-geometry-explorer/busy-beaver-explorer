@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> After step 731,206 the left end of the tape never moves again. The head bounces between a turning point well inside the tape and the right end. On each round trip, nothing left of the turning point is visited, and everything right of a point just past it is shifted right by exactly two cells, unchanged. So the only cells a trip really rewrites lie in a small window at the turning point: about 30 cells typically, at most about a thousand in the first 2&middot;10<sup>10</sup> steps. The turning point drifts right at about 0.4 of the tape's width, leaving an untouched archive behind it."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated (no model)",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A small window (median about 30 cells) at a drifting turning point rewrites the tape each round trip, with a rigidly shifted stream on its right and a frozen archive on its left; what the window writes and reads back is not decoded, so no random element can be named.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Only a small window is rewritten' and 'The halting situations' (E>0 0, C>1 0 0, B>x 1 0 0); no halt in 6.77*10^9 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

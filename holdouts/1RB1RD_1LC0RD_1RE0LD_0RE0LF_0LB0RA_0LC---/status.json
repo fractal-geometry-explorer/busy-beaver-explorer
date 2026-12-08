@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> It halts only when F reads a 1, which has not happened in 5&middot;10<sup>11</sup> steps. The tape holds a binary counter at the left end, a second binary counter in the middle whose overflow increments it, and a tail at the right that the middle counter reads at every count. Lean proves the increment of the left counter, the reset, carry and settle rules of the middle one, and what one read does to the tail: the tail is a base-3 counter written in 3-cell digits, and a read adds one to it. Lean also proves that every read of a tail of digits and markers <code>0101</code> ends, and that a carry reaching a row of k markers passes on as 2^(k-1) increments of the digits beyond. Not proved: that every count makes exactly one such read, and, for the overflows that meet a one, what the read they start does to the tail (Lean has what an overflow does at the left end). A halt could only come from these."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "about 0 for structural reasons (not proved)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "Three nested counters (left binary, middle binary, base-3 tail with holes); every proved read of the tail ends without F reading 1, and nothing random drives the run. The only unproved pieces are the left-counter overflows, which are deterministic and alternate between two kinds.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'Every read of the tail ends', 'What an overflow does at the left end' and 'Each count of the middle counter reads the tail once'; same structure as its twin 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

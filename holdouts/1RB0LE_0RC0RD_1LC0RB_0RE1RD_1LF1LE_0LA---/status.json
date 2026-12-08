@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and it is now proved in Lean to be a question about a simple map on lists of numbers.</b> At the moments the head, in A, is at the left wall, the tape is a list of blocks of 1s separated by <code>00</code>. From one such moment to the next the list changes by a <em>halving cascade</em>: halve the first block, carry the other half into the next block, and go on halving while the value halved was even. Lean proves that the machine halts from blank tape <b>iff</b> the orbit of (1, 1) under this map reaches a cascade that runs past the last block with a carry that is a power of 2 (<code>halts_iff</code>). Iterating the map 6&middot;10<sup>10</sup> times from the start finds none."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown: the naive model says about 1 (about 1 expected hit per tenfold of map steps), but it predicted about 10 hits in the 6*10^10 map steps already run and none occurred",
+  "p_hunt": "naive model about 0.8 for 100 times the compute; the observed zero makes that unreliable",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "power",
+  "model": "Lean proves the machine halts iff a carry that runs past the end of the cascade list is a power of 2. About 2% of map steps produce such a carry, of size comparable to the blocks (the block sum is 3t + 2), so the naive chance per carry is about 1/(c ln 2) and the expected number of hits grows like the logarithm of t. The carries are not independent: their odd parts cluster (23*2^k occurred 27 times and 7*2^k 12 times below 3*10^6 steps, where about 6 each are expected, while odd part 1 occurred 0 times and odd part 3 twice), so the effective number of trials is unknown.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "digest claims 'The sum grows by 3 per step; halting is a question of chance' and 'No residue shield on the carries past the end'; my own run of the cascade map (py/cascade.py step rule) to 3*10^6 steps: 61,271 past-end carries, sum of 1/(c ln 2) about 0.9 to 1.4 per decade, none a power of 2, and the odd-part counts above",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

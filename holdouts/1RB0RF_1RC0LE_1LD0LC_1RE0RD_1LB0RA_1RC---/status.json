@@ -15,6 +15,19 @@
   "<b>The question is open.</b> When the head steps off the left end the tape is <code>1 000 (10)^3 010 (01)^5 (10)^N</code> followed by an irregular part made mostly of runs of <code>01</code> and <code>10</code> with single extra 0s or 1s between them. The sea <code>(10)^N</code> gains 3 copies per left turn (N = 3,696 after 1,241 left turns, 10<sup>9</sup> steps). The irregular part is not a bounded zone: it has 861 cells at 2.7&middot;10<sup>6</sup> steps, 4,092 at 6.4&middot;10<sup>7</sup> and 15,560 at 10<sup>9</sup>. So the closed-set method (a bounded engine between two periodic runs) does not apply as it stands.",
   "Lean proves (kernel) that a halt can only come from state A on a 1 with a 1 to its right, and that the machine never halts if that never appears. The C simulator sees no halt in 5&middot;10<sup>10</sup> steps. Unlike its group mate 1RB1RA_0LC0RA&hellip;, this machine is fragile: of 3,000 copies of its own tapes with a small change, 260 halt (83 of 600 with one cell flipped)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A sea of 10s next to an irregular part that grows without bound; a halt needs A> 1 1, never seen, while one flipped cell makes about 14% of real tapes halt, so the irregular part is fragile but its rules are unknown.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The halt needs A>1 1' and 'Neighbouring tapes halt' (83 of 600 single flips halt)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

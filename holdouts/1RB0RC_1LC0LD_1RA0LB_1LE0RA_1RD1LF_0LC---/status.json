@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine is a particle system on a background of <code>10</code>s. Lean proves the motion of the moving particle Q exactly (for every size of the tape around it) and that the run from blank tape reaches that picture; the collisions of Q with the other particles are only observed. The C simulator finds no halt in 10<sup>10</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A reflector Q (proved) pushes through stationary particles that pile up in self-similar lattices; the collisions are only observed and the place where F could read 1 is not located.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Collisions and the growth in bursts' and 'Does it halt from blank tape?'; no halt in 10^10 steps",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

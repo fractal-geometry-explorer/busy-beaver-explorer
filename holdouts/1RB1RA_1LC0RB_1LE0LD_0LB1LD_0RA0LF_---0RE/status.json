@@ -17,6 +17,19 @@
  "verdict": [
   "<b>The question is open.</b> The run is a sequence of levels (b, tail); the level map is known symbolically for twelve of the fourteen level types met (trusted code, no halting case), the four cycles it uses are proved in Lean, and the run from blank tape passes nine levels in 1.6 × 10<sup>15</sup> steps without halting. Two level types contain a counter, and there the next level depends on the digits of a block length."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Twelve of fourteen level types have a symbolic level map with no halting case; the two counter level types depend on the digits of a block length and no halting configuration has been located, so no random model can be stated.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The level map for twelve of fourteen level types; no halting case' and 'No exact growth cycle; counter levels depend on digits'; nine levels in 1.6*10^15 steps",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

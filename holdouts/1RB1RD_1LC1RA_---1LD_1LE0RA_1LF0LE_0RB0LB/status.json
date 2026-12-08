@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> At each visit of the right end the tape is a block of <code>10111010</code> words that grows, then a region transformed by a fixed map, with a chaotic counter next to the block eating a reservoir. Three events so far (after sweeps 24, 91 and 9,305) each turned the block into a new reservoir; the third, which earlier notes left unexplained, is confirmed on the true run. The present region has 18,659 cells and should last about 2<sup>1100</sup> sweeps. No scaled-down model of this machine was seen to halt."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown; no scaled-down run halts (block cut to 2 to 5 words, frequent events, 5*10^6 visits)",
+  "p_hunt": "negligible: the next event is about 2^1100 visits away",
+  "outlook": "unlikely",
+  "route": "model",
+  "target": "coin",
+  "model": "Mirror image of the reservoir counters, where far-end events are the trials; unlike its three siblings, no shortened model of this machine ever halts at an event, so no chance per event can be given and it may be zero for a structural reason.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "README 'Status' (shortened runs with frequent events never halt; three events so far, after visits 24, 91 and 9,305) and the sibling 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

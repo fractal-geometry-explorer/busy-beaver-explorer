@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves by the kernel the round-trip rule of the main regime and the 14-trip cycle of the second one for all sizes. A symbolic run of the accelerated simulator gives the epoch map for the tails S0 and S2 to S7 for every reservoir size n &ge; 2000 (28 classes by n mod 4, none halts; checked against the plain simulator, not in Lean). Epochs with the tail S1 run a binary counter with about log<sub>2</sub> n digits, and their outcome depends on those digits: no finite set of classes covers them. No halt in the first 4.9&middot;10<sup>14</sup> steps (accelerated run)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown; at most about 3*10^-3 per S1 epoch if any digit string halts at all",
+  "p_hunt": "below about 10^-2: 100 times the compute reaches only one or two more epochs",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "coin",
+  "model": "Seven of eight epoch tails are settled for every n by residue classes mod 4 and never halt; the S1 epochs count in binary to about n/4 and their outcome depends on those digits, which can be modelled as random. No S1 epoch has been seen to halt (500 exact epochs from n in 2000-2299 and 5000-5199, 600 random-digit samples), so the per-epoch chance is below about 3/1100 or exactly 0; epochs grow 8 to 22 times each.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "digest claims 'No S1 epoch halts in two sampled ranges', 'Taking the counter apart is not a finite-state process', 'An S1 epoch contains a binary counter'; the 3/1100 bound is the rule of three on the 1,100 halt-free samples (my calculation)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

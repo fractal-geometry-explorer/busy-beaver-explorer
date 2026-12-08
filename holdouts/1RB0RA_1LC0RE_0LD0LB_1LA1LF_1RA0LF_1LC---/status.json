@@ -18,6 +18,19 @@
   "<b>The question is open.</b> The tape is an exact ternary counter: its digits are pairs of runs of alternating cells, valued by their lengths mod 4, and each trip of the head adds one. That increment is proved in Lean (kernel) for every carry depth, and it covers 99.86% of the trips in the first 3&middot;10<sup>12</sup> steps. The counter keeps shrinking one run of each digit; when such a run runs out, a <em>transfer</em> moves a long run to the right end of the tape, two cells per shuttle of the head. The shuttle itself is now proved in Lean for every list of runs in between and any number of shuttles, and so are the events at a run boundary, including the one pattern that halts.",
   "What is missing is the transfer as a whole (the shuttles before the tail is &ldquo;saturated&rdquo;, transfers nested inside transfers, the pairing of the digits afterwards) and an invariant. The invariant cannot be about residues alone: tapes with exactly the residues of a real configuration but several short runs <em>do halt</em> (for example <code>6 6 4 6 5 5 5 5 6 7</code> at step 5,943). In the real run every transfer of the first 10<sup>14</sup> steps has long runs to spare, but that is an observation, not a proof."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small: near misses thin out (stretch of 2 cells 158 times in 3*10^12 steps, only 60 more in the next 9.7*10^13; a halt needs 1)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "receding",
+  "model": "An exact ternary counter of run pairs read mod 4 with transfers that move a long run to the right end; a halt needs D to read 1 after a 1 on an alternating stretch of one cell, i.e. several long runs short at once, and the runs grow while the closest approaches (stretches of 2 or 3 cells) become rarer per trip.",
+  "proof": "Approaches to the halting configuration die out as the numbers grow; a size or monotonicity lemma is the natural route.",
+  "basis": "status claims 'How close it comes to halting' (158 of length 2, 17 of length 3 in 3*10^12 steps), 'Every transfer of the first 10^14 steps ends saturated' (218 and 21 in 3,153,668 trips), and 'Tapes with the same residues and short runs halt' (no halt with every long run at least 8); my ratio: 2.2*10^-4 per trip to 3*10^12 steps, 2.5*10^-5 per trip after; one table with three sister machines started in other states",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> With <code>w = 1010110</code> and <code>a = 10</code>, the tape at a left extension during an active phase is <code>0 0 w^n ... a^k 1</code>: each bounce adds one <code>w</code> at the left and removes one <code>a</code> from the right-end block. From step 302,136,397 to 2,126,686,397 the left counter goes 648 &rarr; 10648 while the right block goes 10159 &rarr; 159. When the block is used up the machine stops extending to the left for a long time (steps 2.17&middot;10<sup>9</sup> to 3.85&middot;10<sup>9</sup>) and builds a new right block (6363 pairs) out of the middle of the tape, which is a hierarchy of repeated patterns (<code>(a^2 w a^10 w)^m</code>, <code>(a^8 w a^40 w)^m</code>, then a few large blocks). The sweeps are proved in Lean; the phase rule is observed, not proved."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Alternating drain and rebuild phases over a hierarchy of blocks (2 + 4*3^(j+2) cells at level j); the sweeps are proved, but the halting context and the rebuild rule are not worked out.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'Draining phases', 'Rebuild phases', 'The outer round trip' (Lean) and 'Blocks inside blocks' (observed).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

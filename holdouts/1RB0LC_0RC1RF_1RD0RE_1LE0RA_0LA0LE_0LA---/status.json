@@ -16,6 +16,19 @@
   "<b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 1.4&middot;10<sup>200</sup> steps without a halt.",
   "<b>Twin.</b> Proved in Lean to share one question with <code>1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---</code>: both runs meet a bad F-entry together, and if they never do, the two machines halt together."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown; locally blocked (twin's step map one unit from a halting arm 46,954 times in 10^9 macro steps, never on it)",
+  "p_hunt": "not estimated: deeper runs repeat the same blocked approach",
+  "outlook": "unknown",
+  "route": "proof",
+  "target": "blocked",
+  "model": "This machine is proved in Lean (resync, halt_together) to share one question with 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---: the two runs meet a bad F-entry together, and if they never do, they halt together. Halting needs two merges of drifting markers of the base-5 marker counter close together; the twin's segmented step map came one unit from a halting arm 46,954 times in 10^9 macro steps and never reached it, so a halt needs a rare event the near misses do not measure. The smallest drift between neighbouring blocks at left-end events grows (73,892 after step 10^20, 5,610,142 after step 10^100), which points the same way.",
+  "proof": "The neighbours of the halting configuration occur all the time and the configuration itself never: a local invariant (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
+  "basis": "Reused from the twin 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC--- (status.json halting_odds, DeepMind step-map near-miss job, entry m023); twin theorem and drift figures from this machine's status claims.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

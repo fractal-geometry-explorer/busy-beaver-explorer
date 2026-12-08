@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> After step 43,506 the left end of the tape never moves again. The tape is an irregular region of ones-runs separated by single 0s, then a tail <code>(10)^n</code>. Each tick the head zigzags left across the tail and runs back, adding a cell. The two sweeps are proved in Lean. Unlike a counter, the irregular region grows in proportion to the number of ticks, and a tick can rewrite it at any depth. No structure that would decide halting has been found."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "An irregular region of 1-runs (mostly 2, 6, 10) rewritten by signals of every range beside a growing (10)^n tail; a halt needs D to read 0 with a 0 to its right, and no structure or random element of the region is known.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'Why it is hard', 'Both parts grow linearly in the ticks'; no halt in 4.14*10^10 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

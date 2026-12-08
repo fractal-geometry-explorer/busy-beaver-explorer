@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and it is now exactly a question about a list of numbers.</b> Lean proves, for every block list, that one sweep of the machine does what the rule <code>sweep</code> says, and that the machine halts from blank tape <em>if and only if</em> the orbit of the list [1] under that rule fails (<code>halts_iff</code>). An exact accelerated run of the rule (checked against the machine) reaches 10<sup>4000</sup> steps with no halt. A failure can only happen at a <em>jump</em>, and only if three block lengths satisfy an exact equation (for example x = z0/2 + 2); in the run they never come close, and nothing found so far rules the coincidence out, so the machine is very likely non-halting but a proof looks Collatz-hard: a cryptid."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -1000,
+  "p_ever": "about 10^-1,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "A halt needs an exact coincidence at a jump, such as remnant x - z0/2 - 1 = 1; with random block lengths that has chance about 1/F per jump, and the fuel F grows roughly exponentially along the jumps.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "Status claims 'The jump remnant, at every jump up to 10^2000 steps' (smallest remnant 583, sum of 1/r 0.003) and 'Why a halt looks unlikely' (F reaches 3,315 bits at the 358th jump). My calculation: 2^-3315 is about 10^-998 for the next jump, and later jumps add less; the run to 10^4000 steps is deeper still.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "The clock (2^k trips per tick) is proved, but the word map P and the phase ends where a halt could come are not decoded, so there is nothing to randomize.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Clock: 2^k trips per tick' (kernel) and 'Clock run: no halt to 3.64*10^202 steps'; same-table sibling 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE has no odds either",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

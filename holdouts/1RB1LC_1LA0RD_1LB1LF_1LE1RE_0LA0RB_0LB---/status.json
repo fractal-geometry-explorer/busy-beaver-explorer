@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The left side is two big blocks of ones (at 10<sup>9</sup> steps <code>B&gt;0 1^37710 0 1^7702 0 1^138</code>); every cycle moves 18 cells out of one and 24 into the other, so the regimes grow by 4/3. Lean proves the 40 cycle rules used on the run to 10<sup>15</sup> steps; the accelerated run reaches 10<sup>40</sup> steps without a halt. Its regime lengths follow the same pattern as those of <code>1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---</code>."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Two blocks of ones trade cells (a 4n/3 map); the end-of-regime rule that changes the short word is not extracted, so the halt (F reading 1) is not reduced to a condition on the map.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The 4/3 map' and 'Does it halt'; same regime numbers as 1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

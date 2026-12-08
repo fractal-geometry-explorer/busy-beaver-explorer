@@ -15,6 +15,19 @@
   "<b>The question is open.</b> The machine is a base-4 counter whose digits are defects in a periodic background. Lean proves its rounds for all block lengths; the collisions of digits, which happen because the blocks between them run out at a critical rate, are only described empirically, and a tape of the same shape is proved to halt, so a proof has to follow the block lengths exactly.",
   "Lean proves that this machine halts from blank tape if and only if <a href=\"../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html\"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> does (<code>R04.halts_iff</code>): a joint machine with a third tape symbol for the cells where the two tapes differ runs both, step for step up to a three-step detour, so the two holdouts are one open question. The deepest run of the other machine, about 10<sup>70169</sup> steps without a halt (trusted Python), is therefore also a run of this one of about 3&middot;10<sup>70168</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not quantified",
+  "p_hunt": "not estimated",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "unknown",
+  "model": "A base-4 counter of defects whose blocks are spent at a critical rate; tapes of the same shape halt (about 5% of random ones) when digits drift into END, so a halt depends on the exact block arithmetic at END absorptions, but no per-absorption chance has been worked out.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'A tape of the same shape halts', 'Top-part forecast' (3.3*10^6 overflow cycles without a halt from 1.58*10^90 steps); halts iff 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- halts (Lean)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

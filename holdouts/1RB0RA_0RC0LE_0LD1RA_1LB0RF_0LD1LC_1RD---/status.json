@@ -16,6 +16,19 @@
   "<b>One counter, two starts</b> (21 November): this machine is the table of <code>1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---</code> started in state D, proved in Lean, and that folder&rsquo;s exact block macro machine reproduces its run; the reset map and the tail operators found there hold here too, so it is open for the same reason.",
   "<b>Phase by phase</b> (24 November): every carry of the first 130 phases of this run is checked in Lean (<code>TailHashLong.lean</code> in the twin's folder, carries skipped 2<sup>j</sup> at a time by proved transforms), so the 3/2 reset map holds there with no assumption, up to X = 4,321,711,362,379,564,880,782,897."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 if the steered-run hazard (0.3 to 1% per reset) applies to the true orbit",
+  "p_hunt": "about 10^-2 or less: a few more phases, each at well under 1%",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "The 3/2 reset map is proved for the head of the tape, so a halt can only happen when a carry into the tail fails to come back; steered runs with irregular phase lengths halt at a steady rate per reset, so in that model each phase carries a fixed small hazard and a halt eventually comes.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "Status claim 'The tail is not safe by itself' (21 of 200 steered runs over 30 resets, 25 of 100 with large X: about 0.4% to 1% per reset by my calculation) and LEMMA_ODDS.md 'carry signatures', class H. The true run turns in the rough part of the tail 20 times less often (0.7% against 14.4% of records) and has survived about 370 phases (deepest run 3.14*10^134 steps at 2.25 times the steps per phase), so its hazard is probably lower. Twin of 1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---, same model.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

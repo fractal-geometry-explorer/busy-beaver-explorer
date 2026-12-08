@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a lattice of <code>10</code>s cut by separators; the head bounces between the left end and the first <em>wall</em> (two separators side by side). Lean proves whole bounces for every list of blocks; collisions between separators are described from simulation only, and nothing yet rules out the short-block pattern that halts."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small (structural, not quantified)",
+  "p_hunt": "small",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "Separators move like particles on a lattice of 10s and collide; a halt needs a block of length 1 or 2 in the wrong place. Random tapes of the run's shape with all blocks at least 3 never halt (1,600 trials) and changing one real block gives no halt (40 trials); short blocks appear only near the left end and in collisions.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "Status claims 'Halting needs short blocks', 'Whole bounces, for every list of blocks' (Lean), 'Collisions' (observed).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

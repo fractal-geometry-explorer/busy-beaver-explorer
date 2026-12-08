@@ -16,6 +16,19 @@
   "<b>What it does.</b> The tape is a list of short blocks of 1s (lengths 2 to 7) separated by single 0s, with a few runs of the words <code>0111</code> and <code>1110</code>. The head does not sweep the whole tape in one go: it travels in zig-zags, for example leftwards 8 cells every 44 steps, rewriting the blocks it passes, and the right end advances 8 cells at a time. The list of block lengths has no visible order.",
   "<b>Where a halt would come from.</b> Only F reading a 0 halts. F is entered from B or E reading a 1, so <code>0 B&gt;1</code> and <code>0 E&gt;1</code> halt at once. In 2&middot;10<sup>8</sup> steps F always reads a 1."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A halt needs 0 B>1 or 0 E>1; the head works in local zig-zags over short random-looking blocks and no macro structure is known.",
+  "proof": "No random model yet.",
+  "basis": "digest VERDICT (F always reads a 1 in 2*10^8 steps) and open question; accelerated run to 3.78*10^10 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

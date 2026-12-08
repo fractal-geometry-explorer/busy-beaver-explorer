@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> At each visit of the left end the tape is a block of <code>011111</code> words that grows, then a region transformed by a fixed map: a chaotic near zone, a reservoir of runs of five 1s, and a far zone that is reached by rare sweeps crossing the whole reservoir (16 times in 300,000 sweeps). Two events so far (after sweeps 33 and 8,347) each turned the block into a new reservoir; the present one, 16,600 cells, should last about 2<sup>2400</sup> sweeps. A halt needs two 0s in a row, which only the far end offers."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "none: the next event is about 2^2400 sweeps away",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Two chaotic zones around a reservoir of five-runs; when the reservoir runs out an event happens, and a scaled-down version (block cut to 2 words) halts at such an event, so events can halt, but the laws of the zones are unknown and the next event is about 2^2400 sweeps away.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Next event about 2^2400 sweeps away' and 'A scaled-down version halts' (README); no halt in 7.16*10^15 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

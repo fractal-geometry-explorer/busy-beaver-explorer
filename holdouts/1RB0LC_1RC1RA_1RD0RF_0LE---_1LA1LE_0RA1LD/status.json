@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The run is a sequence of epochs. Within an epoch a bouncer grows <code>(011)^a (101)^3 (01)^b</code> at the left end at fixed rates; at the end of an epoch the blocks are emptied into an irregular region that holds the rest of the tape and grows from epoch to epoch (about 1,600 compressed words at 4·10<sup>8</sup> steps, 5,000 at 1.7·10<sup>9</sup>). Measured, not proved. Each round trip of the head sends one pulse to the first defect of the tape; runs of 1s are fuses that lose 3 per pulse, and the machine halts if and only if a pulse meets an inner <code>000</code> (observed). Halting needs D on a 1, entered from C on a 0 or F on a 1; never one step away in the first 3·10<sup>6</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Each round trip sends a pulse to the first defect; runs of 1s are fuses losing 3 per pulse (Lean), and the machine halts if a pulse meets an inner 000, which only the 00 pulses at epoch ends could create. What a 00 pulse writes depends on the irregular words around it and is not understood; 1,755 such pulses in 3*10^10 steps made no 000, so if each had a fixed chance it would be below about 1/1,755.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'One pulse, for any list of words' (Lean), 'Pulses and defects', 'Halts only through a 000 (observed)'; the bound is my own (no hit in 1,755 trials).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

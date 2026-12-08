@@ -16,6 +16,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine halts exactly from <code>F&gt; 0 0 0</code> (both directions in Lean). The run is a sequence of periods: in each the head goes to the left end and back, and at the right end the big block grows by four 1s (a 21-step rule proved in Lean). The periods double: 459,930, 919,858, ..., 58,870,786 steps, each exactly twice the previous minus 2, and later 3,759,931,386 and 7,519,862,778 steps, with occasional larger corrections when the digits near the left end change. F has met <code>0 0 1</code> only at steps 257, 11,457, 16,839,809 and 2,371,684,619, the only times up to that step (5 times in 10<sup>10</sup> steps by the ctxcount census), each time just after a long block was written at the very left end of the tape; the halt needs a 0 where those near misses had the 1."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small: near misses die out (F> 0 0 1 only at steps 257, 11,457, 16,839,809 and 2,371,684,619, 5 times in 10^10 steps)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "receding",
+  "model": "A binary clock on digits 1^(4m+1) 0 with doubling periods; the halt is F> 0 0 0, and its only near misses (F> 0 0 1) come just after a long block is written at the very left end, ever more rarely as the periods double. No arithmetic coin decides the third cell.",
+  "proof": "Approaches to the halting configuration die out as the numbers grow; a size or monotonicity lemma is the natural route.",
+  "basis": "Claims 'Where the near misses are', 'Near misses' and 'Doubling periods' (c/forbid.c and c/ctxcount.c counts). The period rule itself is not decoded.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

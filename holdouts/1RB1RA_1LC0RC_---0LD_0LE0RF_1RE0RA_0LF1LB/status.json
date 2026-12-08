@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean (kernel) reduces it to a rewriting system on lists of block lengths: the machine halts iff the block map reaches one of 4 critical frames; the map runs 10<sup>8</sup> frames without one in Lean (native) and 10<sup>10</sup> in C. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 12 cells) finds no halt in the first 10<sup>12</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated (no model)",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Lean reduces halting to a block map on lists of block lengths reaching one of 4 critical frames; the 3 : 1 cutting rule n -> (3n + c)/4 and its remainders, which would be the random element, are not yet written down.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'It halts iff the block map reaches a critical frame' (kernel), 10^10 frames in C and 3.9*10^16 steps accelerated with no critical frame; resampled tapes from its own blocks never halt (fuzz screen)",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

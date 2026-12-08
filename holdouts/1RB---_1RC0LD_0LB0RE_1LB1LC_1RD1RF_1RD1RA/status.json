@@ -17,6 +17,19 @@
   "<b>Where a halt would come from.</b> The machine halts only in state A reading 1, which needs C to read a 1 followed by three more 1s: C, E, F and A then each read a 1 in turn. A tape made of <code>10</code> and <code>110</code> never has three 1s in a row; only the transition phases write longer blocks of 1s, and C has never met one.",
   "<b>What a proof needs.</b> The main loop is an exact linear rule and should be provable for all block sizes; the transition phase between loops is not yet understood well enough to state as a rule."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated (no model)",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "The main loop (x + 6, y + 1, z - 2) on a tape of 10 and 110 cannot halt, and a halt needs C on four 1s in a row, which only the transition phases between loops could write; those phases (about 3.9 times larger each time) are not decoded.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The main loop', 'Growing phases' and 'C never sees four 1s' (run of 1s right of C never 3 in 10^9 steps); no halt in 6.91*10^21 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

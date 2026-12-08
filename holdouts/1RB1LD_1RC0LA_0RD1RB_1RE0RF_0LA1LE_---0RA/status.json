@@ -14,6 +14,19 @@
  "verdict": [
   "<b>Open.</b> The tape is a block <code>(100)^n</code> followed by blocks of ones separated by <code>00</code>, almost all of length 6j+1 (7, 13, 19, ...) and grouped by length: a counter with one digit per length, rewritten as the head sweeps the tape. The rule of one sweep has not been extracted, so there is no map to iterate and no heuristic. Direct simulation: no halt in 10<sup>11</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A counter with one digit per block length and an observed halving map between levels; the rule of one sweep is not extracted and no halting mechanism is located. Notably its left turns match, for 90 turns, those of 1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---, which busycoq PR 82 proves halts.",
+  "proof": "No random model yet.",
+  "basis": "none: status claims 'The halving map (observed)' and 'Same turning points as the halting 1RB0LE_...'",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

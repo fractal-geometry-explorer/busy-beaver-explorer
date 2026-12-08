@@ -14,6 +14,19 @@
  "verdict": [
   "<b>Open, Collatz-like.</b> Between resets the machine is a plain bouncer, and Lean proves that every reset starts from a tape <code>1 1 0 (10)<sup>y</sup></code> and runs ternary rounds (the middle block grows 2, 8, 26, 80, &hellip;). How a reset ends (rounds nested inside gaps of 0s) is read off runs, not proved. Resets from y = 1461, 3158 and 5834 halt (no other y &lt; 3000); the orbit from blank tape (4, 38, 55, 144, &hellip;, 19656, 39352) avoids them as far as it has been followed."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -1000,
+  "p_ever": "below 10^-1000 (heuristic)",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "Each distinct block of zeros halts the machine exactly when its size is c + 2 for a restart or spawn point c of one fixed run T; a size of d digits hits with chance about 10^-d.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "reused from the mirrored, renamed table 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD (its halting_odds; halts_iff_blocks applies here, kernel); this run followed by the shared block rules for 3,710 cycles to about 10^4196 steps with no halting size; reset halting values y = 1461, 3158, 5834 below 6,000",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine is a binary counter: left of a periodic wall the tape reads as six-cell units holding one or two bits, and every three sweeps add one. When the counter is full, the carry rewrites the left part of the tape and the counting starts over. Rarely the carry runs to the left end (an <i>S event</i>): the old counter freezes into blocks and the wall, by then astronomically long, becomes the new counter. Lean proves every rule on the way from blank tape through the first S event, for all counter and wall lengths: no halt in the first 8<sup>p0+1</sup> steps, p0 = 321,163,084,821,590,067,792,163 (a number with about 2.9&middot;10<sup>23</sup> digits). A trusted simulator gets through the next three S events without a halt. Each S event is a new, apparently random trial for halting, and the left part never settles into a pattern."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 if each S event is an independent trial with a fixed chance; that chance is not measured",
+  "p_hunt": "unknown per event (1 halt in 10 synthetic tests, and that one has an even counter, which the run never has); 100 times the compute spent would cover a few more levels",
+  "outlook": "probably-halts-reachable",
+  "route": "hunt",
+  "target": "coin",
+  "model": "Each S event (an overflow that reaches the left end) is decided by an irregular region P under a pseudo-random map J, a fresh trial for E over a 1 next to a 0; the levels can be computed by iterating J on a few hundred cells without the counter.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "README 'Where it could halt', 'Why it does not close' and 'For later' (S2, S3, S4 without a halt; level 3 took 2*10^9 jumps, about 50 minutes)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

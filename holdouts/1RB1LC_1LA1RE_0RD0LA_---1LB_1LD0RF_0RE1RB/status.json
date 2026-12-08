@@ -17,6 +17,19 @@
   "<b>What it does.</b> At each overflow of its left counter the tape is <code>C&gt;0 (1 0)^z W</code>. Every shuttle of the head adds one to the z-digit counter L on the left and one to a binary counter R whose bits sit in fixed slots of W; when L overflows (z grows by one) R has gained 2<sup>z</sup>, and W changes by exactly one binary carry starting at slot z. Late in an epoch that carry moves a marker bit one block right per overflow, with gaps obeying D' = 2D + 2 exactly. When R overflows the word is rebuilt (steps 17,682,600, 5,745,422,543, 49,800,461,566).",
   "<b>Why it is hard.</b> The counter laws are checked by Lean only for the digit layouts the run actually meets, not for all words, and the rebuilds are not understood. A halt needs F to read two 0s in a row, which on the right sweep means reaching the end of the tape in F: Lean proves a sweep entering the last block in E does that exactly when the block has length 1 mod 3. In 1.6&middot;10<sup>45</sup> steps the end is reached 83 times, never in F; why the rebuilt words keep it so is not proved."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Two binary counters on one clock with epoch rebuilds; a halt needs the right sweep to reach the tape end in F (last block 1 mod 3), but the rebuild rule is not known and in 83 end visits F never arrived, so a coin model is not justified.",
+  "proof": "No random model yet.",
+  "basis": "none: no map or random element in the repo yet",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

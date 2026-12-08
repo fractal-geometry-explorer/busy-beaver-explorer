@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, but there is strong evidence that the machine halts.</b> The tape is a binary counter with two-block digits, the same as in a machine of the same class that busycoq proves never halts, which differs from this one in a single transition. The carry is proved in Lean for every digit list. Where the two machines differ, a digit with a short first block stops the carry (a wall), and a carry that is deferred onto a wall with no fuel left leaves a lone 1 inside the tape, where the machine halts. An accelerated run that replaces the huge low part of the tape by a stand-in reaches such a configuration, and exact simulation halts from it. The replacement is the one step not proved."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (an accelerated run reaches a halting configuration)",
+  "p_hunt": "high, if the replacement lemma or a verified accelerated run confirms it; direct simulation cannot reach it",
+  "outlook": "probably-halts-reachable",
+  "route": "verify",
+  "target": "exact",
+  "model": "A carry deferred onto a fuel-less wall d1(1,1) leaves a lone 1 inside the tape, where the machine halts; an accelerated run that replaces the low part by a stand-in digit reaches this after 4,468,397 accelerated sweeps, and exact simulation then halts.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "Status verdict and README 'Evidence that it halts': the same event for thresholds 2^22 to 2^50, stand-ins 2^700 to 2^2000 and start sweeps 5000 and 7000; an independent exact-oracle rerun halts at accelerated sweep 4,468,398. The one unproved step is the replacement of the low part.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

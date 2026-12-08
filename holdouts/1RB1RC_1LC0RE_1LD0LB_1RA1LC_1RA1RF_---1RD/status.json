@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, but the machine is now well understood.</b> Behind a block of 1s that grows by two each sweep sits a chain of small counters that each count 0, 1, 2, 3, followed by a chaotic tail. The chain is exactly predictable, so the run was followed, with exact step counts, through 2.80&middot;10<sup>36</sup> sweeps (2.35&middot;10<sup>73</sup> steps): no halt, and the third <em>event</em> turned the block into a chain of 4.67&middot;10<sup>35</sup> counters. Lean proves that the machine can only halt on the blank tape beyond the far end, which the head will not see again for more than (4/3)<sup>4.67&middot;10^35</sup> sweeps. Whether that contact, or a later one, halts depends on the chaotic tail."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 if far-end contacts behave like the small-block model (all 2,000 runs halt within 12 events); the per-contact chance on the true tail is not measured",
+  "p_hunt": "none: the next far-end contact is more than (4/3)^(4.67*10^35) sweeps away",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "Lean proves a halt can only come at a far-end contact; each contact is decided by a chaotic junk region of a few thousand cells, treated as a fresh trial per contact.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "README 'Where it can halt (proved)' and heuristic small-block model (2,000 of 2,000 runs halt within 12 events); with the last 21 or 41 cells of the true tail, 0 of 400 runs halt at the first contact, which lowers confidence in a fixed rate",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

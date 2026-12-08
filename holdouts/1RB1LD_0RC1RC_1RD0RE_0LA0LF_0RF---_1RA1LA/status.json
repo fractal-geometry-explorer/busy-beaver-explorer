@@ -15,6 +15,19 @@
   "<b>The question is open.</b> The machine's two bulk phases are proved in Lean for every length (<code>growth_phase</code>, <code>stall_phase</code> in <code>lean/Phase.lean</code>): they cannot halt. What is left is the short zone at the left end of the tape, which the head rewrites at the end of every phase; it is the only place a halt could happen, and its rule (as a function of the residue of the tape length) has not been worked out. Direct simulation follows 32 phases (1.5&middot;10<sup>10</sup> steps, length 104,205) without a halt.",
   "A closed-set search with all remainders of the length allowed (13 November) found no halting class but did not close: the zone is not a finite engine."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "The two bulk phases are proved halt-free; a halt can only come from the short zone at the left end, whose successor depends on the residue of the length (a Collatz-like map on a growing structure), but the zone map is not decoded, so no hazard can be stated.",
+  "proof": "No random model yet.",
+  "basis": "none: status claims 'Whole phases, by induction' (Lean), 'No remainder class halts (sampled)', open zone question",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

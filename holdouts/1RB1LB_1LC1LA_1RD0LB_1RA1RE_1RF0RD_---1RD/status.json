@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and looks hard.</b> The run is a sequence of <em>epochs</em>; each multiplies a counter <i>Y</i> by about 5/2 (<i>Y</i> &rarr; 5&lfloor;<i>Y</i>/2&rfloor; + <i>c</i>, <i>c</i> &isin; {0, 5, 10}) and lets a carry, steered by the parity of <i>Y</i>, rewrite the front of a tail of digits. The machine can halt only if a carry runs through the whole tail. For some parity sequences that happens within ten epochs, so no argument that ignores the parities can work; along the real run the tail has grown to 1,311 digits by epoch 4,000 and no carry has gone deeper than three digits. Lean proves the rounds of an epoch, the epoch itself by induction, and several reset shapes."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -840,
+  "p_ever": "about 10^-840 (rough)",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "word",
+  "model": "A halt needs a reset carry to run through the whole tail of digits; with the parity of Y as a fair coin the carry depth has an exponential tail, while the tail grows by one digit every three epochs.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "new: status claim 'Why it probably never halts' says depth >= 5 occurs a few times in 5,000 epochs, i.e. about 6*10^-4 per epoch, so about 0.23 per digit; across the 1,311 digits present at epoch 4,000 that is 0.23^1311, about 10^-844, and later epochs add less (the tail keeps growing). The per-digit rate is extrapolated from depths 3 to 5 only.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

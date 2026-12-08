@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the halting configurations and no halt in the first 10<sup>7</sup> steps. The domain structure below is observed in simulations, not proved. No halt in the first 10<sup>9</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer over 10/01 domains with moving, merging defects; a halt needs F> 1 1, and DeepMind's doorway (D on 0 with 0 1 1 1 0 to its right) is never approached closer than 0 1 1 0, but the defect dynamics are not decoded.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'F never reads 1 with a 1 to its right', 'DeepMind's halting doorway is never approached closer than a block of two' (2,750,029 times 0 1 1 0, never 0 1^m 0 with m >= 3, in 10^10 steps).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

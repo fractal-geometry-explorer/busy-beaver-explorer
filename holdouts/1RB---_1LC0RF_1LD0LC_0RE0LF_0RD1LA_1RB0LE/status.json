@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The head bounces between a block that grows at the left end and a wall of exactly 1,573 cells at the right end. The wall is a counter, now decoded: 46 digits of 25 cells, 15 trips of the head per sweep and a carry table of 73 entries, which reproduces every sweep to 2&middot;10<sup>10</sup> steps. The carries reach the end of the wall only near 10<sup>38</sup> steps; what happens then is the question."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "The wall is a decoded 46-digit counter whose carries reach its end only near 10^38 steps; what happens then, and so where a halt could come from, is unknown.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The digit carry rule', 'When the carries reach the end of the wall'",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

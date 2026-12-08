@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Read in blocks of 6 cells, the tape is a periodic word with a few phase defects; the head moves them, and the largest block grows by a factor near 4/3 per phase, which suggests a Collatz-like map on the block lengths. The 50 sweep rules used in the first 10<sup>9</sup> steps are proved in Lean; the accelerated run reaches 9&middot;10<sup>11</sup> steps without a halt. The large-scale map has not been found."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "In 6-cell blocks the tape is a periodic word with phase defects and the largest block grows about 4/3 per phase; the phase map is not written down and no halting configuration has been located.",
+  "proof": "No random model yet.",
+  "basis": "none: status claims '50 cycle rules' (Lean) and 'Growth by about 4/3 per phase' (observed)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

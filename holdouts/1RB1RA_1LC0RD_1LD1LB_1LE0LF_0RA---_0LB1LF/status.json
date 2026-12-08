@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is an irregular list of runs with one long periodic block in it, <code>(001111111001)^3766</code> at the left end at step 882,788,555 (and its translation <code>(011011101011)^2687</code> at the right end), which grows steadily while the rest stays irregular. Measured, not proved. Halting needs E on a 1, entered only from D on a 0; E has always found a 0. DeepMind's PR 93 engine does not carry over: the table is PR 93's T3 with one transition changed, and that change breaks the engine's batched calls (Lean proves the changed rules). No halt in 10<sup>12</sup> steps (direct C simulation), nor in 1.17&middot;10<sup>31</sup> steps (accelerated simulator with chain-phase macro steps, counter skips and period skips); an exact engine with no jumps and proved rules reaches 2&middot;10<sup>17</sup> (halving-chain engine, 22 November 2026)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "An irregular list with a steadily growing periodic block and an aperiodic left-end counter that is not understood; a halt needs E on a 1 (D on a 0 with a 1 to its left), which has never come close, and no random element is identified.",
+  "proof": "No random model yet.",
+  "basis": "digest verdict and claims 'A left-end counter', 'Never one step from a halt'; exact engine to 2*10^17 steps, accelerated simulator to 1.17*10^31",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

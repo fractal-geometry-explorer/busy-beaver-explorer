@@ -17,6 +17,19 @@
   "<b>Where a halt would come from.</b> The machine halts only in state F reading 1, and F is entered only from E reading a 0 (<code>1LF</code>), which is rare: 16 times in the first 10<sup>8</sup> steps, each time at the left end or in the run of 0s just left of the solid block, so F reads a 0.",
   "<b>What a proof needs.</b> An exact description of one overflow (an induction over the counter's digits) and of the epoch change, showing that E reads a 0 only where the cell to its left is 0."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A counter with epochs whose overflow law is measured (gap 4D + 36) but whose epoch change is not described; F is entered only rarely and always reads a 0, and no random element has been identified.",
+  "proof": "No random model yet.",
+  "basis": "none: no map or random element in the repo yet",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

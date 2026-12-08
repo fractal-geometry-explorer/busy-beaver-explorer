@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> With <code>u = 1110</code>, at the right extensions the tape is a few large blocks <code>u^x</code> separated by short defects (<code>1^k</code>, <code>1^2 0</code>, <code>u^2</code>). The leftward sweeps turn each block into a block of <code>w = 10011110</code> (the sweeps over 8-cell words are proved in Lean) and the rightward sweeps turn it back. The large blocks grow and split irregularly (104, 108, 96, 41 at step 1.8&middot;10<sup>6</sup>; 3608, 11238, 1167, 526, 783 at step 4.8&middot;10<sup>9</sup>); the width grows like &radic;t. The block rule is not known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A few large blocks of 1110 separated by short defects, rewritten into 10011110 and back by sweeps; the block sizes split and merge irregularly and the block rule is not known, so neither a halting mechanism nor a random element can be named.",
+  "proof": "No random model yet.",
+  "basis": "digest verdict and 'Does it halt from blank tape?' (open); no halt in 1.18*10^14 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and it is now a question about a small system of events, proved in Lean.</b> The machine is a counter ticked once per round trip across a growing wall, and the tick is a carry automaton on the counter's digits. When a carry runs through all the digits it reads the last cell, and one of four things happens, each proved for every wall and every digit string: the last cell is set, the counter gains a digit, the whole wall is turned into counter digits, or the machine halts. So the machine halts from blank tape exactly when this event system reaches a halting event (kernel only). In the run from blank tape the first such event comes about 1.96&middot;10<sup>20</sup> steps in and turns a wall of 8,072,508,833 pairs into digits; the next one is of the order of 2<sup>2.5&middot;10<sup>9</sup></sup> sweeps later, and which kind it is is not known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (each epoch-ending end event halts with a chance of roughly 1/4 to 1/2)",
+  "p_hunt": "none: the next end event is about 2^(2.5*10^9) sweeps away",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "Lean proves the machine is an event system: at each end event the carry state and the last cell decide between setting the cell, adding a digit, converting the wall, or halting; if the exit state behaves like a random draw, each epoch halts with a fixed chance and a halt comes eventually.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "Status claims 'What end events do on other counters' (170 of 300 random counters end in a halt before a conversion; 7 of 30 stand-in walls halt at the next events) and 'The next end event is beyond simulation' (about 2^(2.5*10^9) sweeps).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

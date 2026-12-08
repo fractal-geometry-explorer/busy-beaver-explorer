@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The head sweeps the whole tape. Its background is the period-3 word <code>100</code>, written in three phases; the phases change at walls, and the walls come in groups of three domains of nearly equal length, separated by <code>000</code>. The leftward sweeps over the domains are proved shift rules, but how the walls move between sweeps has not been made into a rule. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer over 100 in three phases with groups of three near-equal domains in a shrinking staircase; the wall motion is not a rule, so the halt (1 C> 1 at a wall) has no model.",
+  "proof": "No random model yet.",
+  "basis": "status claim 'Groups of three domains, a shrinking staircase' (heuristic); no halt to 8.62*10^11 steps",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

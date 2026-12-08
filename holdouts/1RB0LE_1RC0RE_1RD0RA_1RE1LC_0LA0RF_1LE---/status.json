@@ -17,6 +17,19 @@
   "<b>What it does.</b> The mirror image of a known family: at the <em>right</em> end the tape is dense, blocks of 1s of length 4j+3 separated by single 0s; at the <em>left</em> end it is sparse, the words <code>01</code>, <code>0001</code> and <code>00</code>. The sweeps translate between the two forms; going left, E with a 0 ahead turns each <code>11</code> into <code>10</code>. The list of block lengths is scrambled on every trip.",
   "<b>Where a halt would come from.</b> Only F reading a 1 halts; <code>E&gt;1 1</code>, <code>1 F&gt;0</code>, <code>B&gt;1 1 1</code> and <code>D&gt;0 1 1</code> lead there. In 2&middot;10<sup>8</sup> steps F always reads a 0."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "about 0 (structural, not proved)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "The bulk is the rule-102 XOR automaton on 4-cell letters (proved in Lean on this machine's tapes); a halt can only come from the thin end layer, which learns one bit per round trip from the bulk. With both bits allowed at every round trip the end-layer model reaches 1,500,000 tails over 46 round trips and none halts, so the halting pattern looks excluded by structure, not by luck.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "holdouts/LEMMA_ODDS.md, class S for 'The rule-102 end layer never makes its halting pattern' (six machines, this one among them, ONE_LEMMA_AWAY.md); status claims (the halting transition never fires in 2*10^8 steps)",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

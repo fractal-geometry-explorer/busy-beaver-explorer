@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the transfer cycle for every block length and every rest of the tape, k cycles at once, and that the run from blank tape reaches it (step 16,718) and finishes the first phase with it (step 29,508). The phases of the first regime follow a Collatz-like map that ends at step about 435,764; what follows has no description yet. No halt in the first 10<sup>11</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "After a Collatz-like first regime ends near step 4.4*10^5, the tape is a row of units (10)^a 1110 (10)^b that change irregularly with no description; a halt needs E on a 1, which the proved cycle never produces, and regime 2 is not modelled.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'Where a halt can come from' and 'Does it halt from blank tape?' (open); no halt in 1.54*10^13 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

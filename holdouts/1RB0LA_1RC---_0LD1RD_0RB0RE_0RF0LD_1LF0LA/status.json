@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and now has a precise shape.</b> The run is a binary counter of epochs: each epoch restarts from the same seed on a blank left half, climbs a translated base-4 counter through a stack of gap &ldquo;packets&rdquo; right of the head, peaks, descends and sweeps a new packet onto the stack. Epoch j peaks at a counter whose length depends only on how often 2 divides j (7, 15, 7, 31, 7, 16, 7, 67, &hellip;, 136 digits), checked by jump simulation through 32 epochs (not a proof). Lean proves the bounded runs and that the machine halts if and only if the run reaches <code>C&gt;1 0 1</code>; outside the fixed seed that never happens in the simulation."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small, not quantified",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A binary counter of epochs, each restarting from the same seed and climbing a translated base-4 counter; C> 1 0 1, the only way to halt, never occurs outside the fixed restart seed, so the halt looks structurally excluded, observed through 32 epochs.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'C reads a 1 with a 0 next to it only at restarts' (2*10^9 macro steps), 'A binary counter of epochs' and 'Restart, descent and trail laws through 32 epochs'",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

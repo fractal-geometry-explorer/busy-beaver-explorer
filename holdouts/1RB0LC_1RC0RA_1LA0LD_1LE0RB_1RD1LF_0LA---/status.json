@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the following by the kernel. First, the round trip of the right-end regime, for every list of blocks. Second, 41 rules for the left-end phase, each covering one round trip for every size, every list of units and every rest of the tape. Lean also shows (by the kernel for the first 35,911 steps, with <code>native_decide</code> for the first 7.7&middot;10<sup>6</sup>) that the run enters the right-end regime twice. Up to 3&middot;10<sup>7</sup> steps, 5,449 of the 5,490 round trips that start at the left end are instances of these theorems. The other 41 are boundary cases, and none of them is proved. No halt in the first 10<sup>9</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "The right-end regime and 41 left-end rules are proved, but the boundary trips and the switches between regimes are not, and no halting configuration with a random element has been named.",
+  "proof": "No random model yet.",
+  "basis": "digest VERDICT and open question; accelerated run to 1.03*10^12 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

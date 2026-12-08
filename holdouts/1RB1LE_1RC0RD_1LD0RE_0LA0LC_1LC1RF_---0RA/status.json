@@ -17,6 +17,19 @@
   "<b>Where a halt would come from.</b> The machine halts only in state F reading 0; F is entered only from E reading 1 and stepping right. In the first 10<sup>8</sup> steps F is entered 9,523,774 times and always reads a 1. Inside the token rules a halt is impossible (they are proved), so it could only come from a reset.",
   "<b>The twin.</b> Its token frames are those of <code>1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD</code> with the right end shortened, at every frame checked; a proof of that correspondence (local for the rules, for every left word at the resets) would make the two halting questions one. It has not been done, so a proof for one machine does not yet transfer."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "The renamed twin of 1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD: the same token model, with halts only possible at the unexplained epoch resets; no random element to model.",
+  "proof": "No random model yet.",
+  "basis": "none: no map or random element in the repo yet",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

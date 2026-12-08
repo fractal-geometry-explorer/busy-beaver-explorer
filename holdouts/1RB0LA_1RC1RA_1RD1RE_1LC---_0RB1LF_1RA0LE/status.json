@@ -16,6 +16,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine halts exactly from <code>C&gt; 0 1</code> (both directions proved in Lean); the moves before it are fixed, so it halts exactly when, moving right, B meets <code>0 0 1</code> or A meets <code>0 0 0 1</code> (the runs from these to the halt are proved in Lean; that there is no other way in rests on the table: Lean lists every configuration two steps before a halt, <code>B&gt; 0 0 1</code> and <code>0 D&gt; 0</code>, and the second cannot occur because D is entered only from C, which writes a 1 and moves right). Counting every time the head moves right from a 1 onto a 0 over 3·10<sup>9</sup> steps: A always finds a single 0 or a run of 0s of even length, B a single 0 or a run of odd length (293 million and 145 million times). Halting is a break of this parity law, which nothing has broken; no proof of the law has been found."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small, not quantified: a halt needs a break of the gap-parity law, never seen",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A halt needs A to meet an odd gap or B an even one; over 3*10^9 steps A met 387 million gaps and B 145 million, always of the right parity, and by hand the law follows from three local facts about blocks and gaps. LEMMA_ODDS class H for large changes only: residue-keeping perturbations (+-4, +-12 cells) never halt (0 of 800), but +60 copies halt 14 of 200.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "Claims 'The gap-parity law' (c/gaps.c), 'No parity closed language from these grammars'; holdouts/LEMMA_ODDS.md 'The parity law of the 0-runs' (class H for large changes, robust for small ones). No random element, so no number.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

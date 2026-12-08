@@ -15,6 +15,19 @@
   "<b>The question is open.</b> Lean now proves the counter itself: read the tape as two binary numbers, E in the odd blocks left of the head and N in the gaps right of it, and every countdown of E, for every size of E and N, runs as the counter says (<code>run3</code>, <code>run5</code>). Lean also proves that the blank-tape run enters this counter after 256 steps and runs its first countdown. The pass rules (including the halting one) are proved too.",
   "Coq now reduces the machine to the round map F of busycoq pull request 40 and proves that a halt needs an <em>unmarked</em> round (X odd, every 1 bit of X at an even position). Whether F ever reaches one is open: no invariant keeps the marker. F was iterated 10<sup>9</sup> rounds (exact integers, X up to 8.56 billion bits) with no halt and never fewer than 8 marker bits; from round 100 on the marker count is at least 0.294 times the round number. Each round behaves as a queue: it reads p = 2k+1 bits at the bottom of X and sets a new top bit 7k+4 above the old one, so k odd leaves a marker at the top."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -110000000,
+  "p_ever": "about 10^-110,000,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "A halt needs an unmarked round of the round map F (every 1 bit of X at an even position, a base-4 digit condition). By the queue law the unread part of X holds about 0.6t pushed top bits, each a marker when k is odd (35.4% of rounds), so an unmarked round at round t needs about 0.6t consecutive rounds with k even: about 0.646^(0.6t).",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "Status claims 'The queue law', 'Why an unmarked round looks out of reach' and 'The marker survives 10^9 rounds' (at least 36,312,853 marker bits in rounds 10^8 to 10^9). My calculation at t = 10^9: 0.6*10^9*log10(0.646) = about -1.1*10^8; later rounds contribute less. Same Coq reduction (busycoq PR 40) for both family-1 machines 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA--- and 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

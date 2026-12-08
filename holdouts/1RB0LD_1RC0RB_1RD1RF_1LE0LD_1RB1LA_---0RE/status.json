@@ -15,6 +15,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine can halt only from <code>C&gt; 1 0</code> (proved in Lean); in 20,000,000,000 steps that never happens, and in the first 10<sup>9</sup> steps C never even reads a 1 followed by a 0."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small (structural, not quantified)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A bouncer over 0110/1110 with a logarithmically growing counter at the left end; a halt needs C> 1 0, but every 1 that C reads is followed by another 1 (in 3*10^9 steps never 1 0), and 60 event rules proved for all sizes cover 99.7% of events.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'No near misses', 'C> 1 0 never occurs' and the 60 event rules (kernel); no halt in 4.81*10^12 accelerated steps",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

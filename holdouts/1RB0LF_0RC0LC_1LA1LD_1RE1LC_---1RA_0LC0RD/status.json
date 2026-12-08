@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Almost the whole tape is the seven-cell word <code>0101111</code> (five 1s) in one of its seven phases. Long runs of it are separated by a handful of short defects. Two crossings of a run are proved in Lean. The defects' dynamics, and with it halting (E reading a 0), is not understood."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Long runs of the word 0101111 in different phases cut by a handful of defects; the defect dynamics, and with it E reading 0, is not understood.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Runs and defects' (heuristic) and 'Does it halt from blank tape?'",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

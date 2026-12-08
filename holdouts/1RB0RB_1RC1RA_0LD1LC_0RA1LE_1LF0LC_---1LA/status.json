@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves that, read in pairs, the tape at each turn is a binary word and one round trip of the head is one <i>XOR sweep</i> of it: find the rightmost <code>00</code>, flip the letter left of it, replace every letter right of it by the XOR of itself and its right neighbour, append <code>11</code> (<code>mstep_ok</code>). A halt needs a <code>00</code> only at the very left end. The block of <code>111110</code> words enters the sweep only through its length mod 3 (<code>zone_step</code>), so Lean drops it: the machine halts from blank tape <i>iff</i> the <i>zone orbit</i> halts (<code>halts_iff_zone</code>), and compiled evaluation runs that orbit through the first 1.7&middot;10<sup>15</sup> steps without a halt. Since the arrival near step 3.3&middot;10<sup>11</sup> the tape holds a new zone, a stranded block of 403,835 letters with a <code>00</code> every three letters, and the old zone at the left end. Every sweep stops at the block&rsquo;s first <code>00</code> or before, so by <code>swr_append_ok</code> the old zone cannot move, and the machine cannot halt, until the new zone has eaten the whole block. In 3&middot;10<sup>10</sup> sweeps from zone step 3&middot;10<sup>7</sup> it ate about 29 letters. Run a whole period at a time (<code>lean/Window.lean</code>), the cascade gives <b>no halt in the first 9&middot;10<sup>40</sup> steps</b> (compiled evaluation, <code>lean/WindowRun.lean</code>), and the C engine runs it for 3&middot;2<sup>81</sup> sweeps without a halt or a reset."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "negligible: the old zone is frozen until the new zone eats a block of 403,835 letters; the front reaches it near d = 122,000 doublings (extrapolated)",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "unknown",
+  "model": "The zone orbit is a deterministic one-bit cascade (Lean: halts iff the zone orbit halts); a halt needs an event to leave the old zone at the left end as F, which the stranded block forbids for now (Lean: the block stops every event). Nothing random is identified, so no hazard per arrival exists yet.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Two zones', 'The block stops every event' (80,767 events needed) and 'Windows up to 3*2^81 sweeps'",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves that one bounce of the head turns the zone, a word in the 4-cell letters <code>u = 1110</code> and <code>v = 1111</code>, into the next row of Pascal's triangle mod 2 (the running XOR of the word with a 1 appended), for every word, and solves the rows in closed form by Lucas' theorem. It also proves that the machine halts as soon as a right turn meets a frozen block of odd length followed by <code>0 1</code>, whatever the zone. In 10<sup>10</sup> steps that never happens: at every right turn the tape right of the head is a word in the 2-cell letters <code>11</code> and <code>01</code> (observed). Proving that invariant would settle the machine; it is not proved."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 in the perturbed-hazard model (low confidence)",
+  "p_hunt": "about 1 to 4% if the perturbed hazard holds (100 times the compute is about 10 times the list steps, about 4 more epochs); likely less, since the real orbit shows no dangerous crossing lately",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "The Pascal list machine fails (and the machine can halt) only at dangerous crossings; perturbed list orbits fail at about 0.5 to 1% per crossing (later about 0.2%), crossings come about once per epoch and epochs grow about 1.75 times in list steps, so a persistent hazard would give a halt with probability about 1, far beyond reach. The real orbit has shown no dangerous crossing since list step 471,169, so the hazard may be lower on it (LEMMA_ODDS class H).",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "README 'Perturbed orbits halt' (67 failures, 47 real halts, in 1,000 orbits over 9 crossings; 1 failure in 476 crossings from list step 12,240) and 'The halt hunt on the real orbit' (2.35*10^8 list steps, epochs about 1.75 times longer each); holdouts/LEMMA_ODDS.md class H",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

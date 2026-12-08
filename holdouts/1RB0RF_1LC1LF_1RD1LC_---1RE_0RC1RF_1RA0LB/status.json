@@ -15,6 +15,19 @@
  "verdict": [
   "<b>The question is open.</b> No halt in the first 10<sup>10</sup> steps (C simulator). The counter's increment rules are proved in Lean (kernel); the rounds and the slower counters that drive the rare events are seen in simulation, not proved."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A proved binary counter in rounds of growing width, nested in slower counters; a halt (D reading 0 after 1101) could come only from the far-left events and epoch rebuilds, whose rules are not worked out.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Rare visits to the far left', 'Epochs' and 'Does it halt'",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

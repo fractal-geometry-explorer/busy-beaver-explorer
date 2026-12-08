@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> With <code>a = 0001</code> and <code>b = 001</code>, at the left extensions the tape is <code>C&gt; b a^m b^x1 a b^x2 a ... a b^xk</code>. The run lengths x<sub>i</sub> are mostly even and rise across the tape in plateaus of equal values with outliers (at step 5,543,681,176: 4, 2, 2, ..., 6 (11 times), 10 (5 times), 12, ..., 16, 18, 20, ..., up to above 120), and the width grows like 1.16&middot;&radic;t. The sweeps (which complement <code>001</code> &harr; <code>110</code> and similar words) are proved in Lean; the rule that updates the staircase is not known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated (no model)",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A staircase of run lengths of 001 separated by 0001 is rewritten by every sweep; the update rule of the staircase is unknown, so neither the halting route (E reading 1) nor any random element is decoded.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'A staircase of runs' and 'Sweep rules' (kernel); no halt in 8.72*10^11 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

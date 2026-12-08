@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is made of the six-cell word <code>010111</code> in its rotations. The crossing moves of A and B over it are proved in Lean. On the left, the word is cut by single 1s into runs whose lengths are 2<sup>k</sup> &minus; 1 in 99.6% of samples, so two equal runs and the 1 between them make the next size, as in a binary carry. How the runs are created and merged is not proved, and the halting transition (D reading a 1) is not ruled out."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A halt needs D to read a 1 at an unusual run boundary; the runs of 010111 behave like a binary carry (lengths 2^k - 1 in 99.6% of samples), but the merge rule and the 0.4% of other lengths are not decoded, so no chance per event can be stated.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'Run lengths 2^k - 1' (259,121 of 260,035 runs) and the open question; accelerated run to 1.76*10^14 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

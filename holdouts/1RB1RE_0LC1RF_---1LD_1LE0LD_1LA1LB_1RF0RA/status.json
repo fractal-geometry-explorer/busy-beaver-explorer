@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The head sweeps the whole tape. To the right the tape is long domains of <code>10</code> separated by short defects <code>111 0101</code> or <code>111 (01)^4</code>; to the left a repeating structure of period about 20 and a comb of period 10. The rightward sweeps over <code>10</code> and <code>1011</code> are proved shift rules; the evolution of the domains is not known. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer over 10 domains with a periodic left part; a halt needs 0 B> 0, every run of 0s has length 1 mod 3, but the domain evolution is not known.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'Shift rules of the sweeps', 'Domains of 10 on the right' and the next step (mod-3 invariant).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

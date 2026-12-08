@@ -17,6 +17,19 @@
  "verdict": [
   "<b>The question is open.</b> The run is a sequence of phases whose length grows by a factor of about 9/4 each time, driven by a Collatz-like map z &rarr; about 3z/2 on one zero block. Lean proves that a phase depends on its zero block only through z mod 4 and the stack, and with that checks the first 900 phases (10<sup>319</sup> steps) by its kernel and 5000 phases (10<sup>1763</sup> steps) by compiled code, without a halt. What is left is a question about the stack: whether some sequence of residues lets a phase-end walk halt in it."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not quantified (probably small)",
+  "p_hunt": "unknown",
+  "outlook": "unlikely",
+  "route": "model",
+  "target": "word",
+  "model": "Residues z mod 4 of a 3z/2 map (like coin tosses) drive a stack that grows about 4.5 cells per phase; a halt needs a phase-end walk to reach deep into the stack, while no walk has rewritten more than the last 7 blocks.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "status claim 'Does it halt' and README 'The stack' (466 vs 434 residues in 900 phases)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

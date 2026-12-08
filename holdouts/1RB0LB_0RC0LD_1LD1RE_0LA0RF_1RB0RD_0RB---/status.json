@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine is a rewriting system on the right half of its tape (the <em>visit law</em>, proved in Lean): it can halt only inside a visit that meets 111. Its first four rules are those of the three machines that busycoq PR59 proves to halt in round 161,211 on the block <code>1011</code>; this machine rewrites <code>1011</code> to <code>0001</code> instead and, in an accelerated run (computed, not proved), carries on: no halt up to round 15,000,000. No halt in the first 10<sup>11</sup> steps of a direct run. The only junk a word can hold is <code>11</code>, made when a count runs out with one visit just before a 1 at the word end; there have been 82 in 15,000,000 rounds, all harmless, and one would be dangerous only if the deficit of the count entering its last digit block were odd (in the deficit form of <code>lean/Deficit.lean</code>)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown; locally blocked: a junk event after a digit is missed by one visit, never met",
+  "p_hunt": "not estimated: the dangerous window is approached (count 8 against 4 to 7) but not met in 15,000,000 rounds",
+  "outlook": "unknown",
+  "route": "proof",
+  "target": "blocked",
+  "model": "A visit law on streams; a halt needs a junk event after a digit block (count 4 to 7 entering the window) with an odd deficit, which the run never brings: all 82 junk events in 15,000,000 rounds followed a doubler, which is proved harmless, and the count at a digit window was at least 8 (exactly 8 twice in 400,000 rounds).",
+  "proof": "The neighbours of the halting configuration occur all the time and the configuration itself never: a local invariant (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
+  "basis": "status claims 'No halt to round 15,000,000', 'Junk after a digit is missed by one visit' and 'The run stays above every junk window'; LEMMA_ODDS lists the junk margin (py/junkmargin.py) with no perturbation run",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

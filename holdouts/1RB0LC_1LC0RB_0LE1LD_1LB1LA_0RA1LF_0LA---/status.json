@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The clock is proved in Lean for every k and every word: if P takes the word through 2<sup>k</sup> trips, the tick happens, in an exactly known number of steps. What P does to the word, and what happens when a trip does not come back (the end of a phase), is not proved. An exact accelerated simulator, checked against the direct one at every visit of the left end in the first 2·10<sup>10</sup> steps, follows the run to 1.46·10<sup>13</sup> steps. Doing the repeated rounds of ticks by doubling, it follows the run to 2.515·10<sup>57</sup> steps without a halt."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not estimated",
+  "p_hunt": "not estimated",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "unknown",
+  "model": "A halt can only come where a P-step does not come back (a phase end or the second-level clock) and needs 1 1 C>0; what a phase end builds is not decoded, so no chance per phase end is known.",
+  "proof": "No random model yet.",
+  "basis": "README 'Halting', 'Phases' and 'Cycles'; exact accelerated run to 2.515*10^57 steps without a halt",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

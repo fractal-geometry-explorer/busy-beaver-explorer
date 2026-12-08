@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine is a sweep counter: each sweep adds a 1 to the youngest block and moves a one or two 1s between older blocks at a place fixed by the binary digits of the sweep number. Lean proves ten whole-sweep rules for every block length (the generic parity patterns), and that the run from blank tape reaches such a sweep; the C simulator finds no halt in the first 1.03&middot;10<sup>11</sup> steps (226,517 sweeps)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small (structural, not quantified)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A sweep counter whose sweep number drives binary-counter moves; ten whole-sweep rules (Lean) cover the generic parity patterns and none puts D on 11, so a halt can only come from short-block sweeps or a carry at the left end, which Markov block resamples never produce.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "Status claims 'Ten whole-sweep rules', 'The sweep number is a binary counter' and the random-tape screen (Markov resamples never halt, i.i.d. ones always do).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

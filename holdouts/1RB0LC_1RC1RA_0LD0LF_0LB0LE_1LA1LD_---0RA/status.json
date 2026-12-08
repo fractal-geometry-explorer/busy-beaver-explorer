@@ -15,6 +15,19 @@
   "<b>The question is open.</b> A left bouncer over a 10 background carries a solid block of 1s that grows, splits and re-forms at irregular times (the staircase in the space-time diagram); the slow right end is a periodic 1111 0 1 0 1 0 pattern; open.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 10 shift rules of the sweeps; the rest of the description below is observation of the run, marked as such."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A left bouncer over a 10 background carrying a solid block that grows, splits and re-forms at irregular times; a halt needs F reading 0 with 00010 to its right, and the block dynamics (possibly a Collatz-like map on the block length) are not decoded.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'Where a halt can happen (closed tape language, 5-cell windows)' and 'Macro structure'; perturbed and resampled tapes never halt (random-tape screen).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

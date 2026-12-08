@@ -15,6 +15,19 @@
   "verdict": [
     "<b>The question is open.</b> The run is two binary counters at a hub, counting down on the left and up on the right; the counting rules are proved in Lean, and an accelerated run reaches 3.09·10<sup>11</sup> steps without a halt. The overflows, where the counters are laid out again, are not decoded."
   ],
+  "halting_odds": {
+    "asof": "8 December 2026",
+    "log10_p_ever": null,
+    "p_ever": "no model yet",
+    "p_hunt": "unknown",
+    "outlook": "unknown",
+    "route": "decode",
+    "target": "unknown",
+    "model": "Two binary counters at a hub are proved, but the overflows where the layout is rebuilt are not decoded, so the halting pattern (C reading 0 with 0 on its left, never seen in 3*10^9 steps) has no random element to attach to.",
+    "proof": "No random model yet.",
+    "basis": "status claims 'Two binary counters at a hub' and '0 C> 0 never occurs'",
+    "confidence": "low"
+  },
   "claims": [
     {
       "level": "kernel",

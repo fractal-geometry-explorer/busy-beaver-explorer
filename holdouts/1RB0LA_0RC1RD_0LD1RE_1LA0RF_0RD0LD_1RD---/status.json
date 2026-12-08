@@ -16,6 +16,19 @@
   "<b>Halting in gap terms.</b> On the gap list (numbers of 0s between consecutive 1s) a right sweep runs a four-state table over gaps 1, 2, 3, and it halts only on a 0-gap (two adjacent 1s) met in state F. The left walk never writes two adjacent 1s, so a halt first needs a <i>bounce</i>, a right sweep that turns before the end of its input (three 0s in a row at its start). None occurs in the run to 9&middot;10<sup>11</sup> steps.",
   "<b>Earlier passes.</b> Sampled when the head is in A at the left end, the tape is a list of blocks such as X(n) = <code>A&gt; 00 (10)^n 01</code>; X(n) with n = 0 mod 4 goes to X((9n+16)/4), and six exact rules of this kind are known. They are compositions of many sweeps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not quantified",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "blocked",
+  "model": "Lean reduces the table to two sweep transducers on the gap list: a halt needs a bounce (a right sweep that turns early, which needs 00 111 on the stack) and then F meeting the 0-gap it leaves. No bounce has occurred, and no random element has been tied to the stack contents.",
+  "proof": "The neighbours of the halting configuration occur all the time and the configuration itself never: a local invariant (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
+  "basis": "status claims 'Halting is one entry of a sweep transducer' (kernel halts_iff) and 'The transducer on gap lists agrees' (317,371 right sweeps to 9*10^11 steps, all starting on a gap of 1 or 2)",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

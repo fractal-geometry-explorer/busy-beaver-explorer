@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and Collatz-like.</b> The run is a sequence of phases Z &rarr; (3Z + c)/2 on a run of zeros; Z mod 4 drives a counter in a short word at the fixed left end. Five phase rules, proved in Lean for <em>any</em> tape left of the counter, cover all but 17 of the first 1,000,000 phases, and those 17 cycle ends are proved one by one. Lean's kernel runs the resulting map 100,000 phases from blank tape (no halt in 10<sup>17610</sup> steps); <code>native_decide</code> runs it 1,000,000 phases (10<sup>176092</sup> steps). Whether a halting word ever appears depends on the residues of Z at the cycle ends, and those are the 2-adic digits of the orbit: there is no finite law for them. With free residues halting is reachable (a concrete start with a 64,000-bit Z halts), and with fair coin flips the halting rate per cycle-level step is flat, so the heuristic says it halts, far beyond any computation."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (about 3.7*10^-4 per cycle-level step; a halt after a number of phases with hundreds of digits)",
+  "p_hunt": "about 10^-9 for 100 times the compute spent",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "word",
+  "model": "The residues of Z at the counter's cycle ends are the 2-adic digits of a 3/2-map orbit; with fair coins the prefix word recurs and halts at a flat 3.7*10^-4 per cycle-level step, but the real orbit makes only about two such steps per threefold cycle.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "status claim 'A flat halting rate' (213 of 400 walks halt; 19 cycle-level steps in 20,000 phases). New for p_hunt: phases multiply time by about 9/4, so 100 times the compute is about 6 phases past 10^6; the next cycle end is near phase 1.8*10^6, so the chance a cycle-level step falls in that window is about 6/1.2*10^6, times 3.7*10^-4.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

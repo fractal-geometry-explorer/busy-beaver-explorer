@@ -14,6 +14,19 @@
  "verdict": [
   "<b>Open.</b> Between rare rebuilds the machine is a binary counter written with four-valued digits on a background of the word <code>01011111</code>; this is checked against the simulator over 10<sup>8</sup> steps. The rebuilds (ten so far, the last at step 29,787,121; none up to 2·10<sup>10</sup>) are overflows of the counter: the carry runs off the top, the tape is converted into another period and the counter runs again over it. One pass is a single group rule proved in Lean for this table; the overflow pass and the moves after it are not yet proved, so there is no decision."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A counter with four-valued digits on a periodic background between rare rebuilds; the halting pattern (B reading 1 1) never occurs in counter passes and the rebuilds are not understood.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Ten rebuilds, no halt in 2*10^10 steps' and the open item",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
