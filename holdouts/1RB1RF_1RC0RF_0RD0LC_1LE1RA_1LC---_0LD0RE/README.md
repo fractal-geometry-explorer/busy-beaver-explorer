@@ -78,6 +78,29 @@ Run: `zvis 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE B1C - run 0 1200` reaches t
 long and the visit counts reach 77,778 bits. The tape grows by about 5% per top visit, so this engine cannot go much
 further; a tape kept as runs would be needed. Not decoded: the rule for one top visit, and which windows would halt.
 
+## The run is one map (8 December 2026)
+
+A visit of B on a half tape `S` runs until the head first steps left of `S`'s first cell; it ends in state C with a
+half tape `V(S)`. `lean/Visit.lean` (written by `holdouts/1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE/py/genvis.py`)
+proves in the kernel, for every half tape behind the window and every tape on the left:
+
+    V(01 S) = 00 S            V(000 S) = 011 S            V(0010 S) = 0110 V(S)        V(1100 S) = 1100 V(V(S))
+    V(00110 S) = 01100 V(S)   V(0011100 S) = 0110110 V(S) V(11011000110 S) = 11001100011 S
+
+and the outer loop: with `111` and blank tape on the left, a visit of `S` is followed by a visit of `0 V(S)` one cell
+further left, with `111` and blank tape on the left again; the first one starts on `11` (step 14 in 3b, 16 in 3a).
+So the whole run is the orbit of `S ↦ 0 V(S)` from `11`, and `nonhalt_of_visits` says the machine never halts if
+every visit on that orbit ends. The rules and the loop are the same for both twins, step counts aside.
+
+On word tapes (`0110`, `0010`, `1100`, then blank) the rules are a closed calculus, a binary counter in which `1100`
+doubles what lies beyond it: `V(0110 W) = 0010 W`, `V(0010 W) = 0110 V(W)`, `V(1100 W) = 1100 V(V(W))`,
+`V(blank) = 0110 blank` (`py/visit_lang.py` checks it against both machines and checks an 11-state automaton of word
+tapes closed under the seven rules). The top tapes are `(00110)^k X`, the map passes through the prefix
+(`V(00110 S) = 01100 V(S)`), and X cycles through four stages. In 3·10^6 steps 99.7% of all visit tapes are word tapes
+and the rest carry at most two short defects. What is open is the defect region next to the prefix: a SAT search for
+a closed automaton (read from the head, up to 21 states) covering the top orbit with only these seven windows found
+none. Scripts and notes: `/mnt/project-files/g12-family3/twin/`.
+
 ## Reproduce
 
 From the repository root:
