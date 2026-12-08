@@ -562,5 +562,6 @@
   ]
  },
  "family": "two-thirds block splitter",
- "summary": "Solid blocks of 1s separated by 0s; Lean proves the machine is an explicit map on lists of block lengths and halts iff a zigzag cuts a block down to 3 cells next to a block of exactly 8 (a block of m cells with i on its left, m ≡ 0 mod 3, i + 2m/3 = 10); none among the first 10^8 frames. Also proved: cutting a block of exactly 15 cells at the left end halts, of exactly 2 or 3 never halts; neither seen while the tape grew to 5.3·10^10 ones."
+ "summary": "Solid blocks of 1s separated by 0s; Lean proves the machine is an explicit map on lists of block lengths and halts iff a zigzag cuts a block down to 3 cells next to a block of exactly 8 (a block of m cells with i on its left, m ≡ 0 mod 3, i + 2m/3 = 10); none among the first 10^8 frames. Also proved: cutting a block of exactly 15 cells at the left end halts, of exactly 2 or 3 never halts; neither seen while the tape grew to 5.3·10^10 ones.",
+ "decision": "open"
 }

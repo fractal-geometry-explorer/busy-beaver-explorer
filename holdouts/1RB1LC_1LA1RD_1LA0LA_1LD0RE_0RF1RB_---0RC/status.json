@@ -163,5 +163,6 @@
   ]
  },
  "family": "Fibonacci counter feeding a word",
- "summary": "A Fibonacci counter of z digits on the left and a number in fixed slots of the word W advanced by the same ticks; each overflow (gaps growing by the golden ratio) adds to W what the counter counted, and rare restructures rebuild W. Halts only at the right edge (Lean); open, no halt in 2.8*10^114 steps (exact accelerated run)."
+ "summary": "A Fibonacci counter of z digits on the left and a number in fixed slots of the word W advanced by the same ticks; each overflow (gaps growing by the golden ratio) adds to W what the counter counted, and rare restructures rebuild W. Halts only at the right edge (Lean); open, no halt in 2.8*10^114 steps (exact accelerated run).",
+ "decision": "open"
 }

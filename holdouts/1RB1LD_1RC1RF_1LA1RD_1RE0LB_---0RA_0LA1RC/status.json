@@ -253,5 +253,6 @@
   ]
  },
  "summary": "A base-4 countdown on a list of blocks of 101110, proved in Lean to write the same tape as 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD until it halts; the twin's exact map reproduces every tick boundary of the first 6e9 steps. Deepest run so far: no halt in 2.24&middot;10<sup>73,459</sup> steps.",
- "family": "block-list countdown with base-4 separators"
+ "family": "block-list countdown with base-4 separators",
+ "decision": "open"
 }

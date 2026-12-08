@@ -218,5 +218,6 @@
   ]
  },
  "family": "sweeping c/a-word counter with multiplying inner phases (1RB0RD_1LC0RA_1LA0LB_1RE0LC_1L?1RF_0RB--- pair)",
- "summary": "Outer phase: full sweeps over a tape 11010 w (10)^k 1 (w a word over c = 1101010, a = 10) each move one a from the last block into a new c at the front, proved in Lean; when the last block is used up, a long inner phase of short sweeps rebuilds and lengthens the blocks. F is entered all the time but always reads 0."
+ "summary": "Outer phase: full sweeps over a tape 11010 w (10)^k 1 (w a word over c = 1101010, a = 10) each move one a from the last block into a new c at the front, proved in Lean; when the last block is used up, a long inner phase of short sweeps rebuilds and lengthens the blocks. F is entered all the time but always reads 0.",
+ "decision": "open"
 }

@@ -190,5 +190,6 @@
   ]
  },
  "summary": "The run is two small sweep transducers on the gap list (12 states, proved in Lean); it halts iff a right sweep meets a 0-gap in state F, which first needs a bounce, and none occurs to 9e11 steps. Open.",
- "family": "Collatz-like map on a list of blocks, given exactly by two sweep transducers (halts iff a 0-gap is met in state F)"
+ "family": "Collatz-like map on a list of blocks, given exactly by two sweep transducers (halts iff a 0-gap is met in state F)",
+ "decision": "open"
 }

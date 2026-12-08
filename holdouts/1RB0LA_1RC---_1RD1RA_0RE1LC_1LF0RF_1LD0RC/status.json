@@ -237,5 +237,6 @@
   ]
  },
  "summary": "Two-sided bouncer whose tape is a binary counter: digits 0001111/0111111 separated by runs of 0001; one sweep adds the spacer number to the digit number, the other moves the spacers, an order-6 rotation; it halts only if C, moving right, reads 1 0 1. Accelerated run: no halt in 5.49e11 steps.",
- "family": "binary counter with movable spacers (words 0001 / 0001111 / 0111111)"
+ "family": "binary counter with movable spacers (words 0001 / 0001111 / 0111111)",
+ "decision": "open"
 }

@@ -240,5 +240,6 @@
   ]
  },
  "family": "binary counter with epochs",
- "summary": "A counter of counters: overflows at the left end grow a block by 4 cells and double in time exactly (gap 2D + 20), first two blocks grow together, then higher digits walk through runs of 01; epochs restart at 3.3·10^5, 3.8·10^8 and 5.1·10^8. Accelerated run: no halt in 4.31e10 steps."
+ "summary": "A counter of counters: overflows at the left end grow a block by 4 cells and double in time exactly (gap 2D + 20), first two blocks grow together, then higher digits walk through runs of 01; epochs restart at 3.3·10^5, 3.8·10^8 and 5.1·10^8. Accelerated run: no halt in 4.31e10 steps.",
+ "decision": "open"
 }

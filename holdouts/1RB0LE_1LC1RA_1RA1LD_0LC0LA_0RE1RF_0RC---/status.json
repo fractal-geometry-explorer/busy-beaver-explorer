@@ -780,5 +780,6 @@
   ]
  },
  "family": "solid block and alternating stretch, erratic sizes",
- "summary": "Lean (kernel): halts iff DeepMind's map C(m,k,b) stops, iff its orbit visits m = 3b+1. Map iterated 1.81e24 steps (9.16e36 machine steps, sizes 7e12) by a batched iterator whose shortcuts are proved in Lean: no halt; about 3.3 hits of m = 3b+1 expected under a random model, none came. Accelerated run: no halt in 2.59e23 steps."
+ "summary": "Lean (kernel): halts iff DeepMind's map C(m,k,b) stops, iff its orbit visits m = 3b+1. Map iterated 1.81e24 steps (9.16e36 machine steps, sizes 7e12) by a batched iterator whose shortcuts are proved in Lean: no halt; about 3.3 hits of m = 3b+1 expected under a random model, none came. Accelerated run: no halt in 2.59e23 steps.",
+ "decision": "open"
 }

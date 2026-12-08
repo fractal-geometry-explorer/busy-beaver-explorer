@@ -244,5 +244,6 @@
   ]
  },
  "summary": "A chaotic Bell machine: the head sweeps over a counter (100)^n and a list of runs of 1s of lengths 6k+1; every epoch halves the number of runs of each length while moving them one length up, turns the counter into new runs of 7 and rebuilds the counter, and the whole grows by 5/4 every two epochs. It halts only if state B ever reads 0 0 1; not seen in 10^14 steps of an exact accelerated simulation. A Coq proof built from DeepMind's PR 93 needs only a stop of its engine, which has not come in 10^7751 steps.",
- "family": "Chaotic Bell: a (100)^n counter and a list of 1-runs of lengths 6k+1, both growing by 5/4 every two epochs"
+ "family": "Chaotic Bell: a (100)^n counter and a list of 1-runs of lengths 6k+1, both growing by 5/4 every two epochs",
+ "decision": "open"
 }

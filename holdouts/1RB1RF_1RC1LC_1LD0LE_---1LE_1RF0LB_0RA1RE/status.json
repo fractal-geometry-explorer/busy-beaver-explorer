@@ -433,5 +433,6 @@
   ]
  },
  "summary": "Sweeps back and forth, rewriting period-5 words (00101, 10110 and their phases) and runs of 1s on every sweep; the tape is a soup of these pieces; a halt needs a leftward sweep to meet 0 0 1 just before a 1. Accelerated run: no halt in 2.95e10 steps.",
- "family": "sweeping transducer over period-5 words"
+ "family": "sweeping transducer over period-5 words",
+ "decision": "open"
 }

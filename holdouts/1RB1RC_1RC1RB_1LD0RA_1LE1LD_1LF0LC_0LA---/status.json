@@ -237,5 +237,6 @@
    }
   ]
  },
- "summary": "The Pascal machine (1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF) in a mirror, started in state C: bounces write rows of Pascal's triangle mod 2, and in Lean it halts only if that machine's list program fails from another start; open. Accelerated run: no halt in 1.15e10 steps."
+ "summary": "The Pascal machine (1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF) in a mirror, started in state C: bounces write rows of Pascal's triangle mod 2, and in Lean it halts only if that machine's list program fails from another start; open. Accelerated run: no halt in 1.15e10 steps.",
+ "decision": "open"
 }

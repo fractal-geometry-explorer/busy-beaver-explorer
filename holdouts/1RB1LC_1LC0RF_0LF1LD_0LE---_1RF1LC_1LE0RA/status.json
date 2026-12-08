@@ -246,5 +246,6 @@
   ]
  },
  "family": "3/2 Collatz-like map with a tail of digits",
- "summary": "Phases: a block of l cells becomes about 3l/2, the parity of l steering a tail of digits whose own block is processed like a small copy of the run; 47 phases (3.4·10^18 steps) without a halt. Open. Deepest run so far: no halt in 1.22&middot;10<sup>175,810</sup> steps (region-memo accelerator)."
+ "summary": "Phases: a block of l cells becomes about 3l/2, the parity of l steering a tail of digits whose own block is processed like a small copy of the run; 47 phases (3.4·10^18 steps) without a halt. Open. Deepest run so far: no halt in 1.22&middot;10<sup>175,810</sup> steps (region-memo accelerator).",
+ "decision": "open"
 }

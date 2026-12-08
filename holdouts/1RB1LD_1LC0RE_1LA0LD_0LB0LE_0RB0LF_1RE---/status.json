@@ -240,5 +240,6 @@
   ]
  },
  "summary": "A base-3 countdown on a list of blocks of 1000 with walls of irregular separators, now an exact map on (y, word) that reproduces every tick boundary of the first 1e11 steps and runs on to 1.6·10^18 steps.",
- "family": "block-list countdown with base-3 separators"
+ "family": "block-list countdown with base-3 separators",
+ "decision": "open"
 }

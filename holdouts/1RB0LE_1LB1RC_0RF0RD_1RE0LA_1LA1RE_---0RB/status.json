@@ -264,5 +264,6 @@
   ]
  },
  "family": "block stack machine: P(n) &rarr; P(G(n)), G(x) = (3x+7)/2 for odd x, G(x) = x + G(1 + G(x/2 &minus; 2)) for even x; halts iff the recursion meets G(4)",
- "summary": "An exact block model and its reduction, both proved in Lean: P(n) = E&gt; 00 1<sup>n</sup> 01 goes to P(G(n)) with G(x) = (3x+7)/2 for odd x and x + G(1 + G(x/2 &minus; 2)) for even x; the machine halts iff the recursion meets G(4) (x + 4 a power of 2) and provably never halts if it meets G(6) first. No halt or loop in 1,500 rounds (native_decide) and 6,448 rounds (C hunter, n of 4,632,977 bits)."
+ "summary": "An exact block model and its reduction, both proved in Lean: P(n) = E&gt; 00 1<sup>n</sup> 01 goes to P(G(n)) with G(x) = (3x+7)/2 for odd x and x + G(1 + G(x/2 &minus; 2)) for even x; the machine halts iff the recursion meets G(4) (x + 4 a power of 2) and provably never halts if it meets G(6) first. No halt or loop in 1,500 rounds (native_decide) and 6,448 rounds (C hunter, n of 4,632,977 bits).",
+ "decision": "open"
 }

@@ -245,5 +245,6 @@
  "reduced": {
   "problem": "the orbit of (x, c, t) = (4, 4, 3) under the phase map <code>next</code> reaches a halt (x becomes &lfloor;3x/2&rfloor;+7 while c counts down by 2; when c runs out, one residue class of x in four halts and the others start a new countdown with c about x)",
   "where": "<code>halts_iff</code>, <code>lean/Reset.lean</code>"
- }
+ },
+ "decision": "open"
 }

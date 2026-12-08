@@ -210,5 +210,6 @@
    }
   ]
  },
- "summary": "The tape is a list of blocks a^x; each round halves blocks from the left with a carry and pours the halves to the right (a single block x goes to (3x+5)/2 when odd). Lean proves the phase map and the halts-iff: it halts iff the orbit from A [7] stops, i.e. a first block reaches 1 (x0+3 a power of two at the start of a run of odd rounds). No halt in 6,934,011 rounds of the proved map (GMP engine). Accelerated run: no halt in 6.66e13189 steps."
+ "summary": "The tape is a list of blocks a^x; each round halves blocks from the left with a carry and pours the halves to the right (a single block x goes to (3x+5)/2 when odd). Lean proves the phase map and the halts-iff: it halts iff the orbit from A [7] stops, i.e. a first block reaches 1 (x0+3 a power of two at the start of a run of odd rounds). No halt in 6,934,011 rounds of the proved map (GMP engine). Accelerated run: no halt in 6.66e13189 steps.",
+ "decision": "open"
 }

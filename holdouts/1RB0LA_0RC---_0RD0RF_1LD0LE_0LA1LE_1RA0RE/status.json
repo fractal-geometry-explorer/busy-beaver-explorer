@@ -197,5 +197,6 @@
   ]
  },
  "family": "hole-wandering solid block",
- "summary": "Blocks of 1s with single holes; each round a pair of 0s sweeps the first block into 1 0 pairs, which return as gliders moving a hole 3 cells each. Rounds from an odd first block are proved in Lean; even ones run on through the hole. Accelerated run: no halt in 3.09e21 steps."
+ "summary": "Blocks of 1s with single holes; each round a pair of 0s sweeps the first block into 1 0 pairs, which return as gliders moving a hole 3 cells each. Rounds from an odd first block are proved in Lean; even ones run on through the hole. Accelerated run: no halt in 3.09e21 steps.",
+ "decision": "open"
 }

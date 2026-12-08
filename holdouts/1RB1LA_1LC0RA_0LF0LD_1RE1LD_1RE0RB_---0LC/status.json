@@ -214,5 +214,6 @@
   ]
  },
  "family": "chain of solid blocks, the last one halved again and again",
- "summary": "The tape is a chain of long solid blocks separated by single 0s; the last block is halved over and over, each half moving into the block before it, and the chain is rebuilt, sometimes as a ladder of doubling lengths. Accelerated run: no halt in 6.56e20 steps. Lean: halts iff the F10-style halving map stops (a wall chain from a power of two)."
+ "summary": "The tape is a chain of long solid blocks separated by single 0s; the last block is halved over and over, each half moving into the block before it, and the chain is rebuilt, sometimes as a ladder of doubling lengths. Accelerated run: no halt in 6.56e20 steps. Lean: halts iff the F10-style halving map stops (a wall chain from a power of two).",
+ "decision": "open"
 }

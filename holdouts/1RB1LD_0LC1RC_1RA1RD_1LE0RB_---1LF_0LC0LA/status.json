@@ -181,5 +181,6 @@
    }
   ]
  },
- "summary": "Three zones: a growing run of 1^5 blocks on the left, a small gadget, and a run of 1^11 blocks that is eaten 3 blocks for every 8 new 1^5 blocks; when the 1^11 run is used up the 1^5 run is folded into about half as many 1^11 blocks and a phase starts again, about 4/3 larger. Deepest run so far: no halt in 10<sup>2,320</sup> steps (proved in Lean, checked accelerated simulator)."
+ "summary": "Three zones: a growing run of 1^5 blocks on the left, a small gadget, and a run of 1^11 blocks that is eaten 3 blocks for every 8 new 1^5 blocks; when the 1^11 run is used up the 1^5 run is folded into about half as many 1^11 blocks and a phase starts again, about 4/3 larger. Deepest run so far: no halt in 10<sup>2,320</sup> steps (proved in Lean, checked accelerated simulator).",
+ "decision": "open"
 }

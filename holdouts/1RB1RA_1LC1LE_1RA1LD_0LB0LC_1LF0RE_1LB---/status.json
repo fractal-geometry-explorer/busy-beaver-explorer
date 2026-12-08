@@ -166,5 +166,6 @@
   ]
  },
  "family": "counter in a unary block, sweeping a change through a word",
- "summary": "Open. No halt in 10^11 steps. A block of 1s at the left end grows by four cells per overflow while the gap between overflows doubles, and each overflow moves the place where the word on its right changes about two blocks to the right; the sweep is near the end of the word at 7.3·10^10 steps."
+ "summary": "Open. No halt in 10^11 steps. A block of 1s at the left end grows by four cells per overflow while the gap between overflows doubles, and each overflow moves the place where the word on its right changes about two blocks to the right; the sweep is near the end of the word at 7.3·10^10 steps.",
+ "decision": "open"
 }

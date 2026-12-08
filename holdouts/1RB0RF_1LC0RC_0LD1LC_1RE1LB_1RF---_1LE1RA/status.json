@@ -175,5 +175,6 @@
   ]
  },
  "summary": "Sweeps rewrite a word over 1 and 10. At the left end a doubling chain (x ones -> 2x+12 per item 1^7 0, proved in Lean) makes giant blocks of ones; the rest of the word is not decoded. No halt in 1.92e14 steps (run-length accelerator).",
- "family": "sweeping transducer on a block word; doubling chain at the left end proved, the rest undecoded"
+ "family": "sweeping transducer on a block word; doubling chain at the left end proved, the rest undecoded",
+ "decision": "open"
 }

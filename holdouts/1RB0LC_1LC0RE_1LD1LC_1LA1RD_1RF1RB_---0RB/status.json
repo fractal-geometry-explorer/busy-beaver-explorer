@@ -186,5 +186,6 @@
   ]
  },
  "family": "blocks of 1s split in halves and thirds",
- "summary": "At the left end the tape is two to four blocks of 1s separated by single 0s, with lengths in ratios near 2:1 or halved again; at the right end it is an alternating stretch followed by a solid block. Width ~ t^(1/3)."
+ "summary": "At the left end the tape is two to four blocks of 1s separated by single 0s, with lengths in ratios near 2:1 or halved again; at the right end it is an alternating stretch followed by a solid block. Width ~ t^(1/3).",
+ "decision": "open"
 }

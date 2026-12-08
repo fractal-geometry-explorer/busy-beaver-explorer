@@ -160,5 +160,6 @@
   ]
  },
  "family": "nested counters",
- "summary": "Nested counters of 1s and 10s ticked by sweeps that are proved in Lean; an exact accelerated run finds no halt in the first 1.4·10^16 steps. Deepest run so far: no halt in 8.20&middot;10<sup>21,040</sup> steps (region-memo accelerator)."
+ "summary": "Nested counters of 1s and 10s ticked by sweeps that are proved in Lean; an exact accelerated run finds no halt in the first 1.4·10^16 steps. Deepest run so far: no halt in 8.20&middot;10<sup>21,040</sup> steps (region-memo accelerator).",
+ "decision": "open"
 }

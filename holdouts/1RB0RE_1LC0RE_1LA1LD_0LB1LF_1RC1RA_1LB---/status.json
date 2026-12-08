@@ -175,5 +175,6 @@
   ]
  },
  "summary": "A list of blocks of ones that are rewritten as copies of 10 and back on each sweep; between visits to the left end block i shrinks by about 2^(i+2), a base-2 counter on block lengths with irregular refills.",
- "family": "base-2 counter on block lengths (block list)"
+ "family": "base-2 counter on block lengths (block list)",
+ "decision": "open"
 }

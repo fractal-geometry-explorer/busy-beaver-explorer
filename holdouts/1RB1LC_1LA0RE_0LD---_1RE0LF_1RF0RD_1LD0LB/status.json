@@ -174,5 +174,6 @@
   ]
  },
  "family": "list of blocks tripled by sweeps",
- "summary": "A list of blocks of 10 separated by 01100 with a junction moving through it; each passing of the junction triples a block. Three kinds of rounds proved in Lean, accelerated run without a halt. Open."
+ "summary": "A list of blocks of 10 separated by 01100 with a junction moving through it; each passing of the junction triples a block. Three kinds of rounds proved in Lean, accelerated run without a halt. Open.",
+ "decision": "open"
 }

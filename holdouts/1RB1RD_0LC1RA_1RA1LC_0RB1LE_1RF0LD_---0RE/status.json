@@ -324,5 +324,6 @@
   ]
  },
  "family": "doubling between an alternating and a solid block",
- "summary": "Two blocks, (10)^x and 1^y, take turns doubling at each other's expense; Lean proves it halts if and only if an all-ones tape 1^n ever has n = 20·2^k − 2k − 12, and that has not happened. Accelerated run: no halt in 7.31e23 steps."
+ "summary": "Two blocks, (10)^x and 1^y, take turns doubling at each other's expense; Lean proves it halts if and only if an all-ones tape 1^n ever has n = 20·2^k − 2k − 12, and that has not happened. Accelerated run: no halt in 7.31e23 steps.",
+ "decision": "open"
 }

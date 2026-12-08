@@ -315,5 +315,6 @@
   ]
  },
  "family": "binary counter with a walking marker, in epochs",
- "summary": "A binary counter in the left word of a proved token model (Lean: rules, checked simulator, halts_iff); overflows double exactly, a marker walks a track of 0s, and a reset at the end of each epoch rewrites the tape; the reset is not proved. Accelerated run: no halt in 1.34e10 steps."
+ "summary": "A binary counter in the left word of a proved token model (Lean: rules, checked simulator, halts_iff); overflows double exactly, a marker walks a track of 0s, and a reset at the end of each epoch rewrites the tape; the reset is not proved. Accelerated run: no halt in 1.34e10 steps.",
+ "decision": "open"
 }

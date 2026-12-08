@@ -249,5 +249,6 @@
   ]
  },
  "summary": "Sweeps that turn blocks 1^(4m+2) into alternations 1 0 1 ... separated by gaps 0^(4j+2) and back; halting needs a parity break (A meeting an odd gap or B an even one), never seen in 3·10^9 steps.",
- "family": "blocks of 4m+2 ones, irregular digits"
+ "family": "blocks of 4m+2 ones, irregular digits",
+ "decision": "open"
 }

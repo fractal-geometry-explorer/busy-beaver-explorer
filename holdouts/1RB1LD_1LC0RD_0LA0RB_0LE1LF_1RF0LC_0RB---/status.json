@@ -155,5 +155,6 @@
   ]
  },
  "family": "mixed-radix word counter: ternary words 110, binary words 10 / 1000, slowly growing left prefix (rule not found)",
- "summary": "Open. No halt in 10^11 steps. The tape is a mixed-radix counter of words: between two left-end extensions the head crosses each 110 word three times as often as the word on its left and each binary word (10, 1000) half as often, with factors 5/2, 3/10, 3/5 at block junctions; the left end grows when its ternary block overflows. The rule for the junctions is not found."
+ "summary": "Open. No halt in 10^11 steps. The tape is a mixed-radix counter of words: between two left-end extensions the head crosses each 110 word three times as often as the word on its left and each binary word (10, 1000) half as often, with factors 5/2, 3/10, 3/5 at block junctions; the left end grows when its ternary block overflows. The rule for the junctions is not found.",
+ "decision": "open"
 }

@@ -216,5 +216,6 @@
   ]
  },
  "family": "binary counter with a walking marker, in epochs",
- "summary": "The renamed twin of 1RB0RC_1LC0RE: the same proved token model (Lean rules, checked simulator, halts_iff), and frame by frame the twin's run with a shorter right end; the resets that start each epoch are not proved. Accelerated run: no halt in 9.50e9 steps."
+ "summary": "The renamed twin of 1RB0RC_1LC0RE: the same proved token model (Lean rules, checked simulator, halts_iff), and frame by frame the twin's run with a shorter right end; the resets that start each epoch are not proved. Accelerated run: no halt in 9.50e9 steps.",
+ "decision": "open"
 }

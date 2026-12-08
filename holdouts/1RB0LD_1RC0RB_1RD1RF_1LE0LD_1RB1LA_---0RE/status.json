@@ -223,5 +223,6 @@
   ]
  },
  "summary": "A bouncer with a counter: sweeps turn a long run of 0110 into 1110 and back, and near the left end the head works at one cell (E on cell 135); 60 event rules there proved for all sizes cover 99.7% of 2.1·10^6 events in 3·10^9 steps; C> 1 0 (from it the machine halts) never occurs. Accelerated run: no halt in 4.81e12 steps.",
- "family": "sweeping bouncer over 0110/1110, with a counter"
+ "family": "sweeping bouncer over 0110/1110, with a counter",
+ "decision": "open"
 }

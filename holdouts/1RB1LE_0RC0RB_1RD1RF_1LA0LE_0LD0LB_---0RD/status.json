@@ -13,7 +13,7 @@
  ],
  "asof": "Status as of 16 November 2026.",
  "verdict": [
-  "<b>The question is open.</b> No halt in LONGRUN_STEPS steps of the C simulator; Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>), the run-length frame map for 10<sup>6</sup> frames, and the law of the odometer at the right end for every size.",
+  "<b>The question is open.</b> No halt in 30,000,000,000 steps of the C simulator; Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>), the run-length frame map for 10<sup>6</sup> frames, and the law of the odometer at the right end for every size.",
   "<b>Where a halt would come from.</b> Only F0 halts and F is entered only from C reading 1 (<code>1RF</code>), millions of times (5,555,291 in 10<sup>8</sup> steps), always onto a 1.",
   "<b>What is missing.</b> The left and middle part of the tape, and an invariant explaining why C never reads 1 with a 0 to its right."
  ],
@@ -179,5 +179,6 @@
   ]
  },
  "family": "chain of counters on the right",
- "summary": "A chain of counters on the right (the last one, a base-3 odometer with 4-cell digits, proved in Lean for every size) fed by an undecoded part; grows about 100 cells per tenfold time. Deepest run so far: no halt in 30,000,000,000 steps."
+ "summary": "A chain of counters on the right (the last one, a base-3 odometer with 4-cell digits, proved in Lean for every size) fed by an undecoded part; grows about 100 cells per tenfold time. Deepest run so far: no halt in 30,000,000,000 steps.",
+ "decision": "open"
 }

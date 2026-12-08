@@ -166,5 +166,6 @@
   ]
  },
  "family": "two-level block counter (fast tail, walking block in a unary list)",
- "summary": "Binary counter applying one list operation W per tick; the block list is the binary expansion of the time to the next rebuild (checked, not proved); rebuild transients simulated directly; no halt in 3,792 rebuilds (more than 10^9,553 steps); open. Accelerated run: no halt in 8.14e9 steps."
+ "summary": "Binary counter applying one list operation W per tick; the block list is the binary expansion of the time to the next rebuild (checked, not proved); rebuild transients simulated directly; no halt in 3,792 rebuilds (more than 10^9,553 steps); open. Accelerated run: no halt in 8.14e9 steps.",
+ "decision": "open"
 }

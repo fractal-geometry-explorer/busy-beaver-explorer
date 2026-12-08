@@ -314,5 +314,6 @@
   ]
  },
  "family": "Two binary counters (1RB1LA_1LC1RD_1LA0LC_1RE0RB_ family)",
- "summary": "Family 1d: two binary counters, E written in odd blocks left of the head counting down and N written in gaps right of it counting up (proved in Lean for every size); when E runs out the floor block becomes a new E and defects appear on the right; it halts only if two defects meet. No halt to 6.03·10^14900 steps (accelerated run, never more than one defect). Coq: a halt needs an unmarked round of the round map F (PR 40); 10^9 rounds of F keep at least 10 marker bits (X is a queue: a round reads 2k+1 bits and pushes a top bit 7k+4 up). Open."
+ "summary": "Family 1d: two binary counters, E written in odd blocks left of the head counting down and N written in gaps right of it counting up (proved in Lean for every size); when E runs out the floor block becomes a new E and defects appear on the right; it halts only if two defects meet. No halt to 6.03·10^14900 steps (accelerated run, never more than one defect). Coq: a halt needs an unmarked round of the round map F (PR 40); 10^9 rounds of F keep at least 10 marker bits (X is a queue: a round reads 2k+1 bits and pushes a top bit 7k+4 up). Open.",
+ "decision": "open"
 }

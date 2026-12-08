@@ -196,5 +196,6 @@
   ]
  },
  "family": "recursive counter riding a growing wall",
- "summary": "A solid block grows to the right at one cell per pass; in front of it the head shuttles over a short list of blocks 1^(3k) that changes like a recursive counter, the same pass map as two other G13 machines. Accelerated run: no halt in 1.71e10 steps."
+ "summary": "A solid block grows to the right at one cell per pass; in front of it the head shuttles over a short list of blocks 1^(3k) that changes like a recursive counter, the same pass map as two other G13 machines. Accelerated run: no halt in 1.71e10 steps.",
+ "decision": "open"
 }

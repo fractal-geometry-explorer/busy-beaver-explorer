@@ -293,5 +293,6 @@
   ]
  },
  "summary": "Same rounds as its twin, proved in Lean: a binary counter with doublers and one travelling defect per round; Lean: a tape with at most one defect cannot halt, and if from round 9 on every defect needs at most one visit this machine never halts; every defect followed for 500,000 rounds; open: that hypothesis.",
- "family": "two-ended counter, (10)^n left / 110 digits right"
+ "family": "two-ended counter, (10)^n left / 110 digits right",
+ "decision": "open"
 }

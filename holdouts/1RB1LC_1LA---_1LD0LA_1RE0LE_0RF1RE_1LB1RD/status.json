@@ -236,5 +236,6 @@
   ]
  },
  "family": "doubling phases on a growing junk tape",
- "summary": "Two sweeps that rewrite a couple of cells at a time (proved in Lean); it can halt only where a left sweep of the wrong parity reaches the left end, which is (111110)^n. Phases at the right end double P or restart it, depending on the first stopper in the irregular tape left of the block. Open. Accelerated run: no halt in 1.84e14 steps."
+ "summary": "Two sweeps that rewrite a couple of cells at a time (proved in Lean); it can halt only where a left sweep of the wrong parity reaches the left end, which is (111110)^n. Phases at the right end double P or restart it, depending on the first stopper in the irregular tape left of the block. Open. Accelerated run: no halt in 1.84e14 steps.",
+ "decision": "open"
 }

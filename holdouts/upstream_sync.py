@@ -68,7 +68,7 @@ def outside_claims(x):
 
 
 def text(s):
-    return re.sub(r"<[^>]+>", "", s or "")
+    return re.sub(r"<[^>]+>", "", re.sub(r"<sup>(.*?)</sup>", r"^\1", s or ""))
 
 
 OPEN_V = re.compile(r"^<b>(The question is open|Open)")

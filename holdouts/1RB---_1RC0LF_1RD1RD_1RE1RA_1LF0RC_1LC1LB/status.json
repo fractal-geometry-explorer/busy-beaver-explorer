@@ -250,5 +250,6 @@
   ]
  },
  "summary": "A list of numbers 1^(3m+2) 0 run in phases: each record doubles the time, a 0 is appended at the right and a carry walks left; each phase ends with a visit to the left end, where halting would have to happen.",
- "family": "blocks of 3m+2 ones, binary clock"
+ "family": "blocks of 3m+2 ones, binary clock",
+ "decision": "open"
 }

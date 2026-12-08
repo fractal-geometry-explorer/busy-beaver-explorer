@@ -186,5 +186,6 @@
   ]
  },
  "summary": "Chaotic two-sided bouncer: every sweep re-encodes the tape between solid blocks of 1s and alternating 1 0 1 0 stretches; all blocks stay odd and every 0 stays isolated, and a halt needs B or E to meet the wrong kind of 0.",
- "family": "chaotic bouncer, odd blocks of 1s separated by single 0s"
+ "family": "chaotic bouncer, odd blocks of 1s separated by single 0s",
+ "decision": "open"
 }

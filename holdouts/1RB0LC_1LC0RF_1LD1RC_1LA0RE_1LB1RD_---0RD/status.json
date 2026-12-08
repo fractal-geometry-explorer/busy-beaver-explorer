@@ -211,5 +211,6 @@
   ]
  },
  "summary": "Bouncer whose tape, at the left end of each sweep, is blocks of 1s of length 3 mod 4 separated by single 0s; in 4-cell letters 1110/1111 each round trip is a running XOR (rule 102 backwards in time, proved in Lean away from the ends); it halts only if A reads 0 in front of 1 (1 0)^n 0, and A always sees 1 1 1 or 1 1 0 1 1.",
- "family": "two-sided bouncer, blocks 1^(4k+3) 0 with irregular lengths"
+ "family": "two-sided bouncer, blocks 1^(4k+3) 0 with irregular lengths",
+ "decision": "open"
 }

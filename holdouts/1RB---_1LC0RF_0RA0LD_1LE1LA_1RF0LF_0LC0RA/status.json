@@ -338,5 +338,6 @@
   ]
  },
  "summary": "Two-word sweeper: a base-3 counter N and a chain of binary words; each event adds 1 to N and to Z, a wrap of Z sends a unit down the chain, multiplied by 3 at every separator (proved in Lean for every layout). Only the overflows of the last word R are open. Accelerated run: no halt in 8.27e9 steps.",
- "family": "two-word sweeper"
+ "family": "two-word sweeper",
+ "decision": "open"
 }

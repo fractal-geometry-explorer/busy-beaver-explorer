@@ -194,5 +194,6 @@
   ]
  },
  "summary": "Antihydra-like: a gap m grows by 4/3 per step while a counter a moves by +6, -1 or +4 with m mod 3; it can only halt if the counter, now drifting up by 3 per step, ever runs out.",
- "family": "Antihydra-like m -> 4m/3 with a +6/-1/+4 counter"
+ "family": "Antihydra-like m -> 4m/3 with a +6/-1/+4 counter",
+ "decision": "open"
 }

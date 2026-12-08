@@ -300,5 +300,6 @@
   ]
  },
  "family": "recursive counter riding a growing wall",
- "summary": "A binary counter of epochs: each epoch restarts from the same seed, climbs a translated base-4 counter through a stack of gap packets 2^(2k+1)-2, peaks (7, 15, 7, 31, 7, 16, 7, 67, ...) and sweeps a new packet on. Halts iff C>1 0 1 (Lean); never seen outside the seed."
+ "summary": "A binary counter of epochs: each epoch restarts from the same seed, climbs a translated base-4 counter through a stack of gap packets 2^(2k+1)-2, peaks (7, 15, 7, 31, 7, 16, 7, 67, ...) and sweeps a new packet on. Halts iff C>1 0 1 (Lean); never seen outside the seed.",
+ "decision": "open"
 }

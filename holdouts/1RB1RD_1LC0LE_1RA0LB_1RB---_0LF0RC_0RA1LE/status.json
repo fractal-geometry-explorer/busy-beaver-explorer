@@ -195,5 +195,6 @@
   ]
  },
  "family": "chain of alternating blocks, halved and merged",
- "summary": "Its tape is a chain of long alternating blocks separated by single 1s; blocks are halved, one half merging into the next block, until one block is left, and then it is split again. Accelerated run: no halt in 9.05e21 steps."
+ "summary": "Its tape is a chain of long alternating blocks separated by single 1s; blocks are halved, one half merging into the next block, until one block is left, and then it is split again. Accelerated run: no halt in 9.05e21 steps.",
+ "decision": "open"
 }

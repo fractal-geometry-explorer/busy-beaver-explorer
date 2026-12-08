@@ -164,5 +164,6 @@
    }
   ]
  },
- "summary": "Words b = 1^6 0 and c = 1^5 0. In each round one b at the end of a run b^k becomes ten 1s of the block 1^m to its right (proved in Lean); when the run is empty the block 1^m is cut back into about m/6 copies of c and those into b's and 1s again, through several gadgets at the left end; the phase lengths grow irregularly."
+ "summary": "Words b = 1^6 0 and c = 1^5 0. In each round one b at the end of a run b^k becomes ten 1s of the block 1^m to its right (proved in Lean); when the run is empty the block 1^m is cut back into about m/6 copies of c and those into b's and 1s again, through several gadgets at the left end; the phase lengths grow irregularly.",
+ "decision": "open"
 }

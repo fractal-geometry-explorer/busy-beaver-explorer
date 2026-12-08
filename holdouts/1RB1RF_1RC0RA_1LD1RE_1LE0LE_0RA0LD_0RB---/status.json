@@ -171,5 +171,6 @@
   ]
  },
  "family": "sweep counter: a marker in an alternating sea, counted in base 3",
- "summary": "A marker 0 drifts through a long alternating sea one cell per sweep while a base-3 counter at the right end counts the sweeps; when the marker reaches the far end a reset sweep starts the next round, one cell wider."
+ "summary": "A marker 0 drifts through a long alternating sea one cell per sweep while a base-3 counter at the right end counts the sweeps; when the marker reaches the far end a reset sweep starts the next round, one cell wider.",
+ "decision": "open"
 }

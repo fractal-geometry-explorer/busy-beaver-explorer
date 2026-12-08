@@ -190,5 +190,6 @@
   ]
  },
  "family": "counter epochs at the right end leaving a stack of records",
- "summary": "Activity happens at the right end, where a block 1^u is converted into 10 pairs and back; each epoch leaves a record of blocks behind, so the tape is a growing stack of frozen records with a working counter on top."
+ "summary": "Activity happens at the right end, where a block 1^u is converted into 10 pairs and back; each epoch leaves a record of blocks behind, so the tape is a growing stack of frozen records with a working counter on top.",
+ "decision": "open"
 }

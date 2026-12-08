@@ -362,5 +362,6 @@
   ]
  },
  "summary": "Two-word sweeper: a base-3 counter N and a chain of binary words; each event adds 1 to N and to Z, and each wrap of a word sends 3 to the next (proved in Lean for every layout). The run has been followed through 43 changes of era (5.7·10^19 events) with no halt, and with the law on the grammar prefix past the defects of the chain (each erased cell takes one unit of carry) to about 10^906 events; the era changes and the defects are open. Accelerated run: no halt in 4.97e9 steps.",
- "family": "two-word sweeper"
+ "family": "two-word sweeper",
+ "decision": "open"
 }

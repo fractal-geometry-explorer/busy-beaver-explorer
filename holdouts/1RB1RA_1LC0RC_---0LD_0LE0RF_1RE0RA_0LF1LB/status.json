@@ -194,5 +194,6 @@
   ]
  },
  "family": "solid blocks cut in the ratio 3 : 1",
- "summary": "The tape is a few long solid blocks separated by single 0s; at the left end the first block is cut in the ratio 3 : 1 again and again, and at the right end the blocks are merged back into two. Accelerated run: no halt in 3.03e21 steps."
+ "summary": "The tape is a few long solid blocks separated by single 0s; at the left end the first block is cut in the ratio 3 : 1 again and again, and at the right end the blocks are merged back into two. Accelerated run: no halt in 3.03e21 steps.",
+ "decision": "open"
 }

@@ -170,5 +170,6 @@
   ]
  },
  "family": "sweep counter: a marker in an alternating sea, counted in base 3",
- "summary": "A marker 0 drifts left through a long alternating sea while a counter at the left end, written in pieces <code>1110</code>, counts the sweeps; when the marker reaches the far end the sea is reset, a little longer."
+ "summary": "A marker 0 drifts left through a long alternating sea while a counter at the left end, written in pieces <code>1110</code>, counts the sweeps; when the marker reaches the far end the sea is reset, a little longer.",
+ "decision": "open"
 }

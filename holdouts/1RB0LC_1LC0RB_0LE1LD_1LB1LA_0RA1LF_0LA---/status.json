@@ -203,5 +203,6 @@
   ]
  },
  "family": "clock and word map (block grows by 3)",
- "summary": "A clock: at each visit of the left end in state B the block 1^(4+3k) has grown by 3, and the word to its right has gone through 2^k applications of one map P (one trip of the head through the word) — proved in Lean for every k, for each tick whose 2^k trips all return; a phase ends when P fails to come back. Exact accelerated run to 2.515·10<sup>57</sup> steps (rounds of ticks done by doubling), no halt. Halting needs C on a 0 with two 1s to its left (1 1 C&gt;0)."
+ "summary": "A clock: at each visit of the left end in state B the block 1^(4+3k) has grown by 3, and the word to its right has gone through 2^k applications of one map P (one trip of the head through the word) — proved in Lean for every k, for each tick whose 2^k trips all return; a phase ends when P fails to come back. Exact accelerated run to 2.515·10<sup>57</sup> steps (rounds of ticks done by doubling), no halt. Halting needs C on a 0 with two 1s to its left (1 1 C&gt;0).",
+ "decision": "open"
 }

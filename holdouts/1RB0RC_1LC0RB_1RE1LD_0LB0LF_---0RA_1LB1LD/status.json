@@ -168,5 +168,6 @@
   ]
  },
  "summary": "Sweeps back and forth over a period-7 background (0101101 and its rightward form 1010100); a clean zone of it at the left end grows steadily, the rest is a soup of (10)^k, 010, 1 1 0 pieces; a halt needs E to read 1100.",
- "family": "sweeping transducer: period-7 background with a growing clean zone"
+ "family": "sweeping transducer: period-7 background with a growing clean zone",
+ "decision": "open"
 }

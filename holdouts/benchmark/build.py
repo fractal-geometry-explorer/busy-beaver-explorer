@@ -41,7 +41,8 @@ def ids608():
 
 
 def strip(s):
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s or "")).strip()
+    s = re.sub(r"<sup>(.*?)</sup>", r"^\1", s or "")  # 10<sup>7</sup> -> 10^7, not 107
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s)).strip()
 
 
 def main():

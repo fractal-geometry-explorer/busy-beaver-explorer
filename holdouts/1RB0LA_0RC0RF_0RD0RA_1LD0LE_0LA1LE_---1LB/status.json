@@ -191,5 +191,6 @@
   ]
  },
  "family": "hole-wandering solid block",
- "summary": "A twin of 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA: blocks of 1s with single holes, rounds of sweep and gliders that move a hole 3 cells at a time; the even rounds are the same and proved in Lean, the odd ones differ and can halt on a block of length 1. Accelerated run: no halt in 5.39e21 steps."
+ "summary": "A twin of 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA: blocks of 1s with single holes, rounds of sweep and gliders that move a hole 3 cells at a time; the even rounds are the same and proved in Lean, the odd ones differ and can halt on a block of length 1. Accelerated run: no halt in 5.39e21 steps.",
+ "decision": "open"
 }

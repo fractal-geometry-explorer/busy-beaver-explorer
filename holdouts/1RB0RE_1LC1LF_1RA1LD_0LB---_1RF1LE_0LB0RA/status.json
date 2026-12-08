@@ -154,5 +154,6 @@
   ]
  },
  "summary": "A list of blocks of 110 words: between visits of the head to the left end, block i shrinks by about 4^i, and blocks that run out are rebuilt; this behaves like a base-4 counter whose digits are block lengths.",
- "family": "base-4 counter on block lengths (block list)"
+ "family": "base-4 counter on block lengths (block list)",
+ "decision": "open"
 }

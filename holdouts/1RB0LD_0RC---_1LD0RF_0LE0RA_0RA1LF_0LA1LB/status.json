@@ -246,5 +246,6 @@
   ]
  },
  "summary": "A run of 011 on the left, of 10 on the right and an irregular word between; halts only from A> 01 or 1 F> 1, neither ever approached in 2·10^10 steps.",
- "family": "two-ended counter, (011)^n left / 10 right"
+ "family": "two-ended counter, (011)^n left / 10 right",
+ "decision": "open"
 }

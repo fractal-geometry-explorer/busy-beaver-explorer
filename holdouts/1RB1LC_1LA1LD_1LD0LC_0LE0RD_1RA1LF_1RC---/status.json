@@ -175,5 +175,6 @@
    }
   ]
  },
- "summary": "Words p = 10110, q = 10000, S = 1011, r = 1000. The tape is two blocks of p, then a stack of q-blocks separated by r (or S). Each round turns one q of the first q-block into a p and adds a p to the first p-block (proved in Lean); when the first q-block is used up an epoch ends, and a new, larger first block is built from the whole stack; the sizes follow a Collatz-like rule. Deepest run so far: no halt in 10<sup>78</sup> steps (proved in Lean, checked accelerated simulator)."
+ "summary": "Words p = 10110, q = 10000, S = 1011, r = 1000. The tape is two blocks of p, then a stack of q-blocks separated by r (or S). Each round turns one q of the first q-block into a p and adds a p to the first p-block (proved in Lean); when the first q-block is used up an epoch ends, and a new, larger first block is built from the whole stack; the sizes follow a Collatz-like rule. Deepest run so far: no halt in 10<sup>78</sup> steps (proved in Lean, checked accelerated simulator).",
+ "decision": "open"
 }

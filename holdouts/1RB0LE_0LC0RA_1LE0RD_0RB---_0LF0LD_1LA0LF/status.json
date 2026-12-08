@@ -438,5 +438,6 @@
   ]
  },
  "summary": "Binary counter with doublers (words 1010, 000, 100) and one travelling defect per round; Lean: the visit functions are the machine, a tape with at most one defect cannot halt, and from round 9 on (reached at step 5,848) the machine never halts if each round's defect needs at most one visit (a recursion over the round tape); the old reduction from blank tape was vacuous; the defect needs 3 or 4 visits and gets 2^(k/2); open: that margin in every round. Accelerated run: no halt in 1.03e10 steps.",
- "family": "gap counter"
+ "family": "gap counter",
+ "decision": "open"
 }

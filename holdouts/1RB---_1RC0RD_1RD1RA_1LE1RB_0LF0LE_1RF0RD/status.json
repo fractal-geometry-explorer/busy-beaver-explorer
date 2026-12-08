@@ -289,5 +289,6 @@
   ]
  },
  "summary": "Two binary counters: a right counter in 3-cell digits and a bit string in the left separators that gains 4 per count; everything is proved in Lean for every size: the machine halts iff the computable phase map reaches (m, m+2, 2^(m+1)+1) (halts_iff_family); iterated for 100,000 phases (about 10^153,000 steps) it never does. Accelerated run: no halt in 9.52e9 steps.",
- "family": "separator counter"
+ "family": "separator counter",
+ "decision": "open"
 }

@@ -316,5 +316,6 @@
   ]
  },
  "family": "G12 word-and-counter family 1RB?RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_?---",
- "summary": "All macro steps (regular, anomaly, collision) proved in Lean as one map on word-and-counter configurations; if that map never fails the machine never halts (Lean); it does not fail in 10^8 macro steps (Lean, compiled) nor in 300 transients (simulation); whether it ever fails is open and looks Collatz-like."
+ "summary": "All macro steps (regular, anomaly, collision) proved in Lean as one map on word-and-counter configurations; if that map never fails the machine never halts (Lean); it does not fail in 10^8 macro steps (Lean, compiled) nor in 300 transients (simulation); whether it ever fails is open and looks Collatz-like.",
+ "decision": "open"
 }

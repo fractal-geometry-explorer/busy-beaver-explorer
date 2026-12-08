@@ -246,5 +246,6 @@
    }
   ]
  },
- "summary": "A base-4 counter (one digit per separator) whose digits carry countdown timers; timers that run out fuse digits. Sweep rule proved in Lean; the same tape shape halts with short timers (Lean); no halt in 10^70169 steps (accelerated simulation). Accelerated run: no halt in 2.97e15 steps."
+ "summary": "A base-4 counter (one digit per separator) whose digits carry countdown timers; timers that run out fuse digits. Sweep rule proved in Lean; the same tape shape halts with short timers (Lean); no halt in 10^70169 steps (accelerated simulation). Accelerated run: no halt in 2.97e15 steps.",
+ "decision": "open"
 }

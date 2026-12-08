@@ -413,5 +413,6 @@
   ]
  },
  "summary": "Two-word sweeper: a base-3 counter N and a chain of binary words; each event adds 1 to N and to Z, and each wrap of a word sends 3 to the next (proved in Lean for every layout). The run has been followed through 510 changes of era (2.4·10^297 events) with no halt; at each era change N becomes ⌊N/3^d⌋ + 1 with d fixed by its lowest digits when d > 0; which kind of change comes is open. Accelerated run: no halt in 3.82e9 steps.",
- "family": "two-word sweeper"
+ "family": "two-word sweeper",
+ "decision": "open"
 }

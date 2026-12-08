@@ -224,5 +224,6 @@
   ]
  },
  "family": "hole-wandering solid block",
- "summary": "A nearly solid block of 1s with one or two single-cell holes; each round turns the first block into 0 1 pairs, which come back as gliders that push the hole 3 cells left apiece, so the hole jumps around and the width grows like t^(1/3). Accelerated run: no halt in 3.94e21 steps."
+ "summary": "A nearly solid block of 1s with one or two single-cell holes; each round turns the first block into 0 1 pairs, which come back as gliders that push the hole 3 cells left apiece, so the hole jumps around and the width grows like t^(1/3). Accelerated run: no halt in 3.94e21 steps.",
+ "decision": "open"
 }

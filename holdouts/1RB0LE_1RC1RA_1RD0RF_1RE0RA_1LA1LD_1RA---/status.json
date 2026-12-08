@@ -200,5 +200,6 @@
   ]
  },
  "summary": "Bouncer whose tape is a long list of counters (runs of a 3-cell word, separated by an extra 0); each sweep eats into the first counter and the far end of the list changes, like a queue; it halts only at A>0 0 1 1.",
- "family": "two-sided bouncer, a queue of counters in the word 100"
+ "family": "two-sided bouncer, a queue of counters in the word 100",
+ "decision": "open"
 }

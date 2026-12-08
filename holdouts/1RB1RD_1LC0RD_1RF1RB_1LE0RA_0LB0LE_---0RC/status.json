@@ -219,5 +219,6 @@
    }
   ]
  },
- "summary": "Provably (Lean, kernel) halts iff the orbit of an explicit map on C(k, a, b) = 0<sup>&infin;</sup> (10101)<sup>k</sup> C&gt; 0 1 0 1<sup>a</sup> 0 1<sup>b</sup> reaches a halting case; even blocks go n &#8614; 5n/2 + 1, odd blocks are divided by 6 in a digit recursion that halts only when it ends exactly; no halt in 1,000,000 rounds of the map. Deepest run so far: no halt in 10<sup>86,900</sup> steps (proved in Lean, checked accelerated simulator)."
+ "summary": "Provably (Lean, kernel) halts iff the orbit of an explicit map on C(k, a, b) = 0<sup>&infin;</sup> (10101)<sup>k</sup> C&gt; 0 1 0 1<sup>a</sup> 0 1<sup>b</sup> reaches a halting case; even blocks go n &#8614; 5n/2 + 1, odd blocks are divided by 6 in a digit recursion that halts only when it ends exactly; no halt in 1,000,000 rounds of the map. Deepest run so far: no halt in 10<sup>86,900</sup> steps (proved in Lean, checked accelerated simulator).",
+ "decision": "open"
 }

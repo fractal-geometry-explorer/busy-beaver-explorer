@@ -240,5 +240,6 @@
   ]
  },
  "family": "base-4 counter with epochs",
- "summary": "A counter whose overflows at the left end grow a block by 6 cells and come exactly 4D + 36 steps apart, while a marker walks through a run of single 1s; epochs end at 2.5·10^4, 4.9·10^5 and 7.8·10^9 without the block falling back. Accelerated run: no halt in 1.16e10 steps."
+ "summary": "A counter whose overflows at the left end grow a block by 6 cells and come exactly 4D + 36 steps apart, while a marker walks through a run of single 1s; epochs end at 2.5·10^4, 4.9·10^5 and 7.8·10^9 without the block falling back. Accelerated run: no halt in 1.16e10 steps.",
+ "decision": "open"
 }

@@ -201,5 +201,6 @@
   ]
  },
  "summary": "A two-way list of numbers (runs of 1s going right, gaps of 0s going left) with a binary-counter-like engine at the start cell; 40 event rules (A on cell 0) proved for all sizes cover 99.98% of 1.0·10^8 events in 3·10^9 steps; B> 0 1 1 (from it the machine halts) never occurs.",
- "family": "ones-runs and zero-gaps, two-way list"
+ "family": "ones-runs and zero-gaps, two-way list",
+ "decision": "open"
 }

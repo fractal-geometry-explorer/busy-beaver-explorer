@@ -202,5 +202,6 @@
   ]
  },
  "summary": "An irregular region of ones-runs (mostly 2, 6 and 10 long) that is rewritten by signals of every range, beside a tail of 10s that the head zigzags across once per tick; both grow linearly in the number of ticks. Accelerated run: no halt in 4.14e10 steps.",
- "family": "irregular region beside a growing block"
+ "family": "irregular region beside a growing block",
+ "decision": "open"
 }

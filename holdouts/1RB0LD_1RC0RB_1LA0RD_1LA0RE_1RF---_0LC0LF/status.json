@@ -217,5 +217,6 @@
   ]
  },
  "summary": "A binary counter (digits 1100/1110) left of a fixed cell (A on cell 22) gets 1 at every visit, while each visit crosses a fixed word to a hierarchical counter on the right; 31 rules proved cover 44.7% of the events; D never meets 11 (every halt passes through it, from the table) in 3·10^9 steps. Accelerated run: no halt in 2.37e10 steps.",
- "family": "two-ended counter, (10)^n left / 110 digits right"
+ "family": "two-ended counter, (10)^n left / 110 digits right",
+ "decision": "open"
 }

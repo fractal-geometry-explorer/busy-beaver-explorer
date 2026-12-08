@@ -167,5 +167,6 @@
   ]
  },
  "summary": "A multi-level counter on a 110 background: units t^13 D added while a reservoir drains, then levels of size 51, 241, 1191. Not decoded. Accelerated run: no halt in 3.07e12 steps.",
- "family": "nested multi-level counter (undecoded)"
+ "family": "nested multi-level counter (undecoded)",
+ "decision": "open"
 }

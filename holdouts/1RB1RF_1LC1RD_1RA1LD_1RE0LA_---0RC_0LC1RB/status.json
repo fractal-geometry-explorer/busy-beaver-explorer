@@ -208,5 +208,6 @@
    }
   ]
  },
- "summary": "Twin of 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (same tape step for step): a base-4 counter between blocks of pairs, every block a countdown timer. Halts only if D reads 0 0. Counter tapes with short blocks halt (Lean), so no closed defect set exists. Deepest run so far: no halt in 3.82&middot;10<sup>27,451</sup> steps (region-memo accelerator)."
+ "summary": "Twin of 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (same tape step for step): a base-4 counter between blocks of pairs, every block a countdown timer. Halts only if D reads 0 0. Counter tapes with short blocks halt (Lean), so no closed defect set exists. Deepest run so far: no halt in 3.82&middot;10<sup>27,451</sup> steps (region-memo accelerator).",
+ "decision": "open"
 }

@@ -259,5 +259,6 @@
   ]
  },
  "summary": "A list of digits 1^(4m+1) 0 with a big block at the right end that gains four 1s per period while the period doubles; the only near misses of the halt (F> 0 0 1) come right after visits to the left end.",
- "family": "blocks of 4m+1 ones, binary clock"
+ "family": "blocks of 4m+1 ones, binary clock",
+ "decision": "open"
 }

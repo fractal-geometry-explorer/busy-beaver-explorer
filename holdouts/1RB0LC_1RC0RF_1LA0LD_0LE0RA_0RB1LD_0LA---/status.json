@@ -163,5 +163,6 @@
   ]
  },
  "family": "alternating stretch cut by marker 1s",
- "summary": "The tape is an alternating stretch 1 0 1 0 … with one or two extra 1s (markers) in it; the markers move so that the stretch is cut in halves, thirds and back to one piece. Width ~ t^(1/3). Accelerated run: no halt in 1.09e22 steps."
+ "summary": "The tape is an alternating stretch 1 0 1 0 … with one or two extra 1s (markers) in it; the markers move so that the stretch is cut in halves, thirds and back to one piece. Width ~ t^(1/3). Accelerated run: no halt in 1.09e22 steps.",
+ "decision": "open"
 }

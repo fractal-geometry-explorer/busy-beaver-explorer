@@ -288,5 +288,6 @@
   ]
  },
  "summary": "A Collatz-like map n -> 3n/2 or 9n/8 with a second counter k in the tail word that moves by -2..+1 or is multiplied by 3/2; the map is proved in Lean for every n, and inside the region Z_k, n < 12k+12 (where a halt starts) Lean proves it halts in the pass iff k is odd and n = 12k+9, and its exits for k < 20 are closed in Lean (each of 2,502 starts halts or returns to the map), so halting is exactly the orbit of the extended map up to region starts with k >= 20; reaching the region needs k to catch up with n (orbit checked in Lean for 10^5 passes; probviously non-halting). Accelerated run: no halt in 1.23e23341 steps.",
- "family": "Two-level Collatz: n -> 3n/2 or 9n/8 with a tail counter k -> 3k/2"
+ "family": "Two-level Collatz: n -> 3n/2 or 9n/8 with a tail counter k -> 3k/2",
+ "decision": "open"
 }

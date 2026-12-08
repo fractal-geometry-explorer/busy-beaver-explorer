@@ -240,5 +240,6 @@
    }
   ]
  },
- "summary": "A binary counter with four-valued digits on a periodic background (the reading of its same-table sister 1RB---_0RC1RA_...), plus a short left part changed only by carries off the top. Halts only if D reads 1 1. Shape screen: no halt in 4,400 scrambled or random counter tapes, so the open part looks like the left end alone; no closed set found. No halt in 10^11 steps; accelerated run: no halt in 2.17e13 steps."
+ "summary": "A binary counter with four-valued digits on a periodic background (the reading of its same-table sister 1RB---_0RC1RA_...), plus a short left part changed only by carries off the top. Halts only if D reads 1 1. Shape screen: no halt in 4,400 scrambled or random counter tapes, so the open part looks like the left end alone; no closed set found. No halt in 10^11 steps; accelerated run: no halt in 2.17e13 steps.",
+ "decision": "open"
 }

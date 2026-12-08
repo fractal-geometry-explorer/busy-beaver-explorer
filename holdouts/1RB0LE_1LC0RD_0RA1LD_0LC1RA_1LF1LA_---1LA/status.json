@@ -257,5 +257,6 @@
   ]
  },
  "family": "4/3 Bell with a draining second counter (lottery)",
- "summary": "A 4/3 map on a run of 1s whose tail list holds a second counter that drains the main one: it halts exactly if that counter reaches four times the main run, which needs an astronomically long streak of m mod 3 ≠ 1; probviously non-halting, and no regular invariant can prove it. Deepest run so far: no halt in 1.13&middot;10<sup>113,280</sup> steps (region-memo accelerator)."
+ "summary": "A 4/3 map on a run of 1s whose tail list holds a second counter that drains the main one: it halts exactly if that counter reaches four times the main run, which needs an astronomically long streak of m mod 3 ≠ 1; probviously non-halting, and no regular invariant can prove it. Deepest run so far: no halt in 1.13&middot;10<sup>113,280</sup> steps (region-memo accelerator).",
+ "decision": "open"
 }

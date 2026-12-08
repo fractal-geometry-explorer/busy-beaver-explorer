@@ -322,5 +322,6 @@
   ]
  },
  "family": "doubling between an alternating and a solid block",
- "summary": "Its tape switches between two solid blocks and an alternating-then-solid pair; at the left end the alternating block about doubles at the expense of the solid one. Deepest run so far: no halt in 1.5&middot;10<sup>32</sup> steps."
+ "summary": "Its tape switches between two solid blocks and an alternating-then-solid pair; at the left end the alternating block about doubles at the expense of the solid one. Deepest run so far: no halt in 1.5&middot;10<sup>32</sup> steps.",
+ "decision": "open"
 }

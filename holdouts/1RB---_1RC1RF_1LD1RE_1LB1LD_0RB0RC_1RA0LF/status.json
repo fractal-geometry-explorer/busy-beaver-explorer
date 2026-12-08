@@ -259,5 +259,6 @@
   ]
  },
  "summary": "A clock at the right end: at each visit the block 1^(1+4k) has grown by 4 and the word beside it has gone through 2^k applications of one map P (one trip of the head) — proved in Lean for every k whenever the 2^k trips all return, on the mirror image of the machine. Between clock phases a second clock runs one block further in. Exact accelerated run to 2.39·10<sup>248</sup> steps, no halt; halting needs B&gt; 1 0 1.",
- "family": "clock and word map (block grows by 4, right end)"
+ "family": "clock and word map (block grows by 4, right end)",
+ "decision": "open"
 }

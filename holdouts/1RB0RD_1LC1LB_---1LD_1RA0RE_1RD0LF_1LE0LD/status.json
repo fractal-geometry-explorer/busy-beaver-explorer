@@ -202,5 +202,6 @@
   ]
  },
  "family": "array of (10)-counters behind a growing (10) run",
- "summary": "A long run of 10 pairs on the left grows steadily; behind it the tape is a word of 10-pair counters separated by two kinds of markers, 1^2 0 and 1 0^2, rewritten by sweeps. Accelerated run: no halt in 4.60e9 steps."
+ "summary": "A long run of 10 pairs on the left grows steadily; behind it the tape is a word of 10-pair counters separated by two kinds of markers, 1^2 0 and 1 0^2, rewritten by sweeps. Accelerated run: no halt in 4.60e9 steps.",
+ "decision": "open"
 }

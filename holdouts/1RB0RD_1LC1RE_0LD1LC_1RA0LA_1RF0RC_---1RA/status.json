@@ -179,5 +179,6 @@
   ]
  },
  "family": "counter of 1^4 blocks (left end)",
- "summary": "Two binary counters at a hub (left counts down, right counts up; counting rules proved in Lean); accelerated run to 1.16·10^10 steps, no halt; overflows not decoded. Accelerated run: no halt in 1.98e10 steps."
+ "summary": "Two binary counters at a hub (left counts down, right counts up; counting rules proved in Lean); accelerated run to 1.16·10^10 steps, no halt; overflows not decoded. Accelerated run: no halt in 1.98e10 steps.",
+ "decision": "open"
 }

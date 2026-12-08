@@ -187,5 +187,6 @@
   ]
  },
  "summary": "The head bounces between a turning point and the right end; each round trip rewrites only a small window (median about 30 cells) at the turning point, leaves everything to its left untouched and carries everything to its right two cells further, unchanged. Open. Accelerated run: no halt in 6.77e9 steps.",
- "family": "small active window between an untouched archive and a rigidly translated stream (F08)"
+ "family": "small active window between an untouched archive and a rigidly translated stream (F08)",
+ "decision": "open"
 }

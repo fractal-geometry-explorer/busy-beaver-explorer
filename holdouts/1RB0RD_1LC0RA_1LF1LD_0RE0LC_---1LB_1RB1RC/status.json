@@ -261,5 +261,6 @@
  "reduced": {
   "problem": "the event system <code>evstep</code> (a counter of binary digits ticked once per sweep by a three-state carry automaton, with four kinds of end event when the carry runs off the last digit) reaches a halting end event from a wall of 10 pairs and the digits <code>X0</code>",
   "where": "<code>blank_halts_iff_events</code>, <code>lean/Ends.lean</code>"
- }
+ },
+ "decision": "open"
 }

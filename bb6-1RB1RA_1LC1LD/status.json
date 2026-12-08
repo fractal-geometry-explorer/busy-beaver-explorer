@@ -235,5 +235,6 @@
     "python3 bb6-1RB1RA_1LC1LD/py/blocks.py residues 8256 18 27 54 81 162   # residues of the last two blocks on the run against the halting starts (minutes)",
     "cd tools/py && python3 -m bbtools.invariants 1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB 12",
     "cd tools/py && python3 -m bbtools.ctl 1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB 3"
-  ]
+  ],
+  "decision": "open"
 }

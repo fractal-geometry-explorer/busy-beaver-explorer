@@ -330,5 +330,6 @@
   ]
  },
  "summary": "A particle system on the background (1110)^n: walls drift left and become runners at the left end, the head shuttles between the left end and the first runner, runners pass walls and merge in pairs into new walls; a halt needs three 0s in a row inside the tape, never seen in 1.2·10^11 steps. Accelerated run: no halt in 2.15e10 steps.",
- "family": "particle system on a period-4 background: drifting walls, runners, merges"
+ "family": "particle system on a period-4 background: drifting walls, runners, merges",
+ "decision": "open"
 }

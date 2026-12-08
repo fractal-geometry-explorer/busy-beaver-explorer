@@ -173,5 +173,6 @@
    }
   ]
  },
- "summary": "A rewriting system on the left end of a word of blocks a^n, x^n (a = 10, x = 1000) with a slow counter y^K at the right; each sweep turns one x into three a. Basic rules proved in Lean; the nested map not yet found."
+ "summary": "A rewriting system on the left end of a word of blocks a^n, x^n (a = 10, x = 1000) with a slow counter y^K at the right; each sweep turns one x into three a. Basic rules proved in Lean; the nested map not yet found.",
+ "decision": "open"
 }

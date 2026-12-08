@@ -164,5 +164,6 @@
   ]
  },
  "family": "nested blocks growing at rates 1 : 4 : 16 : ...",
- "summary": "Right of the start the tape is a row of blocks of the word 101011, each about four times the one before, all growing in step; from time to time a new smallest block appears. Only partly analysed; open."
+ "summary": "Right of the start the tape is a row of blocks of the word 101011, each about four times the one before, all growing in step; from time to time a new smallest block appears. Only partly analysed; open.",
+ "decision": "open"
 }

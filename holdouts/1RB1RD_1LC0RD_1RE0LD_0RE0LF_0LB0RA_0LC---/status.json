@@ -252,5 +252,6 @@
   ]
  },
  "family": "Binary counter fed by a work zone (1RB1R?_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- twins)",
- "summary": "Twin 2a: three counters, one inside the next: a proved binary counter at the left end, a middle binary counter whose carry rules are proved in Lean, and a tail that is a base-3 counter in 3-cell digits with holes, which each count of the middle counter increments (a read is proved in Lean); open."
+ "summary": "Twin 2a: three counters, one inside the next: a proved binary counter at the left end, a middle binary counter whose carry rules are proved in Lean, and a tail that is a base-3 counter in 3-cell digits with holes, which each count of the middle counter increments (a read is proved in Lean); open.",
+ "decision": "open"
 }

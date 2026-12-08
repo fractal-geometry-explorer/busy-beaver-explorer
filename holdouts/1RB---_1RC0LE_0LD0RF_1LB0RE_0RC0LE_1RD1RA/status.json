@@ -244,5 +244,6 @@
     ]
   },
   "summary": "Base 2 and base 3: one engine (D on cell 75) adds 3 to a binary counter on its left and 1 to a base-3 counter on its right every 4 visits; 7 rules proved for all sizes cover 97.9% of 9.2·10^7 events (99.8% with 176 mined ones); C meets 11 only at left-end visits.",
-  "family": "two-ended counter, (10)^n left / 110 digits right"
+  "family": "two-ended counter, (10)^n left / 110 digits right",
+  "decision": "open"
 }

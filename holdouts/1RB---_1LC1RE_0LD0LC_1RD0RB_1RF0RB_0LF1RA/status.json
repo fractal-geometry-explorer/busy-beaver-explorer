@@ -200,5 +200,6 @@
   ]
  },
  "summary": "A separator counter like its relative 1RB---_1RC0RD_... (one transition differs): two binary counters, event rule proved in Lean for every size, so it can only halt at an overflow; overflow rule unknown, exact accelerated run through the third overflow (step 1.649·10^12) without a halt. Accelerated run: no halt in 1.06e10 steps.",
- "family": "separator counter"
+ "family": "separator counter",
+ "decision": "open"
 }

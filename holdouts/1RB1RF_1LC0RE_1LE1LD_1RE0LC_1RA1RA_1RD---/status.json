@@ -170,5 +170,6 @@
   ]
  },
  "family": "two-level block counter (fast tail of 2s, walker in a list of 5s, rebuilds)",
- "summary": "A two-level counter: blocks of 2 at the right end grow by one per round in doubling time while an 11 walks left through a list of 5s; rebuilt at 2e5, 1.1e7, 1.8e8 steps; open. Accelerated run: no halt in 1.27e10 steps."
+ "summary": "A two-level counter: blocks of 2 at the right end grow by one per round in doubling time while an 11 walks left through a list of 5s; rebuilt at 2e5, 1.1e7, 1.8e8 steps; open. Accelerated run: no halt in 1.27e10 steps.",
+ "decision": "open"
 }

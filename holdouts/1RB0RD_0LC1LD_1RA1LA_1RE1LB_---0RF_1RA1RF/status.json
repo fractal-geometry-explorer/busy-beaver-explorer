@@ -182,5 +182,6 @@
   ]
  },
  "family": "two-ended sweeper over an irregular block word",
- "summary": "The head sweeps the whole tape back and forth; the tape is an irregular word of short blocks of 1s separated by single 0s, rewritten at both ends, and it grows like the square root of the step count."
+ "summary": "The head sweeps the whole tape back and forth; the tape is an irregular word of short blocks of 1s separated by single 0s, rewritten at both ends, and it grows like the square root of the step count.",
+ "decision": "open"
 }

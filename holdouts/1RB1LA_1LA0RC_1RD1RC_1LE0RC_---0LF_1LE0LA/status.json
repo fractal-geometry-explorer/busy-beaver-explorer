@@ -206,5 +206,6 @@
   ]
  },
  "family": "chain of solid blocks, the last one halved again and again",
- "summary": "The tape is a chain of long solid blocks separated by single 0s, with an alternating tail; the last block is halved over and over, each half moving into the block before it, and the chain is rebuilt when it runs out."
+ "summary": "The tape is a chain of long solid blocks separated by single 0s, with an alternating tail; the last block is halved over and over, each half moving into the block before it, and the chain is rebuilt when it runs out.",
+ "decision": "open"
 }

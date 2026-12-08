@@ -178,5 +178,6 @@
   ]
  },
  "family": "three-counter transfer machine in growing phases",
- "summary": "Tape of 10s and 110s holding three counters; in long phases one counter is drained into the other two at fixed rates (+6, +1, −2 per cycle), and each phase sets up the next about 3.9 times larger. Accelerated run: no halt in 6.91e21 steps."
+ "summary": "Tape of 10s and 110s holding three counters; in long phases one counter is drained into the other two at fixed rates (+6, +1, −2 per cycle), and each phase sets up the next about 3.9 times larger. Accelerated run: no halt in 6.91e21 steps.",
+ "decision": "open"
 }

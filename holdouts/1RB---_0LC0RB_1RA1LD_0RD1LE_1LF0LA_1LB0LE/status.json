@@ -310,5 +310,6 @@
   ]
  },
  "summary": "Moves numbers between binary counters (digits 1000/1100 counting down, 1100/1110 counting up) one unit per engine visit, in nested loops one level deeper each epoch (family X, reference).",
- "family": "G11-X nested counter transfers (1RB---_0LC0RB)"
+ "family": "G11-X nested counter transfers (1RB---_0LC0RB)",
+ "decision": "open"
 }

@@ -254,5 +254,6 @@
   ]
  },
  "summary": "Sweeps back and forth, each sweep rewriting the whole tape into its other form (011 to 100, 10 to 11, a period-12 word to its partner); a period-3 zone at the left end, then a few huge blocks of longer words (12, 15, 30 cells) that are built up and eaten in turn, and a short tail on the right; a halt needs a rightward sweep to meet 0001.",
- "family": "sweeping transducer: a sweep rewrites the tape into a second form and the next sweep rewrites it back"
+ "family": "sweeping transducer: a sweep rewrites the tape into a second form and the next sweep rewrites it back",
+ "decision": "open"
 }

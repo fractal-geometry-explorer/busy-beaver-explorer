@@ -169,5 +169,6 @@
   ]
  },
  "family": "two-level counter on odd blocks (fast tail, leftward carry, full rewrites)",
- "summary": "Same table as 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 2.72·10<sup>177</sup> steps, no halt. A halt can only come at a phase end."
+ "summary": "Same table as 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 2.72·10<sup>177</sup> steps, no halt. A halt can only come at a phase end.",
+ "decision": "open"
 }

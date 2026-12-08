@@ -306,5 +306,6 @@
   ]
  },
  "summary": "Counts n twice, as 3n in binary on the left and n in base 3 on the right (proved event rules for all sizes); each left overflow shifts the layout and piles junk into the base-3 side, and it halts only if a reset sweep finds 111. An exact overflow-to-overflow accelerator finds no halt in 3.02e119 steps (704 close calls, all 1 1 0).",
- "family": "G11-T base 2 and base 3 (1RB0LD_0LC0RE)"
+ "family": "G11-T base 2 and base 3 (1RB0LD_0LC0RE)",
+ "decision": "open"
 }

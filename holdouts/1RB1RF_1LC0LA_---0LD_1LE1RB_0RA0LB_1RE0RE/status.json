@@ -160,5 +160,6 @@
    }
   ]
  },
- "summary": "In 6-cell blocks the tape is the periodic word 110100 with a few phase defects; sweeps move them, and over each phase the largest block grows by about 4/3. 50 cycle rules proved in Lean; no halt in 9*10^11 steps. Large-scale map not found. Accelerated run: no halt in 1.31e1047 steps."
+ "summary": "In 6-cell blocks the tape is the periodic word 110100 with a few phase defects; sweeps move them, and over each phase the largest block grows by about 4/3. 50 cycle rules proved in Lean; no halt in 9*10^11 steps. Large-scale map not found. Accelerated run: no halt in 1.31e1047 steps.",
+ "decision": "open"
 }

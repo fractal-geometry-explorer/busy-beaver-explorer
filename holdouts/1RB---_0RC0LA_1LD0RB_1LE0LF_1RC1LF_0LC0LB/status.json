@@ -211,5 +211,6 @@
   ]
  },
  "summary": "One ternary counter at the bouncing end (rule proved in Lean for any carry); each digit loses 2 blocks per 9 counts, so digits run out and collapse; exact runs pass the forecast collapses (1.1&times;10<sup>32</sup>) and no halt is known to 4.29&times;10<sup>179</sup> steps.",
- "family": "Nested ternary counter (segments drained at rates 2*3^j, mirrored pair)"
+ "family": "Nested ternary counter (segments drained at rates 2*3^j, mirrored pair)",
+ "decision": "open"
 }

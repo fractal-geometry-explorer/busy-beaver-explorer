@@ -216,5 +216,6 @@
   ]
  },
  "family": "Bursts of left visits (1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_ family)",
- "summary": "Family 3 (3a): 3a is 3b with two extra steps at each F0 (as long as F reads a 0 only after a 1, true in every run); right end grows ×4 per cell within bursts, left visits in bursts at irregular times. Not understood; open. Accelerated run: no halt in 3.09e10 steps."
+ "summary": "Family 3 (3a): 3a is 3b with two extra steps at each F0 (as long as F reads a 0 only after a 1, true in every run); right end grows ×4 per cell within bursts, left visits in bursts at irregular times. Not understood; open. Accelerated run: no halt in 3.09e10 steps.",
+ "decision": "open"
 }

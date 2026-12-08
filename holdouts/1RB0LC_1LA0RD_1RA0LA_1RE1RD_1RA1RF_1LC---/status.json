@@ -303,5 +303,6 @@
   ]
  },
  "summary": "A nested ternary counter: the tape is a list of segments of 111-blocks drained by 3<sup>j</sup> per event; segments run out one after another (collapses), and after each the counter settles into a new regime of the same kind. Exact runs pass collapses at 2.5&times;10<sup>18</sup>, 2.06&times;10<sup>35</sup>, 2.58&times;10<sup>54</sup> and 2.8&ndash;3.0&times;10<sup>54</sup> steps without halting 4.8&times;10<sup>54</sup> and about 87 more middle collapses, and reach 6.1&times;10<sup>135</sup>. Deepest run so far: no halt in 4.96&middot;10<sup>137</sup> steps (21 November 2026).",
- "family": "Nested ternary counter with an exact regime law (segments drained by 3^j per event)"
+ "family": "Nested ternary counter with an exact regime law (segments drained by 3^j per event)",
+ "decision": "open"
 }

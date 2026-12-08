@@ -184,5 +184,6 @@
   ]
  },
  "summary": "A growing list of frozen blocks: the last block of the tape grows by a factor of about 1.4 per sweep while the earlier blocks stay fixed, and from time to time a new level with a new word starts; the map and halting condition are not yet known. Accelerated run: no halt in 6.93e22 steps.",
- "family": "List of frozen blocks with a last block growing by about 1.4 per sweep"
+ "family": "List of frozen blocks with a last block growing by about 1.4 per sweep",
+ "decision": "open"
 }

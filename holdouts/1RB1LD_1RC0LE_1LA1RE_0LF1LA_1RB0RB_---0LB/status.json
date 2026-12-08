@@ -268,5 +268,6 @@
   ]
  },
  "summary": "A binary counter made of 011 and 111 blocks, proved in Lean to be a chain of two-state transducers, grows by 1.236 per bit into 512 zero bits. When a carry first leaves its top (about 10^99 steps) the machine halts or starts a far longer era, decided by one number; for reserves up to 213 bits, 47% halt.",
- "family": "counter beside a growing block"
+ "family": "counter beside a growing block",
+ "decision": "open"
 }

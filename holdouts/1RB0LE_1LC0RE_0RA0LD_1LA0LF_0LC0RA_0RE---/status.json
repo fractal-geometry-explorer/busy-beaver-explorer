@@ -213,5 +213,6 @@
   ]
  },
  "family": "F02 engine with a different D1/F path: counters behind a growing middle",
- "summary": "A cascade of counters: a base-3 counter at the left end and binary counters at the right (both proved in Lean for every size), with an undecoded middle that grows about 15 cells per tenfold time."
+ "summary": "A cascade of counters: a base-3 counter at the left end and binary counters at the right (both proved in Lean for every size), with an undecoded middle that grows about 15 cells per tenfold time.",
+ "decision": "open"
 }

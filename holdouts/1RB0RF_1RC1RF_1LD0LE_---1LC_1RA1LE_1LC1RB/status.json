@@ -280,5 +280,6 @@
   ]
  },
  "summary": "One block of n ones; each pass maps n to about n(1+2^-(j+1)), j the 2-adic valuation of n+2, and it halts iff n+2 is ever a power of two. Doucette family (Lean): D -> D + a + v + 2. Deepest run so far: no halt in 1.55&middot;10<sup>86,030</sup> steps (region-memo accelerator).",
- "family": "Collatz-like map on one block length (2-adic halving bouncer)"
+ "family": "Collatz-like map on one block length (2-adic halving bouncer)",
+ "decision": "open"
 }

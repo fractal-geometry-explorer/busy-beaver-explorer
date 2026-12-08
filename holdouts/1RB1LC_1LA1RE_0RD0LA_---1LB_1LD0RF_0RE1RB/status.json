@@ -261,5 +261,6 @@
   ]
  },
  "family": "binary counter moving a marker through a word",
- "summary": "Two binary counters fed by one clock: L (the z zero digits at the left) and R (bits in fixed slots of the word W); each overflow of L adds 2^z to R, and when R overflows the word is rebuilt. A halt needs the right sweep to reach the end of the tape in F (Lean: last block of length 1 mod 3). Open; Lean (certificate checker, native_decide): no halt in 1.2·10^70 steps; the end never reached in F in the run to 1.6·10^45."
+ "summary": "Two binary counters fed by one clock: L (the z zero digits at the left) and R (bits in fixed slots of the word W); each overflow of L adds 2^z to R, and when R overflows the word is rebuilt. A halt needs the right sweep to reach the end of the tape in F (Lean: last block of length 1 mod 3). Open; Lean (certificate checker, native_decide): no halt in 1.2·10^70 steps; the end never reached in F in the run to 1.6·10^45.",
+ "decision": "open"
 }

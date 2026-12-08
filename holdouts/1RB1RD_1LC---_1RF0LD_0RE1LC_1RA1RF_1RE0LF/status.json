@@ -185,5 +185,6 @@
   ]
  },
  "family": "chaotic tape of 110 and 1111 words",
- "summary": "Rewrites a tape of 110 and 1111 words in an irregular way; grows about 100 cells per tenfold time. Accelerated run: no halt in 9.33e9 steps."
+ "summary": "Rewrites a tape of 110 and 1111 words in an irregular way; grows about 100 cells per tenfold time. Accelerated run: no halt in 9.33e9 steps.",
+ "decision": "open"
 }

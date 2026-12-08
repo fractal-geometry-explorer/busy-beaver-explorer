@@ -169,5 +169,6 @@
   ]
  },
  "family": "two-level block counter (fast tail, walkers in a list of 1-mod-4 blocks, rebuilds)",
- "summary": "Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.27·10<sup>139</sup> steps, no halt. A halt can only come at a phase end. Accelerated run: no halt in 1.70e10 steps."
+ "summary": "Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.27·10<sup>139</sup> steps, no halt. A halt can only come at a phase end. Accelerated run: no halt in 1.70e10 steps.",
+ "decision": "open"
 }
