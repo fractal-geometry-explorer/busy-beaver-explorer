@@ -1,7 +1,7 @@
 # 1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---
 
-bbchallenge id 162730, a BB(6) holdout (group G06). **Family: nested multi-level counter on a `110` background (not
-decoded).**
+bbchallenge id 162730, a BB(6) holdout (group G06). **Family: nested multi-level counter on a `110` background (decoded,
+not reduced; see "Level rules").**
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -37,14 +37,119 @@ With t = `110` and the defect D = `0 t^2 1 0 1 0`, the tape is a list of units `
 
 ## Status
 
-Open, not reduced. No halt to 2·10¹⁰ steps (`c/reservoir.c`, width 333,559); Lean (`lean/Blank.lean`): no halt in
+Open. Decoded on 8 December 2026 ("Level rules" below); not reduced. No halt to 2·10¹⁰ steps (`c/reservoir.c`, width 333,559); Lean (`lean/Blank.lean`): no halt in
 10⁷ steps.
 
 ## For later
 
-* Level 1 as a symtm rule (one unit added, six t spent), then the transition between levels: how a unit of size s
-  becomes the reservoir and the next unit size (13 -> 51 -> 241 -> 1191) and count are produced, and whether that
-  transition can reach F reading 1. A run-length (macro) simulator over t, u and D would show many more levels.
+See "Next" at the end of "Level rules".
+
+## Level rules (8 December 2026)
+
+Decoded: the counter is a system of particles in a sea of t = `110`, with fifteen round rules proved in Lean for
+every value of their parameters (`lean/Rules.lean`, kernel-checked). Whether it halts is still open: what is missing
+is the full list of what a marker does when it runs into a frozen wall (the first merge rules are below), and a proof
+that the round rules hold with any number of defects in the active region, not only one.
+
+**Snapshots and rounds.** A snapshot is the tape at a moment when the head, in E, stands on the blank cell right of
+it (`E> 0^inf`). The head sweeps left and back once between two snapshots: that is a round. Written with t = `110`
+and the defect D = `0 t^2 1 0 1 0`, a snapshot is made of four kinds of objects:
+
+* **defects** D, separating runs of t;
+* a **marker**, one cell between two runs, `t^a 1 t^b` or `t^a 0 t^b`;
+* the **generator** at the left end, in one of six forms (`1 0 t 1 0 1 0`, `1 0 t^6 1 0 1 0`, `1 0 t^3 1 0 t^2 D`,
+  `1 0 t 1 0 t^6 D`, `t^10 D`, `1 0 t^12 D`), one per round;
+* the **right end**.
+
+The sweeps turn at the **wall**, which is the rightmost marker, or the generator when there is no marker. Nothing left
+of the wall is visited: it is frozen. Right of the wall, the defects are active, and the last run, between the last
+active D and the end, is the **reservoir** c.
+
+**Round rules** (`lean/Rules.lean`; each theorem is one statement about every value of the variables and every tape
+L on the left):
+
+| rule | from | to | rounds |
+|---|---|---|---|
+| `drift_one` | `L t^(a+1) 1 t^b D t^(c+2)` | `L t^(a+1) 0 t^(b+2) D t^(c+1)` | 1 |
+| `drift_zero` | `L t^(a+1) 0 t^b D t^(c+2)` | `L t^a 1 t^(b+3) D t^(c+1)` | 1 |
+| `drift_one_nod` | `L t^(a+1) 1 t^b` | `L t^(a+1) 0 t^(b+1)` | 1 |
+| `drift_zero_nod` | `L t^(a+1) 0 t^b` | `L t^a 1 t^(b+2)` | 1 |
+| `generator` | `1 0 t 1 0 1 0 t^(x+12) D t^(c+12)` | `1 0 t 1 0 1 0 t^13 D t^(x+12) D t^(c+6)` | 6 |
+| `passage` | `L t^(y+8) D 0 t^(b+10) D t^(c+18)` | `L t^y 0 t^18 D t^(b+18) D t^(c+9)` | 9 |
+| `passage_nod` | `L t^(y+8) D 0 t^(b+10)` | `L t^y 0 t^18 D t^(b+9)` | 9 |
+| `birth_zero` | `L t^(a+1) 0 t^b D t^(z+4) D` | `L t^a 0 t^(b+5) D t^(z+4) 0 t^2` | 1 |
+| `birth_one` | `L t^(a+1) 1 t^b D t^(z+4) D` | `L t^a 1 t^(b+5) D t^(z+4) 0 t^2` | 1 |
+| `merge_one_one` | `L t^(a+1) 1 1 t^b D t^(c+2)` | `L t^(a+1) 1 0 t^(b+2) D t^(c+1)` | 1 |
+| `merge_zero_one` | `L t^(a+1) 0 1 t^b D t^(c+2)` | `L t^(a+1) 0 0 t^(b+2) D t^(c+1)` | 1 |
+| `merge_zero_zero` | `L t^(a+1) 0 0 t^b D t^(c+2)` | `L t^(a+1) 1 0 t^(b+2) D t^(c+1)` | 1 |
+| `fast` | `L t^(a+2) 1 0 t^b D t^(c+2)` | `L t^a 1 0 t^(b+4) D t^(c+1)` | 1 |
+| `fast_end_odd` | `L t^y D t 1 0 t^b D t^(c+4)` | `L t^y 0 t^(b+9) D t^(c+2)` | 2 |
+| `fast_end_even` | `L t^y D 1 0 t^(b+8) D t^(c+8)` | `L t^y 0 0 t^8 D t^(b+8) D t^(c+4)` | 4 |
+
+Read as motion, in cells per round: every active D moves right by 6 (2 t), the end by 3, so the reservoir shrinks by
+one t per round; the marker moves left by 1.5, eating the frozen run on its left one t every two rounds.
+
+* **Passage.** When the marker reaches a frozen D, it takes 9 rounds to cross it. The D comes out on the right as an
+  active D, 18 t from the marker, and the marker goes on 8 t inside the next frozen run.
+* **Birth.** When the reservoir is empty, the last active D turns into a new marker `0 t^2` at the end. The head now
+  turns there, so the old wall (after two more steps in that round) and everything left of it freeze. The new marker
+  starts eating back to the left.
+* **Merge.** A marker that reaches a frozen marker (in either phase) becomes the **fast marker** `1 0`, which eats
+  2 t per round (`merge_*`, `fast`). When the fast marker reaches the frozen D at the end of its run, the parity of
+  the run decides: with one t left the D is destroyed and a slow marker goes on (`fast_end_odd`); with none left the
+  D comes out on the right, active, and the wall is again a merge `0 0` (`fast_end_even`). Not yet written as rules:
+  a marker reaching the generator (it restarts in the form `1 0 t^x D` with a long first unit, x = 137, 30, ...) or a
+  frozen passage. The runs show 48 distinct wall shapes in the first 2·10^13 steps.
+
+**What the counter computes** (from the rules; the step counts are exact in `py/levels/levelsim.py`):
+
+* A frozen run y that the marker crosses completely comes out as an active run of **5y − 14**, after 2y − 7 rounds
+  (18 + 5(y − 8) from `passage` and the drift, plus 8 at the next passage).
+* The generator makes units of 13, so the unit sizes of the levels are 13, 51, 241, 1191, 5941, 29691, ...,
+  s_k = (19·5^k + 7)/2. A run left partly eaten by a frozen marker starts a side family: 44 → 206.
+* **Budget.** A marker born next to a run z empties it in 2z rounds, then crosses the D on its left: from there the
+  reservoir is 3z + 1 (all 6 births up to 2·10^8 steps). Every round costs one t of reservoir: 2y − 7 per run crossed,
+  6 per unit the generator makes. When it reaches 0 a new marker is born; when the marker reaches the wall it merges.
+
+So each level is a countdown whose budget is three times a run of the level above it, and whose output is runs five
+times longer: a stack of nested countdowns. At step 1.4·10^10 the tape reads
+
+`1 0 t 1 0 t^6 D [t^13 D]x80 t^44 D [t^51 D]x43 t^43 1 0 t 1 0 t^14 D t^218 1 t^91 D [t^1191 D]x13 t^487 1 t^3496 D
+[t^5941 D]x3 t^8362 D t^7 1 t^48721`
+
+with four frozen walls (a generator, a passage, two markers), the active wall `t^7 1` and a reservoir of 48,721.
+
+**The shape of a halt.** F is entered only from E reading 1, E only from C reading 1, and C moving right only from B
+reading 0. So the machine halts exactly when B reads a 0 followed by `1 1 1` (`halt_shape`). In a snapshot `1 1 1`
+occurs only at a marker cell 1 (`t^a 1 t^b`, rarely `t^a 1 1 t^b`; every snapshot up to 2·10^10 steps). In the first 3·10^9 steps E reads a 1 278,895 times (each a step from a halt);
+every time the cell after it is 0, in 14 different neighbourhoods.
+
+**Perturbations.** Halts are not easy to provoke. From every distinct local shape of the real run (239 shapes, up
+to 10^9 steps), setting the reservoir to each value 0 to 30 and running 80 rounds gives no halt (7,161 runs). Setting
+each of the last eight numbers of a snapshot (runs of t, the `t^2` inside a D included) in turn to 0 to 15 and
+running 60 rounds gives no halt either (216 shapes up to 2·10^8 steps, 26,352 runs). So the halting question is about the merges and
+the many-defect rounds, not about where the countdowns happen to end.
+
+**Exact accelerated run.** `py/levels/levelsim.py` runs the machine with the run-length simulator and jumps over
+repeated rounds (drift, generator cycles, a marker crossing a group of equal runs). Its tape and step count are
+identical to plain C simulation (`c/atround.c`) at 10 checkpoints up to round 150,000, step 4.7·10^10
+(`validate.py`). In 10 minutes it runs 4,808,736 rounds, 9.7·10^13 steps, without a halt; the tape then holds
+262,182 units of 13, 11,435 of 51, 80 of 241, 43 of 1191 and 14 of 29,691. A group of equal runs keeps its count
+when the marker promotes it: the 80 units of 13 and the 43 of 51 at step 10^9 are the 80 of 241 and the 43 of 1191
+here.
+
+```sh
+cd holdouts/1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/py/levels
+gcc -O2 -o atround ../../c/atround.c && python3 validate.py 1000 5000 10000 20000 40000 60000 80000 97000 120000 150000
+python3 levelsim.py 1e300 600
+python3 perturb.py res 1e9 30 80
+python3 ../rules.py > ../../lean/Rules.lean     # regenerate the Lean rules (symtm)
+```
+
+**Next.** (1) The merges as rules: list the frozen wall forms (every wall form, frozen at a birth) and prove what an
+arriving marker does with each. (2) The round with any number of active defects: in Lean, an induction over the list
+of runs, from a one-unit crossing lemma for each sweep. (3) With both, the reachable wall forms are a finite set of
+templates, and if no template reaches `B> 0 1 1 1`, that is a non-halting proof.
 
 ## Accelerated run (13 November 2026)
 
@@ -65,6 +170,7 @@ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB
 . /etc/profile.d/lean.sh && holdouts/1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/lean/check.sh
 gcc -O2 -o reservoir holdouts/1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/c/reservoir.c && ./reservoir 20000000000
 python3 holdouts/1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/py/level1.py
+(cd holdouts/1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/py/levels && gcc -O2 -o atround ../../c/atround.c && python3 validate.py 1000 20000 150000)
 ```
 
 <!-- related machines: written by holdouts/related.py -->

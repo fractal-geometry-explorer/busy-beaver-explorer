@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "structure",
+ "title": "The nested multi-level counter decoded: drifting defects, a marker, runs that grow to 5y - 14",
+ "text": "Seen once per sweep, 1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB--- is a particle system in a sea of 110: defects drift right 6 cells per sweep, a marker eats frozen runs leftwards, a generator at the left end makes units of 13, and a new marker is born when the last run (the reservoir) is empty. A frozen run y crossed by the marker becomes 5y - 14, so the levels are 13, 51, 241, 1191, 5941, ...; a marker born next to a run z gets a budget of 3z + 1. Fifteen round rules (drift, generator, passage, birth, and the first merges: a marker meeting a frozen marker becomes a fast marker that eats two t per round) are proved in Lean for every value of their parameters, and the machine halts exactly when B reads 0 before 1 1 1. An exact accelerated run reaches 9.7e13 steps without a halt. Still open: the rest of the merges (a marker reaching the generator or a frozen passage), and the rounds with many defects in Lean.",
+ "rests": "kernel (the round rules); trusted computation (the accelerated run and the budget law)",
+ "machines": [
+  "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---"
+ ]
+}
