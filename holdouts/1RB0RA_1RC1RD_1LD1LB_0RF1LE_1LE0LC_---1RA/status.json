@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The head sweeps the whole tape. To the left the tape is long domains of <code>01</code> (written <code>0111</code> after a rightward sweep), separated by the defect <code>1010 111</code>; to the right a long period-10 comb, then a short periodic tail. The leftward sweeps over all of these are proved shift rules; how the domains and the comb change has not been found. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer over 01 domains and a period-10 comb; a halt needs D> 0 0, and every run of 0s has length 1 mod 3 (DeepMind's pair-stack invariant), but how the domains and the comb change is not known.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'Shift rules of the sweeps', 'Domains of 01 and a comb' and the next step (mod-3 invariant).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

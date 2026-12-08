@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Sampled with the head in C at the left end, the tape is <code>a^n S b^k</code> (a = 1101010, b = 10) and each sweep takes n &rarr; n+1, k &rarr; k&minus;1; when k runs out a long reorganization rebuilds S and k (observed between steps 7.5&middot;10<sup>4</sup> and 8.2&middot;10<sup>6</sup>, and between 1.97&middot;10<sup>7</sup> and 6.48&middot;10<sup>8</sup>). The machine halts only from <code>C&gt; 1 0 1 1</code> (Lean); in 10<sup>9</sup> steps A always read a 0 followed by <code>1 0</code>, never by <code>1 1</code>."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A halt needs A to read 0 followed by 1 1, which the sweeps never make (5,815,812 near misses with 1 0 1, none with 1 1 in 10^9 steps); whether a reorganization of the nested numbers can make it depends on a map that is not written down.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The shape of a halt' (kernel), 'Near misses' and 'The counter and its reorganizations'; no halt to 1.35*10^11 steps",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

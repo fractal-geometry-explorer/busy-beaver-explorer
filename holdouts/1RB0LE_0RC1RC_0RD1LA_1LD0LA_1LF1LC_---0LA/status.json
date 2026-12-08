@@ -217,5 +217,6 @@
   ]
  },
  "family": "two counters (10)<sup>a</sup> 1<sup>b</sup>: b follows an irregular map while a pays (not yet mapped)",
- "summary": "Two counters (10)^a 1^b; b is processed in base-3 digit passes that cost a. Lean (kernel, relative to DeepMind's cited map): a parity invariant leaves one way to halt, a digit pass running out of a; along the run a exceeds what it needs by about 2^909 and growing. Deepest run: no halt in 10^322 steps."
+ "summary": "Two counters (10)^a 1^b; b is processed in base-3 digit passes that cost a. Lean (kernel, relative to DeepMind's cited map): a parity invariant leaves one way to halt, a digit pass running out of a; along the run a exceeds what it needs by about 2^909 and growing. Deepest run: no halt in 10^322 steps.",
+ "decision": "open"
 }

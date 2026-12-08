@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> This machine is proved in Lean to halt from blank tape exactly when its twin 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE halts from blank tape started in state B. The twin's own question is its run from state A, a different run, so the two holdouts remain two questions; the twin's analysis has not yet produced a decision."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small (structural, not quantified)",
+  "p_hunt": "small: the forecast from state B passes the first two run-outs of the top timer without a halt",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "Proved in Lean to halt exactly when 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE started in state B halts; that table's one-cycle property (every overflow cycle lands on a block list or the bouncer) covers both starts, and it held on every list tried.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "Reused from the twin 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE (one-cycle screens; LEMMA_ODDS.md class S); this machine's status claims 'It is the twin, started in state B' and the forecast from 3.10*10^89 steps.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

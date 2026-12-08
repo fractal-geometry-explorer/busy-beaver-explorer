@@ -227,5 +227,6 @@
    }
   ]
  },
- "summary": "A two-register map on (p, r): double p while r lasts, then reset; halts iff the orbit of (2, 1) hits r = p + 1 (proved in Lean). Not hit in 3·10^6 map steps. Accelerated run: no halt in 1.93e20372 steps."
+ "summary": "A two-register map on (p, r): double p while r lasts, then reset; halts iff the orbit of (2, 1) hits r = p + 1 (proved in Lean). Not hit in 3·10^6 map steps. Accelerated run: no halt in 1.93e20372 steps.",
+ "decision": "open"
 }

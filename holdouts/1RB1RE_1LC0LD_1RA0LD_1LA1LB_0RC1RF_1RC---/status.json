@@ -17,6 +17,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a list of blocks that the machine rewrites between a solid spelling (blocks of 1s) and a sparse one (runs of 10); the flip is understood, the reshuffling of the lengths in between is not."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated (no model)",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Blocks flip between a solid spelling 1^n and a sparse one (10)^k while an inner bouncer reshuffles their lengths; the reshuffle is not decoded, and a halt needs F to read a 1.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Shift rules' (kernel) and the open note; region-memo run to 4.79*10^177 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

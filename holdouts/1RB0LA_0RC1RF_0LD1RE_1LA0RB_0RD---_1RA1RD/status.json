@@ -15,6 +15,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine can halt only from <code>B&gt; 0 1 1</code> (proved in Lean); in 20,000,000,000 steps that never happens. In the first 10<sup>9</sup> steps B had <code>1 0 1</code> ahead 25 times and <code>1 1 0</code> 10 times (the last at step 740,088,686, just after a visit to the left end), and never <code>0 1 1</code>."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A two-way list of numbers with a counter engine; a halt needs B> 0 1 1, never seen (near misses 1 0 1 25 times, 1 1 0 10 times in 10^9 steps); 40 event rules cover 99.98% of events but the list rule is not closed, so no halting route or random element is named.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Near misses', 'Coverage: 99.98% of the events' and 'B> 0 1 1 never occurs' (3*10^9 steps)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -201,5 +214,6 @@
   ]
  },
  "summary": "A two-way list of numbers (runs of 1s going right, gaps of 0s going left) with a binary-counter-like engine at the start cell; 40 event rules (A on cell 0) proved for all sizes cover 99.98% of 1.0·10^8 events in 3·10^9 steps; B> 0 1 1 (from it the machine halts) never occurs.",
- "family": "ones-runs and zero-gaps, two-way list"
+ "family": "ones-runs and zero-gaps, two-way list",
+ "decision": "open"
 }

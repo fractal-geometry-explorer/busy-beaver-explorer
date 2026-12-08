@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and Collatz-like.</b> The run is a sequence of phases M &rarr; 8M/3 + c (proved in Lean for the empty tail and the tail [6]); the residue M mod 3 edits a small stack of blocks, and the machine halts exactly when that stack reaches one of a few shapes with two adjacent blocks <code>0 1 1</code>. 30,000 phases from blank tape (far past 10<sup>25000</sup> steps) do not halt. <b>Update, 13 November 2026:</b> a search of all tails of at most 26 cells with the generic class map finds halting classes; the nearest needs 108 prescribed residues mod 3 in a row from the start of the run (observed, not proved). The machine is a cryptid. <b>Update, 21 November 2026:</b> the phase map is proved in Lean for every tail but one shape (two ones left over and a block <code>0 1 1</code> that is not the last block, where all halts lie): if the orbit never meets that shape, the machine does not halt (<code>not_halts_of_covered</code>, kernel). The orbit stays covered for the 30,000 phases computed. <b>Update, 7 December 2026:</b> the orbit met that shape at phase 471,729 without halting; one more proved rule (<code>d_twopush</code>) covers it, and all four orbits of this table then stay covered for 10<sup>6</sup> phases. In the random-residue model a halt has hazard about 10<sup>-38</sup> per phase, so a halt, if any, is far out of reach. <b>Update, 8 December 2026:</b> the last shape is not one rule (the tail runs sub-phases of its own), but every end of a phase stays within four wall pairs of the tail, so one checked local run of the tail region decides it. With that the phase map <code>phiG</code> is defined for every tail, and <code>halts_iff</code> (kernel) says the machine halts if and only if the orbit of <code>phiG</code> reaches <code>halt</code>, provided no local run along it fails. All four orbits of this table run 3&middot;10<sup>8</sup> phases with no halt and no failed local run; the old map would have been undefined first at phase 42,416,675."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (hazard about 10^-38 per phase)",
+  "p_hunt": "about 10^-38",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "word",
+  "model": "With the residues of M mod 3 as fair dice the tail is a Markov chain that returns to the empty tail every 1.64 phases; a halting tail is reached with hazard about 10^-38 per phase, so it halts after about 10^38 phases.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "status claim 'Exact odds in the random-residue model' (py/tailodds.py, 1.1*10^-38 per phase at bound 30, a lower bound that still grows; 108 phases is the fewest to a halt; a phase multiplies time by about 7); LEMMA_ODDS.md lists the phase orbit as class V",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -284,5 +297,6 @@
   ]
  },
  "family": "Collatz-like map with a stack",
- "summary": "A block of M ones is turned into a wall and back each phase, M -> about 8M/3; the residue M mod 3 pushes, pops and edits a small stack of blocks beside it, and the machine halts only if that stack ever holds two adjacent blocks of two ones in the right residue; such a stack is reachable through 108 prescribed residues (observed; a cryptid); since 8 December 2026 the phase map is proved for every stack and the machine halts iff its orbit does (if its local runs end); 3&middot;10<sup>8</sup> phases have no halt. Deepest run so far: no halt in 1.88&middot;10<sup>299,809</sup> steps (region-memo accelerator)."
+ "summary": "A block of M ones is turned into a wall and back each phase, M -> about 8M/3; the residue M mod 3 pushes, pops and edits a small stack of blocks beside it, and the machine halts only if that stack ever holds two adjacent blocks of two ones in the right residue; such a stack is reachable through 108 prescribed residues (observed; a cryptid); since 8 December 2026 the phase map is proved for every stack and the machine halts iff its orbit does (if its local runs end); 3&middot;10<sup>8</sup> phases have no halt. Deepest run so far: no halt in 1.88&middot;10<sup>299,809</sup> steps (region-memo accelerator).",
+ "decision": "open"
 }

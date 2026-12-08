@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine is a counter written in blocks of ones, one sweep per increment. Lean proves every ordinary sweep and every left-end sweep except the start of a nested run (a carry into a leftmost block of even length), proves that inside a nested run the inner sweeps follow the same digit rule, and checks the one nested run of the run so far cell by cell: <b>no halt in the first 4&middot;10<sup>14</sup> steps</b>, and a halt would need the counter to reach another nested run. The proved sweep rules, run in C, reach 1.8&middot;10<sup>19</sup> steps without one."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "about 0 for structural reasons if nested runs always end like the one crossed so far",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A counter of blocks of 3d+2 ones with nested runs of itself; Lean puts any halt inside a later nested run (halts_imp_uncovered), and the nested runs follow the same digit rule, so the run is regular and a halt would need a nested run to end outside a sweep configuration, never seen.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "README (halts_imp_uncovered; no_halt_long to 4*10^14 steps in Lean, 1.8*10^19 steps by the proved sweep rules in C, no uncovered sweep)",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

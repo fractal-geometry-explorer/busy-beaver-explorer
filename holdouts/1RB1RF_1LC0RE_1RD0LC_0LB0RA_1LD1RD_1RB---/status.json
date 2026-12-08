@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and reduced to a counter with no assumption left.</b> Write <code>x = 1110</code> and <code>a = 10</code>. Most of the time the tape is <code>C&gt; 0 10 x^n0 [1 a^d1 x^n1] ... [1 a^dk x^nk] 1</code>: blocks of <code>x</code> with a ternary digit d in front of each. One round trip of the head is a ternary decrement: the first nonzero digit drops by one, the zeros below it become 2, every block the borrow passes loses one <code>x</code> and the first block gains one. When the counter runs out a new round starts with one more block. Every rule is proved in Lean for all sizes, and <b>the machine halts from blank tape if and only if the counter model reaches a halting pattern</b>: the borrow meeting an empty block followed by a block with digit 0 (<code>halts_iff_model</code>, kernel-checked). Since 12 November the theorem has no hypothesis: the model is a function defined on every list of blocks, including the patterns that never show up in the run, and each of its cases is proved to be what the machine does. The model has run 332,875 rounds (more than 10<sup>292</sup> steps) without halting. <b>A halt needs a charged pair of blocks</b>, two neighbours whose block length and digit do not match mod 3 (Lean, <code>good_not_halt</code>). A round-skipping simulator, tested round by round against the exact model for 60,000 rounds, has followed the model to round 33,199,619 without a halt. The run has carried one such pair since round 49,668 (observed), and the model halts if that pair's block runs out before the block after it; sizes say this is not about to happen, but nothing is proved about the long run."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 in a coin model (each A phase makes an unsafe charge with chance about 1/3), but only after astronomically many rounds; both charges made so far are safe",
+  "p_hunt": "none: the next A phase is in round 1.6*10^16, beyond the exact run (1.94*10^10 rounds)",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "A halt needs a front merge and then a charged block that runs out before its right neighbour (Lean: halts_needs_front_merge); A phases make a charge when n0 + d1 is not 1 mod 3 (about 2/3), and a charge on a random pair is unsafe about half the time (48 to 55% of real neighbouring pairs have n_i < 3 n_(i+1)), so about 1/3 per A phase; A phases come at rounds 23, 49,668, 1.7*10^10, 1.6*10^16, ....",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "status claims 'The run carries a charged pair since round 49,668', 'No halt of the counter model in 16,952,683,091 rounds' and ONE_LEMMA_AWAY; LEMMA_ODDS.md 'Every pair of blocks stays neutral' (class H, charge_ratios.py); my product 2/3 x 1/2; the two real charges won their races by factors 1.6 and 10, so the coin may be biased toward safety",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

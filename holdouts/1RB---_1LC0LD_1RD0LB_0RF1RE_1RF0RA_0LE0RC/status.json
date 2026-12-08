@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine converts long runs of short words one into another, a word at a time at the right end and a run at a time when walking back; the runs it leaves behind have nearly doubling lengths, but the exact map has not been found."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Runs of 0111 and 01 with markers that count like digits; the walk-back map is only observed and no halting route is named.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Steady phase and walk back (observed map)' and the open item",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

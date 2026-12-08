@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The head sweeps a long block of a = 111110 once per increment of a small counter, which eats a block of c = 1<sup>11</sup>0; when the c's run out the tape is rebuilt and the next c-block is about 4/3 as long. The sweeps and the counter's twelve-trip cycle are proved in Lean for all lengths. A closed-set search with all remainders allowed found no halting class in 1.4 million rounds, but did not close: the short tail left of each rebuild takes more than 238,000 forms."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A counter eats a block c^M that is rebuilt about 4/3 larger; the rebuild rule (M to M' and the tail) is not found, and the tails take over 238,000 forms, so no halting mechanism or random element is identified. Same table as 1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA, from another start.",
+  "proof": "No random model yet.",
+  "basis": "none: status claims 'The counter's cycle' (Lean) and 'No remainder class halts (sampled)', not closed",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -208,5 +221,6 @@
    }
   ]
  },
- "summary": "A long block a^N, a counter and a block c^M that the counter consumes; rebuilt with M about 4/3 larger. Sweeps and the counter's 12-trip cycle proved in Lean. Closed-set search: no halting class in 1.4 million rounds, but more than 238,000 tails, not closed. Deepest run so far: no halt in 10<sup>2,430</sup> steps (proved in Lean, checked accelerated simulator)."
+ "summary": "A long block a^N, a counter and a block c^M that the counter consumes; rebuilt with M about 4/3 larger. Sweeps and the counter's 12-trip cycle proved in Lean. Closed-set search: no halting class in 1.4 million rounds, but more than 238,000 tails, not closed. Deepest run so far: no halt in 10<sup>2,430</sup> steps (proved in Lean, checked accelerated simulator).",
+ "decision": "open"
 }

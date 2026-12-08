@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Sweeps back and forth over a period-11 background (01010111101 and its rightward form 10101010010) with a soup of (01)^k, 1^3, 1^4 pieces; the clean zone at the left end grows; a halt needs B or F to read 0 just right of 1 1. Lean proves the sweep rules over the background words and the only local pattern that leads to a halt; no halt in 10<sup>9</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated (no model)",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Sweeps over a period-11 background with a growing clean zone and a soup of (01)^k, 1^3, 1^4 pieces; a halt needs B or F reading 0 just right of 1 1, and in 10^9 steps the cell before that 1 was always 0 (about 4.2*10^7 times); why is not decoded.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The only way to a halt' (kernel) and the open note on 4.2*10^7 near misses; no halt in 1.94*10^10 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -202,5 +215,6 @@
   ]
  },
  "summary": "Sweeps back and forth over a period-11 background (01010111101 and its rightward form 10101010010) with a soup of (01)^k, 1^3, 1^4 pieces; the clean zone at the left end grows; a halt needs B or F to read 0 just right of 1 1. Accelerated run: no halt in 1.94e10 steps.",
- "family": "sweeping transducer: period-11 background with a growing clean zone"
+ "family": "sweeping transducer: period-11 background with a growing clean zone",
+ "decision": "open"
 }

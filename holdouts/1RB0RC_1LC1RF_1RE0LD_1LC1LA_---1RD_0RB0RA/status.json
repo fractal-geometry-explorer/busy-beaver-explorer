@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The run is a Collatz-like process: a big block on the left is converted back and forth between two words, growing by a factor about 4/3 per cycle, while a small counter at the right end keeps the remainders. Shift rules are proved in Lean; the cycle map is observed, not decoded exactly, and no reduction of the halting question is given yet."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A 4/3 block conversion with remainders kept in a small right-end counter; the exact cycle map is not written down, so the halt (C meeting 00 going right) is not reduced.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The 4/3 cycle', 'Where a halt would come from' and 'Does it halt'",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

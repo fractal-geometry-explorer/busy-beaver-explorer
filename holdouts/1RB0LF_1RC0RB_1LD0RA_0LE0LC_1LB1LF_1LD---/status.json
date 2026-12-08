@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the halting configurations and no halt in the first 10<sup>7</sup> steps. The counter structure described below is observed in simulations, not proved. No halt in the first 10<sup>9</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer over a list of 01/10 counters passing amounts down the list; a halt needs 1 A> 1 or 1 E> 1, and what happens when a counter runs out is not described. One question with three sister tables under a condition that holds to 10^14 steps.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'Halting needs 1 A>1 or 1 E>1' (F always entered on a 0, 27,487 times in 10^8 steps), 'A list of counters', 'One halting question for four machines, given one condition'.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

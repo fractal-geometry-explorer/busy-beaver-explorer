@@ -396,5 +396,6 @@
   ]
  },
  "family": "doubling between an alternating and a solid block",
- "summary": "Its tape is an alternating block and a solid block whose lengths trade back and forth; each pass rewrites one block into the other. Pass map: no halt in 6.45e32 steps. Closed pass map: no halt in 2.39e37 steps. Accelerated run: no halt in 2.12e23 steps."
+ "summary": "Its tape is an alternating block and a solid block whose lengths trade back and forth; each pass rewrites one block into the other. Pass map: no halt in 6.45e32 steps. Closed pass map: no halt in 2.39e37 steps. Accelerated run: no halt in 2.12e23 steps.",
+ "decision": "open"
 }

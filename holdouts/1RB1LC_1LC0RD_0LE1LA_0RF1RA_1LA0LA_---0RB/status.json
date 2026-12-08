@@ -15,6 +15,19 @@
   "<b>The question is open.</b> The tape is a few huge blocks of 1s, and everything the machine does is arithmetic on their lengths: an even block is split, a quarter going left and three quarters going right; odd blocks are glued to their neighbours; an odd block at the left end is folded, every 2 ones becoming 3.",
   "Lean proves these rules for every size, proves that the machine halts if and only if the orbit of the resulting map reaches a halting configuration, and proves that there is no halt in the first 10<sup>137</sup> steps (10<sup>13275</sup> and 10<sup>132533</sup> by compiled evaluation; 10<sup>1000003</sup> by a C port of the map, 226 million events, trusted). Whether the rules go on for ever is not known: it depends on remainders modulo 4 of numbers that keep being multiplied by 3/4 and 3/2."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not quantified",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "exact",
+  "model": "Lean: it halts iff the event map (split by quarters, glue odd blocks, fold at the left end) reaches an anchor no rule covers, a right block too short or a carrier meeting a lone 1. The rules branch on residues mod 4, but how often an uncovered anchor would arise with random residues is not measured, and a parity pattern (splits start on odd blocks, folded blocks even) may exclude it.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claims 'Halting is a question about the event map' and 'Does it halt' (no uncovered anchor in about 3*10^6 events); same rules as 1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

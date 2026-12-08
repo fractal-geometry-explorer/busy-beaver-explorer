@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The engine is decoded and proved in Lean for every size: a base-3 counter N on the left gets 1 per event, and the right side is a binary counter Z followed by a <i>chain</i> of items, each a pair of binary words Q and P. When Z wraps it sends one unit into the chain; a unit adds 3 to an item's Q, every wrap of Q adds 3 to its P, and every wrap of P sends a unit into the next item. This one <b>layer law</b> covers every layout the run has shown (the plain cascade is one item, the late layout <code>Z2 d c a d c a X14 d C2 R13</code> is three) and is proved in Lean for every number of items and every width (<code>lean/Layers.lean</code>); all 1,169,737 consecutive full events of a 3·10<sup>8</sup>-step run that stay in one layout follow it. No event can halt. A halt can only come at an <i>overflow of R</i>, a carry leaving the last word: 7 in that run, each rebuilding the chain (and sometimes taking digits of N). What an overflow hands on is the open part."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "about 0 (structural, not proved)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "Same run as 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- (left-end configurations coincide). A chain of binary counters whose era changes (a carry leaving the last word) are the only places a halt could come from; at every era change seen, the halting state is entered at the end of a leftward sweep that stops at a separator 01 and reads 0 (2,417 entries in 400 changes for the 0LB sibling), while the halting sibling with F0 = 1LB writes a 1 there. No random element decides the halt in this picture.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'The layer law' (Lean), 'Overflow after overflow' (1,500 overflows to about 10^874 events, no halt); the era-change picture of the two-word sweeper family (1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- README)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -338,5 +351,6 @@
   ]
  },
  "summary": "Two-word sweeper: a base-3 counter N and a chain of binary words; each event adds 1 to N and to Z, a wrap of Z sends a unit down the chain, multiplied by 3 at every separator (proved in Lean for every layout). Only the overflows of the last word R are open. Accelerated run: no halt in 8.27e9 steps.",
- "family": "two-word sweeper"
+ "family": "two-word sweeper",
+ "decision": "open"
 }

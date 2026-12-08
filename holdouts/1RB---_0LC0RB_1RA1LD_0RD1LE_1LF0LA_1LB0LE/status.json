@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The run is a recursive program on the tape (seven visit rules and a round law, proved in Lean): a binary counter with doublers behind a front that repeats every four rounds and adds one level per epoch. It halts only if a visit meets one of five windows outside the rules; none does up to round 148, about 10<sup>1099</sup> steps. In Lean, each epoch is a map on the counter alone, and non-halting follows from one counter lemma (the counter keeps a fixed shape: a fraction part of excess at most 1, then one of two 17-digit integer parts), which is not proved yet."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "about 0 (structural, not proved)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A recursive program of seven proved visit rules; Lean reduces non-halting to one counter lemma (the epoch keeps InvStar), which holds at every epoch checked. Deterministic nested counters with no arithmetic coincidence: a halt needs a visit to meet one of five windows outside the rules, which never happens on the observed shape.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'Never halts if one counter lemma holds' (kernel) and 'No window outside the rules up to round 148' (about 10^1099 steps)",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -310,5 +323,6 @@
   ]
  },
  "summary": "Moves numbers between binary counters (digits 1000/1100 counting down, 1100/1110 counting up) one unit per engine visit, in nested loops one level deeper each epoch (family X, reference).",
- "family": "G11-X nested counter transfers (1RB---_0LC0RB)"
+ "family": "G11-X nested counter transfers (1RB---_0LC0RB)",
+ "decision": "open"
 }

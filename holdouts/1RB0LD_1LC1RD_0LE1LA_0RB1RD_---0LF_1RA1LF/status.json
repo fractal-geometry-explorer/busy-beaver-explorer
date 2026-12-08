@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and reduced in Lean to a question about one carry chain.</b> The tape is a row of blocks of 1s with one moving gap; Lean proves (kernel) that the machine follows a block machine and halts <em>if and only if</em> the block machine halts (<code>halts_iff</code>), which happens exactly when a sweep reaches the left end of the tape carrying a block whose size is a power of two (<code>mstep_halt_iff</code>, <code>wall_chain</code>, <code>wall_odd</code>). With <code>native_decide</code>: no halt in the first 2.2&middot;10<sup>14</sup> steps. The block machine run in C: no halt in the first 10<sup>11</sup> sweeps (1.95&middot;10<sup>22</sup> steps); only 17 sweeps in all reached the left end, carrying 3, 3, 7, 9, 25, 23, 26, 106, 1292, 649, 7148, 94000, 281084, 6578056, 283561618, 7939115926, 10931368378, none a power of two."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -8.4,
+  "p_ever": "about 4*10^-9",
+  "p_hunt": "about 10^-9: 100 times the 10^11 sweeps adds only a few left-end visits, each with v above 10^10",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "Lean proves the machine halts iff a sweep carries a power of two to the left end. Such sweeps are carry chains that come ever more rarely (1.4 to 30 times more sweeps between them) and carry values growing with the sweep count; if a carried value v is a random number of its size it is a power of two with chance about log2(v)/v, and the sum over the future converges.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "README heuristic and digest claim 'Why it probably never halts' (17 left-end visits in 10^11 sweeps, last values above 10^10, expected future halts about 4*10^-9)",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

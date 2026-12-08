@@ -17,6 +17,19 @@
   "<b>Where a halt would come from.</b> The machine halts only in state F reading 0, and F is entered only from E reading 1 and moving right. Inside the token rules this is impossible (they are proved); a halt could only come from a reset, the sweep that starts each epoch.",
   "<b>What a proof needs.</b> The reset for every left word that occurs, and the overflow law (gap recurrence and marker walk) as theorems; together they give an exact epoch-to-epoch map. Extrapolating that map from short simulations predicts the next reset at step 3.2&middot;10<sup>12</sup> (and, from a weaker fit on three short tracks only, the end of the third epoch at step 6.17&middot;10<sup>13</sup>); that is evidence, not proof."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A binary counter in a proved token model; a halt can only come from a reset at the end of an epoch, and the resets are not understood (only extrapolated), so there is no random element to model.",
+  "proof": "No random model yet.",
+  "basis": "none: no map or random element in the repo yet",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -315,5 +328,6 @@
   ]
  },
  "family": "binary counter with a walking marker, in epochs",
- "summary": "A binary counter in the left word of a proved token model (Lean: rules, checked simulator, halts_iff); overflows double exactly, a marker walks a track of 0s, and a reset at the end of each epoch rewrites the tape; the reset is not proved. Accelerated run: no halt in 1.34e10 steps."
+ "summary": "A binary counter in the left word of a proved token model (Lean: rules, checked simulator, halts_iff); overflows double exactly, a marker walks a track of 0s, and a reset at the end of each epoch rewrites the tape; the reset is not proved. Accelerated run: no halt in 1.34e10 steps.",
+ "decision": "open"
 }

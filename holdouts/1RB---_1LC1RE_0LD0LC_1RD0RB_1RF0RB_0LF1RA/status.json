@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The event rule is proved in Lean for every size (the proof of <code>1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD</code>, states renamed); with <code>blank_to_P</code> it follows that the machine can only halt at an overflow. The overflow rule is not known; the exact accelerated run (jumps between overflows whose endpoints are proved, with step counts checked against the direct run; overflows simulated) reaches the third overflow at step 1.649·10<sup>12</sup> without a halt, and the next one is about 10<sup>15</sup> steps away."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -15,
+  "p_ever": "about 10^-15",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "As in the sibling 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD, a halt needs an overflow to leave one specific string of its length (the all-ones pattern); if the unknown overflow rule leaves random strings, an M-bit string hits with chance about 2^-M, and the strings gain 4 to 17 bits per overflow.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "README 'Overflows' (5 of 240 overflowing phases of at most 6 bits halt, about 2^-5.6, consistent with 2^-M) and 'Exact accelerated run' (after the third overflow the string has 47 bits, the next overflow near 10^15 steps); my calculation: about 2^-51 at the next overflow and less after, so the sum is about 10^-15",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -200,5 +213,6 @@
   ]
  },
  "summary": "A separator counter like its relative 1RB---_1RC0RD_... (one transition differs): two binary counters, event rule proved in Lean for every size, so it can only halt at an overflow; overflow rule unknown, exact accelerated run through the third overflow (step 1.649·10^12) without a halt. Accelerated run: no halt in 1.06e10 steps.",
- "family": "separator counter"
+ "family": "separator counter",
+ "decision": "open"
 }

@@ -17,6 +17,19 @@
   "<b>Where a halt would come from.</b> The machine halts only in state B reading 1, and B is entered only from A reading 0 and stepping right (<code>1RB</code>). In the first 10<sup>8</sup> steps that happens 3,447,235 times and B always reads a 0.",
   "<b>Why it is hard.</b> No counter or repeating cycle has shown up: macro machines with blocks of 2 to 6 cells do not compress the run (with blocks of k cells, about one macro step per k steps), and the contents of the tape look irregular. A finite-automaton invariant (CTL) with windows of up to 8 cells does not close. A proof would need an invariant that captures why the halting pattern never forms, and none is known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A halt needs B to read a 1 (A reading 0 then B on 1); the tape of 110 and 1111 words is rewritten irregularly and no counter or cycle is known.",
+  "proof": "No random model yet.",
+  "basis": "digest VERDICT (3,447,235 entries to B in 10^8 steps, all onto a 0); random-tape screen: most perturbations halt; run to 10^10 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -185,5 +198,6 @@
   ]
  },
  "family": "chaotic tape of 110 and 1111 words",
- "summary": "Rewrites a tape of 110 and 1111 words in an irregular way; grows about 100 cells per tenfold time. Accelerated run: no halt in 9.33e9 steps."
+ "summary": "Rewrites a tape of 110 and 1111 words in an irregular way; grows about 100 cells per tenfold time. Accelerated run: no halt in 9.33e9 steps.",
+ "decision": "open"
 }

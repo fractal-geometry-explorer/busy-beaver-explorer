@@ -15,6 +15,19 @@
   "<b>Open.</b> A counter with many digits: blocks (011)<sup>n</sup> separated by separators <code>1</code>, <code>01</code>, <code>111</code> that the sweeps rewrite like odometer digits. The lowest three levels are exactly periodic, with periods 8, 16 and 64 sweeps; the levels above have no period up to 4,096 sweeps. Lean proves four of the eight sweeps of the lowest level for every block length. No halt in 3.1&middot;10<sup>16</sup> steps (run-length accelerator).",
   "<b>Where the disorder lives.</b> Above level 3 the blocks are tens of words long and shrink towards the right end; carries from below reach them on a fixed schedule, exactly at the sweeps numbered 10, 11, 18, 26, 27, 42, 43, 50, 58 and 59 mod 64, and move one to three words between neighbouring blocks."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A multi-digit odometer of 011 blocks: the low three levels are exactly periodic (8, 16, 64 sweeps), carries reach the higher, irregular levels on a fixed schedule; a halt needs 1 D> 1, and no carry rule for the high levels is known.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'Sweep rules' (Lean), 'The counter's low levels are periodic' and 'The schedule of carries above level 3'.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

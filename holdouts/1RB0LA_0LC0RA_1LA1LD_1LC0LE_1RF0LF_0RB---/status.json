@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a sequence of domains, each a periodic pattern (mostly built from <code>10</code>, <code>0111</code> and blocks of 1s), separated by walls that barely move. At the left end a block of 1s grows by about two cells per visit of the head until it is frozen into a domain of <code>10</code>s, and a new block starts. The right end grows by one cell at rare events (62 in 3&middot;10<sup>9</sup> steps). No macro map is known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A list of periodic domains with frozen walls; no macro map and no halting mechanism beyond the local pattern (F reads 1).",
+  "proof": "No random model yet.",
+  "basis": "none (status: no macro map known; no halt in 6.38*10^10 steps)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

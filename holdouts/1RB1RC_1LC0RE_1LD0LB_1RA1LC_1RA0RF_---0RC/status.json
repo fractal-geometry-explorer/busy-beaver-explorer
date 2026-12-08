@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and looks out of reach.</b> The machine applies one fixed map, sweep after sweep, to the region behind a block of 1s that grows by two each sweep; the region is a chaotic counter eating a reservoir. Each time the counter reaches the far end (so far after sweeps 5, 9, 29, 137 and 167,887) the block becomes a new reservoir: the last one has 335,504 cells, and at the measured 17 cells per doubling the next contact is about 2<sup>19,000</sup> sweeps away. The counter has no regular digits, so that contact cannot be predicted; in scaled-down models about one contact in four halts."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (about 1/4 per far-end contact)",
+  "p_hunt": "none: the next far-end contact is about 2^19,000 sweeps away",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "Each far-end contact of the chaotic counter is a fresh trial that halts with chance about 1/4, as in the short-block models.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "README heuristic small-block model (all of 2,000 runs with 8 pairs halt within 8 events, all of 500 with 16 pairs within 13; about a quarter of contacts halt); 5 contacts so far without a halt; that halts happen only at the far end is not proved here",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

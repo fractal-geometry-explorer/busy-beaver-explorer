@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open; the machine probably never halts.</b> A marker crawls through a growing block and eats the markers in front of it (proved in Lean); each time it turns into a signal, one long excursion rebuilds the block and part of the tail behind it. Such an excursion can halt the machine, but only when the block and the tail fit exactly: the tape <code>2^173 1 2^42 1</code> halts, and the machine itself passed <code>2^171 1 2^42 1</code> at step 219,107. An exact accelerated simulation finds no halt in 10<sup>300</sup> steps, and the numbers that would have to fit grow by a factor of about 3 per event."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -140,
+  "p_ever": "about 10^-140",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "A halt (like a full reset) needs the block length n and the first tail block b1 to fit exactly near n = 4*b1 + 3; per signal event that is a chance of about 1/n (41 of 3,072 small tapes halt, about 0.7/n at n near 55), and n grows by about 3 per event, so the sum is dominated by the next event.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "README 'Heuristic' and digest claims 'Halting needs an exact fit', 'The signal tapes of the accelerated run stay off the reset line' (n = 5.2*10^10 near 10^22 steps, n growing about like steps^0.48); my extrapolation to the 10^300 steps run exactly gives n near 10^144 and a chance about 10^-144, rounded to 10^-140 given the rough growth law",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

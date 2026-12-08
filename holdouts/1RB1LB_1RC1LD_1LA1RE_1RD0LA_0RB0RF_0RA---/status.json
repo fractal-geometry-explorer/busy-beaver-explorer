@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> At the visits of the head (state A) to the left end the tape is <code>A&gt;0 P (110)^N 1</code> with a short word P; N grows by about 3/2 per visit (…, 1080, 2457, 3690, 8325, 12492, 28122). Lean proves the eleven shift rules of the sweeps; the map is only observed."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A 3n/2 map on a run of 110 with a short left-end word; the exact map (N, P) to (N', P') is not extracted, so the halting condition (F reading 1) is not reduced.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The samples' and 'Does it halt'; the same-table machine 1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC has a halting_odds row with no model either",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

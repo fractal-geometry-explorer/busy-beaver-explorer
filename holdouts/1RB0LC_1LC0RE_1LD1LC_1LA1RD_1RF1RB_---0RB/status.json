@@ -15,6 +15,19 @@
   "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator shows none in 10<sup>9</sup>, run-length acceleration none in 1.6&middot;10<sup>26</sup>.",
   "<b>The era map is decoded</b> (from DeepMind&rsquo;s stack reduction, checked against the machine): the orbit runs along a trunk C0(k) = [72k+8, 36k+2], reached at era 27k + 2 for every k it does not skip, and a halt needs an era of odd weight first. A computation on residue classes shows that every k &lt; 2<sup>64</sup> returns to the trunk with even weight: no halt in the first 27&middot;2<sup>64</sup> eras, at least 6.7&middot;10<sup>59</sup> steps (trusted). The excursions are a 2-adic halving tower; a proof for all k needs its self-similar structure."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small, not quantified: a halt needs an odd-weight era, which no residue class of k below 2^64 produces",
+  "p_hunt": "negligible: every trunk index k < 2^64 is already covered (27*2^64 eras, at least 6.7*10^59 steps), far beyond any direct run",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "power",
+  "model": "The orbit runs along a trunk C0(k) = [72k+8, 36k+2] visited in order of k; a halt needs an era of odd weight, so it would have to come from a 2-adic residue class of k whose first member exceeds 2^64. The open classes shrink in measure (3.9*10^-8 at 2^32, 4.7*10^-16 at 2^64) and none has ever produced odd weight.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "Claims 'Every k < 2^64 returns to the trunk' (trusted, py/trunk.py), 'The trunk return for every k >= 64 outside four classes mod 128' (Lean) and 'A halving tower'; no odd-weight era in 10^10 eras of c/erarun.c. No per-class hazard is measurable, so no number is given.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -186,5 +199,6 @@
   ]
  },
  "family": "blocks of 1s split in halves and thirds",
- "summary": "At the left end the tape is two to four blocks of 1s separated by single 0s, with lengths in ratios near 2:1 or halved again; at the right end it is an alternating stretch followed by a solid block. Width ~ t^(1/3)."
+ "summary": "At the left end the tape is two to four blocks of 1s separated by single 0s, with lengths in ratios near 2:1 or halved again; at the right end it is an alternating stretch followed by a solid block. Width ~ t^(1/3).",
+ "decision": "open"
 }

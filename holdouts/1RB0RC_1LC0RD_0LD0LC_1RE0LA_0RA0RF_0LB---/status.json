@@ -15,6 +15,19 @@
   "<b>The question is open.</b> The machine is a base-5 counter written as walls in a sea of <code>1000</code> blocks (described below; its one-sweep and carry rules are proved in Lean). It can halt only during a rare event, the merger of two walls; a merger is harmless when its neighbouring gaps are not small (next gap at least 2, left gap at least 16 blocks, by symbolic runs of every merger type), but the same mergers halt when a neighbour is close, so the question is whether two mergers ever happen close together, and the C simulator finds no halt in the first 10<sup>10</sup> steps. A proof would have to show that mergers never come close together; that has not been done.",
   "<b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 3.3&middot;10<sup>200</sup> steps without a halt."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small: the closest approaches recede (smallest drift 895,196 after step 10^20 and 1,221,612 after step 10^100)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "receding",
+  "model": "A halt needs two wall mergers close together, which needs a drift b(i+1) - 5*b(i) near 0 when a block runs out; drifts are sums and differences of growing blocks, and the smallest one seen grows with the run.",
+  "proof": "Approaches to the halting configuration die out as the numbers grow; a size or monotonicity lemma is the natural route.",
+  "basis": "status claim 'Halting would need two exceptional events close together' (smallest drift 895,196 after step 10^20 and 1,221,612 after step 10^100); family F05 rows of the same five-state core carry target blocked or receding in their status.json (for example 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

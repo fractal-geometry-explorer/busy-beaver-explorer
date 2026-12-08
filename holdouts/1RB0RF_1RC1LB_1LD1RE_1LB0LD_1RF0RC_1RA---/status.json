@@ -15,6 +15,19 @@
   "<b>The question is open, but the run is now understood up to its rebuilds.</b> Between rebuilds the machine is a binary counter that applies one fixed operation to a list of blocks once per tick, and the list is the binary expansion of the time it has left (checked against the machine, not proved). Rebuilds are simulated cell by cell. With this the run passes 3,792 rebuilds, more than 10<sup>9,553</sup> steps, without a halt (before: 10<sup>9</sup> steps).",
   "<b>Same skeleton as a sibling.</b> The machine <code>1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---</code> follows the same model with blocks of 3a + 2 cells instead of 2a + 1. There, tapes of the machine's own shape halt; here none was found, and the rebuilds have no rule yet."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated (no model)",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Between rebuilds a binary counter applies one list operation per tick (checked, not proved), but the rebuild transients have no rule and contain an unmodelled upward-counting stretch, so the halting route is not named; the sibling with the same skeleton has halting tapes of its own shape, none found here.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Between rebuilds: a binary counter' and '3,792 rebuilds without a halt' (more than 10^9,553 steps); sibling 1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -166,5 +179,6 @@
   ]
  },
  "family": "two-level block counter (fast tail, walking block in a unary list)",
- "summary": "Binary counter applying one list operation W per tick; the block list is the binary expansion of the time to the next rebuild (checked, not proved); rebuild transients simulated directly; no halt in 3,792 rebuilds (more than 10^9,553 steps); open. Accelerated run: no halt in 8.14e9 steps."
+ "summary": "Binary counter applying one list operation W per tick; the block list is the binary expansion of the time to the next rebuild (checked, not proved); rebuild transients simulated directly; no halt in 3,792 rebuilds (more than 10^9,553 steps); open. Accelerated run: no halt in 8.14e9 steps.",
+ "decision": "open"
 }

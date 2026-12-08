@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The head sweeps the whole tape. Its background is <code>0111</code> (after a sweep to the right) or the period-8 word <code>01001111</code> (after a sweep to the left), and the sweeps over it in both directions are proved shift rules. A handful of short defects split the background into long domains, and how the defects move and grow has not been made into a rule. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer over 0111 with four to six drifting defects; the defect motion is not a rule, so the halt (1 A> 1 at a defect) has no model.",
+  "proof": "No random model yet.",
+  "basis": "status claim 'A few long domains' (heuristic); no halt to 9.26*10^14 steps; same table as two other holdouts",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

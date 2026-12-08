@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a list of blocks <code>(10)^n</code>; the shift rules over blocks are proved in Lean, the block dynamics are only observed, and nothing found says whether the halting transition (F on a 1) can fire."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer trades units between the first blocks of (10)^n and rarely reaches the right end; the transfer rule and the rare phases are not decoded, and F has always read a 0.",
+  "proof": "No random model yet.",
+  "basis": "none: no map or random element in the repo yet",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

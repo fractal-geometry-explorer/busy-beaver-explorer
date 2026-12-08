@@ -217,5 +217,6 @@
   ]
  },
  "family": "Collatz-like map with a draining counter (Antihydra-like)",
- "summary": "Kernel-proved reduction to a map on two numbers: a block n grows like 8n/3 while a stack m of 1011s drains by 1 or 2 per phase; halts iff the stack runs out at m=1 with n ≡ 1 (mod 3). Two cycles pass without halting; the third needs about 10^2901 phases. Accelerated run: no halt in 1.89e70398 steps."
+ "summary": "Kernel-proved reduction to a map on two numbers: a block n grows like 8n/3 while a stack m of 1011s drains by 1 or 2 per phase; halts iff the stack runs out at m=1 with n ≡ 1 (mod 3). Two cycles pass without halting; the third needs about 10^2901 phases. Accelerated run: no halt in 1.89e70398 steps.",
+ "decision": "open"
 }

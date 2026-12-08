@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the left-going pass and its four endings for every block length (shift, stop at a singleton, halt at a leftmost singleton, or a new leftmost cell) and the counter configuration at step 29,479; a hand argument from the table shows that a halt needs the pass to meet a leftmost block of length 1, given the observed fact that inside the tape 0s are single. Whether that ever happens is not known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not quantified",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "unknown",
+  "model": "It halts iff a left pass reaches the leftmost block while that block has length 1; the leftmost block already went 4, 2, 1, 2, 4 without a halt, and what decides which pass arrives at a length-1 leftmost block is not modelled.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The leftmost block, by parity' and 'Does it halt'",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

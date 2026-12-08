@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Right of the start the tape is a row of blocks <code>u^n</code> (u = <code>101011</code>) separated by short markers. Each block is about four times as long as the one before it, and all of them grow linearly in the number of trips of the head, the largest by about 3 words every 25 trips and each smaller one four times slower; from time to time the smallest blocks are rebuilt and a new block appears (four blocks at 3&middot;10<sup>7</sup> steps, five at 6&middot;10<sup>7</sup>). Lean proves the crossing of a block in state D, in both of its forms. No halt in 3&middot;10<sup>8</sup> steps; the markers, which act like digits, are not worked out yet."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Blocks of 101011 in the ratio 1 : 4 : 16 grow linearly with markers that look like base-4 digits; the marker rule and the place where F could read a 1 are not worked out, so there is nothing to randomize.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'A counter in the markers' (heuristic) and 'Does it halt from blank tape?'; no halt to 1.0*10^13 steps (accelerator)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -164,5 +177,6 @@
   ]
  },
  "family": "nested blocks growing at rates 1 : 4 : 16 : ...",
- "summary": "Right of the start the tape is a row of blocks of the word 101011, each about four times the one before, all growing in step; from time to time a new smallest block appears. Only partly analysed; open."
+ "summary": "Right of the start the tape is a row of blocks of the word 101011, each about four times the one before, all growing in step; from time to time a new smallest block appears. Only partly analysed; open.",
+ "decision": "open"
 }

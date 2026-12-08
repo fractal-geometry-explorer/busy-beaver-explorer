@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open; the event map, now proved in Lean, suggests a halt far beyond any run.</b> The tape is a list of blocks of 1s. At each visit to the left end the first block is divided by 3: remainder 1 passes two thirds on and deals the next block too, remainders 0 and 2 end the visit. Lean's kernel checks that this map is what the machine does (<code>visit_sound</code>), and that the machine halts when the dealing meets a block of value 5, for instance from the lists that begin 4, 3 or 7, 1. Run for 1.1&middot;10<sup>12</sup> events the map never gets there, but it keeps coming close at a steady rate, about 20 times per doubling of the run with a second block below 100, so a halt looks more likely than not, at a time no run can reach."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (about 0.01 halting lists per doubling of the event count)",
+  "p_hunt": "about 0.07 for 100 times the 1.1*10^12 events run (6.6 more doublings at about 0.01 each)",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "exact",
+  "model": "The event map (proved in Lean) halts when two small blocks meet at the left end (a later value 5, or 3 with a block after it); near misses with a small second block come at a steady rate per doubling of the run, so the expected number of halts diverges.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "Status claim 'Near misses come at a steady rate' and README power-law fit (about 20*(x/100)^2.3 states with second block <= x per doubling, of the order of 0.01 halting lists per doubling; an even chance after something like 2^70 events). p_hunt is my calculation: log2(100) = 6.6 doublings at 0.01.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

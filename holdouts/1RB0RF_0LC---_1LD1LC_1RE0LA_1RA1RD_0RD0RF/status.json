@@ -15,6 +15,19 @@
   "<b>The question is open.</b> Lean proves the word conversions for levels 1 to 3 (D going right turns <code>011(01)<sup>3k</sup></code> into <code>100 1<sup>6k</sup></code>, C going left turns it back for k = 1, 2) and the 3-cell shifts. The behaviour of the boundaries between levels, where new levels are made, was not derived.",
   "<b>22 November 2026.</b> Up to mirroring and renaming, this machine is the table of a DeepMind halting proof (busycoq pull request 93) with that machine&rsquo;s halt replaced by a step and with a D0 detour, started in state D. A Coq proof built from that file needs only a stop of its accelerated engine, and the engine has not stopped in 660 million of its steps: no halt in the first 10<sup>7768</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A multi-level bouncer of (6k+3)-cell words; the conversions inside a level never produce the halting A> 0 1, and the level boundaries where new levels form are not derived. A Coq proof from DeepMind's busycoq PR 93 needs only that its accelerated engine stops, and it has not in 660 million engine steps.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'A Coq halting proof with one assumption', 'Where it can halt'; no halt in the first 10^7768 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

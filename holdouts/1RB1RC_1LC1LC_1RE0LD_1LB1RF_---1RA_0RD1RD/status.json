@@ -277,5 +277,6 @@
    }
   ]
  },
- "summary": "Halts iff a two-counter map (subtract the smaller count from the larger and triple it) lands on its diagonal; reduction proved in Lean, no hit in 10<sup>6</sup> rounds. Deepest run so far: no halt in 2.01&middot;10<sup>100,309</sup> steps (region-memo accelerator)."
+ "summary": "Halts iff a two-counter map (subtract the smaller count from the larger and triple it) lands on its diagonal; reduction proved in Lean, no hit in 10<sup>6</sup> rounds. Deepest run so far: no halt in 2.01&middot;10<sup>100,309</sup> steps (region-memo accelerator).",
+ "decision": "open"
 }

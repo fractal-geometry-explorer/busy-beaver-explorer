@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The run is a walker and carry machine whose carries apply a 5/4 map to the length of the tail, a Collatz-like rule. The walker sweeps, the shallow carries and their step counts are exact (Lean proves the walker sweeps for all lengths); the deeper carries are run cell by cell. No halt in the first 3.2·10<sup>12</sup> steps (the run stopped inside a deep event with a tail of 853,485 groups)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not quantified",
+  "p_hunt": "not estimated",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "word",
+  "model": "A walker and carry machine: the tail is multiplied by about 3 per walker pass and by about 5/4 per carry, with branches chosen by q mod 4; halting configurations exist among the deep carries (small item lists), but how often deep events occur and whether halting ones have positive density is not worked out.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "status claims 'Collatz-like' and the README next steps (item 3: a heuristic for deep events); no number",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

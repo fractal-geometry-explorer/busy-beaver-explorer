@@ -16,6 +16,19 @@
   "<b>The question is open, and reduced to an integer map.</b> Lean proves the ticks, any phase of ticks, 38 rebuild rules and one theorem for an infinite family of rebuilds (every k). The whole rebuild is now written in closed form: a walk over pairs of digits of N that collects the subtracted &delta; term by term (checked against the exact rebuild, not proved). With it the run from blank tape goes through 320,500 rebuilds, more than 10<sup>12,000,000</sup> steps, without a halt.",
   "<b>Probably never, but this one stays closer to the edge than its siblings.</b> A halt needs a rebuild with &delta; = N' + 1, which takes a walk over more than (2L &minus; 1)/9 of the counter's L digits (proved in Lean for the closed map). The run keeps producing walks over about 9% of it: each long walk comes back 3.5 times longer after the counter has grown 3.5 times (observed, not proved)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -8000000,
+  "p_ever": "about 10^-8,000,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "A halt needs one rebuild with delta = (N >> j) + 1: a walk over more than 22% of the counter (proved bound for the closed map) followed by an exact match of the remaining digits; treating the digits as random this costs about 2^(-0.7 n) per rebuild.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "Status claims 'Probably never halts' (2^(-0.7 n)) and 'Long walks come back 3.5 times longer' (the 2,968,733-digit walk read about 8.8% of the counter, so the counter has about 3.4*10^7 digits after 320,500 rebuilds). My calculation: an exact match of about three quarters of 3.4*10^7 binary digits is about 2^(-2.5*10^7), about 10^(-7.7*10^6); later rebuilds have longer counters.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> A particle system on the background <code>(1110)<sup>n</sup></code>: walls drift left and become runners at the left end, the head shuttles between the left end and the first runner, runners pass walls and merge in pairs into new walls; a halt needs three 0s in a row inside the tape, never seen in 1.2·10<sup>11</sup> steps. Lean proves the sweep rules, the eleven one-cycle particle rules (for every gap size and every frozen tape to the right) and the only local pattern that leads to a halt; the missing piece is a closed description of the frozen part of the tape. Shapes of particles alone cannot give one: Lean also proves that a frozen <code>2 0</code>, which the run does produce, leads to a halt when the walls left of it sit at suitable distances, so the description has to keep the gaps that time the emissions. Timing alone cannot either: Lean proves that a plain row (a fresh runner and frozen walls, nothing else) halts, through four runners in a row stopping at one place, so what has to be excluded is such a resonant row. The map from one frozen row to the next is now exact (a crossed wall refreezes at 3/2 of its distance from the absorbed wall), checked against the machine with no difference, and Lean proves every cycle of it for any row of walls. A cycle-level particle model of the table (exact against the machine wherever compared) runs it to 10<sup>15</sup> steps with no halt and no inside-000 near miss; it shares its table with two other holdouts, and no two of the three runs meet in 10<sup>11</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet (halting mechanism known)",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "exact",
+  "model": "A particle system on (1110)^n; a halt needs a resonant frozen row (four runners in a row stopping at one place next to a 1-wall) or a frozen 2 0 with suitable gaps, both shown to halt in Lean, so the halt is an exact coincidence of gaps; the rate at which the run builds such rows has not been measured.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claims 'A frozen 2 0 can lead to a halt', 'A plain row of frozen walls can lead to a halt' and 'No three 0s in a row' (1.2*10^11 steps, particle model to 10^15 with no inside-000 near miss); same table as 1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC, same model",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -330,5 +343,6 @@
   ]
  },
  "summary": "A particle system on the background (1110)^n: walls drift left and become runners at the left end, the head shuttles between the left end and the first runner, runners pass walls and merge in pairs into new walls; a halt needs three 0s in a row inside the tape, never seen in 1.2·10^11 steps. Accelerated run: no halt in 2.15e10 steps.",
- "family": "particle system on a period-4 background: drifting walls, runners, merges"
+ "family": "particle system on a period-4 background: drifting walls, runners, merges",
+ "decision": "open"
 }

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The head sweeps between the ends over a background of <code>100</code> blocks, and the tape grows by 3 cells every few sweeps. A handful of short defects ride on the background, change phase each sweep and drift left at different speeds. Lean proves the shift rules over the background and the two halting patterns; the run has not halted in 10<sup>10</sup> steps, but the defects' interactions are not decoded."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer with drifting defects on a (100)^n background; a halt needs A on 11 or C on 01 when defects meet, and the meetings are not decoded. Its same-table relative is a deterministic base-4 odometer, so a regular outcome is likely.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The two ways to halt' and 'Defects drifting'; same table as 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF (odometer to 10^1520 steps, no halting shape) and 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

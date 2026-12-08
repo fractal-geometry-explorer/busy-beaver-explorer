@@ -315,5 +315,6 @@
     "python3 bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE/tests/test_sentinel.py",
     "python3 bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE/py/sentinel.py deep 30000 3   # about 1 min",
     "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD 100000000000"
-  ]
+  ],
+  "decision": "open"
 }

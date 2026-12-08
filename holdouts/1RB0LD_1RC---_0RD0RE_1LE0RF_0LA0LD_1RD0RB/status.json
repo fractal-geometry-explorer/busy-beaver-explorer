@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 10<sup>9</sup>. The macro structure described below is observed in the simulation, not proved."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Activity at the right end converts a block into 10 pairs and back, leaving a stack of frozen records; no macro rule is proved and no halting mechanism with a random element is named.",
+  "proof": "No random model yet.",
+  "basis": "digest VERDICT and SUMMARY; no halt in 10^9 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -190,5 +203,6 @@
   ]
  },
  "family": "counter epochs at the right end leaving a stack of records",
- "summary": "Activity happens at the right end, where a block 1^u is converted into 10 pairs and back; each epoch leaves a record of blocks behind, so the tape is a growing stack of frozen records with a working counter on top."
+ "summary": "Activity happens at the right end, where a block 1^u is converted into 10 pairs and back; each epoch leaves a record of blocks behind, so the tape is a growing stack of frozen records with a working counter on top.",
+ "decision": "open"
 }

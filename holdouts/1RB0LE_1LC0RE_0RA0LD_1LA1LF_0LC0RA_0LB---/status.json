@@ -15,6 +15,19 @@
   "<b>The question is open.</b> The engine is decoded and proved in Lean for every size and every layout. At an event the tape is a base-3 counter N, then a binary counter Z, then a chain of binary words; N and Z get 1 per event, and every word is a counter that, when it wraps, sends 3 to the next word (so a carry is multiplied by 3 at every separator, and an empty word passes 3 times what it got). This chain law covers every layout the run has shown (the plain cascade, the X layer and all later eras are special cases) and is proved in <code>lean/Layers.lean</code> for any number of words of any widths. Inside a layout the whole right side is one number that grows by 1 per event, so an era change happens only when a carry runs off the last word. Using this, a simulator that jumps from one era change to the next and runs each change cell by cell has followed the run through 510 changes of era, 2.4·10<sup>297</sup> events (so at least that many steps), with no halt. At an era change N becomes ⌊N/3<sup>d</sup>⌋ + 1, where d &gt; 0 is fixed by N's lowest digits and whether d = 0 is decided by the state in which the head gets back to the left end; a closed form for that state and for the new words is the open part. C never runs out of digits: instead the chain keeps gaining words.",
   "<b>What a change of era hands on (December 2026).</b> The kind of each change (whether N loses digits) is the output of a 23-rule finite transducer run right to left over the words (their type, emptiness and phases), checked without error on 990 changes of each E1 = 0RA machine; the new words are a − 1 or 3 − a of each word's phase, shifted by half a digit in one of the two modes, for 98.5 % of the words. Every entry into F met at a change of era reads a 0: it ends a sweep down a U at the separator <code>01</code> in front of it. The sibling with F0 = 1LB, which halts, writes a 1 into that separator."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "about 0 (structural, not proved)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A chain of binary counters whose era changes (a carry leaving the last word) are the only places a halt could come from; at every era change seen, the halting state is entered at the end of a leftward sweep that stops at a separator 01 and reads 0 (2,417 entries in 400 changes for the 0LB sibling), while the halting sibling with F0 = 1LB writes a 1 there. No random element decides the halt in this picture.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'The chain law' (Lean) and the era-jumping simulator: 510 era changes, 2.4*10^297 events, no halt; every entry into F at an era change reads 0",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -413,5 +426,6 @@
   ]
  },
  "summary": "Two-word sweeper: a base-3 counter N and a chain of binary words; each event adds 1 to N and to Z, and each wrap of a word sends 3 to the next (proved in Lean for every layout). The run has been followed through 510 changes of era (2.4·10^297 events) with no halt; at each era change N becomes ⌊N/3^d⌋ + 1 with d fixed by its lowest digits when d > 0; which kind of change comes is open. Accelerated run: no halt in 3.82e9 steps.",
- "family": "two-word sweeper"
+ "family": "two-word sweeper",
+ "decision": "open"
 }

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves that a halt needs E at the right edge, and that each trip over the run of ones adds one to it; only A crosses the run to the right, so a halt needs the word W on its left to eat the whole run. In 2·10<sup>10</sup> steps the run has grown to 137,905 cells while W eats about one cell per fifteen visits; W's own dynamics are not decoded."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -14000000,
+  "p_ever": "about 10^-14,000,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "walk",
+  "model": "Halts iff the chaotic word W eats the whole run of 1s in one excursion (Lean); the run gains about 0.96 cells a visit and the cells eaten per visit have a geometric tail (about a factor 10 per 2 cells), so visit v halts with chance about 10^(-v/2).",
+  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
+  "basis": "status claim 'It almost certainly never halts', evaluated at 3*10^7 visits (run about 2.9*10^7 cells); the mirror sibling 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB, which stays in step, was followed to 3*10^9 visits, which would give about 10^-1,400,000,000",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

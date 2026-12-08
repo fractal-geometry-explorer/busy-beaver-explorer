@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>100</code>, incremented from the right end. Lean proves one sweep for every carry chain (any length) for every edge event seen: the overflow, four kinds of merger and seven left-end cases; an exact digit simulator, checked against the direct run, ran to 2.2&middot;10<sup>15</sup> steps without a halt or an unknown event (accelerated by symbolic macros, 16 November: to 2.88&middot;10<sup>90</sup> steps). No closed set of digit configurations has been found: the safe mergers depend on a mod-4 relation between neighbouring digits."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small (structural, not quantified)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A base-4 wall counter: every event seen (sweeps, overflows, four kinds of merge, left-end cases) is a Lean rule for any carry chain and none reaches F on a 1, so a halt would need a new kind of event; the neighbour invariant K mod 4 fixes each merge in advance, but at depth all four values occur and only known walls have resulted.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "Status claims 'Why it probably never halts', 'The neighbour invariant K fixes every merge in advance' and 'Top-part forecast' (no halt or unknown event for 1.09*10^6 overflow cycles after 2.88*10^90 steps).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

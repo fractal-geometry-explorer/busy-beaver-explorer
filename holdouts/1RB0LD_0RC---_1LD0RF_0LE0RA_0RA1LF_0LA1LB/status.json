@@ -15,6 +15,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine can halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code> (both directions proved in Lean); in 20,000,000,000 steps that never happens. In the first 10<sup>9</sup> steps A never had <code>0 1</code> under and after it (its contexts are <code>0 0</code> and <code>1 0</code>), and F reading a 1 never had a 1 on its left (<code>ctxcount M 1e9 F 2 -1</code>: <code>0 0</code>, <code>0 1</code>, <code>1 0</code>). No near misses at all."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not quantified (no near miss of either halting context in 2*10^10 steps)",
+  "p_hunt": "negligible",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "word",
+  "model": "An odometer of base-3 digits linked by binary sections that pass carries at rate 3/2^k (proved token rules); a halt needs A to read 10111 on the stream (A> 0 1 or 1 F> 1 on the tape), and neither context has ever been approached, which points to a local invariant rather than a random event.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "status claims 'Every halt passes through these two' (kernel), 'Two local laws', 'The odometer law, rule by rule' (kernel); README on the shared reduced system with 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -246,5 +259,6 @@
   ]
  },
  "summary": "A run of 011 on the left, of 10 on the right and an irregular word between; halts only from A> 01 or 1 F> 1, neither ever approached in 2·10^10 steps.",
- "family": "two-ended counter, (011)^n left / 10 right"
+ "family": "two-ended counter, (011)^n left / 10 right",
+ "decision": "open"
 }

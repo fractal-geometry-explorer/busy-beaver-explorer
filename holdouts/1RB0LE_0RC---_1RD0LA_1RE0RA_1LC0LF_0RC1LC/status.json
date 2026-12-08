@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and the machine is not yet analysed.</b> Lean proves no halt in the first 10<sup>7</sup> steps (native_decide); the C simulator finds none in 10<sup>9</sup>. From about step 396,000 the tape has a clear structure: a fixed left end, a counter of 4-cell digits <code>0110</code> / <code>0010</code> next to it, and to the right a background of <code>0011</code> words with sparse defects (<code>0001</code>, alone or doubled) whose spacing grows along the tape. The head returns to the left end only rarely (steps 396,499; 7,742,585; 22,969,011; 86,874,709 among them). Turning this into exact rules is still to do. An exact block macro run finds no halt in the first 6.92&middot;10<sup>15</sup> steps. The only door to the halt is C reading 0 before <code>1 0 1</code> (DeepMind's <code>Inv189</code>); in 2&middot;10<sup>9</sup> steps the run reaches <code>C&gt;0 1 0 0</code> 43 million times and <code>C&gt;0 1 0 1</code> never."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "No macro machine yet. The one door to the halt is C reading 0 before 1 0 1 (DeepMind's Inv189); in 2*10^9 steps C>0 1 0 0 occurs 43 million times and C>0 1 0 1 never, a blocked-looking near miss without a mechanism behind it.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The shape of the tape' and 'The one door to the halt is never approached'",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

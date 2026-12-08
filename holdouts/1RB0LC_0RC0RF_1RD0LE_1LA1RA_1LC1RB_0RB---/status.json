@@ -15,6 +15,19 @@
   "<b>Open; analysis only begun.</b> Sampled when the head is in E at the left end, the tape is a list of blocks of the words <code>0100</code>, <code>0010</code> and <code>0001</code>, as in <code>E&gt; (10)^2 (0100)^189 (10)^3 (0010)^633 (01)^2 (0001)^n</code> plus a short tail. All blocks but the last are frozen. The last one grows by a factor of about 1.4 per event: n = 13, 159, 363, &hellip;, 28,645, 40,230 up to step 1.9&middot;10<sup>10</sup>. From time to time a new level begins: 189 copies of <code>0100</code> froze at step 0.43&middot;10<sup>6</sup>, and 633 copies of <code>0010</code> at step 9.1&middot;10<sup>6</sup>. The exact map and the halting condition are further work.",
   "<b>Third pass.</b> No halt in 10<sup>18</sup> steps (macro simulation); the third level froze at 40,231 copies and a fourth grows. The growth factor 1.40 is 7/5 (community tracker: a recursive counter)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A growing list of frozen blocks (last block times about 7/5 per sweep); the event map and the halting condition are not known.",
+  "proof": "No random model yet.",
+  "basis": "none (status: map and halting condition open; no halt in 6.93*10^22 steps)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -184,5 +197,6 @@
   ]
  },
  "summary": "A growing list of frozen blocks: the last block of the tape grows by a factor of about 1.4 per sweep while the earlier blocks stay fixed, and from time to time a new level with a new word starts; the map and halting condition are not yet known. Accelerated run: no halt in 6.93e22 steps.",
- "family": "List of frozen blocks with a last block growing by about 1.4 per sweep"
+ "family": "List of frozen blocks with a last block growing by about 1.4 per sweep",
+ "decision": "open"
 }

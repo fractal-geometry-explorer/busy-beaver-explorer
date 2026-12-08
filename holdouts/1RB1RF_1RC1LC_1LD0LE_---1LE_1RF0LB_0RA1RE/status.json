@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Sweeps back and forth, rewriting period-5 words (00101, 10110 and their phases) and runs of 1s on every sweep; the tape is a soup of these pieces; a halt needs a leftward sweep to meet 0 0 1 just before a 1. Lean proves the sweep rules over the background words, the only local pattern that leads to a halt, and that the tape left of the head never holds two 0s in a row, so a halt can only happen at the far left end of the tape; no halt in 10<sup>9</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated (no model)",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A soup of period-5 words and runs of 1s is rewritten on every sweep; Lean proves a halt can only happen at the far left end (E meeting 0 0 1 before the leftmost 1 in this machine's names), and the shallow near miss occurs tens of millions of times, so safety rests on the order of pieces, which is not decoded.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'No 00 left of the head, so a halt only at the left end' (kernel) and the README's near-miss count; same table as 1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE, renamed; FAR/CTL and k-testable pushdown abstractions up to k = 16 do not close; no halt in 2.95*10^10 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -433,5 +446,6 @@
   ]
  },
  "summary": "Sweeps back and forth, rewriting period-5 words (00101, 10110 and their phases) and runs of 1s on every sweep; the tape is a soup of these pieces; a halt needs a leftward sweep to meet 0 0 1 just before a 1. Accelerated run: no halt in 2.95e10 steps.",
- "family": "sweeping transducer over period-5 words"
+ "family": "sweeping transducer over period-5 words",
+ "decision": "open"
 }

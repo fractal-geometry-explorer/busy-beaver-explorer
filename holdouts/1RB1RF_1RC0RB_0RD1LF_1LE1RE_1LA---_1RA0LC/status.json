@@ -198,5 +198,6 @@
   ]
  },
  "family": "Collatz-like counters (doubling chains of a unary block over a stack of pair runs)",
- "summary": "Runs of 10 pairs separated by markers, and a unary block 1^m at the right end that doubles in chains (m to 2m+12 or 2m+14) while the last pair run pays for it; the chain step is proved in Lean for all parameters, what happens at a chain's end is not yet worked out."
+ "summary": "Runs of 10 pairs separated by markers, and a unary block 1^m at the right end that doubles in chains (m to 2m+12 or 2m+14) while the last pair run pays for it; the chain step is proved in Lean for all parameters, what happens at a chain's end is not yet worked out.",
+ "decision": "open"
 }

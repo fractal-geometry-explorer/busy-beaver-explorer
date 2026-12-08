@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The passes are simple rewritings, proved in Lean for every length, but their composition produces a digit string with no visible regularity. The machine halts only if E, moving right, finds a 0 followed by another 0 (and a 1 two cells later) inside the tape; so far a 0 under E inside the tape has always had a 1 after it."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A halt needs a right-moving E to meet two adjacent 0s inside the tape; the passes are proved, but their composition gives a random-looking digit string that is not decoded, so there is no map to randomize.",
+  "proof": "No random model yet.",
+  "basis": "digest VERDICT and open question; accelerated run to 1.11*10^10 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

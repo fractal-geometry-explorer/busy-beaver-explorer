@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The map from one wall visit to the next is known exactly as a recursion on words of pairs, with exact step counts, and the counter phases are proved in Lean. An accelerated simulator that finds its own rules, checked against direct simulation at every one of 1,425 wall visits (word and step number), runs through the seventh right-end event (wall visit 4.137&middot;10<sup>148</sup>) to wall visit about 10<sup>25600</sup> (step about 1.733&middot;10<sup>51200</sup>) without a halt, and a level-stripping accelerator built on it shows that the next event cannot come before wall visit 10<sup>8.73&middot;10<sup>146</sup></sup>. It is exact by construction but has not been re-derived independently. The right-end events do not stop, each one can in principle leave a halting word (such words exist, proved in Lean), and no invariant is known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown; at most of order 10^-2 per right-end event if events behaved like random words, with 7 events passed and none halting",
+  "p_hunt": "none: the next right-end event cannot come before wall visit 10^(8.73*10^146)",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "word",
+  "model": "The counter phases cannot halt; each right-end event can in principle leave a halting word (Lean exhibits X Y^8 X X), and the twin's analysis puts every halt in a cascade with m = 3 blank cells. No rule for events exists and the run's events have so far shown only even cascades, so no per-event chance is stated.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "digest claims 'No right-end event before wall visit 10^(8.73*10^146)', 'A word of pairs that halts', 'Accelerated run: no halt up to wall visit about 10^25600'; model reused from the twin 1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

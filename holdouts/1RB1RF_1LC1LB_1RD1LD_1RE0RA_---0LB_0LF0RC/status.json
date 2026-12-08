@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and it is now exactly a question about numbers.</b> Lean proves that the machine halts from blank tape <em>if and only if</em> the orbit of one event under an explicit map on 13 shapes of run lists (natural-number parameters, 107 cases by residues) reaches a halting case (<code>halts_iff</code>). The tape is two growing blocks followed by a short list of counters; the first counter loses 1 every few epochs, and when it runs out the machine either halts or turns one of its blocks into a new, much larger counter, depending on remainders of numbers produced by a Collatz-like map. The first run-out, at step 2.995&middot;10<sup>23</sup>, did not halt; the second is due after about 10^(10<sup>11</sup>) steps, far beyond exact simulation: a cryptid."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (about 1/9 per run-out)",
+  "p_hunt": "none: the next run-out is about 10^(10^11) steps away",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "Each run-out of the first counter halts or builds larger counters depending on about two bits of n and p: a fresh draw that halts with chance about 1/9, and each surviving run-out pushes the next one exponentially further away.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "README 'How likely is a halt, more precisely' (orbit.py sample over the Lean event map: 0.1111 +- 0.0007 from J = 10 on, 5.48% at J = 1); first run-out at 2.995*10^23 did not halt; next about 3.8*10^11 events away",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

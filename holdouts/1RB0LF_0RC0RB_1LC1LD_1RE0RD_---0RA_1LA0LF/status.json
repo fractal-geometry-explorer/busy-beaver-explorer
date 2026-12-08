@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves (kernel) that a halt needs a <em>D-run</em> (<code>halt_needs_drun</code>) and proves exact cycle rules of the particle dynamics (<code>cycleP</code>, for all values of their parameters). In the run, D-runs happened only four times, all in the first 2.4&middot;10<sup>6</sup> steps and all at the wall at the right end. No halt in the first 10<sup>11</sup> steps (C); the twin 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB runs the same tape with one extra 1 at the wall."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A halt needs a D-run, and D-runs came only four times, all early and at the right wall; the particle dynamics is not reduced to a macro machine, so the rate of trips that reach the wall in a bad shape cannot be stated.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'A halt needs a D-run' (kernel) and 'Only four D-runs in 10^9 steps, all at the wall'; no halt to 2.79*10^21 steps",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

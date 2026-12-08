@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine is a binary counter whose digits are pairs of blocks of <code>10</code>s. It runs the same table as 1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- from another state; there the tick is proved in Lean for every digit list, and the merge and end events are understood as drops, overflows and walls. An exact counter-level run reached step 2.2&times;10<sup>691</sup> without a halt."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not computed",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "exact",
+  "model": "Same table as 1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- from another state, whose halt comes from a carry deferred onto a fuel-less wall; here the same accelerated method found no halt in about 2*10^8 sweeps, after which every item was above the threshold, so the rate of new walls is what a model would need.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "README of 1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- ('The partner run ... no halt in about 2*10^8 accelerated sweeps'); own status: no halt to 2.2*10^691 steps.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -207,5 +220,6 @@
   ]
  },
  "family": "block list with carries (unclassified)",
- "summary": "A binary counter whose digits are pairs of 10-blocks; the same table as 1RB0LC_1RC0RC (started in D, mirrored), where the tick is proved in Lean for every digit list. No halt to 2.2e691 steps (exact counter-level run)."
+ "summary": "A binary counter whose digits are pairs of 10-blocks; the same table as 1RB0LC_1RC0RC (started in D, mirrored), where the tick is proved in Lean for every digit list. No halt to 2.2e691 steps (exact counter-level run).",
+ "decision": "open"
 }

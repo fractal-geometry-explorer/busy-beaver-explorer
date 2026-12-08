@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a row of digits (runs of <code>1 0^5</code>) separated by two kinds of separators; Lean proves (kernel) one phase of the run, the bounce <code>C (n+1) m &rarr; C n (m+2)</code> for all n and m, and that blank tape enters it. The C simulator finds no halt in the first 10<sup>10</sup> steps, and the run-length accelerator with proved cycle rules none in the first 2.37&middot;10<sup>611</sup>. DeepMind's one-sided word-stack reduction is compiled here but decides nothing. The full digit rule, needed for a reduction like the other machines of this group, is not yet written down."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A halt needs 0 A>1; the tape is a row of digits split by two kinds of separators, only one bounce phase is proved and the full digit rule is not written down.",
+  "proof": "No random model yet.",
+  "basis": "digest VERDICT and open question; accelerated run with proved cycle rules to 2.37*10^611 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

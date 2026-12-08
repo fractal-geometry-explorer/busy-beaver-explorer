@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine's cycle is understood (a block of ones multiplied by about 3/2, with a remainder mod 6 written into a short tail); the two sub-rounds are proved in Lean for all counts, the cycle map is computed, and the run has been followed to 10<sup>13</sup> steps without a halt. Which tails could lead to the halting pattern is not known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A block X goes to about (3X+c)/2 with c set by X mod 6 and a slowly growing tail; how the halting pattern (C on a 0 with three 1s to its left) could arise is not understood, so there is no random model.",
+  "proof": "No random model yet.",
+  "basis": "none: status claim 'How it could halt' (no tried S-state halts), class-map search found no halting class among 530 contexts",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

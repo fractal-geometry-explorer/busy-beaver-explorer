@@ -322,5 +322,6 @@
   ]
  },
  "family": "nested base-5 odometer on blocks (1RB0RC_1LC0RD_0LD0LC_1RE0LA family)",
- "summary": "A nested base-5 odometer: gadgets between blocks of 1000s count mod 5 and carry right, a carry into the tape end inserts a new level; state F is reached only when two g4 gadgets collide across an empty block, and always reads 0 there."
+ "summary": "A nested base-5 odometer: gadgets between blocks of 1000s count mod 5 and carry right, a carry into the tape end inserts a new level; state F is reached only when two g4 gadgets collide across an empty block, and always reads 0 there.",
+ "decision": "open"
 }

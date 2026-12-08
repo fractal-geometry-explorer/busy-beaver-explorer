@@ -107,6 +107,43 @@ class TestHoldouts(unittest.TestCase):
                 self.assertNotIn("open", claims, (name, dec, leads))
                 self.assertNotIn("question is open", spec.get("summary", ""), name)
 
+    def test_status_files_clean(self):
+        """Every status.json states its decision, its prose has no unfilled placeholder, and the plain-text
+        versions of its prose keep exponents (10<sup>7</sup> becomes 10^7, not 107).
+
+        Without a "decision" field a page silently reads as open; a placeholder such as LONGRUN_STEPS left in a
+        verdict is printed on the page as it is."""
+        import importlib.util
+        import re
+        import board_page
+        import upstream_sync
+        placeholder = re.compile(r"\b[A-Z]{2,}(?:_[A-Z]{2,})+\b|\b(?:TODO|TBD|FIXME|XXX)\b|\{\{|\}\}")
+        pages = [(n, s) for n, s in build_pages.specs()] + [(f, s) for f, _, s in build_pages.studied_specs()]
+        for name, spec in pages:
+            self.assertIn(spec.get("decision"), ("open", "halts", "nonhalting"), name)
+            ex = spec.get("explainer", {})
+            prose = (list(spec.get("verdict", [])) + [spec.get(k, "") for k in ("summary", "asof", "family")]
+                     + [ex.get("lede", "")] + [f.get("value", "") + " " + f.get("text", "") for f in ex.get("facts", [])])
+            for p in prose:
+                bare = re.sub(r"<(code|pre|a|svg)\b.*?</\1>", "", p, flags=re.S)
+                self.assertIsNone(placeholder.search(bare), (name, placeholder.search(bare) and
+                                                             placeholder.search(bare).group(0)))
+        sp = importlib.util.spec_from_file_location("benchmark_build", os.path.join(HERE, "benchmark", "build.py"))
+        bench = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(bench)
+        s = "no halt in 10<sup>7</sup> steps"
+        for f in (bench.strip, lambda x: board_page.clip(x, 100), upstream_sync.text):
+            self.assertEqual(f(s), "no halt in 10^7 steps")
+        with open(os.path.join(HERE, "benchmark", "decided.json")) as f:
+            for r in json.load(f)["machines"]:
+                p = os.path.join(REPO, r.get("folder") or "-", "status.json")
+                if not r.get("summary") or not os.path.exists(p):
+                    continue
+                with open(p) as g:
+                    src = json.load(g).get("summary") or ""
+                for e in re.findall(r"10<sup>(\d+)</sup>", src):
+                    self.assertNotRegex(r["summary"], r"(?<![\d^])10%s(?!\d)" % e, r["machine"])
+
     def test_related_current(self):
         """The "Related machines" sections are the ones holdouts/related.py writes from related.json."""
         import related

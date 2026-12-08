@@ -312,5 +312,6 @@
   ]
  },
  "family": "two blocks trading words, with resets (nested; a halting class exists on the second level)",
- "summary": "Two blocks trade words (31 for 5, proved in Lean) with resets that depend on a remainder mod 5; the run from blank tape is proved through the whole first level (10^1543 steps) to the start of the second, and every reset at a short tail is proved, in a table that closes after a third level: two classes halt, 29 loop forever, the rest start new levels or phases, so the outcome turns on a Collatz-like question after about 10^771 phases. Accelerated run: no halt in 10^186095 steps (region-memo engine with 8-cell blocks). Accelerated run: no halt in 4.29e41883 steps."
+ "summary": "Two blocks trade words (31 for 5, proved in Lean) with resets that depend on a remainder mod 5; the run from blank tape is proved through the whole first level (10^1543 steps) to the start of the second, and every reset at a short tail is proved, in a table that closes after a third level: two classes halt, 29 loop forever, the rest start new levels or phases, so the outcome turns on a Collatz-like question after about 10^771 phases. Accelerated run: no halt in 10^186095 steps (region-memo engine with 8-cell blocks). Accelerated run: no halt in 4.29e41883 steps.",
+ "decision": "open"
 }

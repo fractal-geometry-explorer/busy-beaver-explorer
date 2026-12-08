@@ -14,6 +14,19 @@
  "verdict": [
   "<b>Open.</b> The tape is a list of registers, runs of the word <code>011101</code> with short separators. The first register grows while the second shrinks, about four units for one, and when the second runs low the list shifts by one. The transfer and shift rules have not been extracted. Direct simulation: no halt in 10<sup>11</sup> steps. A run-out of the last timer halts when the next timer is left with exactly 4 words; every run-out reached so far left it with a huge number of words, and no remainder rules the value 4 out (4 December 2026)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -1.4e+34,
+  "p_ever": "about 10^(-1.4*10^34)",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "A halt needs a newborn last timer of exactly 4 words when the previous last timer runs out; newborn timers are what is left of older, much larger timers, so the chance per run-out is about one over the newborn timer's size, and the newest one logged is about 2^(4.7*10^34) words.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "Status claims 'Where a halt can come from: a timer born with 4 words' and 'No run-out so far could halt: every new last timer is huge' (py/births.py, period-skip run with residues); 2^(4.7*10^34) is about 10^(1.4*10^34), and later timers are larger still.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

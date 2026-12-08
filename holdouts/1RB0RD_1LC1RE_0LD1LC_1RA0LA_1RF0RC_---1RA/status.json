@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The run is two binary counters at a hub, counting down on the left and up on the right; the counting rules are proved in Lean, and an accelerated run reaches 1.16·10<sup>10</sup> steps without a halt. The overflows, where the counters are laid out again, are not decoded."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Two binary counters at a hub with proved counting rules; a halt needs B>1 0 0, which could only come at an overflow, and the overflows are not decoded.",
+  "proof": "No random model yet.",
+  "basis": "digest VERDICT; accelerated run to 1.98*10^10 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -179,5 +192,6 @@
   ]
  },
  "family": "counter of 1^4 blocks (left end)",
- "summary": "Two binary counters at a hub (left counts down, right counts up; counting rules proved in Lean); accelerated run to 1.16·10^10 steps, no halt; overflows not decoded. Accelerated run: no halt in 1.98e10 steps."
+ "summary": "Two binary counters at a hub (left counts down, right counts up; counting rules proved in Lean); accelerated run to 1.16·10^10 steps, no halt; overflows not decoded. Accelerated run: no halt in 1.98e10 steps.",
+ "decision": "open"
 }

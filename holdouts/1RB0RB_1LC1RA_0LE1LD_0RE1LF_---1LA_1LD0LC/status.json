@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the left-going pass and its endings by block length mod 3, including the halting one (a leftmost block of length 3n+3), and the counter configuration at step 235,323. Started on the same tape with a short counter (6 to 10 pairs instead of 333) the machine <b>halts</b> (Lean, <code>native_decide</code>, for 6, 7, 8 and 10), so the route to a halt through the left end is live. The macro simulator finds no halt from blank tape in 10<sup>16</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "high if the depth front ever reaches the left end; when it does for 333 pairs is not known",
+  "p_hunt": "not estimated: for 11 to 20 pairs the front has not reached the left end within 10^14 steps",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "coin",
+  "model": "A halt needs a pass to end on the leftmost block while its length is a multiple of 3 (Lean); with short counters of 6 to 10, 32 and 39 pairs the machine halts at the first or second arrival, so the residue at an arrival is close to a coin. The missing part is the arrival time of the depth front for 333 pairs.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "status claims 'Short counters halt' (native and simulation) and 'The pass and its endings' (kernel)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

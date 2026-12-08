@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Sweeps back and forth over a period-7 background (0101101 and its rightward form 1010100); a clean zone of it at the left end grows steadily, the rest is a soup of (10)^k, 010, 1 1 0 pieces; a halt needs E to read 1100. Lean proves the sweep rules over the background words and the only local pattern that leads to a halt; no halt in 10<sup>9</sup> steps (direct simulator) and in 3.23&middot;10<sup>12</sup> steps (exact block macro run)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated (no model)",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Sweeps over a period-7 background whose clean zone grows steadily, the rest a soup of (10)^k, 010 and 1 1 0 pieces; a halt needs E to read 1100, and nothing is known about how close the soup comes.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The only way to a halt' (kernel) and 'What the tape looks like'; no halt in 3.23*10^12 steps of the exact block macro run",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -168,5 +181,6 @@
   ]
  },
  "summary": "Sweeps back and forth over a period-7 background (0101101 and its rightward form 1010100); a clean zone of it at the left end grows steadily, the rest is a soup of (10)^k, 010, 1 1 0 pieces; a halt needs E to read 1100.",
- "family": "sweeping transducer: period-7 background with a growing clean zone"
+ "family": "sweeping transducer: period-7 background with a growing clean zone",
+ "decision": "open"
 }

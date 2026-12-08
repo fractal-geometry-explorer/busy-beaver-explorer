@@ -16,6 +16,19 @@
   "<b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 3.4&middot;10<sup>200</sup> steps without a halt.",
   "<b>Start twin.</b> Proved in Lean to share one question with <code>1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---</code> (the same table from another start), under a condition on the block lists of one run."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown; family siblings are blocked or receding at their halting arms",
+  "p_hunt": "not estimated",
+  "outlook": "unknown",
+  "route": "proof",
+  "target": "blocked",
+  "model": "Nested base-5 block counter (visit rule proved for every depth); a halt needs an F-event that reads a 1, which the proved F-event kind never does, so it needs two exceptional events close together, that is a drift near 0 when a block runs out. The smallest |drift| at left-end events is 27,478 after 10^20 steps and unchanged after 10^100.",
+  "proof": "The neighbours of the halting configuration occur all the time and the configuration itself never: a local invariant (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
+  "basis": "status heuristic 'Halting would need two exceptional events close together'; one question with its start twin 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA--- (Lean, under RoundGood); family siblings measured by the DeepMind near-miss run (tools/deepmind/stepmap-nearmiss) are blocked or receding; this machine has no compiled step map, so it was not measured",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

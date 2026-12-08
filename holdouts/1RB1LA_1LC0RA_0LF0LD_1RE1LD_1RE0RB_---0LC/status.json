@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean (kernel) reduces it to F10's list map with other constants: the machine halts iff the halving map stops, and in every run so far a stop would need a wall chain starting at a power of two. Lean (kernel) reduces it to a rewriting system on lists of block lengths: the machine halts iff the block map reaches one of 3 critical frames; the map runs 10<sup>8</sup> frames without one in Lean (native) and 10<sup>10</sup> in C. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 16 cells) finds no halt in the first 10<sup>12</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (about 0.02 expected hits per e-fold growth of the tape)",
+  "p_hunt": "about 0.1 for 100 times the 2*10^8 map steps run, if the tape grows in proportion",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "power",
+  "model": "Lean (Halving.halts_iff) reduces halting to the halving map stopping, which away from the first 200 steps needs a wall chain to start at a power of two; with random starts the expected count grows by about 0.02 per e-fold of the tape.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "README 'Where it can stop': 1,505,361 wall chains with starts up to 1.23*10^8 in 2*10^8 map steps, none a power of two where about 1.4 were expected (mostly from the first 15 chains), and the 0.02 per e-fold rate",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -214,5 +227,6 @@
   ]
  },
  "family": "chain of solid blocks, the last one halved again and again",
- "summary": "The tape is a chain of long solid blocks separated by single 0s; the last block is halved over and over, each half moving into the block before it, and the chain is rebuilt, sometimes as a ladder of doubling lengths. Accelerated run: no halt in 6.56e20 steps. Lean: halts iff the F10-style halving map stops (a wall chain from a power of two)."
+ "summary": "The tape is a chain of long solid blocks separated by single 0s; the last block is halved over and over, each half moving into the block before it, and the chain is rebuilt, sometimes as a ladder of doubling lengths. Accelerated run: no halt in 6.56e20 steps. Lean: halts iff the F10-style halving map stops (a wall chain from a power of two).",
+ "decision": "open"
 }

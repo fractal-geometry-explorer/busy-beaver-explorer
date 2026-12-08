@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small (structural, not quantified)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A marker drifts through an alternating sea one cell per sweep while a base-3 counter at the left end counts the sweeps; it is a deterministic counter with resets one cell wider, and the halting read (D reading 1) never occurred in the first 10^8 steps although the state is entered about 75,000 times, always on a 0.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'A marker counted in base 3' (jumps by powers of 3) and 'The halting state, seen from the run' (74,578 entries of D, all on 0); no halt in 10^15 steps of the exact macro simulator; same family as the twins 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA--- and 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -170,5 +183,6 @@
   ]
  },
  "family": "sweep counter: a marker in an alternating sea, counted in base 3",
- "summary": "A marker 0 drifts left through a long alternating sea while a counter at the left end, written in pieces <code>1110</code>, counts the sweeps; when the marker reaches the far end the sea is reset, a little longer."
+ "summary": "A marker 0 drifts left through a long alternating sea while a counter at the left end, written in pieces <code>1110</code>, counts the sweeps; when the marker reaches the far end the sea is reset, a little longer.",
+ "decision": "open"
 }

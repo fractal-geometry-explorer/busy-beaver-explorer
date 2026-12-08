@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the whole round from an even first block and no halt in the first 10<sup>7</sup> steps. The machine halts exactly when F reads a 0; F is entered only from B reading a 1, and on the tapes seen that happens when a sweep that has passed an odd block meets a block of a single 1 (<code>C&gt;1 0 1 0</code> runs into F on a 0). In 10<sup>9</sup> steps no round after step 2,136 started with a block shorter than 12 cells."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Rounds of sweep and gliders move single holes through a nearly solid block; even rounds are proved, odd rounds are not. A halt needs a sweep that has passed an odd block to meet a block of a single 1; after step 2,136 no round started with a block shorter than 12, and the rounds that could produce it are not written as rules; the closure of the simple class 'single holes, blocks at least 2' fails, so the invariant is unknown and no random element is identified.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'Every round starts on single holes', 'The even rounds follow the formula'; twin of 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA; no halt in 5.39*10^21 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -191,5 +204,6 @@
   ]
  },
  "family": "hole-wandering solid block",
- "summary": "A twin of 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA: blocks of 1s with single holes, rounds of sweep and gliders that move a hole 3 cells at a time; the even rounds are the same and proved in Lean, the odd ones differ and can halt on a block of length 1. Accelerated run: no halt in 5.39e21 steps."
+ "summary": "A twin of 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA: blocks of 1s with single holes, rounds of sweep and gliders that move a hole 3 cells at a time; the even rounds are the same and proved in Lean, the odd ones differ and can halt on a block of length 1. Accelerated run: no halt in 5.39e21 steps.",
+ "decision": "open"
 }

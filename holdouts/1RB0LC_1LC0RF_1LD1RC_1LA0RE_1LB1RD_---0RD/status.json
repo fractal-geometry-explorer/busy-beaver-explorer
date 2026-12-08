@@ -15,6 +15,19 @@
   "<b>The question is open.</b> Lean proves the exact family of tapes on which it halts (<code>A&gt;0 1 (1 0)^n 0</code>) and the main shift rules; the C simulator finds no halt in the first 10<sup>11</sup> steps, and in that time A only ever reads its 0s in front of <code>1 1 1</code> or <code>1 1 0 1 1</code>.",
   "<b>The scrambling is decoded.</b> In 4-cell letters s = <code>1110</code> and c = <code>1111</code> (a block of 4k+3 ones and its 0 is c<sup>k</sup> s), the word before a round trip is the XOR of neighbouring letters of the word after it: one round trip is a running XOR, rule 102 backwards in time, as in <a href=\"../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/explainer.html\">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</a>. Proved in Lean (kernel) for any list of blocks, away from the two ends of the tape; also checked on the run (9.3 million letters, 2&middot;10<sup>8</sup> steps)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not quantified (likely small)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "model",
+  "target": "word",
+  "model": "The bulk is the rule-102 XOR automaton on 4-cell letters (proved away from the ends); a halt needs A to read 0 in front of 1 (1 0)^n 0 at the left end, where A has only ever seen 1 1 1 or 1 1 0 1 1. Unlike the six rule-102 end-layer machines the two ends are coupled, so the left end is not a small machine fed by one bit, and no per-visit chance has been worked out.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "status claims 'What A sees when it reads 0' (about 200,000 reads, never the halting family), 'The two ends are coupled', and the random-tape screen (one or three flipped cells never halt); no number",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -211,5 +224,6 @@
   ]
  },
  "summary": "Bouncer whose tape, at the left end of each sweep, is blocks of 1s of length 3 mod 4 separated by single 0s; in 4-cell letters 1110/1111 each round trip is a running XOR (rule 102 backwards in time, proved in Lean away from the ends); it halts only if A reads 0 in front of 1 (1 0)^n 0, and A always sees 1 1 1 or 1 1 0 1 1.",
- "family": "two-sided bouncer, blocks 1^(4k+3) 0 with irregular lengths"
+ "family": "two-sided bouncer, blocks 1^(4k+3) 0 with irregular lengths",
+ "decision": "open"
 }

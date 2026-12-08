@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The transition table is the mirror image of the holdout 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB's with the states renamed (A,B,C,D,E,F of that machine are C,D,E,F,A,B here), so the run is that machine's dynamics started in its state E. It shows the same glider system, mirrored: a gun at the right end, a slowly growing structure at the left end."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "word",
+  "model": "Glider collider: a halt needs a halting collision of gliders (three gliders 3 and 2 words apart halt; 13 of 8,575 random placements with gaps of at least 2 words halt). Births and merges are deterministic, and no rate of dangerous placements in the real run has been measured. Same dynamics as 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB, mirrored and started in its state E.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "status claims 'Three colliding gliders can halt it' and 'The particle model of the mirror machine reproduces this run' (no halt to 10^16 steps)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

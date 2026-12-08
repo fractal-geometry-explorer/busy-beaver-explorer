@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The head shuttles out from the right end over the background word <code>1110111110</code>, which it rewrites in a second phase and back (proved in Lean). It turns back at a defect or passes it depending on the defect's shape, and the excursions follow the ruler sequence of a binary counter whose bits are the defects. At the left end sits a unary counter <code>(0111)^n</code>: n grows by one at each of the rare events at that end (17 events between 3929 and 2.27&middot;10<sup>9</sup> steps, n from 6 to 22). Between the ends, domains of another pattern grow at the right end and dissolve into gliders that travel left."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Glider collider with a unary counter at the slow end; the domains, gliders and how they feed the counter are not decoded, so there is no halting mechanism to randomize.",
+  "proof": "No random model yet.",
+  "basis": "none (status: next step is to identify the domain types; no halt in 3.42*10^10 steps)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

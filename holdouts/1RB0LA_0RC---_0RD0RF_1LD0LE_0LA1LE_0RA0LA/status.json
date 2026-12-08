@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the full round for a first block of even length (any length, any second block), and no halt in the first 10<sup>7</sup> steps. Odd first blocks make the sweep run on through the next block; that step is proved (<code>cross</code>), the rest of such a round is not yet written as rules. In 10<sup>9</sup> steps every round started on blocks separated by single 0s, which is what keeps the one halting pattern (<code>B&gt;0 1 0 0 1</code>, a sweep meeting two 0s) away."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Rounds of sweep and gliders move single holes through a nearly solid block; even rounds are proved, odd rounds merge several blocks and depend on all their parities. A halt needs a rightward sweep meeting B>0 1 0 0 1 (two 0s ahead of the sweep), never seen, and the rounds that could produce it are not written as rules; the closure of the simple class 'single holes, blocks at least 2' fails, so the invariant is unknown and no random element is identified.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'Every round starts on single holes' (685 of 685), 'A class of round starts that is nearly closed' (2 of 21,303 24-cell tapes leave the class), 'The only way to halt'; no halt in 3.94*10^21 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -224,5 +237,6 @@
   ]
  },
  "family": "hole-wandering solid block",
- "summary": "A nearly solid block of 1s with one or two single-cell holes; each round turns the first block into 0 1 pairs, which come back as gliders that push the hole 3 cells left apiece, so the hole jumps around and the width grows like t^(1/3). Accelerated run: no halt in 3.94e21 steps."
+ "summary": "A nearly solid block of 1s with one or two single-cell holes; each round turns the first block into 0 1 pairs, which come back as gliders that push the hole 3 cells left apiece, so the hole jumps around and the width grows like t^(1/3). Accelerated run: no halt in 3.94e21 steps.",
+ "decision": "open"
 }

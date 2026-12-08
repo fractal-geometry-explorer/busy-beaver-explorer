@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, but it is now one local event.</b> Lean proves (kernel only) that the machine is a rewriting system on lists of block lengths, the <em>block map</em>, and that it halts from blank tape if and only if a zigzag of the block map cuts a block down to exactly 3 cells next to a block of exactly 8 cells (<code>halts_iff_8</code>). Equivalently, a block of m cells with i cells on its left, with m a multiple of 3 and i + 2m/3 = 10. Before this, halting was known to need the frame <code>0 1 1 C&gt;0 1</code> at the start of a sweep on a bad block list. By <code>native_decide</code> none of the first 10<sup>8</sup> frames is critical (3.0·10<sup>11</sup> machine steps). Whether the two small blocks ever meet is not known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not quantified (looks small)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "model",
+  "target": "exact",
+  "model": "Halts iff a zigzag cuts a block to exactly 3 cells next to a block of exactly 8 (Lean): a block of m cells with i on its left, m a multiple of 3 and i + 2m/3 = 10. Small blocks only arise in left-end descents and at the last block, and the run has never put two small blocks together; no per-event chance has been worked out, and 2,000 perturbed restarts never halted.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "status claims 'It halts iff a zigzag cuts a block to 3 cells next to a block of 8', 'How close the run comes to that pattern' (1.79*10^10 cuts to 3, left neighbour below 64 only 19 times, all early), 'Observed: how the left end is cut'",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -562,5 +575,6 @@
   ]
  },
  "family": "two-thirds block splitter",
- "summary": "Solid blocks of 1s separated by 0s; Lean proves the machine is an explicit map on lists of block lengths and halts iff a zigzag cuts a block down to 3 cells next to a block of exactly 8 (a block of m cells with i on its left, m ≡ 0 mod 3, i + 2m/3 = 10); none among the first 10^8 frames. Also proved: cutting a block of exactly 15 cells at the left end halts, of exactly 2 or 3 never halts; neither seen while the tape grew to 5.3·10^10 ones."
+ "summary": "Solid blocks of 1s separated by 0s; Lean proves the machine is an explicit map on lists of block lengths and halts iff a zigzag cuts a block down to 3 cells next to a block of exactly 8 (a block of m cells with i on its left, m ≡ 0 mod 3, i + 2m/3 = 10); none among the first 10^8 frames. Also proved: cutting a block of exactly 15 cells at the left end halts, of exactly 2 or 3 never halts; neither seen while the tape grew to 5.3·10^10 ones.",
+ "decision": "open"
 }

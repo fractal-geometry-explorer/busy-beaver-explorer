@@ -305,5 +305,6 @@
   "model": "Each distinct block of zeros the run makes halts the machine exactly when its size is c+2 for a restart or spawn point c of T; treating the sizes as random numbers, a size s hits with probability (window values in [s/3, 3s])/(8s/3), about 10^-d for d digits.",
   "proof": "The halting sizes form an explicit sparse list read off one fixed run T, and the sizes made come from the same ternary exit map, so a proof has to compare the two; no finite grammar closes (the near misses are not a substitution).",
   "basis": "new: py/tstats.py over the 9,554 distinct sizes of the first 1,186 cycles (0.59 for sizes up to 10 digits, all checked; 1.7*10^-9 above), and the far runs to about 10^4205 steps with no size in a window"
- }
+ },
+ "decision": "open"
 }

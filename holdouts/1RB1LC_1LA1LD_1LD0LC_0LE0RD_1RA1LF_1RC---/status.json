@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> One round of an epoch is proved in Lean for all sizes (<code>round</code> in <code>lean/Rules.lean</code>). The end of an epoch, which builds the next stack, is only described from simulation."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Rounds are proved; epochs rebuild a stack of q-blocks by a Collatz-like rule that has not been extracted, and a halt (E on a 1 with a 1 to its left) could only come at an epoch end. Without the epoch map there is no random model.",
+  "proof": "No random model yet.",
+  "basis": "none: status claims 'One round of an epoch' (Lean) and the observed epoch tops",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -175,5 +188,6 @@
    }
   ]
  },
- "summary": "Words p = 10110, q = 10000, S = 1011, r = 1000. The tape is two blocks of p, then a stack of q-blocks separated by r (or S). Each round turns one q of the first q-block into a p and adds a p to the first p-block (proved in Lean); when the first q-block is used up an epoch ends, and a new, larger first block is built from the whole stack; the sizes follow a Collatz-like rule. Deepest run so far: no halt in 10<sup>78</sup> steps (proved in Lean, checked accelerated simulator)."
+ "summary": "Words p = 10110, q = 10000, S = 1011, r = 1000. The tape is two blocks of p, then a stack of q-blocks separated by r (or S). Each round turns one q of the first q-block into a p and adds a p to the first p-block (proved in Lean); when the first q-block is used up an epoch ends, and a new, larger first block is built from the whole stack; the sizes follow a Collatz-like rule. Deepest run so far: no halt in 10<sup>78</sup> steps (proved in Lean, checked accelerated simulator).",
+ "decision": "open"
 }

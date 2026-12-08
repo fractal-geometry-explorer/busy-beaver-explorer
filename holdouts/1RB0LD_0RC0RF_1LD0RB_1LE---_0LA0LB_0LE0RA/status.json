@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open; the machine is a probable cryptid.</b> Lean proves the two conversions the sweeps make, the situations that lead to a halt, and that the run is the mirror image of the run of its relative&rsquo;s table started in state D (kernel). Lean also proves (with <code>native_decide</code>, replaying a symbolic class search of 7,030 shapes) that the machine halts from blank tape if and only if its run reaches one tape shape H(P) with P odd. By the programs, H is reached when two block counts M and Q satisfy Q = 3M &minus; 1. The run from blank tape has not hit the line in about 10<sup>95</sup> steps (accelerated, exact); whether it ever does is not known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -360,
+  "p_ever": "about 10^-360",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "Halts iff the run reaches the shape H (Lean, native_decide), which by the programs happens exactly when a Y ladder is entered with Q = 3M - 1; Q - 3M + 1 is constant along a ladder, so each ladder entry with M and Q of similar size is one try with chance about 1/M.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "Mirror of 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD (Lean). README: the exact orbit reaches 3.9*10^361 nodes, 456 Y entries, closest 10,704. New: pqmap.py orbit for 150 s (10^181 nodes): about two ladder entries per factor 10^10 of nodes have M and Q of similar size, and the counts then have as many digits as the node count; so from 3.9*10^361 nodes the remaining chance is about 10^-361",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

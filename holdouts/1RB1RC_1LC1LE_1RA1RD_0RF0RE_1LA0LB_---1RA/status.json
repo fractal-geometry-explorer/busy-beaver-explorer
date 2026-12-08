@@ -211,5 +211,6 @@
    }
   ]
  },
- "summary": "Antihydra variant: halts iff a counter driven by the parities of n ↦ ~3n/2 (+2 even, −1 odd) falls below zero; reduction proved in Lean, counter at 50,008 after 10<sup>5</sup> rounds. Deepest run so far: no halt in 4.62&middot;10<sup>179,118</sup> steps (region-memo accelerator)."
+ "summary": "Antihydra variant: halts iff a counter driven by the parities of n ↦ ~3n/2 (+2 even, −1 odd) falls below zero; reduction proved in Lean, counter at 50,008 after 10<sup>5</sup> rounds. Deepest run so far: no halt in 4.62&middot;10<sup>179,118</sup> steps (region-memo accelerator).",
+ "decision": "open"
 }

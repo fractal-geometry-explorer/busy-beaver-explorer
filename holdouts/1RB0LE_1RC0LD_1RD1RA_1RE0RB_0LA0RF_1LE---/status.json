@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> This is the counter of <code>1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---</code> with its states renamed (A&rarr;B, B&rarr;C, C&rarr;D, D&rarr;E, E&rarr;A), started in a different state. Lean proves every ordinary sweep, every left-end sweep except the start of a nested run, and that the inner sweeps of a nested run follow the same digit rule; it runs 258,046 proved sweeps: <b>no halt in the first 266,357,150,814 steps</b>, where the third nested run starts. The cell simulator reaches 3&middot;10<sup>11</sup> steps, inside that nested run."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "about 0 for structural reasons if nested runs always end like the ones crossed so far",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "The counter of 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD--- with renamed states and another start: a counter of blocks of 3d+2 ones with nested runs of itself; a halt would need a nested run to end outside a sweep configuration.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "digest VERDICT (Lean: 258,046 proved sweeps, no halt in 2.66*10^11 steps, up to the third nested run); accelerated run to 1.41*10^16 steps; model reused from 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The engine is decoded and proved in Lean for every size and every layout. At an event the tape is a base-3 counter N, then a binary counter Z, then a chain of binary words; N and Z get 1 per event, and every word is a counter that, when it wraps, sends 3 to the next word (so a carry is multiplied by 3 at every separator, and an empty word passes 3 times what it got). This chain law covers every layout the run has shown (the plain cascade, the X layer and all later eras are special cases) and is proved in <code>lean/Layers.lean</code> for any number of words of any widths. Inside a layout the whole right side is one number that grows by 1 per event, so an era change happens only when a carry runs off the last word. Using this, a simulator that jumps from one era change to the next and runs each change cell by cell has followed the run through 43 changes of era, 5.7·10<sup>19</sup> events (so at least that many steps), with no halt. What an era change hands on (the new widths and values, and how many base-3 digits it takes from N) is the open part; C never runs out of digits: instead the chain keeps gaining words."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "about 0 (structural, not proved)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A chain of binary counters whose era changes (a carry leaving the last word) are the only places a halt could come from; at every era change seen, the halting state is entered at the end of a leftward sweep that stops at a separator 01 and reads 0 (2,417 entries in 400 changes for the 0LB sibling), while the halting sibling with F0 = 1LB writes a 1 there. No random element decides the halt in this picture. Here the half-digit shifts of the chain are also not decoded.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'The chain law' (Lean) and the era-jumping simulator: 43 era changes, 5.7*10^19 events, and about 10^906 events past the defects, no halt",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -362,5 +375,6 @@
   ]
  },
  "summary": "Two-word sweeper: a base-3 counter N and a chain of binary words; each event adds 1 to N and to Z, and each wrap of a word sends 3 to the next (proved in Lean for every layout). The run has been followed through 43 changes of era (5.7·10^19 events) with no halt, and with the law on the grammar prefix past the defects of the chain (each erased cell takes one unit of carry) to about 10^906 events; the era changes and the defects are open. Accelerated run: no halt in 4.97e9 steps.",
- "family": "two-word sweeper"
+ "family": "two-word sweeper",
+ "decision": "open"
 }

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick; exact accelerated run past 6.30·10<sup>79</sup> steps, no halt. A halt can only come at a phase end."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not estimated",
+  "p_hunt": "not estimated",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "unknown",
+  "model": "Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end whose halt can only come at a phase end, which is not decoded.",
+  "proof": "No random model yet.",
+  "basis": "digest VERDICT (same table, renamed); model reused from 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF; exact accelerated run past 6.30*10^79 steps",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -236,5 +249,6 @@
   ]
  },
  "summary": "Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick; exact accelerated run past 6.30·10<sup>79</sup> steps, no halt. A halt can only come at a phase end. Accelerated run: no halt in 3.12e10 steps.",
- "family": "clock and word map (block grows by 4, right end)"
+ "family": "clock and word map (block grows by 4, right end)",
+ "decision": "open"
 }

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> In each phase two blocks at the left end grow by eating a long run of ones (one double cycle proved in Lean). A plain simulation, run in checked pieces, finds no halt in 7.22&middot;10<sup>13</sup> steps, and the fixed block accelerator none in 8&middot;10<sup>13</sup>. The run alternates phases that turn the left zone (100)^a into a block of 5-cell words with phases that regrow it. An irregular stretch (lately about 4 million cells) is built at the hand-overs and eaten later; it is not understood. A halt needs a 1 read in state C next to a long run of ones. (An earlier accelerated run reported larger bounds and a halt at 6.38&middot;10<sup>13</sup>; both came from a bug, now fixed.)"
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Regular pumping phases are proved, but the hand-overs between them build and eat an irregular stretch of millions of cells that is not decoded; a halt needs C to read a 1 next to a long run of ones, which could only happen there.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'Phases past 5*10^11 steps' and 'Does it halt from blank tape?' (open); no halt in 7.22*10^13 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

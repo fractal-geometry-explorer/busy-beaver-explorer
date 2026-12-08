@@ -266,5 +266,6 @@
    }
   ]
  },
- "summary": "A one-number map n → 3n − 2c_i + i + 3 between thresholds c_i = 10·2^i − i − 7; halts iff the orbit of 1 lands exactly on a threshold (reduction proved in Lean). Not hit in 1.25·10^6 map steps. Deepest run so far: no halt in 1.12&middot;10<sup>3,085</sup> steps (region-memo accelerator)."
+ "summary": "A one-number map n → 3n − 2c_i + i + 3 between thresholds c_i = 10·2^i − i − 7; halts iff the orbit of 1 lands exactly on a threshold (reduction proved in Lean). Not hit in 1.25·10^6 map steps. Deepest run so far: no halt in 1.12&middot;10<sup>3,085</sup> steps (region-memo accelerator).",
+ "decision": "open"
 }

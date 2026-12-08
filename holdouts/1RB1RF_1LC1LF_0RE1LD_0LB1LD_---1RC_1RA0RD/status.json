@@ -259,5 +259,6 @@
   ]
  },
  "family": "Collatz-like pass map on two counters",
- "summary": "Two counters a and b, tape 0 0 (10)^a 1^b 10; each pass doubles a against b with Euclid-like rebounds, and it halts only if a pass ends with b = 0, which the map has avoided for 10^8 passes. Accelerated run: no halt in 1.61e23 steps. Lean: it halts iff a pass start is B>0 0 1^h with h = 2^(t+3) - 2t - 5; 23 such odd starts in 10^11 phases miss the family; halting odds about 6e-11."
+ "summary": "Two counters a and b, tape 0 0 (10)^a 1^b 10; each pass doubles a against b with Euclid-like rebounds, and it halts only if a pass ends with b = 0, which the map has avoided for 10^8 passes. Accelerated run: no halt in 1.61e23 steps. Lean: it halts iff a pass start is B>0 0 1^h with h = 2^(t+3) - 2t - 5; 23 such odd starts in 10^11 phases miss the family; halting odds about 6e-11.",
+ "decision": "open"
 }

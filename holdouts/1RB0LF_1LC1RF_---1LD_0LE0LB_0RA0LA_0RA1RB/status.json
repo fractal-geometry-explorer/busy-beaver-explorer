@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves (kernel) the simple round trip for every digit list: a 2 is inserted after the first digit and the last digit loses 1. It also proves the reset rule as a function on digit lists, and by evaluating it along the orbit Lean's kernel shows that the machine does not halt in its first 10<sup>95</sup> steps (101 resets; compiled evaluation: 10<sup>986</sup> steps, 1,001 resets); DeepMind's Lean reduction to a run-length stack system is compiled here but decides nothing. Computed: no halt in the first 2.93&middot;10<sup>10</sup> steps; between resets every transition follows that rule (289 of 297 transitions), and the seventh reset, which runs from step 9,477,912 to step 29,332,144,810, ends without a halt. An accelerated run (validated, not proved) follows resets 8, 9 and 10, the last ending near step 1.84&middot;10<sup>15</sup>: at each of them nearly every digit moves up one level of a base-3 ladder. An empirical rule for a whole reset, checked against the real machine on resets 1 to 10 (it predicted the tenth exactly) and on random small digit lists, follows the orbit through 2,999 resets without a halt. Some other digit lists do halt in a reset, so the question is whether the orbit ever reaches one."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -900,
+  "p_ever": "about 10^-900 (about 10^-2,700 from the 2,999 resets of the heuristic rule)",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "A halt needs a bottom park, C + 1 = u exactly for a phase's counter C and bounce count u, two numbers with about 0.9*i decimal digits at reset i whose difference is spread like a random number of the size of C: chance about 1/C per phase.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "README 'How close the orbit comes to a halt' (3,766 phases in resets 2 to 700, about 5.4 per reset; C + 1 - u evenly spread mod 2, 3, 4, 9, 27); own calculation: sum over resets i > 1,001 (Lean compiled evaluation) of 5.4*10^(-0.9 i) is about 10^-900; a bottom park halts only sometimes (204 halts against 4,581 bottom parks without a halt in small lists), which lowers it a little more",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

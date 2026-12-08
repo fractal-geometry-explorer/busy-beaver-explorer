@@ -14,6 +14,19 @@
  "verdict": [
   "<b>Open.</b> The run is a sequence of phases. In each, a block of ones eats a gap of X zeros in about X/4 rounds (proved in Lean for every X); at the end of the gap the head meets a short tail of blocks, rewrites its first blocks according to X mod 4, and the next phase starts with a gap of about 3X/2. The question is whether this Collatz-like interaction between the gap parity and the tail ever reaches the halting transition."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -51,
+  "p_ever": "below about 10^-51",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "word",
+  "model": "Residues of a 3/2 map (binary digits of the counter) are fed into a stack that grows about 0.6 runs per phase (1,169 blocks after 2,009 phases); a halt needs a word of about 170 prescribed residues that wears the bottom of the stack down to a lone 1, and the stack keeps getting deeper, so the hazard falls with time.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "status claims 'With free residues a halting tail is reachable' (170 residues), README 'one given word of 170 residues has probability about 2^-170 per phase'; the tail grew from 1^8 to 12,469 cells, so the hazard from the deepest phase is smaller still. Unlike its sibling 1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA (vampire model, word states recur), here the stack grows, so the model is not reused.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -246,5 +259,6 @@
   ]
  },
  "summary": "A gap of X zeros is eaten in X/4 rounds; then the tail is edited and the next gap is (3X+d)/2. The map depends only on (X mod 4, tail); 2,009 phases without a halt, and no halting entry seen even for the other residues. Deepest run so far: no halt in 7.40&middot;10<sup>110,012</sup> steps (region-memo accelerator). With free residues a halting tail is reachable (a word of 170 residues), so a proof must use the digits of the 3/2 orbit.",
- "family": "Collatz-like gap map (x3/2) with a growing tail"
+ "family": "Collatz-like gap map (x3/2) with a growing tail",
+ "decision": "open"
 }

@@ -232,5 +232,6 @@
    }
   ]
  },
- "summary": "At the left end the tape is 1^n (01)^k 111; the next left-end state is an explicit map on (state, n, k): doubling n at the cost of (n+5)/2 pairs, draining pairs into ones. Lean proves the map and that it halts iff the orbit of D(3,0) reaches n odd, k = 1 (a doubling in D leaving one pair, 2k = n+7). No halt in 8,598 epochs (> 10^3,100 steps). Accelerated run: no halt in 5.95e1050 steps."
+ "summary": "At the left end the tape is 1^n (01)^k 111; the next left-end state is an explicit map on (state, n, k): doubling n at the cost of (n+5)/2 pairs, draining pairs into ones. Lean proves the map and that it halts iff the orbit of D(3,0) reaches n odd, k = 1 (a doubling in D leaving one pair, 2k = n+7). No halt in 8,598 epochs (> 10^3,100 steps). Accelerated run: no halt in 5.95e1050 steps.",
+ "decision": "open"
 }

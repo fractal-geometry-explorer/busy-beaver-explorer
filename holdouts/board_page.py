@@ -30,7 +30,8 @@ def iso(asof):
 
 
 def clip(s, n):
-    s = re.sub(r"<[^>]+>", "", s or "")
+    s = re.sub(r"<sup>(.*?)</sup>", r"^\1", s or "")  # 10<sup>7</sup> -> 10^7, not 107
+    s = re.sub(r"<[^>]+>", "", s)
     s = html.unescape(s)
     return s if len(s) <= n else s[:n - 1].rstrip() + "…"
 

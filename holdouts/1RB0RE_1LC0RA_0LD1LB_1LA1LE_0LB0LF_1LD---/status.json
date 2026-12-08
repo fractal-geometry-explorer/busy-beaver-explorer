@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open; the phase map is now proved far beyond the first m ≡ 2 case.</b> The tape at a phase start is <code>A&gt; 1110 10 1<sup>m</sup></code> followed by a list of <em>remnants</em> <code>0 (10)<sup>k</sup> 1<sup>c</sup></code>. Lean proves a phase map on (m, remnant list) with exact step counts that covers every case except m ≡ 2 (mod 3) in front of a remnant with c = 2 (or in front of a non-final remnant with c ≤ 1). In particular the m ≡ 2 case of a clean phase is S(3j+2) → S(10j−2) followed by the remnant <code>0 (10)<sup>6</sup> 1111</code> (j ≥ 2). From blank tape the proved map carries the run through 61,963 phases (m of 107,632 bits), so if the machine halts it does so after more than 2<sup>6953</sup> steps (kernel) / 2<sup>215260</sup> steps (compiled evaluation). Phase 61,964 is the first uncovered case: m ≡ 2 in front of the remnant <code>0 (10)<sup>75</sup> 11</code>."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A 10m/3 map with remnants is proved through 61,963 phases; the next case (m = 2 mod 3 before a remnant with c = 2) is a nested process whose rule is unknown, and the halting pattern 1 E> 1 arises in none of the proved cases.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The uncovered case' and 'Does it halt'",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and the run is now an explicit map.</b> Read in cell pairs, the tape is a bit string. The run is a base-4 countdown on its blocks <code>010</code>: separators pass borrows along like the digits of a counter, and the block grown at the near end becomes the new timer at each overflow. Nine rules, the ticks and two overflows, are proved in Lean. The map reproduces every tick boundary of the first 6&middot;10<sup>9</sup> steps exactly, and runs on to 1.0&middot;10<sup>19</sup> steps without a halting event. Halting could only come from the far end once its last block wears away. Proved in Lean: the machine writes exactly the same tape as 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC until that twin halts, and it cannot halt before it."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small, not quantified: the far end has never come near a halting shape",
+  "p_hunt": "negligible: the next change of the far end comes near 10^(7.97*10^7) steps, and after that about 5*10^85 far-end arrivals later",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A deterministic base-4 countdown on a block list with no arithmetic coin: a halt needs a borrow to reach a far end of shape 01, 101, 1101 or similar, and the 128 far ends reachable from those seen close up without one, all falling into the cycle 11, overflow, 0011, 11. The run shares its tape with its twin 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC (Lean), so both machines have one question.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "Claims 'The far end cannot halt while the last block lasts' (128 far ends, none halting), 'The next two far-end events do not halt' and 'Era jumps: no halt to about 10^(7.97*10^7) steps' (heuristic, they rest on the unproved era law); lockstep with the twin is proved in Lean. No number: there is no random element to put a chance on.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -298,5 +311,6 @@
   ]
  },
  "summary": "A base-4 countdown on a list of blocks of 101110, now an exact map on (n, word) that reproduces every tick boundary of the first 6e9 steps and runs on to 1.0·10^19 steps; proved in Lean to write the same tape as 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC until that twin halts, and unable to halt before it. Deepest run so far: no halt in 2.24&middot;10<sup>73,459</sup> steps.",
- "family": "block-list countdown with base-4 separators"
+ "family": "block-list countdown with base-4 separators",
+ "decision": "open"
 }

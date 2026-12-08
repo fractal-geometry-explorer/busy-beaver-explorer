@@ -17,6 +17,19 @@
   "<b>What it does.</b> At each overflow of its counter the tape is <code>C&gt;0 (1 0)^z W</code>; z grows by one per overflow and the step counts grow by a factor tending to the golden ratio. Eleven times in 10<sup>11</sup> steps the word W is rebuilt (a restructure), the last at step 75,515,153,373.",
   "<b>Why it is hard.</b> A halt can only come out of a restructure, they are rare and come at growing intervals, and the rule that maps one epoch to the next has not been decoded."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A Fibonacci counter feeding a word; a halt can only come at the right edge out of a restructure, and the epoch-to-epoch rule of the restructures is not decoded, so there is nothing to randomize.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'A halt can only happen at the right edge' (kernel) and the open claim on restructures; no halt in 2.8*10^114 steps",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -163,5 +176,6 @@
   ]
  },
  "family": "Fibonacci counter feeding a word",
- "summary": "A Fibonacci counter of z digits on the left and a number in fixed slots of the word W advanced by the same ticks; each overflow (gaps growing by the golden ratio) adds to W what the counter counted, and rare restructures rebuild W. Halts only at the right edge (Lean); open, no halt in 2.8*10^114 steps (exact accelerated run)."
+ "summary": "A Fibonacci counter of z digits on the left and a number in fixed slots of the word W advanced by the same ticks; each overflow (gaps growing by the golden ratio) adds to W what the counter counted, and rare restructures rebuild W. Halts only at the right edge (Lean); open, no halt in 2.8*10^114 steps (exact accelerated run).",
+ "decision": "open"
 }

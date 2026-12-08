@@ -14,6 +14,19 @@
  "verdict": [
   "<b>Open, decoded.</b> The tape is (10)<sup>x</sup> 0<sup>y</sup>; each pass a front halves the blocks of pairs, with a binary cascade of resets (README, \"The pass map\"). Rarely the pass ends in a <em>restart</em>: the machine replays its own run from blank inside a buffer of 0s, and the buffer mod 3 decides: 0 merges, 2 halts, 1 is not decoded yet. By the model the first restart (event 975,986, about 7&middot;10<sup>18</sup> steps) merges, and there is no other in 4.29&middot;10<sup>10</sup> passes (around 10<sup>32</sup> steps)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 in the model (about 0.02 to 0.05 halting restarts expected per tenfold of passes, with no sign of decay)",
+  "p_hunt": "about 5% for 100 times the 4.29*10^10 passes of c/model.c (two more decades of passes)",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "A restart comes when the left block resets more times than the right block has pairs (resets, a 2-adic valuation, more than y/2 + 1); its buffer mod 3 decides: 0 merges, 2 halts, 1 nests (undecoded). Treating the reset count as geometric (P(at least k) = 2^-k), the expected number of restarts is about 0.07 per tenfold of passes, steady from 10^3 to 10^10 passes, so about 1/3 of that halts.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "README 'The pass map' and 'Restarts' (checked on 542 restarting starts, merge and halt on 40); new: the pass map of c/model.c instrumented to sum 2^-(c+1) per pass, c = y/2 + 1 the right block's pairs at the crossing: 0.14, 0.10, 0.07 per decade to 10^6 passes (where the one real restart came, cumulative 0.49), then 0.02 (partial), 0.12, 0.06 per decade to 8.6*10^9 passes with no restart (cumulative 0.24 after the first restart); halting share 1/3 from the buffer residue",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

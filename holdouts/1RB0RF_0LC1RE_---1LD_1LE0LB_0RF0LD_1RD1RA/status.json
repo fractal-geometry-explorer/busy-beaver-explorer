@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and now exactly a question about an explicit map.</b> At every left-end visit the tape is <code>A(a) = E&gt; 0 (10)<sup>a</sup> 1</code> or <code>S(a; c<sub>1</sub>..c<sub>k</sub>) = E&gt; 0 (10)<sup>a</sup> 1 1 0 [0 (10)<sup>c<sub>1</sub></sup>] &hellip; [0 (10)<sup>c<sub>k</sub></sup>] 1</code>, and Lean proves the round for every size (kernel, <code>lean/Orbit.lean</code>): A(a) odd &rarr; A((3a+5)/2), A(a) even &rarr; S(a/2&minus;1; a/2), a push for odd a, and for even a one sweep over the stack in pairs with four ways to end. So the machine halts from blank tape if and only if the orbit of this map from A(103) stops, which happens when a run of pushes a &rarr; (a&minus;3)/2 starts with a + 3 a power of two. The proved map was iterated 6,841,280 rounds on the GMP engine (numbers of 1.87 million bits) without a halt. Whether it ever halts is a Collatz-like question."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -281000,
+  "p_ever": "about 10^-281,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "Lean: it halts iff a run of pushes starts with a + 3 a power of two; for a random n-bit a that has chance about 2^-n, and the smallest a + 3 at push-run starts grows by about 0.137 bits per round.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "new: ran the repo's map module (tools/sweep/maps/m_1RB0RF_0LC1RE_ZZZ1LD_1LE0LB_0RF0LD_1RD1RA.py) for 300 s, 1.55*10^6 rounds from A(103) without a halt; the minimum bit length of a + 3 at push-run starts was 71,787 in rounds 2^18 to 2^19 and 143,331 in rounds 2^19 to 2^20 (0.137 bits per round). Extrapolated to the 6,841,280 rounds of the status claim that is about 935,000 bits, so 2^-935,000 = 10^-281,000; later starts add less.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

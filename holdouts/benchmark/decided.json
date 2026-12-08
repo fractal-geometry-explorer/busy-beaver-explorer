@@ -16,7 +16,7 @@
    "nonhalting": 1
   },
   "H1": {
-   "halts": 42,
+   "halts": 46,
    "nonhalting": 0
   },
   "H2": {
@@ -33,7 +33,7 @@
   },
   "N2": {
    "halts": 0,
-   "nonhalting": 49
+   "nonhalting": 55
   },
   "N3": {
    "halts": 0,
@@ -48,7 +48,7 @@
    "nonhalting": 4
   }
  },
- "total": 127,
+ "total": 137,
  "machines": [
   {
    "machine": "1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE",
@@ -395,6 +395,24 @@
    "summary": null
   },
   {
+   "machine": "1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE",
+   "id": 35069,
+   "verdict": "halts",
+   "method": "H1",
+   "method_conf": "high",
+   "method_note": "binary-number token stacks, super-accelerator sweep rules, checked schedule to the halt (PR 137)",
+   "behaviour": "Skelet 1-like Class 1",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 137 (compiled here)"
+   ],
+   "folder": "holdouts/1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE",
+   "summary": "Sweeps alternately complement the period-3 background; at the right end the list (100)^x 1011 [(010)^a 11]* (010)^n 01 has its last block shrinking by 2 per sweep and the inner blocks by multiples of 4, while the front counter x roughly doubles or drops by 5 and feeds new blocks into the list. Decided outside: busycoq PR 137 (Rocq, compiled here) proves it halts."
+  },
+  {
    "machine": "1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA",
    "id": 149962,
    "verdict": "nonhalting",
@@ -411,7 +429,7 @@
     "PR 117 (Havrilla), shared `PR115_119Dispatch.v`"
    ],
    "folder": "holdouts/1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA",
-   "summary": "A small irregular zone at the left end beside a long body of one period-10 word that Lean proves acts as a mirror; the zone is a counter with a fixed seven-trip low digit (proved) and chaotic higher digits. Open."
+   "summary": "A small irregular zone at the left end beside a long body of one period-10 word that Lean proves acts as a mirror; the zone is a counter with a fixed seven-trip low digit (proved), a second digit that loops in three or four cycles, and no fixed rule above; random zones never halt. Decided outside: busycoq PR 117 (merged 27 Nov 2026) and cryptids PR 42 prove it never halts (both compiled here)."
   },
   {
    "machine": "1RB0LC_1LC0RE_1RF1LD_1LA0LB_1RD1RA_1LB---",
@@ -577,7 +595,7 @@
     "busycoq PR 122 (merged)"
    ],
    "folder": "holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---",
-   "summary": "Each round multiplies a block of (101)s by 4/3 and rewrites a short tail word; the round depends on n only mod 3, so the map is exact and iterated 100,000 rounds (past 10^24990 steps) without a halt; the P-map is proved in Lean for all n. Deepest run so far: no halt in 3.06&middot;10111,528 steps (region-memo accelerator). Decided outside: DeepMind's Lean proof in cryptids PR 37 (compiled here) sh"
+   "summary": "Each round multiplies a block of (101)s by 4/3 and rewrites a short tail word; the round depends on n only mod 3, so the map is exact and iterated 100,000 rounds (past 10^24990 steps) without a halt; the P-map is proved in Lean for all n. Deepest run so far: no halt in 3.06&middot;10^111,528 steps (region-memo accelerator). Decided outside: DeepMind's Lean proof in cryptids PR 37 (compiled here) s"
   },
   {
    "machine": "1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LD---",
@@ -614,6 +632,24 @@
    ],
    "folder": "holdouts/1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE",
    "summary": "An alternating background 1010... sprinkled with defects (11, 111, 00) at a roughly constant density; the head moves through it in irregular zig-zags and the arrangement of defects looks disordered. Open. Decided outside: DeepMind's Lean proof in cryptids PR 42 (compiled here) shows it never halts."
+  },
+  {
+   "machine": "1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB",
+   "id": 38215,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "era lists of three words V, K, Q; step function preserves the invariant good199B (PR 132)",
+   "behaviour": "Shift-overflow counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 132 (compiled here)"
+   ],
+   "folder": "holdouts/1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB",
+   "summary": "A clock at the left end: the block 1^(4+3k) grows by 3 per tick and tick k applies one word map P 2^k times to the word on its right whenever the 2^k trips into the word all return (proved in Lean for every k); followed exactly through 65 phases to 6.04·10^187 steps without a halt. Accelerated run: no halt in 5.59e9 steps. Decided outside: busycoq PR 132 (Rocq, compiled here) proves it never halts"
   },
   {
    "machine": "1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF",
@@ -1015,7 +1051,7 @@
     "busycoq PR 50 (merged)"
    ],
    "folder": "holdouts/1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA",
-   "summary": "A recursive counter: B>0 1^(2k+1) 0 1^c climbs k = 1, 2, ... (each step twice as long, proved in Lean for c ≥ k) until k = c+1, then a reset rebuilds the list of blocks; halting needs B>0 1 0, not seen in 9 resets (to 10^559 steps). Deepest run so far: no halt in 10559 steps."
+   "summary": "A recursive counter: B>0 1^(2k+1) 0 1^c climbs k = 1, 2, ... (each step twice as long, proved in Lean for c ≥ k) until k = c+1, then a reset rebuilds the list of blocks; halting needs B>0 1 0, not seen in 9 resets (to 10^559 steps). Deepest run so far: no halt in 10^559 steps."
   },
   {
    "machine": "1RB0RA_0RC0LE_1LC0LD_1RA1LF_---1LD_1LD1LB",
@@ -1033,7 +1069,7 @@
     "busycoq PR 94 (merged)"
    ],
    "folder": "holdouts/1RB0RA_0RC0LE_1LC0LD_1RA1LF_---1LD_1LD1LB",
-   "summary": "A clock: at each visit of the left end in state F the block 1^(2+2k) has grown by 2, and the word to its right has gone through 2^k applications of one map P (one excursion of the head into the word) — proved in Lean for every k, for each tick whose 2^k trips all return; a phase ends when P fails to come back. Exact accelerated run: 10 phases to 8.229·1069 steps, no halt. Halting needs F on a 1 wi"
+   "summary": "A clock: at each visit of the left end in state F the block 1^(2+2k) has grown by 2, and the word to its right has gone through 2^k applications of one map P (one excursion of the head into the word) — proved in Lean for every k, for each tick whose 2^k trips all return; a phase ends when P fails to come back. Exact accelerated run: 10 phases to 8.229·10^69 steps, no halt. Halting needs F on a 1 w"
   },
   {
    "machine": "1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_---1RA",
@@ -1052,7 +1088,7 @@
     "busycoq PR 53 (open)"
    ],
    "folder": "holdouts/1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_---1RA",
-   "summary": "A recursive counter: B>0 1^(2k+1) 0 1^c climbs k = 1, 2, ... (each step twice as long, proved in Lean for c ≥ k) until k = c+1, then a reset rebuilds the list of blocks; halting needs B>0 1 0, not seen in 6 resets (to 10^75 steps). Sibling of 1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA. Deepest run so far: no halt in 1075 steps."
+   "summary": "A recursive counter: B>0 1^(2k+1) 0 1^c climbs k = 1, 2, ... (each step twice as long, proved in Lean for c ≥ k) until k = c+1, then a reset rebuilds the list of blocks; halting needs B>0 1 0, not seen in 6 resets (to 10^75 steps). Sibling of 1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA. Deepest run so far: no halt in 10^75 steps."
   },
   {
    "machine": "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---",
@@ -1091,6 +1127,24 @@
    "summary": "A list of runs of the four-cell words 0100 and 0111 whose lengths are nearly all 1 mod 3 (near the left) or multiples of 3 (further right), with a periodic stretch (10, 4, 13, 10, 4, 13, …) between; the lengths further out look irregular. Decided outside: busycoq PR 85 proves in Rocq that it never halts (compiled here)."
   },
   {
+   "machine": "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---",
+   "id": 112769,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "closed family Fam of three phase-start shapes over counter levels and 32 end words (Lean, kernel only, this project)",
+   "behaviour": "Bell-like",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 130"
+   ],
+   "folder": "holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---",
+   "summary": "A row of counter levels W^x 11100 V^y; each sweep turns three 100s into four 110s, so a phase maps the front y to about 4y/3, and a phase with y = 1 mod 3 starts a second regime that maps it by about 8/3; the levels behind form a carry counter and the right end of the tape takes one of 32 end words. Lean proves every kind of phase for all values and a closed family of phase starts: it never halts "
+  },
+  {
    "machine": "1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD",
    "id": 75665,
    "verdict": "nonhalting",
@@ -1124,7 +1178,7 @@
     "busycoq PR 48 (merged)"
    ],
    "folder": "holdouts/1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE---",
-   "summary": "A clock: at each visit of the left end in state E the block 1^(3+2k) has grown by 2, and the word to its right has gone through 2^k applications of one map P (one excursion of the head into the word) — proved in Lean for every k, for each tick whose 2^k trips all return; a phase ends when P fails to come back. Exact accelerated run: 19 phases to 2.419·10242 steps, no halt. Halting needs C on a 1 f"
+   "summary": "A clock: at each visit of the left end in state E the block 1^(3+2k) has grown by 2, and the word to its right has gone through 2^k applications of one map P (one excursion of the head into the word) — proved in Lean for every k, for each tick whose 2^k trips all return; a phase ends when P fails to come back. Exact accelerated run: 19 phases to 2.419·10^242 steps, no halt. Halting needs C on a 1 "
   },
   {
    "machine": "1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC",
@@ -1198,7 +1252,7 @@
     "busycoq PR 62 (merged)"
    ],
    "folder": "holdouts/1RB0RC_0LC0LE_1RA0RD_1LB1RF_1LC1LB_0RA---",
-   "summary": "The tape holds runs of the word 1^2 0^2, runs of 10 pairs and gaps of 0s; at the right end one run of 1^2 0^2 is converted into 10 pairs while gaps further left shrink slowly, like the higher digits of a counter. Decided outside: busycoq PR 62 proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 6.20e18 steps."
+   "summary": "The tape holds runs of the word 1^2 0^2, runs of 10 pairs and gaps of 0s; at the right end one run of 1^2 0^2 is converted into 10 pairs while gaps further left shrink slowly, like the higher digits of a counter. Decided outside: busycoq PR 62 proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 2.79e26 steps."
   },
   {
    "machine": "1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA",
@@ -1216,7 +1270,7 @@
     "busycoq PR 71 (merged)"
    ],
    "folder": "holdouts/1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA",
-   "summary": "Two blocks trade places, about 7 times longer each round, until the left one is drained into the block at the right end; from step 1.8&middot;1015 on the run repeats exactly every 116,320,154 visits of the left end with the right block 321,042,928 words longer, so it never halts. Proved in Lean: a symbolic executor with a soundness proof replays the arrival and one period for every odd length (com"
+   "summary": "Two blocks trade places, about 7 times longer each round, until the left one is drained into the block at the right end; from step 1.8&middot;10^15 on the run repeats exactly every 116,320,154 visits of the left end with the right block 321,042,928 words longer, so it never halts. Proved in Lean: a symbolic executor with a soundness proof replays the arrival and one period for every odd length (ch"
   },
   {
    "machine": "1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC---",
@@ -1234,7 +1288,7 @@
     "busycoq PR 74 (merged)"
    ],
    "folder": "holdouts/1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC---",
-   "summary": "Does not halt (Lean, with native_decide): after five epochs it becomes an exact bouncer, C k -> C (k+1) with a fixed stretch of 222,182 cells, reached at step 16,730,681,219."
+   "summary": "Does not halt (Lean, with native_decide): after five epochs it becomes an exact bouncer, C k -> C (k+1) with a fixed stretch of 222,182 cells, reached at step 16,730,681,219. Accelerated run: no halt in 1.57e10 steps."
   },
   {
    "machine": "1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF",
@@ -1415,7 +1469,7 @@
     "busycoq PR 62 (merged)"
    ],
    "folder": "holdouts/1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---",
-   "summary": "A body of (10)^n that is repeatedly packed into (1100)^m and unpacked again by sweeps, in epochs that each grow the tape by a factor about 5/3, with a small irregular region at the left end that grows only in some epochs. Decided outside: busycoq PR 62 proves in Rocq that it never halts (compiled here). Deepest run so far: no halt in 1020 steps (proved in Lean, checked accelerated simulator). Acce"
+   "summary": "A body of (10)^n that is repeatedly packed into (1100)^m and unpacked again by sweeps, in epochs that each grow the tape by a factor about 5/3, with a small irregular region at the left end that grows only in some epochs. Decided outside: busycoq PR 62 proves in Rocq that it never halts (compiled here). Deepest run so far: no halt in 10^20 steps (proved in Lean, checked accelerated simulator). Acc"
   },
   {
    "machine": "1RB0RD_1RC1RB_1LD0LA_1LE0RA_0LF---_0LA0LC",
@@ -1545,6 +1599,40 @@
    "summary": "A list of 110-blocks whose main move is an exact transfer cycle (x, y, z) -> (x-2, y+3, z-1) in 28y+111 steps between three neighbouring blocks, a 3-for-2 exchange; the rules at the end of a cycle are not known. Decided outside: busycoq PR 95 proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 3.21e80 steps."
   },
   {
+   "machine": "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---",
+   "id": 152969,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "same table as 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- from another state; joins its closed family Fam at step 77,699,191 (Lean, kernel only, this project)",
+   "behaviour": "Bell-like",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [],
+   "folder": "holdouts/1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---",
+   "summary": "Never halts (Lean): the same table as 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- started in another state; its run joins that machine's proved closed family at step 77,699,191."
+  },
+  {
+   "machine": "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+   "id": 92948,
+   "verdict": "halts",
+   "method": "H1",
+   "method_conf": "high",
+   "method_note": "same 3/2-Collatz orbit as 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- (shift proved in Lean, Orbits.lean), run exactly to pass 731,899,010,930",
+   "behaviour": "Bell-like",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "this repository (trusted)"
+   ],
+   "folder": "holdouts/1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+   "summary": "Halts by computation: same orbit as 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- (shift of n proved in Lean, Orbits.lean), whose exact run reaches the halting rule 1111011 at pass 731,899,010,930. A Collatz-like map that multiplies by powers of 3/2: phase starts [1] (10)^x 1110 go to x' ≈ (3/2)^k·x, with k set by the low binary digits of x; the orbit from blank tape stays in the decoded cases for 63 "
+  },
+  {
    "machine": "1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF",
    "id": 96519,
    "verdict": "nonhalting",
@@ -1580,6 +1668,24 @@
    ],
    "folder": "holdouts/1RB0RE_1RC0RA_0LD0LB_0LA1LE_1LC1LF_0LA---",
    "summary": "An exact pass map on a counter and a list of blocks (10)^m: each pass changes only the counter and one frontier, where a block grows by 4 while it eats its neighbour; checked pass by pass to 1.1e9 steps, accelerated to 7.9e10; Lean proves the block-growing pass for every list."
+  },
+  {
+   "machine": "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+   "id": 119593,
+   "verdict": "halts",
+   "method": "H1",
+   "method_conf": "high",
+   "method_note": "same 3/2-Collatz orbit as 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- (shift proved in Lean, Orbits.lean), run exactly to pass 731,899,010,931",
+   "behaviour": "Bell-like",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "this repository (trusted)"
+   ],
+   "folder": "holdouts/1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+   "summary": "Halts by computation: same orbit as 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC--- (shift of n proved in Lean, Orbits.lean), whose exact run reaches the halting rule 1111011 at pass 731,899,010,930. A Collatz-like map m → 3⌊m/2⌋ + 4 + (0, 1 or 3) on a run of m words 10, sampled once per pass; a short word at the left end acts like a counter fed by the parities of m, and the machine halts only if that c"
   },
   {
    "machine": "1RB0RF_1LC1RA_0RD0LC_1LB1RE_---0RA_1RC1RA",
@@ -1674,6 +1780,24 @@
    "summary": "A block of 1011 words grows at the left end while a binary counter next to it is incremented every two rounds and eats into junk at its far end; when the junk is gone the block becomes the next epoch's junk. Epochs 1 to 3 end in restarts; open. Decided outside: busycoq PR 66 proves in Rocq that it halts (compiled here). Accelerated run: no halt in 4.65e16 steps."
   },
   {
+   "machine": "1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF",
+   "id": 111363,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "era lists of three words V, K, Q; step function preserves the invariant good199B (PR 133)",
+   "behaviour": "Shift-overflow counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 133 (compiled here)"
+   ],
+   "folder": "holdouts/1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF",
+   "summary": "Family 3a: the shadow of T = 1RB1LE_1RC1LD_...: same run as long as no 0 sits within two cells left of A reading 1 (Lean), checked to 10^11; open. Decided outside: busycoq PR 133 (Rocq, compiled here) proves it never halts."
+  },
+  {
    "machine": "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF1RA_1LA1LC",
    "id": 15053,
    "verdict": "nonhalting",
@@ -1759,10 +1883,47 @@
    "equivalence_used": false,
    "proof": [
     "busycoq PR 120",
-    "busycoq PR 120 (open)"
+    "busycoq PR 120 (open)",
+    "this repository (trusted)"
    ],
-   "folder": null,
-   "summary": null
+   "folder": "holdouts/1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC",
+   "summary": "Its tape is an alternating block followed by a solid block; the rules on A(a, b) (proved in Lean) are a doubling map, and their orbit reaches the halting case A(a, a + 4), a even, at visit 79,859,656,218,973: the machine halts after 346,613,804,468,191,894,895,080,818,748,230,768,977,389 &asymp; 3.47&middot;10^41 steps. Deepest run so far: no halt in 3.5&middot;10^41 steps."
+  },
+  {
+   "machine": "1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF",
+   "id": 72232,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "era lists of three words V, K, Q; step function preserves the invariant good199B (PR 135)",
+   "behaviour": "Shift-overflow counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 135 (compiled here)"
+   ],
+   "folder": "holdouts/1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF",
+   "summary": "Family 3a: T = 1RB1LE_1RC1LD_... with states renamed, started in state B (Lean); same counter hierarchy; open. Decided outside: busycoq PR 135 (Rocq, compiled here) proves it never halts."
+  },
+  {
+   "machine": "1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB",
+   "id": 97431,
+   "verdict": "halts",
+   "method": "H1",
+   "method_conf": "high",
+   "method_note": "left counter plus 2-bit block list, exact bounce rules (counter mod 32), checked run of 400 checkpoints to the halt (PR 136)",
+   "behaviour": "Shift-overflow counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 136 (compiled here)"
+   ],
+   "folder": "holdouts/1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB",
+   "summary": "A counter (1^2 0)^m at the left end whose overflows come at doubling times; the overflow at length m rewrites the word W only in a window starting exactly at digit m - 1, as if W held a number to which the counter adds what it counted; when the window reaches the end W is rebuilt. Halts only at the right edge (Lean); open, no halt in 10^11 steps. No halt in 1.8*10^61 steps (exact accelerated run)."
   },
   {
    "machine": "1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LA---_0RA0RF",
@@ -1893,6 +2054,24 @@
    ],
    "folder": "holdouts/1RB1LE_1RC0RB_1LD1RC_1LA1LE_1LF0LA_1LC---",
    "summary": "Up/down counters with proved ticks; rebuild computed exactly as a map on (H, n, N); macro map on (H, n, N) computed exactly; no halt in ~10^1548 steps. Decided outside: busycoq PR 57 (merged 26 Nov 2026) proves in Rocq that it never halts (compiled here)."
+  },
+  {
+   "machine": "1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF",
+   "id": 51101,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "era lists of three words V, K, Q; step function preserves the invariant good199B (PR 134)",
+   "behaviour": "Shift-overflow counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 134 (compiled here)"
+   ],
+   "folder": "holdouts/1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF",
+   "summary": "Family 3a: T, its shadow M1 and M3 (T started in B) are one machine (Lean); two counters race on the two sides of an engine: a left binary counter restarted one digit longer when full, and a right counter (base 4 and bits) that is never reset and whose overflow eats into unary runs in the middle; next overflow predicted and confirmed at 1.83e11; exact accelerated run to 1.69e34 logs 20 boundaries "
   },
   {
    "machine": "1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---",
@@ -2168,7 +2347,7 @@
     "busycoq PR 63 (compiled here)"
    ],
    "folder": "holdouts/1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---",
-   "summary": "Phases alternate: a block (01)^a grows while a block of 4-cell words (1100/1001/0011) is consumed, then the whole (01)^a is converted into the next 4-cell block of about a/2 words; the phase lengths grow by a factor of about 1.4 to 1.7, with a remainder-driven right end. Decided outside: busycoq PR 61 proves in Rocq that it never halts (compiled here). Deepest run so far: no halt in 1027 steps (pr"
+   "summary": "Phases alternate: a block (01)^a grows while a block of 4-cell words (1100/1001/0011) is consumed, then the whole (01)^a is converted into the next 4-cell block of about a/2 words; the phase lengths grow by a factor of about 1.4 to 1.7, with a remainder-driven right end. Decided outside: busycoq PR 61 proves in Rocq that it never halts (compiled here). Deepest run so far: no halt in 10^27 steps (p"
   },
   {
    "machine": "1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0LC---",

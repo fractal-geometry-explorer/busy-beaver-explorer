@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves that, read in pairs, the tape at each turn is a binary word and one round trip of the head is one <i>XOR sweep</i> of it: find the rightmost <code>00</code>, flip the letter left of it, replace every letter right of it by the XOR of itself and its right neighbour, append <code>11</code> (<code>mstep_ok</code>). A halt needs a <code>00</code> only at the very left end. The block of <code>111110</code> words enters the sweep only through its length mod 3 (<code>zone_step</code>), so Lean drops it: the machine halts from blank tape <i>iff</i> the <i>zone orbit</i> halts (<code>halts_iff_zone</code>), and compiled evaluation runs that orbit through the first 1.7&middot;10<sup>15</sup> steps without a halt. Since the last arrival the tape holds a new zone, a stranded block of 8,397 letters and the old zone at the left end. By the Lean lemmas the old zone moves only when a sweep gets through the new zone, and for as long as the block lasts it then moves exactly as it would alone: run alone it first lets a sweep through, a reset, at its tick 9,947. The disturbance from the new zone spreads about two cells per pass, not one, so the block shields the old zone for only about 4,600 passes, not 8,397 (extrapolated from the first 156 cells), and what the old zone does once it is reached is open. In 3&middot;10<sup>10</sup> sweeps from zone step 3&middot;10<sup>7</sup> only 23 sweeps got through (about 7 per factor of 10). Run a whole period at a time (<code>lean/Window.lean</code>), the cascade gives <b>no halt in the first 1.5&middot;10<sup>39</sup> steps</b> (compiled evaluation, <code>lean/WindowRun.lean</code>), and the C engine runs it for 3&middot;2<sup>77</sup> sweeps without a halt or a reset."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "negligible: the disturbance front reaches the old zone only near d = 2,600 doublings (about 3*2^2600 sweeps), extrapolated",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "unknown",
+  "model": "The zone orbit is a deterministic one-bit cascade (Lean: halts iff the zone orbit halts), with no residue or chaotic word to randomize; a halt needs an event to leave the old zone at the left end as F. The leftmost zone run alone halts after 19 more arrivals, which hints at a few percent per arrival, but that model is not the machine, and no per-arrival hazard has been measured.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Two zones', 'The leftmost zone alone' (halts in its tick 4,581,101) and 'Windows up to 3*2^77 sweeps' (1.35 background events per doubling, front 3.3 cells per doubling)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

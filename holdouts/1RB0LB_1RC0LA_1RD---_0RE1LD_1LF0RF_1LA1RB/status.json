@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The head shuttles out from the left end over a periodic background, rewriting the word <code>1^8 00</code> as <code>(011)^3 0</code> on the way right and back on the way left (shift rules proved in Lean). It turns back at the first defect of the background or passes it, depending on the defect's current shape, so the defects work like the digits of a counter, and the far right end is reached only when all of them let the head through. The defects also move, as gliders between a glider gun at the left end and a slowly growing structure at the right end. No map between macro configurations is known yet, so neither halting nor non-halting is in reach."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "word",
+  "model": "Glider collider: a halt needs a halting collision of gliders (three gliders 3 and 2 words apart halt; 13 of 8,575 random placements with gaps of at least 2 words halt). Births and merges are deterministic, and no rate of dangerous placements in the real run has been measured. Intermediate shapes of halting paths occur 9 times in 10^7 returns, each without the third glider.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "status claims 'Which glider collisions halt' and 'A particle model reproduces the run' (no halt to 10^16 steps); the page says no probability estimate is attempted",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

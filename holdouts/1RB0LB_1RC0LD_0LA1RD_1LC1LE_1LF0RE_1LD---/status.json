@@ -16,6 +16,19 @@
   "<b>What it does.</b> The tape has two regular parts. On the left a 26-cell word is repeated (<code>w = 1111 000 1 000 1 000 111111 0 1 000</code>), and the number of copies grows by one every few hundred thousand steps late in the run. On the right a finer pattern of short blocks grows too. Between them is an irregular boundary region where the head does its work in zig-zags of 50 to 100 cells; it never sweeps the whole tape in one go.",
   "<b>Where a halt would come from.</b> Only F reading a 1 halts, and F is entered from E reading a 0; so <code>1 0 D&gt;1</code> halts (<code>halt_D</code>). In the first 2&middot;10<sup>6</sup> steps D reads a 1 233,188 times, never with <code>1 0</code> to its left."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated (no model)",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Two periodic regions (a 26-cell word on the left, a finer pattern on the right) meet at an irregular boundary that probably holds a counter; a halt needs 1 0 D>1, never seen, and the boundary is not decoded.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Every way to a halt' (kernel), 'Never close to halting' (heuristic, 2*10^6 steps); no halt in 6.20*10^11 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the sweeps' shift rules, the head's whole trip through the long block for every length, and the only halting shape (<code>1 D&gt; 0</code>). The phase map, run exactly (steps included) to phase 7681, about 10<sup>4625</sup> steps, never produced it; the law of the phases is observed, not proved."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "unknown",
+  "model": "A phase map, exact to phase 7,681 (about 10^4625 steps): K doubles each phase (K' = 2K + 2, plus 8 at events that come once per last-block length), and a halt needs 1 D> 0 inside the odometer counter. Zero runs of length 1 mod 4 occur at 109 phase starts with no halt, so where such a run sits decides; no chance per phase has been estimated.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'The shape of a halt' (Lean), 'No halt to phase 7681' (trusted), 'The law of the phases' and README 'Notes for later' (the 109 exceptional phase starts).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

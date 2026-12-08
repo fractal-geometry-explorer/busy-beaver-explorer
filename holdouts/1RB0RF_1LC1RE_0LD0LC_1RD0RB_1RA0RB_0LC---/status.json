@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, but it is now a question about a small explicit map.</b> Lean (kernel) proves every kind of macro step the run takes: the six regular steps, the anomalies and all 26 cases of the collision. They are assembled into one function, the <em>macro map</em>, which sends a word-and-counter configuration to the next one, and Lean proves: if the macro map can be applied for ever starting from the configuration reached at step 27, the machine never halts. The map goes through 10<sup>8</sup> macro steps without failing (Lean, compiled evaluation; this is more than 1.7&middot;10<sup>9</sup> machine steps) and through 300 anomalies and collisions in the accelerated simulation (about 2<sup>1248</sup> machine steps). A proof that it never fails would need to control the low binary digits of the counter at every anomaly; they behave like random bits, and we found no way to do that. <b>Update, 7 December.</b> The low-digit question now has an exact form. Lean follows two numbers through every step of <code>astep</code>: the word's number N(W) and the counter's value up to the first misaligned gap. The invariant found for 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE--- holds here from step 27, rules out a lost race, and fails at exactly one kind of configuration: a one-block word whose counter is its top bit alone (value 2<sup>B&minus;1</sup> for a word of B bits). So the machine never halts unless the orbit of the map hits that exact power of two at an anomaly. What is left is a Collatz-like question about the orbit."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -364,
+  "p_ever": "about 10^-364",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "At each anomaly the counter value is a pseudo-random B-bit number, and 1 to 3 exact values per word size B lose the race (the value 2^B-1 at a one-block word always halts); B grows by at least 5 per epoch, so the sum is dominated by the next anomaly, about 2^-B.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "new: LEMMA_ODDS class V (a random counter loses with chance about 2^(1-B) per anomaly) evaluated at the last epoch of the 300-transient run (word width 2,422, so B about 1,211; log2 epoch 1222.5); 2^(1-B) times at most 3 values gives log10 about -364",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -316,5 +329,6 @@
   ]
  },
  "family": "G12 word-and-counter family 1RB?RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_?---",
- "summary": "All macro steps (regular, anomaly, collision) proved in Lean as one map on word-and-counter configurations; if that map never fails the machine never halts (Lean); it does not fail in 10^8 macro steps (Lean, compiled) nor in 300 transients (simulation); whether it ever fails is open and looks Collatz-like."
+ "summary": "All macro steps (regular, anomaly, collision) proved in Lean as one map on word-and-counter configurations; if that map never fails the machine never halts (Lean); it does not fail in 10^8 macro steps (Lean, compiled) nor in 300 transients (simulation); whether it ever fails is open and looks Collatz-like.",
+ "decision": "open"
 }

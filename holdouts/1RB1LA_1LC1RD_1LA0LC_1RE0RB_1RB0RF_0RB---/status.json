@@ -494,5 +494,6 @@
   ]
  },
  "family": "Two binary counters (1RB1LA_1LC1RD_1LA0LC_1RE0RB_ family)",
- "summary": "Family 1a: two binary counters, E written in odd blocks left of the head counting down and N written in gaps right of it counting up (proved in Lean for every size); when E runs out the floor block becomes a new E and defects appear on the right; it halts only if two defects meet. No halt to 8.47·10^1907 steps (accelerated run). Coq: a closed model shared with its twin; it halts if and only if the model orbit hits a corner X = 2^L, avoided for 400,000 rounds. Open."
+ "summary": "Family 1a: two binary counters, E written in odd blocks left of the head counting down and N written in gaps right of it counting up (proved in Lean for every size); when E runs out the floor block becomes a new E and defects appear on the right; it halts only if two defects meet. No halt to 8.47·10^1907 steps (accelerated run). Coq: a closed model shared with its twin; it halts if and only if the model orbit hits a corner X = 2^L, avoided for 400,000 rounds. Open.",
+ "decision": "open"
 }

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a list of numbers in unary (blocks of 4k+3 ones) that each round trip rewrites. The rewrite is now decoded and proved in Lean: in 4-cell letters (s = <code>0111</code>, c = <code>1111</code>) a round trip replaces the word by its running XOR, so backwards in time the list evolves by the XOR cellular automaton rule 102. The layer of a few groups at the right end, where a halt would have to come from, is now decoded too: it runs as its own small machine that learns one bit from the bulk per round trip, the same model for all six machines of the two tables, and its only halting pattern (an even group followed by a touching 1) is proved in Lean. Open: an invariant of the reachable tails that excludes that pattern. No halt in 10<sup>10</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small, not quantified: the end-layer model never reaches its halting pattern, even under adversarial parities",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "Rule-102 bulk (proved in Lean on 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---) with a thin right-end layer that runs as its own small machine fed one parity bit per round trip; its only halting pattern is an even group followed by a touching 1, and with both parities allowed at every round trip no reachable tail holds it. No coin decides the halt: even adversarial bulks do not reach it. For this machine the bulk rule, the end-layer rules and the halting pattern are Lean theorems.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "holdouts/LEMMA_ODDS.md 'The rule-102 end layer never makes its halting pattern' (class S: 1,500,000 tails, 46 round trips deep, every parity input, no halt; endlaws.py bfs) and ONE_LEMMA_AWAY.md; claims 'The right-end layer is its own machine' (100,000 tails per table, no halt). Outlook stays 'unlikely' rather than 'negligible' because the invariant of the tails is not proved.",
+  "confidence": "high"
+ },
  "claims": [
   {
    "level": "kernel",

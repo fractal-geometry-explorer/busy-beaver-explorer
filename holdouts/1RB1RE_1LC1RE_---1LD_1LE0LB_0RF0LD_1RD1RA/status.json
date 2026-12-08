@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and now exactly a question about an explicit map.</b> At every visit of the left end the tape is a list of blocks <code>a<sup>x0</sup> 110 a<sup>x1</sup> 110 &hellip;</code> (<code>a = 01</code>). A round halves blocks from the left as long as a carry survives and pours the halves into the blocks on the right: a single block x becomes (3x+5)/2 when odd and [x/2&minus;1, 0, x] when even, an odd first block x0 becomes (x0&minus;3)/2. Lean proves every phase of the round for every size and the halts-iff (kernel, <code>lean/Map.lean</code>): the machine halts from blank tape if and only if the orbit of the phase map from A [7] stops, which happens exactly when a first block of 1 appears (away from a few small shapes the map steps raw, which the orbit has not met), i.e. when a run of odd rounds starts with x0+3 a power of two. The proved map ran 6,934,011 rounds on the GMP engine (numbers of 2,183,637 bits) without a halt."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -657000,
+  "p_ever": "about 10^-657,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "By the proved halts-iff, the machine halts exactly when a run of odd rounds starts with x0+3 a power of two (or a single block [4] occurs); for a random n-bit x0 that is about 2^-n per run, and x0 has about as many bits as the largest block, which grows 0.31 bits per round.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "Status claims 'The round map and the halts-iff' (Lean) and 'Halting would need an exact power of two'; README: 6,934,011 rounds to numbers of 2,183,637 bits. Own check with py/roundmap.py over 200,000 rounds: the smallest x0+3 at the start of an odd run in each 10,000 rounds is within a few bits of the largest block. So the next chance is about 2^-2,180,000, about 10^-657,000, and later ones are smaller.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -210,5 +223,6 @@
    }
   ]
  },
- "summary": "The tape is a list of blocks a^x; each round halves blocks from the left with a carry and pours the halves to the right (a single block x goes to (3x+5)/2 when odd). Lean proves the phase map and the halts-iff: it halts iff the orbit from A [7] stops, i.e. a first block reaches 1 (x0+3 a power of two at the start of a run of odd rounds). No halt in 6,934,011 rounds of the proved map (GMP engine). Accelerated run: no halt in 6.66e13189 steps."
+ "summary": "The tape is a list of blocks a^x; each round halves blocks from the left with a carry and pours the halves to the right (a single block x goes to (3x+5)/2 when odd). Lean proves the phase map and the halts-iff: it halts iff the orbit from A [7] stops, i.e. a first block reaches 1 (x0+3 a power of two at the start of a run of odd rounds). No halt in 6,934,011 rounds of the proved map (GMP engine). Accelerated run: no halt in 6.66e13189 steps.",
+ "decision": "open"
 }

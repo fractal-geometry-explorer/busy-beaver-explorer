@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open; the machine is conjectured not to halt.</b> The machine is exactly a rewriting system of twelve local rules on two stacks (proved in Lean) that halts only through <code>A&gt; 111</code>. Its run is a sequence of excursions from &ldquo;A at the right end of the tape&rdquo;; for every tape whatsoever, every excursion that reads at most 60 cells ends without halting (200,500,042 cases, by exhaustive simulation), and the accelerated simulation runs 8,000 epochs (about 10<sup>8021</sup> steps) without a halt. A closed invariant was not found: the excursions go arbitrarily deep, and finite-automaton certificates of the kinds tried fail."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small, not quantified",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "The machine is twelve two-stack rules that halt only through A> 111; in every rule A moving right meets only units and a run of 2, no excursion within 60 cells halts on any tape, and no symbolic class piece halts, so the halt looks structurally excluded, though the excursions go arbitrarily deep and nothing is proved.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'No halting excursion within 60 cells, for any tape' (200,500,042 cases), 'No halting piece in a symbolic class search' (67,561 pieces) and 'Why it should not halt'; no halt to 4.08*10^324,703 steps",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

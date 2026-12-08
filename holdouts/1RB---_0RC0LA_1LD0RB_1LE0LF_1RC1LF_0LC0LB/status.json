@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is one ternary counter: every bounce of the head adds one, the rule of a bounce is proved in Lean for any number of carry digits, and each digit loses 2 blocks per 9 of its counts, so digits run out and the counter collapses. An exact accelerator follows the run through the collapses forecast in November, to about 10<sup>100</sup> steps, and the region-memo accelerator to 4.29&times;10<sup>179</sup> steps, without a halt. Whether some collapse can reach the halting transition is not known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "negligible: collapses are passed by exact runs to 4.29*10^179 steps",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Nested ternary counter; a halt can only come at a collapse, and what a collapse does in general is not decoded (the passed collapses gave no halt), so there is no random element to model.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Through the forecast collapses' and the open claim (halting needs B on 1 with 1 to its left)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -211,5 +224,6 @@
   ]
  },
  "summary": "One ternary counter at the bouncing end (rule proved in Lean for any carry); each digit loses 2 blocks per 9 counts, so digits run out and collapse; exact runs pass the forecast collapses (1.1&times;10<sup>32</sup>) and no halt is known to 4.29&times;10<sup>179</sup> steps.",
- "family": "Nested ternary counter (segments drained at rates 2*3^j, mirrored pair)"
+ "family": "Nested ternary counter (segments drained at rates 2*3^j, mirrored pair)",
+ "decision": "open"
 }

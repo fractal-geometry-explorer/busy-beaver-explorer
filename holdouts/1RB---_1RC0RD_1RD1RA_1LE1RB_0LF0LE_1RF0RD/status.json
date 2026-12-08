@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and it is now exactly a question about an integer map.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> the orbit of an explicit, computable map <code>phase</code> on three numbers gets stuck, which happens exactly when the orbit meets (m, m + 2, 2<sup>m+1</sup> + 1), the all-ones pattern (<code>halts_iff_stuck</code>, <code>halts_iff_family</code>). Iterated for 10<sup>10</sup> phases (about 10<sup>1.5·10<sup>10</sup></sup> steps) the orbit never meets it, but no proof that it never does is known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -7700000000.0,
+  "p_ever": "about 10^-(7.7*10^9)",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "A halt needs an overflow whose odd pairs fill the whole string (k >= M/2) or a landing on X = 2^j - 1; the number k of odd pairs at an overflow is roughly geometric with ratio about 1/2, so with M bits the chance is about 2^-(M/2) per overflow.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "status claims 'Halting is exactly the map getting stuck' (kernel) and '10^10 phases of the map' (M = 51,003,339,348 bits, largest k 776, k frequencies 3.54e9, 1.48e9, 0.82e9, 0.42e9, 0.22e9 for k = 1..5); my calculation: 2^-(2.55*10^10) is about 10^-(7.7*10^9), later overflows smaller",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -289,5 +302,6 @@
   ]
  },
  "summary": "Two binary counters: a right counter in 3-cell digits and a bit string in the left separators that gains 4 per count; everything is proved in Lean for every size: the machine halts iff the computable phase map reaches (m, m+2, 2^(m+1)+1) (halts_iff_family); iterated for 100,000 phases (about 10^153,000 steps) it never does. Accelerated run: no halt in 9.52e9 steps.",
- "family": "separator counter"
+ "family": "separator counter",
+ "decision": "open"
 }

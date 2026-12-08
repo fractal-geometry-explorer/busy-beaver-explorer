@@ -255,5 +255,6 @@
   ]
  },
  "family": "Collatz-like n &rarr; 3n &minus; 10&middot;2<sup>k</sup> + 3k + 14 with a doubling counter (level k)",
- "summary": "Provably the orbit of a Collatz-like map on P(n) = (10)<sup>n</sup> A&gt;: at level k (h<sub>k</sub> &lt; n &lt; h<sub>k+1</sub>, h<sub>k</sub> = 5&middot;2<sup>k</sup> &minus; k &minus; 6) n &rarr; 3n &minus; 10&middot;2<sup>k</sup> + 3k + 14, and it halts exactly when n = h<sub>k</sub>; Lean checks no halt for 2,000 map steps (10<sup>798</sup> machine steps). Accelerated run: no halt in 1.22e30050 steps."
+ "summary": "Provably the orbit of a Collatz-like map on P(n) = (10)<sup>n</sup> A&gt;: at level k (h<sub>k</sub> &lt; n &lt; h<sub>k+1</sub>, h<sub>k</sub> = 5&middot;2<sup>k</sup> &minus; k &minus; 6) n &rarr; 3n &minus; 10&middot;2<sup>k</sup> + 3k + 14, and it halts exactly when n = h<sub>k</sub>; Lean checks no halt for 2,000 map steps (10<sup>798</sup> machine steps). Accelerated run: no halt in 1.22e30050 steps.",
+ "decision": "open"
 }

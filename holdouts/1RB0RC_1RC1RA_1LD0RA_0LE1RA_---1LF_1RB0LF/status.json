@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The head sweeps between the ends and each sweep adds about one cell at an end, so time is about quadratic in the width. Lean proves the shift rules and that C meeting <code>1^(2n+2) 0</code> halts at once; the run has never met it in 10<sup>10</sup> steps, but the right end is not decoded."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer with a periodic middle; a halt needs C to cross an even run of 1s followed by a 0 at the irregular right end, which is not decoded, so there is nothing to randomize.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Halting family', 'Three parts of the tape' and 'Does it halt'",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

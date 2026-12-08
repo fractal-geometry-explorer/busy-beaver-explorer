@@ -16,6 +16,19 @@
   "<b>The question is open.</b> The outer sweeps are proved in Lean, but the inner phases, which decide how the blocks grow, are only observed; no invariant that would exclude a halt is known.",
   "<b>Where a halt would have to come from.</b> The machine halts only in F reading a 1. F is entered only from E reading a 1, and E only from D reading a 0; so a halt needs the head in D on <code>0 1 1</code>. F is entered constantly (in the regular sweeps), 137,952,841 times in 2·10<sup>10</sup> steps, and always reads a 0: the cell after <code>…0011</code> is always the start of <code>0101…</code>."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small (structural, not quantified)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "Outer sweeps (proved) move one a into a new c per round trip, and inner phases rebuild the blocks in nested levels of 2 + 4*3^(j+2) cells; the growth is deterministic and nested, and a halt needs D on 0 1 1, while F is always entered on the 0 that starts 0101.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'The outer sweep pair' (kernel), 'F always reads 0' (137,952,841 entries in 2*10^10 steps) and 'Blocks inside blocks' (observed); same mechanism as 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -218,5 +231,6 @@
   ]
  },
  "family": "sweeping c/a-word counter with multiplying inner phases (1RB0RD_1LC0RA_1LA0LB_1RE0LC_1L?1RF_0RB--- pair)",
- "summary": "Outer phase: full sweeps over a tape 11010 w (10)^k 1 (w a word over c = 1101010, a = 10) each move one a from the last block into a new c at the front, proved in Lean; when the last block is used up, a long inner phase of short sweeps rebuilds and lengthens the blocks. F is entered all the time but always reads 0."
+ "summary": "Outer phase: full sweeps over a tape 11010 w (10)^k 1 (w a word over c = 1101010, a = 10) each move one a from the last block into a new c at the front, proved in Lean; when the last block is used up, a long inner phase of short sweeps rebuilds and lengthens the blocks. F is entered all the time but always reads 0.",
+ "decision": "open"
 }

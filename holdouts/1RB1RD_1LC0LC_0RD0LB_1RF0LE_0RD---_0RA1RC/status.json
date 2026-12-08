@@ -16,6 +16,19 @@
   "Whether the Pascal bulk ever produces 303 copy bits in a row is a question of the Collatz kind: the machine is a <em>cryptid</em>. In the real run the bits look like coin flips (the longest-lived zone domain lasted 17 sweeps in 3&middot;10<sup>10</sup> steps), which puts a halt, if it comes, near 10<sup>200</sup> steps.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (10,000 by the kernel alone); the C simulator finds none in 10<sup>9</sup>."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (about 2^-303 per sweep, a halt near 10^200 steps)",
+  "p_hunt": "about 10^-85 for 100 times the compute spent",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "word",
+  "model": "The machine halts only if the Pascal bulk sends the right zone 303 or more copy bits in a row; if those bits are fair coins, each sweep starts such a streak with chance about 2^-303, and sweeps go on for ever.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "status claims 'No halt while copy bits come at most 302 in a row', 'A clean tape that halts' and 'The bits look like coin flips' (halt expected near 10^200 steps); LEMMA_ODDS.md class V for the Pascal bulk. p_hunt: 100 times the 3*10^10 steps is about 10 times the 47,133 sweeps (sweeps grow like the square root of time), so about 4.7*10^5 sweeps at 2^-303 = 10^-91.2 each. Same model as its sibling 1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

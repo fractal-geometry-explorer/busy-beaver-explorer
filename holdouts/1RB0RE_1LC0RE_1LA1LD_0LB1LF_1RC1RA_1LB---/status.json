@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a list of blocks. On the way right the head rewrites them as copies of <code>10</code>, and on the way left it turns them back into ones. Each time the head reaches the left end, block i has lost about 2<sup>i+2</sup> ones: the list counts like the digits of a binary counter, refilling blocks that run low. Lean proves the three shift rules of the sweeps. The list map, with its refills, has not been worked out."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A base-2 countdown on block lengths with irregular refills; the refill rule and the place where F would read a 1 are not worked out.",
+  "proof": "No random model yet.",
+  "basis": "none: no map or random element in the repo yet",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -175,5 +188,6 @@
   ]
  },
  "summary": "A list of blocks of ones that are rewritten as copies of 10 and back on each sweep; between visits to the left end block i shrinks by about 2^(i+2), a base-2 counter on block lengths with irregular refills.",
- "family": "base-2 counter on block lengths (block list)"
+ "family": "base-2 counter on block lengths (block list)",
+ "decision": "open"
 }

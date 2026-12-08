@@ -16,6 +16,19 @@
   "<b>The question is open.</b> No halt in the first 10<sup>12</sup> steps (C simulator); the macro configuration and its rules are not yet known, so there is no map to analyse and no heuristic for halting beyond the localisation of the halt below. DeepMind's PR 93 engine does not carry over: with two states renamed the table is the T4 table with one transition changed, and that change sends the head right where the engine's rules return left (Lean proves the changed rules).",
   "<b>Round 6, the proved neighbour.</b> The machine proved in busycoq is this table mirrored and started in state D; in this machine's terms it is the run from the tape <code>1 A&gt;0</code> (one extra 1) instead of blank tape. Its proof is a closed tape language that exists once its own run has settled (after 10<sup>6</sup> steps, not before 10<sup>5</sup>). The same search from this machine's run after 10<sup>8</sup>, 10<sup>9</sup>, 10<sup>10</sup> and 10<sup>11</sup> steps does not close, so those configurations are not covered by the neighbour's proof. No transfer; the question stays open."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "About 8% of right-end visits (those that turn at a leftover 100 and build new walls) have no rule, so there is no complete map. The halting route (C reading 0 with 0 on its left inside the tape) was never approached in 10^10 steps.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The halting route is never approached inside the tape' and 'Does it halt'",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

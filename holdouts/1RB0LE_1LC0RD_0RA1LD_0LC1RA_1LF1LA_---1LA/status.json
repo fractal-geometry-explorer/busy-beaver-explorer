@@ -15,6 +15,19 @@
   "<b>Open; the whole map is now known and no halt is in sight.</b> Sample the run when the head is in state E at the left end reading 1: the tape is EL(m, T) = <code>E&gt; 1 00 1^m T</code> where T is a short list of runs <code>0 1^a1 0 1^a2 &hellip;</code>. One round sends m to (4m + c)/3 and T to T&prime;, where c and T&prime; depend only on m mod 3 and T (once m is large compared with T). This exact round map matches every EL event of the direct run up to 5&middot;10<sup>9</sup> steps and was iterated 100,000 rounds (past 10<sup>24990</sup> steps) without a halt. The tail is mostly a single growing run that is absorbed into m whenever m &equiv; 1 (mod 3); none of the 4,545 rounds tried, including synthetic tails, halts.",
   "<b>Third pass.</b> The halting condition is found: with the list T = [a, &hellip;], the first run a is swallowed when m = 1 mod 3 and otherwise grows by 4/3 while the main run pays, m&prime; = (4m &minus; a)/3; the machine halts when a reaches 4m (+14). That needs about 4m/a rounds in a row without m = 1 mod 3, so it is probviously non-halting; and because a regular language cannot compare a with m, no closed tape language can prove it (the pushdown reduction fails with every DFA tried). No halt in 10<sup>18</sup> steps by macro simulation."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -30103,
+  "p_ever": "below 10^-30,000 (and doubly exponentially smaller at the deepest round)",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "word",
+  "model": "A halt needs the first tail run a to reach 4m, which takes about 4m/a rounds in a row without m = 1 mod 3, each survived with chance about 1/2, while m grows by 4/3 per round.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "status claim 'Probviously non-halting' (below 2^-100,000 from round 40, m > 2*10^6); at the 100,000th round m is about 10^12495, so the streak needed is about 10^12495 rounds long",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -257,5 +270,6 @@
   ]
  },
  "family": "4/3 Bell with a draining second counter (lottery)",
- "summary": "A 4/3 map on a run of 1s whose tail list holds a second counter that drains the main one: it halts exactly if that counter reaches four times the main run, which needs an astronomically long streak of m mod 3 ≠ 1; probviously non-halting, and no regular invariant can prove it. Deepest run so far: no halt in 1.13&middot;10<sup>113,280</sup> steps (region-memo accelerator)."
+ "summary": "A 4/3 map on a run of 1s whose tail list holds a second counter that drains the main one: it halts exactly if that counter reaches four times the main run, which needs an astronomically long streak of m mod 3 ≠ 1; probviously non-halting, and no regular invariant can prove it. Deepest run so far: no halt in 1.13&middot;10<sup>113,280</sup> steps (region-memo accelerator).",
+ "decision": "open"
 }

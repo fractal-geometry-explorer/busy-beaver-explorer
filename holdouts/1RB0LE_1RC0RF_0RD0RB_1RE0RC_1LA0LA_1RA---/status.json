@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The run is a sequence of cycles. Cycle n starts at <code>P 1^3 0^K 1 E&gt;0</code> with a gap of K &asymp; 3&middot;2<sup>n</sup> zeros. Sweeps then fill the gap from the right, four 0s per sweep; one pass to the left end and one back rewrite the prefix P and open the next gap, K' = 2K &minus; c. Lean proves the fill sweep and any number of them at once (kernel), and that the run from blank tape follows them. A C simulator that jumps over the fill sweeps runs 28 cycles, 1.06&middot;10<sup>17</sup> steps, with no halt; it agrees exactly with direct simulation through cycle 12. The prefix holds smaller gaps that grow by factors near 1.36 to 1.5 per cycle, an irregular hierarchy with no visible closed form."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "The fill sweeps are proved and K doubles per cycle, but the passes over the prefix act like a hierarchy of counters with incommensurate growth rates; a halt needs B>1 1 in one of those passes and nothing about them is modelled.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'Shape of the cycles', 'No halting class among 785 contexts' (none of 785 contexts halts, search not complete); no halt in 28 cycles (1.06*10^17 steps)",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

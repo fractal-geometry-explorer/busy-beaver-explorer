@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and it is now the Pascal machine's question.</b> This table is the table of <a href=\"../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html\">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a> in a mirror, started in state C: every bounce writes the next row of Pascal's triangle mod 2, an odd frozen block halts, and the machine never halts if that machine's list program never fails from <code>EO [b, a, b, a] none 1</code> (all Lean, kernel). The list program ran 10<sup>6</sup> steps from there without failing."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not computed (perturbed Pascal list orbits fail at 0.5 to 1% per crossing; this orbit has no dangerous crossing in 10^6 list steps)",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "coin",
+  "model": "The Pascal machine in a mirror started in state C (Lean): it never halts if the list program never fails from EO [b, a, b, a]. Perturbed list orbits fail at 0.5 to 1% per crossing (class H), but this orbit has had no crossing turn with blank end at all in 10^6 list steps, so its own hazard is not known.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "Status claims 'The holdout is the Pascal machine's list program, from another start' and '10^6 list steps, no crossing turn with blank end'; LEMMA_ODDS.md ('The Pascal list machine never fails', class H).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -237,5 +250,6 @@
    }
   ]
  },
- "summary": "The Pascal machine (1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF) in a mirror, started in state C: bounces write rows of Pascal's triangle mod 2, and in Lean it halts only if that machine's list program fails from another start; open. Accelerated run: no halt in 1.15e10 steps."
+ "summary": "The Pascal machine (1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF) in a mirror, started in state C: bounces write rows of Pascal's triangle mod 2, and in Lean it halts only if that machine's list program fails from another start; open. Accelerated run: no halt in 1.15e10 steps.",
+ "decision": "open"
 }

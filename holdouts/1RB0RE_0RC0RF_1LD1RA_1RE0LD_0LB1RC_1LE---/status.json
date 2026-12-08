@@ -15,6 +15,19 @@
   "<b>The question is open; every sub-round is now proved in Lean, small gaps included.</b> One <i>pass machine</i> (a left sweep, then a right sweep in three phases with nine local moves) gives every sub-round, regular or not, for every size and every tape, and the only way it halts is the carry meeting <code>011</code> in phase A. With it, the counter in closed form and the list read as the binary expansion of the time it has left, the run from blank tape is proved in Lean to rebuild 200 (a single block of 54,075 cells, more than 10<sup>5,425</sup> steps). The small gaps after each rebuild follow a law read off the lowest bits of the counter (a 7-state automaton on 3-bit groups), which makes a rebuild a map on three numbers; Lean checks that map rebuild by rebuild, and a symbolic case analysis checks the law for every word (in Python; in Lean every step from one frontier to the next, the start and the end not yet): in it no transient halts, so a halt needs a transient that reaches the top of the counter or a list too short for it. The hybrid run passes 986 rebuilds, more than 10<sup>31,896</sup> steps, without a halt.",
   "<b>It can halt from tapes of its own shape.</b> A single block of 3k cells that meets the counter exactly at the start of a round halts (k = 3 to 9, direct simulation). Whether the run from blank tape ever produces such a coincidence is the open question."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small but not quantified: a word must read past every separator to the top of the counter",
+  "p_hunt": "low",
+  "outlook": "unlikely",
+  "route": "model",
+  "target": "exact",
+  "model": "Every sub-round is proved and no transient halts while it ends below the top of the counter; a halt needs a word of the rebuild map to reach the top, crossing hundreds of runs of ones (each stops it with chance about 1/5) or a drop's stretch of zeros entered in the right automaton state, the coincidence that tapes of the same shape use to halt.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "README 'Can the run outgrow its counter or its list?' (closest approach 75,936 of 105,958 bits at rebuild 987; from rebuild 988 to 6,000 no word reads more than 7% of the counter); Lean checked map to rebuild 200; no halt in 986 rebuilds (more than 10^31,896 steps)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -289,5 +302,6 @@
   ]
  },
  "family": "two-level block counter (fast tail, walker in a list of 2s, rebuilds)",
- "summary": "Binary counter applying one list operation W per tick; every sub-round (small gaps included) is one pass machine proved in Lean for all sizes, whose only halting move is the carry meeting 011; a rebuild is a map on three numbers (the small gaps follow a 7-state automaton on the counter's low bits), checked in Lean rebuild by rebuild to rebuild 200 (more than 10^5,425 steps) and for every word by a symbolic case analysis in Python, in which no transient halts (every frontier case proved in Lean; the start and the end not yet); the map run to rebuild 6,000 never comes near the top of its counter after rebuild 987; no halt in 986 rebuilds (more than 10^31,896 steps); tapes of the same shape halt; open. Accelerated run: no halt in 1.03e10 steps."
+ "summary": "Binary counter applying one list operation W per tick; every sub-round (small gaps included) is one pass machine proved in Lean for all sizes, whose only halting move is the carry meeting 011; a rebuild is a map on three numbers (the small gaps follow a 7-state automaton on the counter's low bits), checked in Lean rebuild by rebuild to rebuild 200 (more than 10^5,425 steps) and for every word by a symbolic case analysis in Python, in which no transient halts (every frontier case proved in Lean; the start and the end not yet); the map run to rebuild 6,000 never comes near the top of its counter after rebuild 987; no halt in 986 rebuilds (more than 10^31,896 steps); tapes of the same shape halt; open. Accelerated run: no halt in 1.03e10 steps.",
+ "decision": "open"
 }

@@ -171,5 +171,6 @@
     "gcc -O2 -o tokrun tools/c/tokrun.c && ./tokrun 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- 10000000000 a=10,b=110 L 1000 > left.txt && python3 bb6-1RB1RF_1LC0LB/py/replay.py left.txt",
     "cd tools/py && python3 -m bbtools.invariants 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- 12",
     "cd tools/py && python3 -m bbtools.ctl 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- 5"
-  ]
+  ],
+  "decision": "open"
 }

@@ -286,5 +286,6 @@
   ]
  },
  "family": "Collatz-like map on two counters (halts iff an orbit hits a near-power of 2)",
- "summary": "A six-case map on two counters, (10)^x and 1^m, proved in Lean to describe the run exactly; the machine halts iff a doubling chain of the map lands on x = (m+7)(2^(k+1)-1)/2 - k - 1, a Collatz-like condition (proved in Lean); the first 200 rounds are checked exactly in Lean's kernel, with no hit. Accelerated run: no halt in 1.75e22434 steps."
+ "summary": "A six-case map on two counters, (10)^x and 1^m, proved in Lean to describe the run exactly; the machine halts iff a doubling chain of the map lands on x = (m+7)(2^(k+1)-1)/2 - k - 1, a Collatz-like condition (proved in Lean); the first 200 rounds are checked exactly in Lean's kernel, with no hit. Accelerated run: no halt in 1.75e22434 steps.",
+ "decision": "open"
 }

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a list of levels, each a run of ones <code>1<sup>X</sup></code> followed by <code>1111110 00</code> and a run of words <code>(1111110)<sup>Y</sup></code>. On the active level each cycle removes one word and adds 15 ones; when the words run out the head rebuilds the ones into a new run of words, about one per 7 ones. Lean proves the machine's basic moves and that it can only halt at the right end of the tape, where the active level works; there a halt needs the head to enter the short last run of ones in the wrong phase (state E with length 2 mod 6, or A with 1 mod 6), which never happened in 2<sup>17783</sup> steps of an exact accelerated simulator."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small, not quantified",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A halt needs the head to enter the short last run of ones in a wrong phase mod 6; the tail stays a few fixed short runs (at most 15 ones) and the head always reaches the blank end in state B, so the halting phase looks structurally excluded, though this is only observed and the level rebuilds are steered by remainders.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'The last run decides by its length mod 6' (trusted) and 'Never in the halting phase at the end' (no halting phase in 2^17783 steps); a random 1/6 chance per tail entry would have halted long ago, so the tail is not random",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

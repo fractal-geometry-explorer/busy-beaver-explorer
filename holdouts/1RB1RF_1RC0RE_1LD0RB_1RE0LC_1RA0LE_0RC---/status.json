@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open; heuristically the machine does not halt.</b> The tape is a queue of blocks (01)^k of sizes 4<sup>j</sup> &minus; 2 with single-cell cursors travelling through it; all local rules are proved in Lean. The form of the tape does not exclude a halt: tapes of that form that halt are proved in Lean, among them a whole family (a standing triple of cursor cells with one block of any even size &ge; 12 after it). An exact accelerated simulator (its jumps validated, not proved) runs 10<sup>7500</sup> steps without a halt. In the first 10<sup>5000</sup> steps the dangerous shape (three cursor cells 1 side by side) appeared nine times, never at the moment of a birth; and rerun with a birth forced at each of them, none halts: a halt also needs a single copy of <code>a</code> in front of the triple, where the run has 2 or 14, and a short queue after it. No closed invariant is known."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": -2490,
+  "p_ever": "below 10^-2,490",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "A halt needs a birth to fall on the visit at which three cursor cells stand together; at random within the cursor's life that has chance about 2/M with M about the square root of the step count, and such triples come about once per 550 decades of steps.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "Status claim 'A probabilistic estimate: it does not halt' (below 10^-196 per later triple, below 10^-2490 in all), from the run to 10^5000 steps; the estimate is generous, since the nine reruns with a forced birth did not halt either.",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

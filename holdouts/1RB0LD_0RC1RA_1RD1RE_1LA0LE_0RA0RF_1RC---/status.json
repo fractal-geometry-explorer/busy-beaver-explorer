@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves the trip rule and the seven rules that end an epoch in the common cases, for every size (<code>lean/Rules.lean</code>). Followed with these rules, the run from blank tape has not halted in 10<sup>39,417</sup> steps: 37,692 epochs, all but one of which are instances of the proved rules. Whether it ever halts depends on the residues modulo 3 of numbers that grow by about 10/3 per epoch, a Collatz-like question."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A stack of levels 1^n (01)^m whose epoch ends are chosen by sizes mod 3 (a Collatz-like random element), but no proved or simulated case halts: all 8,064 epoch ends with small extra levels were simulated without a halt, so the halting configuration (F reading a 1) has not been tied to any case and there is nothing to attach a chance to.",
+  "proof": "No random model yet.",
+  "basis": "digest claims 'The epoch ends, in the common cases', 'Does it halt from blank tape?' (8,064 cases, no halt); no halt in 10^39,417 steps (37,692 epochs), accelerator past 10^75,410 steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

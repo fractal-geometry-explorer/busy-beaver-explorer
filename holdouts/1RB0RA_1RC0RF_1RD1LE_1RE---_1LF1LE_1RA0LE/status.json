@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a cascade of blocks: <code>(10)^B</code> at the left end, then blocks of about B/4, B/4, B/8, B/16, …, then an irregular end. The first five blocks are an exact <em>driver</em>: their shape repeats every 64 sweeps and they grow by exactly 64, 16, 16, 8 and 4 cells per 64 sweeps, at every sweep through 10<sup>10</sup> steps; 3 of every 16 sweeps go on into the irregular end. The same driver runs in 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF and 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC; the irregular ends differ. A halt needs a rightward sweep to enter a run of three or more 0s from its left end (proved rules plus the table); in 10<sup>10</sup> steps that never happens. See <code>holdouts/halving-cascade/README.md</code>."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "The tape is a cascade (10)^B, B/4, B/4, B/8, ... driven by an exact 64-sweep clock, ending in an irregular heap that receives 3 of every 16 sweeps; a halt needs a rightward sweep to enter a run of three 0s from its left, which never happened in 10^10 steps (walls were hit about 155,000 times, always from the right). The irregular end has no rule, so no random model can be stated.",
+  "proof": "No random model yet.",
+  "basis": "same driver as 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF (holdouts/halving-cascade/README.md); the irregular end differs; no halt in 1.73*10^13 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

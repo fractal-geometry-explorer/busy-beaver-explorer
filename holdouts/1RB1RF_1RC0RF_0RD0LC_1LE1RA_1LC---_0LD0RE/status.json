@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and the machine is not yet understood.</b> It halts only when E reads a 1, which never happened in 2&middot;10<sup>10</sup> steps. Its twin (3a <code>..._0LD0RE</code>, 3b <code>..._1RB0RE</code>) does the same thing whenever F reads a 0 with a 1 on its left (Lean), and that is the only way F has read a 0 in every run, so the two machines very probably halt or run forever together."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "The run is the orbit of a proved visit function (a binary counter in which 1100 doubles what lies beyond), but the top visit tapes have defects and no macro description of the bursts of left visits exists, so the halting route (E reading 1) has no model.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'The run is the orbit of one map' and 'Words, and where the open part is'; twin of 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE (same run while F reads 0 only after a 1)",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -216,5 +229,6 @@
   ]
  },
  "family": "Bursts of left visits (1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_ family)",
- "summary": "Family 3 (3a): 3a is 3b with two extra steps at each F0 (as long as F reads a 0 only after a 1, true in every run); right end grows ×4 per cell within bursts, left visits in bursts at irregular times. Not understood; open. Accelerated run: no halt in 3.09e10 steps."
+ "summary": "Family 3 (3a): 3a is 3b with two extra steps at each F0 (as long as F reads a 0 only after a 1, true in every run); right end grows ×4 per cell within bursts, left visits in bursts at irregular times. Not understood; open. Accelerated run: no halt in 3.09e10 steps.",
+ "decision": "open"
 }

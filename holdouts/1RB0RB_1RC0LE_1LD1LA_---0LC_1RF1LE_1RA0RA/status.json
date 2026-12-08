@@ -16,6 +16,19 @@
   "Lean proves the halving at the wall for every block size and every tape (<code>halve_W</code>), that a chain starting from a power of two halts (<code>W_pow_halts</code>), that a chain from 2<sup>j</sup>·q stops at q, and that the blank tape reaches the wall shape; also no halt in the first 10<sup>7</sup> steps. The long sweep from an odd block back to the wall (the sandpile part) is observation only, so halting is not reduced to a number question in Lean.",
   "Lean proves that this machine halts from blank tape if and only if <a href=\"../1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/explainer.html\"><code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code></a> does (<code>F10.halts_iff</code>): both reduce to the same map on lists of block lengths, so the two holdouts are one open question, and halting of both is reduced in Lean to a question about that map."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 in the model (about 0.18 expected hits per tenfold of records; the sum diverges)",
+  "p_hunt": "about 0.15 for 100 times the compute (one more decade of records)",
+  "outlook": "probably-halts-reachable",
+  "route": "hunt",
+  "target": "power",
+  "model": "Both F10 machines halt iff the common list map reaches a wall chain that starts at a power of two. Wall chains come at a steady 0.024 per record and their starts grow linearly (median start about 0.6 times the record count), so if a start is a random number w its chance of being a power of two is about 1/(w ln 2) and the expected number of hits grows like 0.18 per tenfold of records: the model sum diverges, unlike the repo's 'converges' remark.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "basis": "my own run of holdouts/F10-doubling/py/listmap.py (fast) to 200,000 records in 158 s: 5,094 wall chains, none at a power of two; starts uniform mod 3, 4, 5, 7, 8, 9, 15, 16, 17, 31, 32, 63, 64; odd parts of starts spread like random numbers; expected hits 1.88 in the first 20,000 records (matches the repo's 625 chains, max start 18,073) and 0.18 from 20,000 to 200,000. The map costs about r operations per record, so 100 times the compute is about ten times the records",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -15,6 +15,19 @@
  "verdict": [
   "<b>The question is open.</b> At every visit to cell 22 (state A) the binary counter on its left gets 1; the head then crosses a fixed word <code>1100 1010 (1001010)^a</code> and changes a counter of 3-cell digits further right, by a deeper change the more digits the left carry ran over. 31 event rules are proved in Lean for every size (44.7% of the 13.8 million events in 3&middot;10<sup>9</sup> steps). Every halt passes through <code>D&gt; 1 1</code> (from the table; Lean proves the halt from there), which never occurs in 3&middot;10<sup>9</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated (no model)",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A binary counter on the left feeds a hierarchical counter of 3-cell digits on the right; a halt needs D on 1 1, and the tape words (110, 1100, 1110) always put a 0 after the 1 that D reads; only 44.7% of events are covered by proved rules.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'D never meets 1 1' (3*10^9 steps) and '31 event rules for every size' (kernel); random-tape screen: defects on a lattice mod 3 and 4 never halt",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -217,5 +230,6 @@
   ]
  },
  "summary": "A binary counter (digits 1100/1110) left of a fixed cell (A on cell 22) gets 1 at every visit, while each visit crosses a fixed word to a hierarchical counter on the right; 31 rules proved cover 44.7% of the events; D never meets 11 (every halt passes through it, from the table) in 3·10^9 steps. Accelerated run: no halt in 2.37e10 steps.",
- "family": "two-ended counter, (10)^n left / 110 digits right"
+ "family": "two-ended counter, (10)^n left / 110 digits right",
+ "decision": "open"
 }

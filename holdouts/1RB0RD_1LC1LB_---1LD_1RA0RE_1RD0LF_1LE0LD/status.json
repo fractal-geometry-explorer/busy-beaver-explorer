@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 10<sup>9</sup>. The macro structure described below is observed in the simulation, not proved."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A growing run of 10 pairs with a frozen, incompressible field of pair counters behind it; no macro rule is proved or fitted, so the place of a halt (a counter between markers reaching 0) has no model yet.",
+  "proof": "No random model yet.",
+  "basis": "none: no map or random element in the repo yet",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -202,5 +215,6 @@
   ]
  },
  "family": "array of (10)-counters behind a growing (10) run",
- "summary": "A long run of 10 pairs on the left grows steadily; behind it the tape is a word of 10-pair counters separated by two kinds of markers, 1^2 0 and 1 0^2, rewritten by sweeps. Accelerated run: no halt in 4.60e9 steps."
+ "summary": "A long run of 10 pairs on the left grows steadily; behind it the tape is a word of 10-pair counters separated by two kinds of markers, 1^2 0 and 1 0^2, rewritten by sweeps. Accelerated run: no halt in 4.60e9 steps.",
+ "decision": "open"
 }

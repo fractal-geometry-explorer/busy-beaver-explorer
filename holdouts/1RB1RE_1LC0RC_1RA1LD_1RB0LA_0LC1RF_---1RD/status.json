@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine runs a base-4 counter at the left end of the tape: digits a, b, ab, bb (0 to 3) separated by long blocks of pairs <code>ba</code>, incremented once per excursion of the head, and every block shrinks by two pairs per cycle of the digit after it (a countdown timer). The digit rules are proved in Lean for all block lengths. Lean also shows that tapes of the same shape with short blocks halt, so nonhalting cannot follow from the shape alone: it depends on the block lengths the run from blank tape produces. No halt in 10<sup>11</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not computed (small: a bad window gets rarer as timers grow)",
+  "p_hunt": "unknown",
+  "outlook": "unlikely",
+  "route": "model",
+  "target": "exact",
+  "model": "A base-4 counter whose blocks are countdown timers; a halt needs timers to run out in a bad combination (Lean shows short-timer tapes of the same shape halt). Random timer tapes halt less and less often as timers grow, so the real run, far past that stage, probably survives, but the per-run-out chance of a bad window has not been measured.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "Status claims 'Every block is a countdown timer', 'The same tape shape halts with short blocks' (Lean), 'The exact run passes three top-level resets'; the falling halt rate is from the sister 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- (22 of 300 random tapes halt within 10^150 steps, 20 of them before 10^25).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -233,5 +246,6 @@
    }
   ]
  },
- "summary": "A base-4 counter (digits a, b, ab, bb) between blocks of pairs ba, each block a countdown timer; digit rules proved in Lean, short-timer tapes of the same shape halt (Lean), no halt in 10^11 steps. Deepest run so far: no halt in 3.33&middot;10<sup>27,640</sup> steps (region-memo accelerator)."
+ "summary": "A base-4 counter (digits a, b, ab, bb) between blocks of pairs ba, each block a countdown timer; digit rules proved in Lean, short-timer tapes of the same shape halt (Lean), no halt in 10^11 steps. Deepest run so far: no halt in 3.33&middot;10<sup>27,640</sup> steps (region-memo accelerator).",
+ "decision": "open"
 }

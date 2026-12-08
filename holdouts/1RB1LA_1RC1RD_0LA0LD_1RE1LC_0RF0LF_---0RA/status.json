@@ -15,6 +15,19 @@
   "<b>The question is open.</b> A bouncer over the 5-cell word 11100 grows to the right; the slow left side is a dense irregular mixture of runs of 1 to 6 ones; chaotic, open.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 8 shift rules of the sweeps; the rest of the description below is observation of the run, marked as such."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "A bouncer over 11100 with a chaotic slow left side of runs of 1 to 6 ones; a halt needs D on 0 0 0 (F reading 0 with 01110 to its left), and the left side has no known rule.",
+  "proof": "No random model yet.",
+  "basis": "Claims 'Where a halt can come from', 'Where a halt can happen (closed tape language, 5-cell windows)' and 'Macro structure'.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

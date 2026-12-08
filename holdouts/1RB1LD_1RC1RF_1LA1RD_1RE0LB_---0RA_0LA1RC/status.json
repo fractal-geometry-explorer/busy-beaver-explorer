@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and the run is an explicit map.</b> Proved in Lean: until this machine halts, it writes the same tape as 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD, step for step, and if that twin halts this machine has halted first, at the right edge of the tape. Nine tick and overflow rules are proved in Lean for both. The map of the twin, using this machine's transitions, reproduces every tick boundary of the first 6&middot;10<sup>9</sup> steps exactly."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small, not quantified: the far end has never come near a halting shape",
+  "p_hunt": "negligible: the next change of the far end comes near 10^(7.97*10^7) steps, and after that about 5*10^85 far-end arrivals later",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A deterministic base-4 countdown on a block list with no arithmetic coin: a halt needs a borrow to reach a far end of shape 01, 101, 1101 or similar, and the 128 far ends reachable from those seen close up without one, all falling into the cycle 11, overflow, 0011, 11. The run shares its tape with its twin 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD (Lean), so both machines have one question.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "Claims 'The far end cannot halt while the last block lasts' (128 far ends, none halting), 'The next two far-end events do not halt' and 'Era jumps: no halt to about 10^(7.97*10^7) steps' (heuristic, they rest on the unproved era law); lockstep with the twin is proved in Lean. No number: there is no random element to put a chance on.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -253,5 +266,6 @@
   ]
  },
  "summary": "A base-4 countdown on a list of blocks of 101110, proved in Lean to write the same tape as 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD until it halts; the twin's exact map reproduces every tick boundary of the first 6e9 steps. Deepest run so far: no halt in 2.24&middot;10<sup>73,459</sup> steps.",
- "family": "block-list countdown with base-4 separators"
+ "family": "block-list countdown with base-4 separators",
+ "decision": "open"
 }

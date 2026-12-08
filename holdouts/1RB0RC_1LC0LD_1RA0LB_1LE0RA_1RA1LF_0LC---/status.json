@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine is a particle system on a background of <code>10</code>s, with the same particles and the same bounce rules as its sister machine (which differs only in E0). Lean proves the motion of the reflector Q exactly and that the run from blank tape reaches that picture; the collisions are only observed. The C simulator finds no halt in 10<sup>10</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Sister of 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---: the reflector Q is proved, but the collision rules and the lattices they build are only observed, and F reading 1 never occurs in the proved rules, so the halting route is not located.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'Collisions build lattices that grow to the left' and 'Does it halt from blank tape?'; no halt in 10^10 steps",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

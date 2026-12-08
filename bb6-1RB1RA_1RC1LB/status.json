@@ -239,5 +239,6 @@
         "The machine <code>1RB1RA_1RC1LB_1LD0RA_1RA0LE_---0LF_0RD0LB</code>, which the ledger says was merged into another equivalence class in April 2026, runs through the same tapes and halts from the same configurations (<code>py/sibling.py</code>), so these results should apply to it too. Its Collatz-like map is not Antihydra's or Hydra's: those iterate one integer under n &rarr; &lfloor;3n/2&rfloor;, while here the state is a growing list and N does not determine the next N. Sources and details: <code>notes/PRIOR_WORK.md</code>."
       ]
     }
-  ]
+  ],
+  "decision": "open"
 }

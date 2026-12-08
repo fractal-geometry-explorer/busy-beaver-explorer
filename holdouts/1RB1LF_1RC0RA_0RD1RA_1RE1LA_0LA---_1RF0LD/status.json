@@ -15,6 +15,19 @@
   "<b>The question is open.</b> The left end runs a binary decrement over bits separated by blocks of <code>10</code> (proved in Lean for every number of borrows, and many decrements at once); a halt needs the head in A on four 0s in a row (proved in Lean), which the counter makes only when two neighbouring blocks are empty at once. Perturbing the block lengths of a real configuration makes the machine halt, so non-halting depends on the arithmetic of the lengths; the rewriting rule for an empty block is not yet decoded.",
   "<b>Proved bound.</b> Lean shows no halt in the first 10<sup>1000</sup> steps: a run-length simulator, proved correct, that makes every run of regular decrements in one jump (<code>native_decide</code>)."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not computed",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "exact",
+  "model": "A halt needs two neighbouring blocks of the binary counter to run out together; block j pays 2^j copies per right-end event, so each block is a clock and a halt needs two clocks to expire at once. Random block lengths make it halt (3 of 300 runs with the real parity within 5*10^7 steps), but the rewrite at an empty block is not decoded, so the coincidence rate on the real run is not known.",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "basis": "Status claims 'A halt needs four 0s in a row', 'Non-halting depends on the block lengths' (c/pert.c), README 'For later' item 3.",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

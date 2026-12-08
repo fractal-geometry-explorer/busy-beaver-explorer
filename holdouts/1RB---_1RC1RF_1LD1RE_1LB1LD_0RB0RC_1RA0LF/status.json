@@ -16,6 +16,19 @@
  "verdict": [
   "<b>The question is open.</b> The machine can halt only from <code>B&gt; 1 0 1</code> (both directions in Lean). Its run is a clock at the right end of the tape: a block of 1s grows by four cells per tick and tick k sends the word beside it through 2<sup>k</sup> trips of the head — proved in Lean for every k and every word, whenever the 2<sup>k</sup> trips all return. Between clock phases a second clock, on the next block in, takes over; it is not yet proved. An exact accelerated run follows the machine to step 2.39·10<sup>248</sup> without a halt."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not estimated",
+  "p_hunt": "not estimated",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "unknown",
+  "model": "A halt can only come at a phase end or in the second clock and needs B> 1 0 1; inside a phase B never has 1 0 1 ahead, and what a phase end does to the word is not decoded.",
+  "proof": "No random model yet.",
+  "basis": "README (halt_ctx, halt_iff_2) and digest claim 'Near misses' (B had 0 1 0 ahead 104 times, the last at step 877,024,667, all at left-end visits); exact accelerated run to 2.39*10^248 steps",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -259,5 +272,6 @@
   ]
  },
  "summary": "A clock at the right end: at each visit the block 1^(1+4k) has grown by 4 and the word beside it has gone through 2^k applications of one map P (one trip of the head) — proved in Lean for every k whenever the 2^k trips all return, on the mirror image of the machine. Between clock phases a second clock runs one block further in. Exact accelerated run to 2.39·10<sup>248</sup> steps, no halt; halting needs B&gt; 1 0 1.",
- "family": "clock and word map (block grows by 4, right end)"
+ "family": "clock and word map (block grows by 4, right end)",
+ "decision": "open"
 }

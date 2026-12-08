@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The map from one wall visit to the next is known exactly as a recursion on words of pairs, with exact step counts, and the counter phases are proved in Lean. An accelerated simulator that finds its own rules, checked against direct simulation at every one of 1,399 wall visits (word and step number), runs to wall visit 4.233&middot;10<sup>2237</sup> (step about 3.1&middot;10<sup>4475</sup>) without a halt. It is exact by construction but has not been re-derived independently. The right-end events do not stop, each one can in principle leave a halting word (such words exist, proved in Lean), and no invariant is known. Every halt seen comes from one local pattern, a cascade with 3 blank cells, and the run's events so far meet only even counts."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "unknown; at most of order 10^-2 per right-end event if events behaved like random words, with 8 events seen and none halting",
+  "p_hunt": "none: the run is inside the eighth event's return sweep after wall visit 4.233*10^2237, and later events are further still",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "word",
+  "model": "A halt can only come from a right-end event: every halt of all 524,287 words of at most 18 pairs is a cascade with m = 3 blank cells after an earlier change of grid in the same frame (or a hit on a last digit 13). For random words about 409 of 54,597 visits with an event halt (about 0.75 percent), but in the run the first cascade of every event has even m, which the random-word figure ignores, and no rule for events on digits exists, so no per-event chance is stated.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "digest claims 'Every word of at most 18 pairs: 409 halt', 'Every halt is a cascade with m = 3, never the first one', 'The run's events: only even m', 'The run's events meet no halting hit'; twin of 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

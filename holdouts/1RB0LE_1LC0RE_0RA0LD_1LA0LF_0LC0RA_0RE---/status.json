@@ -18,6 +18,19 @@
   "<b>What is missing.</b> The middle part between N and the binary counters: it is where the time goes and where the rare events start. Without its rules there is no macro-level accelerator and no invariant.",
   "<b>The middle is decoded (December 2026, trusted).</b> It is the stage layout of the family: base-3 words parted by <code>1010</code> left of the event cell, the chain of binary words right of it. With the stage law (proved in Lean for two siblings, ported to Python) the run was followed through 367 stages, about 10<sup>283</sup> events, with no halt; every event run cell by cell (5,709 pairs) follows the law."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "about 0 (structural, not proved)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A cascade of counters (base 3 and binary, proved for every size) around the stage layout of the family; F is entered only from D reading 1 and has always had a 0 beside it. The run is regular with no arithmetic coincidence to randomize, and the halting pattern is excluded on the observed shape, not proved.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "status claims 'The halting pattern never forms' (82 D1 events in 10^11 steps, all clean) and '367 stages, about 10^283 events, no halt' (stage law ported, Lean proof only for siblings with E1 = 0RE)",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -213,5 +226,6 @@
   ]
  },
  "family": "F02 engine with a different D1/F path: counters behind a growing middle",
- "summary": "A cascade of counters: a base-3 counter at the left end and binary counters at the right (both proved in Lean for every size), with an undecoded middle that grows about 15 cells per tenfold time."
+ "summary": "A cascade of counters: a base-3 counter at the left end and binary counters at the right (both proved in Lean for every size), with an undecoded middle that grows about 15 cells per tenfold time.",
+ "decision": "open"
 }

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves (kernel) that a halt needs the word <code>A&gt;0 1 1 1</code> (<code>halt_needs_A0111</code>), A stepping onto the front of a train, and proves the sweep that eats one word of a train (<code>sweep_train</code>, for all values of its parameters). No halt in the first 10<sup>11</sup> steps (C); in the run, A meets <code>0 1 1 0</code> thousands of times but never <code>0 1 1 1</code>."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "not estimated (no model)",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Trains of 1110 in a 1010 sea are eaten one word per sweep and reloaded by rare trips; a halt needs A to step onto the front of a train in the wrong phase (A>0 1 1 1, Lean), and A meets 0 1 1 0 thousands of times; the reload rule and the phase of the train fronts are not decoded.",
+  "proof": "No random model yet.",
+  "basis": "status claims 'A halt needs A>0 1 1 1' and 'One sweep eats one word of a train' (kernel), 'Near misses' (about 8,500 in 3*10^8 steps); no halt in 1.24*10^14 accelerated steps",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

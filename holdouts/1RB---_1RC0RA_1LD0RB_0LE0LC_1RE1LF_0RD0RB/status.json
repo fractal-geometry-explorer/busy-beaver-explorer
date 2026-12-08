@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a list of blocks <code>(01)^n</code> separated by single 0s, with a few markers (<code>00</code>, <code>10</code>, <code>110</code>). The head sweeps over the list and the right end grows by about one block per sweep; markers travel through the list, each passage changing the lengths of the blocks it crosses by small amounts (&plusmn;1, &plusmn;2 early on, &plusmn;15, &plusmn;30, &plusmn;90 later), while the blocks at the other end freeze. It is the mirror image of <code>1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---</code> with another start state. The shift rules over the background are proved in Lean; no macro map is known yet."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no model yet",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "decode",
+  "target": "unknown",
+  "model": "Markers travel through a list of (01)^n blocks and shift block lengths; the marker dynamics has not been reduced to a map, so there is no halting mechanism or random element to model. It is the mirror image of 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- from another start state.",
+  "proof": "No random model yet.",
+  "basis": "none: no map or random element in the repo yet",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

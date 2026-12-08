@@ -233,5 +233,6 @@
   ]
  },
  "summary": "A 3/2 Collatz-like map with nested phases; the nested phases are now exact for n = 4i+1 and 8i+7 (factors 9/4 and 27/8), and every nested phase from n < 400 returns without halting. Open. Deepest run so far: no halt in 1.93&middot;10<sup>175,825</sup> steps (region-memo accelerator).",
- "family": "3/2-Collatz with parity-triggered nested phases"
+ "family": "3/2-Collatz with parity-triggered nested phases",
+ "decision": "open"
 }

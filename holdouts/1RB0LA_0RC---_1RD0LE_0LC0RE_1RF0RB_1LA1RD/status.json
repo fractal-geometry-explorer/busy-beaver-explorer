@@ -197,5 +197,6 @@
   ]
  },
  "summary": "The right side grows like a counter in base 3/2 (each new cell 1.5 times the visits of the last), the left side slowly; it halts only if B reads a 1 (family H, Collatz-like candidate).",
- "family": "G11-H base 3/2 (1RB0LA_0RC---)"
+ "family": "G11-H base 3/2 (1RB0LA_0RC---)",
+ "decision": "open"
 }

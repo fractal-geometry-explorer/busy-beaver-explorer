@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open.</b> Lean proves that between visits of state A the machine follows ten rewriting rules, for every tape, and halts exactly when state A reads a 1 with 1101 on its left. On the tape the rules move cursors through runs of 01, tripling the runs; cursors stall behind each other and collide. Lean also proves that a collision of two cursors <i>can</i> halt: the tape <code>m+2 | a+2 \"0\" 1 \"1110\" |</code> halts for every m and a. The run from blank tape never builds the cell pattern 1111 that this needs (none in 10<sup>10</sup> steps), because every cursor reaching a stalled one so far came with an even gap. No halt in 10<sup>11</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "small (structural, not quantified)",
+  "p_hunt": "small: none of 174 perturbed runs and 600 relaxed runs with heavy budget cuts halted",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "A halt needs a stalled \"1110\" directly before a separator hit by an even arrival, which needs an earlier odd-gap arrival; the real run only ever shows even gaps and never \"110\" or \"1110\" before a separator. Relaxed runs make odd gaps and 1111 but still never halt, so the halting collision looks structurally hard to reach, though the even gaps depend on budget sizes.",
+  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
+  "basis": "Status claims 'The halting route, and what blocks it', 'Perturbed runs do not halt either', 'Even gaps are not a parity fact'; LEMMA_ODDS.md classes the lemma 'cursors always arrive with an even gap' as S (likely).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and the run is now an explicit map.</b> The run is a base-3 countdown on blocks of <code>1000</code>, read from the head outwards. Separators pass borrows along like digits. The growing block at the right end becomes the new timer at each overflow, and walls of irregular separators hold borrows back. Thirteen tick, borrow and overflow rules are proved in Lean. The map reproduces every tick boundary of the first 10<sup>11</sup> steps exactly, and runs on to 1.6&middot;10<sup>18</sup> steps without a halting event; accelerated (16 November), to 3.7&middot;10<sup>216</sup> steps, still without one."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "not computed (far-end events are exponentially rare)",
+  "p_hunt": "unknown",
+  "outlook": "unknown",
+  "route": "model",
+  "target": "word",
+  "model": "An exact map on (y, word): a base-3 countdown whose borrows reach the far end exponentially rarely; a halt needs a borrow to arrive at a far end reading 111 or one of 23 other short words, so the odds depend on which far-end words appear once the last blocks wear away.",
+  "proof": "A finite word state must reach a halting word; the model expects a halt.",
+  "basis": "Status claims 'The map runs on to 3.7*10^216 steps' (9,870 events, no halting event), 'The far end cannot halt while the last block lasts' and 'Why it is hard' (block i loses about (2/3)*3^-i per tick).",
+  "confidence": "low"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -240,5 +253,6 @@
   ]
  },
  "summary": "A base-3 countdown on a list of blocks of 1000 with walls of irregular separators, now an exact map on (y, word) that reproduces every tick boundary of the first 1e11 steps and runs on to 1.6·10^18 steps.",
- "family": "block-list countdown with base-3 separators"
+ "family": "block-list countdown with base-3 separators",
+ "decision": "open"
 }

@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and looks out of reach.</b> A block of 1s grows by two each sweep; behind it a chaotic counter eats a reservoir. An exact accelerated simulation followed the machine to the moment the counter reached the far end, the first point since sweep 91 where it could halt: at step 8,423,661,719,239,282,477 the whole block (3,351,350,288 ones) became a new reservoir instead. The next such moment is of the order of 2<sup>300,000,000</sup> sweeps away. In scaled-down models about one contact in three ends in a halt, so the machine probably halts, but nobody can say when."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (about 1/3 per far-end contact)",
+  "p_hunt": "none: the next far-end contact is about 2^(3*10^8) sweeps away",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "Each far-end contact of the chaotic counter is a fresh trial that halts with chance about 1/3, as in the short-block models and with the true tail.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "digest heuristic 'In short-block models, contacts halt about one time in three' (132 of 400 runs with the last 41 cells of the true tail halt at the first contact; end fuzzing 70 to 85%); the sixth contact at step 8.42*10^18 did not halt",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",

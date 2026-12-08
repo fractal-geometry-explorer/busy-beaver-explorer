@@ -14,6 +14,19 @@
  "verdict": [
   "<b>The question is open, and for the present era it is now a question about a small counter.</b> Read in 3-cell blocks, <code>011</code> = 0 and <code>111</code> = 1, the word left of the block of ones is a binary number. Each block is a two-state transducer for the leftward sweeps, and every other turn adds an F (a carry) at the bottom. This is proved in Lean for the whole present era: from turn 543 on, the machine is a 540-bit counter that starts at 0, under a fixed 28-bit top, and it halts exactly when a D or F signal overflows the top (an A gives an era change). The 512 zero bits are the old \"reserve\". Whether this era ends in a halt is a deterministic function of the reserve size. It is computed exactly for every size up to 213 (47% halt), but the real size 512 needs about 10<sup>21</sup> operations. The era should end at about 10<sup>99</sup> steps."
  ],
+ "halting_odds": {
+  "asof": "8 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (about 0.47 per era; the present era alone halts with chance about 0.47)",
+  "p_hunt": "none by simulation: the present era ends near 10^99 steps; its outcome g(512) is a fixed computation of about 10^21 operations",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "Proved in Lean: the present era is a 540-bit transducer counter and the machine halts exactly if a D or F signal (not an A) first leaves its top; treating the outcome g(R) for the reserve size R as a random bit with the measured frequency gives a coin per era.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "README 'Eras': g(R) computed exactly for R = 0 to 213, 101 halt (47%); real reserve 512; the next era's reserve is about 10^49 zero bits",
+  "confidence": "medium"
+ },
  "claims": [
   {
    "level": "kernel",
@@ -268,5 +281,6 @@
   ]
  },
  "summary": "A binary counter made of 011 and 111 blocks, proved in Lean to be a chain of two-state transducers, grows by 1.236 per bit into 512 zero bits. When a carry first leaves its top (about 10^99 steps) the machine halts or starts a far longer era, decided by one number; for reserves up to 213 bits, 47% halt.",
- "family": "counter beside a growing block"
+ "family": "counter beside a growing block",
+ "decision": "open"
 }
