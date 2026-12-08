@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 8 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -154,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Charges are only made when the first block merges into the front block (7 December 2026)</h3>
         <p>Proved for every size: if every pair of the list is neutral (up to the free tail at the end), every digit is at most 2 and n0 + d<sub>1</sub> &equiv; 1 (mod 3) (not asked when every block is empty, as in the A phases), then one bounce of the model keeps all three, unless it is a <em>front merge</em>: the list starts with (0,0), (1,n) or (1,0), (1,n), so that the first block merges into the front block. With <code>good_not_halt</code> and <code>halts_iff_model</code>: <b>the machine halts from blank tape only if the model's run from (0; (1,5), (0,0)) passes a front merge before the halt.</b> This replaces the enumeration of the claim above for the part about where charges come from. Front merges do happen in the run (rounds 22, 183, 49,668 and the A phase of round 16,952,683,091), so this does not decide the machine; it says the only source of danger is a front merge, and what follows one.</p>
         <p class="where"><code>goodF_step</code>, <code>halt_needs_front_merge</code>, <code>halts_needs_front_merge</code>, <code>lean/Charge2.lean</code> (kernel, no <code>sorry</code>, axioms propext, Classical.choice, Quot.sound)</p>
+      </div>
+      <div class="card">
+        <h3>The charged pair made in round 49,668 never causes a halt (8 December 2026)</h3>
+        <p>Proved for every size: the blocks right of a block evolve on their own, one bounce per arrival of the borrow at the block, and the block loses at most one per arrival (<code>frame</code>). So if those blocks become a free tail after at most B arrivals and the block holds more than B, the pair never halts: before any halt the block is still nonempty and the halt comes from the part to its left, or the pair is gone (<code>old_charge_harmless</code>). The kernel follows the 213 blocks right of the charged block of round 49,669 to a free tail in 786 checked moves (whole rounds, counter jumps, single bounces), using B<sub>0</sub> &asymp; 8.1&middot;10<sup>112</sup> arrivals, while the block holds X<sub>0</sub> &asymp; 1.28&middot;10<sup>113</sup>. This makes the zero-feed observation (harmless to about round 9&middot;10<sup>108</sup>) unconditional. The state of round 49,669 itself comes from the trusted round-skipping simulator. It does not decide the machine: the charge made in round 16,952,683,091 and any later one are not covered.</p>
+        <p class="where"><code>old_charge_49669</code>, <code>round49669_harmless</code>, <code>lean/OldCharge49669.lean</code> (with <code>lean/Frame.lean</code>, <code>lean/OldCharge.lean</code>, <code>lean/Budget.lean</code>; axioms propext, Classical.choice, Quot.sound); data from <code>python3 py/budget.py write</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -259,7 +264,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Equivalent (in Lean, with no assumption) to the counter model reaching its halting pattern. A halt needs a charged pair of blocks (Lean); the run has carried one since round 49,668 and still has exactly one at round 33,199,619 (observed), and the model halts if its block runs out before the block after it. Whether that ever happens is a question about sizes, like a Collatz problem.</p>
+        <p>Not known. Equivalent (in Lean, with no assumption) to the counter model reaching its halting pattern. A halt needs a charged pair of blocks (Lean); the run has carried one since round 49,668 and still has exactly one at round 33,199,619 (observed), and the model halts if its block runs out before the block after it. Whether that ever happens is a question about sizes, like a Collatz problem. The charge made in round 49,668 is now proved harmless (Lean, from the trusted state of round 49,669); the one made in the A phase of round 16,952,683,091, and whether later A phases make more, are open.</p>
       </div>
     </div>
   </section>
@@ -272,7 +277,8 @@ python3 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/py/model.py check m1c
 python3 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/py/model.py random 3000
 python3 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/py/charge.py exhaust
 python3 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/py/charge.py run 50000
-python3 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/py/model.py far 150</code></pre>
+python3 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/py/model.py far 150
+python3 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/py/budget.py</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>
