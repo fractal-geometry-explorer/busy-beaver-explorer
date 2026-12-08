@@ -1,6 +1,6 @@
 # 1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---
 
-bbchallenge id 152969. A six-state holdout of BB(6). **Open.** The tape is made of the words `100` and `101`, grouped into regions that count each other down, like nested counters. Full sweeps of the tape are rare, and the macro structure is not yet decoded.
+bbchallenge id 152969. A six-state holdout of BB(6). **Never halts (Lean, 8 December 2026).** It is the table of [`1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---`](../1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/README.md) with the states renamed and left and right exchanged, started in that table's state B. After 77,699,191 steps its run joins the closed family `Fam` of that machine's proof, so it never halts. See [The proof](#the-proof) below.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -10,6 +10,33 @@ bbchallenge id 152969. A six-state holdout of BB(6). **Open.** The tape is made 
 | D | 0RA | 1RF |
 | E | 1RD | 0LB |
 | F | 1RA | --- |
+
+## The proof
+
+`H152969Sib.never_halts` in [`../1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/lean/Sibling.lean`](../1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/lean/Sibling.lean), checked by that folder's
+`lean/check.sh` (about one more minute).
+
+- *Same table.* Rename this machine's A, B, C, D, E, F to B, C, A, D, E, F and exchange left and right: the result
+  is the table of `1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---` (`trans_conj`, checked case by case). So this machine's run from blank tape is the mirror
+  image of that table's run from blank tape in state B (`steps_mir`, `mir_blank`).
+- *Entry.* After 77,699,191 steps that run is at the sweep configuration
+  `0^∞ C> 0 1 0 (110)^2 1111 11100 (100)^3912 (110)^2 11 (100)^6 t9`, that is `cfg 2 (lv 0 3912 (encs [(2, 6)] (tl 9)))`
+  with tape end 9 of the 32 (`sib_start`, the list simulator of `TM/Fin.lean`; evaluated by compiled code with
+  `native_decide`, the one non-kernel step).
+- *Family.* That configuration is in `Fam` (`sib_fam`: p = 2 is even, 5p + 40 ≤ 3912, the level (2, 6) is big, the
+  tape end is one of the 32). `famStep` of the other proof takes every member of `Fam` to another member after at
+  least one step. So the run never stops.
+
+`#print axioms H152969Sib.never_halts`: `propext`, `Classical.choice`, `Quot.sound` and the `native_decide` axiom of
+`sib_list`. A kernel-only version needs the first 77,699,191 steps without compiled code: about 5.4 hours of
+`decide +kernel` on the list simulator, or the other proof's sweep lemma for the 59.6 million steps spent in plain
+sweeps and the kernel for the other 18.4 million.
+
+Before it joins `Fam`, the run goes through the same regimes as the other start (clean phases `y -> 4y/3`, the
+`y ≡ 1` regime with its secondary bouncers), but behind levels and tape ends that are not among the 32; the scan in
+`holdouts/recent-proofs/tools/sibling-fam/` checks every sweep start of the run against the three shapes of `Fam`.
+The idea, to prove one start of a table inside the proof of another start, is the one busycoq pull request 137 used
+(see `holdouts/recent-proofs/upstream-prs-132-137-dec08.md`).
 
 ## What it does
 
@@ -33,18 +60,19 @@ The head reaches the left end, after having been at the right end, at steps 38, 
 
 ## Status
 
-Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), and three shift rules
+Never halts: `H152969Sib.never_halts` (see [The proof](#the-proof); one `native_decide` for the first 77,699,191
+steps). Here: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), and three shift rules
 (`lean/Rules.lean`). C: no halt in 3*10^9 steps.
 
 ## For later
 
-- Write down the region types between two full sweeps (for example at steps 8,000-26,000, see `edges M 30000 100000 6`)
-  and the rule by which a boundary advances. Prove each rule with symtm.
-- Fit the gaps between full sweeps (25,912 -> 827,042 -> 1,021,956,316) to a nested-counter formula.
+- Make the proof kernel-only: replace the `native_decide` for the first 77,699,191 steps by kernel runs, with the
+  other proof's `sweep` lemma for the plain sweeps (59.6 million of the steps).
 
 ## Check
 
 ```sh
+. /etc/profile.d/lean.sh && holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/lean/check.sh   # includes Sibling.lean, the proof
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---/lean/check.sh
 python3 holdouts/1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---/lean/rules.py | diff - holdouts/1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---/lean/Rules.lean
 ```
