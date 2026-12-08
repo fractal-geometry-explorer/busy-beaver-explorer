@@ -31,6 +31,15 @@ goes S(12) → S(52) → S(184) → S(624) → S(2092) → S(6984) → S(23292) 
 → S(9587292) → S(31957652), the last at step 168,344,857,095,747 (`py/orbit.py`; the first ones agree with a direct
 run). No halt before.
 
+## Halts only if the stack map reaches a small case (8 December 2026)
+
+This machine is one of four holdouts with one table. A stack map phi on the whole tape, proved in Lean for all four
+in `holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/` (`Stack.lean`, `Twins.lean`, kernel), shows that this
+machine halts only if the orbit of phi from its start stack reaches one of a few small uncovered cases. The orbit
+stays covered for about 2.34 million steps of phi, no small case halts in a plain scan, and a random model gives
+about 9e-14 per event for meeting one. Details in
+[that README](../1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/README.md).
+
 ## Remnants (lean/Remnant.lean)
 
 When m ≡ 2 (mod 3) two 1s are left after the rounds and the phase leaves a remnant `G(k, c) = 0 (10)^k 1^c`

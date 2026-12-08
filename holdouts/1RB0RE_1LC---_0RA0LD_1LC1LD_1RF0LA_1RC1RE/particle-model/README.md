@@ -136,6 +136,14 @@ rightward state reads them, which needs a runner to arrive at a resting runner t
 another 1-wall touching it; the counts show why that is rare, not that it is impossible, which is still the open
 question.
 
+**Near-miss counters** (8 December 2026). `pmc.cpp` also writes `nearmiss.txt` next to its checkpoint (read back on
+resume): the number of emissions at which the just-frozen runner is fused with a wall, and, at every emission, the
+deepest stage of the halting chain among the first 64 tokens of the tape (a frozen `2 0`, `1 0` or `0 0`), counted
+when it first appears and logged with the tokens (first 2,000 events). The summary lines carry the counts as
+`nm(fused,2_0,1_0,0_0)`. From blank tape to 10^11 steps: `2 0` first appears 5 / 18 / 8 times (start A / F / D), `1 0`
+and `0 0` never. The longrun jobs `<machine>-particle-model-1e17` continue the three 10^15 runs to 10^17 steps with
+these counters.
+
 ```sh
 g++ -O2 -o pmc pmc.cpp
 LR_CKPT=ck ./pmc 0 1e12 8 && cat ck/summary.txt     # start A; use 5 for the twin and 3 for the mirror

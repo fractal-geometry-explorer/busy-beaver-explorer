@@ -31,6 +31,15 @@ proved for all sizes; which rule comes next depends on the size of level 1 modul
 - Heuristic: the rule for levels 3 and up (below), seen in every simulated case with m ≥ 5.
 - Open: halting.
 
+## Halts only if the stack map reaches a small case (8 December 2026)
+
+This machine is one of four holdouts with one table. A stack map phi on the whole tape, proved in Lean for all four
+in `holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/` (`Stack.lean`, `Twins.lean`, kernel), shows that this
+machine halts only if the orbit of phi from its start stack reaches one of a few small uncovered cases. The orbit
+stays covered for about 2.34 million steps of phi, no small case halts in a plain scan, and a random model gives
+about 9e-14 per event for meeting one. Details in
+[that README](../1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/README.md).
+
 ## The stack
 
 Whenever the head is in state C at the right end with a 1 to its left, the tape is

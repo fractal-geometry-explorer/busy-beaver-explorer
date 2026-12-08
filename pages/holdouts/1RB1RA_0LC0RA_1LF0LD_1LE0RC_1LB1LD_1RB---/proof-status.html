@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 8 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -219,6 +219,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Never meets its two relatives in 10<sup>11</sup> steps</h3>
         <p>This table started in A, in F and (mirrored) in D gives the three holdouts 1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE, 1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC and 1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---. A translation-invariant hash of the whole tape at every sweep start of each run (about 35 million in all, 10<sup>11</sup> steps each) has no value in common between any two runs, so no two of them reach a common configuration in that time: they stay three halting questions with one mechanism.</p>
         <p class="where"><code>holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/particle-model/eqhash.c</code></p>
+      </div>
+      <div class="card">
+        <h3>The exact emission map</h3>
+        <p>Event rules in cell coordinates give the next frozen row from the current one: a crossed wall refreezes at 3/2 of its cell distance from the absorbed wall (corrected by one cell per wall form passed), the runner stops about three times as far out as the absorbed wall, contacts are local events run once on the machine. Applied to every emission of the first 3&middot;10<sup>8</sup> steps of this machine's run (the table started in D, mirrored), of 1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE and of the twin and to sampled emissions up to 10<sup>10</sup> steps, it reproduces the machine's next emission row cell for cell in 89 to 95% of the cases and never differs; the rest (a second wall reaching the left end during an absorption, sweeps to the right end, rare contacts) it does not cover yet.</p>
+        <p class="where"><code>py/emap.py check</code>, <code>py/emap_dump.c</code> in <code>holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE</code>; README of that machine, "Exact emission map"</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

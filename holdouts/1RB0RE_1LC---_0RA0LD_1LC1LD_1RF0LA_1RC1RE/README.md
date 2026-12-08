@@ -103,7 +103,7 @@ The machine halts only when B reads a 1, and Lean proves that the only way there
 
 ## Status
 
-Open. Proved in Lean, kernel only: the halting configurations (`step_none_iff`, `lean/Blank.lean`), no halt in 10,000 steps, the 7 sweep rules (`lean/Rules.lean`), the 11 one-cycle particle rules (`lean/Cycles.lean`), and that every halt from blank tape passes through F reading `0 0 0 1` (`halt_needs_pattern`, `lean/Halt.lean`); also that neither the shapes of the frozen particles (`frozen20_halts`, `lean/Frozen.lean`) nor the timing of emissions against contacts (`resonance_halts`, `lean/Resonance.lean`) can exclude a halt by themselves. With `native_decide`: no halt in 10,000,000 steps. C: no halt in 1,000,000,000 steps (`tools/c/triage.c`), and F never reads `0 0 0` inside the tape in 1.2·10^11 steps (`py/inside000.c`).
+Open. Proved in Lean, kernel only: the halting configurations (`step_none_iff`, `lean/Blank.lean`), no halt in 10,000 steps, the 7 sweep rules (`lean/Rules.lean`), the 11 one-cycle particle rules (`lean/Cycles.lean`) and the same rules for any row of active walls (`lean/Row.lean`), and that every halt from blank tape passes through F reading `0 0 0 1` (`halt_needs_pattern`, `lean/Halt.lean`); also that neither the shapes of the frozen particles (`frozen20_halts`, `lean/Frozen.lean`) nor the timing of emissions against contacts (`resonance_halts`, `lean/Resonance.lean`) can exclude a halt by themselves. With `native_decide`: no halt in 10,000,000 steps. C: no halt in 1,000,000,000 steps (`tools/c/triage.c`), and F never reads `0 0 0` inside the tape in 1.2·10^11 steps (`py/inside000.c`).
 
 ## For later
 
@@ -121,6 +121,8 @@ Open. Proved in Lean, kernel only: the halting configurations (`step_none_iff`, 
 - `py/frozen_scan.c`: runs sweep-start tapes given in block notation and reports which halt (the scans of "Frozen-part forms").
 - `py/resonance.py [show]`: writes `lean/Resonance.lean` here and in the twin and mirror folders (a plain row of frozen walls that halts), or prints the run.
 - `py/plain_scan.c`, `py/stage_scan.c`, `py/emissions.c`: the scans and the emission log of "Timing of the halting chain" (usage in their first lines).
+- `py/emap.py check ROWS`, `py/emap_dump.c`: the exact emission map of "Exact emission map" and its check against the machine.
+- `py/rowgen.py`: writes the twin's copy of `lean/Row.lean` (the row rules; this folder's copy is written by hand).
 
 ## Deciders tried (F11, 13 November 2026)
 
@@ -141,6 +143,7 @@ of: C with 0 under the head, 0 right, 1 two right.
 
 - [`pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/explainer.html`](../../pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/explainer.html)
 - [`pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/proof-status.html`](../../pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/proof-status.html)
+- [`pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/runners-and-walls.html`](../../pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/runners-and-walls.html): runners and walls of the shared table, the resonant row that halts, and the 22 near misses of the three runs, replayed on the machine
 
 ## Check
 
@@ -302,6 +305,93 @@ at each emission, as gaps and forms) by an invariant of the refreeze map, gaps a
 from the absorbed wall, strong enough to rule out a 4-step resonance near a 1-wall. The same question in this form
 covers the twin and the mirror, whose runs use the same table.
 
+
+## Exact emission map (8 December 2026)
+
+"Timing of the halting chain" asks for the map from one frozen row to the next. Here it is, as event rules in cell
+coordinates, with every cycle of a contact-free stretch proved in Lean for any row of walls, and the map checked
+against the machine on all three runs of this table.
+
+**Coordinates.** At an emission sweep start (`4 2 | frozen row`) count cells from the gadget's first cell; the new
+runner `110` starts at cell 5. A wall's *drift position* is P = s for a 1-wall `10` at cell s and P = s + 2 for a
+5-wall `111110` at cell s. An active wall (left of the moving runner) has P falling by exactly 2 per cycle and flips
+form every cycle. Blocks 7 and 9 are two and three overlapping 5-walls (P = s+2, s+4, s+6); a 0, 4 or 6 block at
+cell c is a runner fused with a 1-wall, a 5-wall or the two walls of a 7, the wall starting at c − 1.
+
+**The rules** (t = cycles since the emission):
+
+1. *Runner*: x(t) = x0 + 4(t − t0) + shift; leaving a 1-wall adds −2 to the shift, leaving a 5-wall +2.
+2. *Crossing*: adjacent to a wall at t (x + 3 = s), the runner is fused with it at t + 1; from then on the wall is
+   active with P(t + 1) = P0 + 1. A runner that leaves one wall overlapping the next (touching walls) is fused with the
+   next in the same cycle; both walls of a 7 are fused at once.
+3. *Merge*: adjacent to a resting runner at cell s, the two become a 1-wall with P = s + 1, active from t_m = t + 1.
+   Then every frozen wall up to the next resting runner becomes active with P(t_m) = P0, and that runner moves from
+   t_m (a resting fused 0 or 4 moves out fused with its wall).
+4. *Emission*: the first active wall would reach P = −3 at T = t_a + (P(t_a) + 3)/2: that is the next emission. The
+   row freezes as it is after T − 1 cycles (the last cycle rewrites only the gadget) and every cell moves +1 (the tape
+   grew by one cell on the left).
+5. *Contacts*: any other meeting (the runner reaching a fused runner `2 0`, `2 4`, touching runners, a wall touching a
+   runner) is a finite local event; `py/emap.py` runs it once on the machine and turns the outcome back into active
+   walls, a runner or a merge.
+
+For a **plain row** (only walls up to the stopping point) this is a closed formula. With σ_j the sum of 2f − 1 over
+the walls before wall j (f = 1 for a 5-wall), wall j fuses at t_j = (s_j − 4 − 2σ_j)/4, and
+
+```
+T = t_1 + (P_1 + 4)/2                  (emission: about 3/4 of P_1 cycles after the start)
+P'_j = P_j − P_1 + 2(t_j − t_1)         (every wall with t_j ≤ T − 1, now frozen again)
+     = (3/2)(P_j − P_1) − (f_j − f_1) − σ_j
+P' = P + 1                              (everything the runner did not reach)
+```
+
+and the runner stops at x(T − 1) + 1, fused if it is inside a wall then. So **a crossed wall refreezes at 3/2 of
+its cell distance from the absorbed wall**, corrected by ±1 for each wall form passed, and the runner stops about
+three times as far out as the absorbed wall (4T ≈ 3P_1): the two observations of "Timing of the halting chain", made
+exact. The resonant row of `lean/Resonance.lean` is a row in which T and the stopping point repeat for four
+emissions in a row.
+
+**Lean** (`lean/Row.lean`, kernel only; also in the twin's folder, written by `py/rowgen.py`). A row of active
+walls is any list of segments `(1110)^(k+1) w`, w a 1-wall or a 5-wall. The rightward pass crosses each segment in F
+and the leftward pass in D (`right_row`, `left_row`, by induction on the list), so one cycle is the same computation
+for every row (`sweep`), and `canon_row` puts the result back into block form: every 1-wall moves one block left and
+becomes a 5-wall, every 5-wall becomes a 1-wall with a new background block behind it (`stepW`), as long as no
+1-wall comes to touch its left neighbour (`okW`). On top of that, for every such row:
+`row_runner_step`, `row_runner_hits_1`, `row_runner_hits_5`, `row_runner_leaves_1`, `row_runner_leaves_5`,
+`row_runners_merge` (the runner's six local rules, through the general `row_rule`), and at the left end
+`row_absorb` (`4 1` → `6`), `row_gadget_6`, `row_gadget_2` and `gadget_emit_any` (`3 D` → `4 2`, any tape). These
+are the eleven rules of `lean/Cycles.lean` with the single wall replaced by an arbitrary row, which is what rules
+1 to 4 above assume: walls left of the runner never see each other or the runner. The composition of the cycles
+into the closed formula (the bookkeeping of P and T) is checked by computation, not in Lean.
+
+**Checked against the machine** (`py/emap.py check`, on emission rows written by `py/emap_dump.c`): the map is
+applied to each emission row and compared with the machine's next emission row, cell for cell.
+
+| run | steps | emission pairs | map exact | differ | not covered yet |
+|---|---|---|---|---|---|
+| this machine (start A) | 3·10^8, every emission | 4,072 | 3,618 (89%) | 0 | 454 |
+| twin (start F) | 3·10^8, every emission | 3,346 | 2,988 (89%) | 0 | 358 |
+| mirror (start D) | 3·10^8, every emission | 3,630 | 3,250 (90%) | 0 | 380 |
+| this machine | 10^10, every 40th | 541 | 513 (95%) | 0 | 28 |
+| twin | 10^10, every 40th | 603 | 564 (94%) | 0 | 39 |
+| mirror | 10^10, every 40th | 428 | 408 (95%) | 0 | 20 |
+
+Not covered yet, and flagged rather than guessed: a second active wall reaching the gadget within 7 cells of the
+first (the emission is then delayed by 2, 4 or 5 cycles; about 6% of the emissions up to 3·10^8 steps, 3% in the
+10^10 samples), the runner merging with the last resting runner so that the head sweeps to the right end (4%, 2 to
+3%), and a handful of rare contacts. The particle model (`particle-model/`) handles all of these by local runs of the machine; it is what the
+deep runs use.
+
+**Deep runs.** The particle model now also counts near misses (`particle-model/pmc.cpp`, near-miss counters in
+`nearmiss.txt` next to its checkpoint): at every emission, the deepest stage of the halting chain present among the
+first 64 tokens of the tape (frozen `2 0`, `1 0`, `0 0`), counted when it first appears, with the row logged. From
+blank tape to 10^11 steps: frozen `2 0` first appears 5, 18 and 8 times in the three runs, `1 0` never. Longrun jobs
+`<machine>-particle-model-1e17` continue the three 10^15 runs to 10^17 steps with these counters.
+
+**What this gives a proof.** The halting question of all three runs is now a question about this map: does the
+run ever produce a row in which four consecutive emissions stop their runners at one place? In map terms, four
+consecutive stopping points x(T − 1) + 1 have to coincide with a 1-wall and then with each other, while the
+crossed walls are rescaled by 3/2 around the absorbed one each time. An invariant of the rows the run produces that
+keeps them away from that coincidence would decide the three machines.
 
 ## Write-only test at the right end (27 November 2026)
 

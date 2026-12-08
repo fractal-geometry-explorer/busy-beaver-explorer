@@ -32,6 +32,15 @@ settled instead:
   tie the tape left of the head to the tape right of it over unbounded distances, and no finite-automaton
   certificate of the kinds tried captures that (see "Certificate searches that fail").
 
+## Halts only if the stack map reaches a small case (8 December 2026)
+
+This machine is one of four holdouts with one table. A stack map phi on the whole tape, proved in Lean for all four
+in `holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/` (`Stack.lean`, `Twins.lean`, kernel), shows that this
+machine halts only if the orbit of phi from its start stack reaches one of a few small uncovered cases. The orbit
+stays covered for about 2.34 million steps of phi, no small case halts in a plain scan, and a random model gives
+about 9e-14 per event for meeting one. Details in
+[that README](../1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/README.md).
+
 ## Symbolic class search (13 November 2026)
 
 The engine with several free counts of `holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/py/closure/` (programs, not Lean), with the tape

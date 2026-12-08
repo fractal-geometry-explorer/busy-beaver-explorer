@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "progress",
+ "title": "Embedding screen: no holdout runs a decided machine; one G05 machine shares the orbit of the G07 carry-wave pair",
+ "text": "All 608 holdouts and 66 five-state machines were fingerprinted at every new-cell step for 10<sup>9</sup> steps, raw, mirrored and decoded under k-cell block codes (k = 2 to 8). No pair passes the exact block-simulation check, and no open run contains a decided machine's run. New link: 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF (G05) shares its tapes and left-end visits with 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF and 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF (G07), and the two Lean reductions ask the same power-of-two question (observed, not proved).",
+ "rests": "computation",
+ "machines": [
+  "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF",
+  "1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF",
+  "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF"
+ ]
+}

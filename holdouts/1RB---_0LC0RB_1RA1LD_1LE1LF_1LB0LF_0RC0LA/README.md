@@ -155,7 +155,19 @@ Kernel only, no `native_decide`, for both twins (`lean/Epoch.lean`, `lean/EpochR
   uses `InvC 2000`: the counter is pure, starts with `Pre`, has excess 17 with every prefix at most 17, and `S` without
   the top 17 tokens is at most 2000. Without the prefix bound it fails: a doubler in the top lets the excess reach 18
   and the widget then needs 794,890 visits. With the bound, in adversarial searches the worst `S` after two epochs is
-  78, and the slowest widget crossing found takes 206,090 visits out of 253,952. Both statements are open.
+  78, and the slowest widget crossing found takes 206,090 visits out of 253,952. `CounterLemmaK` is open;
+  `CounterLemma2` is false (next section).
+
+## The epoch's widget walk, solved for its doubler pattern (8 December 2026)
+
+The same files as the twin's, for this machine (see the twin's README for the full section).
+
+- `lean/Conv.lean` (kernel only): the conversion automaton. Run `m := 0` over the counter after its first 2047
+  visits. A doubler sets `m := 2m + 1`. A digit with bit `b` sets `m := (b + m) / 2`, and it becomes a doubler of
+  the new counter exactly when `b + m` is even. `walk_pattern` and `epoch_pattern`: whenever the epoch's widget
+  walk ends in a pure counter, its doubler pattern is this one followed by digits.
+- `lean/Counterex.lean` (kernel): `Pre o^10 o^9 i^6 D o` satisfies `invC 2000`, and the computed epoch leaves an
+  impure counter, so `CounterLemma2` is false.
 
 ## Status
 

@@ -113,6 +113,10 @@ Not a proof; one step is unproven. Code: `py/abs/` (abstract digit model `absm.p
   while the low part overflows only through its top digit. The local rules are checked for this run by the oracle mode;
   general proofs (Lean, as `M_spec` and `O_spec` in Sk1Class2_v2) would make the run checkable without simulation.
   The halting time is astronomically large and has not been estimated.
+- **Progress on that lemma (8 Dec).** Each digit below the cut loses exactly twice what the digit above it loses
+  (from the closed form of the carry count), up to one rounding unit per level per sweep. With the cut at 2^44, that
+  bound keeps the 186 digits from the cut down to the drop zone positive for the whole run. What remains is the
+  low-region invariant that a sweep always stops below that band.
 
 The partner run, 1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA--- (this table from D), showed no halt in about 2·10^8
 accelerated sweeps with the same method, after which every item was above the threshold.

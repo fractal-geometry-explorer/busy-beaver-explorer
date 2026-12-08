@@ -222,6 +222,51 @@ after S0: X5; after S1: the wall `11000`, U) is decided when the pair is created
   the last run is 3 mod 4 when the last digit is S3 (`last run ≡ phase(last digit) mod 4` holds at all but 12 samples,
   Notes item 2). So pairs with K ≠ 3 come mostly from merges.
 
+## Merger table and drift (8 December 2026)
+
+**Trusted (symbolic runs): every halt goes through one kind of merger, and only when the next digit is nearly used
+up too.** This is the method of the base-5 wall counters (`1RB0RC_1LC0RD_0LD0LC_1RE0LA_*`) applied here.
+
+- **Random tapes do halt.** Digit tapes with random walls S0..S3 and random runs, run directly: 9 of 400 halt within
+  2·10^7 steps even when every run is at least 8 (24 of 400 with runs from 0). So no table of single events closes;
+  halting needs a coincidence, as in the base-5 family. (scratch `rnd.c` in the project's `wc4-merger` folder)
+- **The merger table** (`py/merger_table.py table`): 15,960 exact digit-model cases. An S1 with left run 0 takes a
+  carry from an S3 with run r and merges into its left wall y; y is S or S0..S3 with run 0, 1, 2 or large, the wall
+  before y is any of S0..S3 or the left end, r is 0..6 or large, and the digit after the S3 is absent or any of
+  S0..S3 with run 0..3 or large. Sweeps run until every wall is S or S0..S3 again. Result: 15,409 return, **551 halt,
+  and all 551 go through the wall U = `11000`**, which is made only when an S1 of run 0 merges after an S1 (K = 1 in
+  the Neighbour invariant section). The U turns into V = `1110` and wears away after two carries, unless the digit
+  right of it (z) runs out first; then walls such as `1100000`, `111000` or `11110` appear, then `1100`, and the next carry halts (F
+  reads 1). The halting cases are listed in `data/merger_table_halts.txt`.
+  - With y = S1 (the U is made at once): halts only when z's run r is 0, 1 or 2 (494 cases); for r ≥ 3 all return.
+    Whether r ≤ 2 halts depends on the digit after z, never on anything left of y.
+  - With y = S, S2 or S3 (57 halts): the first merger is harmless but leaves an S1 of run 0 after an S1 a few carries
+    later, which makes a U next to a nearly used-up digit. These are two mergers close together.
+- **Drift** (`lean/Drift.lean`, kernel, abstract digit model like `lean/Invariant.lean`): for neighbours x z, with
+  `life(p, r) = 4(r + [p ≥ 2]) + 2 − p` (carries until a digit merges),
+  `Δ = life(z) − 4·life(x) + phase(z)` does not change while both live (`carry_drift`, `iter_drift`), and when x
+  merges z is S0 with run r and Δ = 4r + 2 (`drift_at_merge`). So the halting condition above is
+  **K(y, x) = 1 and Δ(x, z) ∈ {2, 6, 10}**, and both numbers are fixed as soon as y, x, z are neighbours (until one
+  of y or z merges first and the neighbours change). Checked on the digit model from the 2·10^7-step sample: Δ
+  unchanged in 629,250 of 629,255 pair-sweeps over 99,734 plain sweeps (the 5 others are at one left-end overflow,
+  which re-indexes the pairs).
+- **At 2.88·10^90 steps** (`py/merger_table.py drift py/state_2.88e90.json`): 19 of the 74 triples have K = 1, 5 of
+  those have Δ > 0 (x merges first), and the smallest such Δ is 995,918,171,871,079,394. A halt would need a new
+  neighbour triple, made by a merger or a birth, to land on Δ ∈ {2, 6, 10} with K = 1.
+
+**What this gives.** A reduction checked on data, not a proof: *the machine halts only if some S1 of run 0 merges
+after an S1 while its right neighbour has run at most 2.* The base-4 counter is therefore in the same class as the
+base-5 wall counters (two exceptional events close together). Not yet proved: that the table covers every
+neighbourhood that occurs (a third digit to the right with a small run, two exotic walls side by side), and a Lean
+statement linking the drift model to the tape. Δ values are not random: several at 2.88·10^90 are within 10^5 of a
+power of 2 (for example 137,438,953,434 ≈ 2^37), which suggests that births set Δ by powers of 4; working out Δ at
+births and mergers is the next step toward odds or a proof.
+
+```sh
+python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/merger_table.py table /tmp/mt.txt     # a few minutes, 4 cores
+python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/merger_table.py drift holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/state_2.88e90.json
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/explainer.html`](../../pages/holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/explainer.html)

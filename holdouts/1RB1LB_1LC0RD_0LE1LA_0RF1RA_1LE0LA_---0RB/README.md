@@ -464,6 +464,32 @@ So item 8 turns into a sharper version of the old question: the depth is fresh a
 behaves like a fair coin per index; a proof has to show that it never reaches the segment's length, which is hundreds of
 words in the bulk and growing. Nothing local forbids it.
 
+## Pascal depth in Lean, for every length (8 December 2026, `lean/Depth.lean`)
+
+The three facts of the section above, checked by `py/pascal_depth.py` up to 14 words, are now kernel-checked for every
+segment length. A segment of `N` words is the series `T = 1 + t_1 v + ... + t_(N-1) v^(N-1)` over GF(2) (`seg`: `t_j = 1`
+iff cell `top - 3j` is 0). `inG m T` says `T mod v^m` is a power of `1 + v`, and `IsDepth N T d` says `d` is the largest
+`m <= N` with `inG m T` (it exists and is unique: `depth_exists`, `depth_unique`).
+
+* **The pass is multiplication by `1 + v`** (`pass_seg`): if the cell 3 right of the top 0 is a 1, the round trip's cell
+  automaton (`ca3`, `lean/Trip.lean`) maps the segment's coefficients to those of `(1 + v) T`.
+* **(1) A pass keeps the depth** (`inG_mz`, `depth_pass`, `depth_passes`). The key step is `pw_period`:
+  `(1 + v)^(2^b) = 1 mod v^(2^b)`, so `1 + v` has an inverse inside the group.
+* **(2) Only turns change it.** A turn at the left wall cuts the segment to `N' < N` words: depth `min d N'`
+  (`depth_cut`). Along any list of passes and left-wall cuts the depth is `min d` (current length) (`depth_run`), so
+  the segment reaches full depth exactly when the cuts bring it down to `d` words (`full_run`). A turn at the right wall
+  (`rturn`: a pass, drop the top 0, re-read from the next) brings in a word the old depth never looked at:
+  `rturn_fresh` gives two segments equal on all 4 words (depth 3) whose turns have depths 3 and 4.
+* **(3) A lone 1 needs full depth** (`reach_full`, `reach_full_bounded`): some number of passes makes all `N` words
+  `110` iff the depth is `N`, and then fewer than `2^b` passes do it, for any `2^b >= N`. Through `inG_mask` this is
+  the Pascal-row statement of `lean/Gaps.lean`: in the group mod `v^m` iff equal there to some `mask t`.
+* Also: **powers of 2 never stop the depth** (`pow2_lift`, `depth_not_pow2`). In the group mod `v^(2^j)` implies in it
+  mod `v^(2^j + 1)`, because `(1 + v)^(2^j) = 1 + v^(2^j)` there. So a depth short of full is never 1, 2, 4, 8, ...,
+  which is the gap in the counts above (3, 5, 6, 7, 9, ...).
+
+Not proved here: the step from cells to "a lone 1 needs an all-`110` segment at a turn" (the PRE-trip reading of the
+section above; `iso_birth` gives the local half), and anything about how often the depth comes close to the length.
+
 ## Lean
 
 `lean/Rules.lean` (from `py/rules.py`): ten shift rules over 3-cell words (and runs of 0s), found by a symbolic
@@ -471,7 +497,8 @@ search over all words of 1-3 cells, each for every n and every tape around. `lea
 the rule 102 epoch and its closed form (section above). `lean/Danger.lean`: the danger pattern halts. `lean/Hop.lean`:
 the shielded sweep, the jump and the jump clock (section above). `lean/Gaps.lean`: which gaps sweeps and jumps can
 turn into the danger pattern (section above). `lean/Trip.lean`: one round trip is the cell automaton
-`c'[p] = 1 xor c[p] xor c[p+3]` up to the first `00`; `lean/Token.lean`: with lone 1s, the same on the filled tape, and the halt (section above).
+`c'[p] = 1 xor c[p] xor c[p+3]` up to the first `00`; `lean/Token.lean`: with lone 1s, the same on the filled tape, and the halt (section above). `lean/Depth.lean`: Pascal
+depth, passes keep it, left-wall cuts only truncate it, full depth iff some passes make the segment all `110` (section above).
 
 ## Halting
 
@@ -504,6 +531,7 @@ of: B with 1 under the head, 0 right, 0 two right.
 
 - [`pages/holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/explainer.html`](../../pages/holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/explainer.html)
 - [`pages/holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/proof-status.html`](../../pages/holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/proof-status.html)
+- [`pages/holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/pascal-depth.html`](../../pages/holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/pascal-depth.html): step-through explainer of Pascal depth (segments as GF(2) polynomials, passes as `1 + v`, the real-run depth histogram of `PD=1 PDALL=1 ./trips 2000000 0`, and the rule-102 group)
 
 ## Check
 

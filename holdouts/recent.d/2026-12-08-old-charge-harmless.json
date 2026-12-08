@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---: the charge made in round 49,668 never causes a halt, in Lean",
+ "text": "Lean now proves that the blocks right of a charged block evolve on their own, one bounce per arrival of the borrow, while the block loses at most one per arrival. The kernel follows the 213 blocks right of the charged block of round 49,669 to a free tail in 786 checked moves, using about 8.1e112 arrivals, while the block holds about 1.28e113. So the old charged pair never causes a halt, for all time; before, this was known only up to about round 1e108 and under an observed premise. The state of round 49,669 comes from the trusted round-skipping simulator. The charge made in round 16,952,683,091 is not covered, so the machine stays open.",
+ "rests": "Lean kernel (state of round 49,669 from a trusted simulator)",
+ "machines": ["1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---"]
+}

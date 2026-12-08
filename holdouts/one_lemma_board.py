@@ -7,7 +7,9 @@ hand-curated; this script checks it against the repository and renders it:
 - every machine name must be a full TNF name from BB6_holdouts_608.txt;
 - every machine must still be open: not decided here (status.json "decision") and not decided upstream
   (external.json: "merged", "off_515" or "pending_pr");
-- "@F05" expands to the open machines whose status.json describes them as the five-state F05 core.
+- "@F05" expands to the open machines whose status.json describes them as the five-state F05 core;
+- an entry's "odds" must be one of the lemma-odds classes in "odds_classes" (holdouts/LEMMA_ODDS.md); it is shown as
+  a column of the tier tables and the index.
 
     python3 holdouts/one_lemma_board.py           # check and rewrite ONE_LEMMA_AWAY.md
     python3 holdouts/one_lemma_board.py --check   # check only; exit 1 if the file is stale or a name is wrong
@@ -72,6 +74,8 @@ def build():
                 errors.append(f"{e['title']}: {m} is not a holdout name")
             elif not is_open(m):
                 errors.append(f"{e['title']}: {m} is decided (status.json or external.json)")
+        if e.get("odds") and e["odds"] not in data.get("odds_classes", {}):
+            errors.append(f"{e['title']}: unknown lemma-odds class {e['odds']}")
         if len(ms) != len(set(ms)):
             errors.append(f"{e['title']}: a machine is listed twice")
         entries.append(dict(e, machines=ms))
@@ -85,6 +89,9 @@ def build():
 
     def link(m):
         return f"[{m}]({st[m][1]}/)"
+
+    def odds(e):
+        return e.get("odds") or "·"
 
     L = []
     L.append("# One lemma away")
@@ -106,6 +113,15 @@ def build():
              "The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one "
              "sentence there is a Collatz-like problem, not a lemma.")
     L.append("")
+    if data.get("odds_classes"):
+        L.append("**Lemma odds.** The class column says how close each condition comes to failing when the lemma's own model "
+                 "is perturbed ([LEMMA_ODDS.md](LEMMA_ODDS.md)); a dot means not measured.")
+        L.append("")
+        L.append("| class | meaning |")
+        L.append("|---|---|")
+        for c, what in data["odds_classes"].items():
+            L.append(f"| {c} | {what} |")
+        L.append("")
     titles = {e["title"] for e in entries}
     L.append("## Shortlist")
     L.append("")
@@ -123,6 +139,11 @@ def build():
         L.append("")
         L.append(data["tiers"][t])
         L.append("")
+        L.append("| entry | machines | lemma odds |")
+        L.append("|---|---|---|")
+        for e in (x for x in entries if x["tier"] == t):
+            L.append(f"| [{e['title']}](#{anchor(e['title'])}) | {len(e['machines'])} | {odds(e)} |")
+        L.append("")
         for e in (x for x in entries if x["tier"] == t):
             ms = e["machines"]
             L.append(f"### {e['title']}")
@@ -138,6 +159,9 @@ def build():
                     L.append(f"- {link(m)}")
             L.append("")
             L.append(f"**Proved.** {e['proved']}")
+            if e.get("odds"):
+                L.append("")
+                L.append(f"**Lemma odds.** class {e['odds']} ({data['odds_classes'][e['odds']]}).")
             if e.get("evidence"):
                 L.append("")
                 L.append(f"**Evidence.** {e['evidence']}")
@@ -156,10 +180,11 @@ def build():
     L.append("")
     L.append("## Index")
     L.append("")
-    L.append("| machine | entries |")
-    L.append("|---|---|")
+    L.append("| machine | entries | lemma odds |")
+    L.append("|---|---|---|")
     for m in sorted(covered):
-        L.append(f"| {link(m)} | " + "; ".join(f"{e['title']} ({e['tier']})" for e in covered[m]) + " |")
+        L.append(f"| {link(m)} | " + "; ".join(f"{e['title']} ({e['tier']})" for e in covered[m]) + " | "
+                 + ", ".join(odds(e) for e in covered[m]) + " |")
     L.append("")
     return "\n".join(L), []
 

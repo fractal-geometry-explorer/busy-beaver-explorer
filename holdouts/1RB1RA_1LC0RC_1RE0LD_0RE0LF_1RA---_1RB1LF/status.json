@@ -97,6 +97,12 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "trusted",
+   "title": "Same orbit as 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF (group G05)",
+   "text": "Found by the embedding screen of 8 December 2026. Its tables are 6 to 8 transitions apart from those of 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF (group G05) up to renaming, yet the runs share about 15,000 tapes at right-end visits through 4.7&middot;10<sup>8</sup> steps, and they visit the left end of the tape at nearly the same step counts with matching values (the G05 machine's value is a+1 or 2(a+1) for the G07 value a, at all 7 visits compared up to 6.9&middot;10<sup>17</sup> steps), so a power of two in one is 2<sup>t</sup>&minus;1 in the other: the two Lean reductions ask the same question. From 3,300 copies of a shared tape with random blocks added on the left (2,300 against 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF, 1,000 against its twin), the G05 machine and its partner halted or ran on together every time (170 common halts). Observed, not proved: a Lean conjugacy of the two block maps would make them one question, and the G07 pair's run to 9&middot;10<sup>52</sup> steps would then cover the G05 machine.",
+   "where": "<code>holdouts/EMBEDDING_SCREEN.md</code>, <code>tools/embed/synthpair.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Open: equivalent (Lean) to whether the digit iteration ever delivers 2<sup>t</sup>&minus;1 to the left end, a Collatz-like question about the binary digits of the carried values. <b>Next step (5 December 2026).</b> Halting is already reduced in Lean to an arithmetic iteration (a carry wave reaching the left end carrying 2<sup>t</sup> &minus; 1). Its same-tapes partner 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF writes the same tapes, so a re-sync proof between the two tables (<code>tools/py/syncpair.py</code>) would carry the reduction over and make it one question. Then iterate the list map further with big integers, past 9&middot;10<sup>52</sup> steps, and look for a parity or residue invariant on the carried values that rules out 2<sup>t</sup> &minus; 1.",

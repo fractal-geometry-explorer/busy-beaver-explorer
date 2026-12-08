@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "progress",
+ "title": "The rule-102 end layer is the same Lean model on all six machines",
+ "text": "The seven sweep rules at the defects of the group form and the halting pattern of the end layer, proved in Lean for 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---, are now proved (kernel only) for the five other rule-102 machines too, in each machine's own states and with the same theorem names: directly from the table for 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---, 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- and 1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---, and through the mirror lemmas for 1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE and 1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE. The recursion laws of the end layer are exact on 30,000 random front patterns and give the simulated round trip on the first 100,000 reachable tails of every one of the six. So one invariant of the reachable tails would decide all six; that invariant is still open.",
+ "rests": "Lean kernel for the rules of all six machines; computation (py/endlaws.py check and cover) for the laws",
+ "machines": [
+  "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---",
+  "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE",
+  "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE",
+  "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---",
+  "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
+  "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---"
+ ]
+}

@@ -171,7 +171,18 @@ struct Model2{
     // body[0] is the new gadget block; the rest goes on pend
     gad.clear(); gad.push_back(body[0]);
     for(size_t i=body.size();i-->1;) push(pend,body[i]);
-    P^=1; normalize(); cycles++; return true; }
+    P^=1; normalize(); cycles++; nearmiss(); return true; }
+  u64 nmFused=0,nmStage[4]={0,0,0,0}; int nmPrev=0; string nmLog; u64 nmLogN=0;
+  void nearmiss(){
+    // tokens after the gadget: dq is empty after an emission; scan the first tokens of pend (front = back of vector)
+    vector<ll> v; v.push_back(gad.empty()?-99:gad[0]); for(size_t i=pend.size(); i-->0 && v.size()<64;) v.push_back(pend[i]);
+    // frozen runner = second even nonnegative token after position 0
+    int seen=0; size_t k=0; for(size_t i=1;i<v.size();i++){ if(v[i]>=0 && v[i]%2==0){ seen++; if(seen==2){k=i;break;} } }
+    if(k && (v[k]==0||v[k]==4)) nmFused++;
+    int st=0; for(size_t i=1;i+1<v.size();i++){ if(v[i]>=0&&v[i+1]==0){ int s2= v[i]==2?1: v[i]==1?2: v[i]==0?3:0; if(s2>st) st=s2; } }
+    int rising= st>nmPrev; nmPrev=st; if(rising) nmStage[st]++;
+    if(rising && nmLogN<2000){ nmLogN++; char b[128]; snprintf(b,sizeof b,"stage%d emit=%llu steps=%llu :",st,emits,steps); nmLog+=b; for(size_t i=0;i<v.size()&&i<40;i++){ snprintf(b,sizeof b," %lld",v[i]); nmLog+=b; } nmLog+="\n"; }
+  }
   vector<ll> tokens(){ vector<ll> v=gad; for(size_t i=0;i<dq.size();i++){ ll g= i? gapAt(i,P):headgap; pushGap(v,g); for(ll x:dq[i].f[P]) push(v,x); } for(size_t i=pend.size();i-->0;) push(v,pend[i]); return v; }
   u64 hash(){ if(!HRI){ HRI=HR; for(int i=0;i<6;i++) HRI*=2-HR*HRI; } u64 h=0,pw=1; auto cell=[&](int v){ if(v) h+=pw; pw*=HR; };
     for(ll b:tokens()){ if(b<0){ for(ll j=0;j<-b;j++){cell(1);cell(1);cell(1);cell(0);} } else { for(ll j=0;j<b;j++) cell(1); cell(0);} } return h*HRI; }
@@ -193,7 +204,7 @@ static string summary(Model2&M){
   ll ccells=0; for(size_t i=n-bestLen;i<n;i++){ ll b=v[i]; ccells+= b<0? 4*(-b) : b+1; }
   char buf[512]; string h; for(auto&kv:hist){ snprintf(buf,sizeof buf,"%lld:%lld ",kv.first,kv.second); h+=buf; }
   string head; for(size_t i=0;i<v.size()&&head.size()<60;i++){ ll b=v[i]; if(b<0){ snprintf(buf,32,b==-1?".":"(%lld)",-b); head+=buf; } else { snprintf(buf,32,b<10?"%lld":"[%lld]",b); head+=buf; } }
-  snprintf(buf,sizeof buf,"steps=%llu cycles=%llu cells=%lld tokens=%zu bgblocks=%lld runners(even blocks)=%lld maxgap=%lld crystal(period %lld tokens, %lld cells) emits=%llu n000inside=%llu | ",M.steps,M.cycles,cells,v.size(),bgblocks,runners,maxgap,bestP,ccells,M.emits,M.n000);
+  snprintf(buf,sizeof buf,"steps=%llu cycles=%llu cells=%lld tokens=%zu bgblocks=%lld runners(even blocks)=%lld maxgap=%lld crystal(period %lld tokens, %lld cells) emits=%llu n000inside=%llu nm(fused,2_0,1_0,0_0)=%llu,%llu,%llu,%llu | ",M.steps,M.cycles,cells,v.size(),bgblocks,runners,maxgap,bestP,ccells,M.emits,M.n000,M.nmFused,M.nmStage[1],M.nmStage[2],M.nmStage[3]);
   return string(buf)+"blocks "+h+"| head "+head; }
 static void writeFile(const string&path,const string&data){ string tmp=path+".tmp"; FILE*f=fopen(tmp.c_str(),"w"); fwrite(data.data(),1,data.size(),f); fflush(f); fclose(f); rename(tmp.c_str(),path.c_str()); }
 int main(int argc,char**argv){
@@ -209,11 +220,13 @@ int main(int argc,char**argv){
     M.gad={v[0]}; M.pend.clear(); for(size_t i=v.size();i-->1;) M.pend.push_back(v[i]); M.steps=a; M.cycles=b; M.n000=c; M.emits=d; M.flushes=e; M.normalize();
     FILE*g=fopen((ckdir+"/summary.txt").c_str(),"r"); if(g){ char buf[1<<16]; size_t k; while((k=fread(buf,1,sizeof buf,g))>0) sums.append(buf,k); fclose(g);} 
     fprintf(stderr,"resumed at steps=%llu\n",M.steps);
+    FILE*h=fopen((ckdir+"/nearmiss.txt").c_str(),"r"); if(h){ unsigned long long a0,a1,a2,a3,a4,a5,a6; if(fscanf(h,"%llu %llu %llu %llu %llu %llu %llu\n",&a0,&a1,&a2,&a3,&a4,&a5,&a6)==7){ M.nmFused=a0; M.nmStage[0]=a1;M.nmStage[1]=a2;M.nmStage[2]=a3;M.nmStage[3]=a4; M.nmLogN=a5; (void)a6; char buf[1<<16]; size_t k; while((k=fread(buf,1,sizeof buf,h))>0) M.nmLog.append(buf,k);} fclose(h);} 
   } else rawstart2(s0,100000,M);
   time_t lastck=time(0);
   auto checkpoint=[&](){ string data; char buf[256]; snprintf(buf,sizeof buf,"%llu %llu %llu %llu %llu %.17g ",M.steps,M.cycles,M.n000,M.emits,M.flushes,nextSum); data=buf;
     vector<ll> v=M.tokens(); data+=to_string(v.size()); for(ll x:v){ data+=' '; data+=to_string(x);} data+='\n';
     writeFile(ckdir+"/summary.txt",sums); writeFile(st,data);
+    { char hb[256]; snprintf(hb,sizeof hb,"%llu %llu %llu %llu %llu %llu %llu\n",M.nmFused,M.nmStage[0],M.nmStage[1],M.nmStage[2],M.nmStage[3],M.nmLogN,M.emits); writeFile(ckdir+"/nearmiss.txt",string(hb)+M.nmLog); }
     snprintf(buf,sizeof buf,"steps=%.4g cycles=%llu n000inside=%llu tokens=%zu\n",(double)M.steps,M.cycles,M.n000,v.size()); writeFile(ckdir+"/PROGRESS",buf); };
   // optional frame dump for tools/particles (block lists at sweep starts): PMC_FRAMES=FILE, PMC_FRAME_FROM=STEPS,
   // PMC_FRAME_EVERY=CYCLES, PMC_FRAME_MAX=N; each line "steps cycles ntokens tokens..." (tokens as in state.txt);

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "progress",
+ "title": "G11-X twins: the epoch's doubler pattern is a carry automaton (Lean), and the two-epoch candidate InvC 2000 is false",
+ "text": "For both twins, lean/Conv.lean proves for every counter that the doubler pattern left by the epoch's widget walk is a carry automaton on the counter after its first 2047 visits. Run m := 0. A doubler sets m := 2m+1. A digit with bit b sets m := (b+m)/2 and becomes a doubler exactly when b+m is even. lean/Counterex.lean checks a counter of the candidate invariant InvC 2000 whose epoch leaves an impure tape, so CounterLemma2 is false. py/conv.py measures the epoch's length and the new value as exact sums over the same pattern.",
+ "rests": "kernel",
+ "machines": [
+  "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
+  "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA"
+ ]
+}

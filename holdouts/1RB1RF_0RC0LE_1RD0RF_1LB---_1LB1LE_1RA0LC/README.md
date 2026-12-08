@@ -110,6 +110,7 @@ of: B with 0 under the head, 0 right, 1 two right.
 
 - [`pages/holdouts/1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/explainer.html`](../../pages/holdouts/1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/explainer.html)
 - [`pages/holdouts/1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/proof-status.html`](../../pages/holdouts/1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/proof-status.html)
+- [`pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/runners-and-walls.html`](../../pages/holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/runners-and-walls.html): runners and walls of the shared table, the resonant row that halts, and the 22 near misses of the three runs, replayed on the machine
 
 ## Check
 
@@ -152,6 +153,16 @@ emission, the new runner and frozen walls, nothing else. Four runners in a row s
 emission in the cycle of its contact, and build the frozen `0`, `2 0`, `1 0` and `0 0`; the fifth halts. So the two
 emissions one cycle after a contact that the halt needs are not excluded by any residue of emission times: a proof
 has to rule out such resonant rows among the frozen rows the run produces.
+
+## Exact emission map (8 December 2026)
+
+The map from one frozen row to the next is exact: see [the section of 1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE](../1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/README.md)
+("Exact emission map"). In cell coordinates a crossed wall refreezes at 3/2 of its distance from the absorbed wall
+(corrected by one cell per wall form passed) and the runner stops about three times as far out as the absorbed wall;
+contacts are local events run on the machine. Checked on this machine's run (`py/emap.py check` there, start state
+5): every emission of the first 3·10^8 steps and every 40th to 10^10, the map reproduces the next emission row cell
+for cell in 89% (3·10^8) and 94% (10^10) of the cases and never differs; the rest (a second wall reaching the left end during an absorption,
+sweeps to the right end, rare contacts) it flags as not covered yet. `lean/Row.lean` here is that file with the states renamed (written by `py/rowgen.py` of 1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE): one cycle with any row of active walls, kernel only, for this machine's table.
 
 <!-- related machines: written by holdouts/related.py -->
 

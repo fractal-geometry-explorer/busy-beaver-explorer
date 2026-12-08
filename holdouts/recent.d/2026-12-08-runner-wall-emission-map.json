@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE and its two same-table holdouts: the exact emission map",
+ "text": "The map from one frozen row of walls to the next is now exact: a crossed wall refreezes at 3/2 of its cell distance from the absorbed wall, corrected by one cell per wall form passed, and the runner stops about three times as far out as the absorbed wall; contacts are local events run on the machine. Checked against the machine on all three runs of the table, it reproduces the next emission row in 89 to 95% of the emissions and never differs; the rest it flags. Lean proves every cycle of it for any row of walls left of the runner (the eleven particle rules with the single wall replaced by an arbitrary row), for this machine and the twin.",
+ "rests": "Lean kernel (row rules); computed (the map's check)",
+ "machines": ["1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE", "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC", "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---"]
+}

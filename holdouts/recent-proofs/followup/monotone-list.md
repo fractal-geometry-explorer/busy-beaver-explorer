@@ -109,6 +109,18 @@ automatically from a single entry (`zigzag` and `sweep` rules come out as in `Tr
 conveyor round trip; the turns at the boundary need entries cut at a different place than the sweeps that made
 them, which is the next thing to handle.
 
+**Shapes at long turns are few (8 December 2026, later).** Every head turn of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC
+in the first 10^9 steps whose sweep covers at least a sixth of the tape was abstracted to list level: each run of
+entries on the left (`1110 (110)^(2k)`, 0-entries included) and on the right (`(001)^(2k) 0001`) became one list
+token, and the front, the carried entry and the counter became parity-keeping parameters. All 18,526 such turns fall
+into 246 shapes with 329 observed transitions. The count reaches 245 at 5.7·10^8 steps and stays put to 10^9. A
+symbolic run of each shape (lists crossed by rules found automatically) lands on a shape in every branch for 157 of
+the 240 shapes after normalising, and no branch halts. The rest, mostly the turn where C sits at the end of the
+left list, branch too much to finish. Every unresolved branch tried with small concrete values (60 of 60) reaches a
+known shape on the real machine. This is a map found by sampling, not a proof. Code, seeds and results:
+`/mnt/project-files/t25-cycle/` (project files, not in the repository); the next step there is to stop splitting on
+parameters that only set a list's length.
+
 **Halt door.** Only A reading 1 halts; A is entered only by E1 → 1RA, and E only by C1 → 0RE. So a halt at step t
 needs, at step t − 2, the head in state **C reading 1 with `1 1` on the two cells to its right**, so a `111` that
 starts under the head in a state other than D. Call "no `111` right of the head, except one starting under the head

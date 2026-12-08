@@ -81,6 +81,9 @@ empty groups at the end).
   "the model never gets stuck"; it is gone.
 - `lean/Charge2.lean` (7 December): `goodF_step` and `halts_needs_front_merge`, a halt from blank tape needs an
   earlier bounce in which the first group merges into the front block (section "Charges come only from front merges").
+- `lean/Frame.lean`, `lean/OldCharge.lean`, `lean/Budget.lean`, `lean/OldCharge49669.lean` (8 December):
+  `old_charge_harmless` and `round49669_harmless`, the charged pair made in round 49,668 never causes a halt (section
+  "The old charge is harmless for all time").
 - `lean/Charge.lean` (13 November): `good_not_halt`, a list in which every pair is neutral (see "Charged pairs"
   below) does not halt at the next bounce.
 - `lean/Rules.lean` (sweep rules), `lean/Blank.lean` (halting configurations; no halt in 10^4 / 10^7 steps).
@@ -439,6 +442,42 @@ the A phase of round 16,952,683,091, and whether the A phase of round 16,359,800
 depends on a front that no computation here can reach. So the entry is a question about the orbit, not a lemma.
 
     . /etc/profile.d/lean.sh && holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/lean/check.sh
+
+## The old charge is harmless for all time (Lean, 8 December 2026)
+
+**Result (kernel, `lean/OldCharge49669.lean`): the charged pair made in the A phase of round 49,668 never causes a
+halt.** The zero-feed run above showed this only as far as about round 9·10^108, and only under an observed premise
+(the front is never used up). The proof needs neither.
+
+- **The frame (`lean/Frame.lean`, `frame`).** Split the list as `L ++ (d, x) :: S` with `x > 0`. One bounce either
+  leaves `S` alone and does not shorten the block, or the borrow arrives at the block: then the block loses at most
+  one, and `S` makes one bounce of its own, `sstep S` (the model's bounce on `S` with front block 0, dropping a new
+  empty front group). The third case is that the block is merged into the front block. A halt is a halt of
+  `L ++ [(d, x)]` alone, or of `S` on its own. So `S` evolves autonomously, one step per arrival, whatever happens
+  to its left.
+- **The budget (`lean/OldCharge.lean`, `old_charge_harmless`).** `reach B S` says `S`, followed by `sstep`, becomes a
+  free tail (`freeS`: nothing left that a pair could halt on) after at most `B` arrivals. If `reach B S` and the
+  block holds more than `B`, then before any halt there is a bounce where the block is still nonempty and the halt
+  is caused by `L' ++ [(d', x')]` alone, or `S'` is already a free tail, or the block went into the front block. In
+  all three cases the pair is not what halts.
+- **The orbit of S (`lean/Budget.lean`, checked by the kernel).** The 213 groups right of the charged block at
+  round 49,669 need `B0` ≈ 8.1·10^112 arrivals to become a free tail, and the block holds `X0` ≈ 1.28·10^113,
+  1.57 times as much. Following S bounce by bounce is out of the question, so the checker `moves` takes three kinds of
+  steps, each proved sound: K whole rounds at once when every digit is 2 (`rounds_ssteps`), a jump of D decrements of
+  the ternary counter when no group runs out on the way (`jump_ssteps`), and a single `sstep`. 786 moves (90 round
+  skips, 336 jumps, 360 single bounces) end at `[(1, 0)]` with the budget used exactly. The kernel evaluates them in
+  8 segments of 100 moves (`Seg49669_*.lean`, about 2 minutes and 4 GB each at most) between checkpoints written by
+  `py/budget.py` (`Ckpt49669.lean`).
+- **Trusted link.** The state of round 49,669 (`Data49669.lean`: N0 = 2, the block (2, X0), the 213 groups S0) comes
+  from `py/skip.py`, the round-skipping simulator checked against the exact model, not from a Lean run from blank
+  tape. `old_charge_49669` itself holds for any list ending in a block of length at least `X0` followed by `S0`.
+  Axioms: propext, Classical.choice, Quot.sound.
+
+What this does not decide: the residue-2 charge made in the A phase of round 16,952,683,091 sits at the front, in the
+`L` part, and is untouched by this result. Whether a later A phase (the next is in round 16,359,800,336,602,988)
+makes a third charge is also open.
+
+    python3 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/py/budget.py write   # B0 < X0, the data files (2 s)
 
 ## Pages
 

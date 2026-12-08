@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 8 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -184,6 +184,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Which gaps a jump can make dangerous</h3>
         <p>At a jump over <code>y<sup>j</sup> x<sup>a+1</sup></code> with rest <code>C</code> (<code>L = j + a + 2</code>), the series at the next jump is <code>F(W) = (1 + z)<sup>L</sup> C</code>, and its first <code>r</code> coefficients are all y iff <code>C</code> agrees with <code>mask L</code> on its first <code>r</code> words: word <code>k</code> of <code>C</code> must be y exactly when <code>k</code> and <code>L</code> share no binary 1. So the run of y words at the next jump is one less than the length of the common prefix of <code>C</code> and <code>mask L</code>, and the danger pattern at the next jump (the run reaches the wall) needs <code>C = mask L</code> on every word: for each <code>(j, a)</code> exactly one gap, so at most about <code>n<sup>2</sup>/2</code> of the <code>2<sup>n</sup></code> gaps of <code>n</code> words (190 of 1,048,576 for <code>n = 20</code>). <code>ser_jump</code> ties this to the words of <code>jump</code> in <code>Hop.lean</code>: the gap it leaves is <code>(1 + z) C</code> on every coefficient the old gap determines.</p>
         <p class="where"><code>next_jump_run</code>, <code>Fj_ones</code>, <code>ser_jump</code>, <code>ser_rest</code>, <code>lean/Gaps.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Pascal depth: passes keep it, only turns change it</h3>
+        <p>Read a segment as a GF(2) series T from its top 0 leftwards. One round trip multiplies it by 1 + v; the Pascal depth (the largest m with T mod v<sup>m</sup> a power of 1 + v) is kept by every pass, a turn at the left wall only truncates it to the new length, and some number of passes makes the whole segment 110 words (the shape a lone 1 needs) exactly when the depth equals the segment length. For every length; also, a depth short of full is never a power of 2.</p>
+        <p class="where"><code>depth_pass</code>, <code>depth_run</code>, <code>reach_full</code>, <code>depth_not_pow2</code>, <code>pass_seg</code>, <code>lean/Depth.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

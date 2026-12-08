@@ -113,7 +113,7 @@ same`), except one: `1 3_0 2_0 1$` becomes `5 3_0 1 2$` for the table of this ma
 and 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---.
 
 **The rules at the front of the tail.** Each is checked on 1,500 random tails for all six machines (`endlayer.py rules`);
-the sweep step behind each is a theorem of `lean/EndRules.lean` for every size of group (table below).
+the sweep step behind each is a theorem of `lean/EndRules.lean` for every size of group (table below). The same theorems, with the same names, are proved for the five other machines in their own states (`py/endrules.py write`: their `lean/EndRules.lean`, or `lean/EndMirror.lean` through the mirror for the two 1RB---_0RC0LA machines), so the end-layer model is in Lean for all six.
 
 - *Pair*: `a b X` with a odd becomes `1`×(a-1)/2, `b+2`, then `G(X)`, for b odd or even. An even group in a second slot
   joins the block behind it (`even_A`) and grows by 2 per round trip: even groups are counters.

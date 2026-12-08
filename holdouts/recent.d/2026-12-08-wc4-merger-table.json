@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-08",
+ "prs": [],
+ "kind": "progress",
+ "title": "The base-4 wall counter halts only through one kind of merger",
+ "text": "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---: the merger table of the base-5 wall counters, run on this machine (15,960 exact digit-model cases), finds 551 halts, all through the wall U = 11000 made when an S1 of run 0 merges after an S1; made at once it halts only if the next digit's run is 0, 1 or 2. Lean proves the drift of two neighbouring digits is conserved and equals 4r+2 at the merger, so halting needs K = 1 and drift in {2, 6, 10}: two mergers close together, as in the base-5 family.",
+ "rests": "merger table of symbolic digit-model runs (trusted); drift conservation in Lean (kernel, abstract digit model)",
+ "machines": [
+  "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---"
+ ]
+}
