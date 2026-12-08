@@ -162,6 +162,12 @@
   },
   {
    "level": "trusted",
+   "title": "The old tape is a stack of layers with few front words",
+   "text": "During overflow excursions the tape right of the groups splits, at every one of 119,676 B-at-the-right moments in a screen of 60 random group tapes (324 overflows, macro model), as a front word, the rest of the newest converted counter, then frozen front words each followed by an older converted counter. Only 7 front words and 5 frozen words occur, a frozen word is never followed by another, and the old tape never contains <code>11</code> or <code>0000</code>; since a halt needs state D on <code>11</code>, no halt can happen inside it while this holds. A symbolic explorer of the front moves closes for excursions without a nested overflow, but not yet with them.",
+   "where": "<code>py/old_tape_screen.py</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same tapes at another pace, whatever the states, as 1 other holdout (listed on the explainer page).",
    "where": "<code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)"
