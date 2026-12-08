@@ -67,6 +67,24 @@ then B at the first overflow of R and in B at the rebuild, with the end of the t
 The machine halts only in state D reading a 0. From configurations of the same shape with random short words it often
 halts within a hundred steps (`D>0 1` at the right end), so non-halting depends on the words the run writes.
 
+**The right end as a residue (8 December 2026).** Let k be the number of trailing 1 digits of W at an event. The last
+block of the tape is then 2k cells long, so a sweep that reaches it in E halts exactly when **k = 2 (mod 3)**
+(`edge_stops`); the sibling `1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC` has the same condition through its
+`halts_iff_edge`. In the accelerated run k mod 3 is never 2: over 1,280 events to 1.5·10^67 steps (29 rebuilds) k is
+3, 4, 6 or 7 (once 1, at the start). Within an epoch k cycles: 3 during ordinary carries, +3 for each top bit of R
+that joins the end, then 4 after R overflows (the end is visited in E, then B), then 3 after the rebuild (visited in
+B). `py/endres.py vary` replaces the trailing run by k' = 1..9 at every event whose transition visits the end and runs
+to the next event exactly (`c/evsim.c`): once the tail has at least 3 slots `1 1 b`, the outcome depends only on
+k' mod 3, namely 0 -> R overflow -> k = 4, 1 -> rebuild -> k = 3, 2 -> halt at that visit (every such event to
+3·10^9 steps; the sibling gives the same table to 2·10^9 steps). Re-running the event before the rebuild of step
+17,682,600 with z = 10..21 or with 0 to 10 tail slots, the rebuild always writes k = 3; only its length changes
+(doubling per tail slot). So non-halting at the right end reduces to three statements about the tail of W: the end is
+visited only at R's overflow and at the rebuild, the rebuild writes k = 3, and a carry into the end adds a multiple of
+3 to k (true while the last slots are three digits apart; in early epochs, with tails like `1 0 1 0 1 1 1`, one
+carry took k from 3 to 7). The number of standard slots left at the end by each rebuild falls by 2 every two epochs
+(17, 17, 18, 15, 16, ..., 7, 8, 5, 6 at the rebuilds from 1.8·10^7 to 1.5·10^67 steps), so in about six more epochs
+the tail will be short; that is where the third statement has to be checked again.
+
 ## Status
 
 Open. Proved in Lean (kernel): the halting configurations, no halt in 10,000 steps, and the right sweep through the
@@ -157,7 +175,7 @@ To accept `B d` the checker trusts nothing from the simulator:
 
 ## Open questions
 
-* Prove that the right end is never reached in F: the last block is always entered in E (after a separator) and
+* Prove that the right end is never reached in F (reduced to three statements about the tail of W, see *The right end as a residue*): the last block is always entered in E (after a separator) and
   has length 0 or 2 mod 3 in the words the rebuilds write, which end in `(110)^13 111`.
 * Decode one tick (a sweep of L's last digit and R's last bit, then the carries) as shift rules and prove them in
   Lean; that would make the overflow law a theorem `(z, R) -> (z + 1, R + 2^z)` for all z.
@@ -179,6 +197,8 @@ To accept `B d` the checker trusts nothing from the simulator:
 | `lean/Cert.lean` | the certificate checker for this machine and `checkCert_sound` |
 | `lean/Long.lean`, `lean/cert.txt` | the certificate and the theorem: no halt in 1.2·10^70 steps (`native_decide`) |
 | `py/tmsim.py` | a plain simulator started from a given tape, run to the next event |
+| `c/evsim.c`, `py/endres.py` | exact event-to-event runs from `z W` (either machine) and the right-end residue: k mod 3 over a run, and the k' = 1..9 variation test |
+| `c/evsim.c`, `py/endres.py` | exact event-to-event runs from `z W` (either machine), and the right-end residue: k mod 3 over a run, and the k' = 1..9 variation test |
 
 ## Check
 

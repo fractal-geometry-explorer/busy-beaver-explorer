@@ -84,7 +84,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>Its run is a binary counter on the left, whose overflows come at doubling times, and a word of binary digits on the right through which each overflow moves a marker one block; when the marker reaches the end of the tape the word is rebuilt longer and the counter starts again.</p>
-    <p class="asof">Status as of 17 November 2026.</p>
+    <p class="asof">Status as of 8 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -188,6 +188,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The right end of the tape in 1.6&middot;10<sup>45</sup> steps</h3>
         <p>In the accelerated run to 1.6&middot;10<sup>45</sup> steps (842 events, 23 rebuilds, the last at 1.47&middot;10<sup>42</sup>, W grown to 782 digits) the head reaches blank tape at the right 83 times, in E (24) or B (59), never in F: three times an epoch, ending <code>...011011011</code>, <code>...110110101</code>, <code>...101101101</code>.</p>
         <p class="where"><code>py/accel.py run 1e45</code></p>
+      </div>
+      <div class="card">
+        <h3>The right end is a residue of the word, and the run keeps it away from 2 mod 3</h3>
+        <p>With k the number of trailing 1 digits of W at an event, the last block is 2k cells long, so a sweep reaching it in E halts exactly when k &equiv; 2 (mod 3). Over the 1,280 events of the accelerated run to 1.5&middot;10<sup>67</sup> steps k is 3, 4, 6 or 7 (once 1), never 2 mod 3. Replacing the trailing run by k' = 1..9 at every event whose transition visits the end (to 3&middot;10<sup>9</sup> steps, exact runs) gives an outcome fixed by k' mod 3 once the tail has 3 or more slots: 0 &rarr; R overflows, k = 4; 1 &rarr; rebuild, k = 3; 2 &rarr; halt. The rebuild writes k = 3 for every z from 10 to 21 and every tail slot count from 0 to 10 tried. Not proved: that the end is visited only at these two moments, that the rebuild always writes k = 3, and that carries into the end add multiples of 3 (true while the last slots are three digits apart; the number of such slots left by a rebuild falls by 2 every two epochs).</p>
+        <p class="where"><code>py/endres.py count</code>, <code>py/endres.py vary</code>, <code>c/evsim.c</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
