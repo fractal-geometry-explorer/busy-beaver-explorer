@@ -224,7 +224,7 @@ Tools in `higher/` (`sim2.cpp` = `busycoq/epochsim.cpp` plus starting from any c
 
 ## The merge in Coq (7 December 2026)
 
-`busycoq/merge/` (check: `sh busycoq/merge/check_merge.sh /path/to/busycoq`, about 12 minutes; every theorem is
+`busycoq/merge/` (check: `sh busycoq/merge/check_merge.sh /path/to/busycoq`, about 13 minutes; every theorem is
 closed under the global context). It builds on busycoq's Section Gen with the holdout's own `exhaust` (nine zeros,
 `EXT1 = 0 0 1^4`) and without TM1's merge-word hypotheses (`mkTCGenH.py`); all 32 remaining Gen hypotheses are
 proved for this machine in `HoldRules.v`.
@@ -238,11 +238,18 @@ proved for this machine in `HoldRules.v`.
   `restart3_tp`). If the re-paired digits end in Dm, the walker resumes as a TDig counter: `frozen_restart`
   (to `W' ++ [D2]`, low digit D2) and `frozen_restart3` (to `W' ++ [D3]`, low digit D0). `merge_lone` is the whole
   merge for the first case.
-- **The real merges** (`frozen_walkers.json`, frozen walkers read from the run): the 22 -> 52 walker fits
-  `frozen_restart` (`Example f116`), but that epoch's remains contain a D3, which the first half does not cover yet.
-  The 7 -> 22, 52 -> 115 and 115 -> 238 walkers end with a pending carry (a D3 in the last two digits); simulation
-  shows them restarting as TDig counters too, by a rule not yet proved. Still open: those walkers, remains with a
-  D3 digit or a `Zl D3` tail, and walkers whose re-paired digits end in D0, D1 or D2.
+- **Pending carry** (`HoldMerge3.v`, `pc_walker`): when the frozen lone walker's low digit is D3 and its last digit
+  `e` ends in a 3-token (Dm or D1), the walker resumes after 4 or 5 rounds. A counter is handled here as its token
+  list: one round (erase to the top, turn, copy back) is generic in the tokens (`round_tok`), and the steps at the
+  bottom between rounds are 18 local rules proved by `es'`. Where it ends depends only on the last two tokens.
+- **D3 one place up** (`HoldMerge4.v`, `f248_walker`): low digit D1 and last two digits Dm, D3. The first round is
+  busycoq's right pass `RP`, whose D3 trigger rewrites the bottom Dm, D3 as D0, Dm. Two token rounds follow.
+  `f248_RecT` and `pc_RecT` restate both endings as busycoq `RecT` states.
+- **The real merges** (`frozen_walkers.json`, frozen walkers read from the run): every one is covered. The 22 -> 52
+  walker fits `frozen_restart` (`Example f116`). The 7 -> 22 and 115 -> 238 walkers fit `pc_walker` (`f56_fits`,
+  `f488_fits`), and the 52 -> 115 walker fits `f248_walker` (`f248_fits`). Still open: the first half for remains
+  with a D3 digit or a `Zl D3` tail (the 22 -> 52 epoch), and the general case of walkers whose re-paired digits end
+  in D0, D1 or D2, which no real merge needs.
 
 ## Pages
 

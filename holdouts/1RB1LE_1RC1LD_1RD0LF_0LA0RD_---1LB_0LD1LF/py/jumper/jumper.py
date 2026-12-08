@@ -177,12 +177,15 @@ def run(start_tape, t0, tmax, log, K=4001):
     t=t0; nep=0
     while t<tmax:
         B=n+5+getattr(run,'boff',0); m=(n-1)//3-2
+        if NEARCNT: log(f"NEAR {sorted(NEARCNT.items())}")
+        for c in CTX: log(c)
+        CTX.clear()
         log(f"EPOCH {t} n={n} R={rle(s[1+n:])[:160]}"); run.warned=False
         if getattr(run,'on_epoch',None): run.on_epoch(n,s,t)
         elif os.environ.get('EPOCHSTARTS'): open(os.environ['EPOCHSTARTS'],'a').write(json.dumps(dict(t=t,n=n,s=s))+'\n')
         nep+=1
         tstart=t
-        o=seg(s,0,0,'F',B,1)
+        o=seg(s,0,0,'F',B,1,near=True)
         if o[0]=='HALT': log(f"HALT {t+int(o[1])}"); return
         if o[0]=='END': t+=int(o[1]); n,s=epoch_start_from_end(o); continue
         t+=int(o[1])
@@ -202,7 +205,7 @@ def run(start_tape, t0, tmax, log, K=4001):
         while True:   # D events of this epoch
             i=readL(X,m)
             # direct chunk + fit
-            o=seg(X.tape,X.org,B,'D',B,K,quiet=0)
+            o=seg(X.tape,X.org,B,'D',B,K,quiet=0,near=True)
             evs=[]; endo=None
             for a in range(0,len(o),6):
                 if o[a]=='EV': evs.append((int(o[a+1]),o[a+2],a))
@@ -294,6 +297,7 @@ def run(start_tape, t0, tmax, log, K=4001):
                         log(f"BOUNDARY-AFTER t={t} n={n} {run.snap[2]}"); run.pending=False
                     log(f"  JUMP at L={iL} z={zz} cap=2^{cap.bit_length()-1} room={room} left={left} N={N} -> t={t}")
                     X=Xn; jumped=True
+                    if os.environ.get('JUMPS'): open(os.environ['JUMPS'],'a').write(json.dumps(dict(tape=X.tape,org=X.org,B=B,n=n,t=t,m=m,iL=iL+N,z=zz+N,digits=digits))+'\n')
                     if os.environ.get('LASTJUMP'): open(os.environ['LASTJUMP'],'w').write(json.dumps(dict(tape=X.tape,org=X.org,B=B,n=n,t=t)))
             if not jumped and digits and z0 is not None and not okz and not getattr(run,'pending',False) and getattr(run,'snap',None):
                 log(f"BOUNDARY-BEFORE t={run.snap[0]} n={run.snap[1]} {run.snap[2]}"); run.pending=True
@@ -307,7 +311,7 @@ def run(start_tape, t0, tmax, log, K=4001):
     log(f"STOP {t}")
 
 if __name__=="__main__":
-    # usage: SEG=/tmp/seg python3 jumper.py start.json TMAX OUT   (tape of start.json: 0 1^n rest, step t)
+    # usage: SEG=/tmp/seg [SEGNEAR=/tmp/segnear] python3 jumper.py start.json TMAX OUT   (tape of start.json: 0 1^n rest, step t)
     S=json.load(open(sys.argv[1])); tmax=float(sys.argv[2])
     out=open(sys.argv[3],'w')
     def log(x): out.write(x+'\n'); out.flush(); print(x[:200],flush=True)

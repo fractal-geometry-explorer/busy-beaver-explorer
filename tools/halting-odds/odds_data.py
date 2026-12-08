@@ -112,6 +112,18 @@ ROWS = [
  ("1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA", 0, "about 1 (1/4 per phase)",
   "none: phase 3 needs a residue of a number with 10^101 digits", "probably-halts-unreachable", "neither", COIN,
   "Each phase end halts for one residue class of x mod 4 out of four.", "status claim 'Probably halts, after an astronomical time'"),
+ ("1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---", -31631753, "about 10^-31,631,753",
+  "negligible", "negligible", "proof", EXACT,
+  "A corner X = 2^L needs one round (rule R5) whose unread top part of X, about 0.71*L bits, equals a number built "
+  "from the bits it read: about 2^(-0.71*L) per round, with L growing about 330 bits per round.",
+  "new (7 Dec): README 'What a corner would take', evaluated at the end of the deep run of DeepMind's next "
+  "(452,558 rounds, L = 147,997,757); one question for both machines (halts_iff_next, halts_iff_corner)"),
+ ("1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---", -31631753, "about 10^-31,631,753",
+  "negligible", "negligible", "proof", EXACT,
+  "A corner X = 2^L needs one round (rule R5) whose unread top part of X, about 0.71*L bits, equals a number built "
+  "from the bits it read: about 2^(-0.71*L) per round, with L growing about 330 bits per round.",
+  "new (7 Dec): README 'What a corner would take', evaluated at the end of the deep run of DeepMind's next "
+  "(452,558 rounds, L = 147,997,757); one question for both machines (halts_iff_next, halts_iff_corner)"),
  ("1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC", 0, "1: the halt was found (about 3.47*10^41 steps)",
   "done", "halt-found", "verify", EXACT,
   "Visits with a even and b = a + 4 come about 0.11 per decade of visit index; the model's median was 2*10^18 visits.",
@@ -250,18 +262,21 @@ ROWS = [
   "A wave must leave the right end with a value 2^t - 2 (chance 2^-(b-1) for b bits); the values gain about 3.5 "
   "bits per exit.",
   "new (7 Dec): py/fast.py, 14 exits to 10^15 cycles, the last of 52 bits"),
- ("1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB", 0, "about 1 (about 0.01 per doubling of the tape)",
-  "a few percent for 100 times the compute spent", "probably-halts-unreachable", "neither", EXACT,
+ ("1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB", 0, "about 1 (about 0.009 per doubling of the tape)",
+  "about 6% for 100 times the 10^12 applications of GA run", "probably-halts-unreachable", "neither", EXACT,
   "A lone left block must have exactly 3*(2^m - 1) ones; lone blocks come once in 180 applications of GA.",
-  "status claim 'A halt is neither excluded nor likely soon'"),
- ("1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB", 0, "about 1 (about 0.01 per doubling of the tape)",
-  "a few percent for 100 times the compute spent", "probably-halts-unreachable", "neither", EXACT,
+  "status claim 'A halt is neither excluded nor likely soon' and the near-miss counts of the 10^12-application "
+  "run (tools/deep-hunts/unary-blocks), which match the random model", "7 December 2026"),
+ ("1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB", 0, "about 1 (about 0.009 per doubling of the tape)",
+  "about 6% for 100 times the 10^12 applications of GA run", "probably-halts-unreachable", "neither", EXACT,
   "A lone left block must have exactly 3*(2^m - 1) ones; lone blocks come once in 180 applications of GA.",
-  "status claim 'A halt is neither excluded nor likely soon'"),
- ("1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA", 0, "about 1 (0.02 to 0.03 per doubling of the tape)",
-  "a few percent for 100 times the compute spent", "probably-halts-unreachable", "neither", POW,
+  "status claim 'A halt is neither excluded nor likely soon' and the near-miss counts of the 10^12-application "
+  "run (tools/deep-hunts/unary-blocks), which match the random model", "7 December 2026"),
+ ("1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA", 0, "about 1 (about 0.025 per doubling of the tape)",
+  "about 15% for 100 times the 2*10^12 applications of G run", "probably-halts-unreachable", "neither", POW,
   "The last block at a right-end pass must be 2^k - 1; valuations of (last block + 1) look random.",
-  "status claim 'A halt is neither excluded nor likely soon'"),
+  "status claim 'A halt is neither excluded nor likely soon' and the near-miss counts of the 2*10^12-application "
+  "run (tools/deep-hunts/unary-blocks), which match the random model", "7 December 2026"),
  ("1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB", -24.3, "about 5*10^-25",
   "negligible", "negligible", "proof", POW,
   "The deciding number d1 at a return must be a power of 2; the map halts at the predicted 1/(d1 ln 2) on random starts.",

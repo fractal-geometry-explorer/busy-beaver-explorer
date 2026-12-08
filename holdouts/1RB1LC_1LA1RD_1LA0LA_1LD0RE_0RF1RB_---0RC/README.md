@@ -67,11 +67,14 @@ going left (`11` = 1, `00` = 0, least significant digit next to b):
 memoised by region (hashlife style), the right side a chain of finite transducers fed with the word of states the
 left side sends, every assumed response checked and every failure replayed exactly by plain simulation. Its tapes
 equal plain C simulation (`tools/c/tapeat.c`) at all 40 events to 3·10^9 steps and at step 75,515,201,517, just after
-the 11th restructure. It ran without a halt to **2.8·10^16 steps** (about 5 minutes; past that one event of the late
-epoch needs more than 10 GB of memory). The restructures (the right side rebuilt, z back to 1, the pivot moved left)
-it found after 10^11: at about **2,119,016,897,522** and **2,948,226,508,301,309** steps. The tape grows by a factor of
-about 1.27 per epoch (112, 144, 180, 222, 288, 364, 464, 590 cells at the restructures from step 40,000 on); the epoch
-lengths do not follow a simple ratio (log10 of the restructure steps: 4.6, 5.2, 5.6, 6.3, 8.6, 10.9, 12.3, 15.5).
+the 11th restructure. With words interned by content and a cache per pivot (7 December, later the same day) it ran without a halt to
+**2.7·10^39 steps** (about 40 minutes), and after a faster search for the failing symbol (7 December, evening) to **2.7·10^88 steps**, and by the night of 7 December to **2.8·10^114 steps** (tape 4382 cells at 1.96·10^114; the run continues as the longrun job `1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC-chain2-deep-v3`).
+The restructures (the right side rebuilt, z back to 1, the pivot moved left) it found after 10^11: at about
+**2,119,016,897,522**, **2,948,226,508,301,309**, **5.354·10^23**, **7.508·10^31** and **5.912·10^38**, **3.983·10^47**, **6.717·10^67** and **2.796·10^88** steps (the epochs from 5.9·10^38 and from
+3.98·10^47 alternate between two pivots). The tape at the restructures from step 40,000 on is 112, 144, 180, 222, 288, 364, 464,
+590, 804, 1094, 1428, 1868, 2498 and 3332 cells long, growing by a factor of about 1.3 per epoch, while the epochs themselves grow
+irregularly (log10 of the restructure steps: 4.6, 5.2, 5.6, 6.3, 8.6, 10.9, 12.3, 15.5, 23.7, 31.9, 38.8, 47.6, 67.8, 88.4). The pivot moves left by 1.2 to 1.5 times as much each epoch
+(-745, -1014, -1229, -1650, -2427, -3258 cells from the start).
 
 ## What is established
 
@@ -84,7 +87,7 @@ halts exactly when F reaches the blank region at the right (`halt_at_edge`, `hal
 
 **Proved in Lean with `native_decide`**: no halt in 10^7 steps (`blank_runs_native`).
 
-**Computed** (Python, `tools/py/chain2`, exact, checked against C as above): no halt in 2.8·10^16 steps; restructures at about 2.119·10^12 and 2.948·10^15 steps.
+**Computed** (Python, `tools/py/chain2`, exact, checked against C as above): no halt in 2.8·10^114 steps; restructures at about 2.119·10^12, 2.948·10^15, 5.354·10^23, 7.508·10^31, 5.912·10^38, 3.983·10^47, 6.717·10^67 and 2.796·10^88 steps.
 
 **Computed** (trusted C): no halt in 10^11 steps (`tools/c/tmrun.c`; 423 cells, 339 ones). All 179 overflow moments
 of the run (C at the left end on `0 1 0`) have the shape `(1 0)^z W` with W of odd blocks.
@@ -107,7 +110,7 @@ is a theorem yet.
 
 ## How far it was run
 
-Exact accelerated run (`tools/py/chain2/chain2.py`): 2.8·10^16 steps, no halt.
+Exact accelerated run (`tools/py/chain2/chain2.py`): 2.8·10^114 steps, no halt.
 
 Direct C simulation to 10^11 steps (the 11th restructure at 75,515,153,373). No accelerated run: the per-overflow
 change of W is known only by simulation, which costs as many steps as the overflow itself.

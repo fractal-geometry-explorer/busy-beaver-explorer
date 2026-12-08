@@ -13,7 +13,7 @@ def norm(tape):
     return lo + a, s[a:b]
 def escalate(tape, h, P):
     tc = 4096; j = None; T0 = tc
-    while T0 >= tc and tc < 10**300:
+    while T0 >= tc and tc < 10**20000:
         tc = tc ** 2
         try: j2 = try_jump(tape, h, *P, tc)
         except Anom: break
@@ -81,7 +81,7 @@ def main(tmax, log, direct=200000, checks=(), start=None, out=None, state=None, 
             tape.e1log = []
             print('JE1 %d' % best['e1'], file=out)
             apply(tape, best); njump += 1; lastP = bp; laststeps = best['steps']
-            print('J %d t=%d (%.3e) +%.3e hub=%d params=%s e1=%d lo=%d hi=%d %.1fs' % (njump, tape.t, tape.t, best['steps'], h, bp, tape.e1, tape.lo(), tape.hi(), time.time()-t0), file=out, flush=True)
+            print('J %d t=%d (%s) +%s hub=%d params=%s e1=%d lo=%d hi=%d %.1fs' % (njump, tape.t, sci(tape.t), sci(best['steps']), h, bp, tape.e1, tape.lo(), tape.hi(), time.time()-t0), file=out, flush=True)
             lo, st = norm(tape); print('T %d %d %d %s %d %s' % (tape.t, lo, tape.pos, 'ABCDEF'[tape.st], tape.e1, st), file=out, flush=True)
         for c in checks:
             pass

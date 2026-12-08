@@ -210,6 +210,36 @@ the climb's exact counter arithmetic.
   has at least 5 digits (including inside descents), 300 adversarial stacks gave no failure; at 4 digits one did.
   So a round invariant has to bound each gap by the counter it meets, which is counter arithmetic.
 
+### A whole round in Coq, for every packet that passes the counter's checks (7 December 2026, thread "Find which gaps keep the lone-top round safe")
+
+- **`busycoq/parametric/Round.v`** (built by `busycoq/parametric/check_parametric.sh`, about 2 minutes after
+  `check_roundend.sh`, Coq 8.18.0, no axioms) describes a round by an abstract state `(ks, T, v, n)`: the trail
+  blocks pushed so far, the cells `T` right of the trail's `11` (free ones under the wall plus counter cells), the
+  counter value `v` and its length `n`. The digits themselves are left existential, since the value does not fix
+  them. `Run` reads the packet segment by segment, each with a side condition on `(T, v, n)` only, where
+  `M(n) = (2*4^(n+1)-5)/3` is the full counter `2^n 1`:
+  - `0^(2k)`: k increments, if `v + k <= M(n)`;
+  - `1^6` (even marker): `v -> 4v`, one more digit, if `v <= M(n)`;
+  - `0 1^6 0000 0^(2K)` (odd marker, with K increments of the next gap): `v -> 4(v-2) + K`, if `n >= 1`, the
+    marker is not one of three degenerate values (`NDv`), `K >= 2n+5` and there is no overflow;
+  - `0^(2c) 0^(2I)` (overflow inside a gap): `v + c = M(n)` and `2n+5 <= I <= 4^n`; pushes the trail block
+    `T + 2c - 4n + 1`, and the counter keeps `n - 1` digits with `3v' = 3I - 5 - 4^n`;
+  - `0^6 1^6 1^3 0 1^7 0^6` (the old tail): `v = 0 mod 4`, then `v -> 64(v+3) + 16`, three more digits.
+- `run_sound` turns a `Run` into machine steps on busycoq's `RecT`, and `round` closes the round: a `Run` from the
+  start state `([], 70, 5712, 6)` to `(ks0 ++ [kl], T, v, n)` with `v + c = M(n)`, `n >= 1` and `kl >= 52` gives
+  `RS(0^6 seg 0^(2c) 0^(Z2 n) 0^8 r) -->* RS(0^(kl-52) 1^6 S3B(KS n (T+2c-7n-8) ++ ks0) 0^6 1^9 0 1^7 r)`.
+  `round_peak` is the same for a round that pushes no trail block (the first round, from the empty packet).
+- The steps underneath: the borrow at an odd marker leaves digits outside busycoq's `{m,0,1,2,3}` with its
+  automaton; `RPX*.v`, `IncX*.v`, `OddX*.v` and `BorXr.v` extend the digits and the automaton (8 states), `Climb.v`
+  shows that `2n+1` increments make the word standard again, `Bridge.v` maps back to busycoq's `RecT`, and
+  `GapStep.v`, `Overflow.v` (a partial descent with the trail block written exactly) and `TailC.v` give each
+  step with exact cell counts.
+- `py/round_check.py` builds the `Run` from a packet and checks every side condition: in the first 8 rounds the
+  packet predicted by `Round.v` equals the jump simulation's, and iterating the prediction, 400 rounds pass
+  (10,897 increment runs, 14,094 even and 395 odd markers, 3,592 overflows, 395 tails; about 10 s).
+- **What is left for non-halting:** to show that the side conditions hold in every round, which is arithmetic on
+  the packet family, and that the predicted packet again has that shape.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html)
@@ -229,4 +259,6 @@ gcc -O2 -o /tmp/crit holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/c/crit.c
 sh holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/busycoq/check_roundend.sh /path/to/busycoq   # Coq: end of a round, ~40 s
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/anygaps_cex.py        # stacks with all gaps >= 7 that halt, ~1 s
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py && python3 roundend_check.py 8)   # RoundEnd.v vs the run, ~1 min
+sh holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/busycoq/parametric/check_parametric.sh /path/to/busycoq   # Round.v, ~2 min after check_roundend.sh
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py && python3 round_check.py 8 400)   # Round.v side conditions and packets, ~10 s
 ```

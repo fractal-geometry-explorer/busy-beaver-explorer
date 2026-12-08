@@ -25,4 +25,25 @@ Results (7 December 2026): see the READMEs of `1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1R
 `1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB`.
 
 Limits: memory. The ropes the passive side writes are not compressed by powers when its input has no repetition, so a
-long event in a late epoch can take gigabytes (on 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC, past 2.8·10^16 steps).
+long event in a late epoch can take gigabytes (the first version, before words were interned by content, stopped near 2.8·10^16 steps on 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC; the mirror run of 1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB stopped near 2.3·10^16 until words repeating one block were stored as powers and the left tables were keyed by the core's right-edge answers).
+
+## chain2x.cpp: the same engine in C++ (8 December 2026)
+
+`chain2x.cpp` is a line-by-line port of `chain2.py` (with the parts of `chain.py` it uses and the longrun driver
+`lrdeep.py`). Same algorithm, same rope hashes (content interning by polynomial hashes mod 2^61-1 and 2^89-1), same
+decisions, so from the same state it produces the same events, cuts and failing-symbol searches; a search hint saved
+by the Python engine is picked up by the C++ one. Memory: dense arrays and open-addressing tables instead of Python
+dicts. Big numbers are fixed-width (`-DNW=6`: 384 bits, to about 3.9·10^115; overflow aborts, recompile larger).
+
+    g++ -O2 -std=c++17 -o chain2x chain2x.cpp -lpthread
+    ./chain2x MACHINE [--mirror] [--cl 4 --cr 4 --w 2] [--tmax T] [--ropecap N] [--memcap B] [--hardmem B] [--guess]
+              [--events-out FILE] [--check-ckpt]
+
+Checkpoints (`$LR_CKPT`, else `./ckpt`): `state.txt`, `events.txt`, `cuts.txt` (the last two in lrdeep's format).
+`export_state.py SRC DST [--mirror]` converts an lrdeep `state.pkl` checkpoint.
+
+Checks: from a blank tape on the mirror of 1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB (`--cl 4 --cr 12`) the events
+and cuts files are byte-identical to the Python engine's at 10^12, 10^16, 10^20, 10^26 and 10^36 (to 1.8·10^36:
+23 s against 5 min; to 1.3·10^26: 8 s against 82 s), and so are the final tape, head and state. Every event tape
+equals `tools/c/tapeat.c` (mirror of 1RB1LD...: 15 to 4·10^8 with cl=cr=4, 19 to 4·10^9 with cr=12;
+1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC: 81 to 3·10^9).

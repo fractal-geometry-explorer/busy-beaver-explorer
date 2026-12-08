@@ -95,6 +95,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card proof">
+        <h3>A one-sided word-stack reduction in DeepMind's Lean, compiled here (halting stays open)</h3>
+        <p><a href="https://github.com/google-deepmind/cryptids/blob/272ee41/BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_HHH0LC.lean">M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_HHH0LC.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/85">google-deepmind/cryptids pull request 85</a> (Tom Zahavy, commit <code>272ee41</code>, 7 December 2026; merged into their main branch on 7 December 2026, merge commit <code>272ee41</code>) proves <code>HasOneSidedWordStackReduction target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is a stack of runs of short words, the valid states are fixed by finite local checks and at most one small automaton (48 states or fewer) on one side, that side's stack keeps growing, and a state with no next macro step halts within 64 steps. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 8 December 2026 at their commit <code>272ee41</code>: the theorem <code>BusyBeaver.M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_HHH0LC.has_one_sided_word_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. The file merged into their main branch is identical to the one built here. </p>
+      </div>
       <div class="card label">
         <h3>Community label</h3>
         <p>In the community's BB(6) tracker the machine's class is <b>Spaghetti</b>. These are labels read off the run by others, not results.</p>

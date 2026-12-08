@@ -152,8 +152,10 @@ Kernel only, no `native_decide`, for both twins (`lean/Epoch.lean`, `lean/EpochR
   doubler in the top for one epoch, and the next epoch brings the real shape back. Every other one-epoch candidate
   tried also leaks. So `EpochRun.lean` also proves `not_halts_of_inv'`, where the property only has to come back after
   some number of epochs. `Counter.lean` states two-epoch candidates. `CounterLemmaK` uses `InvStar`. `CounterLemma2`
-  uses `InvC 2000`: the counter is pure, starts with `Pre`, has excess 17, and `S` without the top 17 tokens is at
-  most 2000. In adversarial searches its worst `S` after two epochs is 204. Both statements are open.
+  uses `InvC 2000`: the counter is pure, starts with `Pre`, has excess 17 with every prefix at most 17, and `S` without
+  the top 17 tokens is at most 2000. Without the prefix bound it fails: a doubler in the top lets the excess reach 18
+  and the widget then needs 794,890 visits. With the bound, in adversarial searches the worst `S` after two epochs is
+  78, and the slowest widget crossing found takes 206,090 visits out of 253,952. Both statements are open.
 
 ## Status
 

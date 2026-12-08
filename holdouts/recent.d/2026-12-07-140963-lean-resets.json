@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB: the reset map in Lean, no halt in 10^95 steps",
+ "text": "The rule for a whole reset of 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB is now a Lean function on digit lists, proved sound: whenever it returns a list, the machine reaches that left-end visit. Chained with the proved round trips and evaluated by Lean's kernel, it follows the orbit from the blank tape through 101 resets, which shows that the machine does not halt in its first 10^95 steps (compiled evaluation: 10^986 steps, 1,001 resets). The machine stays open: nothing yet shows that the orbit avoids the digit lists that halt.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB"
+ ]
+}

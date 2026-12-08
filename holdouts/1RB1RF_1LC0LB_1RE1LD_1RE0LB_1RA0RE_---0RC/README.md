@@ -251,10 +251,43 @@ state other than B or D entering L, no stray word in the low part, up to w = 2,3
 the end counter does when it has no words left is not known (fed E-sends with no counter word in front, the row
 `(1001)^k` turns into another counter of `1000`/`1011` words, synthetic test).
 
+**The end counter is stable at 3 words** (`py/endcounter.py`, `results/endcounter.txt`). Fed E-sends, a counter of
+k words cycles through 3^(k−1) states and adds 2 row words per cycle. An arriving `2 1` is absorbed within about 40
+E-sends (the disturbance it makes in the row is repaired locally, not carried along the row); from a 5-word counter
+it removes a word at 7 of the 81 phases, from a 4-word counter at 1 of 27, and **from a 3-word counter at none of the
+9 phases** (every arrival leaves phase 1 of the cycle). The clean-up itself, tried on 4,800 random digit strings of
+1 to 60 digits under all 36 values of t, always ends clean or with exactly one travelling `2 1`. So, in the model, the
+run from w = 317 on is a fixed finite set of local events repeated forever: the E-mode closed form, a clean-up that
+is clean or sends one `2 1`, its walk across the zero run (time margin grows every epoch), and an absorption that
+keeps the 3-word counter. That is the shape of a non-halting proof.
+
+**The clean-up for every digit string** (`py/cleanup_closure.py`, a finite check). (1) For all 36 values of t the
+window makes all its A-sends (0, 8, 16, 32 or 40 of them) before its first E-send, and whenever a send comes back,
+window cell 62 holds 1, so a return in B and a return in D act alike: the window never depends on the block. (2) An
+A-send adds 1 to the block's number (all strings to 9 digits; a run of 2s is crossed uniformly, 1110 → 1101 in
+state A, and restored to 0110 on the way back). (3) E-sends on `0^a X D`, with D an arbitrary row of digits not yet
+touched: starting from X empty, the fronts X reachable form a closed set of 36 words strings (at most 5 words:
+`1`, `2`, `h`, `21`, `h101`, `20001`, ...), every send comes back in B or D, and the head never crosses an internal
+run of three zero words rightwards (which justifies cutting such runs to three, and runs of uniformly crossed 2s to
+four). (4) Once D is all zeros, 35 of the fronts clear and `21` moves up one word per send. So the clean-up after
+every transient ends with a clean block or with exactly one travelling `2 1`, for every width. Left for a proof:
+composing the window passes of `lean/Window.lean` into bounces (checks 2 to 4 are now `lean/Block.lean` and
+`lean/Cleanup.lean`; the end counter's cycle and 9 arrival cases are `lean/Endc.lean`), the closed form (E-mode's 243-bounce cycle; L's 3·2^w law is now `lean/Lmode.lean`), and the travel-time margin.
+
 **What this changes.** `nonhalting_of_transients` cannot be used: its hypothesis fails at w = 36 (in the model). A
 non-halting proof now needs (1) the closed form above in Lean (the E-mode odometer and L's law), (2) the clean-up as a
 carry automaton, (3) the end counter and its row, including what an arriving `2 1` does to it, and (4) whatever
 happens when the end counter runs out. A halt, if any, is past w = 2,359.
+
+**The collision (7 December 2026).** `py/epochproof.py` is the epoch-level model that the Lean proof follows
+(window counts from the orbits, the clean-up as the T3 map, travel, arrival by symbolic sends, visits by the
+counter's cycle). It reproduces `results/rlmodel-w13-2359.txt` (zero run, counter words, row lengths) and runs to
+w = 2,359 in seconds (`results/epochproof-w13-2359.txt.gz`). From w = 36 on the zero run in front of the end counter
+stays at Z = 40,722,649,898 words (an arriving `2 1` turns into two of its own zero words), while the number that
+E-mode writes into the block has about 0.63 (w + 1) base-3 digits. Near **w = 6.45 * 10^10** the number reaches the
+end counter. In a small test (three digits 2 in front of the 3-word counter) an A-send carries into the counter and
+comes back in B, but what the following epochs do is not known. So the pieces above can at best prove that no halt
+happens below that width; a full proof needs this sixth regime.
 
 ## Evidence
 
@@ -320,6 +353,35 @@ starts a transient that the steady words do not describe:
   of j), `inc_ones` (no word 0: a new one on the blank tape), and the four phase overflows `ovf_A`, `ovf_B`, `ovf_A'`,
   `ovf_B'` for every width. Not yet connected to `Visit.lean`'s words (the two descriptions cut the tape at
   different cells).
+* `lean/Block.lean` (by hand, kernel; 7 December 2026): the block as a row of digit words `0110`/`0010`/`1110`
+  (0/1/2, lowest first, `blk (num n v) R`), for any tape left and right: `asend` (an A-send adds 1 to the number,
+  every carry chain, returns in B or D), `ezeros`/`zback` (E crosses a run of zero words and comes back), and
+  `esend` (an E-send on `0^a d ...`: 1 becomes h, h becomes 0, 2 becomes 0 and adds 4 to the number above).
+* `lean/Cleanup.lean` (by hand, kernel): the clean-up at the level of numbers. Taking off the lowest digit is the map
+  `T3(u) = u/3 (+4 if u%3 = 2)` (`one_step`), whose only fixed points are 0 and 5 = `2 1`; with a rank that `T3`
+  lowers, **`cleanup`**: E-sends take `0^a num(u) 0^K` (K at least `rk u`, which is at most u + 4) to all zeros or
+  to `0^a' 2 1 0^K'`, and **`travel`**: each further E-send moves `2 1` up one word. Not yet tied to the window
+  (that all A-sends come first is the finite check of `py/cleanup_closure.py`).
+* `lean/Endc.lean` (generated by `py/endc_lean.py`, kernel): the 3-word end counter in front of the row
+  `(1001)^m 1000`, for every m and behind any number of zero digits. `trip`: F entering the row crosses it and
+  lengthens it by one word. **`phase_step`** / **`counter_cycle`**: each E-send moves the counter to the next of its
+  9 phases, and 9 sends add 2 row words. **`arrival`**: a `2 1` reaching the counter at any of the 9 phases (with at
+  least 5 row words) becomes two zero digits within 29 E-sends, and the counter is back at a phase with 3 words.
+* `lean/Window.lean` (generated by `py/window_lean.py`, kernel): the window cut into G' (28 cells), t (16) and I
+  (19), and every *pass* (one stay of the head in one region) of every window state the run model reaches (4,311
+  states: A-mode from the 36 flips, E-mode from the 18 phases): 185 passes of G', 167 of t, 17 of I, each for any
+  tape left and right. The passes of I that begin with the head coming back from the block hold for a return in B
+  and in D alike, so the window never depends on the block. The schedule (in A-mode, t hands I to the block in state
+  C, which makes E-sends, only from t = 0 and restores t = 0 on the way back; every other value makes A-sends or
+  none) is read off this table by the generator, not yet stated as one Lean theorem.
+* `lean/Lmode.lean` (by hand, kernel): **L's law**, `epoch_L`. L as a binary number in its four phases (`fA`,
+  `fB`, `fA'`, `fB'` of `bin n v`); whatever the tape right of the seam does on each bounce (`RB s R R'`: entered in
+  s, it hands the head back to L in B or D), from the flip of width w (`Lf w`) the first 3·2^w bounces are entered
+  in A and the next 3·2^w in E, and then L is at the flip of width w + 1. Stated for any invariant `P k R` of the
+  right side that each bounce keeps.
+* `lean/Chain.lean` (by hand, kernel): the block lemmas as counted chains of sends (`Sends`): `asends`,
+  `one_stepN`, **`cleanupN`** (the clean-up with its exact number of E-sends `cnt`, where it stops `fate` and how
+  many digits it takes off `stp`), `travelN`.
 * `lean/Blank.lean`: the halting configurations (only F reading 0 halts), no halt in 10^7 steps.
 
 No `sorry`; `#print axioms nonhalting_of_transients` lists only `propext`, `Classical.choice`, `Quot.sound` and the

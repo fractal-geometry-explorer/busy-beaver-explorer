@@ -15,7 +15,9 @@ halts-iff machines" in `RANKING.md`.
 | `target` | what a halt needs: `power` (a power of 2 or relative: a residue condition, where a structural invariant is most plausible), `exact` (two growing numbers coincide), `walk` (a drifting counter returns to 0), `coin` (a residue per epoch), `word` (a Markov word reaches a halting word), `unknown` |
 | `model`, `proof`, `basis` | the model in one sentence, what it says about a proof, and where the number comes from |
 
-`odds_data.py` holds one row per machine and `inject.py` writes the rows into the folders (idempotent):
+`odds_data.py` holds one row per machine and `inject.py` writes the rows into the folders (idempotent). A row may
+carry a tenth field, the date of an update after `ASOF` (used for the three unary-block machines, updated on
+7 December 2026 after their 10^12-application runs in `tools/deep-hunts/unary-blocks`):
 
 ```sh
 python3 tools/halting-odds/inject.py .

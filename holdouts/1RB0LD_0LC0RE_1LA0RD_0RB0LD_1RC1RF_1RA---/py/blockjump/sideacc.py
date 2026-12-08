@@ -19,7 +19,15 @@ TS = {+1: T, -1: {k: (None if v is None else (v[0], -v[1], v[2])) for k, v in T.
 E1 = (4, 1)   # transition E1 (the only way into F)
 CAP = 10**5
 BUDGET = [0]
-BUDGET_MAX = 4 * 10**6
+BUDGET_MAX = 4 * 10**7
+
+def sci(n, d=3):
+    """n in scientific notation, also for integers too large for a float"""
+    n = int(n)
+    if abs(n) < 10 ** 300:
+        return '%.*e' % (d, n)
+    s = str(abs(n))
+    return '%s%s.%se+%d' % ('-' if n < 0 else '', s[0], s[1:d + 1], len(s) - 1)
 
 class Anom(Exception):
     pass
@@ -211,7 +219,7 @@ class Level:
         return lo + qq * L
 
 class SideChain:
-    def __init__(self, side, cells, w, u, v, retin, nmax, maxlev=400):
+    def __init__(self, side, cells, w, u, v, retin, nmax, maxlev=4000):
         widths = w if isinstance(w, list) else []
         wdef = w if isinstance(w, int) else 12
         self.widths = []
@@ -228,6 +236,7 @@ class SideChain:
             Lv = Level.__new__(Level); Lv.learn = learn; Lv.__init__(side, content, u, v, rin, rout, N)
             lim = Lv.limit(); n_here = N if lim is None else min(N, lim)
             return Lv, rout, Lv.outcount(n_here)
+        adapt = [None]      # the width the last retry search found: tried first by the next search
         def wfor(j): return widths[j] if j < len(widths) else wdef
         INF = float('inf')
         j = 0; N = nmax; rin = retin; start = 0
@@ -243,8 +252,12 @@ class SideChain:
                         ix = L0.inidx(L1.anom)
                         return min(own, INF if ix is None else ix)
                     best = (score(Lv, Ln), w, Lv, rout, N2)
-                    for w2 in range(6, 49):
+                    order = list(range(6, 49))
+                    if adapt[0] is not None and adapt[0] in order:
+                        order.remove(adapt[0]); order.insert(0, adapt[0])
+                    for w2 in order:
                         if w2 == w: continue
+                        if best[0] == INF: break
                         L0, r0, M2 = mk(start, w2, u, v, rin, N)
                         L1 = None
                         if M2 > 0 and (L0.next_u or L0.next_v):
@@ -252,6 +265,7 @@ class SideChain:
                         sc = score(L0, L1)
                         if sc > best[0]: best = (sc, w2, L0, r0, M2)
                     _, w, Lv, rout, N2 = best
+                    adapt[0] = w
             self.widths.append((start, w)); self.levels.append(Lv)
             N = N2
             if N == 0 or (not Lv.next_u and not Lv.next_v): break

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "proof",
+ "title": "A whole lone-top round in Coq, from checks on the counter alone",
+ "text": "For 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA, busycoq/parametric/Round.v proves, with no axioms, that a round turns its packet into the next one whenever a list of checks on the counter's value, length and cell count holds at each step (increments, even and odd markers, overflows inside a gap, the old tail), and gives the next packet exactly. The odd markers needed new digits outside busycoq's counter, with an 8-state automaton, and a proof that they clear. The checks hold and the predicted packets match the simulation in the first 8 rounds; iterating the prediction, 400 rounds pass. What remains is to prove the checks for every round.",
+ "rests": "Coq 8.18.0 for Round.v and the 18 files it uses (axiom-free); Python for the 408-round check",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA"
+ ]
+}

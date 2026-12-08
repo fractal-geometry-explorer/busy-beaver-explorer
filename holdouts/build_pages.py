@@ -148,6 +148,13 @@ DM_MORE = {
                      "(a list of words, a unary counter, a short fixed word); at least one half follows a strict "
                      "pattern, the other may hold an arbitrary binary word, and every configuration in the family "
                      "reaches another one or halts"),
+    "dm_transducer": ("A transducer reduction",
+                      "proves <code>HasTransducerReduction target</code>: from blank tape the run enters a closed "
+                      "system in which both halves of the tape are stacks of words from small block alphabets, and "
+                      "each macro step is a sweep of the head across one side acting as a finite-state transducer "
+                      "that rewrites the words it passes until it meets a stopping pattern or the blank edge; sweeps "
+                      "grow without bound in both directions, and leaving the system leads to a halt that the proof "
+                      "checks"),
 }
 
 
@@ -183,7 +190,17 @@ def dm_more_entry(r, name, what):
                     + f"We built it with Lean {c['lean']} on {c['date']} at their commit "
                     f"<code>{c['at']}</code>: the theorem <code>{html.escape(c['theorem'])}</code> rests only "
                     f"on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine. "
-                    + main_text(r)}
+                    + main_text(r) + removed_text(r)}
+
+
+def removed_text(r):
+    """DeepMind later took the file out of their main branch (the machine was decided another way)."""
+    g = r.get("removed")
+    if not g:
+        return ""
+    return (f"DeepMind removed this file from their main branch on {g['date']} (pull request {g['pr']}, commit "
+            f"<code>{g['commit']}</code>), because the machine was {html.escape(g['why'])}; the reduction itself "
+            "was not withdrawn as wrong. ")
 
 
 def stack_merged(sr):

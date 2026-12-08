@@ -247,6 +247,47 @@ python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/cutcopy.py prod2.p
 python3 holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/cutcopy.py prod2.pkl 1200000000 1300000000 1000 150
 ```
 
+## Era jumps through the next two far-end events, to about 10^(8·10^7) steps (7 December 2026)
+
+**Bursts obey the era law too.** In every burst of the logged run, the new lead block grows by exactly 9 every 15
+arrivals (X -> 9X + c at each phase), while the blocks behind it keep wearing 2·4^j per arrival. A burst ends when the
+new lead has caught up with the old one, so it lasts about **15·log9(X_old / X_start) arrivals**, X_start being the
+new lead's size when the burst begins (small: a timer of the front). During a burst the step count hardly grows,
+because the steps grow like the square of the largest block.
+
+**The jump** (`py/erajump.py`). From a state of the exact region-memo run, measure the change of every run-length
+entry over one era (15 arrivals) at a phase: the growing lead obeys X -> 9X + c, every other entry changes by a
+constant. Then set the lead to 9^e X + c(9^e - 1)/8 and every other entry to x + e·d. This is the state e eras later if
+the era law holds through them (checked on 20,244 era pairs; it is not proved). The machine itself (the accelerator)
+then runs on from the jumped state. Starting from the countdown hunt's state at 2.247·10^73459:
+
+| jump | eras | arrivals | lead after | steps (estimate, ×81 per steady era) | then the machine |
+|---|---|---|---|---|---|
+| until 90,403,965 is down to 600 | 753,359 | 1.13·10^7 | 755,619 digits | 10^1,511,234 | 87 arrivals later the block runs out: **no halt**, the far end keeps `... 7 w(last) 8 1`, a burst starts |
+| through the burst, until the new lead is 3 digits short of the old | 791,832 | 1.19·10^7 | 755,620 digits | about the same (burst) | the new lead passes the old (10^755622) and the run is steady again |
+| until the last block (now 1,229,436,459) is down to 40 | 40,981,211 | 6.15·10^8 | 39,861,644 digits | 10^79,723,261 | 34 arrivals later the last block runs out: **no halt**, the far end goes from `w 8 1` to `we86 8 2` (the 10^86 block is now the last) and a burst starts |
+
+So, if the era law holds, there is **no halt before about 10^(7.97·10^7) steps**, and both far-end events on the way
+end without a halt (the second is the last-block event forecast above as "near 10^(8·10^7)"). This is a forecast
+resting on the era law, much weaker than a direct run; the two runs through the events are of the real machine.
+
+After that the last block is the 10^86 block, which wears 2 per arrival: the far end changes again only after about
+5·10^85 arrivals. Before then, the other blocks behind the lead (62,029,913,721 three places from the far end at
+128 per arrival, then 10^102, 10^147, ...) run out one by one, and each starts a burst; in the jumps above, such
+events changed only the front. The next change of the far end, the only place where
+1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC can halt (`TwinTape.lean`), is then near 10^(10^85) steps.
+
+The jumped states are kept in `/mnt/project-files/item19-countdown/jumps/` (`s1.pkl` after the first event, `s2.pkl`
+after the burst, `s3.pkl` after the last-block event; `.lg` holds the log10 step estimate).
+
+```sh
+cd /mnt/project-files/item19-countdown/jumps
+python3 $REPO/holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/erajump.py \
+    /mnt/project-files/countdown-hunt/A_state/prod2.pkl s1.pkl drain 80000000 100000000 600 --after 200   # 20 min
+python3 .../erajump.py s1.pkl s2.pkl grow 3 --after 120                                                  # 20 min
+python3 .../erajump.py s2.pkl s3.pkl drain 1200000000 1300000000 40 --after 50                          # 45 min
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/explainer.html`](../../pages/holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/explainer.html)

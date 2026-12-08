@@ -13,6 +13,12 @@ bbchallenge id 111363. One of the six-state holdouts whose halting from blank ta
 
 Family: **One machine and its shadow, 3-cell binary counters (G12 family 3a)**.
 
+
+## Decided upstream (3 December 2026): never halts
+
+[busycoq pull request 133](https://github.com/ccz181078/busycoq/pull/133) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0`.
+Compiled here on 8 December 2026 (Coq 8.20.1, BB6 69c20cb, 1020 s, closed under the global context). The proof writes the tape, at the start of each sweep cycle (an 'era'), as a list of three fixed words (V, K and Q), checks by computation that an executable step function sends each such list to the next one exactly as the machine does, and proves for every list a checkable invariant (`good199B`) that the step function preserves and that keeps a next era defined. The run from blank tape reaches such a list after a short checked start, so the machine never halts. The same engine (about 28,000 lines) is used for all four machines Alex Havrilla submitted on 3 December (pull requests 132 to 135).
+
 ## What it does
 
 The shadow of `1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF` (T): Lean proves the two make the same run, step for step, until A reads a 1 with a 0 one or two cells further left; there exactly one of them halts (`lean/Family.lean`). The C simulator runs the shared part S for 10^11 steps without that happening. The mechanism (a hierarchy of binary counters with 3-cell digits) is described in T's folder.

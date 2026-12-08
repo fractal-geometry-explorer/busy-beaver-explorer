@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "reduction",
+ "title": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---: the race reduced to one counter value",
+ "text": "The race of 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- (every collision cascade must end before the word runs out) is now proved in Lean up to one exact coincidence (lean/Cascade.lean), with the invariant found for 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---. It holds from step 27, rules out a lost race, and is kept by every step of the macro map astep except at a one-block word [2a+2] whose counter is its low part a alone (value exactly 2^(B-1)). So the machine never halts unless the orbit of astep hits that configuration (not_halts_of_no_pow), a Collatz-like orbit question. Five of the six machines of the family now stand at this point; 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA--- loses races without halting and needs a weaker invariant.",
+ "rests": "Lean kernel (propext, Classical.choice, Quot.sound; no native_decide)",
+ "machines": [
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- and its twin: every read of the tail ends, and a row of markers doubles",
+ "text": "Lean now proves, for every tail of 3-cell digits and markers 0101 followed by blank tape, that a read of it ends and leaves a tail of the same kind with the same markers. A carry that reaches a row of k markers passes on as 2<sup>k-1</sup> increments of the digits beyond them: one read of (0101)<sup>k+1</sup>T is 2<sup>k</sup> reads of T. Sixteen symbolic rules for the pieces of a read, joined by a hand-written induction over the number of markers. In simulation the whole right side of the tape is one such tail, incremented exactly 16 times per increment of the left counter from 1.75&middot;10<sup>10</sup> steps on.",
+ "rests": "kernel (every read ends; doubling law); simulation (16 reads per left increment)",
+ "machines": [
+  "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
+  "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---"
+ ]
+}

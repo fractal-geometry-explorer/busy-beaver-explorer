@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB: no halt in 2.9*10^38 steps",
+ "text": "The exact chain2 simulator, now storing words that repeat one block as powers, keying its left tables by the core's right-edge answers and reusing them in replays, runs the mirror image of 1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB without a halt to 2.9*10^38 steps (from 2.3*10^16). The window was re-cut 19 times; the tape (642 cells at 2.89*10^38 steps) grows roughly like the logarithm of the step count. Tapes equal plain C simulation wherever compared.",
+ "rests": "trusted computation (exact accelerated simulation, every assumed response checked; tapes compared with plain C simulation)",
+ "machines": ["1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB"]
+}

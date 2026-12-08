@@ -12,6 +12,12 @@ bbchallenge id 35069. One of the six-state holdouts whose halting from blank tap
 | E | 1RF | 0RA |
 | F | --- | 1RE |
 
+
+## Decided upstream (6 December 2026): halts
+
+[busycoq pull request 137](https://github.com/ccz181078/busycoq/pull/137) (Alex Havrilla, open) proves `halt : halts tm c0`.
+Compiled here on 8 December 2026 (Coq 8.20.1, BB6 69c20cb, 95 s, closed under the global context). The proof encodes the tape as stacks of binary-number tokens, proves 'super-accelerator' macro rules for whole sweeps, and runs a checked schedule of these rules (relating this machine to a relabelled anchor machine) until the head reaches the halting transition.
+
 ## What it does
 
 **The question is open.** Each sweep of the head turns the period-3 background into its complement (`010` ↔ `101`, `100` ↔ `011`, `001` ↔ `110`; six shift rules proved in Lean). Read when the head is at the right end in state B, the tape is `(100)^x 1011 (010)^a1 11 (010)^a2 11 … (010)^n 01`: the last block *n* loses 2 copies per visit, the inner blocks lose 4, 4, 12, 20, … (one block stays at 100 or 120 for a long time), new blocks appear behind the front counter *x*, which often doubles or drops by 5 from one visit to the next like a binary counter. When the last block is used up, `120 1101` turns into a new last block of 119. No closed map yet.

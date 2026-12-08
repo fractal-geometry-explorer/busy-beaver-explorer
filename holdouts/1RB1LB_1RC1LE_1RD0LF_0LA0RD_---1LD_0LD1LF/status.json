@@ -8,11 +8,12 @@
  "home": "../index.html",
  "source": "holdouts/1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 3 December 2026 an outside Rocq proof settled it: it never halts. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 8 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator finds none in 10<sup>11</sup>.",
+  "<b>Decided by an outside Rocq proof: it never halts.</b> <a href=\"https://github.com/ccz181078/busycoq/pull/133\">Busycoq pull request 133</a> (Alex Havrilla, 3 December 2026; open, not merged) contains <code>verify/M_1RB1LB_1RC1LE_1RD0LF_0LA0RD_HHH1LD_0LD1LF.v</code>, whose theorem <code>nonhalt : ~ halts tm c0</code> we compiled on 8 December 2026 with Coq 8.20.1 on busycoq's BB6 branch (69c20cb): 1020 s, <code>Print Assumptions</code> says closed under the global context, and <code>tm</code> is this machine. The proof writes the tape, at the start of each sweep cycle (an 'era'), as a list of three fixed words (V, K and Q), checks by computation that an executable step function sends each such list to the next one exactly as the machine does, and proves for every list a checkable invariant (<code>good199B</code>) that the step function preserves and that keeps a next era defined. The run from blank tape reaches such a list after a short checked start, so the machine never halts. The same engine (about 28,000 lines) is used for all four machines Alex Havrilla submitted on 3 December (pull requests 132 to 135). It is their proof, not one written in this repository; everything else on this page is what this repository found on its own.",
+  "<b>From this repository's own work alone, the question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator finds none in 10<sup>11</sup>.",
   "<b>Reduced to one machine.</b> Lean proves this machine makes the same run as <code>1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF</code> until one of them halts; the C simulator shows they do not part in 10<sup>11</sup> steps. See that machine for the mechanism."
  ],
  "claims": [
@@ -84,8 +85,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts only where the shared part S stops on G0 (proved); whether T's run ever produces that pattern depends on the higher counter levels of T, whose rules are not known. <b>Next step (5 December 2026).</b> It makes the same run as 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF (Lean), so the work is on that base machine, whose binary-counter hierarchy has exactly doubling epochs: run it through the level-tower engine (<code>towerres.levels</code>) and look for a residue argument for the higher counter levels, which decide whether the shared part stops on G0. The same lead covers three more machines of G12 family 3.",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it never halts (see the verdict). From this repository's own work: it halts only where the shared part S stops on G0 (proved); whether T's run ever produces that pattern depends on the higher counter levels of T, whose rules are not known. <b>Next step (5 December 2026).</b> It makes the same run as 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF (Lean), so the work is on that base machine, whose binary-counter hierarchy has exactly doubling epochs: run it through the level-tower engine (<code>towerres.levels</code>) and look for a residue argument for the higher counter levels, which decide whether the shared part stops on G0. The same lead covers three more machines of G12 family 3.",
    "where": ""
   },
   {
@@ -101,7 +102,7 @@
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF 100000000000 records 1000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
     "level": "trusted",
@@ -203,6 +204,7 @@
   ]
  },
  "family": "One machine and its shadow, 3-cell binary counters (G12 family 3a)",
- "summary": "Family 3a: the shadow of T = 1RB1LE_1RC1LD_...: same run as long as no 0 sits within two cells left of A reading 1 (Lean), checked to 10^11; open.",
- "decision": "open"
+ "summary": "Family 3a: the shadow of T = 1RB1LE_1RC1LD_...: same run as long as no 0 sits within two cells left of A reading 1 (Lean), checked to 10^11; open. Decided outside: busycoq PR 133 (Rocq, compiled here) proves it never halts.",
+ "decision": "nonhalting",
+ "decision_level": "outside"
 }

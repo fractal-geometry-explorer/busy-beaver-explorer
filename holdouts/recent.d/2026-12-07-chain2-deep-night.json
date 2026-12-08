@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "computation",
+ "title": "Deep runs: 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC to 2.8*10^114 steps, 1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB to 1.8*10^61",
+ "text": "The exact chain2 runs continued: no halt of 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC in 2.8*10^114 steps (tape 4382 cells at 1.96*10^114) and none of 1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB in 1.8*10^61 steps (tape 1010 cells at 4.7*10^60).",
+ "rests": "trusted computation (exact accelerated simulation, every assumed response checked; tapes compared with plain C simulation)",
+ "machines": ["1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC", "1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB"]
+}

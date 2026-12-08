@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 12 November 2026.",
+ "asof": "Status as of 7 December 2026.",
  "verdict": [
-  "<b>Open, Collatz-like, reduced in Lean to an explicit map.</b> It is a Lean theorem (kernel-checked) that the machine halts from blank tape if and only if the orbit of one configuration under an explicit map G on lists of block lengths halts. The tape is a list of blocks of 1s; the head splits each block in two halves, moving on to the next block when the length is odd and turning back when it is even. It halts exactly when it gets to the right end of the tape and the last block has 2<sup>k</sup> &minus; 1 ones. The orbit has been followed for 2&middot;10<sup>10</sup> applications of G (2.6&middot;10<sup>27</sup> steps of the machine) without a halt."
+  "<b>Open, Collatz-like, reduced in Lean to an explicit map.</b> It is a Lean theorem (kernel-checked) that the machine halts from blank tape if and only if the orbit of one configuration under an explicit map G on lists of block lengths halts. The tape is a list of blocks of 1s; the head splits each block in two halves, moving on to the next block when the length is odd and turning back when it is even. It halts exactly when it gets to the right end of the tape and the last block has 2<sup>k</sup> &minus; 1 ones. The orbit has been followed for 2&middot;10<sup>12</sup> applications of G (2.15&middot;10<sup>33</sup> steps of the machine) without a halt."
  ],
  "halting_odds": {
-  "asof": "6 December 2026",
+  "asof": "7 December 2026",
   "log10_p_ever": 0,
-  "p_ever": "about 1 (0.02 to 0.03 per doubling of the tape)",
-  "p_hunt": "a few percent for 100 times the compute spent",
+  "p_ever": "about 1 (about 0.025 per doubling of the tape)",
+  "p_hunt": "about 15% for 100 times the 2*10^12 applications of G run",
   "outlook": "probably-halts-unreachable",
   "route": "neither",
   "target": "power",
   "model": "The last block at a right-end pass must be 2^k - 1; valuations of (last block + 1) look random.",
   "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
-  "basis": "status claim 'A halt is neither excluded nor likely soon'"
+  "basis": "status claim 'A halt is neither excluded nor likely soon' and the near-miss counts of the 2*10^12-application run (tools/deep-hunts/unary-blocks), which match the random model"
  },
  "claims": [
   {
@@ -112,10 +112,16 @@
    "where": "<code>c/gs.c</code>, <code>py/gmap.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 2.15&middot;10<sup>33</sup> steps",
+   "text": "<code>tools/deep-hunts/unary-blocks/blk.c</code> runs the step code of <code>c/gs.c</code> unchanged in its arithmetic (its output is identical to that program's at 10<sup>7</sup>, 10<sup>8</sup> and 10<sup>9</sup> applications) with machine-word block lengths and a 128-bit step counter with a carry word: no halt in the first 2&middot;10<sup>12</sup> applications of G, which is 2,150,152,517,537,987,324,626,050,808,474,196 steps of the machine; the tape then holds 855,727,073,473 ones. It ran as a checkpointed job at low priority on 7 December 2026; a resume from a checkpoint gives the same result as an uninterrupted run.",
+   "where": "<code>tools/deep-hunts/unary-blocks/blk.c</code>, <code>tools/deep-hunts/unary-blocks/summary.json</code>"
+  },
+  {
    "level": "heuristic",
    "title": "A halt is neither excluded nor likely soon",
-   "text": "A pass reaches the right end of the tape about once in 140 applications of G, and the last block is then a large part of the tape (the median is 0.6 of all the 1s); it halts only if that number is 2<sup>k</sup> &minus; 1. If the last blocks behaved like random numbers this would give an expected 0.02 to 0.03 halts each time the tape doubles, for ever (about one expected halt over the run so far, so that seeing none is unremarkable). The 2-adic valuations of (last block + 1) seen in the run are distributed like those of random numbers, so no residue invariant excludes a halt. Closest call: application 219,298, last block 49,151 = binary 1011111111111111.",
-   "where": "<code>c/gs.c</code>"
+   "text": "A pass reaches the right end of the tape about once in 140 applications of G, and the last block is then a large part of the tape (the median is 0.6 of all the 1s); it halts only if that number is 2<sup>k</sup> &minus; 1. If the last blocks behaved like random numbers this would give an expected 0.02 to 0.03 halts each time the tape doubles, for ever (about one expected halt over the first 2&middot;10<sup>10</sup> applications, so that seeing none is unremarkable). The 2-adic valuations of (last block + 1) seen in the run are distributed like those of random numbers, so no residue invariant excludes a halt. Closest call: application 219,298, last block 49,151 = binary 1011111111111111. Over 2&middot;10<sup>12</sup> applications of G the run logged 10,233,601,452 right-end passes with a near-miss distance (deficit; 0 would be a halt). For the 10,233,599,658 of them with numbers of 16 bits or more, the random-number model expected 0.78 halts and the counts of near misses match it (d=2: 1 seen, 0.8 expected; d=3: 3 seen, 1.6 expected; d=4: 3 seen, 3.1 expected; d=5: 5 seen, 6.2 expected; d=6: 12 seen, 12.4 expected). The expected rate is now about 0.025 halts per doubling of the tape.",
+   "where": "<code>c/gs.c</code>, <code>tools/deep-hunts/unary-blocks/analyse.py</code>"
   },
   {
    "level": "open",

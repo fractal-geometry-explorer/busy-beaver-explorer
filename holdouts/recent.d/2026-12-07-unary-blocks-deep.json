@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "computation",
+ "title": "Unary-block maps run to 10^12 and 2·10^12 applications: no halt, and the near misses look random",
+ "text": "The Lean-proved halts-iff maps of three G10 holdouts were run far past their earlier depth with a near-miss log: 10^12 applications of GA for 1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB and 1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB (1.15·10^33 machine steps each) and 2·10^12 applications of G for 1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA (2.15·10^33 steps). No halt. How close each lone block or last block came to the halting form is distributed as for random numbers (0.26, 0.26 and 0.78 halts expected among numbers of 16 bits or more), so the runs neither exclude a halt nor make one likely soon: about 0.009, 0.009 and 0.025 expected halts per doubling of the tape. Tool: tools/deep-hunts/unary-blocks.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB",
+  "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB",
+  "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA"
+ ]
+}

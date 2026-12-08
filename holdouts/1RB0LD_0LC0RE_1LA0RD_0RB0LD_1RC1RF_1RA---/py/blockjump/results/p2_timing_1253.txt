@@ -1,0 +1,3 @@
+Counter({(False, False, 2): 394, (True, False, 2): 256, (False, True, None): 2})
+long P2s: 256 max steps after jump end 131744
+[]

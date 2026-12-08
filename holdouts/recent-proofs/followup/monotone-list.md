@@ -40,7 +40,8 @@ then a long run `c^n` (the counter), and the head at the right end.
    counter and the last list entry. Each bounce of three turns eats one `c`
    of the last entry and adds to the counter (steps 330,842 to 335,437: the last entry `d c^4` is eaten while the
    counter, written `0 1 a^n` at that moment, grows from `a^33` to `a^56`).
-2. **Conveyor.** The head then makes one round trip per list entry, from the right end to the boundary between the
+2. **Conveyor** (one whole conveyor step, both kinds of round trip and the turn between them, proved in
+   Lean on 7 December 2026 for even entries and lists of any length: `conveyor_step` in `lean/Trip.lean`). The head then makes one round trip per list entry, from the right end to the boundary between the
    complemented list (left) and the restored list (right) and back. Each round trip moves the last complemented entry
    `d c^x` across the boundary, where it reappears as `b a^(x+2)`, and takes 1 from the counter on each of its two
    turns. From the run (step: left part, head, right part; the first `0 1 a^n` is the restored list's front, the

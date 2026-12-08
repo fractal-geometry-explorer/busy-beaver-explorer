@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC: a whole conveyor step proved in Lean for lists of any length",
+ "text": "For 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC, lean/Trip.lean proves conveyor_step: from the boundary shape (the last complemented entry 1110 (110)<sup>2x+1</sup> 11 on the left, an odd front entry, any number of even entries, an odd counter) two round trips and the turn between them carry that entry across and return to the same shape, the front becoming the entry a<sup>2y+2</sup> and the counter losing two 001. The proof is an induction over the list of entries (one zig-zag per entry each way). So the conveyor keeps front odd, entries even and counter odd exactly; the left end and the hand-overs to and from the refill are not proved yet.",
+ "rests": "lean",
+ "machines": [
+  "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC"
+ ]
+}

@@ -148,6 +148,12 @@
    "where": "<code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/cutcopy.py</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Era jumps: no halt to about 10<sup>7.97&middot;10<sup>7</sup></sup> steps, if the era law holds",
+   "text": "Bursts follow the era law too (the new lead grows by 9 every 15 arrivals until it catches the old one: a burst lasts about 15&middot;log<sub>9</sub>(X<sub>old</sub>/X<sub>start</sub>) arrivals). Jumping whole eras with the closed form (lead 9<sup>e</sup>X + c(9<sup>e</sup>&minus;1)/8, other blocks x + e&middot;d) and running the real accelerated machine through each event: the block before the last runs out near 10<sup>1,511,234</sup> steps without a halt, the burst after it ends, and the last block runs out near 10<sup>79,723,261</sup> steps without a halt, the far end becoming <code>we86 8 2</code>. The next change of the far end then needs the 10<sup>86</sup> block to wear away, about 5&middot;10<sup>85</sup> arrivals later. Heuristic: the jumps assume the era law, which is checked on 20,244 era pairs but not proved.",
+   "where": "<code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/erajump.py</code>; states in <code>/mnt/project-files/item19-countdown/jumps/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Proved: if this machine halts, 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC has halted first, at the right edge of the tape, while the two were in step; so this machine can halt only after the runs split. The open part is what the list looks like once its last blocks have worn away, and whether the far end can then reach a halting shape. <b>Next step (5 December 2026).</b> Work out in closed form, from the nine rules already in Lean and DeepMind's stack reduction (PR 56), when the far end's last block wears away under the base-4 countdown, and what far end that leaves.",

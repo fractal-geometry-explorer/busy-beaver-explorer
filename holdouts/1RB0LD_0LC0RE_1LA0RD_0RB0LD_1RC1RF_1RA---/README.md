@@ -249,17 +249,83 @@ hypothesis of `long_p2_chain` (`chainShape`) and the predicted tape against the 
 (`py/blockjump/results/chain_check.txt`). The carry stops by region 31 at the latest, with at least 9 regions of the
 chain to spare.
 
-So the open case is now: **a long P2 whose +3 carries through the whole chain into the oldest unit at the left end.**
-The next step is a bound on how full the chain is in the sweep after an overflow, where long P2s happen.
+**The whole tape is one counter, and at a long P2 it is (nearly) empty (computed, not proved).** The oldest unit at
+the left end reads `001 L1 0110 L0 1101` or `0010 L0 1101`, which is the same regions again (`d0` digits, M, `d1`
+digits, X1); with it the chain covers the whole tape left of the window except its last one to four cells (`0`, `00`
+or `0010`, the left end). A carry off that end is a left-end visit, the machine's overflow. `py/chain_check.py --full`
+computes, at each of the 56 long P2s, the least number of calls at the window that would carry that far: at least
+1,472,895 (a long P2 makes 3), and growing with the run, to 4.45·10^1248 at step 6.73·10^1251. Measured against the same
+chain with every digit 0, **the counter is empty up to its last few digits at 186 of the 256 long P2s and exactly half
+full (only its top digit set) at the other 70** (`py/blockjump/results/chain_full.txt` for the first 56 and
+`chain_full_1253.txt` for all 256). That fits where long P2s happen: in the sweep right after an overflow, when the
+counter has just been reset.
+
+**The run to 2·10^1253 steps.** The accelerator stalled at 5.41·10^279 (its block cuts split the 3-cell digits on the
+right side); after the fix described in `py/blockjump/README.md` the job `…-longp2-far2` passed 2.14·10^1253 steps
+(7,837 jumps, left end at cell −4,234, 25,027 E1s, no halt; still running). Up to there it logged 652 P2 windows, 396
+short and 256 long; the head came back to every one in C, and at all 256 long P2s `chainShape` holds and the
+machine's tape after the excursion is the predicted one (`py/chain_check.py`). **Every P2 window, long or short, comes
+less than 132,000 steps after a jump end at which the left end moved out by 2 cells**, i.e. right after an overflow
+(`py/p2_timing.py`, `py/blockjump/results/p2_timing_1253.txt`; the two exceptions are P2s before the first jump, at
+steps 1,025 and 4,545). The left tape at each one is in `py/blockjump/results/p2full_6.7e1251.txt.gz`.
+
+**Anatomy of an overflow (computed, 7 December).** Started from two checkpoint tapes of the run (just before the
+overflows after steps 2.0·10^604 and 2.1·10^1253; `c/sweeptrace.c`, `c/tolongp2.c`, `c/crossings.c`), plain simulation
+shows the whole cycle:
+
+- *Counting.* The engine stays in about 200 cells (2·10^9 steps: never further left). Every excursion of the head to
+  the left of the engine's boundary cell is one call of the chain's protocol, nothing else: at 2·10^604, 3,148,497 Q0
+  calls (each a trivial D→B, then C→B going up to 256 cells deep, then a shallow C→E) in 5·10^8 steps; at 2.1·10^1253
+  the engine sits at a Q2 boundary and makes 1,563,170 Q2 calls (A→C). So between overflows the tape left of the
+  engine changes only as `chain_n` says.
+- *Overflow.* When the counter is all ones, the call runs left through the whole tape at about 2 steps a cell
+  (17,000 steps for 8,300 cells), reaches the left end and comes back right resetting every digit (`1010` → `1000`),
+  the normal return path of the digit rules; all 11 E1s of this overflow come on this way back.
+  At 2·10^604 the head then reaches the engine and finds a long P2 at once (step 27,247 after the checkpoint), with
+  the counter just reset, which is why long P2s come only after overflows and why the counter is empty there.
+- *The left end is a region too.* A Q0 call into the blank left end returns E and leaves `1 0` there
+  (`py/endcalls.py`): the overflow from a blank end is just one more absorbed call. A Q0 call into that `1 0` does
+  not keep the protocol: its C-call returns in D, with the end turned into a digit `1010` and the digits to its right
+  shifted by one cell. That return, and the Q2 call into a blank end (top region X1, returns B), are the two places
+  where the chain's protocol breaks; what the head does after such a D or B return, region by region back to the
+  engine, is the missing piece of the global statement on the left side.
+
+**The halt is real, and narrow (computed).** On the machine's own tape at that long P2 (2·10^604), with the left
+counter set by hand (`py/fullchain_halt.py`, `py/blockjump/results/fullchain_halt.txt`): with every digit 1 and the
+left end `1 0`, the first of the three calls carries to the left end and the machine **halts 25,276 steps later**;
+the same counter with a blank left end comes back without a halt, and so do the counters that need 2, 3 or 6 calls to
+overflow, with either end (3·10^6 steps each). So the halting tapes exist one change away from the run's own, and
+what keeps the run from them is only the counter's value at its long P2s.
+
+**The far end in Lean (`lean/Overflow.lean`, kernel only).** `chain_gen` is `chain_n` without the condition that the
+carry stays inside the chain: `n` calls do what `absorbC` computes to the chain and pass the rest on, in the protocol
+of its last region, to whatever tape lies beyond. At the far end: two blank cells take one Q0 call and become `1 0`
+(`end_q0`), so **a long P2 whose carry passes at most one call off a chain onto a blank end comes back to a `Good`
+configuration** (`long_p2_blank_end`). Onto `1 0` the C-call comes back in D (`end_break`), and so it does through
+any number of d0 digits 1 (`break_digits`, 12 steps a digit); **a long P2 whose left tape is `1 1 0 1`, k digits
+`1010`, `1 0` and two blank cells halts after 28 + 12k steps, for every k and every tape beyond** (`halt_one_end`).
+Axioms `propext`, `Quot.sound`, and `Classical.choice` for `long_p2_blank_end`.
+
+So the open case is now: **a long P2 whose +3 carries through the whole chain to the left end of the tape**, i.e. a
+long P2 while the left counter is within 3 of overflowing, where every one seen so far came with the counter at most
+half full. What is missing for a proof is the global part: that the tape left of every long P2 is such a chain, and
+that long P2s only come in the sweep after an overflow.
 
 ## Status
 
 Open. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
-(`lean/Rules.lean`), the event rules of the first regime for all sizes (`lean/Events.lean`), and where it can halt: exactly from `B> 1 1 1`, two steps before (`lean/HaltPred.lean`); a halt needs a long P2 window first (`lean/No111.lean`), and one whose +3 carries through the whole chain of counters to its left (`lean/LongP2.lean`, `lean/Chain.lean`). `native_decide`: 10^7
+(`lean/Rules.lean`), the event rules of the first regime for all sizes (`lean/Events.lean`), and where it can halt: exactly from `B> 1 1 1`, two steps before (`lean/HaltPred.lean`); a halt needs a long P2 window first (`lean/No111.lean`), and one whose +3 carries through the whole chain of counters to its left (`lean/LongP2.lean`, `lean/Chain.lean`); past the chain's far end a blank end absorbs one call and a `1 0` end halts (`lean/Overflow.lean`). `native_decide`: 10^7
 steps. C: no halt in 4·10^11 steps. Exact block-cycle accelerator (checked against C): no halt in 3.02·10^119 steps,
 704 near-misses, all `1 1 0` (`py/blockjump/`).
 
 ## Next steps
+
+**Global statement (7 December).** The far end is now in Lean (`lean/Overflow.lean`): onto a blank end the carry is
+harmless, onto `1 0` with digits 1 in front a long P2 halts. Left to show: that at every long P2 the tape left of the
+window is a chain (an invariant of the counting phase: the engine only makes protocol calls, `py`/`c` checks above),
+and that the carry of a long P2 never reaches a `1 0` end (in the run every long P2 comes right after an overflow,
+with the counter reset). The protocol break after a `1 0` end in the counting phase (a single call, no window) also
+needs its region rules, to follow the run through those overflows.
 
 The near-misses are now a list of 701 contexts over 209 overflows; the next thing is a rule for what the sweep after an
 overflow reads (which digit pairs `011` + junk it can meet, and with which alignment), checked against that list. The
@@ -278,7 +344,7 @@ statement about the junk, and halting asks whether a sweep ever finds `1 1 1`.
   `c/events.c` (`gcc -O2 -o events c/events.c && ./events M 31100000 65 A > EVENTS`).
 - `c/visits.c M STEPS`: the events around each left-end visit and every E1, with the tape (`py/view.py` prints them
   in the 2-cell / 3-cell notation used above: `pairs`, `rtrip`).
-- `py/longp2.py` writes `lean/LongP2Rules.lean` (the 44 long-P2 rules and `p2Shape`); `py/longp2_levels.py FILE` checks the level-chain law at every long P2 of a full-context log. `py/chain.py` writes `lean/ChainRules.lean` (the region call rules); `py/chain_check.py FILE` checks `chainShape` of `lean/Chain.lean` at every long P2 of such a log.
+- `py/longp2.py` writes `lean/LongP2Rules.lean` (the 44 long-P2 rules and `p2Shape`); `py/longp2_levels.py FILE` checks the level-chain law at every long P2 of a full-context log. `py/chain.py` writes `lean/ChainRules.lean` (the region call rules); `py/chain_check.py [--full] FILE` checks `chainShape` of `lean/Chain.lean` at every long P2 of such a log (with `--full`: how far the chain is from overflowing at the left end).
 - `c/w111kinds.c STEPS`: every `1 1 1` window by kind; `c/p2.c STEPS`: every P2 window and how the head comes back;
   `py/blockjump/lrjob111.py`: the accelerator as a `longrun` job with the P2 logger.
 - `py/blockjump/run.py TMAX LOG [START]`: the block-cycle accelerator (a `J` line per jump, a `T` line with the

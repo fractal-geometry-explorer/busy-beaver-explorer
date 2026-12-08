@@ -8,11 +8,12 @@
  "home": "../index.html",
  "source": "holdouts/1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 3 December 2026 an outside Rocq proof settled it: it never halts. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 8 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator finds none in 1.9·10<sup>11</sup>, and an exact accelerated simulation (counter jumps, spot-checked against plain simulation) finds none in 1.69·10<sup>34</sup>.",
+  "<b>Decided by an outside Rocq proof: it never halts.</b> <a href=\"https://github.com/ccz181078/busycoq/pull/134\">Busycoq pull request 134</a> (Alex Havrilla, 3 December 2026; open, not merged) contains <code>verify/M_1RB1LE_1RC1LD_1RD0LF_0LA0RD_HHH1LB_0LD1LF.v</code>, whose theorem <code>nonhalt : ~ halts tm c0</code> we compiled on 8 December 2026 with Coq 8.20.1 on busycoq's BB6 branch (69c20cb): 1015 s, <code>Print Assumptions</code> says closed under the global context, and <code>tm</code> is this machine. The proof writes the tape, at the start of each sweep cycle (an 'era'), as a list of three fixed words (V, K and Q), checks by computation that an executable step function sends each such list to the next one exactly as the machine does, and proves for every list a checkable invariant (<code>good199B</code>) that the step function preserves and that keeps a next era defined. The run from blank tape reaches such a list after a short checked start, so the machine never halts. The same engine (about 28,000 lines) is used for all four machines Alex Havrilla submitted on 3 December (pull requests 132 to 135). It is their proof, not one written in this repository; everything else on this page is what this repository found on its own.",
+  "<b>From this repository's own work alone, the question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator finds none in 1.9·10<sup>11</sup>, and an exact accelerated simulation (counter jumps, spot-checked against plain simulation) finds none in 1.69·10<sup>34</sup>.",
   "<b>Mechanism found, rule of the top level observed but not proved.</b> Lean proves that it halts exactly when the run reaches F reading 0 or B reading 1 with 0, 1, 0 on its left, and that two other holdouts are this machine in disguise. The run is two counters on the two sides of a small engine, both adding 1 at every count: a binary counter on the left that is wiped and restarted one digit longer when it fills (epochs), and a counter on the right that is never reset. When the right one fills first (a stretch boundary) its carry rewrites the middle of the tape. The 20 boundaries up to 1.69·10<sup>34</sup> steps are logged: the carry either extends the right counter, shortens the run of 1s next to it by six cells, removes a used-up run, or, when nothing is left there, cuts the low digits off the left counter, so that the next epoch starts shorter (n = 109 → 97, 184 → 175, 217 → 208, 235 → 226, 247 → 235). Which one happens depends on what lies next to Z, but the exact rule, a map between boundaries, is not yet written down."
  ],
  "claims": [
@@ -63,6 +64,36 @@
    "title": "What a halt has to look like",
    "text": "The machine halts from blank tape iff its run reaches F reading a 0, or B reading a 1, with the cells 0, 1, 0 to the left of the head (nearest first); the halt (E0) follows four steps later. Reason: E is entered only from A1, A only from D0, and D moving right always has the wrong cell on its left (C, entered only by B0 = 1RC, always has a 1 on its left), so the chain D0, A1, E0 must start with D moving left onto 0, 1, 0. Proved by an invariant and a check of every state and seven-cell neighbourhood.",
    "where": "<code>halts_iff</code>, <code>1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF</code>/<code>lean/Halt.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The carry into the left counter moves whole digits",
+   "text": "Each count ends with F walking left over a run of 1s (the cells next to the engine, then the trailing 111 digits of L), turning at the first 0 and sending D back right. For every length of that run: if the 0 is the last cell of a 000 digit, the carry takes exactly 2n+7 steps for a run of n+1 ones, writes that digit as 111, turns every 1 of the run into 0, and reads nothing beyond the 000 digit (<code>carry</code>). In digits (<code>carry_blocks</code>): c cells next to the engine and k digits 111, then 000, become c+1 cells of 0, k digits 000 and 111. So an increment of L reads and writes only whole 3-cell digits, and the one time F reads 0 in it the two cells to its left are 0, 0, never the halting pattern 0, 1, 0. Not yet proved: that every count reaches L only through this pass, and what the boundaries write.",
+   "where": "<code>carry</code>, <code>carry_blocks</code>, <code>lean/Carry.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A carry through the right counter's words",
+   "text": "Z's words, left to right, are 1011 = 0, 1101 = 1, 1010 = 2, 1100 = 3. When D arrives at a run of words with a 1 just left of it, for any number j of words equal to 3 followed by a word with value v &lt; 3: D crosses the 3s leaving 0111 in each (6 steps a word), adds 1 to the word v (7 steps, 15 for v = 1), and F walks back left writing each 0111 as 1011 = 0 (10 steps a word), ending in F on the 1 left of Z, in 16j + 7 or 16j + 15 steps (<code>zcarry</code>). Every F reading 0 on the way has a 1 next to it on the left, so this part of a count cannot start a halt either. Not yet covered: Z's single-cell bits, the untouched cells between digits, and the carry out of the last word (the boundaries).",
+   "where": "<code>zcarry</code>, <code>lean/Carry.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The extension boundary, for any length of Z",
+   "text": "At the right end of the tape Z's top words are followed by one cell holding 1 and then blank tape. When all j+1 words there are 3, the carry runs off the top: all words become 0 and the end 1 becomes 0 1011, in 16j + 49 steps, for every j (<code>zext</code>). This is the extension boundary as a rule with Z's length as a variable. All six extensions to 1.69·10<sup>34</sup> (n = 64, 124, 202, 244, 283, 325) start from this shape: the cells past Z's lowest unchanged digit are (1100)<sup>k</sup> 1 with every word 3. In it F reads 0 only with a 1 next to it on the left.",
+   "where": "<code>zext</code>, <code>lean/Carry.lean</code>; shapes: <code>py/jumper/jumper.py</code> with <code>JUMPS=</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The overflow with a blank end and the pass back",
+   "text": "When Z's top words are followed by blank tape, the carry turns all k words 1100 into 0111 and D walks back over them in 4 steps a word (<code>zwrap</code>, 10k steps). The walk stops either on <code>0 0</code> (<code>astop</code>, 6 steps) or on <code>1111 0 11</code> (<code>dstop</code>, 23 steps), and then F walks left and moves every single 0 between runs of 1s one cell right, for any number of runs of any lengths (<code>shift_pass</code>). On all 8 such boundaries to 1.69·10<sup>34</sup> these pieces put the head where and when the machine does. The gap 111101 and the bit after it act as one binary digit of Z (<code>gcross</code>, <code>ginc</code>).",
+   "where": "<code>lean/Carry.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Whole stretches of the late regime, for any lengths",
+   "text": "From n = 253 on, every logged state at an epoch end has the shape: L as m whole 000/111 digits, one blank cell, the engine cell B and B+1 blank, then Z's base-4 words, lowest word odd. On that shape one count adds 1 to L and 2 to Z (<code>count1</code>, <code>count2</code>, from the carry lemmas), and <code>stretch</code> jumps n counts at once for any m, k, x, z with no overflow on the way: L = x, Z = z becomes L = x + n, Z = z + 2n. So between boundaries the late regime is proved, not simulated.",
+   "where": "<code>stretch</code>, <code>lean/Count.lean</code>"
   },
   {
    "level": "kernel",
@@ -126,6 +157,12 @@
   },
   {
    "level": "heuristic",
+   "title": "The halting pattern near the boundaries, to 1.69·10<sup>34</sup> steps",
+   "text": "In every stretch that the accelerated run simulates directly (all epoch starts and ends, all 20 boundaries and the 2,000 counts before each jump) to 1.69·10<sup>34</sup> steps, the three cells left of the head when F reads 0 or B reads 1 (nearest first) are 000, 001 or 111, with exceptions only in the epochs that hold a boundary: F 110 once in each epoch where Z is extended (n = 64, 124, 202, 244, 283, and once at n = 28); B 011 (10 to 66 times) at every other boundary; and F 011 (1 to 6 times) only at boundaries that rewrite the middle or cut L (n = 67, 109, 127, 184, 217, 235, 247, 253, 286, 301). The halting pattern 010 never occurs. In every F 011 to 10<sup>24</sup> the cells left of the head end in <code>111 0</code>: a 3-cell digit 111 and a separator, so a 0 in the third cell would need a digit that is not 000 or 111 next to the engine. The same holds when L's value at the boundary is changed: from the state just before each of the 22 overflows of Z (20 boundaries; two are reached in steps), L's low 10 digits were set to each of the 1,024 values and 2·10<sup>7</sup> steps run (each boundary rewrite takes under 10<sup>7</sup>). None of the 22,528 runs halts or shows 010; their patterns are the same as in the real run. This covers the 7 digits a cut moves, but not a proof: in those steps the head reaches 12 to 24 digits into L (ordinary carries), so the runs are not every case of what the head reads.",
+   "where": "<code>SEGNEAR=/tmp/segnear</code> (<code>c/segnear.c</code>) with <code>py/jumper/jumper.py</code>, <code>py/nearmiss_1.7e34.txt</code>, <code>py/jumper/vary.py</code>, <code>py/boundary_variants_1.7e34.txt</code>"
+  },
+  {
+   "level": "heuristic",
    "title": "The tape: binary counters in 3-cell digits, unary registers in the middle",
    "text": "At a typical moment the left part is a list of binary numbers written with digits 000 and 111, each section starting with a 111 and separated from the next by a single 0; the sections are incremented like the digits of one mixed-radix counter (the rightmost section, next to where the head works, changes every ~850 steps, the leftmost once per count of the epoch). To their right sit long runs of 1s separated by single 0s (e.g. 1^13, 1^18, 1^22), which change only at the stretch boundaries (1^22 became 1^16, then 1^10), and the right counter Z (above). So the run is two counters racing, with the runs of 1s in the middle as slow digits above Z; the tracker's name for the class is \"shift-overflow counter\". What happens when a middle run is used up is listed boundary by boundary in the claim above.",
    "where": "<code>tmrun ... every</code>, snapshots"
@@ -144,8 +181,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. Halting needs the pattern 0, 1, 0 left of a leftward D (proved). Inside a stretch the left part holds only 3-cell digits and single 0 separators, so the pattern can only come from a boundary, where the carry moves material between the middle and L. All 20 boundaries to 1.69·10<sup>34</sup> steps are now simulated directly and none halts. Five times the carry cut 7 digits of L into middle material, and those digits are L's current low bits, so what the middle holds next depends on the value of L at the cut: the map between boundaries mixes the two counters' values, not only their lengths. <b>Next step (7 December 2026).</b> Write the boundary types above as a map on (n, the middle material, Z's layout and value) and check it against the log; then follow the map instead of the machine, and test whether a cut can ever leave 0 1 0 left of a leftward D.",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it never halts (see the verdict). From this repository's own work: halting needs the pattern 0, 1, 0 left of a leftward D (proved). Inside a stretch the left part holds only 3-cell digits and single 0 separators, so the pattern can only come from a boundary, where the carry moves material between the middle and L. All 20 boundaries to 1.69·10<sup>34</sup> steps are now simulated directly and none halts. Five times the carry cut 7 digits of L into middle material, and those digits are L's current low bits, so what the middle holds next depends on the value of L at the cut: the map between boundaries mixes the two counters' values, not only their lengths. <b>Next step (7 December 2026).</b> Write the boundary types above as a map on (n, the middle material, Z's layout and value) and check it against the log; then follow the map instead of the machine, and test whether a cut can ever leave 0 1 0 left of a leftward D.",
    "where": ""
   },
   {
@@ -166,7 +203,7 @@
   "cd holdouts/1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF/py/jumper && SEG=/tmp/seg python3 jumper.py start.json 1e34 /tmp/boundaries.txt"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
     "level": "heuristic",
@@ -282,6 +319,7 @@
   ]
  },
  "family": "One machine and its shadow, 3-cell binary counters (G12 family 3a)",
- "summary": "Family 3a: T, its shadow M1 and M3 (T started in B) are one machine (Lean); two counters race on the two sides of an engine: a left binary counter restarted one digit longer when full, and a right counter (base 4 and bits) that is never reset and whose overflow eats into unary runs in the middle; next overflow predicted and confirmed at 1.83e11; exact accelerated run to 1.69e34 logs 20 boundaries (extend Z, shorten a run by 6, drop a run, or cut L's low digits); halts iff F0/B1 meets 0 1 0 (Lean); open.",
- "decision": "open"
+ "summary": "Family 3a: T, its shadow M1 and M3 (T started in B) are one machine (Lean); two counters race on the two sides of an engine: a left binary counter restarted one digit longer when full, and a right counter (base 4 and bits) that is never reset and whose overflow eats into unary runs in the middle; next overflow predicted and confirmed at 1.83e11; exact accelerated run to 1.69e34 logs 20 boundaries (extend Z, shorten a run by 6, drop a run, or cut L's low digits); halts iff F0/B1 meets 0 1 0 (Lean); open. Decided outside: busycoq PR 134 (Rocq, compiled here) proves it never halts.",
+ "decision": "nonhalting",
+ "decision_level": "outside"
 }

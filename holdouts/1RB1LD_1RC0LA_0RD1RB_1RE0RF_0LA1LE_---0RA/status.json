@@ -58,9 +58,15 @@
    "where": "<code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code>"
   },
   {
+   "level": "kernel",
+   "title": "The travelling rewrite of a level, for every level and length",
+   "text": "For every j and c: A going left over c blocks <code>1^(6j+1) 00</code> (with <code>10</code> next to the head) rewrites each as the unit <code>110 (10)^(3j)</code>, of the same length, and C going right over c such units (with a <code>1</code> behind the head) rewrites each back as a block, written <code>00 1^(6j+1)</code> from the left. One block is a symbolic rule (30j+5 and 6j+7 steps); a level follows by induction on c. Checked by Lean's kernel. The turns at the two ends of a cycle (at the reservoir, and inside a higher level, where the head turns at a different place each cycle) are not proved yet.",
+   "where": "<code>crossA</code>, <code>crossC</code>, <code>lean/Levels.lean</code>; <code>block_A</code>, <code>block_C</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)"
+  },
+  {
    "level": "heuristic",
    "title": "The halving map (observed)",
-   "text": "The tape is a reservoir of 1-blocks, then levels of blocks 1<sup>6j+1</sup> 00, each level headed by a block of 6j&minus;1. The head reaches the right end only at phase changes. There the new count on level j+1 is half the old count on level j, within &minus;3 and +1 on levels 2 to 6 at all 41 phase changes from 2.4&middot;10<sup>6</sup> to 1.67&middot;10<sup>10</sup> steps; level 1 takes half of level 0 within 6, and the new level 0 is between 1.6 and 2.94 times the old level 1 (2.4 to 2.7 at most changes). Two phases multiply the counts by about 1.25. Not proved, no decision.",
+   "text": "The tape is a reservoir of 1-blocks, then levels of blocks 1<sup>6j+1</sup> 00, each level headed by a block of 6j&minus;1. The head reaches the right end only at phase changes. There the new count on level j+1 is half the old count on level j, within &minus;3 and +1 on levels 2 to 6 at all 41 phase changes from 2.4&middot;10<sup>6</sup> to 1.67&middot;10<sup>10</sup> steps; level 1 takes half of level 0 within 6, and the new level 0 is between 1.6 and 2.94 times the old level 1 (2.4 to 2.7 at most changes). Two phases multiply the counts by about 1.25. Where the first halving comes from can be seen in the run: between phase changes the head works in cycles of about 6,000 steps (near 6.5&middot;10<sup>6</sup> steps), and each cycle takes two blocks from the reservoir and adds one block of 7 to level 1 (from 6.50&middot;10<sup>6</sup> to 6.59&middot;10<sup>6</sup> steps the reservoir went from 193 to 155 blocks and level 1 from 26 to 45 blocks). Inside a cycle the head bounces between the reservoir and a point inside a higher level that moves from cycle to cycle, rewriting the levels it crosses (the kernel claim above). Not proved, no decision.",
    "where": "<code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/levels.py</code>"
   },
   {

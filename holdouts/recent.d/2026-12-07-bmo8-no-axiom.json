@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA (BMO problem 8): the round map proved from the machine, no axiom",
+ "text": "lean/RoundsTM.lean proves that the machine halts from blank tape if and only if the orbit of the round map (x, c) -> (3x+3, c-2x+2), (x-h-2, 3h+5), (x-h-2, 3h+8), stopping at c = 2x-2 or 2x-1, from (4, 11) stops. It uses 14 kernel-checked tape lemmas and no cited axiom, so a halt found by the round-map hunt (2.4e12 rounds so far, no halt) would be a halt of the machine.",
+ "rests": "lean",
+ "machines": [
+  "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA"
+ ]
+}

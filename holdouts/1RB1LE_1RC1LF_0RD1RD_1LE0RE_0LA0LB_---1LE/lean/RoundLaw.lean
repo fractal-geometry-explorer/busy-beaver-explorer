@@ -212,13 +212,13 @@ theorem scan_law : ∀ (x y : List Nat), (∀ r ∈ x, 0 < r) → scanF x = some
         exact ⟨_, h1⟩
 
 /-- **The round law.** From a left-end visit whose runs (all at least 1) include an odd run, the machine reaches
-the left-end visit `lv (2 :: y)`, `y = scanF x`, without halting. -/
+the left-end visit `lv (2 :: y)`, `y = scanF x`, without halting (in at least one step). -/
 theorem round_law (x y : List Nat) (hpos : ∀ r ∈ x, 0 < r) (hy : scanF x = some y) :
-    ∃ n, steps n (lv x) = some (lv (2 :: y)) := by
+    ∃ n, steps (n + 1) (lv x) = some (lv (2 :: y)) := by
   have h0 : steps 3 (lv x) = some ⟨cons true (cons true blank), runs x, .C⟩ := rfl
   obtain ⟨n1, h1⟩ := scan_law x y hpos hy (cons true (cons true blank))
   have h2 : steps 3 ⟨cons true (cons true blank), cons true (runs y), .E⟩ = some (lv (2 :: y)) := rfl
-  exact ⟨_, steps_seq trans h0 (steps_seq trans h1 h2)⟩
+  exact ⟨n1 + 5, steps_congr trans (a := 3 + (n1 + 3)) (by omega) (steps_seq trans h0 (steps_seq trans h1 h2))⟩
 
 /-- The left side after the forward pass over the runs `x` (all even), the first run nearest the head. -/
 def imgL : List Nat → Tape → Tape
@@ -250,9 +250,9 @@ theorem overflow_start : ∀ (x : List Nat), (∀ r ∈ x, 0 < r ∧ r % 2 = 0) 
 
 /-- From a left-end visit whose runs are all even, the head reaches the blank right of the tape in state C. -/
 theorem overflow_reached (x : List Nat) (hpos : ∀ r ∈ x, 0 < r ∧ r % 2 = 0) :
-    ∃ n, steps n (lv x) = some ⟨imgL x (cons true (cons true blank)), blank, .C⟩ := by
+    ∃ n, steps (n + 1) (lv x) = some ⟨imgL x (cons true (cons true blank)), blank, .C⟩ := by
   have h0 : steps 3 (lv x) = some ⟨cons true (cons true blank), runs x, .C⟩ := rfl
   obtain ⟨n1, h1⟩ := overflow_start x hpos (cons true (cons true blank))
-  exact ⟨_, steps_seq trans h0 h1⟩
+  exact ⟨n1 + 2, steps_congr trans (a := 3 + n1) (by omega) (steps_seq trans h0 h1)⟩
 
 end H99198

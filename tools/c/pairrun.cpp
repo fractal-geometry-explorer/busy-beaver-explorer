@@ -108,7 +108,13 @@ static bool at_end(const Sim &s) {
 }
 // one macro step (or rule application); returns true at the first macro step of an end visit
 static bool step1(Sim &s, bool &wasend) {
-    s.run(s.nmacro + 1);
+    // a macro step or rule application changes each stack by at most W runs, so while both stacks hold more runs
+    // than that many steps can remove, a batch of macro steps cannot reach a blank end (and run() has less overhead)
+    size_t nb = s.L.size() < s.R.size() ? s.L.size() : s.R.size();
+    uint64_t b = nb > (size_t)(2 * W + 4) ? (nb - 2 * W - 4) / (W + 1) : 1;
+    if (b < 1) b = 1; if (b > 4096) b = 4096;
+    if (wasend) b = 1;
+    s.run(s.nmacro + b);
     bool e = at_end(s); bool r = e && !wasend; wasend = e; return r;
 }
 
@@ -203,9 +209,10 @@ int main(int argc, char **argv) {
             say("resumed: events %llu checks %llu short steps %s long steps %s\n", nev, nchk, dec(S.steps).c_str(), dec(L.steps).c_str());
         }
     }
-    if (checkonly) {   // longrun --verify: the checkpoint loads, and both runs are at an end visit in one state
+    if (checkonly) {   // longrun --verify: the checkpoint loads and both runs are live (the long run waits at the
+                       // last comparison while the short one runs on, so their states need not agree)
         if (!resumed) return ck ? 0 : 2;   // nothing to check (fresh start)
-        bool ok = S.live() && L.live() && S.base_state() == L.base_state() && S.K == K && L.K == K;
+        bool ok = S.live() && L.live() && S.K == K && L.K == K && !(L.steps < U256::of((i128)lastextra));
         printf("checkpoint %s\n", ok ? "ok" : "BAD"); return ok ? 0 : 2;
     }
     if (!resumed) {

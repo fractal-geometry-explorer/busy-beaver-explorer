@@ -122,7 +122,44 @@ D with one, so the first block of N's side fails on the fifth visit at every hub
 
 - (Done: the middle is the stage layout.) (Done 7 December: the stage law in Lean for this table.)
 - `StageChanges` (`lean/StageReduction.lean`): every change of stage returns to the stage layout. The sibling's
-  `StageTrans.lean` (34 `change_*` theorems) is the place to start.
+  `StageTrans.lean` (34 `change_*` theorems) is the place to start, but its rule does not carry over as it stands
+  (next paragraph).
+
+**The change of stage is not the sibling's (7 December 2026).** `py/mstagechange.py check 60` runs the family's
+checker (`stage_change.py`: the return in C rewrites items 1 to R as the phases of the chain law say) on this machine:
+of the 51 changes of stage with Z empty that the rule covers in 60 stages, 29 match it cell by cell and **22 differ**
+(the sibling: 116 of 116 match); 235 are set apart at an empty word, 4 with no item after item 0, 2 where the head
+goes past R (`stagerun/mstagechange_60.txt`). `py/mstagechange.py diffs 40` shows why
+(`stagerun/mstagechange_d1_40.txt`): in every change that differs, D reads a 1 on the right of the event cell during
+the return, at the `01` cell of an item (offsets 23, 27, 37, 33, 85, 89, 241: each the `01` of item 0, 1 or 3).
+That is the one transition where the two tables part: here D1 = `1RB` (mirrored and renamed), in the sibling D1 =
+`1LF` and then F0 = `1LE`. D1 also fires in most changes that match, but on the left words (negative offsets) or
+in item 0, which the rule does not compare. So the change of stage of this machine needs its own rule for the
+return in C at an `01` that D reads as 1; the stage law inside a stage does not use D1 and is unaffected.
+
+**Most changes are returns, and a return is the event with the overflow dropped (7 December 2026, trusted).** In
+the follower's words a carry out of R is followed either by a *return* (the next reading in the layout is at the same
+event cell: 2,132 of them in 357 stages) or by a new event cell (a stage). `py/mreturns.py 12` lists every carry out
+and what follows it (`stagerun/mreturns_12.txt`). After a return the event cell, the alignment of every item and
+the widths stay; the left words get one increment (`linc`); and the words of the chain are what one more event of the
+chain law gives when the carry out of R is simply lost (`drop_event` in `py/mreturn_rule.py`: Z empty, a unit into
+item 0, three increments of Q per unit, three of P per wrap of Q, a unit into the next item per wrap of P, nothing
+past the last item). The D1 step at an `01` is what turns the return in C back into this. In 60 stages
+(`stagerun/mreturn_rule_60.txt`): of 233 returns, 216 read exactly as predicted in every item but the last (the
+others read the same tape with two items merged across an empty P), the left words are `linc` of the old ones in
+232, and the cells agree with the prediction up to the last item in 134; in the other 98 they differ only in the P
+word just before the last item, where the dropped carry turns back. Open: the rule for the last two items of a
+return, and for the 61 changes to a new event cell (there no item reads as predicted).
+
+**Where the return turns back (trusted).** `py/mreturn_rule.py` also reruns each return from the carry out and finds
+the first cell right of the event cell where D reads a 1 (`stagerun/mreturn_rule_d1_40.txt`, 40 stages, 150
+returns). In all 137 returns that have one, every cell left of it is exactly what the drop law gives; 13 returns have
+none. That cell is always at a block of the chain: the `01` of an item whose phase has b ≥ 2 (82 times; b = 1 twice),
+or the cell before the `11` of an item whose previous item has b ≥ 2 (51; b = 1 once), most often near the end of the
+chain. Right of it the tape is rewritten differently: the item's `11` becomes `10 01` and the rest moves 2 cells
+right (P words of ones are cleared on the way), which the family's C-wave rule does not describe (it applies in 6 of
+these returns and matches in 5). So the open part of a return is the stretch right of the first D1; left of it the
+proved chain law (with the carry dropped) is the whole story.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 

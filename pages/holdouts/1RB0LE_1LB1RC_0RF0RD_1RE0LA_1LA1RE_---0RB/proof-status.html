@@ -216,7 +216,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Halting needs a small odd part, and the run never makes one</h3>
-        <p>For random odd u of b bits, the chance of halting within a few levels falls about 5.5% per bit (P(h &le; 1) = 0.038 at 20 bits, 0.0029 at 64, 0.0002 at 128). In the real run, odd parts of at most 40 bits occur only in rounds 3 to 31, four of them one level short of a halt (u = 3, 8173, 163638077, 18459511). After that, the smallest odd part met in a round stays within 189 bits of n (median 3 bits below, over 5,793 rounds up to n of 917,352 bits), while a halt needs an odd part of 1. A bound on this dip would be a proof; it is only measured.</p>
+        <p>For random odd u of b bits, the chance of halting within a few levels falls about 5.5% per bit (P(h &le; 1) = 0.038 at 20 bits, 0.0029 at 64, 0.0002 at 128). In the real run, odd parts of at most 40 bits occur only in rounds 3 to 31, four of them one level short of a halt (u = 3, 8173, 163638077, 18459511). After that, the smallest odd part met in a round stays within 189 bits of n (median 3 bits below, over 5,793 rounds up to n of 917,352 bits; the deepest round, 5,794, with 56 million calls, dips only 33 bits), while a halt needs an odd part of 1. A bound on this dip would be a proof; it is only measured.</p>
         <p class="where"><code>py/hdepth.py sample</code>, <code>py/hdepth.py orbit</code>, <code>c/gdip.c</code></p>
       </div>
     </div>

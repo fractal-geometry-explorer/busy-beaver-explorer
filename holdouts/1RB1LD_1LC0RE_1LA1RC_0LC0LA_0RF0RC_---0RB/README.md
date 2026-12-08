@@ -11,6 +11,12 @@ bbchallenge id 97431. One of the six-state holdouts whose halting from blank tap
 | E | 0RF | 0RC |
 | F | --- | 0RB |
 
+
+## Decided upstream (3 December 2026): halts
+
+[busycoq pull request 136](https://github.com/ccz181078/busycoq/pull/136) (Alex Havrilla, open) proves `halt : halts tm c0`.
+Compiled here on 8 December 2026 (Coq 8.20.1, BB6 69c20cb, 131 s, closed under the global context). The proof keeps the tape as a left counter and a list of 2-bit blocks and proves exact arithmetic rules for the counter's bounces (case analysis on the counter modulo 32); a checked run of 400 checkpoints in this accelerated form then reaches the halting configuration.
+
 ## What it does
 
 Each time the head reaches a new cell at the left end in state A followed by `1 0`, the tape reads
@@ -46,11 +52,16 @@ both counters are passive and all the information is in the window.
 
 **Deep run (7 December 2026).** `tools/py/chain2/chain2.py` (exact; the side it memoises by region must be the left,
 so it runs the mirror image `1LB1RD_1RC0LE_1RA1LC_0RC0RA_0LF0LC_---0LB`, with a core of 4 + 1 + 12 cells) agrees with
-plain C simulation at all 16 compared points to 4·10^8 steps and ran without a halt to **2.3·10^16 steps** in a few
-minutes; it then slows down (one event of the late epoch takes more memory than the run allows). It rebuilt its cut
-(the window had moved) at steps 154,423, 25,426,637,239 (the restructure seen in the C run between 2.5·10^10 and
-3.1·10^10), 176,556,900,589, 27,453,650,590,591, 73,058,858,858,769 and 3,726,505,035,370,554; the tape is 64, 110,
-170, 183, 219, 226 and 258 cells long at those moments.
+plain C simulation at all compared points (16 to 4·10^8 steps, 10 more to 3·10^8 after the later changes). The first
+version stopped near 2.3·10^16 steps; with words that repeat one block stored as powers, the left tables keyed by the
+core's right-edge answers and the replays reusing the tables (7 December, later the same day) it ran without a halt to
+**2.9·10^38 steps** (about 20 minutes), and by the evening to **9.9·10^49 steps** and by the night to **1.8·10^61 steps** (tape 1010 cells at 4.7·10^60; the run continues as the longrun job `1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB-chain2-deep-v3`). It re-cut
+the tape (the window had moved) at steps 154,423, 25,426,637,239 (the restructure seen in the C run), 1.77·10^11,
+2.75·10^13, 7.31·10^13, 3.73·10^15, 9.38·10^16, 9.20·10^18, 1.15·10^20, 1.81·10^21, 1.51·10^23, 2.03·10^23,
+7.17·10^23, 3.03·10^25, 3.78·10^27, 1.65·10^28, 1.80·10^30, 2.89·10^38, then about once per factor 10 to 100 up to 9.96·10^49 (1.59·10^39, 1.71·10^40, 1.68·10^43, 4.21·10^44,
+7.33·10^45, 1.11·10^47, 1.63·10^48, 2.56·10^49, 9.96·10^49); the tape is 64, 110, 170, 183, 219, 226,
+258, 278, 313, 330, 350, 383, 387, 397, 425, 457, 470, 502 and 642 cells long at the first of those moments and 833 at 9.96·10^49 (20 cells more per re-cut since 10^40), so it grows roughly
+like the logarithm of the step count.
 
 ## What is established
 
@@ -61,7 +72,7 @@ everything written (`halt_at_edge`, `halts_iff_edge`, `lean/Edge.lean`, from the
 
 **Proved in Lean with `native_decide`**: no halt in 10^7 steps (`blank_runs_native`).
 
-**Computed** (Python, `tools/py/chain2`, exact, checked against C to 4·10^8 steps): no halt in 2.3·10^16 steps.
+**Computed** (Python, `tools/py/chain2`, exact, checked against C to 4·10^8 steps): no halt in 1.8·10^61 steps.
 
 **Computed** (trusted C): no halt in 10^11 steps (`tools/c/tmrun.c`; 178 cells, 162 left and 16 right of the start,
 90 ones). All 48 overflow moments from step 373 on have the shape above.
@@ -81,7 +92,7 @@ right edge; `native_decide` gives no halt in 10^7 steps. No macro law is proved.
 
 ## How far it was run
 
-Exact accelerated run (`tools/py/chain2/chain2.py` on the mirror image): 2.3·10^16 steps, no halt.
+Exact accelerated run (`tools/py/chain2/chain2.py` on the mirror image): 1.8·10^61 steps, no halt.
 
 Direct C simulation to 10^11 steps (m = 29 at step 66,670,838,854). No accelerated run: the change of W per overflow
 is known only by simulating the overflow.

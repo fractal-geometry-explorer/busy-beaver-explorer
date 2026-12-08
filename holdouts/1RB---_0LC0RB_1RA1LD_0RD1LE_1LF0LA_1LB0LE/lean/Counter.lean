@@ -100,15 +100,22 @@ theorem not_halts_of_counter_lemmaK (h : CounterLemmaK) : ¬ HaltsFromBlank :=
 
 The window-avoidance analysis found that no one-epoch property tried so far is closed: unusual counters leave the
 real shape for an epoch or two and come back. The candidate that survives all tests (adversarial hill climbs
-included) is checked over two epochs. The counter is pure, starts with `Pre`, has total excess 17, and `S` of all
-tokens but the last 17 is at most `C`; the top 17 tokens are arbitrary. -/
+included) is checked over two epochs. The counter is pure, starts with `Pre`, has total excess 17 with every prefix
+at most 17, and `S` of all tokens but the last 17 is at most `C`; the top 17 tokens are otherwise arbitrary. -/
 
 def excessT : List Tok → Int
   | [] => 0
   | t :: w => t.weight + excessT w
 
+/-- Every prefix (the empty one and the whole word included) has excess at most `k` (`e` is the excess so far). -/
+def maxOK (k e : Int) : List Tok → Bool
+  | [] => decide (e ≤ k)
+  | t :: w => decide (e ≤ k) && maxOK k (e + t.weight) w
+
+/-- The bound on every prefix's excess is needed: without it, a doubler in the top lets the excess reach 18 inside
+the top, and the widget then needs 794,890 visits for `Pre ++ aaaaaaaaaaaaaDaaDD ++ aaaaaaabDabbbbbbD`. -/
 def invC (C : Nat) (w : List Tok) : Bool :=
-  Pre.isPrefixOf w && excessT w == 17 && sOK C (w.take (w.length - 17))
+  Pre.isPrefixOf w && excessT w == 17 && sOK C (w.take (w.length - 17)) && maxOK 17 0 w
 
 def InvC (C : Nat) (B : Tape) : Prop := ∃ w : List Tok, invC C w = true ∧ B = app (enc w) blank
 
@@ -118,7 +125,8 @@ theorem inv_B12C : InvC 2000 (app B12 blank) := by
   rw [this, ← app_app]
   simp only [app_cons, app_nil, cons_false_blank]
 
-/-- Open: `InvC 2000` comes back after two epochs (tested; worst `S` after two epochs 204). -/
+/-- Open: `InvC 2000` comes back after two epochs (tested; worst `S` after two epochs 78; slowest widget crossing
+found 206,090 visits of 253,952). -/
 def CounterLemma2 : Prop := ∀ B, InvC 2000 B → ∃ B', EpochN 2 B B' ∧ InvC 2000 B'
 
 theorem not_halts_of_counter_lemma2 (h : CounterLemma2) : ¬ HaltsFromBlank :=

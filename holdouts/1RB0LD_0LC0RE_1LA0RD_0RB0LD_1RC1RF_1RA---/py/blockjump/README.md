@@ -57,3 +57,29 @@ python3 run.py 1e300 log.txt results/tape_3.02e119.txt     # continue from the e
 
 A copy that takes any machine as a parameter, and its run on all open holdouts, is in `tools/py/blockjump/`
 (`SWEEP.md` there).
+
+## The wall at 5.41·10^279 and its fix (7 December)
+
+From step 5.41·10^279 on the run made no progress: every jump covered 1.7·10^7 to 5·10^8 steps. The cause was the
+block cutting on the right side, which by then is a long run of 3-cell base-3 digits: the cut widths learnt from the
+direct stretch (10 and 11 cells) split digits, so every level's returns failed and its width was searched again from
+6 to 48 cells, each try simulated up to 30,000 inputs, and the work budget ran out after a dozen levels. Three changes
+in `sideacc.py` and `run.py`, none of which touches what a jump computes (every block is still simulated exactly and
+every assumption checked):
+
+- once the search has found a width that works, the next search tries that width first, and every search stops at
+  the first width with no failure (the predefined widths stay the default for each level: forcing the found width on
+  all later levels broke the left side at 8.2·10^475, a loop inside a block at level 134);
+- the work budget per jump is 4·10^7 block steps (was 4·10^6);
+- a side may have up to 4,000 levels (was 400; the tape is about 9,500 cells by 10^467);
+- the jump target may grow past 10^300 calls (`escalate`), and step counts past 10^308 are printed without floats
+  (`sci`).
+
+With them, on the stalled tape a jump of 4.3·10^279 steps costs 150,000 block steps instead of exceeding 4 million.
+Checked against plain C simulation (`../../c/tapeat.c`) at all 14 jump ends of the run from blank tape up to step
+292,731,167,026: identical tapes, states and head positions (with the revised search the 14th jump ends 9 steps
+earlier than with the first fix; C agrees with both).
+
+The job `…-longp2-far2` went on from 5.41·10^279 with this version and passed 2.14·10^1253 steps (7,837 jumps, left end
+at cell −4,234, right end at 20,703, 25,027 E1s, no halt) with jumps of up to 1.6·10^1253 steps; it is still running. `lrjob111full.py` is the longrun job that logs the whole left tape at every long P2
+(jobs `…-longp2-fullctx` to 5.41·10^279 and `…-longp2-far2` from there on).

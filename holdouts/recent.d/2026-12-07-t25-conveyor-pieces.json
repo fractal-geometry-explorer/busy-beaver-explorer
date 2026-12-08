@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC: the pieces of a conveyor round trip proved in Lean",
+ "text": "The second step of the cycle of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC, the conveyor round trip, is split into six kernel-checked rules (lean/Conveyor.lean) for lists whose entries and counter are even: the start at the boundary, one zig-zag per entry on the way right (it returns to the same shape, so it chains), the turn at the counter, which pays one 001, and one sweep per entry on the way back. All but 6 of 82,694 boundary configurations in the first 2·10<sup>7</sup> steps have only even entries. The return to the boundary and the induction over a list of any length are not proved yet.",
+ "rests": "lean",
+ "machines": [
+  "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC"
+ ]
+}

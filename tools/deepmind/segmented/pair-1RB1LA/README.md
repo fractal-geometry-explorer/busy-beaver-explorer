@@ -55,4 +55,22 @@ transitions, 30 million steps, for the 0RB machine; macro steps grow exponential
 `split/` has a second, shorter proof of the same theorem that needs no successor function: DeepMind's proof rerun on
 a 7-state machine that splits F0, then a three-step jump over each F0 read (see `split/README.md`).
 
+## Deep run of `next` (7 December 2026)
+
+`next` is now a module of the map sweep (`tools/sweep/maps/m_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RBZZZ.py`), each bit
+list stored as (length, value), and runs on the GMP map engine `tools/sweep/gmp/`. Checks: the module against a
+list-level copy of these definitions (27,449 random valid states, the first 3,000 orbit states; the first 7 sizes are
+the ones `AuditPair.lean` evaluates), and the engine against the module (`difftest.py`, 0 mismatches).
+
+**The two reductions describe the same orbit.** The mode-0 states of `next` are the rounds of the Coq model
+(`holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/coq/SOC23Model.v`, run by `c/model23.c`): L = |w| and
+X = z + rem(w) + 1. That holds for rounds 0 to 59 exactly, and at rounds 10,000, 20,000 and 96,982 both engines give
+the same L, the same bit length of X − 2^L and the same X mod 2^64. `next` returns `none` exactly when this X is
+2^L, the Coq corner. So DeepMind's Lean reduction and our Coq reduction, made independently, ask one question.
+
+**Result.** 452,558 rounds (2,597,121 applications of `next` from `s0`) with no `none`; at the end |w| = L = 147,997,757 and
+X − 2^L has 147,997,750 bits. This extends the model orbit's 400,000 rounds (L = 132,154,476). 6 hours on one core,
+longrun job `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB----segnext-deep` (driver `drive_segnext.py` in this folder keeps the engine's
+checkpoint gzipped: the states are sparse, 2.2 MB of JSON compress to 35 kB).
+
 Credit: the reduction, the invariant and all machine lemmas are Google DeepMind's (cryptids, Apache 2.0).

@@ -238,6 +238,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Run on from the saved exact state at 2.247&middot;10<sup>73459</sup> steps, the wear law holds on that tape (4,345 arrivals: 2, 8, ..., 2&middot;4<sup>5</sup> per arrival). In copies of that state with one block shortened, the event when the block before the last (90,403,965) runs out, and the event when the last block (1,275,792,951) runs out, both go on without a halt into a regrowth burst; at the second the far end changes from <code>8 1</code> to <code>8 2</code>. Heuristic, because the shortened copy assumes the skipped arrivals wear the list uniformly.</p>
         <p class="where"><code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/cutcopy.py</code></p>
       </div>
+      <div class="card">
+        <h3>Era jumps: no halt to about 10<sup>7.97&middot;10<sup>7</sup></sup> steps, if the era law holds</h3>
+        <p>Bursts follow the era law too (the new lead grows by 9 every 15 arrivals until it catches the old one: a burst lasts about 15&middot;log<sub>9</sub>(X<sub>old</sub>/X<sub>start</sub>) arrivals). Jumping whole eras with the closed form (lead 9<sup>e</sup>X + c(9<sup>e</sup>&minus;1)/8, other blocks x + e&middot;d) and running the real accelerated machine through each event: the block before the last runs out near 10<sup>1,511,234</sup> steps without a halt, the burst after it ends, and the last block runs out near 10<sup>79,723,261</sup> steps without a halt, the far end becoming <code>we86 8 2</code>. The next change of the far end then needs the 10<sup>86</sup> block to wear away, about 5&middot;10<sup>85</sup> arrivals later. Heuristic: the jumps assume the era law, which is checked on 20,244 era pairs but not proved.</p>
+        <p class="where"><code>holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/py/erajump.py</code>; states in <code>/mnt/project-files/item19-countdown/jumps/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

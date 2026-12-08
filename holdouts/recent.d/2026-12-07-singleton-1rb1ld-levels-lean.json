@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA: the rewrite of a whole level proved for every level",
+ "text": "For 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA, the head's rewrite of a level is now a Lean theorem for every level j and length c (crossA, crossC in lean/Levels.lean): going left, A turns each block 1^(6j+1) 00 into 110 (10)^(3j); going right, C turns it back. Each cycle between phase changes takes two reservoir blocks and adds one block to level 1 (observed); the turns at the two ends of a cycle are not proved yet. Still open.",
+ "rests": "lean (the rewrites); computation (the cycle)",
+ "machines": [
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA"
+ ]
+}

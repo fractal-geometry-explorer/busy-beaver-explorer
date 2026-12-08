@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-07",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE: every kind of sweep proved, every sweep to 1e9 steps covered",
+ "text": "For 1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE, one sweep of the head (right end to right end) is now a Lean theorem for any number of counters and any of the six ways the head turns (gaps 10, 00, 000, 100, 110 and the blank tape), even and odd, and after an odd sweep (lean/SweepAll.lean, lean/Pieces.lean; induction on the list of counter pairs; axioms propext and Quot.sound). A counter reaching 0 is just a new gap, so the marker-stack events need no extra rule. py/sweepcov.py finds every one of the 41,282 sweeps in the first 1e9 steps to be an instance. Missing for a decision: closure of the gap shapes. Also new: instances with 4 and 6 counters with exact step counts (sweep_k4a, sweep_k4b, sweep_k6a). Still open.",
+ "rests": "lean (the sweeps); computation (the coverage)",
+ "machines": [
+  "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE"
+ ]
+}

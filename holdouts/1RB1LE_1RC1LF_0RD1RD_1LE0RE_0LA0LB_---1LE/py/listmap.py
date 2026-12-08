@@ -1,0 +1,64 @@
+"""The list map `stepL` of lean/Cycle.lean (round law and overflow law on lists of runs) in Python.
+
+    python3 py/listmap.py            # the overflow law against the machine on 3,000 random tapes of runs 2 and 4
+    python3 py/listmap.py iter N     # N steps of the list map from [1, 2, 1] (blank tape), overflows listed
+"""
+import sys, random
+T = {('A', 0): (1, 1, 'B'), ('A', 1): (1, -1, 'E'), ('B', 0): (1, 1, 'C'), ('B', 1): (1, -1, 'F'),
+     ('C', 0): (0, 1, 'D'), ('C', 1): (1, 1, 'D'), ('D', 0): (1, -1, 'E'), ('D', 1): (0, 1, 'E'),
+     ('E', 0): (0, -1, 'A'), ('E', 1): (0, -1, 'B'), ('F', 1): (1, -1, 'E')}
+def tailF(r): return [1] if not r else [r[0]+1]+r[1:]
+def scanF(x):
+    out=[]
+    for i,r in enumerate(x):
+        if r%2==0: out+= [1]*((r-2)//2)+[2]
+        else: return out+[1]*(r//2)+tailF(x[i+1:])
+    return None
+def ovfShape(x):
+    a,ws=0,[]
+    for r in x:
+        if r==2: a+=1
+        else: ws=[a]+ws; a=0
+    return a,ws
+def midOutL(w,r): return [2]*w+[1,1]+tailF(r)
+def firstOutL(w,r): return [1,1]+tailF(midOutL(w,r))
+def sweepOutL(w,vs,r):
+    for v in vs: r=midOutL(w,r); w=v
+    return firstOutL(w,r)
+def ovfL(a,ws):
+    if not ws: return [1,2,1] if a==0 else [1,1]+tailF([2]*(a-1)+[1,1])
+    if a==0:
+        if len(ws)==1: return [1,1]+tailF([2]*ws[0]+[1,2,1])
+        return sweepOutL(ws[1],ws[2:],[2]*ws[0]+[1,2,1])
+    return sweepOutL(ws[0],ws[1:],[2]*(a-1)+[1,1])
+def stepL(x):
+    y=scanF(x)
+    if y is not None: return 'R',[2]+y
+    if all(r in (2,4) for r in x): return 'O',ovfL(*ovfShape(x))
+    return 'X',None
+def tm_next(x,maxsteps=10**7):
+    s='0'+'0'.join('1'*r for r in x)
+    tape={i:int(c) for i,c in enumerate(s)}
+    h=0; st='E'; lo=0; k=0; hi=len(s)-1
+    while k<maxsteps:
+        c=tape.get(h,0)
+        if (st,c) not in T: return 'HALT'
+        w,d,ns=T[(st,c)]; tape[h]=w; h+=d; st=ns; k+=1
+        lo=min(lo,h); hi=max(hi,h)
+        if st=='E' and h==lo and tape.get(h,0)==0:
+            cells=''.join(str(tape.get(i,0)) for i in range(lo+1,hi+1)).rstrip('0')
+            return [len(p) for p in cells.split('0')] if cells else []
+    return 'MAX'
+if __name__=='__main__' and len(sys.argv)>2 and sys.argv[1]=='iter':
+    x=[1,2,1]
+    for i in range(int(sys.argv[2])):
+        kind,y=stepL(x)
+        if kind=='X': print('NONE at',i,x); break
+        if kind=='O': print('overflow at step',i,'runs',len(x),sorted(set(x)))
+        x=y
+elif __name__=='__main__':
+    rng=random.Random(5); bad=0
+    for t in range(3000):
+        x=[rng.choice([2,4]) for _ in range(rng.randint(1,12))]
+        if tm_next(x)!=ovfL(*ovfShape(x)): bad+=1; print(x,tm_next(x),ovfL(*ovfShape(x)))
+    print('overflow mismatches',bad)

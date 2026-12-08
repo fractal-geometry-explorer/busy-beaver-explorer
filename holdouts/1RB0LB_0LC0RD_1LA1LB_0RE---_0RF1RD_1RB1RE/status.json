@@ -65,9 +65,27 @@
   },
   {
    "level": "kernel",
-   "title": "The two alternating sweeps, for every length",
-   "text": "<code>L (01)^a+1 10 (01)^b+1 0 (01)^c+1 0 F&gt; 0^inf</code> becomes <code>L (01)^a 00 (01)^b+1 0 (01)^c+3 0 F&gt; 0^inf</code> in 4b+4c+22 steps, and <code>L (01)^a+1 00 (01)^b+1 0 (01)^c+1 0 F&gt; 0^inf</code> becomes <code>L (01)^a+1 10 (01)^b 0 (01)^c+3 0 F&gt; 0^inf</code> in 4b+4c+20 steps, for every a, b, c and every tape L. Checked by Lean's kernel.",
-   "where": "<code>sweep_k2a</code>, <code>sweep_k2b</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)"
+   "title": "Every kind of sweep, for any number of counters",
+   "text": "A sweep starts with the head in F at the right end and ends there again. Lean proves one sweep for every number of counters behind the active gap and every count at least 1: even (<code>sweep_even</code>), odd (<code>sweep_odd</code>, which leaves a new empty counter at the right end), and the sweeps right after an odd one (<code>sweep_after_odd</code>, <code>sweep_after_odd_even</code>), each for any of the six ways the head turns: at the gaps 10 and 00, at the gaps 000, 100 and 110 that events leave, and at the blank tape when no marker is left (<code>turn10</code> &hellip; <code>turn_wall</code>). One counter is covered by twelve single rules. The pieces are proved by symbolic simulation and joined by induction on the list of counter pairs; axioms propext and Quot.sound only. A counter that reaches 0 is simply a new gap, so the events of the marker stack need no further rule.",
+   "where": "<code>lean/SweepAll.lean</code>; pieces in <code>lean/Pieces.lean</code> (written by <code>py/pieces.py</code>)"
+  },
+  {
+   "level": "trusted",
+   "title": "Every sweep of the first 10<sup>9</sup> steps is one of these",
+   "text": "<code>py/sweepcov.py</code> reads the tape at each of the 41,282 sweeps in the first 10<sup>9</sup> steps (runs (01)<sup>n</sup>, n &ge; 1, separated by gaps) and finds every one in a form covered by a theorem above: an active gap from the six, only single 0s right of it, and the tape ending <code>0 F&gt;</code> or <code>0 0 F&gt;</code>. None of these tapes contains the pattern 1101.",
+   "where": "<code>python3 holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/py/sweepcov.py 1e9</code> (about 2 minutes)"
+  },
+  {
+   "level": "open",
+   "title": "Closure: does the pattern 1101 ever appear?",
+   "text": "The turn works the same for every gap ending in 00 or 110 (<code>turn0</code>, <code>turn11</code>), so a sweep can only go a new way when C finds <code>01</code> preceded by <code>1</code>, the pattern 1101; a tape with 1101 halts within a few dozen steps in every case tried. Reading the rules (not proved), 1101 can be made only when a counter runs out between two gaps that together read 1&middot;&middot;0 1&middot;&middot; (for example 110 and 10), or when C turns at a gap 11000. Whether that ever happens depends on the counts, not only on the shapes: no regular invariant exists with automata of up to 10 states on each side (<code>tools/py/satctl.py</code>, UNSAT), and markers only one counter apart do occur (172 times in the first 3&middot;10<sup>8</sup> steps). This is the step left to decide the machine.",
+   "where": "<code>lean/SweepAll.lean</code> (end), <code>py/sweepcov.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Sweeps with 2, 4 and 6 counters, for every length",
+   "text": "<code>L (01)^a+1 10 (01)^b+1 0 (01)^c+1 0 F&gt; 0^inf</code> becomes <code>L (01)^a 00 (01)^b+1 0 (01)^c+3 0 F&gt; 0^inf</code> in 4b+4c+22 steps, and <code>L (01)^a+1 00 (01)^b+1 0 (01)^c+1 0 F&gt; 0^inf</code> becomes <code>L (01)^a+1 10 (01)^b 0 (01)^c+3 0 F&gt; 0^inf</code> in 4b+4c+20 steps, for every a, b, c and every tape L. Checked by Lean's kernel. The same pattern is proved with four counters behind the marker (sweep_k4a, sweep_k4b: the inner counters change by +1 and &minus;1, the last by +2) and with six (sweep_k6a). Odd numbers of counters do not follow this form, and no rule for every k is proved.",
+   "where": "<code>sweep_k2a</code>, <code>sweep_k2b</code>, <code>sweep_k4a</code>, <code>sweep_k4b</code>, <code>sweep_k6a</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)"
   },
   {
    "level": "heuristic",
@@ -145,8 +163,8 @@
     "eyebrow": "Map (7 December 2026)",
     "heading": "A stack of markers",
     "html": [
-     "<p>The counters <code>(01)^n</code> are grouped by markers <code>00</code> and <code>10</code>, and only the rightmost marker is active. In each sweep the counter just right of it and the next one take turns losing one, the counters after them gain and lose one in alternation, and the last counter gains two. Lean now proves the two alternating sweeps for two counters, for every length.</p>",
-     "<p>When a counter reaches 3 the stack changes: an odd one becomes a new marker, or the active marker is deleted and the one before it takes over; either way a new counter 4 is appended. This model matches 230 of 281 such events in the run; it is observed, not proved.</p>"
+     "<p>The counters <code>(01)^n</code> are grouped by markers <code>00</code> and <code>10</code>, and only the rightmost marker is active. In each sweep the counter just right of it and the next one take turns losing one, the counters after them gain and lose one in alternation, and the last counter gains two. Lean now proves every kind of sweep (any number of counters, any of the six ways the head turns), by induction on the counters, and every sweep of the first 10<sup>9</sup> steps is one of them.</p>",
+     "<p>When a counter reaches 3 the stack changes: an odd one becomes a new marker, or the active marker is deleted and the one before it takes over; either way a new counter 4 is appended. This model matches 230 of 281 such events in the run; it is observed, not proved.</p> A counter that runs down to 0 simply becomes a new gap, which is how these events happen; the step still missing is to show that the gaps never take a form outside the six."
     ]
    },
    {
@@ -172,6 +190,6 @@
    }
   ]
  },
- "summary": "A stack of counters (01)^n separated by markers 00/10, swept end to end; only the last marker is active. Per sweep its first counter loses one, the counters behind it alternate +1/−1 and the last gains 2; a counter that reaches 3 either becomes a new marker or deletes one. Two sweeps proved in Lean; the stack model matches 230 of 281 events. Accelerated run: no halt in 1.10e14 steps.",
+ "summary": "A stack of counters (01)^n separated by markers 00/10, swept end to end; only the last marker is active. Per sweep its first counter loses one, the counters behind it alternate +1/−1 and the last gains 2; a counter that reaches 3 either becomes a new marker or deletes one. Every kind of sweep is proved in Lean for any number of counters, and every sweep of the first 1e9 steps is one of them; what is left is closure of the gap shapes. Accelerated run: no halt in 1.10e14 steps.",
  "decision": "open"
 }

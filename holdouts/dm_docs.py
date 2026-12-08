@@ -46,7 +46,7 @@ def main(argv):
                     family.setdefault(m.group(1), m.group(2).strip())
     out = {}
     for M in sorted(ext):
-        for key in ("dm_stack", "dm_odometer", "dm_wordrun", "dm_onesided", "dm_segmented", "deepmind"):
+        for key in ("dm_stack", "dm_odometer", "dm_wordrun", "dm_onesided", "dm_segmented", "dm_transducer", "deepmind"):
             e = ext[M].get(key)
             if not e or (key == "deepmind" and e.get("kind") in ("halts", "nonhalting")):
                 continue
