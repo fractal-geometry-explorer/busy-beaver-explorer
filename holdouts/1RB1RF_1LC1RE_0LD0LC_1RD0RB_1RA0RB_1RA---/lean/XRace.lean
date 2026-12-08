@@ -13,7 +13,7 @@ that, including the word's end where the collision reads it.  The result:
 
 * `inv_step`: from a configuration with `Inv`, `bstep` is defined and keeps `Inv`, unless the configuration is a
   *lost race*: an anomaly comes next while two misaligned gaps are pending (or, for the anomaly with a one-unit
-  counter, one), or a collision meets a gap 0 in one of four halting patterns `hz` (these halt: the machine reads
+  counter, a gap `3q`; one gap `3q+1` pending is covered by `xanu`), or a collision meets a gap 0 in one of four halting patterns `hz` (these halt: the machine reads
   F1).  No collision case adds a misaligned gap (`xg…_inv`, `xz…_inv`).
 * `not_halts_of_races`: if no configuration of the orbit of `bstep` from the start is a lost race, the machine
   never halts from blank tape.
@@ -73,10 +73,24 @@ def hcoll (G : List Nat) : Bool :=
       | none => false)
   | (_, []) => false
 
+/-- The number of gaps of length `3q` (misaligned with residue 0). -/
+def nz : List Nat → Nat
+  | [] => 0
+  | g :: G => (if g % 3 = 0 then 1 else 0) + nz G
+
+theorem nz_append : ∀ A B : List Nat, nz (A ++ B) = nz A + nz B
+  | [], B => by simp [nz]
+  | g :: A, B => by simp only [List.cons_append, nz, nz_append A B]; omega
+
+theorem nz_rep (k g : Nat) : nz (List.replicate k g) = if g % 3 = 0 then k else 0 := by
+  induction k with
+  | zero => simp [nz]
+  | succ k ih => simp only [List.replicate_succ, nz, ih]; split <;> omega
+
 /-- A lost race: an anomaly comes next while two misaligned gaps are pending (it would make a third), or the
-anomaly with a one-unit counter while one is pending, or a collision of `hcoll`. -/
+anomaly with a one-unit counter while a gap `3q` or two misaligned gaps are pending, or a collision of `hcoll`. -/
 def lost (c : AC) : Prop :=
-  (ended c.W = true ∧ 2 ≤ nmis c.G) ∨ (oneW c.W = true ∧ c.a = 1 ∧ 1 ≤ nmis c.G) ∨
+  (ended c.W = true ∧ 2 ≤ nmis c.G) ∨ (oneW c.W = true ∧ c.a = 1 ∧ 2 ≤ nmis c.G + 2 * nz c.G) ∨
     (c.a = 1 ∧ hcoll c.G = true)
 
 theorem nmis_twos (t : Nat) (R : List Nat) : nmis (List.replicate t 2 ++ R) = nmis R := by
@@ -3200,8 +3214,190 @@ theorem xanu_inv (c : Nat) (S : List Sg) {c' : AC} (h : xanu c S = some c') :
       repeat' split
       all_goals omega
   · cases h
+    refine ⟨⟨rfl, by decide⟩, by (try dsimp only); omega, ?_⟩
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨goodH_last2 _ _ (by omega) ?_, by (try dsimp only); omega, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate, List.not_mem_nil, List.mem_singleton, or_false, false_or, ne_eq] at hb
+      all_goals omega
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨⟨rfl, by decide⟩, by (try dsimp only); omega, ?_⟩
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨goodH_last2 _ _ (by omega) ?_, by (try dsimp only); omega, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate, List.not_mem_nil, List.mem_singleton, or_false, false_or, ne_eq] at hb
+      all_goals omega
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨⟨rfl, by decide⟩, by (try dsimp only); omega, ?_⟩
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨goodH_last2 _ _ (by omega) ?_, by (try dsimp only); omega, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate, List.not_mem_nil, List.mem_singleton, or_false, false_or, ne_eq] at hb
+      all_goals omega
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨⟨rfl, by decide⟩, by (try dsimp only); omega, ?_⟩
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨goodH_last2 _ _ (by omega) ?_, by (try dsimp only); omega, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate, List.not_mem_nil, List.mem_singleton, or_false, false_or, ne_eq] at hb
+      all_goals omega
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨⟨rfl, by decide⟩, by (try dsimp only); omega, ?_⟩
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨goodH_last2 _ _ (by omega) ?_, by (try dsimp only); omega, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate, List.not_mem_nil, List.mem_singleton, or_false, false_or, ne_eq] at hb
+      all_goals omega
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨⟨rfl, by decide⟩, by (try dsimp only); omega, ?_⟩
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨goodH_last2 _ _ (by omega) ?_, by (try dsimp only); omega, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate, List.not_mem_nil, List.mem_singleton, or_false, false_or, ne_eq] at hb
+      all_goals omega
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨⟨rfl, by decide⟩, by (try dsimp only); omega, ?_⟩
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨goodH_last2 _ _ (by omega) ?_, by (try dsimp only); omega, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate, List.not_mem_nil, List.mem_singleton, or_false, false_or, ne_eq] at hb
+      all_goals omega
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨⟨rfl, by decide⟩, by (try dsimp only); omega, ?_⟩
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨goodH_last2 _ _ (by omega) ?_, by (try dsimp only); omega, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate, List.not_mem_nil, List.mem_singleton, or_false, false_or, ne_eq] at hb
+      all_goals omega
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨⟨rfl, by decide⟩, by (try dsimp only); omega, ?_⟩
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨goodH_last2 _ _ (by omega) ?_, by (try dsimp only); omega, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate, List.not_mem_nil, List.mem_singleton, or_false, false_or, ne_eq] at hb
+      all_goals omega
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨⟨rfl, by decide⟩, by (try dsimp only); omega, ?_⟩
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨goodH_last2 _ _ (by omega) ?_, by (try dsimp only); omega, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate, List.not_mem_nil, List.mem_singleton, or_false, false_or, ne_eq] at hb
+      all_goals omega
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨⟨rfl, by decide⟩, by (try dsimp only); omega, ?_⟩
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨goodH_last2 _ _ (by omega) ?_, by (try dsimp only); omega, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate, List.not_mem_nil, List.mem_singleton, or_false, false_or, ne_eq] at hb
+      all_goals omega
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨⟨rfl, by decide⟩, by (try dsimp only); omega, ?_⟩
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨goodH_last2 _ _ (by omega) ?_, by (try dsimp only); omega, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate, List.not_mem_nil, List.mem_singleton, or_false, false_or, ne_eq] at hb
+      all_goals omega
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨⟨rfl, by decide⟩, by (try dsimp only); omega, ?_⟩
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨goodH_last2 _ _ (by omega) ?_, by (try dsimp only); omega, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate, List.not_mem_nil, List.mem_singleton, or_false, false_or, ne_eq] at hb
+      all_goals omega
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨⟨rfl, by decide⟩, by (try dsimp only); omega, ?_⟩
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
+    refine ⟨goodH_last2 _ _ (by omega) ?_, by (try dsimp only); omega, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate, List.not_mem_nil, List.mem_singleton, or_false, false_or, ne_eq] at hb
+      all_goals omega
+    · simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append, List.singleton_append, List.append_assoc, List.append_nil]
+      repeat' split
+      all_goals omega
+  · cases h
 
-theorem xanu_total : ∀ (c : Nat) (S : List Sg), okS S = true → nmis (flat S) = 0 → (xanu c S).isSome = true
+theorem xanu_total : ∀ (c : Nat) (S : List Sg), okS S = true → nmis (flat S) + 2 * nz (flat S) ≤ 1 → (xanu c S).isSome = true
   | 0, [], _, _ => rfl
   | 0, .two 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
   | 0, .two (m0 + 1) :: [], _, _ => rfl
@@ -3210,28 +3406,80 @@ theorem xanu_total : ∀ (c : Nat) (S : List Sg), okS S = true → nmis (flat S)
   | 0, .two (m0 + 1) :: .five (k1 + 1) :: S, _, _ => rfl
   | 0, .two (m0 + 1) :: .big q1 :: S, _, _ => rfl
   | 0, .two (m0 + 1) :: .m0 _ :: _, h1, h2 => by
-    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append,
-      List.singleton_append, List.append_assoc] at h2
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
     repeat' split at h2
     all_goals omega
-  | 0, .two (m0 + 1) :: .m1 _ :: _, h1, h2 => by
-    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append,
-      List.singleton_append, List.append_assoc] at h2
+  | 0, .two (m0 + 1) :: .m1 0 :: [], _, _ => rfl
+  | 0, .two (m0 + 1) :: .m1 0 :: .two 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | 0, .two (m0 + 1) :: .m1 0 :: .two (m2 + 1) :: [], _, _ => rfl
+  | 0, .two (m0 + 1) :: .m1 0 :: .two (m2 + 1) :: .two _ :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | 0, .two (m0 + 1) :: .m1 0 :: .two (m2 + 1) :: .five 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | 0, .two (m0 + 1) :: .m1 0 :: .two (m2 + 1) :: .five (k3 + 1) :: S, _, _ => rfl
+  | 0, .two (m0 + 1) :: .m1 0 :: .two (m2 + 1) :: .big q3 :: S, _, _ => rfl
+  | 0, .two (m0 + 1) :: .m1 0 :: .two (m2 + 1) :: .m0 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
     repeat' split at h2
     all_goals omega
+  | 0, .two (m0 + 1) :: .m1 0 :: .two (m2 + 1) :: .m1 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
+    repeat' split at h2
+    all_goals omega
+  | 0, .two (m0 + 1) :: .m1 0 :: .five 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | 0, .two (m0 + 1) :: .m1 0 :: .five (k2 + 1) :: S, _, _ => rfl
+  | 0, .two (m0 + 1) :: .m1 0 :: .big q2 :: S, _, _ => rfl
+  | 0, .two (m0 + 1) :: .m1 0 :: .m0 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
+    repeat' split at h2
+    all_goals omega
+  | 0, .two (m0 + 1) :: .m1 0 :: .m1 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
+    repeat' split at h2
+    all_goals omega
+  | 0, .two (m0 + 1) :: .m1 (q1 + 1) :: S, _, _ => rfl
   | 0, .five 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
   | 0, .five (k0 + 1) :: S, _, _ => rfl
   | 0, .big q0 :: S, _, _ => rfl
   | 0, .m0 _ :: _, h1, h2 => by
-    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append,
-      List.singleton_append, List.append_assoc] at h2
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
     repeat' split at h2
     all_goals omega
-  | 0, .m1 _ :: _, h1, h2 => by
-    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append,
-      List.singleton_append, List.append_assoc] at h2
+  | 0, .m1 0 :: [], _, _ => rfl
+  | 0, .m1 0 :: .two 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | 0, .m1 0 :: .two (m4 + 1) :: [], _, _ => rfl
+  | 0, .m1 0 :: .two (m4 + 1) :: .two _ :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | 0, .m1 0 :: .two (m4 + 1) :: .five 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | 0, .m1 0 :: .two (m4 + 1) :: .five (k5 + 1) :: S, _, _ => rfl
+  | 0, .m1 0 :: .two (m4 + 1) :: .big q5 :: S, _, _ => rfl
+  | 0, .m1 0 :: .two (m4 + 1) :: .m0 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
     repeat' split at h2
     all_goals omega
+  | 0, .m1 0 :: .two (m4 + 1) :: .m1 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
+    repeat' split at h2
+    all_goals omega
+  | 0, .m1 0 :: .five 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | 0, .m1 0 :: .five (k4 + 1) :: S, _, _ => rfl
+  | 0, .m1 0 :: .big q4 :: S, _, _ => rfl
+  | 0, .m1 0 :: .m0 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
+    repeat' split at h2
+    all_goals omega
+  | 0, .m1 0 :: .m1 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
+    repeat' split at h2
+    all_goals omega
+  | 0, .m1 (q0 + 1) :: S, _, _ => rfl
   | (c + 1), [], _, _ => rfl
   | (c + 1), .two 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
   | (c + 1), .two (m0 + 1) :: [], _, _ => rfl
@@ -3240,28 +3488,80 @@ theorem xanu_total : ∀ (c : Nat) (S : List Sg), okS S = true → nmis (flat S)
   | (c + 1), .two (m0 + 1) :: .five (k1 + 1) :: S, _, _ => rfl
   | (c + 1), .two (m0 + 1) :: .big q1 :: S, _, _ => rfl
   | (c + 1), .two (m0 + 1) :: .m0 _ :: _, h1, h2 => by
-    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append,
-      List.singleton_append, List.append_assoc] at h2
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
     repeat' split at h2
     all_goals omega
-  | (c + 1), .two (m0 + 1) :: .m1 _ :: _, h1, h2 => by
-    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append,
-      List.singleton_append, List.append_assoc] at h2
+  | (c + 1), .two (m0 + 1) :: .m1 0 :: [], _, _ => rfl
+  | (c + 1), .two (m0 + 1) :: .m1 0 :: .two 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | (c + 1), .two (m0 + 1) :: .m1 0 :: .two (m2 + 1) :: [], _, _ => rfl
+  | (c + 1), .two (m0 + 1) :: .m1 0 :: .two (m2 + 1) :: .two _ :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | (c + 1), .two (m0 + 1) :: .m1 0 :: .two (m2 + 1) :: .five 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | (c + 1), .two (m0 + 1) :: .m1 0 :: .two (m2 + 1) :: .five (k3 + 1) :: S, _, _ => rfl
+  | (c + 1), .two (m0 + 1) :: .m1 0 :: .two (m2 + 1) :: .big q3 :: S, _, _ => rfl
+  | (c + 1), .two (m0 + 1) :: .m1 0 :: .two (m2 + 1) :: .m0 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
     repeat' split at h2
     all_goals omega
+  | (c + 1), .two (m0 + 1) :: .m1 0 :: .two (m2 + 1) :: .m1 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
+    repeat' split at h2
+    all_goals omega
+  | (c + 1), .two (m0 + 1) :: .m1 0 :: .five 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | (c + 1), .two (m0 + 1) :: .m1 0 :: .five (k2 + 1) :: S, _, _ => rfl
+  | (c + 1), .two (m0 + 1) :: .m1 0 :: .big q2 :: S, _, _ => rfl
+  | (c + 1), .two (m0 + 1) :: .m1 0 :: .m0 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
+    repeat' split at h2
+    all_goals omega
+  | (c + 1), .two (m0 + 1) :: .m1 0 :: .m1 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
+    repeat' split at h2
+    all_goals omega
+  | (c + 1), .two (m0 + 1) :: .m1 (q1 + 1) :: S, _, _ => rfl
   | (c + 1), .five 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
   | (c + 1), .five (k0 + 1) :: S, _, _ => rfl
   | (c + 1), .big q0 :: S, _, _ => rfl
   | (c + 1), .m0 _ :: _, h1, h2 => by
-    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append,
-      List.singleton_append, List.append_assoc] at h2
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
     repeat' split at h2
     all_goals omega
-  | (c + 1), .m1 _ :: _, h1, h2 => by
-    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, List.cons_append, List.nil_append,
-      List.singleton_append, List.append_assoc] at h2
+  | (c + 1), .m1 0 :: [], _, _ => rfl
+  | (c + 1), .m1 0 :: .two 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | (c + 1), .m1 0 :: .two (m4 + 1) :: [], _, _ => rfl
+  | (c + 1), .m1 0 :: .two (m4 + 1) :: .two _ :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | (c + 1), .m1 0 :: .two (m4 + 1) :: .five 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | (c + 1), .m1 0 :: .two (m4 + 1) :: .five (k5 + 1) :: S, _, _ => rfl
+  | (c + 1), .m1 0 :: .two (m4 + 1) :: .big q5 :: S, _, _ => rfl
+  | (c + 1), .m1 0 :: .two (m4 + 1) :: .m0 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
     repeat' split at h2
     all_goals omega
+  | (c + 1), .m1 0 :: .two (m4 + 1) :: .m1 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
+    repeat' split at h2
+    all_goals omega
+  | (c + 1), .m1 0 :: .five 0 :: _, h1, h2 => by simp [okS, notTwo, notFive] at h1
+  | (c + 1), .m1 0 :: .five (k4 + 1) :: S, _, _ => rfl
+  | (c + 1), .m1 0 :: .big q4 :: S, _, _ => rfl
+  | (c + 1), .m1 0 :: .m0 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
+    repeat' split at h2
+    all_goals omega
+  | (c + 1), .m1 0 :: .m1 _ :: _, h1, h2 => by
+    simp only [flat, Sg.gs, nmis_append, nmis, nmis_rep, nz_append, nz, nz_rep, List.cons_append,
+      List.nil_append, List.singleton_append, List.append_assoc] at h2
+    repeat' split at h2
+    all_goals omega
+  | (c + 1), .m1 (q0 + 1) :: S, _, _ => rfl
 
 
 /-! ## The dispatcher -/
@@ -3576,12 +3876,12 @@ theorem xstep_inv (c : AC) (hI : Inv c) (hl : ¬ lost c) (hn : astep c = none) :
       · omega
       · rw [ite_t h] at hn; cases hn
     subst ha1
-    have h0 : nmis G = 0 := by have := hl2 rfl rfl; omega
+    have h0 : nmis G + 2 * nz G ≤ 1 := by have := hl2 rfl rfl; omega
     simp only [xstep]
     simp only [hy.1, hy.2, and_self, ite_true, if_true, true_and, and_true]
     obtain ⟨c', e⟩ := Option.isSome_iff_exists.mp (xanu_total ((y - 2) / 2) (rl G) (okS_rl G) (by rw [flat_rl]; exact h0))
     obtain ⟨g1, g2, g3⟩ := xanu_inv _ _ e
-    rw [flat_rl, h0] at g3
+    rw [flat_rl] at g3
     exact ⟨c', e, g1, g2, by omega⟩
   · rename_i hne1 hne2
     rcases W with _ | ⟨x, _ | ⟨y, V⟩⟩
@@ -3675,7 +3975,7 @@ theorem not_halts_of_races (h : ∀ k c, brun k start = some c → ¬ lost c) : 
 
 /-- The lost-race test as a Boolean (for compiled evaluation). -/
 def lostB (c : AC) : Bool :=
-  (ended c.W && decide (2 ≤ nmis c.G)) || (oneW c.W && c.a == 1 && decide (1 ≤ nmis c.G)) ||
+  (ended c.W && decide (2 ≤ nmis c.G)) || (oneW c.W && c.a == 1 && decide (2 ≤ nmis c.G + 2 * nz c.G)) ||
     (c.a == 1 && hcoll c.G)
 
 theorem lostB_iff (c : AC) : lostB c = true ↔ lost c := by
