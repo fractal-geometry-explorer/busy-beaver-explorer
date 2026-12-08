@@ -196,9 +196,9 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h1>This machine never halts</h1>
   <p class="machine-id">1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---</p>
   <p class="stand here"><b>Decided: it never halts</b><span>Proved in this repository, checked by Lean. The ledger below says what each part rests on.</span></p>
-  <div class="col"><p class="lede">It never halts, and Lean proves it. It is the same machine as 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- with the states renamed and the tape mirrored, only started in a different state. After 77,699,191 steps its tape has the shape that the other machine's proof handles: a row of counter levels with one of 32 known tape ends. From there the other proof applies word for word.</p></div>
+  <div class="col"><p class="lede">It never halts, and Lean's kernel proves it, with no compiled evaluation. It is the same machine as 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- with the states renamed and the tape mirrored, only started in a different state. After 77,699,191 steps its tape has the shape that the other machine's proof handles: a row of counter levels with one of 32 known tape ends. From there the other proof applies word for word.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev n">native_decide</span><b>It never halts</b><span class="small">Proved in Lean: 77,699,191 steps by compiled evaluation, then the kernel-checked closed family of 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---.</span></div>
+    <div class="fact"><span class="ev k">Kernel</span><b>It never halts</b><span class="small">Proved in Lean by the kernel alone: 77,699,191 steps (19 sweep phases by a proved rule, 18.4 million steps of kernel runs), then the closed family of 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>3.18&middot;10<sup>97,153</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>9</sup> steps</b><span class="small">No halt in the C simulator; 36,984 cells visited.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>2,250</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
@@ -219,7 +219,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#words">Regions of 100 and 101</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#proof">Another start of a proved machine</a><a href="#words">Regions of 100 and 101</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -297,6 +297,14 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="cap" id="recCap"></div>
     <div class="log" id="recs"></div>
   </div>
+</section>
+<section id="proof">
+  <span class="eyebrow">The proof</span>
+  <h2>Another start of a proved machine</h2>
+<p>Rename this machine's states A, B, C to B, C, A and swap left and right: the table becomes that of <a href="../1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/explainer.html">1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---</a>. So this run, seen in a mirror, is that machine's run started in state B instead of A. That machine never halts because its tapes stay in a closed family: a counter <code>(110)<sup>p</sup></code>, a row of levels <code>(110)<sup>x</sup> 11100 (100)<sup>y</sup></code> and one of 32 tape ends, and every member of the family leads to another member.</p>
+<p>Started in B, the run goes through the same regimes as from A (clean phases that turn <code>y</code> into about <code>4y/3</code>, and the <code>y ≡ 1</code> regime with its secondary bouncers), but behind levels and tape ends that are not in the family. A scan of every sweep start finds the first member at step 77,699,191:</p>
+<pre>0<sup>∞</sup> C&gt; 0 1 0 (110)<sup>2</sup> 1111 11100 (100)<sup>3912</sup> (110)<sup>2</sup> 11 (100)<sup>6</sup> t<sub>9</sub></pre>
+<p>From there the other proof applies unchanged. Lean checks the 77,699,191 steps with the kernel alone: the 19 clean phases (59.3 million steps) by the other proof's sweep rule, the other 18.4 million steps by running the machine inside the kernel, in 40,000-step pieces (about 2.7 hours of kernel time). The idea of proving one start of a table inside the proof of another start comes from busycoq pull request 137.</p>
 </section>
 <section id="words">
   <span class="eyebrow">The tape</span>

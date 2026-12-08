@@ -102,12 +102,12 @@
   "holdouts/1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---/lean/check_big.sh"
  ],
  "explainer": {
-  "lede": "It never halts, and Lean proves it. It is the same machine as 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- with the states renamed and the tape mirrored, only started in a different state. After 77,699,191 steps its tape has the shape that the other machine's proof handles: a row of counter levels with one of 32 known tape ends. From there the other proof applies word for word.",
+  "lede": "It never halts, and Lean's kernel proves it, with no compiled evaluation. It is the same machine as 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- with the states renamed and the tape mirrored, only started in a different state. After 77,699,191 steps its tape has the shape that the other machine's proof handles: a row of counter levels with one of 32 known tape ends. From there the other proof applies word for word.",
   "facts": [
    {
-    "level": "native",
+    "level": "kernel",
     "value": "It never halts",
-    "text": "Proved in Lean: 77,699,191 steps by compiled evaluation, then the kernel-checked closed family of 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---."
+    "text": "Proved in Lean by the kernel alone: 77,699,191 steps (19 sweep phases by a proved rule, 18.4 million steps of kernel runs), then the closed family of 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---."
    },
    {
     "level": "trusted",
@@ -144,6 +144,17 @@
    "steps": 20000
   },
   "sections": [
+   {
+    "id": "proof",
+    "eyebrow": "The proof",
+    "heading": "Another start of a proved machine",
+    "html": [
+     "<p>Rename this machine's states A, B, C to B, C, A and swap left and right: the table becomes that of <a href=\"../1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/explainer.html\">1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---</a>. So this run, seen in a mirror, is that machine's run started in state B instead of A. That machine never halts because its tapes stay in a closed family: a counter <code>(110)<sup>p</sup></code>, a row of levels <code>(110)<sup>x</sup> 11100 (100)<sup>y</sup></code> and one of 32 tape ends, and every member of the family leads to another member.</p>",
+     "<p>Started in B, the run goes through the same regimes as from A (clean phases that turn <code>y</code> into about <code>4y/3</code>, and the <code>y ≡ 1</code> regime with its secondary bouncers), but behind levels and tape ends that are not in the family. A scan of every sweep start finds the first member at step 77,699,191:</p>",
+     "<pre>0<sup>∞</sup> C&gt; 0 1 0 (110)<sup>2</sup> 1111 11100 (100)<sup>3912</sup> (110)<sup>2</sup> 11 (100)<sup>6</sup> t<sub>9</sub></pre>",
+     "<p>From there the other proof applies unchanged. Lean checks the 77,699,191 steps with the kernel alone: the 19 clean phases (59.3 million steps) by the other proof's sweep rule, the other 18.4 million steps by running the machine inside the kernel, in 40,000-step pieces (about 2.7 hours of kernel time). The idea of proving one start of a table inside the proof of another start comes from busycoq pull request 137.</p>"
+    ]
+   },
    {
     "id": "words",
     "eyebrow": "The tape",
