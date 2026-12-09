@@ -10,19 +10,19 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 December 2026.",
+ "asof": "Status as of 9 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>100</code>, incremented from the right end. Lean proves one sweep for every carry chain (any length) for every edge event seen: the overflow, four kinds of merger and seven left-end cases; an exact digit simulator, checked against the direct run, ran to 2.2&middot;10<sup>15</sup> steps without a halt or an unknown event (accelerated by symbolic macros, 16 November: to 2.88&middot;10<sup>90</sup> steps). No closed set of digit configurations has been found: the safe mergers depend on a mod-4 relation between neighbouring digits."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "9 December 2026",
   "log10_p_ever": null,
   "p_ever": "small (structural, not quantified)",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "proof",
   "target": "regular",
-  "model": "A base-4 wall counter: every event seen (sweeps, overflows, four kinds of merge, left-end cases) is a Lean rule for any carry chain and none reaches F on a 1, so a halt would need a new kind of event; the neighbour invariant K mod 4 fixes each merge in advance, but at depth all four values occur and only known walls have resulted.",
+  "model": "A base-4 wall counter: every event seen (sweeps, overflows, four kinds of merge, left-end cases) is a Lean rule for any carry chain and none reaches F on a 1, so a halt would need a new kind of event; the neighbour invariant K mod 4 fixes each merge in advance, but at depth all four values occur and only known walls have resulted. Every new neighbour pair gets its K and drift by a fixed rule (births K = 3; gaps add at deaths); a halt needs a death after an S1 with drift 2, 6 or 10, and the closest approach in the exact run to 1.49e90 steps was 74,718, near 1e15 steps.",
   "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
   "basis": "Status claims 'Why it probably never halts', 'The neighbour invariant K fixes every merge in advance' and 'Top-part forecast' (no halt or unknown event for 1.09*10^6 overflow cycles after 2.88*10^90 steps).",
   "confidence": "low"
@@ -149,9 +149,33 @@
    "where": "<code>py/merger_table.py</code>, <code>data/merger_table_halts.txt</code>"
   },
   {
+   "level": "kernel",
+   "title": "How births and mergers set K and the drift",
+   "text": "In the abstract digit model, every new neighbour pair gets its K and &Delta; from the old pairs by a fixed formula. A birth: K = 3 and &Delta; = 4L &minus; 16r &minus; 6 (the last run L is 3 mod 4 at every overflow). The death of x (an S1 of run 0, between y and z, z's run rz): after S3, (w,y') K &minus; 1, &Delta; &minus; 4 and (y',z) &Delta; = &Delta;(y,x) + &Delta;(x,z) &minus; 6; after S2 the same with + 2 and K + 1 for (y',z); after S0 and S1, z swallows y (run a + rz &minus; 1) and (y',v) &Delta; = &Delta;(y,x) + &Delta;(z,v) &minus; 10 or &minus; 14. The gaps on the two sides of a dying digit add up.",
+   "where": "<code>birth</code>, <code>overflow_L</code>, <code>death_s3</code>, <code>death_s2</code>, <code>death_s0</code>, <code>death_s1</code>, <code>lean/Events.lean</code>; the states after each event read off <code>lean/Sweeps.lean</code> and digit-model runs"
+  },
+  {
+   "level": "trusted",
+   "title": "The rules hold on the exact digit model",
+   "text": "2,000 random quiet neighbourhoods run by the exact digit model: all 1,966 that stay away from the top agree with the rules (the other 34 are an X5 merger whose carry runs off the top of the tape, a left-end case). In 3&middot;10<sup>6</sup> sweeps of the live run from 2&middot;10<sup>7</sup> steps every change of K or &Delta; (13 births, 8 deaths) agrees.",
+   "where": "<code>py/drift_events.py rules 2000 7</code>, <code>py/drift_events.py live 2e7 3e6</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The closest approach to a halt was near 10<sup>15</sup> steps",
+   "text": "A halt needs a death after an S1 (K = 1) with &Delta;(x,z) &isin; {2, 6, 10}. The exact macro run to 1.49&middot;10<sup>90</sup> steps saw 20 such dangerous triples; the smallest &Delta;(x,z) was 74,718 (near 1.6&middot;10<sup>14</sup> steps), the next 214,567,902, every other one above 6&middot;10<sup>9</sup>. Over the top-part forecast (1.09&middot;10<sup>6</sup> overflow cycles after 2.88&middot;10<sup>90</sup> steps) the smallest was 4.9&middot;10<sup>11</sup>.",
+   "where": "<code>py/drift_events.py danger 3e7 1500</code>, <code>py/drift_events.py top 19 1.09e6 1500</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The odds of a halt shrink as the run goes on",
+   "text": "If the right neighbour's run at a dangerous death were spread evenly up to its size, each would halt with chance about 12/&Delta;. Over the pairs seen that sums to 1.6&middot;10<sup>-4</sup> for the exact run, nearly all of it near 10<sup>15</sup> steps (inside the exact no-halt bound), and 2.7&middot;10<sup>-11</sup> for the top part over 10<sup>6</sup> cycles; the gaps grow with the run.",
+   "where": "README, section &ldquo;How births and mergers set K and the drift&rdquo;"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Missing: a closed set of digit configurations. n-gram languages over (wall, run class), with classes 0/1/&ge;2 or with residues mod 4, compounds and a marked left end, all fail to close in <code>py/closure.py</code>, and cell-level closed tape languages (windows of 3..7 cells, block trackers) do not close within 4&middot;10<sup>5</sup> abstract configurations. Also missing: carry chains with an S3 of run 0 in <code>seqtm</code>, and the assembly in Lean. Reduction checked on data (8 December): it halts only if an S1 of run 0 merges after an S1 while its right neighbour has run at most 2 (K = 1 and &Delta; &isin; {2, 6, 10}); not proved that the merger table covers every neighbourhood.",
+   "text": "Not known. Missing: a closed set of digit configurations. n-gram languages over (wall, run class), with classes 0/1/&ge;2 or with residues mod 4, compounds and a marked left end, all fail to close in <code>py/closure.py</code>, and cell-level closed tape languages (windows of 3..7 cells, block trackers) do not close within 4&middot;10<sup>5</sup> abstract configurations. Also missing: carry chains with an S3 of run 0 in <code>seqtm</code>, and the assembly in Lean. Reduction checked on data (8 December): it halts only if an S1 of run 0 merges after an S1 while its right neighbour has run at most 2 (K = 1 and &Delta; &isin; {2, 6, 10}); not proved that the merger table covers every neighbourhood. Since 9 December: the K and &Delta; of every new neighbour pair follow from the old ones by fixed rules (Lean, abstract model), so a proof could argue on gaps between deaths: that sums of gaps never land on 2, 6 or 10 at a death after an S1.",
    "where": ""
   }
  ],
@@ -399,6 +423,17 @@
      ],
      "note": "Arithmetic only: these are the carry rules of the sweep theorems in <code>lean/Sweeps.lean</code>, applied to one pair."
     }
+   },
+   {
+    "id": "drift",
+    "eyebrow": "Gaps between deaths",
+    "heading": "How new digits set the drift",
+    "html": [
+     "<p>Every digit dies some day: its gap runs out and the next carry merges it into its left neighbour. For two neighbours x z (z nearer the head) count how many carries z will still take after x dies: that number, the <b>drift</b> &Delta;, never changes while both live (Lean, <code>lean/Drift.lean</code>). It is a gap between two deaths. The machine can only stop when a digit dies right after an S1 neighbour (K = 1) while the digit on its other side is nearly gone too: &Delta; = 2, 6 or 10.</p>",
+     "<p>So what matters is how new pairs get their &Delta;. Each event sets it by a fixed rule (Lean, <code>lean/Events.lean</code>; checked on 2,000 exact digit-model runs and on every event of 3&middot;10<sup>6</sup> sweeps of the real run):</p>",
+     "<table><tr><th>event</th><th>new pair</th><th>K</th><th>&Delta;</th></tr><tr><td>birth</td><td>old lowest [r]S0, newborn [L]S1</td><td>3</td><td>4L &minus; 16r &minus; 6</td></tr><tr><td>x dies after S3</td><td>y, z</td><td>K(x,z)</td><td>&Delta;(y,x) + &Delta;(x,z) &minus; 6</td></tr><tr><td>x dies after S2</td><td>y, z</td><td>K(x,z) + 1</td><td>&Delta;(y,x) + &Delta;(x,z) + 2</td></tr><tr><td>x dies after S0</td><td>y swallowed by z, then v</td><td>K(z,v)</td><td>&Delta;(y,x) + &Delta;(z,v) &minus; 10</td></tr><tr><td>x dies after S1</td><td>y swallowed by z, then v</td><td>K(z,v)</td><td>&Delta;(y,x) + &Delta;(z,v) &minus; 14</td></tr></table>",
+     "<p>When a digit dies, the gaps on its two sides add up. Births always make K = 3, the safe kind, so every dangerous pair (K = 1) comes out of earlier mergers. Following every dangerous pair through an exact run to 1.49&middot;10<sup>90</sup> steps, the closest one came to stopping was &Delta; = 74,718 instead of 2, 6 or 10, near 10<sup>15</sup> steps; every later one was above 2&middot;10<sup>8</sup>, and the gaps keep growing. That makes a halt look very unlikely, but it is not a proof: a proof would have to show the sums of gaps never land on 2, 6 or 10.</p>"
+    ]
    },
    {
     "id": "halt",
