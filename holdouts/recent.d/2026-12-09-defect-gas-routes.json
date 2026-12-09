@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "Defect-gas bouncers: a halting seed built from the run's own defects, and the two ways a 000 survives",
+ "text": "For 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA, 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- and 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF, Lean proves that a 40-cell window made only of defects these runs produce halts within about 170 steps, so no rule about single defects can exclude a halt. In 10^10 steps every 000 block formed by one of two routes: with the head on its slow side (always destroyed: 76, 258, 131 blocks) or left behind a turn at a merging pair (1, 1, 2 blocks, all reached in the safe phase). A proof has to control which defects stand beside a merging pair.",
+ "rests": "Lean kernel (Seed.lean in three folders); C++ tools/defectgas/fate000.cpp and tools/defectgas/routes.py (trusted)",
+ "machines": [
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF"
+ ]
+}

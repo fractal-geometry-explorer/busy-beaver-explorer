@@ -23,5 +23,8 @@ back, or halts.
 | `around.c` | prints the tape near the head for a range of steps (to look at a near miss) |
 | `genlean.py` | writes each machine's `lean/Particles.lean`: one window rule per (defect, direction, phase), proved by `rfl` |
 | `viewer.py` | builds the explainer section with the clickable collision table (used when editing `status.json`) |
+| `fate000.cpp` | follows every `1 000 1` block in the real run until it is destroyed or reached, and says which route it formed by (head on its slow side, or left behind a turn at a merging pair) and in which phase the next head arrived |
+| `routes.py` | the synthetic route-B experiment: a merging pair with random defects beyond it, run until the head comes back to the `000`, counting returns in the halting phase |
+| `genseed.py` | writes `lean/Seed.lean`: a 40-cell window made only of defects the run produces, proved by `rfl` to halt |
 
 Words in `census.py` output are written left to right on the tape, whatever the direction of the head.
