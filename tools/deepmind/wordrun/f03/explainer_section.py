@@ -14,7 +14,8 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", "..", "..", ".."))
 A = "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---"
 B = "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---"
 PR61 = "https://github.com/google-deepmind/cryptids/pull/61"
-BUSYCOQ_PR = "https://github.com/ccz181078/busycoq/pull/131"
+BUSYCOQ_FILE = "https://github.com/ccz181078/busycoq/blob/BB6/verify/Eqv_SOC23PairsShort.v"
+BUSYCOQ_COMMIT = "https://github.com/ccz181078/busycoq/commit/20f59334d93f682ee02771ae2605949a3a9b5372"
 SRC = "https://github.com/fractal-geometry-explorer/busy-beaver-explorer/tree/main/tools/deepmind/wordrun/f03"
 ASOF = "Status as of 5 December 2026."
 MARK = "<b>Update, 5 December.</b> Lean proves"
@@ -40,7 +41,11 @@ def section(me, other):
         " Mathlib, standard axioms only). Neither question is answered yet. Whatever is proved about one machine"
         " (that it halts, or that it never does) now holds for the other. The same equivalence is also proved in"
         " Rocq for the busycoq library (theorem <code>F03.eqv</code> in"
-        f" <code>verify/Eqv_F03.v</code>, <a href=\"{BUSYCOQ_PR}\">busycoq PR 131</a>, open as of 6 December 2026).</p>",
+        " <code>verify/Eqv_F03.v</code>, submitted as busycoq PR 131). The maintainer merged a much shorter version into"
+        " busycoq BB6 on 9 December 2026: the pair follows the same shift-overflow counter model as the pair"
+        " 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- / 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---, so one file proves both"
+        f" (<code>SOC23Pairs.eqv_131</code> in <a href=\"{BUSYCOQ_FILE}\"><code>verify/Eqv_SOC23PairsShort.v</code></a>,"
+        f" commit <a href=\"{BUSYCOQ_COMMIT}\">20f5933</a>).</p>",
 
         "<p><b>A reduction by Google DeepMind.</b> The proof does not use the word-and-counter description above. It"
         f' reuses a reduction published by Google DeepMind in their <a href="{PR61}">cryptids repository, PR 61</a>'

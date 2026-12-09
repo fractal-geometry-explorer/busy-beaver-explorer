@@ -1,0 +1,23 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "equivalence",
+ "title": "Seven halts-iff equivalences merged into busycoq BB6 in simplified form",
+ "text": "The busycoq maintainer incorporated our pull requests #128, #129, #131, #139, #140, #141 and #142 into BB6 as commit 20f5933: five files (Eqv_DoublingShort.v, Eqv_R04Short.v, Eqv_SOC23PairsShort.v, Eqv_CarryWaveShort.v, Eqv_F11ShieldShort.v), 880 lines in all, every final theorem closed under the global context. The rewrite found that the F03 pair (1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---, 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---) and the SOC23 pair (1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---, 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---) follow one shift-overflow counter model, which replaces the ten-file F03 development. The F11 shield proof now uses busycoq's symbolic return checker. Each pair or trio is still one halting question; none is decided.",
+ "rests": "Coq 8.20.0 on busycoq BB6 (maintainer's check, closed under the global context)",
+ "machines": [
+  "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
+  "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA",
+  "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD",
+  "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---",
+  "1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF",
+  "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF",
+  "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF",
+  "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
+  "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE"
+ ]
+}

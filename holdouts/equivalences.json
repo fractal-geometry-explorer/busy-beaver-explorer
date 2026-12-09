@@ -21,7 +21,7 @@
    ],
    "label": "F10 doubling pair",
    "how": "The first runs the second's run with every block of ones doubled; both round trips are one map on lists of block lengths.",
-   "rests": "Lean kernel (F10.halts_iff); also Coq (Eqv_Doubling.v, busycoq PR #128, open)",
+   "rests": "Lean kernel (F10.halts_iff); also Coq, merged in busycoq BB6 (Doubling.eqv in verify/Eqv_DoublingShort.v, commit 20f5933; from PR #128)",
    "date": "2026-11",
    "src": "holdouts/F10-doubling/README.md"
   },
@@ -33,7 +33,7 @@
    ],
    "label": "R04 pair",
    "how": "Both run on one tape with a third symbol (a mark where one has 1 and the other 0); a 3-cell closed tape language shows a mark is read only where the two agree.",
-   "rests": "Lean kernel (R04.halts_iff); also Coq (Eqv_R04.v, busycoq PR #129, open)",
+   "rests": "Lean kernel (R04.halts_iff); also Coq, merged in busycoq BB6 (R04.eqv in verify/Eqv_R04Short.v, commit 20f5933; from PR #129)",
    "date": "2026-12-05",
    "src": "holdouts/R04-pair/README.md"
   },
@@ -45,7 +45,7 @@
    ],
    "label": "F03 pair",
    "how": "DeepMind's word-run reductions of the two machines are the same text and the same macro step stepMacro; each machine halts exactly when the orbit of stepMacro reaches none.",
-   "rests": "Lean kernel on DeepMind's library with Mathlib (halts_iff_pair); also Coq (Eqv_F03.v, busycoq PR #131, open)",
+   "rests": "Lean kernel on DeepMind's library with Mathlib (halts_iff_pair); also Coq, merged in busycoq BB6 (SOC23Pairs.eqv_131 in verify/Eqv_SOC23PairsShort.v, commit 20f5933; from PR #131)",
    "date": "2026-12-05",
    "src": "tools/deepmind/wordrun/f03/README.md"
   },
@@ -341,7 +341,7 @@
    ],
    "label": "F11 insertion pair",
    "how": "One tape is the other with a word inserted (01010101 in a short block of background next to the long growing block). Cut at a fixed cell past that block, the left part is a finite shield: 26 pairs of forms, and every visit from the rest of the tape gets the same answer in both runs, whatever the rest holds.",
-   "rests": "Lean kernel (TM/Shield.lean halts_iff_of_shield; 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean halts_iff_partner)",
+   "rests": "Lean kernel (TM/Shield.lean halts_iff_of_shield; 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean halts_iff_partner); also Coq, merged in busycoq BB6 (F11Shield.eqv in verify/Eqv_F11ShieldShort.v, commit 20f5933; from PR #142)",
    "date": "2026-12-09",
    "src": "holdouts/EQUIVALENCES.md#the-f11-pair-without-goodpair-9-december-2026"
   },
@@ -558,7 +558,7 @@
    ],
    "label": "G07 carry-wave trio",
    "how": "All three halt iff one map on digit lists reaches none: the G07 pair zigzags a carry wave through the digits, the G05 machine runs the same orbit with a moving gap whose block is the wave value plus one.",
-   "rests": "Lean kernel (halts_iff in the G07 pair's Wave.lean, H141594.halts_iff_iter in SameOrbit.lean); also Coq (Eqv_CarryWave.v and Eqv_CarryWave3.v, busycoq pull requests #139 and #140, open)",
+   "rests": "Lean kernel (halts_iff in the G07 pair's Wave.lean, H141594.halts_iff_iter in SameOrbit.lean); also Coq, merged in busycoq BB6 (CarryWave.eqv12 and CarryWave.eqv13 in verify/Eqv_CarryWaveShort.v, commit 20f5933; from PRs #139 and #140)",
    "date": "2026-12-08",
    "src": "holdouts/EQUIVALENCES.md"
   },
@@ -570,7 +570,7 @@
    ],
    "label": "Shift-overflow pair (G12 1a/1b)",
    "how": "Both follow one closed shift-overflow counter model whose step does not depend on the machine; each halts exactly when the model orbit from cfgL 2 0 5 reaches a corner X = 2^L.",
-   "rests": "Coq on busycoq's definitions (SOC23Pair.eqv, Eqv_SOC23Pair.v; busycoq fork PR 6, not yet submitted upstream); also Lean on DeepMind's library (halts_iff_pair)",
+   "rests": "Coq, merged in busycoq BB6 (SOC23Pairs.eqv_141 in verify/Eqv_SOC23PairsShort.v, commit 20f5933; from PR #141); also Lean on DeepMind's library (halts_iff_pair)",
    "date": "2026-12-09",
    "src": "holdouts/EQUIVALENCES.md#shift-overflow-pair-proved-in-coq-9-december-2026"
   }
