@@ -75,6 +75,12 @@ runs of `10` this never happens and no sweep rule above does it. A halt needs a 
 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does** (`halts_iff_partner`, `holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean`). This machine is that table started in E, in a
 mirror. The two runs differ by the word `01010101`: one short block of background next to the long growing block is 8 cells shorter here. Cut at a fixed cell just past that short block, the part of the tape holding the two blocks takes only 26 pairs of forms in the two runs, and every visit of the head from the rest of the tape gets the same answer from both, whatever the rest holds; so the rest of the tape, where the irregular part of the run is, sees the same run in both. Details in that machine's README.
 
+**Coq version (9 December 2026).** The same theorem is proved for busycoq in `../1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/coq/Eqv_F11Shield.v`
+(`F11Shield.eqv : halts tm c0 <-> halts tm' c0`; closed under the global context, about 3 s with Coq 8.20.1,
+coqchk OK). It is on the fork branch `claude/project-thread-o3atyc` of fractal-geometry-explorer/busycoq
+(fork PR 7); an upstream PR is drafted, not yet opened. Check: `sh coq/build.sh /path/to/busycoq` in the
+first machine's folder.
+
 ## Status and evidence
 
 **Lean, kernel** (`lean/Rules.lean`, written by `py/gen_rules.py` with `bbtools.symtm.prove`): the ten whole-sweep
