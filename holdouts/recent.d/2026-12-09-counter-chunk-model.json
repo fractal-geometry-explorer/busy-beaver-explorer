@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The base-4 counter's run as a 33-rule model on chunk lists",
+ "text": "For 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---, every sweep of the run from blank tape is one of 33 rules on lists of chunks (a word and n copies of 001), each proved in Lean for all block lengths and carry lists; Lean proves that a halt needs a chunk list where no rule applies. The model matches the accelerated run up to 10^300 steps. The timers are not all refilled longer (a newborn digit runs out near the next overflow), but the run-out moments of neighbouring digits spread apart: none closer than 7.75 periods up to 10^3000 steps. The question stays open.",
+ "rests": "Lean kernel (Model.lean, ModelRules.lean); model.py check against accel2.py (trusted); gaps.py (heuristic)",
+ "machines": [
+  "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---"
+ ]
+}

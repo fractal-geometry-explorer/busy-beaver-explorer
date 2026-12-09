@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 24 November 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine is a base-4 counter whose digits carry timers. Lean proves the sweep rule (one increment, any number of carries) for all values, and also that tapes of the same counter shape with short timers halt: so nonhalting cannot follow from the shape of the tape alone, it depends on the timer values the run from blank tape produces. An accelerated simulation that applies the rule in closed form and simulates every irregular sweep exactly reaches 10<sup>2000</sup> steps without a halt (10<sup>7387</sup> with the local version <code>py/accel2.py</code>, and 10<sup>70169</sup> with the lazy-timer version <code>py/accel3.py</code>), never with more than one irregular pattern inside the counter at a time.</p>
+      <p><b>The question is open.</b> The machine is a base-4 counter whose digits carry timers. Lean proves the sweep rule (one increment, any number of carries) for all values, and also that tapes of the same counter shape with short timers halt: so nonhalting cannot follow from the shape of the tape alone, it depends on the timer values the run from blank tape produces. An accelerated simulation that applies the rule in closed form and simulates every irregular sweep exactly reaches 10<sup>2000</sup> steps without a halt (10<sup>7387</sup> with the local version <code>py/accel2.py</code>, and 10<sup>70169</sup> with the lazy-timer version <code>py/accel3.py</code>), never with more than one irregular pattern inside the counter at a time. Lean also proves that a halt needs a sweep outside a 33-rule model of the run on chunk lists (<code>halts_imp_stuck</code>); the model agrees with the accelerated run up to 10<sup>300</sup> steps.</p>
       <p>Lean proves that this machine halts from blank tape if and only if <a href="../1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/explainer.html"><code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code></a> does (<code>R04.halts_iff</code>): a joint machine with a third tape symbol for the cells where the two tapes differ runs both, step for step up to a three-step detour, so the two holdouts are one open question.</p>
     </div>
   </section>
@@ -141,6 +141,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>With 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---'s states renamed F, A, B, C, D, E to A-F, the two tables differ only in C1 and E1. A joint machine runs <a href="../1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/explainer.html"><code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code></a> and <a href="../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> on one tape with a third symbol, a mark for a cell where the first has 1 and the second 0 (C reading 1 makes one; on the pass back E uses them up). Every step of it is one step of the first machine and one or three of the second, and a closed tape language (3-cell automata, 134 abstract configurations, checked by <code>decide</code>) shows that a mark is read only where the two agree, so the joint machine stops only where both halt. So the two holdouts are one question; the equal tapes at every left turn seen by the equivalence screen follow the same picture. Kernel only, no <code>native_decide</code>.</p>
         <p class="where"><code>R04.halts_iff</code>, <code>holdouts/R04-pair/lean/Pair.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Halting needs a sweep outside the 33-rule model</h3>
+        <p>Read each sweep start as a list of chunks (a word followed by n copies of <code>a = 001</code>). Every sweep of the run is one of 33 rules on chunk lists (14 turn words, the internal overflow turn <code>010</code>, 5 ends, the lead <code>1010</code>, 6 carries across an internal end), each a theorem for every block length and every list of carried digits. <code>sweep_sound</code>: a model step is a positive number of machine steps; the blank tape reaches the model's start in 176 steps; so <code>halts_imp_stuck</code>: if the machine halts from blank tape, the model reaches a chunk list where no rule applies. The model runs 20,000 sweeps without getting stuck (evaluated by compiled code, <code>model_runs</code>).</p>
+        <p class="where"><code>halts_imp_stuck</code>, <code>lean/Model.lean</code>, <code>lean/ModelRules.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -187,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>All tapes with one or two digits, blocks 1..4 and n0 = 2..12: 136 halt within 10<sup>7</sup> steps. 300 random tapes with 2..7 digits and the block after digit i up to 4<sup>i+2</sup>: 22 halt within 10<sup>150</sup> steps, 20 of them at steps of 6 to 25 digits, one near 10<sup>52</sup> and one near 10<sup>89</sup>.</p>
         <p class="where"><code>py/perturb.py</code></p>
       </div>
+      <div class="card">
+        <h3>The model is the run</h3>
+        <p><code>py/model.py check</code> runs the same 33 rules in Python next to <code>py/accel2.py</code> and compares the tape at every simulated sweep: 6,540 sweeps up to 10<sup>300</sup> steps agree. The model also gets stuck on both short-timer halting tapes (after 35 and 128 sweeps: an internal end <code>01</code> meets the end of the tape).</p>
+        <p class="where"><code>py/model.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -205,12 +215,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In the random runs the rate of halting falls off as the timers grow (a fusion of two digits is dangerous only when other timers run out in the same short window). The run from blank tape is far past the stage where most random runs halt; that it keeps surviving is likely, but nothing known forces it.</p>
         <p class="where"><code>py/perturb.py</code>, README</p>
       </div>
+      <div class="card">
+        <h3>Timers are not all refilled longer; their run-out moments do spread apart</h3>
+        <p>Each digit's run-out moment is fixed when the digit is made. A digit made at an overflow gets about 4<sup>K</sup> copies and runs out near the next overflow, and a fusion keeps the upper digit's timer, so timers are not refilled longer in general. What grows: the top timer is refilled with 3, 8, 35, 419, 1,036 and 16,638 copies up to 10<sup>3000</sup> steps, and in the lazy part of the run no two neighbouring digits run out closer than 7.75 periods of the lower digit (247,616 pairs up to 10<sup>3000</sup>), none after 10<sup>100</sup> steps closer than 10<sup>3</sup>.</p>
+        <p class="where"><code>py/gaps.py</code>, <code>py/accel3.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The only halting transition is F1; normal sweeps never reach it (proved). A halt needs several timers to run out close together, as in the short-timer tapes above; whether the run from blank tape ever produces such a coincidence is an open arithmetic question about its timers.</p>
+        <p>Not known. The only halting transition is F1; normal sweeps never reach it (proved). A halt needs several timers to run out close together, as in the short-timer tapes above; whether the run from blank tape ever produces such a coincidence is an open arithmetic question about its timers. The question can now be put on chunk lists: the run halts only if the 33-rule model (Lean) reaches a list with no rule; that needs two fused words to meet, i.e. two run-out moments within a short window.</p>
       </div>
     </div>
   </section>
@@ -222,6 +237,8 @@ python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/accel.py check 3e6
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/accel.py run 1e300
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/accel3.py compare 1e3000
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/accel3.py run 1e8000
+python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/model.py check 1e300    # the 33-rule chunk model against accel2.py
+python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/gaps.py 3000    # spacing of run-out moments
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- 1000000000
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/perturb.py random 7 300 150
 holdouts/R04-pair/lean/check.sh    # R04.halts_iff, the pair halts together
