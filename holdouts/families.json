@@ -2209,7 +2209,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "neither",
      "tier": "",
      "threads": []
     }
@@ -2560,7 +2560,7 @@
      "map": false,
      "dm": "acceleration",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Port the stage law to seven sweeper siblings"
      ]
@@ -2628,7 +2628,7 @@
      "map": false,
      "dm": "cryptid",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Port the stage law to seven sweeper siblings"
      ]
@@ -2646,7 +2646,7 @@
      "map": false,
      "dm": "cryptid",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Port the stage law to seven sweeper siblings"
      ]
@@ -2664,7 +2664,7 @@
      "map": false,
      "dm": "cryptid",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Port the stage law to seven sweeper siblings"
      ]
@@ -2682,7 +2682,7 @@
      "map": false,
      "dm": "cryptid",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Port the stage law to seven sweeper siblings"
      ]
@@ -2700,7 +2700,7 @@
      "map": false,
      "dm": "cryptid",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Port the stage law to seven sweeper siblings"
      ]
@@ -2718,7 +2718,7 @@
      "map": false,
      "dm": "cryptid",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Port the stage law to seven sweeper siblings"
      ]
@@ -2736,7 +2736,7 @@
      "map": false,
      "dm": "cryptid",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     }
    ]
@@ -4530,7 +4530,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -4722,7 +4722,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Prove the 10m/3 map's nested-remnant case"
@@ -6656,7 +6656,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "hunt",
      "tier": "",
      "threads": []
     },
