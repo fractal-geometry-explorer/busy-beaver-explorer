@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "bound",
+ "title": "0LB1LF: no halt in 1.05·10^33 steps",
+ "text": "For 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF a rerun from 1.17&middot;10<sup>31</sup> that kept every checkpoint reached 1,046,576,252,455,039,969,828,994,237,482,755 steps with no halt. Each of its 12 jumps of 10<sup>9</sup> or more repeats matches direct simulation exactly when cut to 2,000 repeats, and the period skip lands on the same tape as the last one.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF"
+ ]
+}

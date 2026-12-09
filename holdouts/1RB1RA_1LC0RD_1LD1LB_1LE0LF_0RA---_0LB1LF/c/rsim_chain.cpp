@@ -1,5 +1,6 @@
 // rsim.cpp: C++ port of holdouts/.../py/rsim.py (same algorithm, same constants, same order of decisions).
 #include <bits/stdc++.h>
+#include <sys/stat.h>
 using namespace std;
 typedef __int128 i128;
 static string i2s(i128 x){ if(x==0) return "0"; bool neg=x<0; if(neg) x=-x; string s; while(x>0){ s+=char('0'+(int)(x%10)); x/=10;} if(neg) s+='-'; reverse(s.begin(),s.end()); return s; }
@@ -97,7 +98,7 @@ struct Trans { int w, d, s; bool halt; };
 
 struct Sample { uint64_t sig; vector<i128> counts; i128 steps; long lcm; };
 
-struct RSim; static void (*ckhook)(RSim&)=nullptr; static bool GEN = getenv("GEN")!=nullptr;
+struct RSim; static void (*ckhook)(RSim&)=nullptr; static void (*jdumphook)(RSim&,const char*)=nullptr; static bool GEN = getenv("GEN")!=nullptr;
 struct RSim {
     int KEEP=1024, TRAIL=256, TRAILMAX=1024, K=10, MARGIN=8, BIG=8, TRAVEL=48; long SCRATCH_STEPS=400000;
     Trans T[8][2]; int nstates=0;
@@ -333,7 +334,7 @@ struct RSim {
         if(d!=lastdir){
             if(turnhist && d>0 && steps>=visit_from){ size_t k=L.size(); if(k>=th.size()) th.resize(k+1,0); th[k]++; }
             if(hashturns>0 && d>0 && lastright-lastleft>=TRAVEL){ flush_all(); hashturns--; nturn++; string k; k.reserve(1024); for(auto&it:L){ if(it.c>=100000){ k+='['; k+=it.w; k+=']'; } else for(i128 j=0;j<it.c;j++) k+=it.w; } k+='|'; k+=(char)('A'+s); for(long q=R.size()-1;q>=0;q--){ auto&it=R[q]; if(it.c>=100000){ k+='['; k+=it.w; k+=']'; } else for(i128 j=0;j<it.c;j++) k+=it.w; } size_t hv=std::hash<string>()(k); auto f=seenturn.find(hv); if(f!=seenturn.end()){ printf("REPEAT turn %ld matches turn %ld steps %s prev %s len %zu\n", nturn, f->second.first, i2s(steps).c_str(), i2s(f->second.second).c_str(), k.size()); fflush(stdout); repA=f->second.first; repB=nturn; if(++nrep>=1){ hashturns=0; stopped=true; lastdir=d; lastright=base+h; return; } } else seenturn[hv]={nturn,steps}; if(nturn%1000000==0){ printf("turn %ld steps %s len %zu uniq %zu\n", nturn, i2s(steps).c_str(), k.size(), seenturn.size()); fflush(stdout);} }
-            if(lmon && d>0 && lastright-lastleft>=TRAVEL){ flush_all(); i128 mx=-1; for(auto&it:R) if(it.w==lmW && it.c>mx) mx=it.c; if(mx>=0 && mx<=lmT){ lmon=false; stopped=true; lastdir=d; lastright=base+h; return; } }
+            if(lmon && d>0 && lastright-lastleft>=TRAVEL){ flush_all(); i128 mx=-1; for(auto&it:R) if(it.w==lmW && it.c>mx) mx=it.c; for(auto&it:L) if(it.w==lmW && it.c>mx) mx=it.c; if(mx>=0 && mx<=lmT){ lmon=false; stopped=true; lastdir=d; lastright=base+h; return; } }
             if(capmode && d>0 && lastright-lastleft>=TRAVEL){ capturn++; if(capturn==capnext){ flush_all(); auto mg=[](vector<Item>& v){ vector<Item> o; for(auto&it:v){ if(!o.empty() && o.back().w==it.w) o.back().c+=it.c; else o.push_back(it);} v.swap(o); }; mg(L); mg(R); Snap sn{L,R,s,base,lastleft,base,steps}; snaps.push_back(sn); capnext+=capP; if((long)snaps.size()>=capN){ stopped=true; lastdir=d; lastright=base+h; return; } } }
             if(dumpturns>0 && lastright-lastleft>=TRAVEL){ flush_all(); dumpturns--; printf("T%c %s %c |",d>0?'L':'R', i2s(steps).c_str(), 'A'+s); for(auto&it:L) printitem(it); printf(" ||"); for(long k=R.size()-1;k>=0;k--) printitem(R[k]); printf("\n"); }
             if(d>0 && stop_at_visit && lastright-lastleft>=TRAVEL){ flush_all(); if(L.size()<=LMAXV && is_incr()){ stopped=true; lastdir=d; lastright=base+h; return; } }
@@ -430,8 +431,13 @@ struct RSim {
         bool hasJ=false; i128 J=0;
         for(size_t k=0;k<nc;k++) if(d[k]<0){ i128 j=floordiv(counts[k]-MARGIN-2*lc, -d[k]); if(!hasJ || j<J){ J=j; hasJ=true; } }
         if(hasJ && J>=2){
+            { static bool jl=getenv("JLOG")!=nullptr; if(jl){ printf("JUMP at %s P=%ld n=%ld J=%s e0=%s f0=%s items %zu sig %016llx\n", i2s(steps).c_str(), P, n, i2s(J).c_str(), i2s(e[0]).c_str(), i2s(f[0]).c_str(), L.size()+R.size(), (unsigned long long)sig); fflush(stdout);} }
+            { static long double jc = getenv("JCAP")? strtold(getenv("JCAP"),nullptr) : -1; if(jc>0 && J>(i128)jc) J=(i128)jc; }
+            if(getenv("JONCE")) jumps=false;
+            static int jdn=0; bool big = J>=(i128)(getenv("JDUMPMIN")? atoll(getenv("JDUMPMIN")) : 1000000000LL) && jdumphook; char nm[32]; if(big){ jdn++; snprintf(nm,32,"pre%d",jdn); jdumphook(*this,nm); }
             for(size_t k=0;k<nc;k++) refs[k]->c+=J*d[k];
             steps+=J*e[0]+f[0]*J*(J+1)/2;
+            if(big){ snprintf(nm,32,"post%d",jdn); jdumphook(*this,nm); }
             njumps++; jumped+=J*P;
             if(dojlog) jlog.push_back(i2s(steps)+" J="+i2s(J)+" P="+to_string(P));
             hist.clear(); samples.clear();
@@ -807,6 +813,8 @@ static Eff single_eff(const MState& P, const MState& Q, const CostModel& cm, i12
     for(size_t i=0;i<P.ex.size();i++){ X.dex[i]=Q.ex[i].c-P.ex[i].c; X.minex[i]= X.dex[i]<0? X.dex[i] : 0; X.We[i]=cm.we[i]; }
     return X;
 }
+static bool logvis_ok(){ static long n=0, cap=getenv("LOGVISN")? atol(getenv("LOGVISN")) : -1; if(cap<0) return true; return n++<cap; }
+static double chain_off_until=-1; static long nstall=0;
 static void chain_phase(RSim& m, long verify, double deadline, chrono::steady_clock::time_point t0, long budget){
     MState P; if(!parse(m,P)) return;
     cst.entered++;
@@ -815,8 +823,9 @@ static void chain_phase(RSim& m, long verify, double deadline, chrono::steady_cl
     static double lastcp=0;
     while(true){
         double el=chrono::duration<double>(chrono::steady_clock::now()-t0).count(); if(el>=deadline) break;
+        { static i128 lst=-1; static long nsame=0; if(m.steps==lst) nsame++; else { nsame=0; lst=m.steps; } if(nsame>=200000){ nsame=0; chain_off_until=el+120; nstall++; printf("chain phase made no progress in 200000 iterations at steps %s: plain simulation for 120 s\n", i2s(m.steps).c_str()); fflush(stdout); break; } }
         if(el-lastcp>=60 && (cst.macro+cst.oracle)%64==0){ lastcp=el; printf("  chain %8.1fs lin %ld cbt %ld/%ld/%ld mism %ld/%ld/%ld comps %zu used %ld ofail %ld/%ld/%ld L %zu steps %s (10^%.3f) levels %zu a0 %s macro %ld oracle %ld costs %zu\n", el, nlin, cbt[0],cbt[1],cbt[2], nmismatch, ginconsist, ncompbad, comps.size(), ncomp_used, ofail[0],ofail[1],ofail[2], m.L.size(), i2s(m.steps).c_str(), log10((double)m.steps), P.a.size(), i2s(P.a[0]).c_str(), cst.macro, cst.oracle, costs.size()); fflush(stdout); }
-        if(getenv("LOGVIS") && m.steps<=(i128)atof(getenv("LOGVIS"))){ if(dirty){ materialize(m,P); dirty=false; } printf("VIS %s %s\n", i2s(m.steps).c_str(), tapehash(m).c_str()); }
+        if(getenv("LOGVIS") && m.steps<=(i128)atof(getenv("LOGVIS")) && (!getenv("LOGVISFROM") || m.steps>=(i128)strtold(getenv("LOGVISFROM"),nullptr)) && logvis_ok()){ if(dirty){ materialize(m,P); dirty=false; } { static FILE* vf = getenv("LOGVISFILE")? fopen(getenv("LOGVISFILE"),"a") : stdout; static i128 lastvis=-1; if(m.steps!=lastvis){ lastvis=m.steps; fprintf(vf,"VIS %s %s\n", i2s(m.steps).c_str(), tapehash(m).c_str()); fflush(vf); } } }
         if(COMP){ bool used=false; for(int J=(int)P.sep.size()-7; J>=0 && !used; J--){ auto it=comps.find(compkey(P,J)); if(it==comps.end()) continue; MState Qc; i128 cc;
                 if(eff_apply(it->second,P,Qc,cc)){ Eff X=it->second; X.ref=P; X.cost0=cc; X.mx=J+1;
                     // re-base the parity weights to P (they were taken relative to the composite's own start)
@@ -835,6 +844,7 @@ static void chain_phase(RSim& m, long verify, double deadline, chrono::steady_cl
         if(!(can&&gk) && cands.size()>1){ gper=cands[0]; Q=MState(); key.clear(); cm=nullptr; pc=0; gk=false; can=predict(P,Q);
             if(can){ key=costkey(P,Q); auto it=costs.find(key); if(it!=costs.end()) cm=&it->second; else can=false; }
             if(can){ gk=evalcost2(*cm,P,key,pc); } }
+        if(can && gk){ bool same = P.a==Q.a && P.sep==Q.sep && P.tail==Q.tail && P.ex.size()==Q.ex.size(); if(same) for(size_t i=0;i<P.ex.size();i++) if(P.ex[i].c!=Q.ex[i].c) same=false; if(same || pc<=0){ can=false; gk=false; static long nid=0; nid++; if(nid<=3){ printf("rejected a macro step that changes nothing or costs %s steps\n", i2s(pc).c_str()); fflush(stdout);} } }
         string gs; if(can && gk) gs=key+"/"+gsig(gdiff(*cm,P,keypos(key)));
         if(can && gk && !(verify>0 && (cm->uses<verify || !gver.count(gs)))){
             if(getenv("DUMPSEQ")){ static long nq=0; if(nq++<atol(getenv("DUMPSEQ"))){ printf("SEQ p%d c %s a0 %s |",gper,i2s(pc).c_str(),i2s(P.a[0]).c_str()); for(auto x:P.sep) printf(" %d",x); printf(" | da"); for(size_t k=0;k<P.a.size();k++) printf(" %s",i2s(Q.a[k]-P.a[k]).c_str()); printf(" | ex"); for(size_t i=0;i<P.ex.size();i++) printf(" %s",i2s(Q.ex[i].c-P.ex[i].c).c_str()); printf("\n"); } }
@@ -942,6 +952,17 @@ int main(int argc, char** argv){
         for(size_t k=0;k<sim.th.size();k++) if(sim.th[k]) printf("%zu %ld\n",k,sim.th[k]);
         return 0;
     }
+    if(mode=="runto"){ // runto TARGET JUMPS: run to exactly TARGET steps if possible, print steps and hash
+        ck_load(sim,string(getenv("CKPT"))+"/state.txt"); sim.jumps=atoi(argv[4])!=0; i128 T=s2i(argv[3]);
+        while(sim.steps<T){ if(!sim.run(T)) { printf("halt?\n"); break; } }
+        sim.flush_all(); printf("runto steps %s %s\n", i2s(sim.steps).c_str(), tapehash(sim).c_str()); if(getenv("FINALDIR")){ ckdir=getenv("FINALDIR"); mkdir(ckdir.c_str(),0755); ck_save(sim);} return 0; }
+    if(mode=="plain"){   // plain SECS JUMPS: from $CKPT, run the rope simulator (no chain macro steps) and print progress
+        if(getenv("JDUMP")) jdumphook=[](RSim& m,const char* nm){ string sv=ckdir; ckdir=string(getenv("JDUMP"))+"/"+nm; mkdir(ckdir.c_str(),0755); ck_save(m); ckdir=sv; };
+        ck_load(sim,string(getenv("CKPT"))+"/state.txt"); sim.jumps=atoi(argv[4])!=0; double secs=atof(argv[3]); auto t0=chrono::steady_clock::now();
+        while(chrono::duration<double>(chrono::steady_clock::now()-t0).count()<secs){ i128 s0=sim.steps; if(!sim.run(sim.steps+(i128)1e12)) { printf("run returned false\n"); break; } static int k=0; if(++k%2000==0||sim.steps==s0){ sim.flush_all(); printf("steps %s items %zu turns-L %zu R %zu\n", i2s(sim.steps).c_str(), sim.nitems(), sim.L.size(), sim.R.size()); fflush(stdout); if(sim.steps==s0) break; } }
+        sim.flush_all(); if(getenv("FINALDIR")){ ckdir=getenv("FINALDIR"); mkdir(ckdir.c_str(),0755); ck_save(sim); }
+        printf("end steps %s %s\n", i2s(sim.steps).c_str(), tapehash(sim).c_str()); return 0;
+    }
     if(mode=="landmark"){   // landmark WORD T: run without jumps to the first left turn where a right item WORD has count <= T
         ck_load(sim,string(getenv("CKPT"))+"/state.txt"); sim.jumps=false; string W=argv[3]; i128 T=(i128)atoll(argv[4]); sim.lmW=W; sim.lmT=T; sim.lmon=true;
         while(sim.lmon){ if(!sim.run(sim.steps+(i128)1e27)) break; }
@@ -996,19 +1017,21 @@ int main(int argc, char** argv){
         ck_t0=t0;
         if(!ckdir.empty()){ string sp=ckdir+"/state.txt"; FILE* tf=fopen(sp.c_str(),"r"); if(tf){ fclose(tf); ck_load(sim,sp); t=g_t; si=g_si; printf("RESUMED at steps %s %s\n", i2s(sim.steps).c_str(), tapehash(sim).c_str()); fflush(stdout);} }
         if(getenv("LR_DEADLINE")){ double dl=atof(getenv("LR_DEADLINE")) - (double)time(nullptr) + 3600; if(dl>secs) secs=dl; sim.deadline=secs; }
+        if(getenv("JDUMP")) jdumphook=[](RSim& m,const char* nm){ string sv=ckdir; ckdir=string(getenv("JDUMP"))+"/"+nm; mkdir(ckdir.c_str(),0755); ck_save(m); ckdir=sv; };
         ckhook = [](RSim& m){ ck_maybe(m); };
         while(sim.steps<tmax){
             g_t=t; g_si=si;
             i128 tt=t<tmax?t:tmax;
             if(!sim.run(tt)){ printf("HALT %s\n", i2s(sim.steps).c_str()); if(!ckdir.empty()){ FILE* hf=fopen((ckdir+"/HALT.txt.tmp").c_str(),"w"); if(hf){ fprintf(hf,"HALT at steps %s\n", i2s(sim.steps).c_str()); fclose(hf); rename((ckdir+"/HALT.txt.tmp").c_str(),(ckdir+"/HALT.txt").c_str()); } } return 0; }
             if(sim.timeout || sim.memout) break;
-            if(sim.buf.size()==0 && sim.is_incr()){ chain_phase(sim,verify,secs,t0,budget); }
+            if(sim.buf.size()==0 && sim.is_incr() && chrono::duration<double>(chrono::steady_clock::now()-t0).count()>=chain_off_until){ chain_phase(sim,verify,secs,t0,budget); }
             if(sim.steps>=t){ si++; t = si<sched.size()? sched[si] : t*10; }
             double e=chrono::duration<double>(chrono::steady_clock::now()-t0).count();
             if(e-lastp>=30){ lastp=e; printf("%9.1fs steps %s (10^%.3f) items %zu jumps %ld macro %ld oracle %ld learned %ld verified %ld phases %ld ca %zu costs %zu conflicts %ld geq %ld\n", e, i2s(sim.steps).c_str(), log10((double)sim.steps), sim.nitems(), sim.njumps, cst.macro, cst.oracle, cst.learned, cst.verified, cst.entered, ca.size(), costs.size(), ca_conflicts, gadded); fflush(stdout); }
             if(e>secs) break;
         }
         printf("pf3 by k:"); for(int q=0;q<40;q++) if(pf3k[q][0]+pf3k[q][1]) printf(" %d:%ld/%ld",q,pf3k[q][0],pf3k[q][1]); printf("\n"); printf("predict fails:"); for(int q=0;q<9;q++) printf(" %ld",pf[q]); printf(" oracle fails %ld %ld %ld",ofail[0],ofail[1],ofail[2]); printf(" exits %ld (oracle %ld norecur %ld shape %ld)\n", cst.exits, exr[0], exr[1], exr[2]);
+        if(getenv("FINALDIR")){ ckdir=getenv("FINALDIR"); ck_save(sim); }
         printf("FINAL steps %s (10^%.3f) macro %ld oracle %ld learned %ld verified %ld phases %ld conflicts %ld\n", i2s(sim.steps).c_str(), log10((double)sim.steps), cst.macro, cst.oracle, cst.learned, cst.verified, cst.entered, ca_conflicts);
         return 0;
     }
