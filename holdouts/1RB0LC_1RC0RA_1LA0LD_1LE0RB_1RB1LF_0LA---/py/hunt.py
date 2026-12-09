@@ -66,7 +66,9 @@ while s.steps < TARGET and not s.halted:
     else:
         # only the part of the tape up to the first cursor and a margin can have changed in this round
         SP = [0, [1], 1, 0]; mm_ = s.main
-        ci = next((i for i, x in enumerate(mm_) if type(x) is not list and mm_[i:i + 4] != SP
+        from skip import chain_len
+        c0 = 1 + 5 * chain_len(mm_) if mm_ and type(mm_[0]) is list else 0
+        ci = next((i for i in range(c0, len(mm_)) if type(mm_[i]) is not list and mm_[i:i + 4] != SP
                    and not (i >= 2 and mm_[i - 2:i + 2] == SP) and not (i >= 3 and mm_[i - 3:i + 1] == SP)), len(mm_))
         sh = show(s.main[:ci + 400])
     if sh.startswith('|') or sh.startswith('"'): nb += 1

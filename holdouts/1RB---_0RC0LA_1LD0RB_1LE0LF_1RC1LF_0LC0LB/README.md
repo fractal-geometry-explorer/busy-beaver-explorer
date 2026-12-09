@@ -192,6 +192,20 @@ Reproduce (in the folder of 1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD):
 its test (`python3 py/tacc.py test 1e6 300000`: 24,516 landing points equal) but is slower than `py/oacc.py` here,
 because of the gadget in the middle.
 
+## One counter with three other holdouts, to 10^640 steps (9 December 2026)
+
+This machine runs the nested ternary counter of `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD`
+(section of 9 December in its [README](../1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/README.md)); the scripts and data are in that folder.
+
+**No halt in the first 2.2229x10^640 steps.** The exact accelerator `py/oacc.py`, run under the long-run tool by
+`py/lr_oacc.py c1 640`, follows the counter past 10^640 steps (668 digits at the end). On the way it passes
+the top-digit collapses 1.1x10^32 and 1.1453x10^154 (the third digit ran out and the gadget `[0]b1_2` ate the second). No sweep came near the halting transition. The first sample past each power
+of 10 is in `data/c1_oacc_decades_1e640.txt` of that folder. This replaces the region-memo bound of
+18 November as the best bound. Halting is still open.
+
+**Next (a fit, not a proof).** The top digit holds 75,976 blocks at 10^640 and loses about 24 per power of 10,
+so the next top-digit collapse is near 10^4000.
+
 ## What is proved, and how firmly
 
 | level | claim | where |
@@ -210,7 +224,8 @@ because of the gadget in the middle.
 | trusted | **The digit model is exact on the direct run.** Every sample (a new cell at the bouncing end in state D, or B in the mirror) of the direct run to 3x10^7 steps equals the model: 3,851 sweeps (1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD) and 4,049 (1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB), no mismatch. | `CMACH=c2 python3 holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/cdigits.py check 3e7` |
 | trusted | **The accelerator is exact.** Every closed-form counter jump and cycle jump of `py/oacc.py` equals plain sweeps (11,513 and 4,945 over 6x10^6 sweeps); accelerated states equal the direct run cell for cell at 1.13x10^11 steps (1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD) and at 9.7x10^9 and 3.2x10^10 steps (1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB). | `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/oacc.py test`, `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/directcheck.py` |
 | trusted | **Through the forecast collapses, to about 10^100 steps.** The run of 1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB passes its top digit running out at 1.1x10^32 steps; the run of 1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD passes the merge of its top digits at 6.0x10^65 steps; both go on to about 10^100 steps (103 to 104 digits) without a halt (24 November 2026). | `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c?_oacc_decades.txt`, `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c?_collapse_*.txt` |
-| heuristic | **The next collapses.** 1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB: the third digit (10,607 blocks at 1.76x10^100, 162 fewer per power of 10) runs out near 10^165. 1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD: the top digit (11,054 blocks at 1.43x10^101, about 24 fewer per power of 10) near 10^560. Fits of the drain, not proofs. | `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c?_oacc_decades.txt` |
+| trusted | **No halt in the first 2.2229×10^640 steps (exact digit-model accelerator).** The exact accelerator of the digit model (closed-form counter jumps, cycle jumps and measured affine splices of long sweeps, each checked against plain symbolic sweeps) follows the run past 10^640 steps, 668 digits at the end, through the top-digit collapses at 1.1×10^32 and 1.1453×10^154, without a halt (9 December 2026). | `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/lr_oacc.py c1 640`; log in `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c1_oacc_decades_1e640.txt` |
+| heuristic | **The next collapses (9 December).** At 10^640 steps the top digit holds 75,976 blocks and loses about 24 per power of 10, so it runs out near 10^4000 steps. A fit of the drain, not a proof. | `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c1_oacc_decades_1e640.txt` |
 | open | **Does it halt from blank tape?** Not known. Halting needs the head in state B on a 1 with a 1 to its left (B1 -> 0LA, A1 halts); inside the draining regime this does not occur, and what a collapse does in general is not known. |  |
 
 ## Lean

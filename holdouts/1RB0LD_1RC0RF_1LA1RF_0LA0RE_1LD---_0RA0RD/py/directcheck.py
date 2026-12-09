@@ -5,15 +5,17 @@ it, cell for cell, with the direct run of c/at.c to exactly that step: the head 
 with only 0s to its right, and the cells to its left must be the digits.
 
     gcc -O2 -o /tmp/at c/at.c
-    python3 py/directcheck.py /tmp/at c2|c1 "LINE"
+    python3 py/directcheck.py /tmp/at c2|c1|c3|c4 "LINE"
 """
 import re
 import subprocess
 import sys
 
 MACH = {'c2': '1LB0RD_1LC0LF_1RA1LF_0RA0LE_1RD---_0LA0LD',      # c2 mirrored: the counter at the right end
-        'c1': '1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB'}
-STATE = {'c2': 'D', 'c1': 'B'}
+        'c1': '1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB',
+        'c3': '1LB0LF_1RC1LF_1LA0RD_0RC0LE_1RD---_0LC0LD',      # 1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD mirrored
+        'c4': '1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---'}
+STATE = {'c2': 'D', 'c1': 'B', 'c3': 'D', 'c4': 'E'}
 SH = {'Z': '101010', 'O': '10', 'T': '100000'}
 
 

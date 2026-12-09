@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "progress",
  "title": "Halt prediction for 1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB is unconfirmed",
- "text": "The 8 December prediction jumped only the 40 far-end blocks. On the real run several near-head digits run out within 75 to 300 units and one triples every 6-unit cycle, so the near end has many events during the 3×10^7-unit jump. An explorer that jumps every count on the tape found no fixed per-cycle rule for the near end after its first event. The far end does follow an exact rule (per 6-unit cycle, digit k from the far end loses 1.5·4^(k-1)). The halt is now unconfirmed.",
+ "text": "The 8 December prediction jumped only the 40 far-end blocks. On the real run several near-head digits run out within 75 to 300 units and one triples every 6-unit cycle, so the near end has many events during the 3×10^7-unit jump. An explorer that jumps every count on the tape found no fixed per-cycle rule for the near end after its first event. The far end does follow an exact rule (per 6-unit cycle, digit k from the far end loses 1.5·4^(k-1)). A longer run found that the near end settles again after each event; from the v3 pre-jump state it jumped about 5 million cycles to the far-end event and halted, with the 2.4-million-digit tripling count replaced by smaller counts of the same residues. That start is not the true orbit, so the halt stays unconfirmed.",
  "rests": "Exact macro runs and a measured per-cycle rule; no proof either way",
  "machines": [
   "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB"

@@ -35,6 +35,7 @@ sys.path.insert(0, HERE)
 import caccel as C  # noqa: E402
 
 THR = int(os.environ.get('OTHR', 64))
+JTHR = int(os.environ.get('OJTHR', THR))   # runs kept >= JTHR inside closed-form jumps (the counter rule needs >= 1)
 PMAX = int(os.environ.get('OPMAX', 200000))       # longest period looked for, in macro steps
 MAXM = int(os.environ['OMAXM']) if os.environ.get('OMAXM') else None  # at most this many periods per cycle jump (tests)
 VAL = {'Z': 0, 'O': 1, 'T': 2}
@@ -130,7 +131,7 @@ def block(st):
     digits = st[1]
     n = len(digits)
     D = 0
-    while D < n - 1 and digits[n - 1 - D][0] in WALL and digits[n - 1 - D][1] >= THR:
+    while D < n - 1 and digits[n - 1 - D][0] in WALL and digits[n - 1 - D][1] >= JTHR:
         D += 1
     return D
 
@@ -146,13 +147,41 @@ def _try(digits, last, D, K):
     return dig, R2, tr.a + sum(x * y for x, y in zip(b, R)), tr.n
 
 
+def _cnt(lo, hi, dig, r):
+    """#{t in lo+1..hi: (dig + t - 1) % 3 == r} (arrivals t at a place holding dig before the first)."""
+    def upto(m):       # t in 1..m
+        if m <= 0:
+            return 0
+        first = (r - dig) % 3 + 1          # smallest t >= 1 with (dig + t - 1) % 3 == r
+        return 0 if m < first else (m - first) // 3 + 1
+    return upto(hi) - upto(lo)
+
+
+def fast_runs(digits, last, D, K):
+    """The runs (L, r_0 .. r_{D-1}) after K increments inside the bottom block, in O(D) operations (the run
+    changes of `single` counted per place: place q loses one at each arrival that finds it at 1, place q - 1 (or
+    L) gains one at each arrival that finds q at 0, L gains one per increment).  Same as _try's runs."""
+    n = len(digits)
+    dig = [VAL[digits[n - 1 - p][0]] for p in range(D)]
+    R = [last + K] + [digits[n - 1 - p][1] for p in range(D)]
+    u, pw = 0, 1
+    for i in range(D):
+        A = (u + K) // pw          # arrivals at place i
+        R[1 + i] -= _cnt(0, A, dig[i], 1)
+        z = _cnt(0, A, dig[i], 0)
+        R[i] += z                  # place i - 1, or L for i = 0
+        u += dig[i] * pw
+        pw *= 3
+    return R
+
+
 def jump(st):
     """The macro step to just before the carry out of the bottom block ('j'), or, if a run of the block would fall
     below THR before that, the longest jump that keeps every run >= THR ('p'), or None.  Runs move by at most 1
     against their trend inside a jump, so a run >= THR at both ends stays >= THR - 1 in between.
     Returns (state, steps, sweeps, kind)."""
     ctx, digits, last, end = st
-    if last < THR:
+    if last < JTHR:
         return None
     D = block(st)
     if D < 1:
@@ -165,12 +194,12 @@ def jump(st):
         return None
     kind = 'j'
     dig2, R2, steps, nsw = _try(digits, last, D, K)
-    if min(R2[1:]) < THR:
+    if min(R2[1:]) < JTHR:
         kind = 'p'
         lo, hi = 0, K          # f(lo) ok, f(hi) not
         while hi - lo > 1:
             mid = (lo + hi) // 2
-            if min(_try(digits, last, D, mid)[1][1:]) >= THR:
+            if min(fast_runs(digits, last, D, mid)[1:]) >= JTHR:
                 lo = mid
             else:
                 hi = mid
@@ -181,7 +210,109 @@ def jump(st):
     return (ctx, nd, R2[0], end), steps, nsw, kind
 
 
+SPLICE = int(os.environ.get('OSPLICE', 6))   # chains of at least this many T digits are spliced (0: never)
+STATS['spliced'] = 0
+
+
+def _chain_len(digits):
+    n = len(digits)
+    j = 0
+    while j < n and digits[n - 1 - j][0] == 'T':
+        j += 1
+    return j
+
+
+def splice(st, keep=2, ncut=4, run=None):
+    """A sweep across a long run of T digits, without running the whole run symbolically.
+
+    run = (a, b): digits[a:b] are all T (default: the carry chain at the head's end).  Each sweep crosses every
+    digit; T digits are crossed generically (fwdChain / retChain in lean/Chain.lean of the mirror machine: as a
+    carry chain each costs 10 * run + 28 steps and becomes a Z digit with the same run), and a carry that passes a
+    gadget in the middle can run up through a long run of T digits too.  The cost per digit and what each digit
+    becomes are not assumed: they are measured.  Keep the top keep, keep + 1, ..., keep + ncut - 1 digits of the run
+    (cuts, nearest the far end), drop the rest, and sweep each cut symbolically.  Each cut must give the previous
+    one's result with one more digit (the extra kept digit, the same wall every time, its run changed by the same
+    constant c) inserted just past the previous extra digit, and the step counts must differ by a * run + b with
+    one (a, b) for all cuts.  Then the dropped digits go in the same way.  If the cuts do not agree, return None
+    (the caller sweeps the whole state)."""
+    ctx, digits, last, end = st
+    n = len(digits)
+    if run is None:
+        run = (n - _chain_len(digits), n)
+    a, b = run
+    drop = (b - a) - keep - ncut + 1        # digits[b - drop:b] are dropped
+    if drop < 1:
+        return None
+    base = b - drop - (ncut - 1)            # cut k keeps digits[:base + k] and digits[b:]
+    outs = []
+    for k in range(ncut):
+        o, sk = C.sweep_sym((ctx, digits[:base + k] + digits[b:], last, end), True)
+        outs.append((o, sk))
+    o0 = outs[0][0]
+    if any(o[0] != o0[0] or o[2] != o0[2] or o[3] != o0[3] for o, _ in outs):
+        return None
+    ex = [digits[base + k - 1] for k in range(1, ncut)]
+    pos, cs, ds, ws = [], [], [], []
+    for k in range(1, ncut):
+        dprev, dk = outs[k - 1][0][1], outs[k][0][1]
+        if len(dk) != len(dprev) + 1:
+            return None
+        ps = [q for q in range(len(dk)) if dk[:q] + dk[q + 1:] == dprev]
+        if len(ps) != 1:
+            ps = [q for q in ps if not pos or q == pos[-1] + 1]
+            if len(ps) != 1:
+                return None
+        pos.append(ps[0])
+        ws.append(dk[ps[0]][0])
+        cs.append(dk[ps[0]][1] - ex[k - 1][1])
+        ds.append(outs[k][1] - outs[k - 1][1])
+    if len(set(cs)) != 1 or len(set(ws)) != 1 or any(pos[i + 1] != pos[i] + 1 for i in range(len(pos) - 1)):
+        return None
+    rs = [r for w, r in ex]
+    if rs[0] == rs[1]:
+        return None
+    a_, rem = divmod(ds[1] - ds[0], rs[1] - rs[0])
+    if rem:
+        return None
+    b_ = ds[0] - a_ * rs[0]
+    if any(dd != a_ * r + b_ for dd, r in zip(ds, rs)):
+        return None
+    c, w2 = cs[0], ws[0]
+    last_o, last_s = outs[-1]
+    p = pos[-1]
+    dropped = [(w2, r + c) for w, r in digits[b - drop:b]]
+    nd = last_o[1][:p + 1] + dropped + last_o[1][p + 1:]
+    steps = last_s + sum(a_ * r + b_ for w, r in digits[b - drop:b])
+    STATS['spliced'] += 1
+    return (last_o[0], C.SPEC.canon_digits(nd), last_o[2], last_o[3]), steps
+
+
+def _longest_t_run(digits):
+    best, i, n = (0, 0), 0, len(digits)
+    while i < n:
+        if digits[i][0] == 'T':
+            j = i
+            while j < n and digits[j][0] == 'T':
+                j += 1
+            if j - i > best[1] - best[0]:
+                best = (i, j)
+            i = j
+        else:
+            i += 1
+    return best
+
+
 def sweep(st):
+    if SPLICE and _chain_len(st[1]) >= SPLICE:
+        r = splice(st)
+        if r is not None:
+            return r
+    elif SPLICE:
+        a, b = _longest_t_run(st[1])
+        if b - a >= SPLICE + 4:
+            r = splice(st, run=(a, b))
+            if r is not None:
+                return r
     r = C.sweep_sym(st, True)
     return r[0], r[1]
 
@@ -371,8 +502,8 @@ def run(start, seconds, out, every=60):
 
 if __name__ == '__main__':
     a = sys.argv[2:]
-    C.use('c1' if 'c1' in a else 'c2')
-    a = [x for x in a if x not in ('c1', 'c2')]
+    C.use(([x for x in a if x in ('c1', 'c3', 'c4')] + ['c2'])[0])
+    a = [x for x in a if x not in ('c1', 'c2', 'c3', 'c4')]
     if sys.argv[1] == 'test':
         sys.exit(0 if test(a[0], int(float(a[1]))) else 1)
     run(a[0], float(a[1]), a[2])

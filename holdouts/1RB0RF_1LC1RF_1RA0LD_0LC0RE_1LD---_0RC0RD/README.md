@@ -132,6 +132,34 @@ rules or the hybrid model.
   other machines' runs: 1.7·10^6 macros were derived, and only 8,470 macro applications were made, because most
   macro keys did not recur. End state: `/mnt/project-files/halt-hunt/f06left/1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD_state_2.16e37.pkl`.
 
+## One counter with three other holdouts, to 10^640 steps (9 December 2026)
+
+This machine runs the nested ternary counter of `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD`
+(section of 9 December in its [README](../1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/README.md)); the scripts and data are in that folder.
+
+**The tie, proved in Lean.** This table is the table of `1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` (bbchallenge
+id 49413) with its states mapped (mirror, A->E, B->D, C->C, D->A, E->B, F->F). `lean/Tie.lean` (written by
+`holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/tie_lean.py`, with a copy of that machine's `Machine.lean` and `Chain.lean` under `lean/P49413/`)
+proves the map transition by transition (`is_tie`), carries any number of steps across (`tie_steps`), and proves
+`halts_iff`: this machine halts from blank tape exactly when that table halts from blank tape started in state
+D. `tie_sample` maps that machine's samples to this one's (state D), and `sweepZ` and `sweepO`
+carry over the counter rule, proved for any number of carry digits. `lean/check.sh` prints ALL CHECKED. This is not
+an equivalence of two holdouts: the four holdouts of this counter are that one table started in four different
+states (A, C, D and E), and these are different runs, so settling one settles no other.
+
+**The digit model is exact here.** `CMACH=c3 python3 py/cdigits.py check 3e7` (in that folder) compares every
+sample of the direct run with the model, with no mismatch (5,432 sweeps), and `py/directcheck.py` matched the
+accelerated state cell for cell at 6.5x10^9 and 4.9x10^10 steps.
+
+**No halt in the first 2.2229x10^640 steps.** The exact accelerator `py/oacc.py`, run under the long-run tool by
+`py/lr_oacc.py c3 640`, follows the counter past 10^640 steps (668 digits at the end). On the way it passes
+the top-digit collapses between 10^41 and 10^42 and between 10^210 and 10^211. No sweep came near the halting transition. The first sample past each power
+of 10 is in `data/c3_oacc_decades_1e640.txt` of that folder. This replaces the region-memo bound of
+18 November as the best bound. Halting is still open.
+
+**Next (a fit, not a proof).** The top digit holds 154,792 blocks at 10^640 and loses about 24 per power of 10,
+so the next top-digit collapse is near 10^6900.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD/explainer.html`](../../pages/holdouts/1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD/explainer.html)

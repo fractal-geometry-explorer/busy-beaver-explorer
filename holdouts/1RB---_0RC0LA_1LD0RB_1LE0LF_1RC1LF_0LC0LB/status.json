@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 November 2026.",
+ "asof": "Status as of 9 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is one ternary counter: every bounce of the head adds one, the rule of a bounce is proved in Lean for any number of carry digits, and each digit loses 2 blocks per 9 of its counts, so digits run out and the counter collapses. An exact accelerator follows the run through the collapses forecast in November, to about 10<sup>100</sup> steps, and the region-memo accelerator to 4.29&times;10<sup>179</sup> steps, without a halt. Whether some collapse can reach the halting transition is not known."
+  "<b>The question is open.</b> The tape is one ternary counter: every bounce of the head adds one, the rule of a bounce is proved in Lean for any number of carry digits, and each digit loses 2 blocks per 9 of its counts, so digits run out and the counter collapses. An exact accelerator follows the run through the collapses forecast in November, to about 10<sup>100</sup> steps (since 9 December, to 2.2229&times;10<sup>640</sup> steps), and the region-memo accelerator to 4.29&times;10<sup>179</sup> steps, without a halt. Whether some collapse can reach the halting transition is not known."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -119,10 +119,16 @@
    "where": "<code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c?_oacc_decades.txt</code>, <code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c?_collapse_*.txt</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 2.2229&times;10<sup>640</sup> steps (exact digit-model accelerator)",
+   "text": "The exact accelerator of the digit model (closed-form counter jumps, cycle jumps and measured affine splices of long sweeps, each checked against plain symbolic sweeps) follows the run past 10<sup>640</sup> steps, 668 digits at the end, through the top-digit collapses at 1.1&times;10<sup>32</sup> and 1.1453&times;10<sup>154</sup>, without a halt (9 December 2026).",
+   "where": "<code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/lr_oacc.py c1 640</code>; log in <code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c1_oacc_decades_1e640.txt</code>"
+  },
+  {
    "level": "heuristic",
-   "title": "The next collapses",
-   "text": "1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB: the third digit (10,607 blocks at 1.76&times;10<sup>100</sup>, 162 fewer per power of 10) runs out near 10<sup>165</sup>. 1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD: the top digit (11,054 blocks at 1.43&times;10<sup>101</sup>, about 24 fewer per power of 10) near 10<sup>560</sup>. Fits of the drain, not proofs.",
-   "where": "<code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c?_oacc_decades.txt</code>"
+   "title": "The next collapses (9 December)",
+   "text": "At 10<sup>640</sup> steps the top digit holds 75,976 blocks and loses about 24 per power of 10, so it runs out near 10<sup>4000</sup> steps. A fit of the drain, not a proof.",
+   "where": "<code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c1_oacc_decades_1e640.txt</code>"
   },
   {
    "level": "open",

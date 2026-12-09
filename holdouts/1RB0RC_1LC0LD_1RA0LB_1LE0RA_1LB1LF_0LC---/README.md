@@ -67,9 +67,10 @@ split behind the rules: `python3 holdouts/1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA
 
 **Exact block-list hunt (observed, not proved).** The token simulator of 37843 (`py/tok.py`, with the jumps of the
 budget thread and a new jump over separator chains, every jump checked on explicit rounds and every 500th chain jump
-on a full round) ran this machine 5.0·10^12 steps from blank tape (2,411,824 rounds): **no halt**. The tape held `1111` at one round start, round 70 (`52 | 17 | 1 "1110" 1 | ...`, a 1110 that walked on); the only cell words seen directly before a separator are `"1"` and `"0"`. At step 3,000,561,124 the simulator's tape equals a plain C simulation cell for cell.
-As for 37843 (`py/core.py halts E0` in the 37843 folder, `scan.py halts` on each table: 143,290 tapes, a word of up to 10 cells between
-run and separator contexts), every round that halts starts from a tape holding `1111`.
+on a full round) ran this machine 5.7·10^12 steps from blank tape (2,516,757 rounds): **no halt**. The tape held `1111` at one round start, round 70 (`52 | 17 | 1 "1110" 1 | ...`, a 1110 that walked on); the only cell words seen directly before a separator are `"1"` and `"0"`. At step 3,000,561,124 the simulator's tape equals a plain C simulation cell for cell.
+As for 37843 (`py/core.py halts E0` in the 37843 folder, `scan.py halts` on each table: 143,290 tapes, a word of up
+to 10 cells between run and separator contexts), every round that halts starts from a tape holding `1111`. The run is the longrun job `1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC----cursor-hunt`
+(paused; `longrun.py retry` and `run` continue it from its checkpoint).
 
 ## Pages
 

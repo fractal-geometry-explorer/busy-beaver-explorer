@@ -135,3 +135,12 @@ def compress5(s, toks):
 Sim5.compress = compress5
 
 Sim5.round_ = fast_round
+
+
+_pj = Sim4.pure_jump
+def pure_jump5(s):
+    t = s.main
+    if not t or type(t[0]) is not list or t[0][0] < 12: return False
+    if t.count(0) != 2 * t.count(1): return False     # a separator has two 0s and one 1; any other cell breaks this
+    return _pj(s)
+Sim5.pure_jump = pure_jump5
