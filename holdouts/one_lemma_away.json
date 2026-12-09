@@ -291,8 +291,8 @@
    ],
    "condition": "The irregular left zone of the bit word never reaches the periodic right block, which always brings the pass back to a safe state within 10 bits.",
    "proved": "The 4-state pass automaton (Lean): halts iff the orbit of the word 001 stops.",
-   "evidence": "The zone stays near 0.42 of the word in 10^6 round trips. Short zones followed by 20 bits of clean block do halt, so no bound on the zone's shape can work, and g has no finite-state renormalization: its powers g^m need 4, 14, 46, ..., 1,195,692 states for m = 1..13 (7 Dec, py/powers.py).",
-   "odds": "S"
+   "evidence": "The zone stays near 0.42 of the word in 10^6 round trips. Short zones followed by 20 bits of clean block do halt, so no bound on the zone's shape can work, and g has no finite-state renormalization: its powers g^m need 4, 14, 46, ..., 1,195,692 states for m = 1..13 (7 Dec, py/powers.py). No potential on a window of up to 16 bits at the zone front (adversarial input pushes it 6 bits a lap), and a bit flipped 1,000 places deep reaches the front within 128 laps; the front's largest catch-up is 94 bits in 10^6 laps against a margin of 1.16 bits a lap (9 Dec, c/window.c, c/frontrun.c).",
+   "odds": "V"
   },
   {
    "tier": "lemma",

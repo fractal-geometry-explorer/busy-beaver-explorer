@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -181,6 +181,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The Mealy automaton of g<sup>m</sup>, the pass automaton applied m times, has 4, 14, 46, 141, 418, 1,212, 3,418, 9,407, 25,461, 67,917 states for m = 1 to 10 (up to 1,195,692 at m = 13), all distinct after minimizing: a factor of 2.6 to 3.5 per power. Counters and odometers (and contracting automaton groups in general) have powers with polynomially many states, which is what lets their orbits be computed digit by digit; this map has none of that. Together with the halting words that have 20 bits of clean block behind the zone, this says that the bound the run needs is about the orbit of 001 itself, not about the shape of the zone.</p>
         <p class="where"><code>python3 py/powers.py 10</code></p>
       </div>
+      <div class="card">
+        <h3>No potential on the zone boundary (9 December 2026)</h3>
+        <p>Keep only the K word bits that end at the zone front and let an adversary choose the state that enters them each lap: for every K from 1 to 16 the adversary drives the front 6 bits a lap for ever (exact value iteration over all 4&middot;2<sup>K</sup> window states), against 2 bits a lap of word growth, so no potential on a bounded window at the boundary can bound the front. With a heated window of 256 bits the speed is 0.83 for every input tried (constant, random, greedy adversary): the front is a self-sustaining wave. But one flipped bit 1,000 places behind the front reaches it within 128 laps, so the wave depends on the whole zone.</p>
+        <p class="where"><code>c/window.c</code>, <code>c/damage.c</code>, README section "The zone front"</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -203,6 +208,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The zone stays near 0.42 of the word</h3>
         <p>In 1,000,000 round trips of the model, about 4·10<sup>12</sup> machine steps, the pass never ends in a halting state, and the last copy-mode state sits at 0.42 to 0.43 of the word from lap 16,384 on. The word grows by 2 bits per lap. In the first 60,000 laps that state never gains more than 86 bits on the 2 bits a lap of the word.</p>
         <p class="where"><code>c/model.c</code></p>
+      </div>
+      <div class="card">
+        <h3>The front's largest catch-up is 94 bits in 10<sup>6</sup> laps</h3>
+        <p>The front (last bit that differs from the periodic block) moves 0, 2, 4 or 6 bits a lap, 0.839 on average, and sits at 0.419 of the word at lap 10<sup>6</sup>. Over all windows of laps it never gains more than 94 bits on the 2 bits a lap of the word, while the gap to the end is 1,161,438 bits at lap 10<sup>6</sup>; catch-up excursions get about half as frequent with every 6 to 8 extra bits.</p>
+        <p class="where"><code>c/frontrun.c</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

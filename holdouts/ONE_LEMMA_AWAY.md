@@ -283,7 +283,7 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 | [Each round's defect dies within one visit](#each-rounds-defect-dies-within-one-visit) | 1 | V |
 | [No charge left by a front merge ever halts the counter](#no-charge-left-by-a-front-merge-ever-halts-the-counter) | 1 | H |
 | [The phase orbit stays covered (an orbit question)](#the-phase-orbit-stays-covered-an-orbit-question) | 1 | V |
-| [The zone never reaches the right end](#the-zone-never-reaches-the-right-end) | 1 | S |
+| [The zone never reaches the right end](#the-zone-never-reaches-the-right-end) | 1 | V |
 | [The F05 plan (base-5 marker counter)](#the-f05-plan-base-5-marker-counter) | 42 | F |
 | [RoundGood: six start-twin pairs](#roundgood-six-start-twin-pairs) | 12 | · |
 | [Antihydra](#antihydra) | 1 | · |
@@ -472,9 +472,9 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** The 4-state pass automaton (Lean): halts iff the orbit of the word 001 stops.
 
-**Lemma odds.** class S (structural: perturbed runs of the lemma's own model never fail).
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
-**Evidence.** The zone stays near 0.42 of the word in 10^6 round trips. Short zones followed by 20 bits of clean block do halt, so no bound on the zone's shape can work, and g has no finite-state renormalization: its powers g^m need 4, 14, 46, ..., 1,195,692 states for m = 1..13 (7 Dec, py/powers.py).
+**Evidence.** The zone stays near 0.42 of the word in 10^6 round trips. Short zones followed by 20 bits of clean block do halt, so no bound on the zone's shape can work, and g has no finite-state renormalization: its powers g^m need 4, 14, 46, ..., 1,195,692 states for m = 1..13 (7 Dec, py/powers.py). No potential on a window of up to 16 bits at the zone front (adversarial input pushes it 6 bits a lap), and a bit flipped 1,000 places deep reaches the front within 128 laps; the front's largest catch-up is 94 bits in 10^6 laps against a margin of 1.16 bits a lap (9 Dec, c/window.c, c/frontrun.c).
 
 ### The F05 plan (base-5 marker counter)
 
@@ -1206,7 +1206,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---](1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/) | The phase orbit stays covered (an orbit question) (orbit) | V |
 | [1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB](1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF](1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/) | The Pascal list machine never fails (lemma) | H |
-| [1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/) | The zone never reaches the right end (orbit) | S |
+| [1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/) | The zone never reaches the right end (orbit) | V |
 | [1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/) | A push run starts at a + 3 = 2^m (orbit) | · |
 | [1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD](1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/) | No block of zeros gets a halting size (orbit) | F |
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |
