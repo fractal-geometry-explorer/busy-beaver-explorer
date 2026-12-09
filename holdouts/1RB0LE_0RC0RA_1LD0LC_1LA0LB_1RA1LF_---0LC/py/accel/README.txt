@@ -18,3 +18,4 @@ Trusted (C++/Python) tools used for the levels above the first left-end event. N
   P5.txt                  P after S5 (526 cells), after 1,018,741,077 jumps on P4
   rdirect.cpp, rorbacc.cpp  the carry region R from Q with B^inf to its left, every jump replaced by its return
                           (lean/Jump.lean `jump`): direct, and with the memo (./rorbacc 25 600: 25 jumps, about 40 s)
+  P6.txt                  P after S6 (546 cells), after 2,860,203,590 jumps on P5

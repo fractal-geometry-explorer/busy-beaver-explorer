@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "analysis",
  "title": "The six-cell counter's jump through the blocks is proved in Lean; S5 passes, but the carry region is a second clock",
- "text": "1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC: lean/Jump.lean proves a carry's jump through any number of blocks, with the left region's change J as a Lean function. Iterating J: S5 after 1,018,741,077 jumps on P4, no halt (levels 2 and 3 reproduced exactly). But the carry region R next to the counter runs its own orbit, with gaps between jumps roughly doubling (25 jumps after 4.4e9 carries), so a halt there is not excluded by the J hunt. A halt needs a run of exactly two 1s, and away from the head all runs seen are odd.",
+ "text": "1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC: lean/Jump.lean proves a carry's jump through any number of blocks, with the left region's change J as a Lean function. Iterating J: S5 and S6 after 1,018,741,077 and 2,860,203,590 jumps, no halt (levels 2 and 3 reproduced exactly). But the carry region R next to the counter runs its own orbit, with gaps between jumps roughly doubling (32 jumps after 2.8e11 carries), so a halt there is not excluded by the J hunt. A halt needs a run of exactly two 1s, and away from the head all runs seen are odd.",
  "rests": "Lean kernel (Jump.lean, JumpCheck.lean); trusted C++ (jhunt.cpp, rorbacc.cpp, rdirect.cpp)",
  "machines": ["1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC"]
 }
