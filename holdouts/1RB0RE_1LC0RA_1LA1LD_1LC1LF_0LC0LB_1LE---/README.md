@@ -77,6 +77,11 @@ the pattern that builds a halting tail. No method is known for this kind of ques
 **9 December 2026:** with no condition: the local run at the end of a phase is now computed on blocks and proved
 to end for every tail (`lean/ModelRun.lean`), so `phiG` never fails. The 3·10^8 phases computed (`py/deep.py`)
 reach no halt. The same holds for the three holdouts with this table.
+**9 December 2026, later:** `lean/Adic.lean` (kernel): the orbit is a 3-adic object, the halting starts are dense
+(`dense9`: every finite stretch of the orbit of PS(9, []) is shared by a halting orbit, so no computation can show
+non-halting), and the random-residue model is exact for random 3-adic starts. Its hazard has converged to
+1.19·10^-38 per phase, and the four orbits match the model in every statistic over 3·10^8 phases (section "What
+exactly is open" below). Open, and out of reach either way.
 
 ## Proved in Lean
 
@@ -92,6 +97,9 @@ reach no halt. The same holds for the three holdouts with this table.
   local run of the tail region where `phi` has no rule, computed on blocks and proved to end) and the halts-iff
   `halts_iff`, with no condition, also for the three holdouts with this table (section below, 8 and 9 December
   2026).
+- `lean/Adic.lean` (by hand, 9 December 2026): `phiG_shift`, `orbG_shift` (the orbit is 3-adic), `steer`,
+  `halts_A` (an explicit 171-bit start that halts after 108 phases), `dense`, `dense9` (every finite stretch of the
+  orbit of PS(9, []) is shared by a halting orbit).
 - `lean/Blank.lean` (generated): the halting configurations (`step_none_iff`, F reading 1) and no halt in the first
   10^7 steps.
 
@@ -236,6 +244,69 @@ undefined at 8, 9, 8 and 13 of those phases (first at phase 42,416,675 for this 
 1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---), every time a tail `1^j 2 1 1 3` with two ones left over, which the
 local run takes to PS(2k + 3, [2j + 6, 1, 1, 1, 1]). The tail stays at most 41 cells and 16 blocks.
 
+### What exactly is open: the base-3 digits of 9 (9 December 2026)
+
+`lean/Adic.lean` (by hand, kernel) takes the halts-iff one step further and shows what kind of question is left.
+
+- `phiG_shift`: PS(M + 3t, T) goes to the same tail as PS(M, T) (or halts exactly when it does), with 8t more ones.
+  So the next tail depends only on the tail and M mod 3, and M' = (8M + c)/3 with c depending only on (M mod 3,
+  tail). `orbG_shift`: n phases from M + 3^n t follow the orbit from M exactly, ending with 8^n t more ones; the
+  first n phases depend only on M mod 3^n.
+- `steer`: if some phase start with tail T halts after L phases, then for every M ≥ 5 and every c not divisible by
+  3 some M + c t halts after L phases (the residue of each phase can be chosen in turn, because 8 is invertible
+  mod 3).
+- `halts_A`: PS(A0, []) halts after 108 phases, for the explicit 171-bit number
+  A0 = 1975700577069254261393123959451562008800234946348086 (the kernel evaluates the orbit with `decide`, a few
+  seconds). `exists_halt`: from every tail some phase start halts.
+- **`dense`**: for every phase start (M₀, T₀) with M₀ ≥ 5 and every n, some M ≡ M₀ (mod 3^n) has a halting orbit;
+  `dense9` is the case PS(9, []). The three twins (PS(11, [6]), PS(15, []), PS(5, [])) are covered by `dense` too.
+
+So the halting set is a dense open set of 3-adic integers, and the 3·10^8 phases computed (which use only M mod
+3^(3·10^8)) are shared by infinitely many halting orbits. **No computation of the orbit can show non-halting;** a
+proof would need a property of the whole base-3 expansion of the orbit of 9, a question of the same kind as the
+Collatz problem (or the Antihydra cryptid). A halt, on the other hand, could be found by computation, but only by
+running the orbit to the halting phase.
+
+**How far that is.** Because M' = (8M + c)/3 is a bijection between M mod 3^(n+1) and M' mod 3^n for each residue,
+a Haar-random 3-adic M has independent, uniform residues: the random-residue model is exact for random starts,
+and the question is only whether 9 is typical. In that model (`py/orbitstats.py odds B`, every tail reachable from []
+with at most B cells, solved exactly with a sparse LU):
+
+| bound B | tails | halt per excursion | hazard per phase | excursions leaving the bound |
+|---|---|---|---|---|
+| 28 | 26,466 | 1.710·10^-38 | 1.043·10^-38 | 4.1·10^-6 |
+| 32 | 90,679 | 1.922·10^-38 | 1.172·10^-38 | 3.7·10^-7 |
+| 36 | 675,429 | 1.954·10^-38 | 1.192·10^-38 | 5.6·10^-8 |
+| 40 | 3,542,002 | 1.956·10^-38 | 1.193·10^-38 | 1.2·10^-9 |
+
+The hazard has converged: **1.19·10^-38 per phase**, so in the model the orbit halts after about 8.4·10^37 phases
+(with probability 1, so almost every 3-adic start halts), when M has about 1.2·10^38 bits and the machine has run
+about 10^(7·10^37) steps. An excursion from the empty tail lasts 1.639 phases on average; a halt needs one of at
+least 108 phases (chance 1.2·10^-21 per excursion), and even then only about one in 10^17 such excursions halts.
+
+**Is the orbit of 9 typical?** The four orbits of this table were run for 3·10^8 phases each with the block-level
+map (`py/orbitstats.py orbit ORB N`, 20 minutes each; an independent implementation from `py/deep.py`, and it ends
+in the same state, tail [1, 1, 11] with M of 424,511,254 bits). Results in `py/orbitstats_3e8.json`:
+
+| orbit | M mod 3 = 0 / 1 / 2 | mean excursion (model 1.63940) | longest excursion | distinct tails | visits vs model, 25 commonest tails + rest (χ², 25 dof) |
+|---|---|---|---|---|---|
+| PS(9, []) | 0.333333 / 0.333335 / 0.333332 | 1.63942 | 45 | 485 | 11.8 |
+| PS(11, [6]) | 0.333371 / 0.333279 / 0.333350 | 1.63921 | 38 | 497 | 41.2 |
+| PS(15, []) | 0.333344 / 0.333357 / 0.333299 | 1.63950 | 40 | 482 | 16.6 |
+| PS(5, []) | 0.333299 / 0.333296 / 0.333404 | 1.63936 | 41 | 507 | 39.0 |
+
+The visit frequencies of every common tail agree with the model's stationary distribution to 4 or 5 digits (the
+χ² treats visits as independent; they are correlated within an excursion, which inflates it, so values up to about
+40 are no evidence against the model). The excursion lengths match too: more than 20 phases 3.4·10^-5 (model
+3.43·10^-5), more than 30 phases 4.5·10^-7 (model 4.6·10^-7); the model expects about one excursion over 40 phases
+in 1.8·10^8, and the longest seen are 38 to 45. Nothing distinguishes the orbits from random 3-adic starts.
+
+**What is left, exactly:** whether the residue word ((M_n − 5) mod 3) of the orbit of PS(9, []) ever drives the
+tail automaton (the rules of `phiG` with M large; `step` in `py/orbitstats.py`) into a halting tail. Every finite
+prefix of that word is compatible with both answers (`dense9`); the model says yes, after about 10^38 phases, far
+beyond any computation (a phase multiplies the run time by about 7, so 100 times more compute buys about 2.4
+phases). Neither a halt nor a proof of non-halting is in reach with known methods.
+
 ## Computed (not proved)
 
 - `py/tails.py` (about ten minutes): the free-residue search and the random-residue runs above.
@@ -249,13 +320,17 @@ local run takes to PS(2k + 3, [2j + 6, 1, 1, 1, 1]). The tail stays at most 41 c
   ones left over, run locally: how the runs leave the window, and the longest.
 - `py/deep.py ORBIT PHASES [BLOCK]` (3·10^8 phases: about 10 minutes, 2 GB; needs gmpy2): the orbits of `phiG` by
   divide and conquer on the low base-3 digits; ORBIT is 103424, 17454, 58362 or 104936.
+- `py/orbitstats.py` (9 December 2026): `check` (the block-level phase map equals `py/phig.py` on 23,328 pairs,
+  10 minutes), `odds B` (the random-residue model, 10 s for B = 36, a minute for 40), `orbit ORB N` (an orbit's
+  statistics against the model, 3·10^8 phases in 20 minutes; results in `py/orbitstats_3e8.json`), `steer` (A0 of
+  `lean/Adic.lean`).
 - `py/phases.py [PHASES]` (half a minute for 3000): checks `phase` against the real machine on the first nine phases
   from blank tape, lists the halting tails, iterates the phase map from PS(9, []) and prints the largest tails.
 
 ## For later
 
-- Bound how long a run of residues the halting tails need from any reachable tail, and test those residue patterns
-  along the orbit with arithmetic modulo 3^k instead of the full numbers.
+- Nothing computational is left to try for a proof (`dense9`). A halt could only come from running the orbit about
+  10^38 phases, which no method in sight can do.
 
 ## Check
 
@@ -265,6 +340,7 @@ python3 holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/py/phases.py
 (cd holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/py && python3 phimap.py)
 (cd holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/py && python3 tails.py)
 (cd holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/py && python3 phig.py && python3 deep.py 103424 1e7 1e6)
+(cd holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/py && python3 orbitstats.py odds 36 && python3 orbitstats.py orbit 9 1e7)
 ```
 
 ## Remainder classes (family survey)

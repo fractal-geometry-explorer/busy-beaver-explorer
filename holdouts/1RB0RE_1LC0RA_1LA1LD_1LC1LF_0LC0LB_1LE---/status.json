@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 December 2026.",
+ "asof": "Status as of 9 December 2026.",
  "verdict": [
-  "<b>The question is open, and Collatz-like.</b> The run is a sequence of phases M &rarr; 8M/3 + c (proved in Lean for the empty tail and the tail [6]); the residue M mod 3 edits a small stack of blocks, and the machine halts exactly when that stack reaches one of a few shapes with two adjacent blocks <code>0 1 1</code>. 30,000 phases from blank tape (far past 10<sup>25000</sup> steps) do not halt. <b>Update, 13 November 2026:</b> a search of all tails of at most 26 cells with the generic class map finds halting classes; the nearest needs 108 prescribed residues mod 3 in a row from the start of the run (observed, not proved). The machine is a cryptid. <b>Update, 21 November 2026:</b> the phase map is proved in Lean for every tail but one shape (two ones left over and a block <code>0 1 1</code> that is not the last block, where all halts lie): if the orbit never meets that shape, the machine does not halt (<code>not_halts_of_covered</code>, kernel). The orbit stays covered for the 30,000 phases computed. <b>Update, 7 December 2026:</b> the orbit met that shape at phase 471,729 without halting; one more proved rule (<code>d_twopush</code>) covers it, and all four orbits of this table then stay covered for 10<sup>6</sup> phases. In the random-residue model a halt has hazard about 10<sup>-38</sup> per phase, so a halt, if any, is far out of reach. <b>Update, 8 December 2026:</b> the last shape is not one rule (the tail runs sub-phases of its own), but every end of a phase stays within four wall pairs of the tail, so one checked local run of the tail region decides it. With that the phase map <code>phiG</code> is defined for every tail, and <code>halts_iff</code> (kernel) says the machine halts if and only if the orbit of <code>phiG</code> reaches <code>halt</code>, provided no local run along it fails. All four orbits of this table run 3&middot;10<sup>8</sup> phases with no halt and no failed local run; the old map would have been undefined first at phase 42,416,675."
+  "<b>The question is open, and Collatz-like.</b> The run is a sequence of phases M &rarr; 8M/3 + c (proved in Lean for the empty tail and the tail [6]); the residue M mod 3 edits a small stack of blocks, and the machine halts exactly when that stack reaches one of a few shapes with two adjacent blocks <code>0 1 1</code>. 30,000 phases from blank tape (far past 10<sup>25000</sup> steps) do not halt. <b>Update, 13 November 2026:</b> a search of all tails of at most 26 cells with the generic class map finds halting classes; the nearest needs 108 prescribed residues mod 3 in a row from the start of the run (observed, not proved). The machine is a cryptid. <b>Update, 21 November 2026:</b> the phase map is proved in Lean for every tail but one shape (two ones left over and a block <code>0 1 1</code> that is not the last block, where all halts lie): if the orbit never meets that shape, the machine does not halt (<code>not_halts_of_covered</code>, kernel). The orbit stays covered for the 30,000 phases computed. <b>Update, 7 December 2026:</b> the orbit met that shape at phase 471,729 without halting; one more proved rule (<code>d_twopush</code>) covers it, and all four orbits of this table then stay covered for 10<sup>6</sup> phases. In the random-residue model a halt has hazard about 10<sup>-38</sup> per phase, so a halt, if any, is far out of reach. <b>Update, 8 December 2026:</b> the last shape is not one rule (the tail runs sub-phases of its own), but every end of a phase stays within four wall pairs of the tail, so one checked local run of the tail region decides it. With that the phase map <code>phiG</code> is defined for every tail, and <code>halts_iff</code> (kernel) says the machine halts if and only if the orbit of <code>phiG</code> reaches <code>halt</code>, provided no local run along it fails. All four orbits of this table run 3&middot;10<sup>8</sup> phases with no halt and no failed local run; the old map would have been undefined first at phase 42,416,675. <b>Update, 9 December 2026:</b> every local run is proved to end, so the halts-iff holds with no condition. And the question cannot be settled by computing the orbit: the orbit is a 3-adic object, and every finite stretch of the orbit of PS(9, []) is also the start of a halting orbit (<code>dense9</code>, kernel; an explicit 171-bit start halts after 108 phases). Non-halting would need a property of all the base-3 digits of the orbit, like the Collatz problem; a halt is expected in the random-residue model (now converged: 1.19&middot;10<sup>-38</sup> per phase, so after about 10<sup>38</sup> phases), and the four orbits match that model in every statistic over 3&middot;10<sup>8</sup> phases."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "9 December 2026",
   "log10_p_ever": 0,
   "p_ever": "about 1 (hazard about 10^-38 per phase)",
   "p_hunt": "about 10^-38",
   "outlook": "probably-halts-unreachable",
   "route": "neither",
   "target": "word",
-  "model": "With the residues of M mod 3 as fair dice the tail is a Markov chain that returns to the empty tail every 1.64 phases; a halting tail is reached with hazard about 10^-38 per phase, so it halts after about 10^38 phases.",
+  "model": "With the residues of M mod 3 as fair dice (exact for random 3-adic starts) the tail is a Markov chain that returns to the empty tail every 1.639 phases; a halting tail is reached with hazard 1.19*10^-38 per phase (converged, tail bound 40), so it halts after about 10^38 phases. The four orbits match the model over 3*10^8 phases.",
   "proof": "A finite word state must reach a halting word; the model expects a halt.",
-  "basis": "status claim 'Exact odds in the random-residue model' (py/tailodds.py, 1.1*10^-38 per phase at bound 30, a lower bound that still grows; 108 phases is the fewest to a halt; a phase multiplies time by about 7); LEMMA_ODDS.md lists the phase orbit as class V",
+  "basis": "status claims 'Exact odds in the random-residue model' (py/orbitstats.py odds 40: 1.193*10^-38 per phase, converged) and 'The orbits look like random 3-adic starts'; lean/Adic.lean dense9: no finite computation can exclude a halt; a phase multiplies time by about 7",
   "confidence": "medium"
  },
  "claims": [
@@ -89,6 +89,12 @@
    "where": "<code>halts_iff</code>, <code>orbG_ne_fail</code>, <code>phiG_ps</code>, <code>phiG_halt</code>, <code>lean/MapG.lean</code>; <code>ev_sound</code>, <code>ev_total</code>, <code>lean/ModelRun.lean</code>; <code>lean/ModelRules.lean</code> (generated by <code>lean/modelrules.py</code>); <code>sweepB</code>, <code>unwallC</code>, <code>lean/LocalRules.lean</code> (generated by <code>lean/localrules.py</code>)"
   },
   {
+   "level": "kernel",
+   "title": "Every finite stretch of the orbit is shared by a halting orbit",
+   "text": "Adding 3t ones to a phase start adds 8t ones to the next one and changes nothing else (<code>phiG_shift</code>), so n phases from M + 3<sup>n</sup>t follow the orbit from M exactly (<code>orbG_shift</code>): the first n phases depend only on M mod 3<sup>n</sup>. Because 8 is invertible mod 3, the residue of each phase can be chosen in turn (<code>steer</code>). PS(A<sub>0</sub>, []) halts after 108 phases for the explicit 171-bit A<sub>0</sub> = 1975700577069254261393123959451562008800234946348086 (<code>halts_A</code>, evaluated by the kernel), and from every tail some phase start halts (<code>exists_halt</code>). Hence <code>dense</code>: for every phase start (M<sub>0</sub>, T<sub>0</sub>) with M<sub>0</sub> &ge; 5 and every n, some M &equiv; M<sub>0</sub> (mod 3<sup>n</sup>) has a halting orbit; <code>dense9</code> for PS(9, []). The halting starts form a dense open set of 3-adic integers, so no computation of the orbit, however long, can show that this machine (or any of its three twins) never halts.",
+   "where": "<code>lean/Adic.lean</code> (by hand)"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>201,000</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>201,000</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
@@ -105,6 +111,12 @@
    "title": "3&middot;10<sup>8</sup> phases of the total map: no halt, no failed local run",
    "text": "The orbit of <code>phiG</code> from PS(9, []) for 3&middot;10<sup>8</sup> phases, by divide and conquer on the low base-3 digits of M (n phases compose to M &rarr; (8<sup>n</sup>M + C)/3<sup>n</sup>; every table entry checked against the plain machine): no halt and no failed local run; M then has 424,511,254 bits, so the run is past 10<sup>2.5&middot;10<sup>8</sup></sup> steps. The old map <code>phi</code> has no rule at 8 of these phases, first at phase 42,416,675 (tail [1, 1, 1, 1, 1, 1, 2, 1, 1, 3], two ones left over), each time a tail 1<sup>j</sup> 2 1 1 3, which the local run takes to [2j + 6, 1, 1, 1, 1]. The tail stays at most 38 cells. The three holdouts with this table: the same, no halt, no failure. In Lean, <code>#eval</code> of <code>phiG</code> agrees with the Python version on 300 random cases of the old uncovered shape.",
    "where": "<code>py/deep.py 103424 3e8</code> (about 10 minutes, gmpy2), <code>py/deep_3e8.json</code>, <code>py/phig.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The orbits look like random 3-adic starts",
+   "text": "The four orbits of this table (PS(9, []) and the twins' PS(11, [6]), PS(15, []), PS(5, [])) for 3&middot;10<sup>8</sup> phases each with the block-level map, an implementation independent of <code>py/deep.py</code> that ends in the same state (tail [1, 1, 11], M of 424,511,254 bits). M mod 3 is 0, 1, 2 with frequencies 0.33333 &plusmn; 0.00006; the mean excursion from the empty tail is 1.6392 to 1.6395 phases (model 1.63940); the frequencies of every common tail ([] 0.60997 against 0.60998, [6] 0.20889 against 0.20887, [1, 1, 3] 0.06968 against 0.06968, ...) and the residues given the tail agree with the model; excursions longer than 20 phases occur at 3.4&middot;10<sup>-5</sup> (model 3.43&middot;10<sup>-5</sup>), the longest are 38 to 45 phases (model: about one over 40 in 1.8&middot;10<sup>8</sup> excursions). Nothing distinguishes the orbits from random starts; a halt needs an excursion of at least 108 phases.",
+   "where": "<code>py/orbitstats.py orbit 9 3e8</code> (20 minutes per orbit, gmpy2), <code>py/orbitstats_3e8.json</code>"
   },
   {
    "level": "trusted",
@@ -133,8 +145,8 @@
   {
    "level": "heuristic",
    "title": "Exact odds in the random-residue model",
-   "text": "With the residues (M - 5) mod 3 independent and uniform the tails form a Markov chain (back at the empty tail every 1.64 phases on average). Solved exactly on every tail of at most 30 cells reachable from [] (52,225 tails): a halt has hazard 1.1&middot;10<sup>-38</sup> per phase (1.7&middot;10<sup>-40</sup> at 20 cells; lower bounds that still grow with the bound), and 108 phases is the fewest from [] to a halt. A phase multiplies the step count by about 7, so a hunt with 100 times more compute has odds near 10<sup>-38</sup>: in the model the machine halts eventually, after about 10<sup>38</sup> phases, far out of reach. A phase that <code>phi</code> does not cover comes about once in 3&middot;10<sup>7</sup> phases (once in 3.5&middot;10<sup>5</sup> before the 7 December rule), which is what the deep run of 8 December saw (8 in 3&middot;10<sup>8</sup> phases); the local run of <code>phiG</code> now decides those phases.",
-   "where": "<code>py/tailodds.py 30</code> (six minutes)"
+   "text": "With the residues (M - 5) mod 3 independent and uniform the tails form a Markov chain (back at the empty tail every 1.639 phases on average). For a random 3-adic M this is exact, not a model: M' = (8M + c)/3 maps each residue class mod 3<sup>n+1</sup> onto all of M' mod 3<sup>n</sup>, so the residues are independent and uniform; the question is whether 9 is typical. Solved exactly (sparse LU) on every tail of at most B cells reachable from []: a halt has hazard 1.043&middot;10<sup>-38</sup> per phase at B = 28, 1.172 at 32, 1.192 at 36 and 1.193&middot;10<sup>-38</sup> at 40 (3,542,002 tails; the excursions that leave the bound have chance 1.2&middot;10<sup>-9</sup>), so the hazard has converged to 1.19&middot;10<sup>-38</sup>. 108 phases is the fewest from [] to a halt; an excursion of 108 or more phases has chance 1.2&middot;10<sup>-21</sup>, and only about one in 10<sup>17</sup> of those halts. In the model the machine halts after about 8&middot;10<sup>37</sup> phases, about 10<sup>7&middot;10<sup>37</sup></sup> steps; a phase multiplies the step count by about 7, so 100 times more compute buys 2.4 phases.",
+   "where": "<code>py/orbitstats.py odds 40</code> (a minute); earlier <code>py/tailodds.py 30</code>"
   },
   {
    "level": "trusted",
@@ -169,7 +181,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Granted the class map (observed, not proved), it halts exactly if the orbit ever reaches a halting class; the nearest known one needs 108 prescribed remainders mod 3 in a row. A Collatz-like question about one orbit: a cryptid. In the random-residue model a halt has hazard about 10<sup>-38</sup> per phase (7 December 2026). Since 8 December 2026 the orbit is exact: the machine halts if and only if the orbit of <code>phiG</code> reaches a halt (with no condition since 9 December 2026, when every local run was proved to end).",
+   "text": "Not known, and out of reach either way. The machine halts if and only if the orbit of <code>phiG</code> from PS(9, []) reaches a halt (<code>halts_iff</code>, no condition since 9 December 2026). Every finite stretch of that orbit is shared by a halting orbit (<code>dense9</code>), so computing phases can find a halt but never exclude one: non-halting would need a property of all the base-3 digits of the orbit, a question of the Collatz kind. What remains is exactly whether the residue word (M<sub>n</sub> - 5) mod 3 of the orbit ever drives the tail automaton into a halting tail. In the random-residue model (exact for random 3-adic starts, and matched by the orbit over 3&middot;10<sup>8</sup> phases) a halt comes after about 10<sup>38</sup> phases, far beyond any computation: probably halts, unreachable.",
    "where": ""
   },
   {
@@ -206,7 +218,7 @@
    {
     "level": "kernel",
     "value": "M &rarr; 8M/3",
-    "text": "Each phase multiplies the block of ones by about 8/3; proved in Lean for every M and every tail, and the machine halts exactly when that orbit reaches a halt (if its local runs end)."
+    "text": "Each phase multiplies the block of ones by about 8/3; proved in Lean for every M and every tail, and the machine halts exactly when that orbit reaches a halt."
    },
    {
     "level": "trusted",
@@ -222,6 +234,11 @@
     "level": "heuristic",
     "value": "108 phases",
     "text": "The shortest run of chosen residues that builds a halting stack."
+   },
+   {
+    "level": "kernel",
+    "value": "dense",
+    "text": "Every finite stretch of the orbit is shared by a halting orbit: computing can find a halt but never rule one out."
    }
   ],
   "presets": [
@@ -282,7 +299,8 @@
     "heading": "A Collatz-like question",
     "html": [
      "<p>Halting is now a question about the numbers M<sub>0</sub> = 9, M<sub>1</sub> = 27, M<sub>2</sub> = 75, &hellip; and their residues mod 3. Each M is about 8/3 of the last, plus a constant that depends on the stack. Questions like this are believed to be out of reach of current methods. If the residues behave like coin flips, halting is very unlikely in any time we could simulate.</p>",
-     "<p><b>An exact orbit (8 December 2026).</b> When two ones are left over and the stack holds a block of two ones followed by a short block, the end of the phase is not one formula: inside the stack the machine runs small phases of its own. But it never reaches more than four pairs into the wall, so the proof runs that part as a short checked simulation of the stack alone, the same for every M. With it the phase map is defined for every stack, and the machine halts if and only if its orbit reaches a halt. Computed exactly for 3&middot;10<sup>8</sup> phases (numbers of 424 million bits), the orbit never halts; the stack stays under 40 cells.</p>"
+     "<p><b>An exact orbit (8 December 2026).</b> When two ones are left over and the stack holds a block of two ones followed by a short block, the end of the phase is not one formula: inside the stack the machine runs small phases of its own. But it never reaches more than four pairs into the wall, so the proof runs that part as a short checked simulation of the stack alone, the same for every M. With it the phase map is defined for every stack, and the machine halts if and only if its orbit reaches a halt. Computed exactly for 3&middot;10<sup>8</sup> phases (numbers of 424 million bits), the orbit never halts; the stack stays under 40 cells.</p>",
+     "<p><b>What computing can and cannot do (9 December 2026).</b> Adding 3t ones to a phase start adds 8t ones to the next one and changes nothing else, so the first n phases of an orbit depend only on M mod 3<sup>n</sup>, its last n base-3 digits; and because 8 is invertible mod 3, every sequence of residues happens for some digits. Proved in Lean: an explicit start of 171 bits halts after 108 phases, and every finite stretch of the orbit from M = 9 is also the beginning of a halting orbit. So no computation of the orbit, however long, can show that the machine runs forever; only a statement about all the digits could. For a random 3-adic start the residues are exactly fair dice; the stack then halts with chance 1.19&middot;10<sup>-38</sup> per phase, after about 10<sup>38</sup> phases. Over 3&middot;10<sup>8</sup> phases the orbit of 9 and the three twins' orbits behave exactly like random starts. The machine probably halts, at a time no computer will reach.</p>"
     ]
    },
    {
@@ -297,6 +315,6 @@
   ]
  },
  "family": "Collatz-like map with a stack",
- "summary": "A block of M ones is turned into a wall and back each phase, M -> about 8M/3; the residue M mod 3 pushes, pops and edits a small stack of blocks beside it, and the machine halts only if that stack ever holds two adjacent blocks of two ones in the right residue; such a stack is reachable through 108 prescribed residues (observed; a cryptid); since 8 December 2026 the phase map is proved for every stack and the machine halts iff its orbit does (if its local runs end); 3&middot;10<sup>8</sup> phases have no halt. Deepest run so far: no halt in 1.88&middot;10<sup>299,809</sup> steps (region-memo accelerator).",
+ "summary": "A block of M ones is turned into a wall and back each phase, M -> about 8M/3; the residue M mod 3 pushes, pops and edits a small stack of blocks beside it, and the machine halts only if that stack ever holds two adjacent blocks of two ones in the right residue; such a stack is reachable through 108 prescribed residues (observed; a cryptid); the machine halts iff the orbit of the phase map does (proved, no condition); 3&middot;10<sup>8</sup> phases have no halt and look random; every finite stretch of the orbit is shared by a halting orbit (proved), so only a halt could ever be found, and the model puts it about 10<sup>38</sup> phases out. Deepest run so far: no halt in 1.88&middot;10<sup>299,809</sup> steps (region-memo accelerator).",
  "decision": "open"
 }
