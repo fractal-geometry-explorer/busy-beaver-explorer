@@ -283,7 +283,7 @@ FAMILIES = (HEAD.replace("__TITLE__", "Families of the BB(6) holdouts")
 <header style="display:grid;gap:10px">
  <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / <a href="index.html">holdouts</a> / families</p>
  <h1>Families of the undecided holdouts</h1>
- <p>When the families were drawn up (__ASOF__), __UNDEC__ of the 608 holdouts were undecided here. They are grouped
+ <p>At the last regrouping (__ASOF__), __UNDEC__ of the 608 holdouts were undecided here. They are grouped
  so that one proof technique could settle a whole family at once: machines whose tables differ in at most one
  transition (up to renaming the states and mirroring the tape) share most of their macro rules, and table sets with
  the same mechanism were joined. The families are ranked by how many machines one argument would settle, weighed by

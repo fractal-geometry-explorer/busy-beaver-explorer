@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regroup the undecided holdouts into families that one proof technique could settle together (20 November 2026).
+"""Regroup the undecided holdouts into families that one proof technique could settle together (20 November 2026; routes, board tiers and threads added 9 December 2026).
 
 Writes holdouts/families.json (read by build_pages.py for the index page) and holdouts/FAMILIES.md.
 
@@ -17,6 +17,11 @@ How the families are made:
 4. Machines left over keep the family of the 13 November plan (F01 to F12, project file plan/families.json), copied
    into OLD_FAMILY below so that the script does not need the project files.
 
+5. Each machine also gets its halting-odds route (status.json `halting_odds.route`, HALTING_ODDS.md), its tier on the
+   one-lemma board (one_lemma_away.json) and the project threads working on it (threads_active.json, a dated snapshot
+   written by hand; update it before rerunning). The machines decided since the first ranking are read from the
+   families.json of commit FIRST_COMMIT with git.
+
 Needs numpy (only this script; the page build does not).
 """
 import collections
@@ -32,7 +37,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_pages as bp  # noqa: E402
 
-ASOF = "21 November 2026"
+ASOF = "9 December 2026"
+FIRST = "21 November 2026"
+FIRST_COMMIT = "022e2647"  # a commit whose families.json is the ranking of FIRST (520 undecided)
 
 # ---------------------------------------------------------------- table distance
 
@@ -334,6 +341,78 @@ OLD_FAMILY_NAMES = {
 }
 
 
+TIERS = {"lemma": "lemma", "pair": "pair", "orbit": "orbit", "nearly": "nearly"}
+ROUTES = ["verify", "hunt", "neither", "model", "proof", "decode"]
+THREADS_ASOF = [""]
+
+
+def halting_routes(rows):
+    """machine -> the `route` of its status.json halting_odds (HALTING_ODDS.md)."""
+    out = {}
+    for m, e in rows.items():
+        p = os.path.join(os.path.dirname(HERE), e["f"], "status.json")
+        if os.path.exists(p):
+            with open(p) as f:
+                h = json.load(f).get("halting_odds") or {}
+            if h.get("route"):
+                out[m] = h["route"]
+    return out
+
+
+def board_tiers():
+    """machine -> its tier on the one-lemma board (ONE_LEMMA_AWAY.md); the first tier listed wins."""
+    with open(os.path.join(HERE, "one_lemma_away.json")) as f:
+        d = json.load(f)
+    order = list(d["tiers"])
+    out = {}
+    for e in sorted(d["entries"], key=lambda e: order.index(e["tier"])):
+        for m in e["machines"]:
+            out.setdefault(m, e["tier"])
+    return out
+
+
+def active_threads(und, tset, routes):
+    """machine -> titles of the project threads working on it (snapshot in threads_active.json)."""
+    p = os.path.join(HERE, "threads_active.json")
+    if not os.path.exists(p):
+        return {}
+    with open(p) as f:
+        d = json.load(f)
+    THREADS_ASOF[0] = d["asof"]
+    groups = {}
+    with open(os.path.join(HERE, "groups.json")) as f:
+        for g in json.load(f):
+            groups[g["group"]] = set(g["machines"])
+    out = collections.defaultdict(list)
+    for t in d["threads"]:
+        ms = {m for m in t.get("machines", []) if m in und}
+        if "prefix" in t:
+            ms |= {m for m in und if m.startswith(t["prefix"])}
+        if t.get("table_set"):
+            ms |= {m for m in und if tset[m] in {tset[x] for x in ms}}
+        if "groups" in t:
+            ms |= {m for g in t["groups"] for m in groups[g] if m in und and routes.get(m) == t.get("route", routes.get(m))}
+        for m in ms:
+            out[m].append(t["title"])
+    return out
+
+
+def left_since_first(und, rows):
+    """Machines undecided in the first ranking (families.json at FIRST, from git) that are decided now."""
+    import subprocess
+    try:
+        old = json.loads(subprocess.run(["git", "show", FIRST_COMMIT + ":holdouts/families.json"], cwd=HERE,
+                                        capture_output=True, text=True, check=True).stdout)
+    except Exception:
+        return []
+    out = []
+    for m, fam in sorted(old["machine"].items()):
+        if m not in und:
+            out.append({"m": m, "family": fam, "st": rows[m]["st"] if m in rows else "gone",
+                        "folder": rows[m]["f"] if m in rows else ""})
+    return out
+
+
 def load_old():
     p = os.path.join(HERE, "families_13nov.json")
     with open(p) as f:
@@ -388,6 +467,9 @@ def main():
     for m, f in assigned.items():
         by[f].append(m)
 
+    route = halting_routes(rows)
+    tier = board_tiers()
+    thr = active_threads(und, tset, route)
     sizes = collections.Counter(tset[m] for m in machines)
     label = {s: f"T{i}" for i, s in enumerate(sorted(sizes, key=lambda s: (-sizes[s], s)), 1)}
 
@@ -395,7 +477,8 @@ def main():
         e = rows[m]
         return {"m": m, "id": e["id"], "st": e["st"], "tc": e["tc"], "old": old.get(m, ""), "set": label[tset[m]],
                 "set_size": sizes[tset[m]], "folder": e["f"],
-                "pr": [p[0] for p in e["pr"]], "map": bool(e["mp"]), "dm": e["dm"]["k"] if e["dm"] else ""}
+                "pr": [p[0] for p in e["pr"]], "map": bool(e["mp"]), "dm": e["dm"]["k"] if e["dm"] else "",
+                "route": route.get(m, ""), "tier": tier.get(m, ""), "threads": thr.get(m, [])}
 
     fams_out = []
     for rank, fam in enumerate(FAMILIES, 1):
@@ -424,6 +507,8 @@ def main():
         "families": fams_out,
         "residual": list(residual.values()),
         "pending": pending,
+        "threads_asof": THREADS_ASOF[0],
+        "left_since_first": left_since_first(und, rows),
         "machine": {m: assigned[m] for m in sorted(assigned)},
         "table_sets": {label[s]: {"size": n, "named_by": s} for s, n in sorted(sizes.items(), key=lambda x: label[x[0]]) if n > 1},
         "distance_pairs": {str(d): int(c) for d, c in zip(*np.unique(D[np.triu_indices(len(machines), 1)],
@@ -437,20 +522,55 @@ def main():
           {r["id"]: len(r["machines"]) for r in residual.values()})
 
 
-STAND = {"open": "open", "cryptid": "cryptid", "pr": "awaiting review"}
+STAND = {"open": "open", "cryptid": "cryptid", "pr": "awaiting review", "here": "decided here (Lean)",
+         "computed": "decided by a trusted computation", "outside": "decided by a compiled outside proof",
+         "merged": "decided upstream", "gone": "not on the index"}
+ROUTE_WORD = {"verify": "verify", "hunt": "hunt", "neither": "neither", "model": "model", "proof": "proof",
+              "decode": "decode", "": "none"}
+TIER_WORD = {"lemma": "lemma", "pair": "pair", "orbit": "orbit", "nearly": "nearly"}
+
+
+def counts(ms, key, order):
+    c = collections.Counter(m[key] for m in ms if m[key])
+    return " · ".join(f"{k} {c[k]}" for k in order if c[k]) or "-"
+
+
+def threads_of(ms):
+    c = collections.Counter(t for m in ms for t in m["threads"])
+    return sorted(c, key=lambda t: (-c[t], t))
+
+
+def thread_cell(ms):
+    ts = threads_of(ms)
+    n = sum(1 for m in ms if m["threads"])
+    return f"{len(ts)} on {n}" if ts else "none"
 
 
 def write_md(out, rows):
     L = []
     w = L.append
+    fams = out["families"]
+    allm = [m for f in fams for m in f["machines"]] + [m for r in out["residual"] for m in r["machines"]]
     w("# Families of the undecided holdouts (" + ASOF + ")")
     w("")
     w(f"Of the 608 holdouts, **{out['undecided']}** are undecided here: open, cryptid, or covered only by an outside "
-      f"proof that has not been compiled here ({len(out['pending'])} machines). This note regroups them into families "
-      "where one proof technique could settle several machines at once, and ranks the families. It replaces the "
-      "ranking of the 13 November plan (F01 to F12, kept in `families.json` as each machine's `old` family). The "
-      "machine-readable version is [`families.json`](families.json), written with this note by "
-      "[`regroup.py`](regroup.py); the [holdout map](../pages/holdouts/index.html) can filter by family.")
+      f"proof that has not been compiled here ({len(out['pending'])} machines). The first version of this ranking "
+      f"({FIRST}) had 520; the {len(out['left_since_first'])} decided since are listed "
+      "[at the end](#decided-since-21-november-2026). This note regroups the undecided machines into families where one "
+      "proof technique could settle several at once, and ranks the families. The machine-readable version is "
+      "[`families.json`](families.json), written with this note by [`regroup.py`](regroup.py); the "
+      "[holdout map](../pages/holdouts/index.html) can filter by family.")
+    w("")
+    w("Each family now also shows three things read from today's files:")
+    w("")
+    w("- **Routes**: the `route` of each machine's halting odds in `status.json` ([HALTING_ODDS.md](HALTING_ODDS.md)): "
+      "`verify` (certify a halt found), `hunt` (a halt hunt pays), `neither` (probably halts, out of reach), "
+      "`proof` (a proof is the only route), `model` (work out the random model) and `decode` (decode the run first).")
+    w("- **Board**: the machine's tier on the [one-lemma board](ONE_LEMMA_AWAY.md): `lemma` (one structural lemma "
+      "decides it), `pair` (one condition merges two questions), `orbit` (a proved halts-iff for a Collatz-like "
+      "orbit) and `nearly` (one named piece missing). Machines not on the board have no reduction to one condition.")
+    w(f"- **Threads**: the project threads working on the family's machines at {out['threads_asof']} "
+      "([`threads_active.json`](threads_active.json), a snapshot), as \"threads on machines\".")
     w("")
     w("## How the families were made")
     w("")
@@ -464,49 +584,80 @@ def write_md(out, rows):
       "community tracker's class, were joined into one family, and machines with the same mechanism on unrelated "
       "tables were added by a pattern on their descriptions (the rules are in `regroup.py`).")
     w("- **Ranking.** By the number of machines one argument would settle, weighed by how likely the argument is to "
-      "work, judged from what is already proved. These are judgements, not results.")
+      "work, judged from what is already proved. These are judgements, not results. The ranks and the mechanism, "
+      "technique and odds text are those of " + FIRST + "; the counts, routes, board tiers and threads are of " + ASOF
+      + ". Each machine's README has its current state.")
     w("- Machines that fit none of the families keep their 13 November family (listed at the end), and Collatz-like "
       "machines and cryptids form one parked family.")
     w("")
     w("## Ranking")
     w("")
-    w("| rank | family | machines | of which awaiting review | technique | odds |")
-    w("|---|---|---|---|---|---|")
-    fams = out["families"]
-    pend = [f for f in fams if f["id"] == "R00"][0]
-    w(f"| 0 | **{pend['id']}** {pend['name']} | {len(out['pending'])} (all) | {len(out['pending'])} | "
-      "compile and record | high |")
+    w("| rank | family | machines | routes | board | threads | technique | odds |")
+    w("|---|---|---|---|---|---|---|---|")
     for f in fams:
         if f["id"] in ("R00", "R15"):
             continue
-        npr = sum(1 for m in f["machines"] if m["st"] == "pr")
-        w(f"| {f['rank']} | **{f['id']}** {f['name']} | {len(f['machines'])} | {npr or ''} | "
-          f"{SHORT[f['id']]} | {f['odds'].split(':')[0].split(';')[0].split(' (')[0].rstrip('.')} |")
+        ms = f["machines"]
+        w(f"| {f['rank']} | **[{f['id']}](#{anchor(f)})** {f['name']} | {len(ms)} | {counts(ms, 'route', ROUTES)} | "
+          f"{counts(ms, 'tier', TIERS)} | {thread_cell(ms)} | {SHORT[f['id']]} | "
+          f"{f['odds'].split(':')[0].split(';')[0].split(' (')[0].rstrip('.')} |")
     c = [f for f in fams if f["id"] == "R15"][0]
-    w(f"| parked | **{c['id']}** {c['name']} | {len(c['machines'])} | "
-      f"{sum(1 for m in c['machines'] if m['st'] == 'pr') or ''} | halt hunts on proved maps only | very low |")
-    nres = sum(len(r["machines"]) for r in out["residual"])
-    w(f"| - | the rest of F01 to F11 | {nres} | | no shared technique found | |")
+    w(f"| parked | **[{c['id']}](#{anchor(c)})** {c['name']} | {len(c['machines'])} | "
+      f"{counts(c['machines'], 'route', ROUTES)} | {counts(c['machines'], 'tier', TIERS)} | "
+      f"{thread_cell(c['machines'])} | halt hunts on proved maps only | very low |")
+    for r in out["residual"]:
+        ms = r["machines"]
+        w(f"| - | **[{r['id']}](#{anchor(r)})** {r['name']} | {len(ms)} | {counts(ms, 'route', ROUTES)} | "
+          f"{counts(ms, 'tier', TIERS)} | {thread_cell(ms)} | no shared technique found | |")
+    pend = [f for f in fams if f["id"] == "R00"][0]
+    w("")
+    w(f"R00, the outside proofs awaiting compilation, is empty: {pend['technique']}")
+    w("")
+    tot = collections.Counter(m["route"] or "" for m in allm)
+    tt = collections.Counter(m["tier"] for m in allm if m["tier"])
+    w(f"In all: routes {' · '.join(f'{k} {tot[k]}' for k in ROUTES if tot[k])}"
+      + (f" · none {tot['']}" if tot[""] else "") + f"; on the board {sum(tt.values())} "
+      f"({' · '.join(f'{k} {tt[k]}' for k in TIERS if tt[k])}); {sum(1 for m in allm if m['threads'])} machines "
+      f"have a thread.")
     w("")
     w("## Recommended next attacks")
     w("")
-    w("1. **Done: the outside proofs of busycoq PRs 43 to 68.** All were compiled on 21 and 22 November 2026, "
-      "PR 60 included (836 native_compute jobs over 8 containers), and their 34 machines are decided.")
-    n = {f["id"]: len(f["machines"]) for f in fams}
-    w(f"2. **R01, the F05 core** ({n['R01']} machines). The largest family by far, with its whole macro structure already "
-      "proved in Lean on all 40 core tables. One invariant on the drift settles all of them. The equivalence step is "
-      "done (the 40 are 24 questions); the invariant itself looks like a Collatz-type statement, so the odds are low.")
-    w(f"3. **R02, clock and word** ({n['R02']} machines on six tables). The clock lemma is in Lean for six; what is left is "
-      "a finite-state question about one word map per machine, which an automaton search on the word alone "
-      "can answer far more cheaply than the whole-tape search that failed.")
-    w(f"4. **R04 and R11, base-4 and ternary countdown counters** ({n['R04'] + n['R11']} machines). Halt hunting with exact odometer "
-      "jumps; this kind of family (F06) produced half of the decisions of the week of 13 November, all halting, and short-timer tapes of the "
-      "same shape are proved to halt.")
-    w(f"5. **R05, cellular-automaton sweeps** ({n['R05']} machines). New idea: for the two running-parity machines, a Lean "
-      "proof that each sweep is one row of Pascal's triangle mod 2 turns halting into a statement about binary "
-      "digits (Lucas' theorem).")
+    nothr = [f for f in fams if f["id"] != "R00" and f["machines"] and not threads_of(f["machines"])]
+    fam_of = {m["m"]: f["id"] for f in fams for m in f["machines"]} | {m["m"]: r["id"] for r in out["residual"]
+                                                                     for m in r["machines"]}
+    cheap = sorted((m for m in allm if not m["threads"] and (m["tier"] in ("lemma", "pair") or
+                                                              m["route"] in ("verify", "hunt"))),
+                   key=lambda m: (fam_of[m["m"]], m["m"]))
+    hunts = [m for m in allm if m["route"] in ("verify", "hunt")]
+    lem = [m for m in allm if m["tier"] == "lemma"]
+    cf = collections.Counter(fam_of[m["m"]] for m in cheap)
+    w("Read from the columns above (" + ASOF + "); these point at gaps, they are not results.")
     w("")
-    w("Next in line: R03 (one table core, a shared library as for F05) and R06 (the PR 93 engine retargeted).")
+    w("- **Families with no thread:** " + (", ".join(f"{f['id']} ({len(f['machines'])} machines)" for f in nothr)
+      or "none") + ".")
+    w(f"- **Cheap machines with no thread:** {len(cheap)} machines are on the `lemma` or `pair` tier of the board or "
+      f"on route `verify` or `hunt` and have no thread ("
+      + ", ".join(f"{k} {cf[k]}" for k in sorted(cf)) + "); they are listed in the next section.")
+    w(f"- **Halt hunts:** {len(hunts)} machines are on route `verify` or `hunt`; "
+      f"{sum(1 for m in hunts if m['threads'])} of them have a thread.")
+    w(f"- **Structural lemmas:** {len(lem)} machines are on the `lemma` tier; "
+      f"{sum(1 for m in lem if m['threads'])} of them have a thread.")
+    w(f"- **Decode first:** {sum(1 for m in allm if m['route'] == 'decode')} machines have no random model yet "
+      f"(route `decode`), {sum(1 for m in allm if m['route'] == 'decode' and m['threads'])} of them with a thread; "
+      "the residual F families hold most of them.")
+    w("")
+    w("## Cheap machines with no thread")
+    w("")
+    w("On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and no thread working on them at "
+      + out["threads_asof"] + ".")
+    w("")
+    if cheap:
+        w("| machine | family | route | board |")
+        w("|---|---|---|---|")
+        for m in cheap:
+            w(f"| [`{m['m']}`]({link(m)}/README.md) | {fam_of[m['m']]} | {m['route'] or '-'} | {m['tier'] or '-'} |")
+    else:
+        w("None.")
     w("")
     w("## The families")
     for f in fams:
@@ -518,19 +669,14 @@ def write_md(out, rows):
         w(f"**Mechanism.** {f['mechanism']}")
         w("")
         if f["known"]:
-            w(f"**Known.** {f['known']}")
+            w(f"**Known ({FIRST}).** {f['known']}")
             w("")
         w(f"**Technique.** {f['technique']}")
         w("")
         w(f"**Odds.** {f['odds']}")
         w("")
+        family_now(w, f["machines"])
         w(table(f["machines"]))
-    w("")
-    w(f"### R00. {pend['name']} ({len(out['pending'])} machines)")
-    w("")
-    w(pend["technique"] + " Machines here that also belong to a family above are listed there too.")
-    w("")
-    w(table([m for f in fams for m in f["machines"] if m["st"] == "pr"]))
     w("")
     w("## The rest, by their 13 November family")
     w("")
@@ -540,14 +686,42 @@ def write_md(out, rows):
         w("")
         w(f"### {r['id']} {r['name']} ({len(r['machines'])} machines)")
         w("")
+        family_now(w, r["machines"])
         w(table(r["machines"]))
+    w("")
+    w(f"## Decided since {FIRST}")
+    w("")
+    w(f"Machines undecided in the {FIRST} ranking that are decided now, by the family they were in.")
+    w("")
+    w("| machine | family then | standing now |")
+    w("|---|---|---|")
+    for m in sorted(out["left_since_first"], key=lambda x: (x["family"], x["m"])):
+        lk = f"[`{m['m']}`]({link(m)}/README.md)" if m["folder"] else f"`{m['m']}`"
+        w(f"| {lk} | {m['family']} | {STAND.get(m['st'], m['st'])} |")
     w("")
     with open(os.path.join(HERE, "FAMILIES.md"), "w") as f:
         f.write("\n".join(L))
 
 
+def anchor(f):
+    t = (f"{f['id']}. {f['name']} ({len(f['machines'])} machines)" if f["id"].startswith("R") else
+         f"{f['id']} {f['name']} ({len(f['machines'])} machines)").lower()
+    return re.sub(r"[^a-z0-9 _-]", "", t).replace(" ", "-")
+
+
+def family_now(w, ms):
+    w(f"**Now ({ASOF}).** Routes: {counts(ms, 'route', ROUTES)}. Board: {counts(ms, 'tier', TIERS)}. Threads: "
+      + ("; ".join(threads_of(ms)) if threads_of(ms) else "none") + ".")
+    w("")
+
+
+def link(m):
+    return m["folder"][len("holdouts/"):] if m["folder"].startswith("holdouts/") else "../" + m["folder"]
+
+
 def table(ms):
-    L = ["| machine | standing | community class | table set | 13 Nov family | notes |", "|---|---|---|---|---|---|"]
+    L = ["| machine | standing | community class | table set | 13 Nov family | route | board | notes |",
+         "|---|---|---|---|---|---|---|---|"]
     for m in sorted(ms, key=lambda x: (int(x["set"][1:]), x["m"])):
         notes = []
         if m["pr"]:
@@ -556,10 +730,11 @@ def table(ms):
             notes.append("halts-iff map in Lean")
         if m["dm"]:
             notes.append("DeepMind: " + m["dm"])
+        if m["threads"]:
+            notes.append("thread: " + ", ".join(m["threads"]))
         same = f"{m['set']} ({m['set_size']})" if m["set_size"] > 1 else "-"
-        link = m["folder"][len("holdouts/"):] if m["folder"].startswith("holdouts/") else "../" + m["folder"]
-        L.append(f"| [`{m['m']}`]({link}/README.md) | {STAND[m['st']]} | {m['tc']} | {same} | {m['old'] or '-'} | "
-                 f"{'; '.join(notes)} |")
+        L.append(f"| [`{m['m']}`]({link(m)}/README.md) | {STAND[m['st']]} | {m['tc']} | {same} | {m['old'] or '-'} | "
+                 f"{m['route'] or '-'} | {m['tier'] or '-'} | {'; '.join(notes)} |")
     return "\n".join(L)
 
 
