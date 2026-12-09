@@ -130,6 +130,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Going right, <code>A&gt; (10)^n</code> becomes <code>(01)^n A&gt;</code> and <code>C&gt; (01)^n</code> becomes <code>(10)^n C&gt;</code>, each in 2n steps, for every n and every tape around.</p>
         <p class="where"><code>right_A</code>, <code>right_C</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The cursor core</h3>
+        <p>Seen in the core state A, the machine is the ten-rule cursor system of 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA--- with one rule changed (E0 = 1LC): the rules, passes, walking and crossing rounds, collisions, the odd arrival, the birth of a cursor and a halting collision, for every length.</p>
+        <p class="where"><code>lean/Core.lean</code>, <code>lean/CoreSeps.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -165,6 +170,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 3.1&middot;10<sup>10</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 58).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
+        <h3>Cursor core: exact block-list hunt</h3>
+        <p>The token simulator of the core runs 5.0·10<sup>12</sup> steps from blank tape without a halt. The tape held <code>1111</code> at one round start, round 70 (<code>52 | 17 | 1 &quot;1110&quot; 1 | ...</code>, a 1110 that walked on); the only cell words seen directly before a separator are <code>&quot;1&quot;</code> and <code>&quot;0&quot;</code>. At step 3,000,561,124 the simulator's tape equals a plain C simulation cell for cell.</p>
+        <p class="where"><code>README.md</code> (The cursor core)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

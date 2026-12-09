@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "Five R03 holdouts are the 37843 cursor system with one rule changed",
+ "text": "The tables 1RB0LC_1RC0RA_1LA0LD_1LE0RB_?1LF_0LA--- (E0 = 1RB, 1LC, 1RD) and their renamings 1RB0RC_1LC0LD_1RA0LB_1LE0RA_?1LF_0LC--- are one machine started in two states. Seen in state A, all six are the ten-rule cursor system decoded for 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---, except the rule at 001 A>1, the only place where E reads 0; on rounds this changes only the birth of a new cursor (| a+2 -> 4 \"1\" a, | a+1 -> 3 \"1\" a, | a -> 1 \"110\" a). The rules, rounds, collisions, births and a halting collision are proved in Lean for the five other machines (Core.lean, CoreSeps.lean). Exact block-list hunts ran each from blank tape to between 5·10^12 and 2.5·10^13 steps without a halt and keep running.",
+ "rests": "Lean kernel (Core.lean, CoreSeps.lean in five folders); token simulator runs, checked against a plain C run at about 3·10^9 steps (trusted)",
+ "machines": [
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---",
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---",
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---",
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---",
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---"
+ ]
+}

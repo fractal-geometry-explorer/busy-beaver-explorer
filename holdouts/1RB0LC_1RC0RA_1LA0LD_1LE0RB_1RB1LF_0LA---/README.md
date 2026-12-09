@@ -335,6 +335,27 @@ notes, not here.
 - Not done: an invariant of the relaxed run that allows `"110" |` but excludes the halt (for instance no `"1110" |`
   once `| |` is excluded, which would need a proof for the real run), and the complete list of collisions.
 
+## Five more holdouts on the same core (9 December 2026)
+
+The ten rules are not special to this machine. `py/split.py` runs the A-to-A case split on the three tables
+`1RB0LC_1RC0RA_1LA0LD_1LE0RB_?1LF_0LA---` with E0 = 1RB (this one), 1LC and 1RD: the nine rules R1, R2, L1..L7 are
+the same in all three, and only the rule at `001 A>1` differs, because that is the only place where state E reads 0
+(1RD: `001 A>1 -> 10 A>1 1`, no turn; 1LC: the head runs left over blocks `001` and halts on `1101 (001)^j A>1`).
+On rounds this changes only the birth of a cursor, when the first run is empty:
+
+    E0 = 1RB   | a+2 ...  ->  4 "1" a ...      this machine; 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---
+    E0 = 1RD   | a+1 ...  ->  3 "1" a ...      1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---, 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---
+    E0 = 1LC   | a ...    ->  1 "110" a ...    1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---, 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---
+
+The `1RB0RC_..._0LC---` machines are the same tables with A->C, B->A, C->B renamed, started in this frame's state B.
+Walking, crossings, collisions, the odd arrival and `collide_halt` are the same rounds with the same step counts in
+all six. `py/core.py lean` writes `lean/Core.lean` (all of these rules, in each machine's own letters) and
+`lean/CoreSeps.lean` (this folder's `Seps.lean`, ported) into the five other folders; all are kernel-checked there.
+`py/hunt.py MACHINE STEPS` is the exact block-list hunt used for them (`py/tok.py` rounds, the budget thread's jumps
+in `py/sim4.py`, and `py/skip.py`: a round whose cursor sits behind a chain `| x1 | ... | xk` with every xi >= 2
+skips the chain, which `round_sep` leaves unchanged, adding 20 + 4·xi steps per element; the constants are measured
+on test tapes at start and every 500th skipped round is also run in full and compared).
+
 ## First look
 
 Growth class **fixed/sqrt** (left: sqrt, exponent 0.483; right: fixed,
