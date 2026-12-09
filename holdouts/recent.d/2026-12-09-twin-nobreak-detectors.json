@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "Two step-for-step twin ties are the machines' own questions",
+ "text": "For the twin pairs 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC / 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- and 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD / 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB, Lean proves the condition NoBreak of the tie is exactly the non-halting of a 7-state break detector, and that it contains both machines' halting questions (for the first pair it is exactly 'neither halts'). So the ties are not reductions. The detectors run without a break for 10^54 and 10^7585 steps (region-memo accelerator).",
+ "rests": "Lean kernel (Detector.lean in both folders); regaccel.py runs (trusted)",
+ "machines": [
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---",
+  "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD",
+  "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB"
+ ]
+}

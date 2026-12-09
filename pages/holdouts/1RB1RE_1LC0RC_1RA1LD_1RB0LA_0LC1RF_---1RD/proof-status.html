@@ -135,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The only halting transition is F reading 0, and F is entered only from E reading 1, so the machine halts exactly when the head in state E reads <code>1 0</code> (from the transition table).</p>
         <p class="where"><code>step_none_iff</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The twin tie contains both halting questions</h3>
+        <p>The step-for-step tie with 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB holds under the condition NoBreak. Lean proves that NoBreak holds exactly when neither machine halts and the locked runs never split at the one break that is not a halt (B entered from A reads 1: 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD writes 0, 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB writes 1) (<code>noBreak_iff</code>), and exactly when the 7-state machine 1RB1RE_1LC---_1RA1LD_1RG0LA_0LC1RF_---1RD_---0RC (this table with B split: B is B entered from A, G is B entered from D) never halts (<code>noBreak_iff_det</code>). So proving NoBreak is at least as hard as proving both machines never halt; the tie is not a reduction.</p>
+        <p class="where"><code>holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/lean/Detector.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -190,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The exact run passes three top-level resets without a halt</h3>
         <p>The region-memo accelerator, logged by <code>py/ratrack.py</code> (the tape decoded into the block list whenever the head is at the right end; the decoded snapshots up to 2&times;10<sup>9</sup> steps agree with a direct run), shows the last block before the end, which loses one pair per right-end event, running out near 10<sup>5</sup>, 10<sup>18</sup> and 10<sup>173</sup> steps; each time the end rearranges and the run goes on without a halt (exact run to 10<sup>1083</sup> steps in 100 seconds). These are the events at which the short-timer tapes of <code>lean/Perturbed.lean</code> halt.</p>
         <p class="where"><code>py/ratrack.py run 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD 6 100</code>; <code>/mnt/project-files/countdown-hunt/A.md</code></p>
+      </div>
+      <div class="card">
+        <h3>No break of the twin tie in the first 10<sup>7585</sup> steps</h3>
+        <p>The region-memo accelerator (<code>tools/py/bbtools/regaccel.py</code>, blocks of 6, 1500 s) runs the break detector from blank tape past step 10<sup>7585</sup> without a halt, so the two machines run step for step (and neither halts) at least that long. The run used 1RG1RE_1LC0RC_1RA1LD_1RH0LA_0LC1RF_---1RD_1LC---_---0RC, the same detector with its states renamed (B-from-A is G, B-from-D is H, and an unreachable row B). A bounded run.</p>
+        <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RG1RE_1LC0RC_1RA1LD_1RH0LA_0LC1RF_---1RD_1LC---_---0RC 6 1500</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

@@ -130,6 +130,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>With <code>P = 11111010</code>, <code>Q = 01010010</code> and <code>W = 11110101</code> (so <code>P^n 1 = 1 W^n</code>): state A turns <code>A&gt; Q^n</code> into <code>P^n A&gt;</code> in 8n steps; state C turns <code>W^n 1010 C&gt; 101</code> into <code>1010 C&gt; 101 Q^n</code> in 30n steps (a shift rule with a word carried on each side, so the file proves <code>cross_l2</code>). Composed with the turn at the right end: <code>A&gt; Q^(n+4) 0101</code> comes back as <code>1 1010 C&gt; 101 Q^(n+4)</code> in 38n + 169 steps, and <code>A&gt; Q^(n+4)</code> as <code>1 1010 C&gt; 101 Q^(n+3) 0101</code> in 38n + 139 steps, for every n.</p>
         <p class="where"><code>sweep_right</code>, <code>sweep_left</code>, <code>turn_a</code>, <code>turn_b</code>, <code>round_a</code>, <code>round_b</code>, <code>lean/Sweep.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The twin tie is the same question as the two machines</h3>
+        <p>The step-for-step tie with 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC holds under the condition NoBreak (no break of the locked runs). Lean proves that NoBreak holds exactly when neither machine halts (<code>noBreak_iff_not_halts_both</code>): both breaks of this pair are halting reads (A reading 1 for 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC, F reading 1 after C read 1 for 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---). So the tie is not a reduction: proving NoBreak means proving both machines never halt, and a halt of one does not carry over to the other. Lean also proves NoBreak holds exactly when the 7-state machine 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- (this table with F split: G is F entered from C reading 1) never halts (<code>noBreak_iff_det</code>).</p>
+        <p class="where"><code>holdouts/1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/lean/Detector.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -155,6 +160,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.5&middot;10<sup>13</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 8b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2 never halt (off the lattice 26% halt); 100% of the 85 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a one-sided word-stack reduction (PR 68, 5 December).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
+        <h3>No break of the twin tie in the first 10<sup>54</sup> steps</h3>
+        <p>The region-memo accelerator (<code>tools/py/bbtools/regaccel.py</code>, blocks of 8, mirrored, 1500 s) runs the 7-state break detector 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- from blank tape past step 10<sup>54</sup> without a halt, so the two machines run step for step (and neither halts) at least that long. A bounded run.</p>
+        <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- 8 1500 mirror</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

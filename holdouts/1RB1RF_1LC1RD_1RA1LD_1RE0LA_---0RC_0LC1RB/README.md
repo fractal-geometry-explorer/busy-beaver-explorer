@@ -89,6 +89,25 @@ the kernel, in 10,000,000 by `native_decide`. Lean (`lean/Rules.lean`, kernel): 
 C (`tools/c/tmrun.c`): no halt in 100,000,000,000 steps. Lean (`lean/Perturbed.lean`, `native_decide`): two tapes
 of the counter shape with short blocks halt, so no shape-only invariant decides the machine.
 
+## The twin tie contains both halting questions (9 December 2026)
+
+The step-for-step tie between 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD and 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB (`Twin.lean`) holds under the condition NoBreak. `lean/Detector.lean` in [the other folder](../1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/README.md) pins the
+condition down (Lean kernel):
+
+- `noBreak_iff`: NoBreak holds exactly when neither machine halts **and** the locked runs never meet the one break
+  that is not a halt (B entered from A reading 0 now reads 1: 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD writes 0 and goes to C, 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB writes 1 and goes to D).
+  So proving NoBreak means proving both machines never halt, and more.
+- `noBreak_iff_det`: NoBreak holds exactly when the 7-state machine `1RB1RE_1LC---_1RA1LD_1RG0LA_0LC1RF_---1RD_---0RC` never halts (state B split: B is B entered
+  from A, G is B entered from D). It halts at the first break.
+
+Accelerated run of that detector: no halt in 10^7585 steps (`python3 tools/py/bbtools/regaccel.py 1RG1RE_1LC0RC_1RA1LD_1RH0LA_0LC1RF_---1RD_1LC---_---0RC 6 1500`,
+the same detector with renamed states; trusted), so the two machines run step for step, and neither halts, at least
+that long.
+
+Tried and not found: a local refutation of any break (backward reasoning does not close within depth 40), and a local
+link after a break (from 3,000 random finite tapes, the survivor of a halt runs on for 10^6 steps in about a third of
+cases).
+
 ## Pages
 
 

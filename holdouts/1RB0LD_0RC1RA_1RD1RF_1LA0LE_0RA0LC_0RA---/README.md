@@ -69,6 +69,26 @@ gcc -O2 -o snap holdouts/1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/c/snap.c && .
 gcc -O2 -o sweeps holdouts/1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/c/sweeps.c && ./sweeps 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- 30000000 31000000 1000   # turning points
 ```
 
+## The twin tie is the same question (9 December 2026)
+
+The step-for-step tie between 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC and 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- (`Twin.lean`) holds under the condition NoBreak. `lean/Detector.lean` in [the other folder](../1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/README.md) pins the
+condition down (Lean kernel):
+
+- `noBreak_iff_not_halts_both`: NoBreak holds **exactly when neither machine halts**. Both breaks of the pair are
+  halting reads: 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC halts when B reads `1 1`; 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- halts when its F reads 1 right after C read 1, i.e. at `C> 1 1`
+  in the shared run, where 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC goes on. So NoBreak is not a weaker condition than the problem: it is both machines'
+  halting questions at once, and a halt of one does not carry over to the other.
+- `noBreak_iff_det`: NoBreak holds exactly when the 7-state machine `1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE---` never halts (state F split: G is F entered
+  from C reading 1). It halts at the first break.
+
+Accelerated run of that detector: no halt in 10^54 steps (`python3 tools/py/bbtools/regaccel.py 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- 8 1500 mirror`,
+trusted), so the two machines run step for step, and neither halts, at least that long.
+
+Tried and not found: a local refutation of either break (backward reasoning from `C> 1 1` and from `B> 1 1` in either
+table does not close within depth 40), and a local link after a break (from 3,000 random finite tapes, the machine that
+survives a break runs on for 10^6 steps in about 30% of cases, so the halt of one is not followed by the other's in
+general).
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/explainer.html`](../../pages/holdouts/1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/explainer.html)
