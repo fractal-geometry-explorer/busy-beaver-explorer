@@ -102,6 +102,10 @@ change, the same question for the next era.
 - Ruled out 7 December: a finite transducer on the low digits of the tick count N (the 2-adic odometer view). Its
   Myhill-Nerode classes are exactly the positions in the stream period u_K, so it is the stream method again
   (`runout/README.md`, "The odometer view gives no shortcut").
+- Ruled out 9 December (`runout/README.md`, "Three more shortcuts that fail"): the signals form an automaton
+  group F = s(A, F), A = (1, D), D = (F, A) with no sign of contraction (the minimised automaton of F^1024 keeps 147,884
+  of 152,803 states); minimising the composed transducer τ^n leaves about 0.58 · 2^n states; the stream prefixes
+  of different levels share at most 18 symbols. g(512) stays at about 10^21 operations.
 - Done 6 December: whole ticks in Lean for any block length (`turn_odd_in`, `turn_odd_out`, `turn_even`).
 
 ## Check
