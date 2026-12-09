@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "computation",
  "title": "Deep run: 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC to 1.2*10^131 steps, a ninth restructure at 5.539*10^122",
- "text": "The exact chain2 run of 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC continued without a halt to 1.2*10^131 steps. A new restructure came at about 5.539*10^122 steps (pivot moved from -3258 to -4233 cells, tape 5538 cells); the tape is 5682 cells at 1.2*10^131.",
+ "text": "The exact chain2 run of 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC continued without a halt to 1.2*10^131 steps. A new restructure came at about 5.539*10^122 steps (pivot moved from -3258 to -4233 cells, tape 4470 cells); the tape is 5682 cells at 1.2*10^131.",
  "rests": "trusted computation (exact accelerated simulation, every assumed response checked; tapes compared with plain C simulation)",
  "machines": ["1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"]
 }

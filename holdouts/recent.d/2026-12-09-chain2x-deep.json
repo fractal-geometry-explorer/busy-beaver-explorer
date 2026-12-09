@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "computation",
+ "title": "Deep run: 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC to 3.2*10^163 steps on the C++ engine, a tenth restructure at 3.258*10^163",
+ "text": "At 5.4*10^152 steps one event of the exact chain2 run of 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC needed more memory than the Python engine has; the run moved to the C++ port chain2x (same events as Python from a cold start to 1.47*10^25, and the same events with and without guessed answers from 5.4*10^152) and reached 3.2*10^163 steps without a halt. A new restructure came at about 3.258*10^163 steps (tape 6018 cells; the pivot alternates between -5346 and -5942 cells). Correction: the tape at the 5.539*10^122 restructure was 4470 cells, not 5538 as stated on 8 December.",
+ "rests": "trusted computation (exact accelerated simulation, every assumed response checked; tapes compared with plain C simulation)",
+ "machines": ["1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"]
+}
