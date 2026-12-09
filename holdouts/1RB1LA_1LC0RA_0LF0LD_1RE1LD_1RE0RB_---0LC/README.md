@@ -136,3 +136,14 @@ Trusted computation: `tools/c/rleaccel.cpp` (compiled port of `tools/py/bbtools/
 `tools/tests/test_rleaccel_cpp.py`), blocks of 6, runs from blank tape without a halt to 9.50·10^13 machine steps (exact; tape:
 210,510 cells). It ran about 30 minutes, resumed from a checkpoint after interruptions, so its macro count
 (12,450,000,000) differs from an uninterrupted run's. Command: `g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC 6 1000000000000000 run.ck 300`.
+
+## Deep run of the halving map (9 December 2026)
+
+Trusted computation, not proved: [`tools/deep-hunts/halving-map/hvrun.c`](../../tools/deep-hunts/halving-map/), a C
+port of `py/halving.py`'s fast map (identical output to 2·10^7 steps). **No stop and no hand-over to the block map in
+the first 993,600,000,000 map steps** (5,000 times the Python run); the blocks then hold 607,577,777,038 cells.
+5,108,968,957 wall chains, starts up to 6.08·10^11, at most 31 halvings in a chain, none from a power of two. For the
+starts of 16 bits or more a random-number model expects 0.54 powers of two and the near misses match it (deficit 5:
+8 seen, 8.6 expected; 6: 23 and 17.2; 7: 40 and 34.5). The run continues on longrun toward 10^14 map steps; the
+expected count grows by about 0.026 per e-fold of the tape, so the hunt has low odds (about 0.1 for each further
+factor of 50). Details: that folder's README.

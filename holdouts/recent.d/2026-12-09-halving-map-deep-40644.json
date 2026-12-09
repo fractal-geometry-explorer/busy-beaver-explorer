@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The halving map of 1RB1LA_1LC0RA runs 10^12 steps with no wall chain from a power of two",
+ "text": "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC: a C port of the Lean halving map (halts iff it stops) runs 993,600,000,000 map steps, 5,000 times the Python run, without stopping; 5.1·10^9 wall chains with starts up to 6.08·10^11, none from a power of two (0.54 expected for random starts of 16 bits or more; near misses match that model). The run continues toward 10^14.",
+ "rests": "Halving.halts_iff (kernel); tools/deep-hunts/halving-map/hvrun.c (trusted)",
+ "machines": [
+  "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC"
+ ]
+}
