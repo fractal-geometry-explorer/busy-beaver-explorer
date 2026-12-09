@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -154,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The left counter of the odometer</h3>
         <p>For any row of 3-cell words and any tape to the right: entering in state B or D, the head turns the nearest word 0 behind j words 1 into a word 1, rewrites the j words as 1, 0, 1, 0, &hellip; and leaves in state A (j even) or E (j odd) after 6j + 5 steps; with no word 0 a new one is added on the blank tape. The four phase overflows (A &rarr; B &rarr; A' &rarr; B' &rarr; A with one more digit) follow for every width, with the state in which the head leaves: E exactly for B &rarr; A' and A' &rarr; B'.</p>
         <p class="where"><code>inc_zero</code>, <code>inc_ones</code>, <code>ovf_A</code>, <code>ovf_B</code>, <code>ovf_A'</code>, <code>ovf_B'</code> (<code>lean/Dense.lean</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The far end with any tape behind it (after the collision)</h3>
+        <p><code>lean/FarGad.lean</code>: an arriving <code>2 1</code> pattern at the far counter (all 121 blocks of up to 4 digits) needs at most 4 zero words after the block and only sends at most 5 E-sends into whatever lies beyond them; arrivals at two other far-end shapes found by simulation (a digit behind one zero word, and the words <code>0110 1101 1011</code>, which turn each E-send into four) need no zero words; and a third shape, <code>1011</code> followed by a number U that only counts up, halts at its next overflow when U &equiv; 1 (mod 3). Simulation keeps U &equiv; 0 (mod 3); a no-halt proof must show that it always does.</p>
+        <p class="where">README.md, collision/README.md ("The far end's shapes")</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -283,6 +288,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/lean/check.sh      # about 12 minutes
+python3 holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/py/far_gadgets.py --check
 gcc -O2 -o visits holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/c/visits.c &amp;&amp; ./visits 20000000000
 python3 holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/py/counter.py check
 python3 holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/py/glue.py check
