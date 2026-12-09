@@ -31,6 +31,12 @@ transitions apart, so no table screen links them; the embedding screen ([EMBEDDI
 found the shared tapes. The pair zigzags a carry wave through the digits; the third machine runs the same orbit with a
 moving gap whose block holds the wave value plus one.
 
+**Update (9 December 2026).** The F11 insertion pair is linked with no condition left: `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE` halts from blank
+tape if and only if `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE` does (`halts_iff_partner`, kernel only, in
+[`1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean`](1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/README.md)). The part of the tape that holds the extra word, cut off at a fixed cell, is
+a finite *shield*: whatever the rest of the tape does, both runs answer every visit the same way (section "The F11 pair
+without GoodPair" below).
+
 ## Method
 
 **Re-sync bisimulation (`tools/lean/TM/Sync.lean`, `tools/py/syncpair.py`).** X and Y run on one tape. A *pair* (p, q)
@@ -335,6 +341,34 @@ GoodPair entry: `GoodPair` is false for it on the item model, so proving it is n
 The long runs were longrun jobs `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE-goodpair-run` and
 `1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA----goodpair-run` (project files, `jobs/`; their `log.txt` lists every check
 at a power of two and once a minute).
+
+## The F11 pair without GoodPair (9 December 2026)
+
+**Result: `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE` and `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE` halt together (Lean, kernel only, no conditions).** `GoodPair`
+was not proved; a stronger and simpler fact was. The proof is in `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean`
+(`halts_iff_partner`), with the general step in `tools/lean/TM/Shield.lean` (`halts_iff_of_shield`).
+
+What the region near the word looks like. In the table's own frame (run from E for the partner, from A for the first
+machine) the defects of the background stay at fixed cells for the whole run (checked to 2·10^9 steps: the first ones
+sit at cells 1, 10, 35, then about 88, 105, ...). The tape grows only on the left, where every round adds one pair to a
+long block `(10)^m`. Between that block and the defects there is one short block of background, of 2 or 3 gaps in the
+run from E and 6 or 7 in the run from A: the extra word. The blocks after it are periodic too: the first 1, 2, ..., 9 blocks repeat with periods 4, 8, 16, 64, 128,
+256, 512, 2048, 4096 rounds, and the defect region beyond looks irregular.
+
+Why that region does not matter. A head moving left across background has only one mode (E on 0, F on 1, two cells per
+two steps), so it brings back almost nothing from the right. Cut at cell 13 (run from E) and cell 20 (run from A), just
+past the short block. Left of the cut each tape is `(10)^m t` with a tail `t` of 10 to 20 cells. Let the head enter the
+left part in any state a left move can enter (B, E, F), at any time, with any tape right of the cut. Treat a step onto
+the long block in E as one move (`gadget`: the head sweeps to the left end, adds one pair, and comes back in A if m is
+even and F if odd, after 4m+3 steps; any other state takes the block's last pair into the tail). Starting from the pair
+of tails at step 73 (from E) and 152 (from A), the pairs reachable this way close at 26 (`pairs`, found by
+`1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py`), and for every pair and entry state the two runs leave in the same state. So the rest of the tape
+gets the same visits from both runs and the two halt together or not at all. The block length needs a lower bound of
+2 pairs (tails that begin with 0) or 1 (tails that begin with 1); every visit keeps it.
+
+The kernel checks the 26·3 visits with an abstract run (`asim`), proved sound for every block length (`asim_sound`).
+`py/shield.py` also checks that all 6,359 crossings of the cut in the real runs to 2·10^7 steps land in the set, with the
+same entry state in both.
 
 ## F05 twins: ten pairs with one question each (18 November 2026)
 

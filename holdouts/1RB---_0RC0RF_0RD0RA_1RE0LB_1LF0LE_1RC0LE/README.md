@@ -39,7 +39,30 @@ understood.
 
 - `py/view.py` (with `c/blocks.c`, `c/gaps.c`) prints the views of the run quoted above; `python3 py/view.py 1e9 3000` is the gap view at the left end.
 - Lean (`lean/Blank.lean`): no halt in 10^7 steps; C (`tools/c/triage.c`): none in 10^9.
+- Halts if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does (Lean, no conditions; section below).
 - No macro rule is proved yet. Next step: find the rule by which a sweep moves the defects (the zig-zag), then the induced map on the gap list.
+
+## One halting question with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE (9 December 2026)
+
+**Proved in Lean (kernel, no conditions): this machine halts from blank tape if and only if
+1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does** (`halts_iff_partner`, `lean/Shield.lean`). The partner is this table started in state E,
+in a mirror (`halts_partner`). The proof does not need to know what the defect region does.
+
+The idea. Run the table from E and from A. The defects of the background stay at fixed cells; the tape grows to
+the left, where each round lengthens a long block `(10)^m`. Cut the tape at cell 13 of the run from E (cell 20 of the
+run from A). Left of the cut each tape is `(10)^m t`: the long block, then a short tail `t` holding the first defect,
+the short block of background behind it (`(01)^3` in the run from E, `(01)^7` in the run from A: this is where the
+extra word `01010101` sits) and four cells at the cut. The head crosses the cut leftwards only in B, E or F. For each of
+26 pairs of tails (`pairs`), and each of the three states, both runs come back across the cut in the same state and
+leave a pair of tails from the list again, whatever the tape right of the cut holds. A trip into the long block is one
+proved move (`gadget`: E sweeps to the left end, adds a pair, and returns in A or F after 4m+3 steps). So the part
+left of the cut is a *shield*: the two runs differ only there, and the rest of the tape, where the irregular region
+lives, sees exactly the same visits from both (`tools/lean/TM/Shield.lean`, `halts_iff_of_shield`). After 73 steps
+from E and 152 from A the two configurations are related this way (`at_E`, `at_A`, `P_start`).
+
+This replaces the condition `GoodPair` of `lean/Insert_1RB0RA1LC0RA0.lean`: the two machines are now one halting
+question. `py/shield.py` finds the 26 pairs from the two runs, closes the set and checks that every crossing of the
+real runs to 2·10^7 steps lands in it.
 
 ## First look
 
@@ -74,6 +97,7 @@ of: B with 0 under the head, 1 right, 1 two right; F with 0 under the head, 1 ri
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/check.sh
+python3 holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py
 ```
 
 <!-- related machines: written by holdouts/related.py -->
@@ -82,7 +106,7 @@ of: B with 0 under the head, 1 right, 1 two right; F with 0 under the head, 1 ri
 
 Other holdouts of the list of 608 that are tied to this one. The comparison of tables is exact; everything about runs was checked on the first 10^7 steps of each machine and is an observation, not a proof (`holdouts/related.py`, `holdouts/related.json`).
 
-**Same table as the machine below, started in another state.** Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10^7 steps of each, no configuration of this machine's run occurs in the other, even up to a shift of the tape. So each of these holdouts is its own halting question, and settling one does not settle another.
+**Same table as the machine below, started in another state.** Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10^7 steps of each, no configuration of this machine's run occurs in the other's, even up to a shift of the tape. But it is proved that the two halt together or not at all: the part of the tape left of a fixed cell (the long growing block and the short block that holds the one extra word) answers every visit of the head in the same way in both runs, whatever the rest of the tape does (Lean: `halts_iff_partner`, `holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean`). So these two are one halting question.
 
 - [`1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE`](../1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/README.md): rename A→D, B→E, C→C, D→F, E→A, F→B and exchange left and right; it is this table started in state E, in a mirror
 

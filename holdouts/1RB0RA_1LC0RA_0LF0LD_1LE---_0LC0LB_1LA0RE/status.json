@@ -102,9 +102,9 @@
   },
   {
    "level": "kernel",
-   "title": "Halts together with 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE, given one condition",
-   "text": "The two runs differ by one inserted word (<code>01010101</code> in the background). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted). Beyond that, two exact accelerated runs (<code>tools/c/pairrun.cpp</code>, blocks of 4 with a back symbol) compared cell for cell at 3,345,359 visits of the head to a tape end show the coupling <code>GoodPair</code> keeps (the second tape is the first with the word inserted) holding up to 2.3&middot;10<sup>16</sup> steps (trusted; 7 December 2026, <code>holdouts/EQUIVALENCES.md</code>).",
-   "where": "<code>halt_together</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Insert_1RB0RA1LC0RA0.lean</code>; <code>tools/lean/TM/Insert.lean</code>; <code>holdouts/EQUIVALENCES.md</code>"
+   "title": "Halts if and only if 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does",
+   "text": "The two machines are one table started in A and in E (one of them in a mirror), and their runs differ by one inserted word (<code>01010101</code>). Cut the tape at a fixed cell just past the short block of background that holds the extra word. Left of the cut each tape is a long block <code>(10)<sup>m</sup></code>, which grows by one pair at each visit to the left end, followed by a short tail. For each of 26 pairs of tails and each state in which the head can cross the cut leftwards (B, E, F), both runs come back across the cut in the same state and leave a pair of tails from the list, whatever the tape right of the cut holds; a trip into the long block is one proved move (<code>gadget</code>). So the rest of the tape, where the irregular defect region is, sees the same visits from both runs, and the two halt together or not at all. No condition is left (this replaces <code>GoodPair</code> of the earlier <code>Insert_1RB0RA1LC0RA0.lean</code>).",
+   "where": "<code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>; <code>halts_iff_of_shield</code>, <code>tools/lean/TM/Shield.lean</code>; <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py</code>"
   },
   {
    "level": "trusted",
@@ -123,6 +123,11 @@
  "explainer": {
   "lede": "Nobody knows. The tape is a row of blocks of 10s. Each sweep adds a 1 to the newest block, which therefore counts the sweeps, and makes one small change further back, at a place chosen by the binary digits of the sweep number: the old blocks behave like the digits of a binary counter. Lean proves the sweep rules for the common block patterns; the simulator finds no halt in 1.03&middot;10<sup>11</sup> steps.",
   "facts": [
+   {
+    "level": "kernel",
+    "value": "one question",
+    "text": "Halts if and only if 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does (Lean, no condition)."
+   },
    {
     "level": "trusted",
     "value": "2.08&middot;10<sup>13</sup> steps",
@@ -220,12 +225,23 @@
     ]
    },
    {
+    "id": "shield",
+    "eyebrow": "Proved 9 December 2026",
+    "heading": "One question with 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
+    "html": [
+     "<p><b>Lean proves, with no condition, that this machine halts from blank tape if and only if 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does</b> (<code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>, kernel only). The two are one table started in two states, and their tapes differ by one inserted word <code>01010101</code>.</p>",
+     "<p>Where the word sits. The tape grows to the left, where every round lengthens a long block <code>1010&hellip;</code> by one pair. Just right of it is a short block of background, then the defects. The word is in the short block: after 73 steps of the run from E and 152 of the run from A, the parts of the tape left of a fixed cell are</p>",
+     "<pre>  one run:  1010 1101          01011010 | 1101...\nother run:  1010 1101 01010101 01011010 | 1101...\n                     ^^^^^^^^ extra word  ^ cut</pre>",
+     "<p>Why the defects do not matter. Cut the tape there. Whatever happens right of the cut, the head can come back across it only in state B, E or F. Starting from the two parts above and letting the head come back in any of those states, at any time, the two left parts only ever take 26 pairs of forms, and every visit returns across the cut in the same state in both runs. A trip into the long block is one proved move: E runs to the left end, adds a pair and comes back in A or F after 4m+3 steps. So the rest of the tape, with its irregular defects, sees exactly the same visits from both runs, and the two machines halt together or not at all.</p>"
+    ]
+   },
+   {
     "id": "related-machines",
     "eyebrow": "Family",
     "heading": "Related machines",
     "html": [
      "<p>Other holdouts of the list of 608 that are tied to this one. The comparison of tables is exact; everything about runs was checked on the first 10<sup>7</sup> steps of each machine and is an observation, not a proof (<code>holdouts/related.py</code>, <code>holdouts/related.json</code>).</p>",
-     "<p><b>Same table as the machine below, started in another state.</b> Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10<sup>7</sup> steps of each, no configuration of this machine's run occurs in the other, even up to a shift of the tape. So each of these holdouts is its own halting question, and settling one does not settle another.</p><ul><li><a href=\"../1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/explainer.html\">1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE</a>: rename A→E, B→F, C→C, D→A, E→B, F→D and exchange left and right; it is this table started in state D, in a mirror</li></ul>"
+     "<p><b>Same table as the machine below, started in another state.</b> Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10<sup>7</sup> steps of each, no configuration of this machine's run occurs in the other's, even up to a shift of the tape. But it is proved that the two halt together or not at all: the part of the tape left of a fixed cell (the long growing block and the short block that holds the one extra word) answers every visit of the head in the same way in both runs, whatever the rest of the tape does (Lean: <code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>). So these two are one halting question.</p><ul><li><a href=\"../1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/explainer.html\">1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE</a>: rename A→E, B→F, C→C, D→A, E→B, F→D and exchange left and right; it is this table started in state D, in a mirror</li></ul>"
     ]
    }
   ]
