@@ -119,6 +119,12 @@
    "where": "<code>phi_sound</code>, <code>not_halts_from</code>, <code>lean/Stack.lean</code>; <code>not_halts78977</code>, <code>lean/Twins.lean</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)"
   },
   {
+   "level": "kernel",
+   "title": "Each step of the stack map takes at least as many steps as level 1 has units",
+   "text": "<code>phi_time</code>: the first move of each step of phi alone (a trip, a rebuild or the start of a carry) takes at least m steps when level 1 has m units; <code>halt_time</code> adds these up along the orbit into a lower bound on the halting time. For 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD--- this gives more than 2<sup>81352</sup> steps (kernel) and 2<sup>1221241</sup> (compiled evaluation).",
+   "where": "<code>phi_time</code>, <code>halt_time</code>, <code>halt_time145615_kernel</code>, <code>lean/StackTime.lean</code>; <code>halt_time145615_native</code>, <code>lean/StackTimeNative.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "The real orbit of the stack map stays covered",
    "text": "phi agrees with the plain machine on 5,000 random stacks. Run for 900 seconds, the orbit of phi from each of the four start stacks of this table takes about 2,340,000 steps without reaching an uncovered stack, at most 3 levels deep. A plain run of every small stack (level 1 = (0,30) or (2,30), up to 3 upper levels with n in {0,2..8}, m &le; 8; 757,010 stacks) finds no halt before the head is next in state C at the right end.",

@@ -1,6 +1,6 @@
 # 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---
 
-bbchallenge id 145615. A Collatz-like map on the number of 1s: S(3j) → S(10j+12), S(3j+1) → S(10j+14), S(3j+2) → S(10j−2) plus a remnant `0 (10)^6 1111`; with the remnants, the map is proved in Lean through 61,963 phases from blank tape (a halt would come after more than 2^6953 steps, kernel), then meets an unproved nested-remnant case.
+bbchallenge id 145615. A Collatz-like map on the number of 1s: S(3j) → S(10j+12), S(3j+1) → S(10j+14), S(3j+2) → S(10j−2) plus a remnant `0 (10)^6 1111`; with the remnants, the map is proved in Lean through 61,963 phases from blank tape (a halt would come after more than 2^6953 steps, kernel), then meets the nested-remnant case, which is the carry of the stack map phi of its same-table relative: the machine halts only if the orbit of phi reaches a small uncovered stack (kernel), and a halt takes more than 2^1221241 steps (compiled evaluation).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -72,17 +72,42 @@ in the kernel) and more than **2^215260** (`halt_time_native`, all 61,963 phases
 
 Only F1 halts; F is entered only from E1 (0LF): halts iff `1 E> 1`. None of the proved cases does it.
 
-**Open case: m ≡ 2 before a remnant with c = 2** (the two leftover pairs meet). From T(10, 2) before G(k, 2):
-k = 0 → P(26, [G(1,7)]), k = 1 → P(18, [G(9,1)]), k = 2 → a phase T(17, 4) with no remnant, k = 3 →
-P(26, [G(0,2), G(4,4)]), k = 4 → P(16, [G(13,1)]): nested, with an outcome depending on k. Earlier direct runs
-(`py/phase_m2.py`): S(14), S(17), S(23), S(26) take more than 3·10^7 steps.
+**The case m ≡ 2 before a remnant with c = 2 is a carry of the stack map (9 December 2026).** In the stack
+language of `holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/Stack.lean` (tape mirrored, states renamed),
+a phase start `P(m, [G(k, c), ...])` is the stack whose level 1 holds the 1s of the phase and whose level 2 is
+`(c, k)`; m ≡ 2 before G(k, 2) is level 1 = (2, huge) over the level (2, k), which is phi's *carry*: the head walks
+down through every level of two ones, makes a trip or a rebuild at the first other level and comes back. Lean proves
+the carry for every size of the counter and every depth (`carry_sound`, kernel), provided each level of two ones it
+passes has at least 6 units (5 if the bottom level makes a trip). So the remnant case is proved for every m and every
+k ≥ 6 (k ≥ 5 before a trip), and with it the halts-only-if of the previous section covers the whole run. On the real
+run: phase 61,964 (m of 107,633 bits, before `G(75, 2)`) is event 132,253 of phi from the stack `[(12, 3)]`, a
+carry through the level (2, 75); the next such carries are events 200,824 (level (2, 56)) and 213,911 ((2, 58)).
+The orbit of phi stays covered for 1,500,000 events in Lean (compiled evaluation) and about 2.3 million in Python.
+
+What is left are the *small* remnants, k ≤ 5 (and the other small cases of phi). There the formula of the return
+would give a level a negative number of 1s; the machine instead runs a smaller phase inside the levels it has just
+rebuilt (the nested process seen in the runs from T(10, 2) before G(k, 2): k = 0 → P(26, [G(1,7)]), k = 1 →
+P(18, [G(9,1)]), k = 2 → a phase T(17, 4) with no remnant, k = 3 → P(26, [G(0,2), G(4,4)]), k = 4 → P(16, [G(13,1)])).
+`py/smallcases.py` (in the stack map's folder) shows: k = 5 follows phi's formulas after all (a level left with
+zero 1s; 20,000 random stacks agree), which cuts the model's odds of an uncovered case only threefold; for k ≤ 4
+the outcome is linear in the counter but depends on the levels below in a way that is again a run of the machine,
+so no finite list of rules closes it. No small case halts in any scan.
+
+**Halting time (9 December 2026, `StackTime.lean` there).** Each step of phi takes at least as many machine steps as
+level 1 has units (`phi_time`); adding these up along the orbit (`torbit`, `halt_time145615`): a halt from blank
+tape takes more than **2^81352 steps** (`halt_time145615_kernel`, 100,000 events in the kernel) and more than
+**2^1221241 steps** (`halt_time145615_native`, 1,500,000 events, `native_decide`, `lean/check_big.sh` there; level 1
+then has 1,221,243 bits). The earlier remnant-map bounds were 2^6953 (kernel) and 2^215260 (compiled).
+
+Earlier direct runs (`py/phase_m2.py`): S(14), S(17), S(23), S(26) take more than 3·10^7 steps.
 
 - CTL K = 3..6: halts remain; n-gram CPS 3..7 fails.
 
 ## Notes for later
 
-- Work out the case m ≡ 2 before G(k, 2) (and the small cases x' < 8): it looks like a phase run inside the
-  remnant, a recursion on k. With it the map may cover the run much further, or a halt may appear.
+- The case m ≡ 2 before G(k, 2) is phi's carry for k ≥ 6 (above). What would decide the machine is a statement
+  about every stack, the small levels included: the nested phases they start are runs of the same machine on the
+  levels below, so an induction on the stack, not a longer list of rules.
 - The sibling `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` shares states A, B, C and the (10)/(11) sweeps but behaves
   differently (a bouncer with a counter of separators).
 

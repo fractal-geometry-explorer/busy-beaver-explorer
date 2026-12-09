@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 December 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open; the phase map is now proved far beyond the first m ≡ 2 case.</b> The tape at a phase start is <code>A&gt; 1110 10 1<sup>m</sup></code> followed by a list of <em>remnants</em> <code>0 (10)<sup>k</sup> 1<sup>c</sup></code>. Lean proves a phase map on (m, remnant list) with exact step counts that covers every case except m ≡ 2 (mod 3) in front of a remnant with c = 2 (or in front of a non-final remnant with c ≤ 1). In particular the m ≡ 2 case of a clean phase is S(3j+2) → S(10j−2) followed by the remnant <code>0 (10)<sup>6</sup> 1111</code> (j ≥ 2). From blank tape the proved map carries the run through 61,963 phases (m of 107,632 bits), so if the machine halts it does so after more than 2<sup>6953</sup> steps (kernel) / 2<sup>215260</sup> steps (compiled evaluation). Phase 61,964 is the first uncovered case: m ≡ 2 in front of the remnant <code>0 (10)<sup>75</sup> 11</code>.</p>
+      <p><b>The question is open; the nested-remnant case is the carry of the stack map.</b> Lean proves (kernel, through the stack map phi of its same-table relative) that the machine halts only if the orbit of phi from the stack <code>[(12, 3)]</code> reaches one of a few small uncovered stacks. The first case the 10m/3 remnant map left open, m ≡ 2 (mod 3) before a remnant <code>0 (10)<sup>k</sup> 11</code>, is phi's carry through a level of two 1s, proved for every m and every k ≥ 6; phase 61,964 is event 132,253 of phi. Counting the units of each step, a halt from blank tape takes more than 2<sup>81352</sup> steps (kernel) and more than 2<sup>1221241</sup> (compiled evaluation, 1,500,000 events). What remains are small remnants (k ≤ 5), where a smaller phase runs inside the rebuilt levels; a random-residue model meets one about once in 10<sup>13</sup> events, so the machine is probably nonhalting.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -151,6 +151,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>halt_time_kernel</code>, <code>lean/Remnant.lean</code></p>
       </div>
       <div class="card">
+        <h3>The nested-remnant case is the carry of the stack map</h3>
+        <p>In the stack language of the same-table relative (tape mirrored, states renamed) a phase start <code>P(m, [G(k, c), …])</code> has level 1 = the phase's 1s and level 2 = <code>(c, k)</code>. The case m ≡ 2 before G(k, 2) is level 1 = (2, huge) over (2, k): phi's carry, which walks down through every level of two 1s, makes a trip or a rebuild at the first other level and comes back. Lean proves the carry for every counter size and every depth when each passed level has at least 6 units (5 before a trip), so the case is proved for every m and k ≥ 6. On the real run phase 61,964 (before <code>G(75, 2)</code>) is event 132,253 of phi from <code>[(12, 3)]</code> (identification by <code>py/stackmap.py</code>, trusted; the Lean reduction does not need it).</p>
+        <p class="where"><code>carry_sound</code>, <code>not_halts145615</code>, <code>lean/Stack.lean</code>, <code>lean/Twins.lean</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)</p>
+      </div>
+      <div class="card">
+        <h3>If it halts, it takes more than 2<sup>81352</sup> steps (stack map)</h3>
+        <p>Each step of phi takes at least as many machine steps as level 1 has units (<code>phi_time</code>); adding them up along 100,000 events of phi from <code>[(12, 3)]</code>, evaluated by the kernel (<code>decide +kernel</code>), a halt from blank tape comes after more than 2<sup>81352</sup> steps.</p>
+        <p class="where"><code>halt_time145615_kernel</code>, <code>lean/StackTime.lean</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)</p>
+      </div>
+      <div class="card">
         <h3>Halts only if the stack map reaches a small case</h3>
         <p>In the state names of 1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---, the tape at each event is a stack of levels <code>1^n (01)^m</code> with the head in state C at the right end. A map phi (trips, zero, and a carry that walks through every level with two 1s) is proved to take each stack it covers to a later configuration of the machine. 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD--- reaches the stack <code>[(12,3)]</code> (mirrored) from blank tape in 78 steps, so it halts only if the orbit of phi from there reaches a stack phi does not cover (small levels with two 1s, or level 1 with at most one 1).</p>
         <p class="where"><code>phi_sound</code>, <code>not_halts_from</code>, <code>lean/Stack.lean</code>; <code>not_halts145615</code>, <code>lean/Twins.lean</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)</p>
@@ -172,6 +182,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>187,000</sup> steps (checked accelerated simulator)</h3>
         <p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>187,000</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
+      </div>
+      <div class="card">
+        <h3>If it halts, it takes more than 2<sup>1221241</sup> steps</h3>
+        <p>The same over 1,500,000 events of phi (level 1 then has 1,221,243 bits), evaluated by compiled code (<code>native_decide</code>, 140 s).</p>
+        <p class="where"><code>halt_time145615_native</code>, <code>lean/StackTimeNative.lean</code>, <code>lean/check_big.sh</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -215,26 +230,26 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
-        <h3>The uncovered case: m ≡ 2 before a remnant with c = 2</h3>
-        <p>There the leftover pair of 1s meets the remnant's pair, and small runs show a nested process whose outcome depends on k (from T(10, 2) before G(k, 2): k = 0 → P(26, [G(1, 7)]), k = 1 → P(18, [G(9, 1)]), k = 2 → a phase T(17, 4) with no remnant, k = 3 → P(26, [G(0, 2), G(4, 4)]), k = 4 → P(16, [G(13, 1)])). Its rule was not worked out. Before the remnant rules: direct runs S(2) → S(28), S(5) → S(112), S(8) → S(276), S(11) → S(128), S(20) → S(228), S(29) → S(328).</p>
-        <p class="where"><code>py/remnant.py</code>, <code>py/phase_m2.py</code></p>
+        <h3>The small remnants: nested phases</h3>
+        <p>Phi does not cover a passed level of two 1s with 5 or fewer units (remnants G(k, 2) with k ≤ 5) and a few other small levels. For k = 5 the machine still follows phi's formulas (a level left with zero 1s; 20,000 random stacks agree), which cuts the model's odds of an uncovered case only threefold. For k ≤ 4 the return would give a level a negative count of 1s; instead a smaller phase runs inside the levels just rebuilt (from T(10, 2) before G(k, 2): k = 0 → P(26, [G(1,7)]), k = 1 → P(18, [G(9,1)]), k = 2 → T(17, 4), k = 3 → P(26, [G(0,2), G(4,4)]), k = 4 → P(16, [G(13,1)])). The outcome is linear in the counter but depends on the levels below through a run of the same machine, so no finite list of rules closes it.</p>
+        <p class="where"><code>py/smallcases.py first|widen|table</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD); <code>py/phase_m2.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Odds of an uncovered case: about 9&middot;10<sup>-14</sup> per event</h3>
+        <p>In a random-residue model of the stack, an uncovered stack comes up with probability about 8.8&middot;10<sup>-14</sup> per event and needs at least 33 random events in a row; meeting one is not halting (no small case halts in a scan of 757,010 stacks). So probably nonhalting.</p>
+        <p class="where"><code>py/odds.py chain 60</code>, <code>py/haltscan.py 3</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)</p>
       </div>
       <div class="card">
         <h3>Growth shape: exp/sqrt</h3>
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.487). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.032).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
       </div>
-      <div class="card">
-        <h3>Odds of an uncovered case: about 9&middot;10<sup>-14</sup> per event</h3>
-        <p>In a random-residue model of the stack (sizes of levels random modulo the cases of phi), an uncovered stack comes up with probability about 8.8&middot;10<sup>-14</sup> per event and needs at least 33 random events in a row; a Monte Carlo run of 4&middot;10<sup>6</sup> events meets none. Meeting one is not halting: no small case in the scan halts. So probably nonhalting.</p>
-        <p class="where"><code>py/odds.py chain 60</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)</p>
-      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The proved map covers the run through 61,963 phases; whether the machine halts depends on the nested case (m ≡ 2 before a remnant with c = 2) and on the cases after it. The machine can stop only on <code>1 E&gt; 1</code>, which none of the proved cases produce.</p>
+        <p>Not known. Lean reduces the question to the orbit of the stack map phi (halts only if it meets a small uncovered stack); the remnant map's nested case is phi's carry. Whether the machine halts depends on the small remnants (k ≤ 5), where nested phases run. The machine can stop only on <code>1 E&gt; 1</code>, which none of the proved cases produce.</p>
       </div>
     </div>
   </section>
