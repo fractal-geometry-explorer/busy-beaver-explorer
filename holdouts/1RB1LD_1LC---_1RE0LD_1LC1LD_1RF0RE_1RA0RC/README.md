@@ -78,6 +78,17 @@ the time and in E 35% (`raysim STEPS 0 stats`, 10^12 steps). Turns with a `00` t
 median halt is some 14 doublings past the run so far (near 10^22 steps). A hunt with `c/raysim.cpp` to 10^17 steps
 (about 4 more doublings past the 10^15-step run, a day of one core) has a chance of roughly 0.2.
 
+**The hunt of 9 December.** `c/raysim_lr.cpp` is `c/raysim.cpp` with checkpoints for `tools/longrun` (state: step
+count, head, state, the visited range, its first cell and the wall list; the Fenwick tree is rebuilt on resume, and a
+resumed run reproduces a straight 10^12-step run exactly; `py/raysim_lr_verify.py` checks a checkpoint). It ran
+(job `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC-hunt-1e17`) to **3,173,163,230,999,250 steps** (29,830,411 sweeps,
+tape from -59,660,822 to 308,374) without a halt and **without a fourth turn on `1100`**: the three are still those
+of sweeps 30, 107 and 96,715, so over the last 8 doublings of the sweep count the expected 1.2 new ones did not
+come (chance about 0.3 under a steady rate). The run also showed why a hunt is costly: the number of walls grows
+roughly with the sweep count (6,565 at 2·10^14 steps, 34,555 at 1.3·10^15, 107,872 at 3.2·10^15), and each sweep
+crosses most of them, so the simulator fell from 10^14 steps a minute to about 5·10^12. It was stopped there; 10^17
+steps would take weeks. The odds row now reads "probably halts, out of reach" (route `neither`).
+
 ## What is proved, and where
 
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10^4 steps (kernel) and 10^7 (`native_decide`).
@@ -87,7 +98,8 @@ median halt is some 14 doublings past the run so far (near 10^22 steps). A hunt 
 - `lean/Sweeps.lean` (kernel, written by `py/sweeps.py`): the 22 low-level sweep classes `sweep_k`, each for all
   lengths of the blocks it crosses (the step count is linear in them, e.g. `24 * a + 16 * b + 112482`).
 - Trusted computation: `c/raysim.cpp` (exact, checked against `c/leftsnaps.c`): no halt in 10^15 steps (15 minutes;
-  16,732,401 sweeps, tape from -33,464,802 to 139,039, 33,743 walls, still only the 3 near misses).
+  16,732,401 sweeps, tape from -33,464,802 to 139,039, 33,743 walls, still only the 3 near misses); its checkpointed
+  copy `c/raysim_lr.cpp`: no halt in 3.17·10^15 steps, still only the 3 near misses.
 - Heuristic: the random model above.
 
 ## What is open
