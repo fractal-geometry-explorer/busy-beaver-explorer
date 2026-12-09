@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE--- passes its next top-digit collapse, to 10^1900 steps",
+ "text": "The exact digit-model run of 1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE--- went on from 10^640: the top digit ran out between 10^1817 and 10^1818 steps (forecast near 10^1870) and the machine did not halt; no halt in the first 1.0822x10^1900 steps. The accelerator got about 8 times faster at a thousand digits (closed-form jump step counts, a pruned partial-jump search), each change checked equal to the code it replaces. The next top-digit collapse is forecast near 10^780000.",
+ "rests": "exact accelerator checked against plain symbolic sweeps; new closed forms checked equal on random and real cases",
+ "machines": [
+  "1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---"
+ ]
+}

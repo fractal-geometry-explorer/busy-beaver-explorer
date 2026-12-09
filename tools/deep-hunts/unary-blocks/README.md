@@ -46,3 +46,11 @@ gcc -O2 -o blk tools/deep-hunts/unary-blocks/blk.c
 ./blk run 1e12 1e12 2e12   # the full job, several hours on one core; resumable (checkpoint in ./ck)
 python3 tools/deep-hunts/unary-blocks/analyse.py ck/summary.json
 ```
+
+## 100-times hunt (9 December 2026)
+
+Three longrun jobs (`<machine>-blockhalving-100x`, one core each) resume this job's final checkpoint, each raising one
+machine's target (10^14, 10^14, 2·10^14) and leaving the other two at their 7 December targets. `summary-1e13.json`
+holds the three runs at the first stage (m0 1.02·10^13, m1 1.01·10^13, m2 1.31·10^13 applications): no halt, and the
+near misses still match the random model (`analyse.py summary-1e13.json`). m2's closest call is new: last block
+2^40 + 2^39 − 1 at application 4,395,849,846,891, a deficit of 2, the smallest possible without a halt.

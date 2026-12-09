@@ -147,3 +147,16 @@ points to a structure that excludes one. (Smaller numbers come only in the first
 not random.) The model now
 gives about 0.009 expected halts per doubling of the tape. Closest call among numbers of 16 bits or more:
 application 22,477,566, lone block 10,485,757 (x + 3 = 10,485,760 = 5·2^21, one bit short). Reproduce: `gcc -O2 -o blk tools/deep-hunts/unary-blocks/blk.c && ./blk run ...` (see that folder's README).
+
+## 100-times hunt, first stage: 1.02·10^13 applications of GA (9 December 2026)
+
+Trusted computation, not proved: the same program (`tools/deep-hunts/unary-blocks/blk.c`, unchanged), resumed from the
+7 December checkpoint as longrun job `1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB-blockhalving-100x`, which keeps running toward 10^14.
+**No halt in the first 10,167,820,000,000 applications of GA, which is 1,124,389,743,285,571,180,621,651,813,689,034,107 (1.12·10^36) steps of the machine**;
+the tape then holds 10,086,457,675,127 ones. The machine-step count now grows like the cube of the number of applications
+(each halving costs about the square of the block length).
+
+Near misses: 19,234,045,609 lone-block events logged. For those with numbers of 16 bits or more a random-number model
+expects 0.28 halts in all, and the near misses still match it (d=1: 1 seen, 0.85 expected; d=2: 1 and 1.1; d=3: 3 and 2.3; d=4: 4 and 4.5; d=5: 6 and 9.1; d=6: 25 and 18.2; d=7: 40 and 36.4). Closest call among numbers of 16
+bits or more: still application 22,477,566, lone block 10,485,757 (x + 3 = 5·2^21). Expected halts per doubling of the tape: about 0.009; odds for the rest of the hunt:
+about 3% for the remaining factor of 10 to 10^14 applications. Numbers: `tools/deep-hunts/unary-blocks/summary-1e13.json`, `python3 tools/deep-hunts/unary-blocks/analyse.py` on it.

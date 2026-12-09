@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -190,6 +190,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 1.15&middot;10<sup>33</sup> steps</h3>
         <p><code>tools/deep-hunts/unary-blocks/blk.c</code> runs the step code of <code>c/vsa.c</code> unchanged in its arithmetic (its output is identical to that program's at 10<sup>7</sup>, 10<sup>8</sup> and 10<sup>9</sup> applications) with machine-word block lengths and a 128-bit step counter with a carry word: no halt in the first 10<sup>12</sup> applications of GA, which is 1,<wbr>154,<wbr>099,<wbr>588,<wbr>373,<wbr>847,<wbr>762,<wbr>802,<wbr>471,<wbr>149,<wbr>438,<wbr>818 steps of the machine; the tape then holds 991,537,902,031 ones. It ran as a checkpointed job at low priority on 7 December 2026; a resume from a checkpoint gives the same result as an uninterrupted run.</p>
         <p class="where"><code>tools/deep-hunts/unary-blocks/blk.c</code>, <code>tools/deep-hunts/unary-blocks/summary.json</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 1.12&middot;10<sup>36</sup> steps (1.01&middot;10<sup>13</sup> applications of GA)</h3>
+        <p>The deep-run program, resumed from its 10<sup>12</sup> checkpoint, runs 10,141,300,000,000 applications of GA without a halt: 1,<wbr>115,<wbr>707,<wbr>877,<wbr>701,<wbr>870,<wbr>189,<wbr>537,<wbr>012,<wbr>177,<wbr>809,<wbr>393,<wbr>403 machine steps; the tape then holds 10,060,141,078,019 ones. Over 19,185,604,781 lone-block events, a random-number model expects 0.28 halts among numbers of 16 bits or more, and the near misses occur as often as that model says. Closest call: still application 8,332,038,639, lone block 1,879,048,189 (x + 3 = 7·2^28).</p>
+        <p class="where"><code>tools/deep-hunts/unary-blocks/blk.c</code>, <code>summary-1e13.json</code> there; longrun job <code>1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB-blockhalving-100x</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

@@ -147,3 +147,9 @@ starts of 16 bits or more a random-number model expects 0.54 powers of two and t
 8 seen, 8.6 expected; 6: 23 and 17.2; 7: 40 and 34.5). The run continues on longrun toward 10^14 map steps; the
 expected count grows by about 0.026 per e-fold of the tape, so the hunt has low odds (about 0.1 for each further
 factor of 50). Details: that folder's README.
+
+Update (9 December 2026, 19:45 UTC): **11,326,700,000,000 map steps (1.13·10^13), no stop**; the blocks hold
+6,916,426,304,553 cells. 53,417,203,078 wall chains, starts up to 6.92·10^12, at most 34 halvings in a chain, none
+from a power of two (0.59 expected among starts of 16 bits or more). Near misses: deficit 2 to 5 seen 1, 1, 2, 8 times
+against 1.2, 2.4, 4.7, 9.5 expected; deficit 6 and 7 seen 28 and 43 times against 19.0 and 38.0 (a mild excess at 6,
+about two standard deviations). The job continues toward 10^14.

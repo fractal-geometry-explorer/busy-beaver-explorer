@@ -38,6 +38,7 @@ THR = int(os.environ.get('OTHR', 64))
 JTHR = int(os.environ.get('OJTHR', THR))   # runs kept >= JTHR inside closed-form jumps (the counter rule needs >= 1)
 PMAX = int(os.environ.get('OPMAX', 200000))       # longest period looked for, in macro steps
 MAXM = int(os.environ['OMAXM']) if os.environ.get('OMAXM') else None  # at most this many periods per cycle jump (tests)
+from operator import add, mul  # noqa: E402
 VAL = {'Z': 0, 'O': 1, 'T': 2}
 WALL = 'ZOT'
 STATS = {'sweeps': 0, 'jumps': 0, 'jumped_sweeps': 0, 'cycles': 0, 'cycle_sweeps': 0}
@@ -57,8 +58,8 @@ class Tr:
         b1 = self.b + [0] * (m - len(self.b))
         d2 = o.d + [0] * (m - len(o.d))
         b2 = o.b + [0] * (m - len(o.b))
-        return Tr([x + y for x, y in zip(d1, d2)], self.a + o.a + sum(x * y for x, y in zip(b2, d1)),
-                  [x + y for x, y in zip(b1, b2)], self.n + o.n)
+        return Tr(list(map(add, d1, d2)), self.a + o.a + sum(map(mul, b2, d1)), list(map(add, b1, b2)),
+                  self.n + o.n)
 
 
 def single(q, dq):
@@ -85,9 +86,13 @@ _INNER = {0: Tr([0], 0, [0], 0)}
 
 def inner(p):
     """places 0..p-1 from all Z to all T: 3^p - 1 increments."""
-    if p not in _INNER:
-        x = inner(p - 1)
-        _INNER[p] = x.then(single(p - 1, 0)).then(x).then(single(p - 1, 1)).then(x)
+    k = p
+    while k not in _INNER:     # built bottom-up: a fresh process may need p ~ 10^3 at once (no deep recursion)
+        k -= 1
+    while k < p:
+        x = _INNER[k]
+        _INNER[k + 1] = x.then(single(k, 0)).then(x).then(single(k, 1)).then(x)
+        k += 1
     return _INNER[p]
 
 
@@ -175,6 +180,91 @@ def fast_runs(digits, last, D, K):
     return R
 
 
+def _prog(v0, K, m, res):
+    """t in 1..K with (v0 + t) % m == res % m: (first, count)."""
+    t0 = (res - v0 - 1) % m + 1
+    return t0, (0 if t0 > K else (K - t0) // m + 1)
+
+
+def fast_try(digits, last, D, K):
+    """Same as _try(digits, last, D, K) in O(D) big-int operations: the K increments' runs (fast_runs), digits, and
+    step count summed in closed form over the arithmetic progressions of increment times at which each place is in
+    the carry chain, gains or loses a block (see the counter rule in `single`)."""
+    n = len(digits)
+    dig = [VAL[digits[n - 1 - p][0]] for p in range(D)]
+    r = [digits[n - 1 - p][1] for p in range(D)]
+    v0 = 0
+    pw = 1
+    for i in range(D):
+        v0 += dig[i] * pw
+        pw *= 3
+    # sum of q (chain lengths): t with 3^j | v0 + t, j = 1..D
+    sq = 0
+    m = 3
+    for j in range(1, D + 1):
+        sq += _prog(v0, K, m, 0)[1]
+        m *= 3
+    # sum of L before each increment: L0 + (t - 1) + #{s < t: (v0 + s) % 3 == 1}
+    e0, ne = _prog(v0, K, 3, 1)
+    sL = K * last + K * (K - 1) // 2 + ne * K - (ne * e0 + 3 * ne * (ne - 1) // 2)
+    # sum over places of the runs crossed as chain digits
+    sR = 0
+    mp = 1                        # 3^p
+    for p in range(D):
+        m = 3 * mp
+        c0, nc = _prog(v0, K, m, 0)
+        if nc:
+            tot = r[p] * nc
+
+            def after(a0, ma, na):    # sum over s = a0 + k ma (k < na) of #{t in C: t > s}
+                if na == 0:
+                    return 0
+                f = (a0 - c0) // m + 1                # 0 when -m < a0 - c0 < 0
+                return na * nc - (na * f + (ma // m) * na * (na - 1) // 2)
+            g0, ng = _prog(v0, K, 3 * m, m)          # stop at p + 1 on a Z: place p gains
+            l0, nl = _prog(v0, K, m, 2 * mp)         # stop at p on an O: place p loses
+            tot += after(g0, 3 * m, ng) - after(l0, m, nl)
+            sR += tot
+        mp = m
+    steps = 42 * K + 28 * sq + 10 * sL + 10 * sR
+    v = v0 + K
+    dig2 = []
+    for i in range(D):
+        v, d = divmod(v, 3)
+        dig2.append(d)
+    return dig2, fast_runs(digits, last, D, K), steps, K
+
+
+def runs_ok(digits, D, Kmax):
+    """f(K) = (min(fast_runs(digits, ., D, K)[1:]) >= JTHR) for 0 <= K <= Kmax, evaluating only the places that can
+    fall below JTHR by Kmax.  Place i loses one run per arrival that finds it at 1, so after K increments its run is
+    at least r_i - (A_i(K) // 3 + 1), A_i(K) = (u_i + K) // 3^i its arrivals (gains only raise it); a place whose
+    bound at Kmax is >= JTHR is >= JTHR for every K <= Kmax and is left out.  The others are evaluated exactly as in
+    fast_runs (own losses, gains from the place above)."""
+    n = len(digits)
+    dig = [VAL[digits[n - 1 - p][0]] for p in range(D)]
+    r = [digits[n - 1 - p][1] for p in range(D)]
+    us, pws = [], []
+    u, pw = 0, 1
+    for i in range(D):
+        us.append(u)
+        pws.append(pw)
+        u += dig[i] * pw
+        pw *= 3
+    cand = [i for i in range(D) if r[i] - ((us[i] + Kmax) // pws[i] // 3 + 1) < JTHR]
+
+    def f(K):
+        for i in range(len(cand)):
+            i = cand[i]
+            R = r[i] - _cnt(0, (us[i] + K) // pws[i], dig[i], 1)
+            if i + 1 < D:
+                R += _cnt(0, (us[i + 1] + K) // pws[i + 1], dig[i + 1], 0)
+            if R < JTHR:
+                return False
+        return True
+    return f
+
+
 def jump(st):
     """The macro step to just before the carry out of the bottom block ('j'), or, if a run of the block would fall
     below THR before that, the longest jump that keeps every run >= THR ('p'), or None.  Runs move by at most 1
@@ -193,19 +283,20 @@ def jump(st):
     if K < 2:
         return None
     kind = 'j'
-    dig2, R2, steps, nsw = _try(digits, last, D, K)
+    dig2, R2, steps, nsw = fast_try(digits, last, D, K)
     if min(R2[1:]) < JTHR:
         kind = 'p'
         lo, hi = 0, K          # f(lo) ok, f(hi) not
+        ok = runs_ok(digits, D, K)
         while hi - lo > 1:
             mid = (lo + hi) // 2
-            if min(fast_runs(digits, last, D, mid)[1:]) >= JTHR:
+            if ok(mid):
                 lo = mid
             else:
                 hi = mid
         if lo < 2:
             return None
-        dig2, R2, steps, nsw = _try(digits, last, D, lo)
+        dig2, R2, steps, nsw = fast_try(digits, last, D, lo)
     nd = list(digits[:n - D]) + [(WALL[dig2[p]], R2[1 + p]) for p in reversed(range(D))]
     return (ctx, nd, R2[0], end), steps, nsw, kind
 
@@ -220,6 +311,20 @@ def _chain_len(digits):
     while j < n and digits[n - 1 - j][0] == 'T':
         j += 1
     return j
+
+
+def _insert_positions(dprev, dk):
+    """[q : dk[:q] + dk[q + 1:] == dprev] (len(dk) == len(dprev) + 1), in O(len): with P the common prefix and S
+    the common suffix of dk and dprev, the condition is dk[:q] == dprev[:q] (q <= P) and dk[q + 1:] == dprev[q:]
+    (q >= len(dk) - 1 - S)."""
+    m = len(dprev)
+    P = 0
+    while P < m and dk[P] == dprev[P]:
+        P += 1
+    S = 0
+    while S < m and dk[-1 - S] == dprev[-1 - S]:
+        S += 1
+    return list(range(max(0, len(dk) - 1 - S), min(P, m) + 1))
 
 
 def splice(st, keep=2, ncut=4, run=None):
@@ -257,7 +362,7 @@ def splice(st, keep=2, ncut=4, run=None):
         dprev, dk = outs[k - 1][0][1], outs[k][0][1]
         if len(dk) != len(dprev) + 1:
             return None
-        ps = [q for q in range(len(dk)) if dk[:q] + dk[q + 1:] == dprev]
+        ps = _insert_positions(dprev, dk)
         if len(ps) != 1:
             ps = [q for q in ps if not pos or q == pos[-1] + 1]
             if len(ps) != 1:
