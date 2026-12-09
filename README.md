@@ -39,6 +39,8 @@ Explorations of six-state Busy Beaver machines.
   holdout whose halting question is reduced to one stated condition, the condition in one sentence, where the
   reduction is proved, and a shortlist of the cheapest wins (`holdouts/one_lemma_board.py` from
   `holdouts/one_lemma_away.json`).
+- [`holdouts/TECHNIQUES.md`](holdouts/TECHNIQUES.md): techniques that carry over between holdouts (9 December 2026):
+  engines and speedups, ways of stating rules, Lean proof patterns, invariant searches, dead ends, and follow-ups.
 - [`holdouts/FAMILIES.md`](holdouts/FAMILIES.md): the 554 undecided holdouts regrouped (20 November 2026) into
   families that one proof technique could settle together, ranked, with the technique recommended for each.
 - [Ranking](https://fractal-geometry-explorer.github.io/busy-beaver-explorer/holdouts/ranking.html): every undecided
