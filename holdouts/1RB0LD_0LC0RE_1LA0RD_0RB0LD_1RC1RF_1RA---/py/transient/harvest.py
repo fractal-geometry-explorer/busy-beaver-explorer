@@ -30,7 +30,7 @@ for li in range(int(sys.argv[1]), int(sys.argv[2])):
     stack = []   # open calls: [region index, entry state, word before, calls list, open call state]
     t = 0
     ov = None
-    while t < 3000000:
+    while t < int(__import__('os').environ.get('MAXT', '3000000')):
         c = tape.get(p, 0)
         tr = T[(s, c)]
         if tr is None:

@@ -7,7 +7,8 @@ import ChainRules
 
 Every call the head makes into a single region of the chain, from an overflow until it is back at the engine, in
 the 90 overflows of the run to 5.41e279 whose start tape parses as a chain from the engine (py/transient/harvest.py),
-is one of these 75 facts: the region's cells, the entry state, the calls on its left with their answers (as
+and in 450 copies of them with every run of digits given a random length (py/transient/mutate.py), is one of these
+77 facts: the region's cells, the entry state, the calls on its left with their answers (as
 hypotheses, for any tape there), the exit state and the region's cells afterwards. Kernel only.
 -/
 
@@ -15,838 +16,882 @@ namespace H122751
 
 open TM
 
-/-- seen 21658 times: `0101` entered in A, calls A>B, leaves in B as `0100` -/
-theorem cf0 (X0 X1 : Tape) (k1 : Call X0 .A X1 .B) : Call (cons true (cons false (cons true (cons false (X0))))) .A (cons false (cons false (cons true (cons false (X1))))) .B := by
+/-- seen 911926 times: `1010` entered in D, calls none, leaves in B as `1010` -/
+theorem cf0 (X0 : Tape)  : Call (cons false (cons true (cons false (cons true (X0))))) .D (cons false (cons true (cons false (cons true (X0))))) .B := by
   intro R
-  have h1 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n3, c2⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
-  have h4 : steps 4 ⟨X1, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X1)))), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (h1) c2) h4⟩
+  have h1 : steps 1 ⟨cons true (cons false (cons true (X0))), cons false (R), .D⟩ = some ⟨cons false (cons true (cons false (cons true (X0)))), R, .B⟩ := rfl
+  exact ⟨_, h1⟩
 
-/-- seen 11847 times: `0101` entered in A, calls A>C, leaves in C as `0001` -/
-theorem cf1 (X0 X1 : Tape) (k1 : Call X0 .A X1 .C) : Call (cons true (cons false (cons true (cons false (X0))))) .A (cons true (cons false (cons false (cons false (X1))))) .C := by
+/-- seen 900374 times: `1000` entered in D, calls none, leaves in B as `1000` -/
+theorem cf1 (X0 : Tape)  : Call (cons false (cons false (cons false (cons true (X0))))) .D (cons false (cons false (cons false (cons true (X0))))) .B := by
   intro R
-  have h5 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n7, c6⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
-  have h8 : steps 4 ⟨X1, cons true (cons false (cons true (cons false (R)))), .C⟩ = some ⟨cons true (cons false (cons false (cons false (X1)))), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (h5) c6) h8⟩
+  have h2 : steps 1 ⟨cons false (cons false (cons true (X0))), cons false (R), .D⟩ = some ⟨cons false (cons false (cons false (cons true (X0)))), R, .B⟩ := rfl
+  exact ⟨_, h2⟩
 
-/-- seen 9154 times: `1010` entered in D, calls none, leaves in B as `1010` -/
-theorem cf2 (X0 : Tape)  : Call (cons false (cons true (cons false (cons true (X0))))) .D (cons false (cons true (cons false (cons true (X0))))) .B := by
+/-- seen 900355 times: `1000` entered in C, calls none, leaves in E as `1010` -/
+theorem cf2 (X0 : Tape)  : Call (cons false (cons false (cons false (cons true (X0))))) .C (cons false (cons true (cons false (cons true (X0))))) .E := by
   intro R
-  have h9 : steps 1 ⟨cons true (cons false (cons true (X0))), cons false (R), .D⟩ = some ⟨cons false (cons true (cons false (cons true (X0)))), R, .B⟩ := rfl
-  exact ⟨_, h9⟩
+  have h3 : steps 3 ⟨cons false (cons false (cons true (X0))), cons false (R), .C⟩ = some ⟨cons false (cons true (cons false (cons true (X0)))), R, .E⟩ := rfl
+  exact ⟨_, h3⟩
 
-/-- seen 8706 times: `1010` entered in C, calls D>B C>D, leaves in D as `0010` -/
-theorem cf3 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .D) : Call (cons false (cons true (cons false (cons true (X0))))) .C (cons false (cons true (cons false (cons false (X2))))) .D := by
+/-- seen 824473 times: `1010` entered in C, calls D>B C>E, leaves in E as `1000` -/
+theorem cf3 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) : Call (cons false (cons true (cons false (cons true (X0))))) .C (cons false (cons false (cons false (cons true (X2))))) .E := by
   intro R
-  have h10 : steps 6 ⟨cons true (cons false (cons true (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
-  obtain ⟨n12, c11⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
-  have h13 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
-  obtain ⟨n15, c14⟩ := k2 (cons false (cons true (cons false (cons true (R)))))
-  have h16 : steps 4 ⟨X2, cons false (cons true (cons false (cons true (R)))), .D⟩ = some ⟨cons false (cons true (cons false (cons false (X2)))), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (h10) c11) h13) c14) h16⟩
+  have h4 : steps 6 ⟨cons true (cons false (cons true (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
+  obtain ⟨n6, c5⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
+  have h7 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
+  obtain ⟨n9, c8⟩ := k2 (cons false (cons true (cons false (cons true (R)))))
+  have h10 : steps 4 ⟨X2, cons false (cons true (cons false (cons true (R)))), .E⟩ = some ⟨cons false (cons false (cons false (cons true (X2)))), R, .E⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (h4) c5) h7) c8) h10⟩
 
-/-- seen 1096 times: `0100` entered in A, calls none, leaves in B as `0101` -/
-theorem cf4 (X0 : Tape)  : Call (cons false (cons false (cons true (cons false (X0))))) .A (cons true (cons false (cons true (cons false (X0))))) .B := by
+/-- seen 241759 times: `0101` entered in A, calls A>B, leaves in B as `0100` -/
+theorem cf4 (X0 X1 : Tape) (k1 : Call X0 .A X1 .B) : Call (cons true (cons false (cons true (cons false (X0))))) .A (cons false (cons false (cons true (cons false (X1))))) .B := by
   intro R
-  have h17 : steps 1 ⟨cons false (cons true (cons false (X0))), cons false (R), .A⟩ = some ⟨cons true (cons false (cons true (cons false (X0)))), R, .B⟩ := rfl
+  have h11 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n13, c12⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
+  have h14 : steps 4 ⟨X1, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X1)))), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (h11) c12) h14⟩
+
+/-- seen 234496 times: `0100` entered in A, calls none, leaves in B as `0101` -/
+theorem cf5 (X0 : Tape)  : Call (cons false (cons false (cons true (cons false (X0))))) .A (cons true (cons false (cons true (cons false (X0))))) .B := by
+  intro R
+  have h15 : steps 1 ⟨cons false (cons true (cons false (X0))), cons false (R), .A⟩ = some ⟨cons true (cons false (cons true (cons false (X0)))), R, .B⟩ := rfl
+  exact ⟨_, h15⟩
+
+/-- seen 83903 times: `0110` entered in D, calls none, leaves in B as `0110` -/
+theorem cf6 (X0 : Tape)  : Call (cons false (cons true (cons true (cons false (X0))))) .D (cons false (cons true (cons true (cons false (X0))))) .B := by
+  intro R
+  have h16 : steps 1 ⟨cons true (cons true (cons false (X0))), cons false (R), .D⟩ = some ⟨cons false (cons true (cons true (cons false (X0)))), R, .B⟩ := rfl
+  exact ⟨_, h16⟩
+
+/-- seen 83706 times: `0100` entered in C, calls none, leaves in E as `0110` -/
+theorem cf7 (X0 : Tape)  : Call (cons false (cons false (cons true (cons false (X0))))) .C (cons false (cons true (cons true (cons false (X0))))) .E := by
+  intro R
+  have h17 : steps 3 ⟨cons false (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨cons false (cons true (cons true (cons false (X0)))), R, .E⟩ := rfl
   exact ⟨_, h17⟩
 
-/-- seen 792 times: `0001` entered in A, calls none, leaves in C as `0101` -/
-theorem cf5 (X0 : Tape)  : Call (cons true (cons false (cons false (cons false (X0))))) .A (cons true (cons false (cons true (cons false (X0))))) .C := by
+/-- seen 82879 times: `0110` entered in C, calls A>B A>B A>B, leaves in B as `0100` -/
+theorem cf8 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .A X1 .B) (k2 : Call X1 .A X2 .B) (k3 : Call X2 .A X3 .B) : Call (cons false (cons true (cons true (cons false (X0))))) .C (cons false (cons false (cons true (cons false (X3))))) .B := by
   intro R
-  have h18 : steps 7 ⟨cons false (cons false (cons false (X0))), cons true (R), .A⟩ = some ⟨cons true (cons false (cons true (cons false (X0)))), R, .C⟩ := rfl
-  exact ⟨_, h18⟩
+  have h18 : steps 6 ⟨cons true (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n20, c19⟩ := k1 (cons true (cons false (cons false (cons true (R)))))
+  have h21 : steps 7 ⟨X1, cons true (cons false (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons false (cons true (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n23, c22⟩ := k2 (cons true (cons false (cons true (cons true (R)))))
+  have h24 : steps 11 ⟨X2, cons true (cons false (cons true (cons true (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n26, c25⟩ := k3 (cons true (cons false (cons true (cons false (R)))))
+  have h27 : steps 4 ⟨X3, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X3)))), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (h18) c19) h21) c22) h24) c25) h27⟩
 
-/-- seen 507 times: `0` entered in D, calls none, leaves in B as `0` -/
-theorem cf6 (X0 : Tape)  : Call (cons false (X0)) .D (cons false (X0)) .B := by
+/-- seen 78130 times: `1010` entered in C, calls D>B C>B C>E, leaves in E as `1000` -/
+theorem cf9 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .B) (k3 : Call X2 .C X3 .E) : Call (cons false (cons true (cons false (cons true (X0))))) .C (cons false (cons false (cons false (cons true (X3))))) .E := by
   intro R
-  have h19 : steps 1 ⟨X0, cons false (R), .D⟩ = some ⟨cons false (X0), R, .B⟩ := rfl
-  exact ⟨_, h19⟩
+  have h28 : steps 6 ⟨cons true (cons false (cons true (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
+  obtain ⟨n30, c29⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
+  have h31 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
+  obtain ⟨n33, c32⟩ := k2 (cons false (cons true (cons false (cons true (R)))))
+  have h34 : steps 1 ⟨X2, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
+  obtain ⟨n36, c35⟩ := k3 (cons false (cons true (cons false (cons true (R)))))
+  have h37 : steps 4 ⟨X3, cons false (cons true (cons false (cons true (R)))), .E⟩ = some ⟨cons false (cons false (cons false (cons true (X3)))), R, .E⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (h28) c29) h31) c32) h34) c35) h37⟩
 
-/-- seen 491 times: `0` entered in C, calls A>B, leaves in E as `0` -/
-theorem cf7 (X0 X1 : Tape) (k1 : Call X0 .A X1 .B) : Call (cons false (X0)) .C (cons false (X1)) .E := by
+/-- seen 64597 times: `0101` entered in A, calls A>C, leaves in C as `0001` -/
+theorem cf10 (X0 X1 : Tape) (k1 : Call X0 .A X1 .C) : Call (cons true (cons false (cons true (cons false (X0))))) .A (cons true (cons false (cons false (cons false (X1))))) .C := by
   intro R
-  have h20 : steps 1 ⟨X0, cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (R)), .A⟩ := rfl
-  obtain ⟨n22, c21⟩ := k1 (cons true (R))
-  have h23 : steps 1 ⟨X1, cons true (R), .B⟩ = some ⟨cons false (X1), R, .E⟩ := rfl
-  exact ⟨_, sx (sx (h20) c21) h23⟩
+  have h38 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n40, c39⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
+  have h41 : steps 4 ⟨X1, cons true (cons false (cons true (cons false (R)))), .C⟩ = some ⟨cons true (cons false (cons false (cons false (X1)))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (h38) c39) h41⟩
 
-/-- seen 312 times: `0110` entered in D, calls none, leaves in B as `0110` -/
-theorem cf8 (X0 : Tape)  : Call (cons false (cons true (cons true (cons false (X0))))) .D (cons false (cons true (cons true (cons false (X0))))) .B := by
+/-- seen 51074 times: `0001` entered in A, calls none, leaves in C as `0101` -/
+theorem cf11 (X0 : Tape)  : Call (cons true (cons false (cons false (cons false (X0))))) .A (cons true (cons false (cons true (cons false (X0))))) .C := by
   intro R
-  have h24 : steps 1 ⟨cons true (cons true (cons false (X0))), cons false (R), .D⟩ = some ⟨cons false (cons true (cons true (cons false (X0)))), R, .B⟩ := rfl
-  exact ⟨_, h24⟩
+  have h42 : steps 7 ⟨cons false (cons false (cons false (X0))), cons true (R), .A⟩ = some ⟨cons true (cons false (cons true (cons false (X0)))), R, .C⟩ := rfl
+  exact ⟨_, h42⟩
 
-/-- seen 280 times: `0001` entered in D, calls none, leaves in C as `0101` -/
-theorem cf9 (X0 : Tape)  : Call (cons true (cons false (cons false (cons false (X0))))) .D (cons true (cons false (cons true (cons false (X0))))) .C := by
+/-- seen 17833 times: `0` entered in D, calls none, leaves in B as `0` -/
+theorem cf12 (X0 : Tape)  : Call (cons false (X0)) .D (cons false (X0)) .B := by
   intro R
-  have h25 : steps 7 ⟨cons false (cons false (cons false (X0))), cons true (R), .D⟩ = some ⟨cons true (cons false (cons true (cons false (X0)))), R, .C⟩ := rfl
-  exact ⟨_, h25⟩
+  have h43 : steps 1 ⟨X0, cons false (R), .D⟩ = some ⟨cons false (X0), R, .B⟩ := rfl
+  exact ⟨_, h43⟩
 
-/-- seen 271 times: `1000` entered in D, calls none, leaves in B as `1000` -/
-theorem cf10 (X0 : Tape)  : Call (cons false (cons false (cons false (cons true (X0))))) .D (cons false (cons false (cons false (cons true (X0))))) .B := by
+/-- seen 17434 times: `1` entered in A, calls D>C A>C, leaves in D as `0` -/
+theorem cf13 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .C) : Call (cons true (X0)) .A (cons false (X2)) .D := by
   intro R
-  have h26 : steps 1 ⟨cons false (cons false (cons true (X0))), cons false (R), .D⟩ = some ⟨cons false (cons false (cons false (cons true (X0)))), R, .B⟩ := rfl
-  exact ⟨_, h26⟩
+  have h44 : steps 1 ⟨X0, cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (R)), .D⟩ := rfl
+  obtain ⟨n46, c45⟩ := k1 (cons false (R))
+  have h47 : steps 1 ⟨X1, cons false (R), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (R)), .A⟩ := rfl
+  obtain ⟨n49, c48⟩ := k2 (cons true (R))
+  have h50 : steps 1 ⟨X2, cons true (R), .C⟩ = some ⟨cons false (X2), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (h44) c45) h47) c48) h50⟩
 
-/-- seen 271 times: `1000` entered in C, calls none, leaves in E as `1010` -/
-theorem cf11 (X0 : Tape)  : Call (cons false (cons false (cons false (cons true (X0))))) .C (cons false (cons true (cons false (cons true (X0))))) .E := by
+/-- seen 17314 times: `0` entered in C, calls A>C, leaves in D as `0` -/
+theorem cf14 (X0 X1 : Tape) (k1 : Call X0 .A X1 .C) : Call (cons false (X0)) .C (cons false (X1)) .D := by
   intro R
-  have h27 : steps 3 ⟨cons false (cons false (cons true (X0))), cons false (R), .C⟩ = some ⟨cons false (cons true (cons false (cons true (X0)))), R, .E⟩ := rfl
-  exact ⟨_, h27⟩
+  have h51 : steps 1 ⟨X0, cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (R)), .A⟩ := rfl
+  obtain ⟨n53, c52⟩ := k1 (cons true (R))
+  have h54 : steps 1 ⟨X1, cons true (R), .C⟩ = some ⟨cons false (X1), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (h51) c52) h54⟩
 
-/-- seen 233 times: `0101` entered in D, calls A>C, leaves in C as `0001` -/
-theorem cf12 (X0 X1 : Tape) (k1 : Call X0 .A X1 .C) : Call (cons true (cons false (cons true (cons false (X0))))) .D (cons true (cons false (cons false (cons false (X1))))) .C := by
+/-- seen 17314 times: `0` entered in A, calls none, leaves in B as `1` -/
+theorem cf15 (X0 : Tape)  : Call (cons false (X0)) .A (cons true (X0)) .B := by
   intro R
-  have h28 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n30, c29⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
-  have h31 : steps 4 ⟨X1, cons true (cons false (cons true (cons false (R)))), .C⟩ = some ⟨cons true (cons false (cons false (cons false (X1)))), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (h28) c29) h31⟩
-
-/-- seen 223 times: `1010` entered in C, calls D>B C>E, leaves in E as `1000` -/
-theorem cf13 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) : Call (cons false (cons true (cons false (cons true (X0))))) .C (cons false (cons false (cons false (cons true (X2))))) .E := by
-  intro R
-  have h32 : steps 6 ⟨cons true (cons false (cons true (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
-  obtain ⟨n34, c33⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
-  have h35 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
-  obtain ⟨n37, c36⟩ := k2 (cons false (cons true (cons false (cons true (R)))))
-  have h38 : steps 4 ⟨X2, cons false (cons true (cons false (cons true (R)))), .E⟩ = some ⟨cons false (cons false (cons false (cons true (X2)))), R, .E⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (h32) c33) h35) c36) h38⟩
-
-/-- seen 214 times: `0010` entered in A, calls none, leaves in B as `0011` -/
-theorem cf14 (X0 : Tape)  : Call (cons false (cons true (cons false (cons false (X0))))) .A (cons true (cons true (cons false (cons false (X0))))) .B := by
-  intro R
-  have h39 : steps 1 ⟨cons true (cons false (cons false (X0))), cons false (R), .A⟩ = some ⟨cons true (cons true (cons false (cons false (X0)))), R, .B⟩ := rfl
-  exact ⟨_, h39⟩
-
-/-- seen 211 times: `0101` entered in A, calls A>D D>B C>D A>B, leaves in B as `0100` -/
-theorem cf15 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .A X1 .D) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .D) (k4 : Call X3 .A X4 .B) : Call (cons true (cons false (cons true (cons false (X0))))) .A (cons false (cons false (cons true (cons false (X4))))) .B := by
-  intro R
-  have h40 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n42, c41⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
-  have h43 : steps 1 ⟨X1, cons true (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n45, c44⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h46 : steps 1 ⟨X2, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n48, c47⟩ := k3 (cons false (cons false (cons true (cons false (R)))))
-  have h49 : steps 3 ⟨X3, cons false (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n51, c50⟩ := k4 (cons true (cons false (cons true (cons false (R)))))
-  have h52 : steps 4 ⟨X4, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X4)))), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h40) c41) h43) c44) h46) c47) h49) c50) h52⟩
-
-/-- seen 188 times: `010` entered in A, calls none, leaves in B as `011` -/
-theorem cf16 (X0 : Tape)  : Call (cons false (cons true (cons false (X0)))) .A (cons true (cons true (cons false (X0)))) .B := by
-  intro R
-  have h53 : steps 1 ⟨cons true (cons false (X0)), cons false (R), .A⟩ = some ⟨cons true (cons true (cons false (X0))), R, .B⟩ := rfl
-  exact ⟨_, h53⟩
-
-/-- seen 172 times: `0010` entered in D, calls none, leaves in B as `0010` -/
-theorem cf17 (X0 : Tape)  : Call (cons false (cons true (cons false (cons false (X0))))) .D (cons false (cons true (cons false (cons false (X0))))) .B := by
-  intro R
-  have h54 : steps 1 ⟨cons true (cons false (cons false (X0))), cons false (R), .D⟩ = some ⟨cons false (cons true (cons false (cons false (X0)))), R, .B⟩ := rfl
-  exact ⟨_, h54⟩
-
-/-- seen 172 times: `0010` entered in C, calls none, leaves in D as `1010` -/
-theorem cf18 (X0 : Tape)  : Call (cons false (cons true (cons false (cons false (X0))))) .C (cons false (cons true (cons false (cons true (X0))))) .D := by
-  intro R
-  have h55 : steps 9 ⟨cons true (cons false (cons false (X0))), cons false (R), .C⟩ = some ⟨cons false (cons true (cons false (cons true (X0)))), R, .D⟩ := rfl
+  have h55 : steps 1 ⟨X0, cons false (R), .A⟩ = some ⟨cons true (X0), R, .B⟩ := rfl
   exact ⟨_, h55⟩
 
-/-- seen 162 times: `0100` entered in C, calls none, leaves in E as `0110` -/
-theorem cf19 (X0 : Tape)  : Call (cons false (cons false (cons true (cons false (X0))))) .C (cons false (cons true (cons true (cons false (X0))))) .E := by
+/-- seen 15453 times: `0101` entered in A, calls A>D D>B C>D A>B, leaves in B as `0100` -/
+theorem cf16 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .A X1 .D) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .D) (k4 : Call X3 .A X4 .B) : Call (cons true (cons false (cons true (cons false (X0))))) .A (cons false (cons false (cons true (cons false (X4))))) .B := by
   intro R
-  have h56 : steps 3 ⟨cons false (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨cons false (cons true (cons true (cons false (X0)))), R, .E⟩ := rfl
-  exact ⟨_, h56⟩
+  have h56 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n58, c57⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
+  have h59 : steps 1 ⟨X1, cons true (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n61, c60⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h62 : steps 1 ⟨X2, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n64, c63⟩ := k3 (cons false (cons false (cons true (cons false (R)))))
+  have h65 : steps 3 ⟨X3, cons false (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n67, c66⟩ := k4 (cons true (cons false (cons true (cons false (R)))))
+  have h68 : steps 4 ⟨X4, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X4)))), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h56) c57) h59) c60) h62) c63) h65) c66) h68⟩
 
-/-- seen 149 times: `0101` entered in A, calls A>A D>D A>B, leaves in B as `0100` -/
-theorem cf20 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .A X1 .A) (k2 : Call X1 .D X2 .D) (k3 : Call X2 .A X3 .B) : Call (cons true (cons false (cons true (cons false (X0))))) .A (cons false (cons false (cons true (cons false (X3))))) .B := by
+/-- seen 11001 times: `0101` entered in D, calls A>C, leaves in C as `0001` -/
+theorem cf17 (X0 X1 : Tape) (k1 : Call X0 .A X1 .C) : Call (cons true (cons false (cons true (cons false (X0))))) .D (cons true (cons false (cons false (cons false (X1))))) .C := by
   intro R
-  have h57 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n59, c58⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
-  have h60 : steps 1 ⟨X1, cons true (cons false (cons true (cons false (R)))), .A⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n62, c61⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h63 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n65, c64⟩ := k3 (cons true (cons false (cons true (cons false (R)))))
-  have h66 : steps 4 ⟨X3, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X3)))), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (h57) c58) h60) c61) h63) c64) h66⟩
+  have h69 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n71, c70⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
+  have h72 : steps 4 ⟨X1, cons true (cons false (cons true (cons false (R)))), .C⟩ = some ⟨cons true (cons false (cons false (cons false (X1)))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (h69) c70) h72⟩
 
-/-- seen 130 times: `0101` entered in D, calls A>B, leaves in B as `0100` -/
-theorem cf21 (X0 X1 : Tape) (k1 : Call X0 .A X1 .B) : Call (cons true (cons false (cons true (cons false (X0))))) .D (cons false (cons false (cons true (cons false (X1))))) .B := by
+/-- seen 10918 times: `0001` entered in D, calls none, leaves in C as `0101` -/
+theorem cf18 (X0 : Tape)  : Call (cons true (cons false (cons false (cons false (X0))))) .D (cons true (cons false (cons true (cons false (X0))))) .C := by
   intro R
-  have h67 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n69, c68⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
-  have h70 : steps 4 ⟨X1, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X1)))), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (h67) c68) h70⟩
+  have h73 : steps 7 ⟨cons false (cons false (cons false (X0))), cons true (R), .D⟩ = some ⟨cons true (cons false (cons true (cons false (X0)))), R, .C⟩ := rfl
+  exact ⟨_, h73⟩
 
-/-- seen 126 times: `1` entered in A, calls D>C A>C, leaves in D as `0` -/
-theorem cf22 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .C) : Call (cons true (X0)) .A (cons false (X2)) .D := by
+/-- seen 8902 times: `1010` entered in C, calls D>B C>D, leaves in D as `0010` -/
+theorem cf19 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .D) : Call (cons false (cons true (cons false (cons true (X0))))) .C (cons false (cons true (cons false (cons false (X2))))) .D := by
   intro R
-  have h71 : steps 1 ⟨X0, cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (R)), .D⟩ := rfl
-  obtain ⟨n73, c72⟩ := k1 (cons false (R))
-  have h74 : steps 1 ⟨X1, cons false (R), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (R)), .A⟩ := rfl
-  obtain ⟨n76, c75⟩ := k2 (cons true (R))
-  have h77 : steps 1 ⟨X2, cons true (R), .C⟩ = some ⟨cons false (X2), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (h71) c72) h74) c75) h77⟩
+  have h74 : steps 6 ⟨cons true (cons false (cons true (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
+  obtain ⟨n76, c75⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
+  have h77 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
+  obtain ⟨n79, c78⟩ := k2 (cons false (cons true (cons false (cons true (R)))))
+  have h80 : steps 4 ⟨X2, cons false (cons true (cons false (cons true (R)))), .D⟩ = some ⟨cons false (cons true (cons false (cons false (X2)))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (h74) c75) h77) c78) h80⟩
 
-/-- seen 113 times: `010` entered in D, calls none, leaves in B as `010` -/
-theorem cf23 (X0 : Tape)  : Call (cons false (cons true (cons false (X0)))) .D (cons false (cons true (cons false (X0)))) .B := by
+/-- seen 4115 times: `101` entered in A, calls D>C A>C A>C, leaves in C as `101` -/
+theorem cf20 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .C) (k3 : Call X2 .A X3 .C) : Call (cons true (cons false (cons true (X0)))) .A (cons true (cons false (cons true (X3)))) .C := by
   intro R
-  have h78 : steps 1 ⟨cons true (cons false (X0)), cons false (R), .D⟩ = some ⟨cons false (cons true (cons false (X0))), R, .B⟩ := rfl
-  exact ⟨_, h78⟩
+  have h81 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
+  obtain ⟨n83, c82⟩ := k1 (cons false (cons true (cons false (R))))
+  have h84 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (R)))), .A⟩ := rfl
+  obtain ⟨n86, c85⟩ := k2 (cons true (cons true (cons false (R))))
+  have h87 : steps 5 ⟨X2, cons true (cons true (cons false (R))), .C⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons false (R)))), .A⟩ := rfl
+  obtain ⟨n89, c88⟩ := k3 (cons true (cons false (cons false (R))))
+  have h90 : steps 7 ⟨X3, cons true (cons false (cons false (R))), .C⟩ = some ⟨cons true (cons false (cons true (X3))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (h81) c82) h84) c85) h87) c88) h90⟩
 
-/-- seen 113 times: `010` entered in C, calls A>B, leaves in D as `010` -/
-theorem cf24 (X0 X1 : Tape) (k1 : Call X0 .A X1 .B) : Call (cons false (cons true (cons false (X0)))) .C (cons false (cons true (cons false (X1)))) .D := by
+/-- seen 882 times: `1101` entered in A, calls D>B C>E D>B C>E D>B C>E, leaves in C as `1101` -/
+theorem cf21 (X0 X1 X2 X3 X4 X5 X6 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) (k3 : Call X2 .D X3 .B) (k4 : Call X3 .C X4 .E) (k5 : Call X4 .D X5 .B) (k6 : Call X5 .C X6 .E) : Call (cons true (cons false (cons true (cons true (X0))))) .A (cons true (cons false (cons true (cons true (X6))))) .C := by
   intro R
-  have h79 : steps 5 ⟨cons true (cons false (X0)), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (R)))), .A⟩ := rfl
-  obtain ⟨n81, c80⟩ := k1 (cons true (cons false (cons true (R))))
-  have h82 : steps 3 ⟨X1, cons true (cons false (cons true (R))), .B⟩ = some ⟨cons false (cons true (cons false (X1))), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (h79) c80) h82⟩
+  have h91 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n93, c92⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
+  have h94 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n96, c95⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h97 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n99, c98⟩ := k3 (cons false (cons true (cons true (cons false (R)))))
+  have h100 : steps 1 ⟨X3, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n102, c101⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
+  have h103 : steps 7 ⟨X4, cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n105, c104⟩ := k5 (cons false (cons true (cons false (cons false (R)))))
+  have h106 : steps 1 ⟨X5, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n108, c107⟩ := k6 (cons false (cons true (cons false (cons false (R)))))
+  have h109 : steps 8 ⟨X6, cons false (cons true (cons false (cons false (R)))), .E⟩ = some ⟨cons true (cons false (cons true (cons true (X6)))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h91) c92) h94) c95) h97) c98) h100) c101) h103) c104) h106) c107) h109⟩
 
-/-- seen 108 times: `0101` entered in A, calls A>D D>B C>E D>B C>E D>B C>E, leaves in C as `1101` -/
-theorem cf25 (X0 X1 X2 X3 X4 X5 X6 X7 : Tape) (k1 : Call X0 .A X1 .D) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .E) (k4 : Call X3 .D X4 .B) (k5 : Call X4 .C X5 .E) (k6 : Call X5 .D X6 .B) (k7 : Call X6 .C X7 .E) : Call (cons true (cons false (cons true (cons false (X0))))) .A (cons true (cons false (cons true (cons true (X7))))) .C := by
+/-- seen 832 times: `101` entered in D, calls D>C A>C A>C, leaves in C as `101` -/
+theorem cf22 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .C) (k3 : Call X2 .A X3 .C) : Call (cons true (cons false (cons true (X0)))) .D (cons true (cons false (cons true (X3)))) .C := by
   intro R
-  have h83 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n85, c84⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
-  have h86 : steps 1 ⟨X1, cons true (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n88, c87⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h89 : steps 1 ⟨X2, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n91, c90⟩ := k3 (cons false (cons false (cons true (cons false (R)))))
-  have h92 : steps 3 ⟨X3, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n94, c93⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
-  have h95 : steps 1 ⟨X4, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n97, c96⟩ := k5 (cons false (cons true (cons true (cons false (R)))))
-  have h98 : steps 7 ⟨X5, cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n100, c99⟩ := k6 (cons false (cons true (cons false (cons false (R)))))
-  have h101 : steps 1 ⟨X6, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X6, cons (X6 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n103, c102⟩ := k7 (cons false (cons true (cons false (cons false (R)))))
-  have h104 : steps 8 ⟨X7, cons false (cons true (cons false (cons false (R)))), .E⟩ = some ⟨cons true (cons false (cons true (cons true (X7)))), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h83) c84) h86) c87) h89) c90) h92) c93) h95) c96) h98) c99) h101) c102) h104⟩
+  have h110 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
+  obtain ⟨n112, c111⟩ := k1 (cons false (cons true (cons false (R))))
+  have h113 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (R)))), .A⟩ := rfl
+  obtain ⟨n115, c114⟩ := k2 (cons true (cons true (cons false (R))))
+  have h116 : steps 5 ⟨X2, cons true (cons true (cons false (R))), .C⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons false (R)))), .A⟩ := rfl
+  obtain ⟨n118, c117⟩ := k3 (cons true (cons false (cons false (R))))
+  have h119 : steps 7 ⟨X3, cons true (cons false (cons false (R))), .C⟩ = some ⟨cons true (cons false (cons true (X3))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (h110) c111) h113) c114) h116) c117) h119⟩
 
-/-- seen 103 times: `101` entered in A, calls D>C A>C A>B A>B, leaves in D as `010` -/
-theorem cf26 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .C) (k3 : Call X2 .A X3 .B) (k4 : Call X3 .A X4 .B) : Call (cons true (cons false (cons true (X0)))) .A (cons false (cons true (cons false (X4)))) .D := by
+/-- seen 685 times: `0110` entered in C, calls A>D D>B C>D A>B A>D D>B C>D A>B A>D D>B C>D A>B, leaves in B as `0100` -/
+theorem cf23 (X0 X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 : Tape) (k1 : Call X0 .A X1 .D) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .D) (k4 : Call X3 .A X4 .B) (k5 : Call X4 .A X5 .D) (k6 : Call X5 .D X6 .B) (k7 : Call X6 .C X7 .D) (k8 : Call X7 .A X8 .B) (k9 : Call X8 .A X9 .D) (k10 : Call X9 .D X10 .B) (k11 : Call X10 .C X11 .D) (k12 : Call X11 .A X12 .B) : Call (cons false (cons true (cons true (cons false (X0))))) .C (cons false (cons false (cons true (cons false (X12))))) .B := by
   intro R
-  have h105 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
-  obtain ⟨n107, c106⟩ := k1 (cons false (cons true (cons false (R))))
-  have h108 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (R)))), .A⟩ := rfl
-  obtain ⟨n110, c109⟩ := k2 (cons true (cons true (cons false (R))))
-  have h111 : steps 5 ⟨X2, cons true (cons true (cons false (R))), .C⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons false (R)))), .A⟩ := rfl
-  obtain ⟨n113, c112⟩ := k3 (cons true (cons false (cons false (R))))
-  have h114 : steps 7 ⟨X3, cons true (cons false (cons false (R))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons true (R)))), .A⟩ := rfl
-  obtain ⟨n116, c115⟩ := k4 (cons true (cons false (cons true (R))))
-  have h117 : steps 3 ⟨X4, cons true (cons false (cons true (R))), .B⟩ = some ⟨cons false (cons true (cons false (X4))), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h105) c106) h108) c109) h111) c112) h114) c115) h117⟩
+  have h120 : steps 6 ⟨cons true (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n122, c121⟩ := k1 (cons true (cons false (cons false (cons true (R)))))
+  have h123 : steps 1 ⟨X1, cons true (cons false (cons false (cons true (R)))), .D⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons false (cons true (R))))), .D⟩ := rfl
+  obtain ⟨n125, c124⟩ := k2 (cons false (cons false (cons false (cons true (R)))))
+  have h126 : steps 1 ⟨X2, cons false (cons false (cons false (cons true (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons false (cons true (R))))), .C⟩ := rfl
+  obtain ⟨n128, c127⟩ := k3 (cons false (cons false (cons false (cons true (R)))))
+  have h129 : steps 3 ⟨X3, cons false (cons false (cons false (cons true (R)))), .D⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n131, c130⟩ := k4 (cons true (cons false (cons false (cons true (R)))))
+  have h132 : steps 7 ⟨X4, cons true (cons false (cons false (cons true (R)))), .B⟩ = some ⟨tail X4, cons (X4 0) (cons true (cons false (cons true (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n134, c133⟩ := k5 (cons true (cons false (cons true (cons true (R)))))
+  have h135 : steps 1 ⟨X5, cons true (cons false (cons true (cons true (R)))), .D⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons false (cons true (cons true (R))))), .D⟩ := rfl
+  obtain ⟨n137, c136⟩ := k6 (cons false (cons false (cons true (cons true (R)))))
+  have h138 : steps 1 ⟨X6, cons false (cons false (cons true (cons true (R)))), .B⟩ = some ⟨tail X6, cons (X6 0) (cons false (cons false (cons true (cons true (R))))), .C⟩ := rfl
+  obtain ⟨n140, c139⟩ := k7 (cons false (cons false (cons true (cons true (R)))))
+  have h141 : steps 3 ⟨X7, cons false (cons false (cons true (cons true (R)))), .D⟩ = some ⟨tail X7, cons (X7 0) (cons true (cons false (cons true (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n143, c142⟩ := k8 (cons true (cons false (cons true (cons true (R)))))
+  have h144 : steps 11 ⟨X8, cons true (cons false (cons true (cons true (R)))), .B⟩ = some ⟨tail X8, cons (X8 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n146, c145⟩ := k9 (cons true (cons false (cons true (cons false (R)))))
+  have h147 : steps 1 ⟨X9, cons true (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X9, cons (X9 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n149, c148⟩ := k10 (cons false (cons false (cons true (cons false (R)))))
+  have h150 : steps 1 ⟨X10, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X10, cons (X10 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n152, c151⟩ := k11 (cons false (cons false (cons true (cons false (R)))))
+  have h153 : steps 3 ⟨X11, cons false (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X11, cons (X11 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n155, c154⟩ := k12 (cons true (cons false (cons true (cons false (R)))))
+  have h156 : steps 4 ⟨X12, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X12)))), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h120) c121) h123) c124) h126) c127) h129) c130) h132) c133) h135) c136) h138) c139) h141) c142) h144) c145) h147) c148) h150) c151) h153) c154) h156⟩
 
-/-- seen 101 times: `0110` entered in C, calls A>B A>C, leaves in F as `0001` -/
-theorem cf27 (X0 X1 X2 : Tape) (k1 : Call X0 .A X1 .B) (k2 : Call X1 .A X2 .C) : Call (cons false (cons true (cons true (cons false (X0))))) .C (cons true (cons false (cons false (cons false (X2))))) .F := by
+/-- seen 515 times: `0` entered in C, calls A>B, leaves in E as `0` -/
+theorem cf24 (X0 X1 : Tape) (k1 : Call X0 .A X1 .B) : Call (cons false (X0)) .C (cons false (X1)) .E := by
   intro R
-  have h118 : steps 6 ⟨cons true (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n120, c119⟩ := k1 (cons true (cons false (cons false (cons true (R)))))
-  have h121 : steps 7 ⟨X1, cons true (cons false (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons false (cons true (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n123, c122⟩ := k2 (cons true (cons false (cons true (cons true (R)))))
-  have h124 : steps 4 ⟨X2, cons true (cons false (cons true (cons true (R)))), .C⟩ = some ⟨cons true (cons false (cons false (cons false (X2)))), R, .F⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (h118) c119) h121) c122) h124⟩
+  have h157 : steps 1 ⟨X0, cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (R)), .A⟩ := rfl
+  obtain ⟨n159, c158⟩ := k1 (cons true (R))
+  have h160 : steps 1 ⟨X1, cons true (R), .B⟩ = some ⟨cons false (X1), R, .E⟩ := rfl
+  exact ⟨_, sx (sx (h157) c158) h160⟩
 
-/-- seen 99 times: `1` entered in A, calls D>B C>E, leaves in C as `1` -/
-theorem cf28 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) : Call (cons true (X0)) .A (cons true (X2)) .C := by
+/-- seen 214 times: `0010` entered in A, calls none, leaves in B as `0011` -/
+theorem cf25 (X0 : Tape)  : Call (cons false (cons true (cons false (cons false (X0))))) .A (cons true (cons true (cons false (cons false (X0))))) .B := by
   intro R
-  have h125 : steps 1 ⟨X0, cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (R)), .D⟩ := rfl
-  obtain ⟨n127, c126⟩ := k1 (cons false (R))
-  have h128 : steps 1 ⟨X1, cons false (R), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (R)), .C⟩ := rfl
-  obtain ⟨n130, c129⟩ := k2 (cons false (R))
-  have h131 : steps 1 ⟨X2, cons false (R), .E⟩ = some ⟨cons true (X2), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (h125) c126) h128) c129) h131⟩
+  have h161 : steps 1 ⟨cons true (cons false (cons false (X0))), cons false (R), .A⟩ = some ⟨cons true (cons true (cons false (cons false (X0)))), R, .B⟩ := rfl
+  exact ⟨_, h161⟩
 
-/-- seen 99 times: `1010` entered in C, calls D>B C>F D>C A>C, leaves in D as `1010` -/
-theorem cf29 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .F) (k3 : Call X2 .D X3 .C) (k4 : Call X3 .A X4 .C) : Call (cons false (cons true (cons false (cons true (X0))))) .C (cons false (cons true (cons false (cons true (X4))))) .D := by
+/-- seen 191 times: `010` entered in A, calls none, leaves in B as `011` -/
+theorem cf26 (X0 : Tape)  : Call (cons false (cons true (cons false (X0)))) .A (cons true (cons true (cons false (X0)))) .B := by
   intro R
-  have h132 : steps 6 ⟨cons true (cons false (cons true (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
-  obtain ⟨n134, c133⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
-  have h135 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
-  obtain ⟨n137, c136⟩ := k2 (cons false (cons true (cons false (cons true (R)))))
-  have h138 : steps 3 ⟨X2, cons false (cons true (cons false (cons true (R)))), .F⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons false (cons true (R))))), .D⟩ := rfl
-  obtain ⟨n140, c139⟩ := k3 (cons false (cons false (cons false (cons true (R)))))
-  have h141 : steps 1 ⟨X3, cons false (cons false (cons false (cons true (R)))), .C⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n143, c142⟩ := k4 (cons true (cons false (cons false (cons true (R)))))
-  have h144 : steps 8 ⟨X4, cons true (cons false (cons false (cons true (R)))), .C⟩ = some ⟨cons false (cons true (cons false (cons true (X4)))), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h132) c133) h135) c136) h138) c139) h141) c142) h144⟩
+  have h162 : steps 1 ⟨cons true (cons false (X0)), cons false (R), .A⟩ = some ⟨cons true (cons true (cons false (X0))), R, .B⟩ := rfl
+  exact ⟨_, h162⟩
 
-/-- seen 95 times: `0110` entered in C, calls A>B A>B A>C, leaves in C as `0001` -/
-theorem cf30 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .A X1 .B) (k2 : Call X1 .A X2 .B) (k3 : Call X2 .A X3 .C) : Call (cons false (cons true (cons true (cons false (X0))))) .C (cons true (cons false (cons false (cons false (X3))))) .C := by
+/-- seen 173 times: `0010` entered in D, calls none, leaves in B as `0010` -/
+theorem cf27 (X0 : Tape)  : Call (cons false (cons true (cons false (cons false (X0))))) .D (cons false (cons true (cons false (cons false (X0))))) .B := by
   intro R
-  have h145 : steps 6 ⟨cons true (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n147, c146⟩ := k1 (cons true (cons false (cons false (cons true (R)))))
-  have h148 : steps 7 ⟨X1, cons true (cons false (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons false (cons true (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n150, c149⟩ := k2 (cons true (cons false (cons true (cons true (R)))))
-  have h151 : steps 11 ⟨X2, cons true (cons false (cons true (cons true (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n153, c152⟩ := k3 (cons true (cons false (cons true (cons false (R)))))
-  have h154 : steps 4 ⟨X3, cons true (cons false (cons true (cons false (R)))), .C⟩ = some ⟨cons true (cons false (cons false (cons false (X3)))), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (h145) c146) h148) c149) h151) c152) h154⟩
+  have h163 : steps 1 ⟨cons true (cons false (cons false (X0))), cons false (R), .D⟩ = some ⟨cons false (cons true (cons false (cons false (X0)))), R, .B⟩ := rfl
+  exact ⟨_, h163⟩
 
-/-- seen 94 times: `1010` entered in C, calls D>B C>C A>C A>C, leaves in D as `1010` -/
-theorem cf31 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .C) (k3 : Call X2 .A X3 .C) (k4 : Call X3 .A X4 .C) : Call (cons false (cons true (cons false (cons true (X0))))) .C (cons false (cons true (cons false (cons true (X4))))) .D := by
+/-- seen 173 times: `0010` entered in C, calls none, leaves in D as `1010` -/
+theorem cf28 (X0 : Tape)  : Call (cons false (cons true (cons false (cons false (X0))))) .C (cons false (cons true (cons false (cons true (X0))))) .D := by
   intro R
-  have h155 : steps 6 ⟨cons true (cons false (cons true (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
-  obtain ⟨n157, c156⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
-  have h158 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
-  obtain ⟨n160, c159⟩ := k2 (cons false (cons true (cons false (cons true (R)))))
-  have h161 : steps 1 ⟨X2, cons false (cons true (cons false (cons true (R)))), .C⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons true (cons false (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n163, c162⟩ := k3 (cons true (cons true (cons false (cons true (R)))))
-  have h164 : steps 5 ⟨X3, cons true (cons true (cons false (cons true (R)))), .C⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n166, c165⟩ := k4 (cons true (cons false (cons false (cons true (R)))))
-  have h167 : steps 8 ⟨X4, cons true (cons false (cons false (cons true (R)))), .C⟩ = some ⟨cons false (cons true (cons false (cons true (X4)))), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h155) c156) h158) c159) h161) c162) h164) c165) h167⟩
+  have h164 : steps 9 ⟨cons true (cons false (cons false (X0))), cons false (R), .C⟩ = some ⟨cons false (cons true (cons false (cons true (X0)))), R, .D⟩ := rfl
+  exact ⟨_, h164⟩
 
-/-- seen 88 times: `0110` entered in C, calls A>C, leaves in D as `1010` -/
-theorem cf32 (X0 X1 : Tape) (k1 : Call X0 .A X1 .C) : Call (cons false (cons true (cons true (cons false (X0))))) .C (cons false (cons true (cons false (cons true (X1))))) .D := by
+/-- seen 151 times: `0101` entered in A, calls A>A D>D A>B, leaves in B as `0100` -/
+theorem cf29 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .A X1 .A) (k2 : Call X1 .D X2 .D) (k3 : Call X2 .A X3 .B) : Call (cons true (cons false (cons true (cons false (X0))))) .A (cons false (cons false (cons true (cons false (X3))))) .B := by
   intro R
-  have h168 : steps 6 ⟨cons true (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n170, c169⟩ := k1 (cons true (cons false (cons false (cons true (R)))))
-  have h171 : steps 8 ⟨X1, cons true (cons false (cons false (cons true (R)))), .C⟩ = some ⟨cons false (cons true (cons false (cons true (X1)))), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (h168) c169) h171⟩
+  have h165 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n167, c166⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
+  have h168 : steps 1 ⟨X1, cons true (cons false (cons true (cons false (R)))), .A⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n170, c169⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h171 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n173, c172⟩ := k3 (cons true (cons false (cons true (cons false (R)))))
+  have h174 : steps 4 ⟨X3, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X3)))), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (h165) c166) h168) c169) h171) c172) h174⟩
 
-/-- seen 84 times: `101` entered in A, calls D>B C>E, leaves in B as `100` -/
-theorem cf33 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) : Call (cons true (cons false (cons true (X0)))) .A (cons false (cons false (cons true (X2)))) .B := by
+/-- seen 138 times: `0101` entered in D, calls A>B, leaves in B as `0100` -/
+theorem cf30 (X0 X1 : Tape) (k1 : Call X0 .A X1 .B) : Call (cons true (cons false (cons true (cons false (X0))))) .D (cons false (cons false (cons true (cons false (X1))))) .B := by
   intro R
-  have h172 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
-  obtain ⟨n174, c173⟩ := k1 (cons false (cons true (cons false (R))))
-  have h175 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (R)))), .C⟩ := rfl
-  obtain ⟨n177, c176⟩ := k2 (cons false (cons true (cons false (R))))
-  have h178 : steps 3 ⟨X2, cons false (cons true (cons false (R))), .E⟩ = some ⟨cons false (cons false (cons true (X2))), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (h172) c173) h175) c176) h178⟩
+  have h175 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n177, c176⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
+  have h178 : steps 4 ⟨X1, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X1)))), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (h175) c176) h178⟩
 
-/-- seen 79 times: `1101` entered in A, calls D>B C>E D>B C>D, leaves in A as `0011` -/
-theorem cf34 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) (k3 : Call X2 .D X3 .B) (k4 : Call X3 .C X4 .D) : Call (cons true (cons false (cons true (cons true (X0))))) .A (cons true (cons true (cons false (cons false (X4))))) .A := by
+/-- seen 114 times: `010` entered in D, calls none, leaves in B as `010` -/
+theorem cf31 (X0 : Tape)  : Call (cons false (cons true (cons false (X0)))) .D (cons false (cons true (cons false (X0)))) .B := by
   intro R
-  have h179 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n181, c180⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
-  have h182 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n184, c183⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h185 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n187, c186⟩ := k3 (cons false (cons true (cons true (cons false (R)))))
-  have h188 : steps 1 ⟨X3, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n190, c189⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
-  have h191 : steps 4 ⟨X4, cons false (cons true (cons true (cons false (R)))), .D⟩ = some ⟨cons true (cons true (cons false (cons false (X4)))), R, .A⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h179) c180) h182) c183) h185) c186) h188) c189) h191⟩
+  have h179 : steps 1 ⟨cons true (cons false (X0)), cons false (R), .D⟩ = some ⟨cons false (cons true (cons false (X0))), R, .B⟩ := rfl
+  exact ⟨_, h179⟩
 
-/-- seen 79 times: `0011` entered in D, calls D>B C>D, leaves in D as `0010` -/
-theorem cf35 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .D) : Call (cons true (cons true (cons false (cons false (X0))))) .D (cons false (cons true (cons false (cons false (X2))))) .D := by
+/-- seen 114 times: `010` entered in C, calls A>B, leaves in D as `010` -/
+theorem cf32 (X0 X1 : Tape) (k1 : Call X0 .A X1 .B) : Call (cons false (cons true (cons false (X0)))) .C (cons false (cons true (cons false (X1)))) .D := by
   intro R
-  have h192 : steps 14 ⟨cons true (cons false (cons false (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
-  obtain ⟨n194, c193⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
-  have h195 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
-  obtain ⟨n197, c196⟩ := k2 (cons false (cons true (cons false (cons true (R)))))
-  have h198 : steps 4 ⟨X2, cons false (cons true (cons false (cons true (R)))), .D⟩ = some ⟨cons false (cons true (cons false (cons false (X2)))), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (h192) c193) h195) c196) h198⟩
+  have h180 : steps 5 ⟨cons true (cons false (X0)), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (R)))), .A⟩ := rfl
+  obtain ⟨n182, c181⟩ := k1 (cons true (cons false (cons true (R))))
+  have h183 : steps 3 ⟨X1, cons true (cons false (cons true (R))), .B⟩ = some ⟨cons false (cons true (cons false (X1))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (h180) c181) h183⟩
 
-/-- seen 78 times: `1` entered in A, calls D>C A>B, leaves in E as `0` -/
-theorem cf36 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .B) : Call (cons true (X0)) .A (cons false (X2)) .E := by
+/-- seen 114 times: `0101` entered in A, calls A>D D>B C>E D>B C>E D>B C>E, leaves in C as `1101` -/
+theorem cf33 (X0 X1 X2 X3 X4 X5 X6 X7 : Tape) (k1 : Call X0 .A X1 .D) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .E) (k4 : Call X3 .D X4 .B) (k5 : Call X4 .C X5 .E) (k6 : Call X5 .D X6 .B) (k7 : Call X6 .C X7 .E) : Call (cons true (cons false (cons true (cons false (X0))))) .A (cons true (cons false (cons true (cons true (X7))))) .C := by
   intro R
-  have h199 : steps 1 ⟨X0, cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (R)), .D⟩ := rfl
-  obtain ⟨n201, c200⟩ := k1 (cons false (R))
-  have h202 : steps 1 ⟨X1, cons false (R), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (R)), .A⟩ := rfl
-  obtain ⟨n204, c203⟩ := k2 (cons true (R))
-  have h205 : steps 1 ⟨X2, cons true (R), .B⟩ = some ⟨cons false (X2), R, .E⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (h199) c200) h202) c203) h205⟩
+  have h184 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n186, c185⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
+  have h187 : steps 1 ⟨X1, cons true (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n189, c188⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h190 : steps 1 ⟨X2, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n192, c191⟩ := k3 (cons false (cons false (cons true (cons false (R)))))
+  have h193 : steps 3 ⟨X3, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n195, c194⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
+  have h196 : steps 1 ⟨X4, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n198, c197⟩ := k5 (cons false (cons true (cons true (cons false (R)))))
+  have h199 : steps 7 ⟨X5, cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n201, c200⟩ := k6 (cons false (cons true (cons false (cons false (R)))))
+  have h202 : steps 1 ⟨X6, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X6, cons (X6 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n204, c203⟩ := k7 (cons false (cons true (cons false (cons false (R)))))
+  have h205 : steps 8 ⟨X7, cons false (cons true (cons false (cons false (R)))), .E⟩ = some ⟨cons true (cons false (cons true (cons true (X7)))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h184) c185) h187) c188) h190) c191) h193) c194) h196) c197) h199) c200) h202) c203) h205⟩
 
-/-- seen 78 times: `101` entered in A, calls D>C A>B, leaves in A as `011` -/
-theorem cf37 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .B) : Call (cons true (cons false (cons true (X0)))) .A (cons true (cons true (cons false (X2)))) .A := by
+/-- seen 106 times: `1` entered in A, calls D>B C>E, leaves in C as `1` -/
+theorem cf34 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) : Call (cons true (X0)) .A (cons true (X2)) .C := by
   intro R
-  have h206 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
-  obtain ⟨n208, c207⟩ := k1 (cons false (cons true (cons false (R))))
-  have h209 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (R)))), .A⟩ := rfl
-  obtain ⟨n211, c210⟩ := k2 (cons true (cons true (cons false (R))))
-  have h212 : steps 3 ⟨X2, cons true (cons true (cons false (R))), .B⟩ = some ⟨cons true (cons true (cons false (X2))), R, .A⟩ := rfl
+  have h206 : steps 1 ⟨X0, cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (R)), .D⟩ := rfl
+  obtain ⟨n208, c207⟩ := k1 (cons false (R))
+  have h209 : steps 1 ⟨X1, cons false (R), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (R)), .C⟩ := rfl
+  obtain ⟨n211, c210⟩ := k2 (cons false (R))
+  have h212 : steps 1 ⟨X2, cons false (R), .E⟩ = some ⟨cons true (X2), R, .C⟩ := rfl
   exact ⟨_, sx (sx (sx (sx (h206) c207) h209) c210) h212⟩
 
-/-- seen 78 times: `011` entered in D, calls A>B A>B, leaves in D as `010` -/
-theorem cf38 (X0 X1 X2 : Tape) (k1 : Call X0 .A X1 .B) (k2 : Call X1 .A X2 .B) : Call (cons true (cons true (cons false (X0)))) .D (cons false (cons true (cons false (X2)))) .D := by
+/-- seen 104 times: `0110` entered in C, calls A>B A>C, leaves in F as `0001` -/
+theorem cf35 (X0 X1 X2 : Tape) (k1 : Call X0 .A X1 .B) (k2 : Call X1 .A X2 .C) : Call (cons false (cons true (cons true (cons false (X0))))) .C (cons true (cons false (cons false (cons false (X2))))) .F := by
   intro R
-  have h213 : steps 5 ⟨cons true (cons false (X0)), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (R)))), .A⟩ := rfl
-  obtain ⟨n215, c214⟩ := k1 (cons true (cons false (cons false (R))))
-  have h216 : steps 7 ⟨X1, cons true (cons false (cons false (R))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons false (cons true (R)))), .A⟩ := rfl
-  obtain ⟨n218, c217⟩ := k2 (cons true (cons false (cons true (R))))
-  have h219 : steps 3 ⟨X2, cons true (cons false (cons true (R))), .B⟩ = some ⟨cons false (cons true (cons false (X2))), R, .D⟩ := rfl
+  have h213 : steps 6 ⟨cons true (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n215, c214⟩ := k1 (cons true (cons false (cons false (cons true (R)))))
+  have h216 : steps 7 ⟨X1, cons true (cons false (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons false (cons true (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n218, c217⟩ := k2 (cons true (cons false (cons true (cons true (R)))))
+  have h219 : steps 4 ⟨X2, cons true (cons false (cons true (cons true (R)))), .C⟩ = some ⟨cons true (cons false (cons false (cons false (X2)))), R, .F⟩ := rfl
   exact ⟨_, sx (sx (sx (sx (h213) c214) h216) c217) h219⟩
 
-/-- seen 76 times: `0101` entered in A, calls A>E D>B C>E D>B C>E, leaves in C as `1101` -/
-theorem cf39 (X0 X1 X2 X3 X4 X5 : Tape) (k1 : Call X0 .A X1 .E) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .E) (k4 : Call X3 .D X4 .B) (k5 : Call X4 .C X5 .E) : Call (cons true (cons false (cons true (cons false (X0))))) .A (cons true (cons false (cons true (cons true (X5))))) .C := by
+/-- seen 103 times: `101` entered in A, calls D>C A>C A>B A>B, leaves in D as `010` -/
+theorem cf36 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .C) (k3 : Call X2 .A X3 .B) (k4 : Call X3 .A X4 .B) : Call (cons true (cons false (cons true (X0)))) .A (cons false (cons true (cons false (X4)))) .D := by
   intro R
-  have h220 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n222, c221⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
-  have h223 : steps 5 ⟨X1, cons true (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons false (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n225, c224⟩ := k2 (cons false (cons false (cons false (cons false (R)))))
-  have h226 : steps 1 ⟨X2, cons false (cons false (cons false (cons false (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons false (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n228, c227⟩ := k3 (cons false (cons false (cons false (cons false (R)))))
-  have h229 : steps 3 ⟨X3, cons false (cons false (cons false (cons false (R)))), .E⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n231, c230⟩ := k4 (cons false (cons true (cons false (cons false (R)))))
-  have h232 : steps 1 ⟨X4, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n234, c233⟩ := k5 (cons false (cons true (cons false (cons false (R)))))
-  have h235 : steps 8 ⟨X5, cons false (cons true (cons false (cons false (R)))), .E⟩ = some ⟨cons true (cons false (cons true (cons true (X5)))), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h220) c221) h223) c224) h226) c227) h229) c230) h232) c233) h235⟩
+  have h220 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
+  obtain ⟨n222, c221⟩ := k1 (cons false (cons true (cons false (R))))
+  have h223 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (R)))), .A⟩ := rfl
+  obtain ⟨n225, c224⟩ := k2 (cons true (cons true (cons false (R))))
+  have h226 : steps 5 ⟨X2, cons true (cons true (cons false (R))), .C⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons false (R)))), .A⟩ := rfl
+  obtain ⟨n228, c227⟩ := k3 (cons true (cons false (cons false (R))))
+  have h229 : steps 7 ⟨X3, cons true (cons false (cons false (R))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons true (R)))), .A⟩ := rfl
+  obtain ⟨n231, c230⟩ := k4 (cons true (cons false (cons true (R))))
+  have h232 : steps 3 ⟨X4, cons true (cons false (cons true (R))), .B⟩ = some ⟨cons false (cons true (cons false (X4))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h220) c221) h223) c224) h226) c227) h229) c230) h232⟩
 
-/-- seen 75 times: `1101` entered in A, calls D>B C>E D>B C>E D>B C>D, leaves in D as `1010` -/
-theorem cf40 (X0 X1 X2 X3 X4 X5 X6 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) (k3 : Call X2 .D X3 .B) (k4 : Call X3 .C X4 .E) (k5 : Call X4 .D X5 .B) (k6 : Call X5 .C X6 .D) : Call (cons true (cons false (cons true (cons true (X0))))) .A (cons false (cons true (cons false (cons true (X6))))) .D := by
+/-- seen 101 times: `1010` entered in C, calls D>B C>F D>C A>C, leaves in D as `1010` -/
+theorem cf37 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .F) (k3 : Call X2 .D X3 .C) (k4 : Call X3 .A X4 .C) : Call (cons false (cons true (cons false (cons true (X0))))) .C (cons false (cons true (cons false (cons true (X4))))) .D := by
   intro R
-  have h236 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n238, c237⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
-  have h239 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n241, c240⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h242 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n244, c243⟩ := k3 (cons false (cons true (cons true (cons false (R)))))
-  have h245 : steps 1 ⟨X3, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n247, c246⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
-  have h248 : steps 7 ⟨X4, cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n250, c249⟩ := k5 (cons false (cons true (cons false (cons false (R)))))
-  have h251 : steps 1 ⟨X5, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n253, c252⟩ := k6 (cons false (cons true (cons false (cons false (R)))))
-  have h254 : steps 12 ⟨X6, cons false (cons true (cons false (cons false (R)))), .D⟩ = some ⟨cons false (cons true (cons false (cons true (X6)))), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h236) c237) h239) c240) h242) c243) h245) c246) h248) c249) h251) c252) h254⟩
+  have h233 : steps 6 ⟨cons true (cons false (cons true (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
+  obtain ⟨n235, c234⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
+  have h236 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
+  obtain ⟨n238, c237⟩ := k2 (cons false (cons true (cons false (cons true (R)))))
+  have h239 : steps 3 ⟨X2, cons false (cons true (cons false (cons true (R)))), .F⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons false (cons true (R))))), .D⟩ := rfl
+  obtain ⟨n241, c240⟩ := k3 (cons false (cons false (cons false (cons true (R)))))
+  have h242 : steps 1 ⟨X3, cons false (cons false (cons false (cons true (R)))), .C⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n244, c243⟩ := k4 (cons true (cons false (cons false (cons true (R)))))
+  have h245 : steps 8 ⟨X4, cons true (cons false (cons false (cons true (R)))), .C⟩ = some ⟨cons false (cons true (cons false (cons true (X4)))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h233) c234) h236) c237) h239) c240) h242) c243) h245⟩
+
+/-- seen 101 times: `0110` entered in C, calls A>B A>B A>C, leaves in C as `0001` -/
+theorem cf38 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .A X1 .B) (k2 : Call X1 .A X2 .B) (k3 : Call X2 .A X3 .C) : Call (cons false (cons true (cons true (cons false (X0))))) .C (cons true (cons false (cons false (cons false (X3))))) .C := by
+  intro R
+  have h246 : steps 6 ⟨cons true (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n248, c247⟩ := k1 (cons true (cons false (cons false (cons true (R)))))
+  have h249 : steps 7 ⟨X1, cons true (cons false (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons false (cons true (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n251, c250⟩ := k2 (cons true (cons false (cons true (cons true (R)))))
+  have h252 : steps 11 ⟨X2, cons true (cons false (cons true (cons true (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n254, c253⟩ := k3 (cons true (cons false (cons true (cons false (R)))))
+  have h255 : steps 4 ⟨X3, cons true (cons false (cons true (cons false (R)))), .C⟩ = some ⟨cons true (cons false (cons false (cons false (X3)))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (h246) c247) h249) c250) h252) c253) h255⟩
+
+/-- seen 97 times: `101` entered in A, calls D>B C>E, leaves in B as `100` -/
+theorem cf39 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) : Call (cons true (cons false (cons true (X0)))) .A (cons false (cons false (cons true (X2)))) .B := by
+  intro R
+  have h256 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
+  obtain ⟨n258, c257⟩ := k1 (cons false (cons true (cons false (R))))
+  have h259 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (R)))), .C⟩ := rfl
+  obtain ⟨n261, c260⟩ := k2 (cons false (cons true (cons false (R))))
+  have h262 : steps 3 ⟨X2, cons false (cons true (cons false (R))), .E⟩ = some ⟨cons false (cons false (cons true (X2))), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (h256) c257) h259) c260) h262⟩
+
+/-- seen 96 times: `1010` entered in C, calls D>B C>C A>C A>C, leaves in D as `1010` -/
+theorem cf40 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .C) (k3 : Call X2 .A X3 .C) (k4 : Call X3 .A X4 .C) : Call (cons false (cons true (cons false (cons true (X0))))) .C (cons false (cons true (cons false (cons true (X4))))) .D := by
+  intro R
+  have h263 : steps 6 ⟨cons true (cons false (cons true (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
+  obtain ⟨n265, c264⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
+  have h266 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
+  obtain ⟨n268, c267⟩ := k2 (cons false (cons true (cons false (cons true (R)))))
+  have h269 : steps 1 ⟨X2, cons false (cons true (cons false (cons true (R)))), .C⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons true (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n271, c270⟩ := k3 (cons true (cons true (cons false (cons true (R)))))
+  have h272 : steps 5 ⟨X3, cons true (cons true (cons false (cons true (R)))), .C⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n274, c273⟩ := k4 (cons true (cons false (cons false (cons true (R)))))
+  have h275 : steps 8 ⟨X4, cons true (cons false (cons false (cons true (R)))), .C⟩ = some ⟨cons false (cons true (cons false (cons true (X4)))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h263) c264) h266) c267) h269) c270) h272) c273) h275⟩
+
+/-- seen 95 times: `0110` entered in C, calls A>C, leaves in D as `1010` -/
+theorem cf41 (X0 X1 : Tape) (k1 : Call X0 .A X1 .C) : Call (cons false (cons true (cons true (cons false (X0))))) .C (cons false (cons true (cons false (cons true (X1))))) .D := by
+  intro R
+  have h276 : steps 6 ⟨cons true (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n278, c277⟩ := k1 (cons true (cons false (cons false (cons true (R)))))
+  have h279 : steps 8 ⟨X1, cons true (cons false (cons false (cons true (R)))), .C⟩ = some ⟨cons false (cons true (cons false (cons true (X1)))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (h276) c277) h279⟩
+
+/-- seen 81 times: `1` entered in A, calls D>C A>B, leaves in E as `0` -/
+theorem cf42 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .B) : Call (cons true (X0)) .A (cons false (X2)) .E := by
+  intro R
+  have h280 : steps 1 ⟨X0, cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (R)), .D⟩ := rfl
+  obtain ⟨n282, c281⟩ := k1 (cons false (R))
+  have h283 : steps 1 ⟨X1, cons false (R), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (R)), .A⟩ := rfl
+  obtain ⟨n285, c284⟩ := k2 (cons true (R))
+  have h286 : steps 1 ⟨X2, cons true (R), .B⟩ = some ⟨cons false (X2), R, .E⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (h280) c281) h283) c284) h286⟩
+
+/-- seen 80 times: `101` entered in A, calls D>C A>B, leaves in A as `011` -/
+theorem cf43 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .B) : Call (cons true (cons false (cons true (X0)))) .A (cons true (cons true (cons false (X2)))) .A := by
+  intro R
+  have h287 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
+  obtain ⟨n289, c288⟩ := k1 (cons false (cons true (cons false (R))))
+  have h290 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (R)))), .A⟩ := rfl
+  obtain ⟨n292, c291⟩ := k2 (cons true (cons true (cons false (R))))
+  have h293 : steps 3 ⟨X2, cons true (cons true (cons false (R))), .B⟩ = some ⟨cons true (cons true (cons false (X2))), R, .A⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (h287) c288) h290) c291) h293⟩
+
+/-- seen 80 times: `011` entered in D, calls A>B A>B, leaves in D as `010` -/
+theorem cf44 (X0 X1 X2 : Tape) (k1 : Call X0 .A X1 .B) (k2 : Call X1 .A X2 .B) : Call (cons true (cons true (cons false (X0)))) .D (cons false (cons true (cons false (X2)))) .D := by
+  intro R
+  have h294 : steps 5 ⟨cons true (cons false (X0)), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (R)))), .A⟩ := rfl
+  obtain ⟨n296, c295⟩ := k1 (cons true (cons false (cons false (R))))
+  have h297 : steps 7 ⟨X1, cons true (cons false (cons false (R))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons false (cons true (R)))), .A⟩ := rfl
+  obtain ⟨n299, c298⟩ := k2 (cons true (cons false (cons true (R))))
+  have h300 : steps 3 ⟨X2, cons true (cons false (cons true (R))), .B⟩ = some ⟨cons false (cons true (cons false (X2))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (h294) c295) h297) c298) h300⟩
+
+/-- seen 79 times: `1101` entered in A, calls D>B C>E D>B C>D, leaves in A as `0011` -/
+theorem cf45 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) (k3 : Call X2 .D X3 .B) (k4 : Call X3 .C X4 .D) : Call (cons true (cons false (cons true (cons true (X0))))) .A (cons true (cons true (cons false (cons false (X4))))) .A := by
+  intro R
+  have h301 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n303, c302⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
+  have h304 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n306, c305⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h307 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n309, c308⟩ := k3 (cons false (cons true (cons true (cons false (R)))))
+  have h310 : steps 1 ⟨X3, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n312, c311⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
+  have h313 : steps 4 ⟨X4, cons false (cons true (cons true (cons false (R)))), .D⟩ = some ⟨cons true (cons true (cons false (cons false (X4)))), R, .A⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h301) c302) h304) c305) h307) c308) h310) c311) h313⟩
+
+/-- seen 79 times: `0011` entered in D, calls D>B C>D, leaves in D as `0010` -/
+theorem cf46 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .D) : Call (cons true (cons true (cons false (cons false (X0))))) .D (cons false (cons true (cons false (cons false (X2))))) .D := by
+  intro R
+  have h314 : steps 14 ⟨cons true (cons false (cons false (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
+  obtain ⟨n316, c315⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
+  have h317 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
+  obtain ⟨n319, c318⟩ := k2 (cons false (cons true (cons false (cons true (R)))))
+  have h320 : steps 4 ⟨X2, cons false (cons true (cons false (cons true (R)))), .D⟩ = some ⟨cons false (cons true (cons false (cons false (X2)))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (h314) c315) h317) c318) h320⟩
+
+/-- seen 79 times: `0101` entered in A, calls A>E D>B C>E D>B C>E, leaves in C as `1101` -/
+theorem cf47 (X0 X1 X2 X3 X4 X5 : Tape) (k1 : Call X0 .A X1 .E) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .E) (k4 : Call X3 .D X4 .B) (k5 : Call X4 .C X5 .E) : Call (cons true (cons false (cons true (cons false (X0))))) .A (cons true (cons false (cons true (cons true (X5))))) .C := by
+  intro R
+  have h321 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n323, c322⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
+  have h324 : steps 5 ⟨X1, cons true (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons false (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n326, c325⟩ := k2 (cons false (cons false (cons false (cons false (R)))))
+  have h327 : steps 1 ⟨X2, cons false (cons false (cons false (cons false (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons false (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n329, c328⟩ := k3 (cons false (cons false (cons false (cons false (R)))))
+  have h330 : steps 3 ⟨X3, cons false (cons false (cons false (cons false (R)))), .E⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n332, c331⟩ := k4 (cons false (cons true (cons false (cons false (R)))))
+  have h333 : steps 1 ⟨X4, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n335, c334⟩ := k5 (cons false (cons true (cons false (cons false (R)))))
+  have h336 : steps 8 ⟨X5, cons false (cons true (cons false (cons false (R)))), .E⟩ = some ⟨cons true (cons false (cons true (cons true (X5)))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h321) c322) h324) c325) h327) c328) h330) c331) h333) c334) h336⟩
+
+/-- seen 76 times: `1101` entered in A, calls D>B C>E D>B C>E D>B C>D, leaves in D as `1010` -/
+theorem cf48 (X0 X1 X2 X3 X4 X5 X6 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) (k3 : Call X2 .D X3 .B) (k4 : Call X3 .C X4 .E) (k5 : Call X4 .D X5 .B) (k6 : Call X5 .C X6 .D) : Call (cons true (cons false (cons true (cons true (X0))))) .A (cons false (cons true (cons false (cons true (X6))))) .D := by
+  intro R
+  have h337 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n339, c338⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
+  have h340 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n342, c341⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h343 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n345, c344⟩ := k3 (cons false (cons true (cons true (cons false (R)))))
+  have h346 : steps 1 ⟨X3, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n348, c347⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
+  have h349 : steps 7 ⟨X4, cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n351, c350⟩ := k5 (cons false (cons true (cons false (cons false (R)))))
+  have h352 : steps 1 ⟨X5, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n354, c353⟩ := k6 (cons false (cons true (cons false (cons false (R)))))
+  have h355 : steps 12 ⟨X6, cons false (cons true (cons false (cons false (R)))), .D⟩ = some ⟨cons false (cons true (cons false (cons true (X6)))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h337) c338) h340) c341) h343) c344) h346) c347) h349) c350) h352) c353) h355⟩
 
 /-- seen 61 times: `1101` entered in A, calls D>B C>D A>B, leaves in B as `0100` -/
-theorem cf41 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .D) (k3 : Call X2 .A X3 .B) : Call (cons true (cons false (cons true (cons true (X0))))) .A (cons false (cons false (cons true (cons false (X3))))) .B := by
+theorem cf49 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .D) (k3 : Call X2 .A X3 .B) : Call (cons true (cons false (cons true (cons true (X0))))) .A (cons false (cons false (cons true (cons false (X3))))) .B := by
   intro R
-  have h255 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n257, c256⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
-  have h258 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n260, c259⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h261 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n263, c262⟩ := k3 (cons true (cons false (cons true (cons false (R)))))
-  have h264 : steps 4 ⟨X3, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X3)))), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (h255) c256) h258) c259) h261) c262) h264⟩
+  have h356 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n358, c357⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
+  have h359 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n361, c360⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h362 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n364, c363⟩ := k3 (cons true (cons false (cons true (cons false (R)))))
+  have h365 : steps 4 ⟨X3, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X3)))), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (h356) c357) h359) c360) h362) c363) h365⟩
 
-/-- seen 25 times: `0110` entered in C, calls A>B A>B A>B, leaves in B as `0100` -/
-theorem cf42 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .A X1 .B) (k2 : Call X1 .A X2 .B) (k3 : Call X2 .A X3 .B) : Call (cons false (cons true (cons true (cons false (X0))))) .C (cons false (cons false (cons true (cons false (X3))))) .B := by
+/-- seen 20 times: `1101` entered in D, calls D>B C>E D>B C>E D>B C>E, leaves in C as `1101` -/
+theorem cf50 (X0 X1 X2 X3 X4 X5 X6 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) (k3 : Call X2 .D X3 .B) (k4 : Call X3 .C X4 .E) (k5 : Call X4 .D X5 .B) (k6 : Call X5 .C X6 .E) : Call (cons true (cons false (cons true (cons true (X0))))) .D (cons true (cons false (cons true (cons true (X6))))) .C := by
   intro R
-  have h265 : steps 6 ⟨cons true (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n267, c266⟩ := k1 (cons true (cons false (cons false (cons true (R)))))
-  have h268 : steps 7 ⟨X1, cons true (cons false (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons false (cons true (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n270, c269⟩ := k2 (cons true (cons false (cons true (cons true (R)))))
-  have h271 : steps 11 ⟨X2, cons true (cons false (cons true (cons true (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n273, c272⟩ := k3 (cons true (cons false (cons true (cons false (R)))))
-  have h274 : steps 4 ⟨X3, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X3)))), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (h265) c266) h268) c269) h271) c272) h274⟩
-
-/-- seen 21 times: `1010` entered in C, calls D>B C>B C>E, leaves in E as `1000` -/
-theorem cf43 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .B) (k3 : Call X2 .C X3 .E) : Call (cons false (cons true (cons false (cons true (X0))))) .C (cons false (cons false (cons false (cons true (X3))))) .E := by
-  intro R
-  have h275 : steps 6 ⟨cons true (cons false (cons true (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
-  obtain ⟨n277, c276⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
-  have h278 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
-  obtain ⟨n280, c279⟩ := k2 (cons false (cons true (cons false (cons true (R)))))
-  have h281 : steps 1 ⟨X2, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
-  obtain ⟨n283, c282⟩ := k3 (cons false (cons true (cons false (cons true (R)))))
-  have h284 : steps 4 ⟨X3, cons false (cons true (cons false (cons true (R)))), .E⟩ = some ⟨cons false (cons false (cons false (cons true (X3)))), R, .E⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (h275) c276) h278) c279) h281) c282) h284⟩
-
-/-- seen 19 times: `1101` entered in A, calls D>B C>E D>B C>E D>B C>E, leaves in C as `1101` -/
-theorem cf44 (X0 X1 X2 X3 X4 X5 X6 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) (k3 : Call X2 .D X3 .B) (k4 : Call X3 .C X4 .E) (k5 : Call X4 .D X5 .B) (k6 : Call X5 .C X6 .E) : Call (cons true (cons false (cons true (cons true (X0))))) .A (cons true (cons false (cons true (cons true (X6))))) .C := by
-  intro R
-  have h285 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n287, c286⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
-  have h288 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n290, c289⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h291 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n293, c292⟩ := k3 (cons false (cons true (cons true (cons false (R)))))
-  have h294 : steps 1 ⟨X3, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n296, c295⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
-  have h297 : steps 7 ⟨X4, cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n299, c298⟩ := k5 (cons false (cons true (cons false (cons false (R)))))
-  have h300 : steps 1 ⟨X5, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n302, c301⟩ := k6 (cons false (cons true (cons false (cons false (R)))))
-  have h303 : steps 8 ⟨X6, cons false (cons true (cons false (cons false (R)))), .E⟩ = some ⟨cons true (cons false (cons true (cons true (X6)))), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h285) c286) h288) c289) h291) c292) h294) c295) h297) c298) h300) c301) h303⟩
-
-/-- seen 16 times: `0` entered in C, calls A>C, leaves in D as `0` -/
-theorem cf45 (X0 X1 : Tape) (k1 : Call X0 .A X1 .C) : Call (cons false (X0)) .C (cons false (X1)) .D := by
-  intro R
-  have h304 : steps 1 ⟨X0, cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (R)), .A⟩ := rfl
-  obtain ⟨n306, c305⟩ := k1 (cons true (R))
-  have h307 : steps 1 ⟨X1, cons true (R), .C⟩ = some ⟨cons false (X1), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (h304) c305) h307⟩
-
-/-- seen 16 times: `0` entered in A, calls none, leaves in B as `1` -/
-theorem cf46 (X0 : Tape)  : Call (cons false (X0)) .A (cons true (X0)) .B := by
-  intro R
-  have h308 : steps 1 ⟨X0, cons false (R), .A⟩ = some ⟨cons true (X0), R, .B⟩ := rfl
-  exact ⟨_, h308⟩
+  have h366 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n368, c367⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
+  have h369 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n371, c370⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h372 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n374, c373⟩ := k3 (cons false (cons true (cons true (cons false (R)))))
+  have h375 : steps 1 ⟨X3, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n377, c376⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
+  have h378 : steps 7 ⟨X4, cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n380, c379⟩ := k5 (cons false (cons true (cons false (cons false (R)))))
+  have h381 : steps 1 ⟨X5, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n383, c382⟩ := k6 (cons false (cons true (cons false (cons false (R)))))
+  have h384 : steps 8 ⟨X6, cons false (cons true (cons false (cons false (R)))), .E⟩ = some ⟨cons true (cons false (cons true (cons true (X6)))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h366) c367) h369) c370) h372) c373) h375) c376) h378) c379) h381) c382) h384⟩
 
 /-- seen 15 times: `1010` entered in A, calls none, leaves in B as `1011` -/
-theorem cf47 (X0 : Tape)  : Call (cons false (cons true (cons false (cons true (X0))))) .A (cons true (cons true (cons false (cons true (X0))))) .B := by
+theorem cf51 (X0 : Tape)  : Call (cons false (cons true (cons false (cons true (X0))))) .A (cons true (cons true (cons false (cons true (X0))))) .B := by
   intro R
-  have h309 : steps 1 ⟨cons true (cons false (cons true (X0))), cons false (R), .A⟩ = some ⟨cons true (cons true (cons false (cons true (X0)))), R, .B⟩ := rfl
-  exact ⟨_, h309⟩
+  have h385 : steps 1 ⟨cons true (cons false (cons true (X0))), cons false (R), .A⟩ = some ⟨cons true (cons true (cons false (cons true (X0)))), R, .B⟩ := rfl
+  exact ⟨_, h385⟩
 
 /-- seen 12 times: `0011` entered in A, calls D>B C>D, leaves in D as `0010` -/
-theorem cf48 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .D) : Call (cons true (cons true (cons false (cons false (X0))))) .A (cons false (cons true (cons false (cons false (X2))))) .D := by
+theorem cf52 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .D) : Call (cons true (cons true (cons false (cons false (X0))))) .A (cons false (cons true (cons false (cons false (X2))))) .D := by
   intro R
-  have h310 : steps 14 ⟨cons true (cons false (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
-  obtain ⟨n312, c311⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
-  have h313 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
-  obtain ⟨n315, c314⟩ := k2 (cons false (cons true (cons false (cons true (R)))))
-  have h316 : steps 4 ⟨X2, cons false (cons true (cons false (cons true (R)))), .D⟩ = some ⟨cons false (cons true (cons false (cons false (X2)))), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (h310) c311) h313) c314) h316⟩
-
-/-- seen 12 times: `101` entered in A, calls D>C A>C A>C, leaves in C as `101` -/
-theorem cf49 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .C) (k3 : Call X2 .A X3 .C) : Call (cons true (cons false (cons true (X0)))) .A (cons true (cons false (cons true (X3)))) .C := by
-  intro R
-  have h317 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
-  obtain ⟨n319, c318⟩ := k1 (cons false (cons true (cons false (R))))
-  have h320 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (R)))), .A⟩ := rfl
-  obtain ⟨n322, c321⟩ := k2 (cons true (cons true (cons false (R))))
-  have h323 : steps 5 ⟨X2, cons true (cons true (cons false (R))), .C⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons false (R)))), .A⟩ := rfl
-  obtain ⟨n325, c324⟩ := k3 (cons true (cons false (cons false (R))))
-  have h326 : steps 7 ⟨X3, cons true (cons false (cons false (R))), .C⟩ = some ⟨cons true (cons false (cons true (X3))), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (h317) c318) h320) c321) h323) c324) h326⟩
+  have h386 : steps 14 ⟨cons true (cons false (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
+  obtain ⟨n388, c387⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
+  have h389 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
+  obtain ⟨n391, c390⟩ := k2 (cons false (cons true (cons false (cons true (R)))))
+  have h392 : steps 4 ⟨X2, cons false (cons true (cons false (cons true (R)))), .D⟩ = some ⟨cons false (cons true (cons false (cons false (X2)))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (h386) c387) h389) c390) h392⟩
 
 /-- seen 11 times: `1010` entered in C, calls D>C A>C A>C, leaves in D as `1010` -/
-theorem cf50 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .C) (k3 : Call X2 .A X3 .C) : Call (cons false (cons true (cons false (cons true (X0))))) .C (cons false (cons true (cons false (cons true (X3))))) .D := by
+theorem cf53 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .C) (k3 : Call X2 .A X3 .C) : Call (cons false (cons true (cons false (cons true (X0))))) .C (cons false (cons true (cons false (cons true (X3))))) .D := by
   intro R
-  have h327 : steps 6 ⟨cons true (cons false (cons true (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
-  obtain ⟨n329, c328⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
-  have h330 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n332, c331⟩ := k2 (cons true (cons true (cons false (cons true (R)))))
-  have h333 : steps 5 ⟨X2, cons true (cons true (cons false (cons true (R)))), .C⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n335, c334⟩ := k3 (cons true (cons false (cons false (cons true (R)))))
-  have h336 : steps 8 ⟨X3, cons true (cons false (cons false (cons true (R)))), .C⟩ = some ⟨cons false (cons true (cons false (cons true (X3)))), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (h327) c328) h330) c331) h333) c334) h336⟩
+  have h393 : steps 6 ⟨cons true (cons false (cons true (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
+  obtain ⟨n395, c394⟩ := k1 (cons false (cons true (cons false (cons true (R)))))
+  have h396 : steps 1 ⟨X1, cons false (cons true (cons false (cons true (R)))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n398, c397⟩ := k2 (cons true (cons true (cons false (cons true (R)))))
+  have h399 : steps 5 ⟨X2, cons true (cons true (cons false (cons true (R)))), .C⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n401, c400⟩ := k3 (cons true (cons false (cons false (cons true (R)))))
+  have h402 : steps 8 ⟨X3, cons true (cons false (cons false (cons true (R)))), .C⟩ = some ⟨cons false (cons true (cons false (cons true (X3)))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (h393) c394) h396) c397) h399) c400) h402⟩
 
-/-- seen 10 times: `011` entered in A, calls A>B A>B, leaves in D as `010` -/
-theorem cf51 (X0 X1 X2 : Tape) (k1 : Call X0 .A X1 .B) (k2 : Call X1 .A X2 .B) : Call (cons true (cons true (cons false (X0)))) .A (cons false (cons true (cons false (X2)))) .D := by
+/-- seen 11 times: `011` entered in A, calls A>B A>B, leaves in D as `010` -/
+theorem cf54 (X0 X1 X2 : Tape) (k1 : Call X0 .A X1 .B) (k2 : Call X1 .A X2 .B) : Call (cons true (cons true (cons false (X0)))) .A (cons false (cons true (cons false (X2)))) .D := by
   intro R
-  have h337 : steps 5 ⟨cons true (cons false (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (R)))), .A⟩ := rfl
-  obtain ⟨n339, c338⟩ := k1 (cons true (cons false (cons false (R))))
-  have h340 : steps 7 ⟨X1, cons true (cons false (cons false (R))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons false (cons true (R)))), .A⟩ := rfl
-  obtain ⟨n342, c341⟩ := k2 (cons true (cons false (cons true (R))))
-  have h343 : steps 3 ⟨X2, cons true (cons false (cons true (R))), .B⟩ = some ⟨cons false (cons true (cons false (X2))), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (h337) c338) h340) c341) h343⟩
-
-/-- seen 5 times: `101` entered in D, calls D>C A>C A>C, leaves in C as `101` -/
-theorem cf52 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .C) (k3 : Call X2 .A X3 .C) : Call (cons true (cons false (cons true (X0)))) .D (cons true (cons false (cons true (X3)))) .C := by
-  intro R
-  have h344 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
-  obtain ⟨n346, c345⟩ := k1 (cons false (cons true (cons false (R))))
-  have h347 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (R)))), .A⟩ := rfl
-  obtain ⟨n349, c348⟩ := k2 (cons true (cons true (cons false (R))))
-  have h350 : steps 5 ⟨X2, cons true (cons true (cons false (R))), .C⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons false (R)))), .A⟩ := rfl
-  obtain ⟨n352, c351⟩ := k3 (cons true (cons false (cons false (R))))
-  have h353 : steps 7 ⟨X3, cons true (cons false (cons false (R))), .C⟩ = some ⟨cons true (cons false (cons true (X3))), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (h344) c345) h347) c348) h350) c351) h353⟩
+  have h403 : steps 5 ⟨cons true (cons false (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (R)))), .A⟩ := rfl
+  obtain ⟨n405, c404⟩ := k1 (cons true (cons false (cons false (R))))
+  have h406 : steps 7 ⟨X1, cons true (cons false (cons false (R))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons false (cons true (R)))), .A⟩ := rfl
+  obtain ⟨n408, c407⟩ := k2 (cons true (cons false (cons true (R))))
+  have h409 : steps 3 ⟨X2, cons true (cons false (cons true (R))), .B⟩ = some ⟨cons false (cons true (cons false (X2))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (h403) c404) h406) c407) h409⟩
 
 /-- seen 3 times: `0101` entered in D, calls A>A D>D A>B, leaves in B as `0100` -/
-theorem cf53 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .A X1 .A) (k2 : Call X1 .D X2 .D) (k3 : Call X2 .A X3 .B) : Call (cons true (cons false (cons true (cons false (X0))))) .D (cons false (cons false (cons true (cons false (X3))))) .B := by
+theorem cf55 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .A X1 .A) (k2 : Call X1 .D X2 .D) (k3 : Call X2 .A X3 .B) : Call (cons true (cons false (cons true (cons false (X0))))) .D (cons false (cons false (cons true (cons false (X3))))) .B := by
   intro R
-  have h354 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n356, c355⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
-  have h357 : steps 1 ⟨X1, cons true (cons false (cons true (cons false (R)))), .A⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n359, c358⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h360 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n362, c361⟩ := k3 (cons true (cons false (cons true (cons false (R)))))
-  have h363 : steps 4 ⟨X3, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X3)))), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (h354) c355) h357) c358) h360) c361) h363⟩
+  have h410 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n412, c411⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
+  have h413 : steps 1 ⟨X1, cons true (cons false (cons true (cons false (R)))), .A⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n415, c414⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h416 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n418, c417⟩ := k3 (cons true (cons false (cons true (cons false (R)))))
+  have h419 : steps 4 ⟨X3, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X3)))), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (h410) c411) h413) c414) h416) c417) h419⟩
 
 /-- seen 3 times: `0101` entered in D, calls A>D D>B C>D A>B, leaves in B as `0100` -/
-theorem cf54 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .A X1 .D) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .D) (k4 : Call X3 .A X4 .B) : Call (cons true (cons false (cons true (cons false (X0))))) .D (cons false (cons false (cons true (cons false (X4))))) .B := by
+theorem cf56 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .A X1 .D) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .D) (k4 : Call X3 .A X4 .B) : Call (cons true (cons false (cons true (cons false (X0))))) .D (cons false (cons false (cons true (cons false (X4))))) .B := by
   intro R
-  have h364 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n366, c365⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
-  have h367 : steps 1 ⟨X1, cons true (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n369, c368⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h370 : steps 1 ⟨X2, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n372, c371⟩ := k3 (cons false (cons false (cons true (cons false (R)))))
-  have h373 : steps 3 ⟨X3, cons false (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n375, c374⟩ := k4 (cons true (cons false (cons true (cons false (R)))))
-  have h376 : steps 4 ⟨X4, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X4)))), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h364) c365) h367) c368) h370) c371) h373) c374) h376⟩
-
-/-- seen 2 times: `1101` entered in D, calls D>B C>E D>B C>E D>B C>E, leaves in C as `1101` -/
-theorem cf55 (X0 X1 X2 X3 X4 X5 X6 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) (k3 : Call X2 .D X3 .B) (k4 : Call X3 .C X4 .E) (k5 : Call X4 .D X5 .B) (k6 : Call X5 .C X6 .E) : Call (cons true (cons false (cons true (cons true (X0))))) .D (cons true (cons false (cons true (cons true (X6))))) .C := by
-  intro R
-  have h377 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n379, c378⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
-  have h380 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n382, c381⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h383 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n385, c384⟩ := k3 (cons false (cons true (cons true (cons false (R)))))
-  have h386 : steps 1 ⟨X3, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n388, c387⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
-  have h389 : steps 7 ⟨X4, cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n391, c390⟩ := k5 (cons false (cons true (cons false (cons false (R)))))
-  have h392 : steps 1 ⟨X5, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n394, c393⟩ := k6 (cons false (cons true (cons false (cons false (R)))))
-  have h395 : steps 8 ⟨X6, cons false (cons true (cons false (cons false (R)))), .E⟩ = some ⟨cons true (cons false (cons true (cons true (X6)))), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h377) c378) h380) c381) h383) c384) h386) c387) h389) c390) h392) c393) h395⟩
+  have h420 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n422, c421⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
+  have h423 : steps 1 ⟨X1, cons true (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n425, c424⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h426 : steps 1 ⟨X2, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n428, c427⟩ := k3 (cons false (cons false (cons true (cons false (R)))))
+  have h429 : steps 3 ⟨X3, cons false (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n431, c430⟩ := k4 (cons true (cons false (cons true (cons false (R)))))
+  have h432 : steps 4 ⟨X4, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X4)))), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h420) c421) h423) c424) h426) c427) h429) c430) h432⟩
 
 /-- seen 2 times: `101` entered in A, calls D>C A>A D>D, leaves in C as `001` -/
-theorem cf56 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .A) (k3 : Call X2 .D X3 .D) : Call (cons true (cons false (cons true (X0)))) .A (cons true (cons false (cons false (X3)))) .C := by
+theorem cf57 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .A) (k3 : Call X2 .D X3 .D) : Call (cons true (cons false (cons true (X0)))) .A (cons true (cons false (cons false (X3)))) .C := by
   intro R
-  have h396 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
-  obtain ⟨n398, c397⟩ := k1 (cons false (cons true (cons false (R))))
-  have h399 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (R)))), .A⟩ := rfl
-  obtain ⟨n401, c400⟩ := k2 (cons true (cons true (cons false (R))))
-  have h402 : steps 1 ⟨X2, cons true (cons true (cons false (R))), .A⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
-  obtain ⟨n404, c403⟩ := k3 (cons false (cons true (cons false (R))))
-  have h405 : steps 3 ⟨X3, cons false (cons true (cons false (R))), .D⟩ = some ⟨cons true (cons false (cons false (X3))), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (h396) c397) h399) c400) h402) c403) h405⟩
+  have h433 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
+  obtain ⟨n435, c434⟩ := k1 (cons false (cons true (cons false (R))))
+  have h436 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (R)))), .A⟩ := rfl
+  obtain ⟨n438, c437⟩ := k2 (cons true (cons true (cons false (R))))
+  have h439 : steps 1 ⟨X2, cons true (cons true (cons false (R))), .A⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
+  obtain ⟨n441, c440⟩ := k3 (cons false (cons true (cons false (R))))
+  have h442 : steps 3 ⟨X3, cons false (cons true (cons false (R))), .D⟩ = some ⟨cons true (cons false (cons false (X3))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (h433) c434) h436) c437) h439) c440) h442⟩
 
 /-- seen 2 times: `1011` entered in A, calls D>B C>D, leaves in D as `1010` -/
-theorem cf57 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .D) : Call (cons true (cons true (cons false (cons true (X0))))) .A (cons false (cons true (cons false (cons true (X2))))) .D := by
+theorem cf58 (X0 X1 X2 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .D) : Call (cons true (cons true (cons false (cons true (X0))))) .A (cons false (cons true (cons false (cons true (X2))))) .D := by
   intro R
-  have h406 : steps 6 ⟨cons true (cons false (cons true (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n408, c407⟩ := k1 (cons false (cons true (cons false (cons false (R)))))
-  have h409 : steps 1 ⟨X1, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n411, c410⟩ := k2 (cons false (cons true (cons false (cons false (R)))))
-  have h412 : steps 12 ⟨X2, cons false (cons true (cons false (cons false (R)))), .D⟩ = some ⟨cons false (cons true (cons false (cons true (X2)))), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (h406) c407) h409) c410) h412⟩
+  have h443 : steps 6 ⟨cons true (cons false (cons true (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n445, c444⟩ := k1 (cons false (cons true (cons false (cons false (R)))))
+  have h446 : steps 1 ⟨X1, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n448, c447⟩ := k2 (cons false (cons true (cons false (cons false (R)))))
+  have h449 : steps 12 ⟨X2, cons false (cons true (cons false (cons false (R)))), .D⟩ = some ⟨cons false (cons true (cons false (cons true (X2)))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (h443) c444) h446) c447) h449⟩
 
 /-- seen 2 times: `1` entered in A, calls D>C A>A D>D, leaves in B as `0` -/
-theorem cf58 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .A) (k3 : Call X2 .D X3 .D) : Call (cons true (X0)) .A (cons false (X3)) .B := by
+theorem cf59 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .A) (k3 : Call X2 .D X3 .D) : Call (cons true (X0)) .A (cons false (X3)) .B := by
   intro R
-  have h413 : steps 1 ⟨X0, cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (R)), .D⟩ := rfl
-  obtain ⟨n415, c414⟩ := k1 (cons false (R))
-  have h416 : steps 1 ⟨X1, cons false (R), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (R)), .A⟩ := rfl
-  obtain ⟨n418, c417⟩ := k2 (cons true (R))
-  have h419 : steps 1 ⟨X2, cons true (R), .A⟩ = some ⟨tail X2, cons (X2 0) (cons false (R)), .D⟩ := rfl
-  obtain ⟨n421, c420⟩ := k3 (cons false (R))
-  have h422 : steps 1 ⟨X3, cons false (R), .D⟩ = some ⟨cons false (X3), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (h413) c414) h416) c417) h419) c420) h422⟩
+  have h450 : steps 1 ⟨X0, cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (R)), .D⟩ := rfl
+  obtain ⟨n452, c451⟩ := k1 (cons false (R))
+  have h453 : steps 1 ⟨X1, cons false (R), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (R)), .A⟩ := rfl
+  obtain ⟨n455, c454⟩ := k2 (cons true (R))
+  have h456 : steps 1 ⟨X2, cons true (R), .A⟩ = some ⟨tail X2, cons (X2 0) (cons false (R)), .D⟩ := rfl
+  obtain ⟨n458, c457⟩ := k3 (cons false (R))
+  have h459 : steps 1 ⟨X3, cons false (R), .D⟩ = some ⟨cons false (X3), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (h450) c451) h453) c454) h456) c457) h459⟩
 
 /-- seen 2 times: `0110` entered in C, calls A>E, leaves in E as `1110` -/
-theorem cf59 (X0 X1 : Tape) (k1 : Call X0 .A X1 .E) : Call (cons false (cons true (cons true (cons false (X0))))) .C (cons false (cons true (cons true (cons true (X1))))) .E := by
+theorem cf60 (X0 X1 : Tape) (k1 : Call X0 .A X1 .E) : Call (cons false (cons true (cons true (cons false (X0))))) .C (cons false (cons true (cons true (cons true (X1))))) .E := by
   intro R
-  have h423 : steps 6 ⟨cons true (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n425, c424⟩ := k1 (cons true (cons false (cons false (cons true (R)))))
-  have h426 : steps 4 ⟨X1, cons true (cons false (cons false (cons true (R)))), .E⟩ = some ⟨cons false (cons true (cons true (cons true (X1)))), R, .E⟩ := rfl
-  exact ⟨_, sx (sx (h423) c424) h426⟩
+  have h460 : steps 6 ⟨cons true (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n462, c461⟩ := k1 (cons true (cons false (cons false (cons true (R)))))
+  have h463 : steps 4 ⟨X1, cons true (cons false (cons false (cons true (R)))), .E⟩ = some ⟨cons false (cons true (cons true (cons true (X1)))), R, .E⟩ := rfl
+  exact ⟨_, sx (sx (h460) c461) h463⟩
 
 /-- seen 2 times: `0` entered in C, calls A>D D>B C>D, leaves in B as `0` -/
-theorem cf60 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .A X1 .D) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .D) : Call (cons false (X0)) .C (cons false (X3)) .B := by
+theorem cf61 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .A X1 .D) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .D) : Call (cons false (X0)) .C (cons false (X3)) .B := by
   intro R
-  have h427 : steps 1 ⟨X0, cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (R)), .A⟩ := rfl
-  obtain ⟨n429, c428⟩ := k1 (cons true (R))
-  have h430 : steps 1 ⟨X1, cons true (R), .D⟩ = some ⟨tail X1, cons (X1 0) (cons false (R)), .D⟩ := rfl
-  obtain ⟨n432, c431⟩ := k2 (cons false (R))
-  have h433 : steps 1 ⟨X2, cons false (R), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (R)), .C⟩ := rfl
-  obtain ⟨n435, c434⟩ := k3 (cons false (R))
-  have h436 : steps 1 ⟨X3, cons false (R), .D⟩ = some ⟨cons false (X3), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (h427) c428) h430) c431) h433) c434) h436⟩
+  have h464 : steps 1 ⟨X0, cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (R)), .A⟩ := rfl
+  obtain ⟨n466, c465⟩ := k1 (cons true (R))
+  have h467 : steps 1 ⟨X1, cons true (R), .D⟩ = some ⟨tail X1, cons (X1 0) (cons false (R)), .D⟩ := rfl
+  obtain ⟨n469, c468⟩ := k2 (cons false (R))
+  have h470 : steps 1 ⟨X2, cons false (R), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (R)), .C⟩ := rfl
+  obtain ⟨n472, c471⟩ := k3 (cons false (R))
+  have h473 : steps 1 ⟨X3, cons false (R), .D⟩ = some ⟨cons false (X3), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (h464) c465) h467) c468) h470) c471) h473⟩
+
+/-- seen 2 times: `100` entered in A, calls none, leaves in B as `101` -/
+theorem cf62 (X0 : Tape)  : Call (cons false (cons false (cons true (X0)))) .A (cons true (cons false (cons true (X0)))) .B := by
+  intro R
+  have h474 : steps 1 ⟨cons false (cons true (X0)), cons false (R), .A⟩ = some ⟨cons true (cons false (cons true (X0))), R, .B⟩ := rfl
+  exact ⟨_, h474⟩
 
 /-- seen 1 times: `0110` entered in C, calls A>D D>B C>D A>B A>D D>B C>D A>B A>D D>B C>E D>B C>E D>B C>E, leaves in C as `1101` -/
-theorem cf61 (X0 X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 : Tape) (k1 : Call X0 .A X1 .D) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .D) (k4 : Call X3 .A X4 .B) (k5 : Call X4 .A X5 .D) (k6 : Call X5 .D X6 .B) (k7 : Call X6 .C X7 .D) (k8 : Call X7 .A X8 .B) (k9 : Call X8 .A X9 .D) (k10 : Call X9 .D X10 .B) (k11 : Call X10 .C X11 .E) (k12 : Call X11 .D X12 .B) (k13 : Call X12 .C X13 .E) (k14 : Call X13 .D X14 .B) (k15 : Call X14 .C X15 .E) : Call (cons false (cons true (cons true (cons false (X0))))) .C (cons true (cons false (cons true (cons true (X15))))) .C := by
+theorem cf63 (X0 X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 : Tape) (k1 : Call X0 .A X1 .D) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .D) (k4 : Call X3 .A X4 .B) (k5 : Call X4 .A X5 .D) (k6 : Call X5 .D X6 .B) (k7 : Call X6 .C X7 .D) (k8 : Call X7 .A X8 .B) (k9 : Call X8 .A X9 .D) (k10 : Call X9 .D X10 .B) (k11 : Call X10 .C X11 .E) (k12 : Call X11 .D X12 .B) (k13 : Call X12 .C X13 .E) (k14 : Call X13 .D X14 .B) (k15 : Call X14 .C X15 .E) : Call (cons false (cons true (cons true (cons false (X0))))) .C (cons true (cons false (cons true (cons true (X15))))) .C := by
   intro R
-  have h437 : steps 6 ⟨cons true (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n439, c438⟩ := k1 (cons true (cons false (cons false (cons true (R)))))
-  have h440 : steps 1 ⟨X1, cons true (cons false (cons false (cons true (R)))), .D⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons false (cons true (R))))), .D⟩ := rfl
-  obtain ⟨n442, c441⟩ := k2 (cons false (cons false (cons false (cons true (R)))))
-  have h443 : steps 1 ⟨X2, cons false (cons false (cons false (cons true (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons false (cons true (R))))), .C⟩ := rfl
-  obtain ⟨n445, c444⟩ := k3 (cons false (cons false (cons false (cons true (R)))))
-  have h446 : steps 3 ⟨X3, cons false (cons false (cons false (cons true (R)))), .D⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n448, c447⟩ := k4 (cons true (cons false (cons false (cons true (R)))))
-  have h449 : steps 7 ⟨X4, cons true (cons false (cons false (cons true (R)))), .B⟩ = some ⟨tail X4, cons (X4 0) (cons true (cons false (cons true (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n451, c450⟩ := k5 (cons true (cons false (cons true (cons true (R)))))
-  have h452 : steps 1 ⟨X5, cons true (cons false (cons true (cons true (R)))), .D⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons false (cons true (cons true (R))))), .D⟩ := rfl
-  obtain ⟨n454, c453⟩ := k6 (cons false (cons false (cons true (cons true (R)))))
-  have h455 : steps 1 ⟨X6, cons false (cons false (cons true (cons true (R)))), .B⟩ = some ⟨tail X6, cons (X6 0) (cons false (cons false (cons true (cons true (R))))), .C⟩ := rfl
-  obtain ⟨n457, c456⟩ := k7 (cons false (cons false (cons true (cons true (R)))))
-  have h458 : steps 3 ⟨X7, cons false (cons false (cons true (cons true (R)))), .D⟩ = some ⟨tail X7, cons (X7 0) (cons true (cons false (cons true (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n460, c459⟩ := k8 (cons true (cons false (cons true (cons true (R)))))
-  have h461 : steps 11 ⟨X8, cons true (cons false (cons true (cons true (R)))), .B⟩ = some ⟨tail X8, cons (X8 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n463, c462⟩ := k9 (cons true (cons false (cons true (cons false (R)))))
-  have h464 : steps 1 ⟨X9, cons true (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X9, cons (X9 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n466, c465⟩ := k10 (cons false (cons false (cons true (cons false (R)))))
-  have h467 : steps 1 ⟨X10, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X10, cons (X10 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n469, c468⟩ := k11 (cons false (cons false (cons true (cons false (R)))))
-  have h470 : steps 3 ⟨X11, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X11, cons (X11 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n472, c471⟩ := k12 (cons false (cons true (cons true (cons false (R)))))
-  have h473 : steps 1 ⟨X12, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X12, cons (X12 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n475, c474⟩ := k13 (cons false (cons true (cons true (cons false (R)))))
-  have h476 : steps 7 ⟨X13, cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨tail X13, cons (X13 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n478, c477⟩ := k14 (cons false (cons true (cons false (cons false (R)))))
-  have h479 : steps 1 ⟨X14, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X14, cons (X14 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n481, c480⟩ := k15 (cons false (cons true (cons false (cons false (R)))))
-  have h482 : steps 8 ⟨X15, cons false (cons true (cons false (cons false (R)))), .E⟩ = some ⟨cons true (cons false (cons true (cons true (X15)))), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h437) c438) h440) c441) h443) c444) h446) c447) h449) c450) h452) c453) h455) c456) h458) c459) h461) c462) h464) c465) h467) c468) h470) c471) h473) c474) h476) c477) h479) c480) h482⟩
+  have h475 : steps 6 ⟨cons true (cons true (cons false (X0))), cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n477, c476⟩ := k1 (cons true (cons false (cons false (cons true (R)))))
+  have h478 : steps 1 ⟨X1, cons true (cons false (cons false (cons true (R)))), .D⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons false (cons true (R))))), .D⟩ := rfl
+  obtain ⟨n480, c479⟩ := k2 (cons false (cons false (cons false (cons true (R)))))
+  have h481 : steps 1 ⟨X2, cons false (cons false (cons false (cons true (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons false (cons true (R))))), .C⟩ := rfl
+  obtain ⟨n483, c482⟩ := k3 (cons false (cons false (cons false (cons true (R)))))
+  have h484 : steps 3 ⟨X3, cons false (cons false (cons false (cons true (R)))), .D⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n486, c485⟩ := k4 (cons true (cons false (cons false (cons true (R)))))
+  have h487 : steps 7 ⟨X4, cons true (cons false (cons false (cons true (R)))), .B⟩ = some ⟨tail X4, cons (X4 0) (cons true (cons false (cons true (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n489, c488⟩ := k5 (cons true (cons false (cons true (cons true (R)))))
+  have h490 : steps 1 ⟨X5, cons true (cons false (cons true (cons true (R)))), .D⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons false (cons true (cons true (R))))), .D⟩ := rfl
+  obtain ⟨n492, c491⟩ := k6 (cons false (cons false (cons true (cons true (R)))))
+  have h493 : steps 1 ⟨X6, cons false (cons false (cons true (cons true (R)))), .B⟩ = some ⟨tail X6, cons (X6 0) (cons false (cons false (cons true (cons true (R))))), .C⟩ := rfl
+  obtain ⟨n495, c494⟩ := k7 (cons false (cons false (cons true (cons true (R)))))
+  have h496 : steps 3 ⟨X7, cons false (cons false (cons true (cons true (R)))), .D⟩ = some ⟨tail X7, cons (X7 0) (cons true (cons false (cons true (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n498, c497⟩ := k8 (cons true (cons false (cons true (cons true (R)))))
+  have h499 : steps 11 ⟨X8, cons true (cons false (cons true (cons true (R)))), .B⟩ = some ⟨tail X8, cons (X8 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n501, c500⟩ := k9 (cons true (cons false (cons true (cons false (R)))))
+  have h502 : steps 1 ⟨X9, cons true (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X9, cons (X9 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n504, c503⟩ := k10 (cons false (cons false (cons true (cons false (R)))))
+  have h505 : steps 1 ⟨X10, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X10, cons (X10 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n507, c506⟩ := k11 (cons false (cons false (cons true (cons false (R)))))
+  have h508 : steps 3 ⟨X11, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X11, cons (X11 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n510, c509⟩ := k12 (cons false (cons true (cons true (cons false (R)))))
+  have h511 : steps 1 ⟨X12, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X12, cons (X12 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n513, c512⟩ := k13 (cons false (cons true (cons true (cons false (R)))))
+  have h514 : steps 7 ⟨X13, cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨tail X13, cons (X13 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n516, c515⟩ := k14 (cons false (cons true (cons false (cons false (R)))))
+  have h517 : steps 1 ⟨X14, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X14, cons (X14 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n519, c518⟩ := k15 (cons false (cons true (cons false (cons false (R)))))
+  have h520 : steps 8 ⟨X15, cons false (cons true (cons false (cons false (R)))), .E⟩ = some ⟨cons true (cons false (cons true (cons true (X15)))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h475) c476) h478) c479) h481) c482) h484) c485) h487) c488) h490) c491) h493) c494) h496) c497) h499) c500) h502) c503) h505) c506) h508) c509) h511) c512) h514) c515) h517) c518) h520⟩
 
 /-- seen 1 times: `001` entered in A, calls none, leaves in C as `101` -/
-theorem cf62 (X0 : Tape)  : Call (cons true (cons false (cons false (X0)))) .A (cons true (cons false (cons true (X0)))) .C := by
+theorem cf64 (X0 : Tape)  : Call (cons true (cons false (cons false (X0)))) .A (cons true (cons false (cons true (X0)))) .C := by
   intro R
-  have h483 : steps 7 ⟨cons false (cons false (X0)), cons true (R), .A⟩ = some ⟨cons true (cons false (cons true (X0))), R, .C⟩ := rfl
-  exact ⟨_, h483⟩
+  have h521 : steps 7 ⟨cons false (cons false (X0)), cons true (R), .A⟩ = some ⟨cons true (cons false (cons true (X0))), R, .C⟩ := rfl
+  exact ⟨_, h521⟩
 
 /-- seen 1 times: `1` entered in A, calls D>C A>D D>B C>D, leaves in B as `0` -/
-theorem cf63 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .D) (k3 : Call X2 .D X3 .B) (k4 : Call X3 .C X4 .D) : Call (cons true (X0)) .A (cons false (X4)) .B := by
+theorem cf65 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .D) (k3 : Call X2 .D X3 .B) (k4 : Call X3 .C X4 .D) : Call (cons true (X0)) .A (cons false (X4)) .B := by
   intro R
-  have h484 : steps 1 ⟨X0, cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (R)), .D⟩ := rfl
-  obtain ⟨n486, c485⟩ := k1 (cons false (R))
-  have h487 : steps 1 ⟨X1, cons false (R), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (R)), .A⟩ := rfl
-  obtain ⟨n489, c488⟩ := k2 (cons true (R))
-  have h490 : steps 1 ⟨X2, cons true (R), .D⟩ = some ⟨tail X2, cons (X2 0) (cons false (R)), .D⟩ := rfl
-  obtain ⟨n492, c491⟩ := k3 (cons false (R))
-  have h493 : steps 1 ⟨X3, cons false (R), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (R)), .C⟩ := rfl
-  obtain ⟨n495, c494⟩ := k4 (cons false (R))
-  have h496 : steps 1 ⟨X4, cons false (R), .D⟩ = some ⟨cons false (X4), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h484) c485) h487) c488) h490) c491) h493) c494) h496⟩
+  have h522 : steps 1 ⟨X0, cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (R)), .D⟩ := rfl
+  obtain ⟨n524, c523⟩ := k1 (cons false (R))
+  have h525 : steps 1 ⟨X1, cons false (R), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (R)), .A⟩ := rfl
+  obtain ⟨n527, c526⟩ := k2 (cons true (R))
+  have h528 : steps 1 ⟨X2, cons true (R), .D⟩ = some ⟨tail X2, cons (X2 0) (cons false (R)), .D⟩ := rfl
+  obtain ⟨n530, c529⟩ := k3 (cons false (R))
+  have h531 : steps 1 ⟨X3, cons false (R), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (R)), .C⟩ := rfl
+  obtain ⟨n533, c532⟩ := k4 (cons false (R))
+  have h534 : steps 1 ⟨X4, cons false (R), .D⟩ = some ⟨cons false (X4), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h522) c523) h525) c526) h528) c529) h531) c532) h534⟩
 
 /-- seen 1 times: `1101` entered in A, calls D>B C>B C>E D>B C>F D>C A>C, leaves in C as `0001` -/
-theorem cf64 (X0 X1 X2 X3 X4 X5 X6 X7 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .B) (k3 : Call X2 .C X3 .E) (k4 : Call X3 .D X4 .B) (k5 : Call X4 .C X5 .F) (k6 : Call X5 .D X6 .C) (k7 : Call X6 .A X7 .C) : Call (cons true (cons false (cons true (cons true (X0))))) .A (cons true (cons false (cons false (cons false (X7))))) .C := by
+theorem cf66 (X0 X1 X2 X3 X4 X5 X6 X7 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .B) (k3 : Call X2 .C X3 .E) (k4 : Call X3 .D X4 .B) (k5 : Call X4 .C X5 .F) (k6 : Call X5 .D X6 .C) (k7 : Call X6 .A X7 .C) : Call (cons true (cons false (cons true (cons true (X0))))) .A (cons true (cons false (cons false (cons false (X7))))) .C := by
   intro R
-  have h497 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n499, c498⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
-  have h500 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n502, c501⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h503 : steps 1 ⟨X2, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n505, c504⟩ := k3 (cons false (cons false (cons true (cons false (R)))))
-  have h506 : steps 3 ⟨X3, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n508, c507⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
-  have h509 : steps 1 ⟨X4, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n511, c510⟩ := k5 (cons false (cons true (cons true (cons false (R)))))
-  have h512 : steps 3 ⟨X5, cons false (cons true (cons true (cons false (R)))), .F⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n514, c513⟩ := k6 (cons false (cons false (cons true (cons false (R)))))
-  have h515 : steps 1 ⟨X6, cons false (cons false (cons true (cons false (R)))), .C⟩ = some ⟨tail X6, cons (X6 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n517, c516⟩ := k7 (cons true (cons false (cons true (cons false (R)))))
-  have h518 : steps 4 ⟨X7, cons true (cons false (cons true (cons false (R)))), .C⟩ = some ⟨cons true (cons false (cons false (cons false (X7)))), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h497) c498) h500) c501) h503) c504) h506) c507) h509) c510) h512) c513) h515) c516) h518⟩
+  have h535 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n537, c536⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
+  have h538 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n540, c539⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h541 : steps 1 ⟨X2, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n543, c542⟩ := k3 (cons false (cons false (cons true (cons false (R)))))
+  have h544 : steps 3 ⟨X3, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n546, c545⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
+  have h547 : steps 1 ⟨X4, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n549, c548⟩ := k5 (cons false (cons true (cons true (cons false (R)))))
+  have h550 : steps 3 ⟨X5, cons false (cons true (cons true (cons false (R)))), .F⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n552, c551⟩ := k6 (cons false (cons false (cons true (cons false (R)))))
+  have h553 : steps 1 ⟨X6, cons false (cons false (cons true (cons false (R)))), .C⟩ = some ⟨tail X6, cons (X6 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n555, c554⟩ := k7 (cons true (cons false (cons true (cons false (R)))))
+  have h556 : steps 4 ⟨X7, cons true (cons false (cons true (cons false (R)))), .C⟩ = some ⟨cons true (cons false (cons false (cons false (X7)))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h535) c536) h538) c539) h541) c542) h544) c545) h547) c548) h550) c551) h553) c554) h556⟩
 
 /-- seen 1 times: `1101` entered in D, calls D>B C>D A>B, leaves in B as `0100` -/
-theorem cf65 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .D) (k3 : Call X2 .A X3 .B) : Call (cons true (cons false (cons true (cons true (X0))))) .D (cons false (cons false (cons true (cons false (X3))))) .B := by
+theorem cf67 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .D) (k3 : Call X2 .A X3 .B) : Call (cons true (cons false (cons true (cons true (X0))))) .D (cons false (cons false (cons true (cons false (X3))))) .B := by
   intro R
-  have h519 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n521, c520⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
-  have h522 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n524, c523⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h525 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n527, c526⟩ := k3 (cons true (cons false (cons true (cons false (R)))))
-  have h528 : steps 4 ⟨X3, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X3)))), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (h519) c520) h522) c523) h525) c526) h528⟩
+  have h557 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n559, c558⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
+  have h560 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n562, c561⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h563 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n565, c564⟩ := k3 (cons true (cons false (cons true (cons false (R)))))
+  have h566 : steps 4 ⟨X3, cons true (cons false (cons true (cons false (R)))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (X3)))), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (h557) c558) h560) c561) h563) c564) h566⟩
 
 /-- seen 1 times: `1101` entered in D, calls D>B C>E D>B C>D, leaves in A as `0011` -/
-theorem cf66 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) (k3 : Call X2 .D X3 .B) (k4 : Call X3 .C X4 .D) : Call (cons true (cons false (cons true (cons true (X0))))) .D (cons true (cons true (cons false (cons false (X4))))) .A := by
+theorem cf68 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .E) (k3 : Call X2 .D X3 .B) (k4 : Call X3 .C X4 .D) : Call (cons true (cons false (cons true (cons true (X0))))) .D (cons true (cons true (cons false (cons false (X4))))) .A := by
   intro R
-  have h529 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n531, c530⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
-  have h532 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n534, c533⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h535 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n537, c536⟩ := k3 (cons false (cons true (cons true (cons false (R)))))
-  have h538 : steps 1 ⟨X3, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n540, c539⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
-  have h541 : steps 4 ⟨X4, cons false (cons true (cons true (cons false (R)))), .D⟩ = some ⟨cons true (cons true (cons false (cons false (X4)))), R, .A⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h529) c530) h532) c533) h535) c536) h538) c539) h541⟩
+  have h567 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n569, c568⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
+  have h570 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n572, c571⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h573 : steps 3 ⟨X2, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n575, c574⟩ := k3 (cons false (cons true (cons true (cons false (R)))))
+  have h576 : steps 1 ⟨X3, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n578, c577⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
+  have h579 : steps 4 ⟨X4, cons false (cons true (cons true (cons false (R)))), .D⟩ = some ⟨cons true (cons true (cons false (cons false (X4)))), R, .A⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h567) c568) h570) c571) h573) c574) h576) c577) h579⟩
 
 /-- seen 1 times: `101` entered in A, calls D>A, leaves in C as `101` -/
-theorem cf67 (X0 X1 : Tape) (k1 : Call X0 .D X1 .A) : Call (cons true (cons false (cons true (X0)))) .A (cons true (cons false (cons true (X1)))) .C := by
+theorem cf69 (X0 X1 : Tape) (k1 : Call X0 .D X1 .A) : Call (cons true (cons false (cons true (X0)))) .A (cons true (cons false (cons true (X1)))) .C := by
   intro R
-  have h542 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
-  obtain ⟨n544, c543⟩ := k1 (cons false (cons true (cons false (R))))
-  have h545 : steps 3 ⟨X1, cons false (cons true (cons false (R))), .A⟩ = some ⟨cons true (cons false (cons true (X1))), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (h542) c543) h545⟩
+  have h580 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
+  obtain ⟨n582, c581⟩ := k1 (cons false (cons true (cons false (R))))
+  have h583 : steps 3 ⟨X1, cons false (cons true (cons false (R))), .A⟩ = some ⟨cons true (cons false (cons true (X1))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (h580) c581) h583⟩
 
 /-- seen 1 times: `1101` entered in A, calls D>B C>B C>E D>B C>B C>E D>B C>C A>C A>C D>C A>C A>C, leaves in D as `1010` -/
-theorem cf68 (X0 X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .B) (k3 : Call X2 .C X3 .E) (k4 : Call X3 .D X4 .B) (k5 : Call X4 .C X5 .B) (k6 : Call X5 .C X6 .E) (k7 : Call X6 .D X7 .B) (k8 : Call X7 .C X8 .C) (k9 : Call X8 .A X9 .C) (k10 : Call X9 .A X10 .C) (k11 : Call X10 .D X11 .C) (k12 : Call X11 .A X12 .C) (k13 : Call X12 .A X13 .C) : Call (cons true (cons false (cons true (cons true (X0))))) .A (cons false (cons true (cons false (cons true (X13))))) .D := by
+theorem cf70 (X0 X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .B) (k3 : Call X2 .C X3 .E) (k4 : Call X3 .D X4 .B) (k5 : Call X4 .C X5 .B) (k6 : Call X5 .C X6 .E) (k7 : Call X6 .D X7 .B) (k8 : Call X7 .C X8 .C) (k9 : Call X8 .A X9 .C) (k10 : Call X9 .A X10 .C) (k11 : Call X10 .D X11 .C) (k12 : Call X11 .A X12 .C) (k13 : Call X12 .A X13 .C) : Call (cons true (cons false (cons true (cons true (X0))))) .A (cons false (cons true (cons false (cons true (X13))))) .D := by
   intro R
-  have h546 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n548, c547⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
-  have h549 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n551, c550⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h552 : steps 1 ⟨X2, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n554, c553⟩ := k3 (cons false (cons false (cons true (cons false (R)))))
-  have h555 : steps 3 ⟨X3, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n557, c556⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
-  have h558 : steps 1 ⟨X4, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n560, c559⟩ := k5 (cons false (cons true (cons true (cons false (R)))))
-  have h561 : steps 1 ⟨X5, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n563, c562⟩ := k6 (cons false (cons true (cons true (cons false (R)))))
-  have h564 : steps 7 ⟨X6, cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨tail X6, cons (X6 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n566, c565⟩ := k7 (cons false (cons true (cons false (cons false (R)))))
-  have h567 : steps 1 ⟨X7, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X7, cons (X7 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n569, c568⟩ := k8 (cons false (cons true (cons false (cons false (R)))))
-  have h570 : steps 1 ⟨X8, cons false (cons true (cons false (cons false (R)))), .C⟩ = some ⟨tail X8, cons (X8 0) (cons true (cons true (cons false (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n572, c571⟩ := k9 (cons true (cons true (cons false (cons false (R)))))
-  have h573 : steps 5 ⟨X9, cons true (cons true (cons false (cons false (R)))), .C⟩ = some ⟨tail X9, cons (X9 0) (cons true (cons false (cons false (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n575, c574⟩ := k10 (cons true (cons false (cons false (cons false (R)))))
-  have h576 : steps 13 ⟨X10, cons true (cons false (cons false (cons false (R)))), .C⟩ = some ⟨tail X10, cons (X10 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
-  obtain ⟨n578, c577⟩ := k11 (cons false (cons true (cons false (cons true (R)))))
-  have h579 : steps 1 ⟨X11, cons false (cons true (cons false (cons true (R)))), .C⟩ = some ⟨tail X11, cons (X11 0) (cons true (cons true (cons false (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n581, c580⟩ := k12 (cons true (cons true (cons false (cons true (R)))))
-  have h582 : steps 5 ⟨X12, cons true (cons true (cons false (cons true (R)))), .C⟩ = some ⟨tail X12, cons (X12 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
-  obtain ⟨n584, c583⟩ := k13 (cons true (cons false (cons false (cons true (R)))))
-  have h585 : steps 8 ⟨X13, cons true (cons false (cons false (cons true (R)))), .C⟩ = some ⟨cons false (cons true (cons false (cons true (X13)))), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h546) c547) h549) c550) h552) c553) h555) c556) h558) c559) h561) c562) h564) c565) h567) c568) h570) c571) h573) c574) h576) c577) h579) c580) h582) c583) h585⟩
+  have h584 : steps 6 ⟨cons false (cons true (cons true (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n586, c585⟩ := k1 (cons false (cons false (cons true (cons false (R)))))
+  have h587 : steps 1 ⟨X1, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n589, c588⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h590 : steps 1 ⟨X2, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n592, c591⟩ := k3 (cons false (cons false (cons true (cons false (R)))))
+  have h593 : steps 3 ⟨X3, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n595, c594⟩ := k4 (cons false (cons true (cons true (cons false (R)))))
+  have h596 : steps 1 ⟨X4, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n598, c597⟩ := k5 (cons false (cons true (cons true (cons false (R)))))
+  have h599 : steps 1 ⟨X5, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n601, c600⟩ := k6 (cons false (cons true (cons true (cons false (R)))))
+  have h602 : steps 7 ⟨X6, cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨tail X6, cons (X6 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n604, c603⟩ := k7 (cons false (cons true (cons false (cons false (R)))))
+  have h605 : steps 1 ⟨X7, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X7, cons (X7 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n607, c606⟩ := k8 (cons false (cons true (cons false (cons false (R)))))
+  have h608 : steps 1 ⟨X8, cons false (cons true (cons false (cons false (R)))), .C⟩ = some ⟨tail X8, cons (X8 0) (cons true (cons true (cons false (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n610, c609⟩ := k9 (cons true (cons true (cons false (cons false (R)))))
+  have h611 : steps 5 ⟨X9, cons true (cons true (cons false (cons false (R)))), .C⟩ = some ⟨tail X9, cons (X9 0) (cons true (cons false (cons false (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n613, c612⟩ := k10 (cons true (cons false (cons false (cons false (R)))))
+  have h614 : steps 13 ⟨X10, cons true (cons false (cons false (cons false (R)))), .C⟩ = some ⟨tail X10, cons (X10 0) (cons false (cons true (cons false (cons true (R))))), .D⟩ := rfl
+  obtain ⟨n616, c615⟩ := k11 (cons false (cons true (cons false (cons true (R)))))
+  have h617 : steps 1 ⟨X11, cons false (cons true (cons false (cons true (R)))), .C⟩ = some ⟨tail X11, cons (X11 0) (cons true (cons true (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n619, c618⟩ := k12 (cons true (cons true (cons false (cons true (R)))))
+  have h620 : steps 5 ⟨X12, cons true (cons true (cons false (cons true (R)))), .C⟩ = some ⟨tail X12, cons (X12 0) (cons true (cons false (cons false (cons true (R))))), .A⟩ := rfl
+  obtain ⟨n622, c621⟩ := k13 (cons true (cons false (cons false (cons true (R)))))
+  have h623 : steps 8 ⟨X13, cons true (cons false (cons false (cons true (R)))), .C⟩ = some ⟨cons false (cons true (cons false (cons true (X13)))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h584) c585) h587) c588) h590) c591) h593) c594) h596) c597) h599) c600) h602) c603) h605) c606) h608) c609) h611) c612) h614) c615) h617) c618) h620) c621) h623⟩
 
 /-- seen 1 times: `101` entered in D, calls D>C A>C A>B A>B, leaves in D as `010` -/
-theorem cf69 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .C) (k3 : Call X2 .A X3 .B) (k4 : Call X3 .A X4 .B) : Call (cons true (cons false (cons true (X0)))) .D (cons false (cons true (cons false (X4)))) .D := by
+theorem cf71 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .C) (k3 : Call X2 .A X3 .B) (k4 : Call X3 .A X4 .B) : Call (cons true (cons false (cons true (X0)))) .D (cons false (cons true (cons false (X4)))) .D := by
   intro R
-  have h586 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
-  obtain ⟨n588, c587⟩ := k1 (cons false (cons true (cons false (R))))
-  have h589 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (R)))), .A⟩ := rfl
-  obtain ⟨n591, c590⟩ := k2 (cons true (cons true (cons false (R))))
-  have h592 : steps 5 ⟨X2, cons true (cons true (cons false (R))), .C⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons false (R)))), .A⟩ := rfl
-  obtain ⟨n594, c593⟩ := k3 (cons true (cons false (cons false (R))))
-  have h595 : steps 7 ⟨X3, cons true (cons false (cons false (R))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons true (R)))), .A⟩ := rfl
-  obtain ⟨n597, c596⟩ := k4 (cons true (cons false (cons true (R))))
-  have h598 : steps 3 ⟨X4, cons true (cons false (cons true (R))), .B⟩ = some ⟨cons false (cons true (cons false (X4))), R, .D⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h586) c587) h589) c590) h592) c593) h595) c596) h598⟩
+  have h624 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .D⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
+  obtain ⟨n626, c625⟩ := k1 (cons false (cons true (cons false (R))))
+  have h627 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (R)))), .A⟩ := rfl
+  obtain ⟨n629, c628⟩ := k2 (cons true (cons true (cons false (R))))
+  have h630 : steps 5 ⟨X2, cons true (cons true (cons false (R))), .C⟩ = some ⟨tail X2, cons (X2 0) (cons true (cons false (cons false (R)))), .A⟩ := rfl
+  obtain ⟨n632, c631⟩ := k3 (cons true (cons false (cons false (R))))
+  have h633 : steps 7 ⟨X3, cons true (cons false (cons false (R))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons true (cons false (cons true (R)))), .A⟩ := rfl
+  obtain ⟨n635, c634⟩ := k4 (cons true (cons false (cons true (R))))
+  have h636 : steps 3 ⟨X4, cons true (cons false (cons true (R))), .B⟩ = some ⟨cons false (cons true (cons false (X4))), R, .D⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h624) c625) h627) c628) h630) c631) h633) c634) h636⟩
 
 /-- seen 1 times: `1` entered in A, calls D>D, leaves in B as `0` -/
-theorem cf70 (X0 X1 : Tape) (k1 : Call X0 .D X1 .D) : Call (cons true (X0)) .A (cons false (X1)) .B := by
+theorem cf72 (X0 X1 : Tape) (k1 : Call X0 .D X1 .D) : Call (cons true (X0)) .A (cons false (X1)) .B := by
   intro R
-  have h599 : steps 1 ⟨X0, cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (R)), .D⟩ := rfl
-  obtain ⟨n601, c600⟩ := k1 (cons false (R))
-  have h602 : steps 1 ⟨X1, cons false (R), .D⟩ = some ⟨cons false (X1), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (h599) c600) h602⟩
+  have h637 : steps 1 ⟨X0, cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (R)), .D⟩ := rfl
+  obtain ⟨n639, c638⟩ := k1 (cons false (R))
+  have h640 : steps 1 ⟨X1, cons false (R), .D⟩ = some ⟨cons false (X1), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (h637) c638) h640⟩
 
 /-- seen 1 times: `0` entered in C, calls A>A D>D, leaves in B as `0` -/
-theorem cf71 (X0 X1 X2 : Tape) (k1 : Call X0 .A X1 .A) (k2 : Call X1 .D X2 .D) : Call (cons false (X0)) .C (cons false (X2)) .B := by
+theorem cf73 (X0 X1 X2 : Tape) (k1 : Call X0 .A X1 .A) (k2 : Call X1 .D X2 .D) : Call (cons false (X0)) .C (cons false (X2)) .B := by
   intro R
-  have h603 : steps 1 ⟨X0, cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (R)), .A⟩ := rfl
-  obtain ⟨n605, c604⟩ := k1 (cons true (R))
-  have h606 : steps 1 ⟨X1, cons true (R), .A⟩ = some ⟨tail X1, cons (X1 0) (cons false (R)), .D⟩ := rfl
-  obtain ⟨n608, c607⟩ := k2 (cons false (R))
-  have h609 : steps 1 ⟨X2, cons false (R), .D⟩ = some ⟨cons false (X2), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (h603) c604) h606) c607) h609⟩
+  have h641 : steps 1 ⟨X0, cons false (R), .C⟩ = some ⟨tail X0, cons (X0 0) (cons true (R)), .A⟩ := rfl
+  obtain ⟨n643, c642⟩ := k1 (cons true (R))
+  have h644 : steps 1 ⟨X1, cons true (R), .A⟩ = some ⟨tail X1, cons (X1 0) (cons false (R)), .D⟩ := rfl
+  obtain ⟨n646, c645⟩ := k2 (cons false (R))
+  have h647 : steps 1 ⟨X2, cons false (R), .D⟩ = some ⟨cons false (X2), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (h641) c642) h644) c645) h647⟩
 
 /-- seen 1 times: `0101` entered in A, calls A>D D>B C>B C>E D>B C>B C>E D>B C>B C>E, leaves in C as `1101` -/
-theorem cf72 (X0 X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 : Tape) (k1 : Call X0 .A X1 .D) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .B) (k4 : Call X3 .C X4 .E) (k5 : Call X4 .D X5 .B) (k6 : Call X5 .C X6 .B) (k7 : Call X6 .C X7 .E) (k8 : Call X7 .D X8 .B) (k9 : Call X8 .C X9 .B) (k10 : Call X9 .C X10 .E) : Call (cons true (cons false (cons true (cons false (X0))))) .A (cons true (cons false (cons true (cons true (X10))))) .C := by
+theorem cf74 (X0 X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 : Tape) (k1 : Call X0 .A X1 .D) (k2 : Call X1 .D X2 .B) (k3 : Call X2 .C X3 .B) (k4 : Call X3 .C X4 .E) (k5 : Call X4 .D X5 .B) (k6 : Call X5 .C X6 .B) (k7 : Call X6 .C X7 .E) (k8 : Call X7 .D X8 .B) (k9 : Call X8 .C X9 .B) (k10 : Call X9 .C X10 .E) : Call (cons true (cons false (cons true (cons false (X0))))) .A (cons true (cons false (cons true (cons true (X10))))) .C := by
   intro R
-  have h610 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
-  obtain ⟨n612, c611⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
-  have h613 : steps 1 ⟨X1, cons true (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n615, c614⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
-  have h616 : steps 1 ⟨X2, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n618, c617⟩ := k3 (cons false (cons false (cons true (cons false (R)))))
-  have h619 : steps 1 ⟨X3, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n621, c620⟩ := k4 (cons false (cons false (cons true (cons false (R)))))
-  have h622 : steps 3 ⟨X4, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n624, c623⟩ := k5 (cons false (cons true (cons true (cons false (R)))))
-  have h625 : steps 1 ⟨X5, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n627, c626⟩ := k6 (cons false (cons true (cons true (cons false (R)))))
-  have h628 : steps 1 ⟨X6, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X6, cons (X6 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n630, c629⟩ := k7 (cons false (cons true (cons true (cons false (R)))))
-  have h631 : steps 7 ⟨X7, cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨tail X7, cons (X7 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
-  obtain ⟨n633, c632⟩ := k8 (cons false (cons true (cons false (cons false (R)))))
-  have h634 : steps 1 ⟨X8, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X8, cons (X8 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n636, c635⟩ := k9 (cons false (cons true (cons false (cons false (R)))))
-  have h637 : steps 1 ⟨X9, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X9, cons (X9 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
-  obtain ⟨n639, c638⟩ := k10 (cons false (cons true (cons false (cons false (R)))))
-  have h640 : steps 8 ⟨X10, cons false (cons true (cons false (cons false (R)))), .E⟩ = some ⟨cons true (cons false (cons true (cons true (X10)))), R, .C⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h610) c611) h613) c614) h616) c617) h619) c620) h622) c623) h625) c626) h628) c629) h631) c632) h634) c635) h637) c638) h640⟩
-
-/-- seen 1 times: `100` entered in A, calls none, leaves in B as `101` -/
-theorem cf73 (X0 : Tape)  : Call (cons false (cons false (cons true (X0)))) .A (cons true (cons false (cons true (X0)))) .B := by
-  intro R
-  have h641 : steps 1 ⟨cons false (cons true (X0)), cons false (R), .A⟩ = some ⟨cons true (cons false (cons true (X0))), R, .B⟩ := rfl
-  exact ⟨_, h641⟩
+  have h648 : steps 8 ⟨cons false (cons true (cons false (X0))), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  obtain ⟨n650, c649⟩ := k1 (cons true (cons false (cons true (cons false (R)))))
+  have h651 : steps 1 ⟨X1, cons true (cons false (cons true (cons false (R)))), .D⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons false (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n653, c652⟩ := k2 (cons false (cons false (cons true (cons false (R)))))
+  have h654 : steps 1 ⟨X2, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n656, c655⟩ := k3 (cons false (cons false (cons true (cons false (R)))))
+  have h657 : steps 1 ⟨X3, cons false (cons false (cons true (cons false (R)))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons false (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n659, c658⟩ := k4 (cons false (cons false (cons true (cons false (R)))))
+  have h660 : steps 3 ⟨X4, cons false (cons false (cons true (cons false (R)))), .E⟩ = some ⟨tail X4, cons (X4 0) (cons false (cons true (cons true (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n662, c661⟩ := k5 (cons false (cons true (cons true (cons false (R)))))
+  have h663 : steps 1 ⟨X5, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X5, cons (X5 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n665, c664⟩ := k6 (cons false (cons true (cons true (cons false (R)))))
+  have h666 : steps 1 ⟨X6, cons false (cons true (cons true (cons false (R)))), .B⟩ = some ⟨tail X6, cons (X6 0) (cons false (cons true (cons true (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n668, c667⟩ := k7 (cons false (cons true (cons true (cons false (R)))))
+  have h669 : steps 7 ⟨X7, cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨tail X7, cons (X7 0) (cons false (cons true (cons false (cons false (R))))), .D⟩ := rfl
+  obtain ⟨n671, c670⟩ := k8 (cons false (cons true (cons false (cons false (R)))))
+  have h672 : steps 1 ⟨X8, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X8, cons (X8 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n674, c673⟩ := k9 (cons false (cons true (cons false (cons false (R)))))
+  have h675 : steps 1 ⟨X9, cons false (cons true (cons false (cons false (R)))), .B⟩ = some ⟨tail X9, cons (X9 0) (cons false (cons true (cons false (cons false (R))))), .C⟩ := rfl
+  obtain ⟨n677, c676⟩ := k10 (cons false (cons true (cons false (cons false (R)))))
+  have h678 : steps 8 ⟨X10, cons false (cons true (cons false (cons false (R)))), .E⟩ = some ⟨cons true (cons false (cons true (cons true (X10)))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (sx (h648) c649) h651) c652) h654) c655) h657) c658) h660) c661) h663) c664) h666) c667) h669) c670) h672) c673) h675) c676) h678⟩
 
 /-- seen 1 times: `101` entered in A, calls D>B C>B C>E, leaves in B as `100` -/
-theorem cf74 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .B) (k3 : Call X2 .C X3 .E) : Call (cons true (cons false (cons true (X0)))) .A (cons false (cons false (cons true (X3)))) .B := by
+theorem cf75 (X0 X1 X2 X3 : Tape) (k1 : Call X0 .D X1 .B) (k2 : Call X1 .C X2 .B) (k3 : Call X2 .C X3 .E) : Call (cons true (cons false (cons true (X0)))) .A (cons false (cons false (cons true (X3)))) .B := by
   intro R
-  have h642 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
-  obtain ⟨n644, c643⟩ := k1 (cons false (cons true (cons false (R))))
-  have h645 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (R)))), .C⟩ := rfl
-  obtain ⟨n647, c646⟩ := k2 (cons false (cons true (cons false (R))))
-  have h648 : steps 1 ⟨X2, cons false (cons true (cons false (R))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons false (R)))), .C⟩ := rfl
-  obtain ⟨n650, c649⟩ := k3 (cons false (cons true (cons false (R))))
-  have h651 : steps 3 ⟨X3, cons false (cons true (cons false (R))), .E⟩ = some ⟨cons false (cons false (cons true (X3))), R, .B⟩ := rfl
-  exact ⟨_, sx (sx (sx (sx (sx (sx (h642) c643) h645) c646) h648) c649) h651⟩
+  have h679 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
+  obtain ⟨n681, c680⟩ := k1 (cons false (cons true (cons false (R))))
+  have h682 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .B⟩ = some ⟨tail X1, cons (X1 0) (cons false (cons true (cons false (R)))), .C⟩ := rfl
+  obtain ⟨n684, c683⟩ := k2 (cons false (cons true (cons false (R))))
+  have h685 : steps 1 ⟨X2, cons false (cons true (cons false (R))), .B⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons false (R)))), .C⟩ := rfl
+  obtain ⟨n687, c686⟩ := k3 (cons false (cons true (cons false (R))))
+  have h688 : steps 3 ⟨X3, cons false (cons true (cons false (R))), .E⟩ = some ⟨cons false (cons false (cons true (X3))), R, .B⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (h679) c680) h682) c683) h685) c686) h688⟩
+
+/-- seen 1 times: `101` entered in A, calls D>C A>D D>B C>D, leaves in C as `001` -/
+theorem cf76 (X0 X1 X2 X3 X4 : Tape) (k1 : Call X0 .D X1 .C) (k2 : Call X1 .A X2 .D) (k3 : Call X2 .D X3 .B) (k4 : Call X3 .C X4 .D) : Call (cons true (cons false (cons true (X0)))) .A (cons true (cons false (cons false (X4)))) .C := by
+  intro R
+  have h689 : steps 5 ⟨cons false (cons true (X0)), cons true (R), .A⟩ = some ⟨tail X0, cons (X0 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
+  obtain ⟨n691, c690⟩ := k1 (cons false (cons true (cons false (R))))
+  have h692 : steps 1 ⟨X1, cons false (cons true (cons false (R))), .C⟩ = some ⟨tail X1, cons (X1 0) (cons true (cons true (cons false (R)))), .A⟩ := rfl
+  obtain ⟨n694, c693⟩ := k2 (cons true (cons true (cons false (R))))
+  have h695 : steps 1 ⟨X2, cons true (cons true (cons false (R))), .D⟩ = some ⟨tail X2, cons (X2 0) (cons false (cons true (cons false (R)))), .D⟩ := rfl
+  obtain ⟨n697, c696⟩ := k3 (cons false (cons true (cons false (R))))
+  have h698 : steps 1 ⟨X3, cons false (cons true (cons false (R))), .B⟩ = some ⟨tail X3, cons (X3 0) (cons false (cons true (cons false (R)))), .C⟩ := rfl
+  obtain ⟨n700, c699⟩ := k4 (cons false (cons true (cons false (R))))
+  have h701 : steps 3 ⟨X4, cons false (cons true (cons false (R))), .D⟩ = some ⟨cons true (cons false (cons false (X4))), R, .C⟩ := rfl
+  exact ⟨_, sx (sx (sx (sx (sx (sx (sx (sx (h689) c690) h692) c693) h695) c696) h698) c699) h701⟩
 
 end H122751
