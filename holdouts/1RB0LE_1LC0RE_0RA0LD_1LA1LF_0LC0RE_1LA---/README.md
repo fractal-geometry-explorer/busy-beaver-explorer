@@ -187,6 +187,18 @@ Open: the half-digit shifts.
 
 A halt can only come when a carry leaves the last word of the grammar prefix: at a change of era or when it crosses a defect. What a change of era hands on is open here; for the E1 = 0RA machines see `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---`.
 
+## The stage law and the one-lemma reduction (9 December 2026)
+
+**Lean (kernel).** `lean/StageReduction.lean`, `not_halts_of_stage_changes`: if the run from blank tape reaches an
+*event* of the stage layout (`Ev`: state A on the event cell, a 0 and base-3 left words `us` on its left,
+`0 [Z] (11 [Q] 01 [P] 10)* 11 [Q] 01 [R]` on its right, any tapes beyond), and from every event of the run at which
+the stage law is undefined (a *change of stage*: a carry leaves R or reaches the end of the left words) the run reaches
+another event (`StageChanges`), then this machine never halts from blank tape. At every other event the law
+`chain_event` gives the next event. The law: `lean/Stage.lean` and `lean/Junction.lean`, copied from the sibling with only the namespace changed (its `Layers.lean` is the same file). The stage law of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- holds for this table word for word: the transitions where they differ (F0) are not used inside an event.
+The reduction is the one of the mirror relative 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- (`lean/StageReduction.lean` there), without the mirror.
+
+What `StageChanges` asks is that the run keeps coming back to events. Evidence: the chain law and the defect law follow the run to about 10^906 events with no halt (see above).
+
 ## Status
 
 - Lean (kernel): `Blank.lean` (the start configuration) and `Rules.lean` (sweep rules `a_right_01`, `a_right_011`, `b_right_10`, `b_right_11`, `b_right_110`, `e_right_10`, `e_right_11`, `e_right_110`).
@@ -197,6 +209,7 @@ A halt can only come when a carry leaves the last word of the grammar prefix: at
 - Lean (kernel): `Cascade.lean`, the cascade rule of the later layout (N + 1, Z + 1, C + 3 when Z wraps, R + 3 when C wraps) in 162 theorems for every size.
 - Trusted: in a 3·10^8-step run the full events have the plain cascade layout only at steps 690 to 950 with C of 2 digits and R of 3 (8 events); steps 1,576 to 15,910 with C of 3 digits and R of 3 (484 events), and 488 consecutive pairs follow the rule, no mismatch (`py/cascade_check.py`); the layered shapes after are listed above.
 - Open: the composed law after a visit of the a/z stream that comes out in C (the former "overflow of R"), the left side in the same form; halting.
+- Lean (kernel): `StageReduction.lean`, `not_halts_of_stage_changes`: never halts if every change of stage returns to the stage layout (`StageChanges`); the stage law `chain_event` in `Stage.lean`.
 
 ## Scripts
 

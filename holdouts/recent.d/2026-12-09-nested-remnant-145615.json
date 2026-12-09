@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The nested-remnant case of the 10m/3 map is the stack map's carry; halting time over 2^1221241",
+ "text": "For 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---, the case its remnant map left open (m ≡ 2 mod 3 before a remnant 0 (10)^k 11) is the carry of the stack map phi proved in Lean for its table, for every m and every k ≥ 6; phase 61,964 is event 132,253 of phi. Lean now also proves that each step of phi takes at least as many machine steps as level 1 has units, so a halt from blank tape takes more than 2^81352 steps (kernel, 100,000 events) and 2^1221241 (compiled evaluation, 1,500,000 events). What remains are the small remnants (k ≤ 5), where a smaller phase runs inside the rebuilt levels.",
+ "rests": "Lean kernel (StackTime.lean) and native_decide (StackTimeNative.lean) in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD; py/smallcases.py (trusted)",
+ "machines": [
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---",
+  "1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD"
+ ]
+}

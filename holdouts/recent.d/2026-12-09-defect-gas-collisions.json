@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The four 10-background defect-gas bouncers: each halts iff one collision happens",
+ "text": "For 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA, 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---, 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF and 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB, Lean proves that the machine halts from blank tape if and only if the sweeping head meets one block in one phase: a 000 met in the phase that would bounce off a blank end (the first three), or 1100 met by the leftward sweep (the fourth). Lean also proves the table of collisions of the head with single defects (18 to 21 rules each). In 10^10 steps the dangerous block was met only in the safe phase (once, twice, once) or never (the fourth). The open part is a phase invariant.",
+ "rests": "Lean kernel (Collision.lean, Particles.lean in each folder); C++ census tools/defectgas/clhit.cpp (trusted)",
+ "machines": [
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF",
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

@@ -249,6 +249,18 @@ follows 1,500 overflows, to about 10^874 events, with no halt. What it shows abo
 What is still open is when the sweep arrives in C or E (in terms of the words), the new words, and with it a proof that the
 overflows never reach the halting cell.
 
+## The stage law and the one-lemma reduction (9 December 2026)
+
+**Lean (kernel).** `lean/StageReduction.lean`, `not_halts_of_stage_changes`: if the run from blank tape reaches an
+*event* of the stage layout (`Ev`: state A on the event cell, a 0 and base-3 left words `us` on its left,
+`0 [Z] (11 [Q] 01 [P] 10)* 11 [Q] 01 [R]` on its right, any tapes beyond), and from every event of the run at which
+the stage law is undefined (a *change of stage*: a carry leaves R or reaches the end of the left words) the run reaches
+another event (`StageChanges`), then this machine never halts from blank tape. At every other event the law
+`chain_event` gives the next event. The law: `lean/Stage.lean`, ported from the sibling (this table's F plays the sibling's E), with `lean/Layers.lean` regenerated so that the chain law holds with any tape after R (`encT B`), as in the siblings. The left rows are in the normalized form `LInc` of the E1 = 0RA siblings (`py/stage_lrows.py` of the 0LB folder); the unit into the chain is this table's (B → F, A → F, B → C).
+The reduction is the one of the mirror relative 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- (`lean/StageReduction.lean` there), without the mirror.
+
+What `StageChanges` asks is that the run keeps coming back to events. Evidence: 1,500 overflows, about 10^874 events, followed with no halt (see above).
+
 ## Status
 
 - Lean (kernel): `Blank.lean` (the start configuration) and `Rules.lean` (sweep rules `a_right_01`, `a_right_011`, `b_right_10`, `b_right_110`, `f_right_10`).
@@ -262,6 +274,7 @@ overflows never reach the halting cell.
 - Trusted: all 1,169,737 pairs of consecutive full events of a 3·10^8-step run in a layered layout follow it (`py/layers_check.py`); 7 overflows of R.
 - Trusted: from step 118,003 the law in closed form plus each overflow event run on the machine (`py/overflow_jump.py`, `c/overflow_event.c`): 1,500 overflows, about 10^874 events, no halt; N' = floor(N/3^d) + 1 at every overflow.
 - Open: the exact law of what an overflow of R hands on (d and the new words); halting.
+- Lean (kernel): `StageReduction.lean`, `not_halts_of_stage_changes`: never halts if every change of stage returns to the stage layout (`StageChanges`); the stage law `chain_event` in `Stage.lean`.
 
 ## Scripts
 

@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 24 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 9 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -219,7 +219,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#pair">One question for two machines: the joint machine</a><a href="#shape">The shape of the run</a><a href="#tape">The tape is a base-4 number</a><a href="#rule">One sweep adds one</a><a href="#events">Overflows and fused digits</a><a href="#halting">Why it is open</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#pair">One question for two machines: the joint machine</a><a href="#shape">The shape of the run</a><a href="#tape">The tape is a base-4 number</a><a href="#rule">One sweep adds one</a><a href="#events">Overflows and fused digits</a><a href="#model">Thirty-three sweep rules, and what the timers do</a><a href="#halting">Why it is open</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -346,6 +346,77 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>step</th><th>tape at the left end</th></tr></thead><tbody><tr><td>5,622,078</td><td><code>a112 0101 a999 0101 a123 00 a1 011 a50 0 a3 01</code></td></tr><tr><td>5,631,976</td><td><code>a113 0 a1000 0 a124 0101011 a50 0 a3 01</code> (the block <code>a1</code> is gone)</td></tr><tr><td>5,680,420</td><td><code>a129 0 a996 0 a123 0 a1 00 a50 0 a3 01</code></td></tr><tr><td>5,730,766</td><td><code>a145 0 a992 0 a122 01100 a50 0 a3 01</code></td></tr><tr><td>5,783,024</td><td><code>a161 0 a988 0 a121 0000 a50 0 a3 01</code></td></tr><tr><td>5,837,194</td><td><code>a177 0 a984 0 a120 010 a50 0 a3 01</code></td></tr><tr><td>5,890,707</td><td><code>1010 a192 0 a980 0 a119 011 a49 0 a3 01</code> (two digits have become one)</td></tr></tbody></table></div>
 <p>A new digit gets the timer 4<sup>k</sup> but wraps 4<sup>k</sup> times in the next cycle alone, so most new digits soon fuse with a neighbour. The number of digits still grows, about 0.83 per factor 10 of the step count (248 digits at 10<sup>300</sup> steps). The tape grows at the left end by three cells a sweep, which is the square-root side; the highest digits and the end sit right of the start and change only every 4<sup>k</sup> sweeps, the logarithmic side.</p>
 </section>
+<section id="model">
+  <span class="eyebrow">The run as a model</span>
+  <h2>Thirty-three sweep rules, and what the timers do</h2>
+<p><b>Every sweep of the run is one of 33 rules, and a halt needs a sweep that none of them covers.</b> Read the tape at the start of a sweep as a list of <em>chunks</em>: a word followed by some copies of <code>a = 001</code>. The first word is the <em>lead</em> (empty, or <code>1010</code> right after a carry ran into an end); then come the digit separators <code>0</code>, <code>011</code>, <code>00</code>, <code>0101</code>, or, where a timer has run out and two separators touch, one of fourteen fused words such as <code>010100</code> or <code>0110101</code>; the last chunk is the end of the tape, usually <code>01</code>. A sweep runs right over the lead block and over every chunk <code>0101</code> (digit 3) or <code>01010101</code> (two digits 3 with no block between), stops at the next chunk and comes back. What happens there depends only on that chunk's word, so the whole run is a function on chunk lists with 33 cases: 14 turn words, the turn <code>010</code> (an internal overflow), 5 ends, the lead <code>1010</code>, and 6 cases where the carry first crosses an internal end <code>01</code> or <code>010101</code>.</p>
+<p><b>Proved in Lean, kernel only</b> (<code>lean/ModelRules.lean</code>, <code>lean/Model.lean</code>): each of the 33 rules is a theorem for every block length and every list of carried digits (the symbolic prover finds the run, Lean checks it), and <code>sweep_sound</code> says one step of the model is a positive number of machine steps. So <code>halts_imp_stuck</code>: if the machine halts from blank tape, the model started at step 176 (<code>1010 a<sup>5</sup> 01</code>) reaches a chunk list where no rule applies. The Python copy of the model (<code>py/model.py check</code>) agrees with the exact accelerated simulator at every one of the sweeps it simulates up to 10<sup>300</sup> steps (6,540 sweeps, the bulk ones are the three digit rules), so up to there the model never gets stuck.</p>
+<p>Try it: the panel runs the same function in your browser, one sweep at a time. Grey chunks are digits (the number is the block length, the timer), orange ones fused words.</p>
+<div class="panel" id="cmPanel" style="border:1px solid var(--line);padding:8px;border-radius:6px">
+  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+    <button id="cmStep" type="button">1 sweep</button>
+    <button id="cmIrr" type="button">to the next fused word</button>
+    <button id="cmOver" type="button">to the next overflow</button>
+    <button id="cmReset" type="button">reset</button>
+    <span class="small" id="cmInfo"></span>
+  </div>
+  <div id="cmTape" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:3px;font-family:var(--mono);font-size:12px"></div>
+  <div class="log" id="cmLog" style="margin-top:8px;max-height:12em;overflow:auto;font-family:var(--mono);font-size:12px"></div>
+</div>
+<script>
+(function(){
+const TURN={'0':[1,[['011','q']]],'00':[1,[['0101','q']]],'011':[0,[['00','q']]],'010100':[1,[['0','1'],['0101','q']]],
+'0110101':[0,[['0','1'],['01','q']]],'01101':[0,[['0','q+1']]],'0101011':[0,[['0','1'],['00','q']]],'01100':[0,[['0000','q']]],
+'0000':[0,[['010','q']]],'01010':[1,[['0','1'],['011','q']]],'011011':[0,[['0','1'],['1','q']]],'0111':[0,[['','q+1']]],
+'0110':[0,[['000','q']]],'000':[0,[['01','q']]]};
+const TURN_ROT={'010':[1,[['011','q']]]};
+const ENDS={'01':[true,[['01',0]]],'011':[false,[]],'01101':[false,[['0',1]]],'010101':[true,[['0',1],['01',0]]],'':[false,[['01',0]]]};
+const IJ=['0','00','011'], REG={'0':1,'011':1,'00':1,'0101':1};
+function ev(e,q){return e==='q'?q:e==='q+1'?q+1:Number(e);}
+function outA(ts){const o=[];for(const [k,x] of ts){if(k===0)o.push(['0',x+2]);else{o.push(['0',1]);o.push(['0',x+2]);}}return o;}
+function norm(cs){const out=[];if(!cs.length)return out;let cur=cs[0];
+ for(const nx of cs.slice(1)){if(cur[1]===0)cur=[cur[0]+nx[0],nx[1]];else if(nx[0]==='')cur=[cur[0],cur[1]+nx[1]];else{out.push(cur);cur=nx;}}
+ out.push(cur);return out;}
+function sweep(cs){
+ if(!cs.length)return null;const [lead,n0]=cs[0];if(n0<2)return null;const p=n0-2;
+ if(lead==='1010')return ['L',[['',2],['011',p+1]].concat(cs.slice(1))];
+ if(lead!=='')return null;
+ let i=1;const ts=[];const kind=w=>w==='0101'?0:w==='01010101'?1:null;
+ while(i<cs.length&&kind(cs[i][0])!==null&&cs[i][1]>=1){ts.push([kind(cs[i][0]),cs[i][1]-1]);i++;}
+ const std=[['',p+3]].concat(outA(ts)),rot=[['1010',p+2]].concat(outA(ts));
+ if(i===cs.length)return ['E_none',std.concat([['01',0]])];
+ const [w,n]=cs[i];const rest=cs.slice(i+1);
+ if(n===0&&!rest.length){if(!(w in ENDS))return null;const [r,t]=ENDS[w];return ['E_'+w,(r?rot:std).concat(t)];}
+ if(w in TURN||w in TURN_ROT){const [c,o]=TURN[w]||TURN_ROT[w];if(n<c)return null;const q=n-c;
+   return ['T_'+w,(w in TURN_ROT?rot:std).concat(o.map(([a,e])=>[a,ev(e,q)])).concat(rest)];}
+ if((w==='01'||w==='010101')&&n>=1){const y=n-1;let j=i+1;const us=[];
+   while(j<cs.length&&cs[j][0]==='0101'&&cs[j][1]>=1){us.push(cs[j][1]-1);j++;}
+   if(j===cs.length)return null;const [t,m]=cs[j];if(!IJ.includes(t))return null;const [c,o]=TURN[t];if(m<c)return null;
+   const mid=w==='01'?[['',y+1]]:[['0',y+2]];
+   return [(w==='01'?'I_':'J_')+t,rot.concat(mid).concat(us.map(z=>['0',z+2])).concat(o.map(([a,e])=>[a,ev(e,m-c)])).concat(cs.slice(j+1))];}
+ return null;}
+let cs,k,log;
+const $=id=>document.getElementById(id);
+function reset(){cs=[['1010',5],['01',0]];k=0;log=[];draw('start (step 176)');}
+function irregular(c){return c.slice(1).some(([w,n],i)=>!(w in REG)&&!(i===c.length-2&&w==='01'&&n===0));}
+function one(){const r=sweep(norm(cs));if(!r){log.unshift('sweep '+k+': no rule applies');return null;}cs=norm(r[1]);k++;return r[0];}
+function draw(msg){
+ const box=$('cmTape');box.innerHTML='';
+ cs.forEach(([w,n],i)=>{const d=document.createElement('span');const fused=i>0&&!(w in REG)&&!(i===cs.length-1&&w==='01');
+  d.style.cssText='padding:2px 5px;border-radius:4px;border:1px solid var(--line);background:'+(i===0?'#c9d7f2':fused?'#f2a65a':'#eef0f3');
+  d.textContent=(i===0?(w?'lead '+w:'lead'):w)+(n?' a^'+n:'');box.appendChild(d);});
+ $('cmInfo').textContent='sweep '+k+' of the model, '+(cs.length-2)+' digits';
+ if(msg)log.unshift('sweep '+k+': '+msg);
+ $('cmLog').textContent=log.slice(0,60).join('\n');}
+$('cmStep').onclick=()=>{const r=one();draw(r?'rule '+r:'');};
+$('cmIrr').onclick=()=>{let r;for(let i=0;i<3e6;i++){r=one();if(!r||irregular(cs))break;}draw(r?'rule '+r+', a fused word':'');};
+$('cmOver').onclick=()=>{let r;for(let i=0;i<3e6;i++){r=one();if(!r||r==='E_01')break;}draw(r?'rule '+r+' (overflow: a new lowest digit)':'');};
+$('cmReset').onclick=reset;
+reset();
+})();
+</script>
+<p><b>What the timers do.</b> Index the digits from the top. Between overflows digit j wraps whenever the counter passes a multiple of its place value, and every overflow wraps every digit once, so each digit's timer runs out at a moment (counted in overflows) that is fixed when the digit is made and never changes while it lives (this is what <code>py/accel3.py</code> uses). A digit made at an overflow gets the old lead block, about 4<sup>K</sup> for K digits, and the next overflow cycle wraps it 4<sup>K</sup> times, so it runs out within a few sweeps of the next overflow and fuses with its neighbour; a fused digit keeps the timer of the digit above. So the hope "every timer is refilled longer than it was" is not true as stated. Two things do grow along the run: the top timer (the block before the end, which loses one copy per overflow) is refilled with 3, 8, 35, 419, 1,036 and 16,638 copies up to 10<sup>3000</sup> steps, and the run-out moments of neighbouring upper digits spread apart: measured in periods of the lower digit, no pair in the lazy part of the run comes closer than 7.75 periods, and none after 10<sup>100</sup> steps closer than 10<sup>3</sup>. A halt needs two fusions to meet; whether the run-out moments can ever come that close is the open arithmetic question that is left.</p>
+</section>
 <section id="halting">
   <span class="eyebrow">Halting</span>
   <h2>Why it is open</h2>
@@ -358,7 +429,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 24 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 9 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -383,7 +454,10 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/perturb.py</code></div></div><div><b>Many counter tapes with other timers halt</b><p>All tapes with one or two digits, blocks 1..4 and n0 = 2..12: 136 halt within 10<sup>7</sup> steps. 300 random tapes with 2..7 digits and the block after digit i up to 4<sup>i+2</sup>: 22 halt within 10<sup>150</sup> steps, 20 of them at steps of 6 to 25 digits, one near 10<sup>52</sup> and one near 10<sup>89</sup>.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/perturb.py</code>, README</div></div><div><b>A cryptid-like tail</b><p>In the random runs the rate of halting falls off as the timers grow (a fusion of two digits is dangerous only when other timers run out in the same short window). The run from blank tape is far past the stage where most random runs halt; that it keeps surviving is likely, but nothing known forces it.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>R04.halts_iff</code>, <code>holdouts/R04-pair/lean/Pair.lean</code></div></div><div><b>Halts if and only if 1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD halts</b><p>With 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---'s states renamed F, A, B, C, D, E to A-F, the two tables differ only in C1 and E1. A joint machine runs <a href="../1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/explainer.html"><code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code></a> and <a href="../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> on one tape with a third symbol, a mark for a cell where the first has 1 and the second 0 (C reading 1 makes one; on the pass back E uses them up). Every step of it is one step of the first machine and one or three of the second, and a closed tape language (3-cell automata, 134 abstract configurations, checked by <code>decide</code>) shows that a mark is read only where the two agree, so the joint machine stops only where both halt. So the two holdouts are one question; the equal tapes at every left turn seen by the equivalence screen follow the same picture. Kernel only, no <code>native_decide</code>.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The only halting transition is F1; normal sweeps never reach it (proved). A halt needs several timers to run out close together, as in the short-timer tapes above; whether the run from blank tape ever produces such a coincidence is an open arithmetic question about its timers.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halts_imp_stuck</code>, <code>lean/Model.lean</code>, <code>lean/ModelRules.lean</code></div></div><div><b>Halting needs a sweep outside the 33-rule model</b><p>Read each sweep start as a list of chunks (a word followed by n copies of <code>a = 001</code>). Every sweep of the run is one of 33 rules on chunk lists (14 turn words, the internal overflow turn <code>010</code>, 5 ends, the lead <code>1010</code>, 6 carries across an internal end), each a theorem for every block length and every list of carried digits. <code>sweep_sound</code>: a model step is a positive number of machine steps; the blank tape reaches the model's start in 176 steps; so <code>halts_imp_stuck</code>: if the machine halts from blank tape, the model reaches a chunk list where no rule applies. The model runs 20,000 sweeps without getting stuck (evaluated by compiled code, <code>model_runs</code>).</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/model.py</code></div></div><div><b>The model is the run</b><p><code>py/model.py check</code> runs the same 33 rules in Python next to <code>py/accel2.py</code> and compares the tape at every simulated sweep: 6,540 sweeps up to 10<sup>300</sup> steps agree. The model also gets stuck on both short-timer halting tapes (after 35 and 128 sweeps: an internal end <code>01</code> meets the end of the tape).</p></div></div>
+    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/gaps.py</code>, <code>py/accel3.py</code></div></div><div><b>Timers are not all refilled longer; their run-out moments do spread apart</b><p>Each digit's run-out moment is fixed when the digit is made. A digit made at an overflow gets about 4<sup>K</sup> copies and runs out near the next overflow, and a fusion keeps the upper digit's timer, so timers are not refilled longer in general. What grows: the top timer is refilled with 3, 8, 35, 419, 1,036 and 16,638 copies up to 10<sup>3000</sup> steps, and in the lazy part of the run no two neighbouring digits run out closer than 7.75 periods of the lower digit (247,616 pairs up to 10<sup>3000</sup>), none after 10<sup>100</sup> steps closer than 10<sup>3</sup>.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The only halting transition is F1; normal sweeps never reach it (proved). A halt needs several timers to run out close together, as in the short-timer tapes above; whether the run from blank tape ever produces such a coincidence is an open arithmetic question about its timers. The question can now be put on chunk lists: the run halts only if the 33-rule model (Lean) reaches a list with no rule; that needs two fused words to meet, i.e. two run-out moments within a short window.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>
@@ -394,6 +468,8 @@ python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/accel.py check 3e6
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/accel.py run 1e300
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/accel3.py compare 1e3000
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/accel3.py run 1e8000
+python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/model.py check 1e300    # the 33-rule chunk model against accel2.py
+python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/gaps.py 3000    # spacing of run-out moments
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- 1000000000
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/perturb.py random 7 300 150
 holdouts/R04-pair/lean/check.sh    # R04.halts_iff, the pair halts together

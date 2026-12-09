@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "A ray among mirror walls: first decode of 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC",
+ "text": "The head of 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC is a ray flying through alternating tape, complementing it, and going through or turning back at walls (two equal neighbours) according to its phase mod 4; Lean proves the flights, 19 wall rules and 22 of the 32 low-level sweep classes for all block lengths. The low levels of the resulting counter repeat every 2, 8 and 32 sweeps, the high part is chaotic. A halt needs a zero run 000 met in the wrong phase, which only follows a turn on 1100 (3 times so far, all safe); random model about 0.05 halts per doubling of the sweeps. An exact ray simulator runs 10^15 steps without a halt.",
+ "rests": "Lean kernel (Rules.lean, Sweeps.lean); c/raysim.cpp checked against direct simulation (trusted); random model (heuristic)",
+ "machines": [
+  "1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC"
+ ]
+}

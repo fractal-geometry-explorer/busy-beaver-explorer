@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "analysis",
+ "title": "The irregular lengths of a parity-law machine are conserved charges",
+ "text": "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE: on its token machine every irregular length (block or gap 0 mod 4, even chain, defect) is a charge that the rules pass from token to token; charges are born only at the left end and die in pairs or at the right end (58 in 2e10 steps). Lean shows the parity law can break only when a defect meets a lone 1 with a finite gap, so non-halting reduces to one race: no charge may reach a lone 1 left by an annihilation before the head closes it.",
+ "rests": "Lean kernel (lean/Tokens.lean, token level); token rules checked against the tape replay for 3e8 steps; charge tracker to 2e10 steps",
+ "machines": ["1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE"]
+}

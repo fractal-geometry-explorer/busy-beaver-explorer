@@ -84,12 +84,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>Its run is a counter of the Fibonacci kind on the left, whose overflows come at times growing by the golden ratio, and a word of binary digits on the right that the counter's carries rewrite; at rare restructures the word is rebuilt longer. Lean proves that a halt can only happen at the right edge.</p>
-    <p class="asof">Status as of 8 December 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and that a halt can only happen at the right edge (kernel); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator none in 1.2&middot;10<sup>131</sup>.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and that a halt can only happen at the right edge (kernel); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator none in 3.2&middot;10<sup>163</sup>.</p>
       <p><b>What it does.</b> At each overflow of its counter the tape is <code>C&gt;0 (1 0)^z W</code>; z grows by one per overflow and the step counts grow by a factor tending to the golden ratio. Eleven times in 10<sup>11</sup> steps the word W is rebuilt (a restructure), the last at step 75,515,153,373.</p>
       <p><b>Why it is hard.</b> A halt can only come out of a restructure, they are rare and come at growing intervals, and the rule that maps one epoch to the next has not been decoded.</p>
     </div>
@@ -165,9 +165,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where">project files g11g12-deep/rows2.py, coupling.py</p>
       </div>
       <div class="card">
-        <h3>No halt in the first 1.2&middot;10<sup>131</sup> steps</h3>
-        <p>Exact accelerated simulation (left side memoised by region, right side a chain of transducers, every assumed response checked, failures replayed by plain simulation); its tapes equal plain C simulation at 40 events to 3&middot;10<sup>9</sup> steps and at step 75,515,201,517. New restructures at about 2,119,016,897,522, 2,948,226,508,301,309, 5.354&middot;10<sup>23</sup>, 7.508&middot;10<sup>31</sup>, 5.912&middot;10<sup>38</sup>, 3.983&middot;10<sup>47</sup>, 6.717&middot;10<sup>67</sup>, 2.796&middot;10<sup>88</sup> and 5.539&middot;10<sup>122</sup> steps; the tape grows by a factor of about 1.3 per epoch (5538 cells at the last; 5682 cells at 1.2&middot;10<sup>131</sup> steps).</p>
-        <p class="where"><code>tools/py/chain2/chain2.py</code>, <code>tools/py/chain2/check2.py</code></p>
+        <h3>No halt in the first 3.2&middot;10<sup>163</sup> steps</h3>
+        <p>Exact accelerated simulation (left side memoised by region, right side a chain of transducers, every assumed response checked, failures replayed by plain simulation); its tapes equal plain C simulation at 40 events to 3&middot;10<sup>9</sup> steps and at step 75,515,201,517. New restructures at about 2,119,016,897,522, 2,948,226,508,301,309, 5.354&middot;10<sup>23</sup>, 7.508&middot;10<sup>31</sup>, 5.912&middot;10<sup>38</sup>, 3.983&middot;10<sup>47</sup>, 6.717&middot;10<sup>67</sup>, 2.796&middot;10<sup>88</sup>, 5.539&middot;10<sup>122</sup> and 3.258&middot;10<sup>163</sup> steps; the tape grows by a factor of about 1.3 per epoch (4470 and 6018 cells at the last two). From 5.4&middot;10<sup>152</sup> steps the run uses the C++ port <code>chain2x.cpp</code> (same events as the Python engine from a cold start to 1.47&middot;10<sup>25</sup>).</p>
+        <p class="where"><code>tools/py/chain2/chain2.py</code>, <code>tools/py/chain2/check2.py</code>, <code>tools/py/chain2/chain2x.cpp</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

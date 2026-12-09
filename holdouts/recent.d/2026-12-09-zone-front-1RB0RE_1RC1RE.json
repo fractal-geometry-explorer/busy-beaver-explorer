@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "No potential on the zone boundary of 1RB0RE_1RC1RE",
+ "text": "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA: the zone front moves 0, 2, 4 or 6 bits a lap (0.839 on average, against 2 bits of word growth) and gains at most 94 bits on the word's end in 10^6 laps. A potential on any window of up to 16 bits at the front is ruled out exactly (an adversarial input drives the front 6 bits a lap); with a few hundred bits the front is a self-sustaining wave of speed 0.83 for every input, but a perturbation 1,000 bits deep reaches it within 128 laps, so the halting question stays an orbit question with a margin of over a million bits.",
+ "rests": "c/window.c (exact value iteration), c/frontrun.c and c/damage.c (trusted runs)",
+ "machines": [
+  "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA"
+ ]
+}

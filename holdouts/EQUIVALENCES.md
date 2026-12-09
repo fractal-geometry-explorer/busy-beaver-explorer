@@ -649,13 +649,32 @@ submission upstream. Lean proves the same independently on DeepMind's library (`
 `tools/deepmind/segmented/pair-1RB1LA/`). DeepMind's segmented reductions of the two machines (cryptids PRs 71 and 72)
 prove closure for each machine, not the equivalence.
 
+## The 1010-sea mirror pair under GoodPair (9 December 2026)
+
+**Result: `1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF` and `1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB` (G05) halt together if `GoodPair` holds (Lean, kernel), and `GoodPair` holds for the
+first 10^11 steps (C).** The second is the first table mirrored and started in state F; after its first step it is
+the first machine's blank start with one 1 inserted right of the head. `halt_together` is in
+[`1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/lean/Insert_1RB0RA1LC0RA0.lean`](1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/lean/Insert_1RB0RA1LC0RA0.lean) (written by `insert_pair.py X Y X 0 1`).
+`inscheck` follows the inserted 1 for 10^11 steps: 84 crossings (B-runs to the right end, each undone by the C-fill
+that follows) and 74 slides along the last block.
+
+The brainstorm of 9 December hoped for an unconditional tie. It is not available locally. For a last block of at
+least 3 cells every arrival of the head at the right end keeps the twin's block one longer (`py/lastblock.py` in the
+first folder), but in the run B reaches the separator of a last block of 2 and then 1 cells, at steps 46,929 and
+46,939 and again at 2,160,641 and 2,160,651, and there the runs rejoin only because of the wall cells left of the
+block. With the rest of the tape free (`tools/py/shield.py ... R 12..40 9e6 3000`) the end part grows past 3,000
+contents with over 1,200 halting visits. So, as for the F01 and F08 pairs, `GoodPair` needs a description of what the
+particle counter delivers to the wall, the same description the halting question needs. The wall trips to 10^11 steps
+(three clusters, each started by a right-walking particle that crosses the sea to the wall) are in the first
+machine's README.
+
 ## Count
 
 Of the 552 open holdouts, none are newly proved equivalent here. The one-way implication
 `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---` ⇒ `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---` was already known, and
 both machines are claimed halting upstream. **552 distinct open questions remain.** Ten F05 twin pairs and six F05
-start-twin pairs (above; a seventh parts) now share questions under proved conditions: 29 machines in 13 classes, so
-for planning purposes they count as 13 questions, not 29. The relations in `related.json`
+start-twin pairs (above; a seventh parts), and the G05 1010-sea mirror pair (above), now share questions under proved conditions: 31 machines in 14 classes, so
+for planning purposes they count as 14 questions, not 31. The relations in `related.json`
 still say which questions are likely to have the same answer and should be attacked together, but none of them is a
 proved equivalence.
 

@@ -291,8 +291,8 @@
    ],
    "condition": "The irregular left zone of the bit word never reaches the periodic right block, which always brings the pass back to a safe state within 10 bits.",
    "proved": "The 4-state pass automaton (Lean): halts iff the orbit of the word 001 stops.",
-   "evidence": "The zone stays near 0.42 of the word in 10^6 round trips. Short zones followed by 20 bits of clean block do halt, so no bound on the zone's shape can work, and g has no finite-state renormalization: its powers g^m need 4, 14, 46, ..., 1,195,692 states for m = 1..13 (7 Dec, py/powers.py).",
-   "odds": "S"
+   "evidence": "The zone stays near 0.42 of the word in 10^6 round trips. Short zones followed by 20 bits of clean block do halt, so no bound on the zone's shape can work, and g has no finite-state renormalization: its powers g^m need 4, 14, 46, ..., 1,195,692 states for m = 1..13 (7 Dec, py/powers.py). No potential on a window of up to 16 bits at the zone front (adversarial input pushes it 6 bits a lap), and a bit flipped 1,000 places deep reaches the front within 128 laps; the front's largest catch-up is 94 bits in 10^6 laps against a margin of 1.16 bits a lap (9 Dec, c/window.c, c/frontrun.c).",
+   "odds": "V"
   },
   {
    "tier": "lemma",
@@ -311,11 +311,19 @@
    "tier": "lemma",
    "title": "Every change of stage returns to the stage layout",
    "machines": [
-    "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+    "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---",
+    "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
+    "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---",
+    "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---",
+    "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
+    "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+    "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+    "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---",
+    "1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA"
    ],
-   "condition": "The run (mirrored, states renamed) reaches an event of the stage layout of the two-word sweeper family, and every event of the run where the stage law is undefined (a carry leaves R or the end of the left words) is followed by another event of that layout.",
-   "proved": "not_halts_of_stage_changes in lean/StageReduction.lean, from the stage law chain_event for this table (lean/MStage.lean, ported 7 December 2026 from the sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---) and the mirror lemmas of lean/MirrorStage.lean (kernel).",
-   "evidence": "365 stages, about 10^280 events, followed with no halt and no change of stage outside the layout (py/mstagerun.py). The sibling's StageTrans.lean proves several kinds of change of stage on a wide chain (leads-50-20261207 item 20)."
+   "condition": "The run (for 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- mirrored, states renamed) reaches an event of the stage layout of the two-word sweeper family, and every event of the run where the stage law is undefined (a carry leaves R or the end of the left words) is followed by another event of that layout.",
+   "proved": "not_halts_of_stage_changes in each machine's lean/StageReduction.lean, from the stage law chain_event of its table (kernel). For 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- through lean/MStage.lean and the mirror lemmas of lean/MirrorStage.lean (7 December 2026); for the other eight in lean/Stage.lean (9 December 2026): the E1 = 0RE siblings share the file of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---, the E1 = 0RA siblings and the relabelled relative 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA use left rows in a normalized form (LInc), and 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- also gets the chain law (lean/Layers.lean).",
+   "evidence": "Each run followed far with no halt and no event outside the layout that did not come back to it: 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- 365 stages, about 10^280 events (py/mstagerun.py); the stage followers and era jumpers of the family reach 10^283 to 10^927 events on the others (their READMEs). The sibling's StageTrans.lean proves several kinds of change of stage on a wide chain (leads-50-20261207 item 20)."
   },
   {
    "tier": "orbit",

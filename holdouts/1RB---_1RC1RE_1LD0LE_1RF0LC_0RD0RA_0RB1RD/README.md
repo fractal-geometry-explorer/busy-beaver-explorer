@@ -85,6 +85,22 @@ A candidate: no tape with the head in state C at its right end, blank to the rig
 reads at most 60 cells of the tape (200,500,042 cases, none halts; its README), without a proof for all tapes; here,
 simple window abstractions of the tape find only spurious halts.
 
+**Step counts and halting time (9 December 2026, `lean/StackTime.lean`, kernel).** `phi_time`: a step of phi
+from a stack whose level 1 has m units takes at least m machine steps (its first move alone does). `torbit` adds these
+up along the orbit, and `halt_time`: if the machine reaches `SC s0` at step t0 and the orbit's units add up to T, a
+halt comes after more than t0 + T steps. For 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD--- (from `[(12, 3)]`, step 78):
+more than 2^81352 steps (`halt_time145615_kernel`, 100,000 events, `decide +kernel`, about 30 s) and more than
+2^1221241 (`halt_time145615_native`, 1,500,000 events, `lean/StackTimeNative.lean`, `lean/check_big.sh`, 140 s).
+That machine's open "nested-remnant" case of its 10m/3 map is phi's carry through a level of two ones (its README).
+
+**The small cases (`py/smallcases.py`).** The uncovered stacks the random-residue model meets first are level 1 =
+(2, huge) over a short level (2, c), c <= 5 (`first`). For a passed level with c = 5 (or c = 4, 3, 2 over a bottom
+that makes a trip) the machine still follows phi's formulas, the rebuilt level getting zero ones: `widen` lowers
+the bounds to that and agrees with the machine on 20,000 random stacks, but the model's hazard only drops from
+8.8e-14 to 2.7e-14 per event, so this is not in Lean. Below that, the return would write a negative count of ones;
+the machine runs a smaller phase inside the levels it has just rebuilt, and the outcome (`table`) is linear in
+level 1's size but depends on the levels below through a run of the same machine.
+
 The two 8/3 relatives 1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD--- and 1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA are
 covered with the phi of 1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE--- (its `lean/Map.lean`), not here.
 
@@ -93,6 +109,7 @@ python3 py/stackmap.py check 5000      # phi against the plain machine
 python3 py/stackmap.py orbit 78977 900  # the orbit for 900 seconds (also 47099, 116343, 145615)
 python3 py/odds.py chain 60
 python3 py/haltscan.py 3
+python3 py/smallcases.py first 40; python3 py/smallcases.py widen; python3 py/smallcases.py table
 ```
 
 ## What it does

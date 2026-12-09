@@ -8,6 +8,11 @@ a tick costs G(k) steps left of b plus F(j) steps at or right of b, k and j the 
 learned from directly simulated ticks and checked on every later one.  Runs of ticks in which no carry leaves the
 known digits are applied arithmetically; everything else (new digits, overflows, rebuilds) is simulated cell by cell.
 
+Long direct stretches (from about 10^91 steps, ticks of the left counter can take 10^7 to 10^8 steps because a
+counter sits inside it) are stepped in C (`c/accel_fast.c`, loaded with ctypes). A direct tick may take up to
+`tick_cap` steps before the regime is given up: 10^7 by default (the setting of `lean/cert.txt`), 1.5·10^8 in
+`py/tailext.py`.
+
 A halt can only happen at the right end of the tape (D on 0, reached from F on 0 then E on 0); a tick applied
 arithmetically never moves the head beyond the known digits, so the right end is only ever visited by directly
 simulated steps.  `run` records every arrival of the head on a blank cell right of the last 1, with its state.
@@ -32,6 +37,29 @@ def table(m):
 
 class Halt(Exception): pass
 
+import ctypes, os
+import numpy as _np
+_lib = None
+def _getlib():
+    """c/accel_fast.c (or fast.c next to this file), compiled once into the temp folder."""
+    global _lib
+    if _lib is None:
+        import hashlib, tempfile
+        d = os.path.dirname(os.path.abspath(__file__))
+        src = next(p for p in (os.path.join(d, '../c/accel_fast.c'), os.path.join(d, 'fast.c')) if os.path.exists(p))
+        h = hashlib.sha256(open(src, 'rb').read()).hexdigest()[:12]
+        so = os.path.join(tempfile.gettempdir(), 'accel_fast_%s.so' % h)
+        if not os.path.exists(so):
+            tmp = so + '.%d.tmp' % os.getpid()
+            if os.system('gcc -O2 -shared -fPIC -o %s %s' % (tmp, src)) != 0: raise RuntimeError('cannot build ' + src)
+            os.replace(tmp, so)
+        _lib = ctypes.CDLL(so)
+    return _lib
+# Ticks and waits are stepped in Python for their first PY_FIRST steps, then in C (c/accel_fast.c), which stops at
+# the same moments (tick start at the base, an event, a right-end arrival) so that nothing recorded is skipped.
+PY_FIRST = 200000
+
+
 def tz1(x):
     k = 0
     while x & 1: x >>= 1; k += 1
@@ -49,7 +77,7 @@ def digits(cells):
 
 class Acc:
     def __init__(s, m=M, log=print, zmin=5, verbose=False):
-        s.T = table(m)
+        s.T = table(m); s.M = m
         s.c = {}; s.h = 0; s.q = 0; s.t = 0; s.lo = 0; s.hi = 0
         s.log = log; s.zmin = zmin; s.events = []; s.verbose = verbose
         s.batches = []; s.checks = 0; s.bad = 0; s.direct = 0; s.regimes = 0; s.left_steps = 0; s.base = None
@@ -88,16 +116,17 @@ class Acc:
         return False
     def is_turn(s, h0, q0, r0):
         return q0 == 0 and r0 == 0 and s.h == h0 + 1 and s.get(s.h) == 1
-    def main(s, tmax=None, emax=None):
+    def main(s, tmax=None, emax=None, wait0=True):
         # Wait for an overflow event with z >= zmin, so that the shuttle has settled, then take the most frequent
         # tick start of the next 64 as the base.  When a regime of many ticks ends (the base has moved), look for the
         # new base at once without waiting: the next event may be 2^z ticks away.
-        wait = True
+        wait = wait0
         while (tmax is None or s.t < tmax) and (emax is None or len(s.events) < emax):
             s.base = None
             ne = len(s.events)
             if wait:
-                s.run_until(lambda h0, q0, r0: len(s.events) > ne and s.events[-1][1] is not None and s.events[-1][1] >= s.zmin and s.h == s.lo, 10**13)
+                cnd = lambda h0, q0, r0: len(s.events) > ne and s.events[-1][1] is not None and s.events[-1][1] >= s.zmin and s.h == s.lo
+                if not s.run_until(cnd, PY_FIRST): s.crun(None, 10**13, 'event')
             wait = True
             cnt = Counter(); nt = [0]
             def turn(h0, q0, r0):
@@ -106,14 +135,50 @@ class Acc:
                     return nt[0] >= 64
             if not s.run_until(turn, 10**7): continue
             b = cnt.most_common(1)[0][0]
-            if not s.run_until(lambda h0, q0, r0: h0 == b and s.is_turn(h0, q0, r0), 10**7): continue
+            if not s.run_until(lambda h0, q0, r0: h0 == b and s.is_turn(h0, q0, r0), PY_FIRST) and not s.crun(b, 10**7 - PY_FIRST, 'tick'): continue
             s.regimes += 1
             s.loops = 0
             s.regime(b, tmax)
             wait = s.loops < 16
-    def direct_tick(s, b, maxsteps=10**7):
+    def crun(s, b, maxsteps, mode):
+        """C direct stepping. mode 'tick': stop at a tick start at b; 'event': stop at an event with z >= zmin
+        and the head at the left end. Returns True if the condition was met within maxsteps."""
+        lib = _getlib(); m = s.M.encode()
+        left = 0
+        while left < maxsteps:
+            lo_c = min(min(s.c) if s.c else 0, s.lo, s.h); hi_c = max(max(s.c) if s.c else 0, s.hi, s.h)
+            margin = 1 << 16
+            off = lo_c - margin; n = hi_c - lo_c + 2 * margin
+            arr = _np.zeros(n, dtype=_np.uint8)
+            if s.c: arr[_np.fromiter(s.c.keys(), dtype=_np.int64, count=len(s.c)) - off] = 1
+            last1 = (max(s.c) if s.c else lo_c) - off
+            io = (ctypes.c_longlong * 8)(s.h - off, s.q, 0, 0, s.lo - off, s.hi - off, 0, last1)
+            bb = (b - off) if (b is not None and s.base is not None) else -(1 << 62)
+            bt = (b - off) if b is not None else -(1 << 62)
+            lib.frun(ctypes.c_char_p(m), arr.ctypes.data_as(ctypes.c_void_p), ctypes.c_longlong(n), io,
+                     ctypes.c_longlong(maxsteps - left), ctypes.c_longlong(bb if mode != 'tick' else bt),
+                     1 if mode == 'tick' else 0, 1, 1 if hasattr(s, 'edges') else 0)
+            st = io[2]; left += st
+            s.t += st; s.direct += st
+            if s.base is not None: s.left_steps += io[3]
+            s.h = io[0] + off; s.q = io[1]; s.lo = io[4] + off; s.hi = io[5] + off
+            s.c = {int(p) + off: 1 for p in _np.nonzero(arr)[0]}
+            reason = io[6]
+            if reason == 5: raise Halt(s.t + 1)
+            if reason == 1: return True
+            if reason == 2:
+                s.record_event()
+                if mode == 'event' and s.events[-1][1] is not None and s.events[-1][1] >= s.zmin and s.h == s.lo: return True
+            if reason == 3:
+                s.edges.append((s.t, 'ABCDEF'[s.q], ''.join(str(s.get(p)) for p in range(s.h - 24, s.h))))
+            if reason == 4: return False
+        return False
+    tick_cap = 10 ** 7   # steps a direct tick may take before the regime is given up (py/tailext.py: 1.5·10^8)
+    def direct_tick(s, b, maxsteps=None):
+        if maxsteps is None: maxsteps = s.tick_cap
         t0 = s.t; l0 = s.left_steps
-        ok = s.run_until(lambda h0, q0, r0: h0 == b and s.is_turn(h0, q0, r0), maxsteps)
+        ok = s.run_until(lambda h0, q0, r0: h0 == b and s.is_turn(h0, q0, r0), PY_FIRST)
+        if not ok: ok = s.crun(b, maxsteps - PY_FIRST, 'tick')
         return ((s.t - t0) - (s.left_steps - l0), s.left_steps - l0) if ok else None
     def cells(s, b):
         lo = min(s.lo, min(s.c) if s.c else 0); hi = max(s.c) if s.c else 0

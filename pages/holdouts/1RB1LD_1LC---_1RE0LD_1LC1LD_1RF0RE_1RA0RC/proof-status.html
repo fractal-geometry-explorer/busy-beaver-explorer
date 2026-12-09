@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open.</b> The same kind of structure as 1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA: long blocks of a repeated word separated by digit-like separators that change near the left end every sweep and carry to the right.</p>
+      <p><b>Open.</b> Decoded on 9 December 2026: the head is a ray bouncing among walls (two equal neighbouring cells) in alternating tape; each wall lets it through or turns it back according to the ray's phase. The walls form a counter whose low levels are exactly periodic (2, 8, 32 sweeps) and whose high part is chaotic. A halt needs a zero run 000 met in the wrong phase, which can only follow a turn on 1100; the random model expects about 0.05 halts per doubling of the sweep count, so a halt is plausible but far.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -125,6 +125,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The ray rules</h3>
+        <p>Going right the head crosses alternating tape in the cycle E@1, E@0, F@1, C@0, going left in D@0, C@1, complementing every cell, for any length (<code>fly_right_E</code>, <code>fly_right_F</code>, <code>fly_left</code>). At a wall (two equal neighbours) it goes through or turns back according to the wall and the state in which it reads the wall's first cell: 1-runs let a rightward ray through in E and turn it back otherwise, and let a leftward ray through; <code>00</code> turns back a rightward ray in E and a leftward ray (<code>wall_11_E</code> ... <code>wall_0000_left</code>, 19 rules, each for any tape around).</p>
+        <p class="where"><code>lean/Rules.lean</code>, written by <code>py/rules.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Halting needs a 000 met in phase E</h3>
+        <p>B is entered only from A on 0, A only from F on 0 (<code>enter_B</code>, <code>enter_A</code>), so a halt is a rightward ray reading <code>0001</code> with E on the first 0 or <code>00001</code> with C on the first 0, and both do halt (<code>halt_000</code>, <code>halt_0000</code>).</p>
+        <p class="where"><code>lean/Rules.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>22 of the 32 sweep classes, for all block lengths</h3>
+        <p>The sweeps that stay in the low levels (22 of each 32: all but the carries, whose start is sweep 0, 3, 8, 11, 16, 19, 24, 26, 27 or 28 mod 32), each proved for every length of the long blocks it crosses and every tape beyond, with a step count linear in the lengths (e.g. <code>sweep_7</code>: 24a + 16b + 112482 steps). Generated from sweeps 16,001 to 16,032; the same theorems come out of sweeps 8,001 to 8,032.</p>
+        <p class="where"><code>lean/Sweeps.lean</code>, written by <code>py/sweeps.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -147,6 +162,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC 4 438400000</code></p>
       </div>
       <div class="card">
+        <h3>The ray simulator, and no halt in 10<sup>15</sup> steps</h3>
+        <p><code>c/raysim.cpp</code> runs the ray picture exactly: flights in O(log n) (Fenwick tree of complements, set of wall positions), the steps at walls one by one, every halting transition checked. It agrees with direct simulation on all 16,387 sweep snapshots of the first 10<sup>9</sup> steps (byte-identical). It ran 10<sup>14</sup> steps in 170 s (5,285,579 sweeps) and 10<sup>15</sup> steps without a halt.</p>
+        <p class="where"><code>py/check_raysim.py</code>; <code>g++ -O2 -o raysim c/raysim.cpp && ./raysim 1000000000000000 0 sweeps</code></p>
+      </div>
+      <div class="card">
+        <h3>The low levels are periodic</h3>
+        <p>Grouping the walls into clusters between blocks longer than 40 cells, level 0 repeats with period 2 sweeps (from sweep 19), level 1 with period 8 (from 108), level 2 with period 32 (from 112); 10 sweeps of each 32 go into the irregular high part. The left end moves 2 cells a sweep, the first block grows by 1 cell a sweep, the second by 1/4. Sweep S ends near step 3.6&middot;S<sup>2</sup>.</p>
+        <p class="where">snapshots of <code>c/leftsnaps.c</code> to 3&middot;10<sup>8</sup> steps; <code>raysim ... depth</code></p>
+      </div>
+      <div class="card">
+        <h3>Near misses</h3>
+        <p>A zero run 000 stood ahead of a rightward ray in only 3 episodes in 2.5&middot;10<sup>14</sup> steps (sweeps 30, 107, 96,715), each right after the ray turned back on <code>1100</code>, and each time the returning ray read it in the safe phase C. A has never read a 0 inside the tape after the first sweeps.</p>
+        <p class="where"><code>c/raysim.cpp</code> (the near-miss and turn counters, printed on stderr)</p>
+      </div>
+      <div class="card">
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.7&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
@@ -160,13 +190,18 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
+        <h3>The random model</h3>
+        <p>If the leftward ray met no 1-run between the turn on <code>1100</code> and its next turn, the returning ray retraces the first one's phases and is safe (the three episodes); otherwise the phase can come back as E and the machine halts (a brute-force search over small wall clusters finds such contexts). For ordinary turns of C on a 1, the next rightward ray reaches the cell in E 35% of the time (10<sup>12</sup> steps). Turns on <code>1100</code> come about 0.15 per doubling of the sweep count, so about 0.05 halts per doubling: the expected number diverges, but the median halt is near 10<sup>22</sup> steps; a hunt to 10<sup>17</sup> steps has a chance of about 0.2.</p>
+        <p class="where">README, section Halting; <code>raysim STEPS 0 stats</code></p>
+      </div>
+      <div class="card">
         <h3>Growth shape: power/sqrt</h3>
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.514). Right of the start it grows like a power of the step count other than 1/2 (fitted exponent 0.181).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
       </div>
       <div class="card">
         <h3>The structure of the run</h3>
-        <p>Bouncer growing to the left: blocks of the word 10 separated by short separators (110, 0, 11 110, ...) that act as counter digits; the first block grows steadily, block lengths fall off to the right.</p>
+        <p>Bouncer growing to the left: blocks of alternating cells separated by short clusters of walls that act as counter digits (decoded below as a ray among walls).</p>
         <p class="where">README; <code>tools/c/tokrun.c</code>-style samples</p>
       </div>
     </div>
@@ -174,7 +209,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. No closed rule set has been found; see the README for what a proof would need. <b>Next step (5 December 2026).</b> Decode its separators as counter digits: log the separator words between the blocks of <code>10</code> after each sweep and look for a carry rule. The level screen's histogram has a halving ladder at the top (16004, 8007, ...), the same signature as the bouncer 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD, so a rule found on either should be tried on both.</p>
+        <p>Not known. The decode reduces it to whether a turn on <code>1100</code> ever comes back in phase E, which depends on the chaotic high part. <b>Next step.</b> A halt hunt with <code>c/raysim.cpp</code> past 10<sup>15</sup> steps (cheap: hours for 10<sup>17</sup>); and the same ray picture should be tried on 1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA and 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD.</p>
       </div>
     </div>
   </section>

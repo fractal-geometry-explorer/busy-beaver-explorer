@@ -90,10 +90,57 @@ samples; it is not proved that the particle set stays finite-like or that D-runs
 `1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB` is this machine with left and right swapped and the states renamed
 (its A, B, C, D, E, F are this machine's F, A, B, C, D, E), started in this machine's state F. Its first step
 writes a 1 and moves into this machine's state A, so from step 1 on it runs this machine from a tape with one extra
-1 next to the start. `c/twin.c` runs both: at each of the 32,539 left-end records of the first 10^9 steps the two
-tapes are equal except for one extra 1 at the end of the wall, and the step counts differ by 56 (constant since
-step 4,194,242, the last time a trip reached the wall). So the two machines do the same thing; they could differ
-only in a trip to the wall, where the twin's last block is one longer.
+1 next to the start. `c/twin.c` runs both: at each of the 48,911 left-end records of the first 3·10^9 steps the two
+tapes are equal except for one extra 1 at the end of the wall. The twin's lag in steps changes only when a trip
+reaches the wall: 56 from step 4,194,242, then 60, 64, 68, 70, 76, 82 during the wall visits of 2.42 to 2.50·10^9
+steps, and 84 since step 2,636,502,716. So the two machines do the same thing; they could differ only in a trip to the
+wall, where the twin's last block is one longer.
+
+### One question under one condition (9 December 2026)
+
+**Lean, kernel** (`lean/Insert_1RB0RA1LC0RA0.lean`, written by `holdouts/insert_pair.py`): **`halt_together`: if
+`GoodPair` holds, this machine halts from blank tape if and only if the twin does.** After the twin's first step its
+configuration is this machine's blank start with the word `1` inserted one cell right of the head (`rel0`).
+`TM.halts_iff_of_good` (`tools/lean/TM/Insert.lean`) follows the run of this machine and the place of the inserted
+1: the head crosses it in the state it entered (a B-run going right turns it into a 0, the C-fill coming back turns
+it into a 1 again), or it slides along a block of 1s (a shift). `GoodPair` says that this never fails. It is the
+same kind of reduction as the four `GoodPair` pairs of `holdouts/EQUIVALENCES.md`.
+
+**Computed** (`tools/c/inscheck.c`): `GoodPair` holds for the first 10^11 steps. In that time the head crosses the
+inserted cell 84 times (42 B-runs rightwards, each undone by the C-fill that follows) and slides it 74 times (58 in
+state A, 10 in C, 6 in E); at step 10^11 it sits 9 cells left of the rightmost cell the head has visited, and the
+twin is 85 steps behind (its first step included).
+
+**Why it is not a local fact.** `py/lastblock.py` runs the right end `0 1^n` against the twin's `0 1^(n+1)` for
+every state in which the head can arrive at the separator (the 0 before the last block). For n ≥ 3 every arrival
+keeps the twin's block one longer, or both halt: A (a B-run and C-fill) and C make the block longer, B and D turn it
+into `1 0 1^(n-2)`, E halts at once. For n ≤ 2, B and D leave the twin's extra 1 detached from the block (n = 2)
+or leave tapes of different shapes (n = 1). And this happens in the run: B reaches the separator of a last block of
+2 cells at step 46,929 and of 1 cell at step 46,939, and again at 2,160,641 and 2,160,651 (`c/lastblock.c`); the
+runs rejoin only because of what the wall holds left of that block. With the rest of the tape free, the end part
+is not safe: `tools/py/shield.py` with the boundary 12, 20, 30 or 40 cells from the right end (contents taken from
+the visits of 4.5 to 9·10^6 steps) grows past 3,000 contents with 1,266 to 1,457 halting visits. So `GoodPair`,
+like the halting question, is a statement about the wall trips that the particle counter delivers, and the two
+holdouts are **one question under one condition**.
+
+### The wall trips (to 10^11 steps)
+
+`c/wallvisits.c` lists every visit of the head to within 16 cells of the rightmost 1. In 10^11 steps there are 34,
+in three clusters: 17 visits up to step 2,454,704, 3 between 4,178,754 and 4,696,016, and 14 between 2,424,183,476
+and 2,662,344,438; none after that. The rightmost 1 moved from cell 42 to 56 in the first two clusters and from 56
+to 84 in the third, and the last block grew from `1^6` to `1^10`. Every arrival at the last block's separator in
+10^11 steps (`c/lastblock.c`): 39 in A (block lengths 1 to 9), 12 in B (lengths 1, 2, 4 to 7), 6 in D (4, 5, 8, 9),
+none in C or E. A D arrival follows a D-run over the block before the last one; the last block (4 to 9 cells) saved
+the machine each time.
+
+What brings a trip to the wall (`c/deepest.c`, the rightmost cell of each cycle's deep trip): the deep trips end at
+particles that walk. Up to 2.7·10^9 steps, the trips that go deepest alternate between two series: one particle
+walks left 8 cells per visit, the other walks right 24 cells per visit until it meets the particles that sit 30 to
+50 cells left of the wall, then walks back left 12 cells per visit. A cluster of wall visits starts when a
+right-walking particle gets through to the wall: at step 2,420,280,000 one reached cell −42, and from the next visit
+on, every second deep trip reached the wall (cells 3 to 84) for 2.4·10^8 steps. Before that, from 1.17·10^8 and
+2.70·10^8 steps, right-walkers stopped at cells −2 and −18. So the rare wall trips are a top carry of the particle
+counter: a walker that crosses the whole sea between the counter's last particle and the wall.
 
 ## Reproduce
 
@@ -104,7 +151,12 @@ cd holdouts/1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF
 gcc -O2 -o snap c/snap.c && ./snap 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF 3000000 4 > s.txt && python3 py/particles.py s.txt
 gcc -O2 -o drun c/drun.c && ./drun 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF 1000000000      # the D-runs
 gcc -O2 -o deep c/deep.c && ./deep 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF 1000000000      # how deep the trips go
-gcc -O2 -o twin c/twin.c && ./twin 1000000000                                                  # against the twin
+gcc -O2 -o twin c/twin.c && ./twin 3000000000                                                  # against the twin
+python3 py/lastblock.py                                                                        # the right end against the twin's
+gcc -O2 -o lastblock c/lastblock.c && ./lastblock 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF 100000000000   # arrivals at the last block
+gcc -O2 -o wallvisits c/wallvisits.c && ./wallvisits 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF 100000000000
+gcc -O2 -o deepest c/deepest.c && ./deepest 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF 2700000000 -1500
+gcc -O2 -o inscheck ../../tools/c/inscheck.c && NOEXC=1 ./inscheck 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF A 0 F 1 r 1 1 100000000000   # GoodPair
 ```
 
 ## Deciders tried (F11, 13 November 2026)

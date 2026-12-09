@@ -108,6 +108,46 @@ the high end is worse: every prefix is its own class (2^d classes after d digits
 The odometer view is therefore the stream method in other words. Any shortcut has to compress the words u_k, and
 that is the step the straight-line grammar test already found to fail. g(512) stays at about 10^21 operations.
 
+### Three more shortcuts that fail (9 December)
+
+Work item 1 of the 9 December list asked for a faster way to g(512): compose and minimise the iterated transducer,
+or use the group structure. Neither gives one. g(512) stays at about 10^21 symbol operations, and with a
+bit-parallel engine on 4 cores (about 4·10^10 symbols a second) that is centuries, so it was not run.
+
+1. **The counter is an automaton group, with no sign of contraction.** As maps on bit strings (lowest bit first) the
+   three signals are F = s(A, F), A = (1, D), D = (F, A), with s the swap of the bit and 1 the identity
+   (`autgroup.py`). A tick is F, the stream u_k is the section of F^(2^m(k)) at 0^k, and a short reduced form of
+   u_k in this group would be the shortcut. The group has some relations (A and D commute, `same((1,2),(2,1))`),
+   but the minimised automaton of F^n has almost as many states as the unreduced one, and their number grows
+   like n^1.7:
+
+   | n | 16 | 64 | 256 | 1,024 |
+   |---|---|---|---|---|
+   | states, reachable | 138 | 1,060 | 12,020 | 152,803 |
+   | states, minimised | 129 | 1,008 | 11,537 | 147,884 |
+
+   In a contracting group the sections of F^n would fall into a finite nucleus a few levels down and powers
+   would cost O(log n). Here 97% of the sections of F^1024 are different elements.
+
+2. **Composing and minimising τ^n does not shrink it.** The question for a block of n bits is "what leaves the
+   top first". Over all 2^n configurations and all input streams, the Myhill-Nerode classes for this question
+   are about 0.58 · 2^n (`block_nerode.py`: 38,232 classes of 65,536 at n = 16 for A against D or F, 40,963 for
+   the exact signal), so the minimal transducer for the top 540 − j bits has about 2^(540−j) states. Pulling the
+   halting condition back from the top as a minimised automaton and running the periodic u_j through it is
+   therefore no cheaper than running the bits.
+
+3. **The prefixes of s_k do not repeat across levels.** If s_a and s_b began with the same long word, g would
+   repeat in R for a while. Over every pair a < b ≤ 120 the longest common prefix is 18 symbols (`prefix_lcp.c`),
+   what random words of three letters give.
+
+The period lengths also follow a clean rule: |u_(k+1)| / |u_k| is φ = 1.618 when u_k has an odd number of F's
+(two copies through a level that keeps about 1/1.236 of its input) and φ/2 = 0.809 when it is even, so
+log |u_k| is a random walk with drift 0.156 and spread 0.34 per level (k ≤ 135). A lucky dip could move the
+meeting level of the method above, but bringing the cost down to a feasible 10^14 needs a dip of about five
+standard deviations near level 390, and the walk cannot be read
+without computing u_k. The question stays where the section above left it: g(512) needs a new structural fact
+about τ^R applied to F^∞.
+
 ## What this changes
 
 - The machine within an era is a closed, small system: a 540-bit counter with one rule, proved in Lean
@@ -127,6 +167,7 @@ that is the step the straight-line grammar test already found to fail. g(512) st
 | `bsim.c`, `cutcheck.py` | the bit model on the cut-reserve start tapes, compared with `../counter/cut_results.json` |
 | `odometer_tick.c`, `odometer_nerode.py` | the tick map from 0, and the Myhill-Nerode count of h read from the low digits of N |
 | `gR_results.txt` | g(R), R = 0 to 213 |
+| `autgroup.py`, `block_nerode.py`, `prefix_lcp.c` | the three failed shortcuts of 9 December: group automata of F^n, Nerode classes of an n-bit block, common prefixes of the s_k |
 
 Lean: `../lean/Counter.lean` (block rules, word transducer, both turns, ticks; kernel only) and `../lean/Era.lean`
 (the era start from blank tape by compiled evaluation, `native_decide`, and the two era theorems).

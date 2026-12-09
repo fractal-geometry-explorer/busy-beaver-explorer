@@ -11,6 +11,18 @@ bbchallenge id 2327. One of the six-state holdouts whose halting from blank tape
 | E | 0LC | 0RE |
 | F | 0LA | --- |
 
+## The stage law and the one-lemma reduction (9 December 2026)
+
+**Lean (kernel).** `lean/StageReduction.lean`, `not_halts_of_stage_changes`: if the run from blank tape reaches an
+*event* of the stage layout (`Ev`: state A on the event cell, a 0 and base-3 left words `us` on its left,
+`0 [Z] (11 [Q] 01 [P] 10)* 11 [Q] 01 [R]` on its right, any tapes beyond), and from every event of the run at which
+the stage law is undefined (a *change of stage*: a carry leaves R or reaches the end of the left words) the run reaches
+another event (`StageChanges`), then this machine never halts from blank tape. At every other event the law
+`chain_event` gives the next event. The law: its existing `lean/Stage.lean` (a copy of the sibling's). The stage law of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- holds for this table word for word: the transitions where they differ (F0) are not used inside an event.
+The reduction is the one of the mirror relative 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- (`lean/StageReduction.lean` there), without the mirror.
+
+What `StageChanges` asks is that the run keeps coming back to events. Evidence: 458 stages, about 10^322 events, followed by the stage law with no halt (`py/stagerun.py` of the 0LB folder, see above).
+
 ## Status
 
 Open. Proved in Lean (kernel): the halting configurations and the first 10,000 steps (`lean/Blank.lean`, 10^7 with
@@ -18,6 +30,7 @@ Open. Proved in Lean (kernel): the halting configurations and the first 10,000 s
 and (December 2026) the stage law of the whole tape, which is what the "middle" is (`lean/Stage.lean`,
 `chain_event`, ported from 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---, below). Trusted: with that law the run was followed through 458 stages,
 about 10^322 events (so at least that many steps), with no halt (before: 10^11 steps of C).
+- Lean (kernel): `StageReduction.lean`, `not_halts_of_stage_changes`: never halts if every change of stage returns to the stage layout (`StageChanges`); the stage law `chain_event` in `Stage.lean`.
 
 ## What it does
 

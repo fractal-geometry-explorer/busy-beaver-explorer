@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "Defect-gas bouncers: the run's own merge neighbourhoods halt in the other phase",
+ "text": "At every merge in the first 10^10 steps (a head arriving next to the pair 0011, or 1100 for the mirror) the real tape was saved and rerun with the head in the other phase. For 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- that halts in 7 of 12 comparable cases, for 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF in 1 of 2; for 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA the one comparable case is unresolved. So no closed set of neighbour shapes can be safe by itself: a proof has to tie the phase at the merge to the shapes. For 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB, Lean proves a 36-cell halting seed made of census words, and all 197,377 surviving 1100 blocks in 10^10 steps were left with the head on the safe side.",
+ "rests": "Lean kernel (Seed.lean); C++ tools/defectgas/merges.cpp, fatepat.cpp and tools/defectgas/mergecf.py (trusted)",
+ "machines": [
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF",
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

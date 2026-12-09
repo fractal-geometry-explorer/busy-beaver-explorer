@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "reduction",
+ "title": "The 1010-sea mirror pair is one question under one condition: 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF and 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB",
+ "text": "Lean (kernel, Insert_1RB0RA1LC0RA0.lean): halt_together, if GoodPair holds the two halt from blank tape together. The twin is the first table mirrored and started in F; after its first step it is the first machine's start with one 1 inserted, and TM.halts_iff_of_good follows that 1 through the run. GoodPair holds for the first 10^11 steps (inscheck: 84 crossings, 74 slides). It is not a local fact: the extra 1 meets last blocks of 2 and 1 cells at steps 46,929 and 2,160,641 and only the wall left of them makes the runs rejoin; an adversary at the right end reaches halting visits. The wall trips to 10^11 steps come in three clusters (to 2.5*10^6, 4.2 to 4.7*10^6, 2.42 to 2.66*10^9), each started by a particle that walks right 24 cells per deep trip and crosses the sea to the wall. Decides neither machine.",
+ "rests": "Lean kernel for halt_together; C for GoodPair to 10^11 steps and the wall-trip measurements",
+ "machines": [
+  "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF",
+  "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB"
+ ]
+}

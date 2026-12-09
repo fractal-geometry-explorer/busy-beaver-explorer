@@ -85,6 +85,40 @@ carry took k from 3 to 7). The number of standard slots left at the end by each 
 (17, 17, 18, 15, 16, ..., 7, 8, 5, 6 at the rebuilds from 1.8·10^7 to 1.5·10^67 steps), so in about six more epochs
 the tail will be short; that is where the third statement has to be checked again.
 
+**The tail runs out (9 December 2026).** Continuing the accelerated run from the last event before 1.5·10^67
+(`py/tailext.py`, longrun job `1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB-tail-ext`; summary in
+`runs/tail_ext_1e127.txt`) shows the prediction coming true sooner than six epochs, and **the second statement is false
+as stated**:
+
+* The rebuild at **5.554·10^73** steps (epoch 31) leaves no standard slot at the end: W ends
+  `...1100011011011000110111111111`, so it writes **k = 9**, not 3. That is still 0 mod 3, and the epoch goes on
+  safely: k = 9 -> 4 (R overflows) -> 10 (a carry adds 6) -> rebuild at **2.023·10^91** with k = 3.
+* Epoch 32 (2.0·10^91 to 1.74·10^106): k = 3 -> 6 -> 7 -> 3, the end visited 6 times in E or B; the rebuild at
+  **1.741·10^106** visits the end 7 times (E, B, B, B, E, B, B) and writes k = 3 with a new kind of tail,
+  `...110111011010101101010111`, like the irregular tails of the early epochs.
+* Epoch 33 (to **1.275·10^127**): k = 3 throughout, the end visited once, in B, at the rebuild, which writes
+  `...1101101010110111`.
+
+Over the 1,155 events of this stretch k is 3, 9, 6, 4, 10 or 7, never 2 mod 3, and the right end is reached 14 times
+(from 2·10^91 on, where the arrivals were logged), 4 in E and 10 in B, never in F. So to 1.275·10^127 steps the
+residue argument holds, but not for the reason given: the rebuilds do not always write k = 3, and carries into an
+irregular tail add 6 as well as 3. Re-runs of the 1.5·10^67 word with its last 6, 5 or 4 standard slots deleted by
+hand (an artificial word, not one of the run's) show what is at stake: with 6 deleted, k becomes 5 during the epoch
+and the machine **halts** at the next R overflow, about 1.7·10^72 steps later; with 5 or 4 deleted it survives two
+rebuilds. So non-halting now depends on which irregular tails the rebuilds actually write, not on a fixed tail.
+
+From epoch 34 (1.275·10^127) the tick bases alternate between two cells several hundred cells apart (one regime lasts
+about 10^10 steps, the other 10^7), which `py/accel.py` cannot jump: it makes about one event per minute, each event
+twice as long as the one before. In epoch 32 the left counter also holds a counter of its own (one tick of about
+4·10^7 steps per event), which is why `py/accel.py` now steps long direct stretches in C (`c/accel_fast.c`; the
+certificate `lean/cert.txt` comes out byte-identical) and `py/tailext.py` allows direct ticks of up to 1.5·10^8 steps.
+The run is continued with the sibling's exact engine `tools/py/chain2/chain2x.cpp` (left side memoised hashlife style,
+right side as transducers; every assumption checked), which needs no tick model: run from blank tape it gives the same
+tape as `py/accel.py` at every common event (545 events to 10^40, and all 988 overflow events it logged between
+2.2·10^71 and the rebuild at 1.275·10^127), and it reaches 10^40 in 19 s and 1.275·10^127 in about 30 minutes. Entering
+epoch 34 it ran out of memory on a 15 GB machine; it continues as the longrun job
+`1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB-chain2x` with lower memory caps.
+
 ## Status
 
 Open. Proved in Lean (kernel): the halting configurations, no halt in 10,000 steps, and the right sweep through the
@@ -175,8 +209,10 @@ To accept `B d` the checker trusts nothing from the simulator:
 
 ## Open questions
 
-* Prove that the right end is never reached in F (reduced to three statements about the tail of W, see *The right end as a residue*): the last block is always entered in E (after a separator) and
-  has length 0 or 2 mod 3 in the words the rebuilds write, which end in `(110)^13 111`.
+* Prove that the right end is never reached in F (see *The right end as a residue* and *The tail runs out*): the last
+  block must have length 0 or 2 mod 3 whenever a sweep enters it in E. Up to 5.5·10^73 steps the rebuilds wrote the
+  fixed tail `(110)^m 111` (k = 3); since then they write irregular tails (k = 9 once), so a proof needs the rebuild
+  rule for the tails it can produce, not a statement about one fixed tail.
 * Decode one tick (a sweep of L's last digit and R's last bit, then the carries) as shift rules and prove them in
   Lean; that would make the overflow law a theorem `(z, R) -> (z + 1, R + 2^z)` for all z.
 * The restructure: it is set off by R's overflow at a time fixed by R, and copies L. A rule for it, as a function of
@@ -199,6 +235,7 @@ To accept `B d` the checker trusts nothing from the simulator:
 | `py/tmsim.py` | a plain simulator started from a given tape, run to the next event |
 | `c/evsim.c`, `py/endres.py` | exact event-to-event runs from `z W` (either machine) and the right-end residue: k mod 3 over a run, and the k' = 1..9 variation test |
 | `c/evsim.c`, `py/endres.py` | exact event-to-event runs from `z W` (either machine), and the right-end residue: k mod 3 over a run, and the k' = 1..9 variation test |
+| `py/tailext.py`, `c/accel_fast.c`, `runs/tail_ext_1e127.txt` | the accelerated run continued from one event (C stepping for long direct stretches), and its k and right-end log from 1.5·10^67 to 1.275·10^127 steps |
 
 ## Check
 

@@ -13,9 +13,9 @@ machine is the model case: its perturbed list orbits fail at 0.5 to 1% per cross
 
 | class | what the perturbations show | lemmas |
 |---|---|---|
-| **S** structural | perturbed runs of the lemma's own model never fail | rule-102 end layer (6 machines), five halt windows (2, with one junction), overflow-cycle block lists, cursors with an even gap, carry after a long P2, zone (any large zone works), collision cascade (growing margin) |
+| **S** structural | perturbed runs of the lemma's own model never fail | rule-102 end layer (6 machines), five halt windows (2, with one junction), overflow-cycle block lists, cursors with an even gap, carry after a long P2, collision cascade (growing margin) |
 | **H** hazard | perturbed runs fail at a measurable rate per event; the real run survives by its orbit | Pascal list machine (4), carry signatures (2), charged pair, parity law of the 0-runs (large changes only) |
-| **V** vanishing hazard | failure needs a coincidence whose chance falls fast with size; a probabilistic non-halter | lone 1 in the rule-102 bulk, phase orbit, Pascal bulk 303 copy bits (2), collision cascades (6: one round counter value per size loses) |
+| **V** vanishing hazard | failure needs a coincidence whose chance falls fast with size; a probabilistic non-halter | lone 1 in the rule-102 bulk, phase orbit, zone front (catch-up must match a growing margin), Pascal bulk 303 copy bits (2), collision cascades (6: one round counter value per size loses) |
 | **M** mixed | huge margin in the run, but the model is not closed on generic inputs | round map potential below 2 |
 | **F** false or moved | the statement fails, or a thread moved it out of the tier | B-overflow transients (false at w = 36), defect in one visit (moved to orbit tier), block rules (moved), inside 000 (moved), F05 plan (moved) |
 | — | no odds: a certificate question | DeepMind's rules from the other start |
@@ -142,9 +142,12 @@ residues mod 3 in a row. **V**.
 bit model): from the real word at lap 200 or 2,000, one random bit of the first half flipped, or the whole first
 1 to 45% of the word replaced by random bits, then 2,000 to 4,000 laps: 0 of 900 runs halt (2.0·10^6 laps in all),
 and the smallest gap between the last copy-mode state and the word end stays at least 0.3 of the word (0.6 in the
-real run). Small zones with short blocks do halt (`c/allwords.c`), so the danger is only at small sizes. **S** in
-the sense that matters here: the real orbit is not special, any large zone keeps its distance; the open part is a
-drift bound for the 4-state automaton, which has no finite renormalization.
+real run). Small zones with short blocks do halt (`c/allwords.c`), so the danger is only at small sizes. Was **S**.
+Moved to **V** on 9 December (brainstorm-20-dec09 item 15, the machine's README section "The zone front"): no
+potential on a window of up to 16 bits at the zone front exists (an adversarial input drives the front 6 bits a lap,
+exact), one flipped bit 1,000 places deep reaches the front within 128 laps, so no local invariant can work; but the
+front's catch-up on the word's end is at most 94 bits in 10^6 laps and catch-ups get about half as frequent per 6 to
+8 extra bits, while the margin grows by 1.16 bits a lap. A halt needs a catch-up of the size of the margin: **V**.
 
 **The Pascal bulk never sends 303 copy bits in a row** (two machines). Real: the longest run is 17 sweeps. The bits
 look like coin flips, so a run of 303 has chance near 2^-303 per sweep. **V**.
