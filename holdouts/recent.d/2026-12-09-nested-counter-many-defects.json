@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "Nested counter: the round rules hold with any number of active defects",
+ "text": "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---: going left the head crosses every run of t and every active D the same way, coming back every D takes two t from the run on its right, so a round is fixed by what happens left of the first active D. One Lean lemma, by induction on the list of runs, lifts that to any list of active defects; with symtm proving the gadget of each round, twelve of the fifteen round rules (drift, generator, passage, merges, fast marker, births) now hold for every list of active defects, with exact step counts. What is left for a decision is the list of merges at frozen walls.",
+ "rests": "lean/Many.lean, lean/ManyRules.lean (kernel)",
+ "machines": [
+  "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---"
+ ]
+}
