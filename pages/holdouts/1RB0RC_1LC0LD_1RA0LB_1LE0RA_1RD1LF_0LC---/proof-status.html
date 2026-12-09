@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>After 397 steps from blank tape the configuration is <code>Q0 3 10 R0</code> (R0 = <code>0 1 1 0 0 1 1</code>); by <code>travel</code> it is <code>Q0 19 2 R0</code> at step 813 and, one bounce later (step 903), Q in its long form touches the first stationary particle.</p>
         <p class="where"><code>reach_Q0</code>, <code>reach_travel</code>, <code>reach_P</code>, <code>lean/Reach.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The cursor core</h3>
+        <p>Seen in the core state A, the machine is the ten-rule cursor system of 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA--- with one rule changed (E0 = 1RD): the rules, passes, walking and crossing rounds, collisions, the odd arrival, the birth of a cursor and a halting collision, for every length.</p>
+        <p class="where"><code>lean/Core.lean</code>, <code>lean/CoreSeps.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -160,6 +165,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in 10<sup>10</sup> steps; the particle picture holds throughout</h3>
         <p><code>py/snap.c</code> runs 10<sup>10</sup> steps without a halt (43 s). At the last left turn (step 9,999,876,324) the tape spans cells &minus;256,550 to 30,857 and reads, in particle form, <code>3 1^2 0 1513 P 40809 0 12470 P 733 1^2 0 4183 P 7557 P 430 P 1385 P 2985 P ... P 185 P 297 P ... P 59 P 99 ... wall</code> (n = (10)^n): 293 stationary particles P, mostly in lattices with alternating gaps (3, 11) &times;52, (9, 41) &times;18, (59, 99) &times;37, (185, 297) &times;27, (555, 899) &times;6, (1385, 2985) &times;3 (from the right), and a wall <code>(1 0 0 1 1 0 0)^m</code> at the right end.</p>
         <p class="where"><code>py/snap.c</code>, <code>py/tokens.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Cursor core: exact block-list hunt</h3>
+        <p>The token simulator of the core runs 1.9·10<sup>13</sup> steps from blank tape without a halt. No round start held <code>1111</code>; the cell words seen directly before a separator are <code>&quot;1&quot;</code>, <code>&quot;0&quot;</code>, <code>&quot;10&quot;</code> and <code>&quot;00&quot;</code>. At step 3,515,472,776 the simulator's tape equals a plain C simulation cell for cell.</p>
+        <p class="where"><code>README.md</code> (The cursor core)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
