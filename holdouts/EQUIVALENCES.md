@@ -562,6 +562,29 @@ its own, so its later blocks sit one counter level deeper and count down five ti
 F05 drift invariant itself (no positive drift at the wrong moment) or this law in Lean plus a bound on how often
 block 2 can run out; neither is local to one round.
 
+**The 0LD--- pair checked far, and why the condition stays open (9 December 2026).** The pair
+1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD--- / 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB--- had only been compared to
+10^22: past that the simulator spent ~10^10 iterations of one bounce loop inside an unclean visit (next to a long
+`(0010)^n` run left by the F0 = 0LD gadget), one iteration at a time. `py/accel.py` jumps over such loops exactly:
+at two moments with the same signature (state, every run's word, its length clamped at 256 and its parity), with no
+nested visit or F-event in between, one iteration is an affine map on the run lengths; three equal difference
+vectors make the difference a fixed vector of that map, so later iterations repeat it while every shrinking length
+stays at least 512 and the head stays off the visit's left exit. It gives the same left-end events and F-events as
+the plain simulator (0LD--- to 10^22 with jumps firing; 0RA---, 1RA---, 0LD--- start C to 10^60) and reproduces the
+residue table above for 0RA---; 10^22 takes 0.9 s instead of 62 s. With it (`py/start_twins_accel.py`, then two
+longrun jobs logging a hash of every list) the two block lists agree at all **1,490 left-end events to 10^545**.
+Its first block went from 10 to 6 at event 238 (a block-2 run-out with b2 = 8), and for this table a run-out at
+first block 6 parts the pair when b2 mod 18 is 8 or 14 (4: 6, 8, 12, 14, 18; 8 or more: none). So, with
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA--- (first block 6, run on from 10^1000 to 10^1077 with no block-2 run-out),
+it is one of the two pairs with a real chance of parting.
+
+No pair of the six is proved. `RoundGood` at every event is the statement that the first-block walk never reaches
+the bottom before a reset; its steps are set by b2 mod 18 and by the signs of the drifts b3 − 5·b2 when block 2
+runs out, and both are made at merges from the deep blocks, the same data that decides whether the start-A
+machine halts. Bad residues do occur in the real runs (the 1LC--- parting, the 1RA--- near miss), so no invariant
+of the list map rules them out, and a proof would need control of the whole orbit: at least as much as a
+non-halting proof of the start-A machine. No busycoq port is prepared for the same reason.
+
 **What it means.** Like the ten twins above, these are conditional: `Halts X ↔ Halts Y` is proved under a condition on
 one run that is itself open. But the condition says only that the start-A run's first block never runs out during a
 round, a fact any non-halting proof along the F05 plan has to establish anyway. Two of the pairs join twin classes
