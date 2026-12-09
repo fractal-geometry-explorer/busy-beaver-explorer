@@ -269,6 +269,10 @@ theorem cutA_sound {V : List It} {vis : List AIt} (h : hasIL V vis) :
 
 /-! ## The hypotheses on the hidden part
 
+Refuted as intended (9 December 2026): the untrimmed run follows a single-counter (TM10-type) invariant only up to
+visible event 62,083; at event 62,084 the hidden part restarts as a fresh small counter at the bottom of the tape, so
+no such invariant discharges `deliver`, and whether `HidHyp` holds for any `Inv` is open (see the machine's README).
+
 `Inv n H a b`: before visible event `n`, the hidden items `H` (below the visible ones) and the blocks `a`, `b` are as
 the math proof says.  `Post n osH a1 b1`: the state just before event `n`'s special sweep, when the hidden part is the
 passed digits `osH`.  `visAt n` is the abstract visible part at event `n` (the checked run), so `Inv` may depend on
