@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-09",
+  "prs": [],
+  "kind": "progress",
+  "title": "T63 lockstep condition reduced to a counter coincidence, parked",
+  "text": "Good40600 (the condition of the T63 four-machine lockstep) follows, from trip 20,000 on, from one fact: the two lowest x-runs of the ternary counter never run out at the same time. Finite games over the left end (no drain cycle; the first run dips at most 3 cells) contain every one of the 501,619 trip starts and exits to 10^12 steps. Every transfer of the second run is [r0, r1, 2, y1, x2, ...] -> [r0-1, y1+12, x2+2, ...] (13 of 13 to 10^14). The remaining fact is a coincidence question like the halting question; parked.",
+  "rests": "trusted Python (py/good/ games and runs); no new Lean",
+  "machines": [
+    "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---",
+    "1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---",
+    "1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---"
+  ]
+}

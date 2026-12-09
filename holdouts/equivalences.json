@@ -69,7 +69,7 @@
    ],
    "label": "T63 group (one_question)",
    "how": "One table from four starts: the tapes differ only by periods 1010 at the left end, which the head crosses unchanged in C or D.",
-   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps.",
+   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps. Parked 2026-12-09: reduced to \"x1 and x2 never run out together\" (README of 1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---, section Good40600), a coincidence question of the same kind as halting.",
    "rests": "Lean kernel (Lockstep.lean)",
    "date": "2026-11-16",
    "src": "holdouts/1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---/README.md"
@@ -82,7 +82,7 @@
    ],
    "label": "T63 group (one_question)",
    "how": "One table from four starts: the tapes differ only by periods 1010 at the left end, which the head crosses unchanged in C or D.",
-   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps.",
+   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps. Parked 2026-12-09: reduced to \"x1 and x2 never run out together\" (README of 1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---, section Good40600), a coincidence question of the same kind as halting.",
    "rests": "Lean kernel (Lockstep.lean)",
    "date": "2026-11-16",
    "src": "holdouts/1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---/README.md"
@@ -95,7 +95,7 @@
    ],
    "label": "T63 group (one_question)",
    "how": "One table from four starts: the tapes differ only by periods 1010 at the left end, which the head crosses unchanged in C or D.",
-   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps.",
+   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps. Parked 2026-12-09: reduced to \"x1 and x2 never run out together\" (README of 1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---, section Good40600), a coincidence question of the same kind as halting.",
    "rests": "Lean kernel (Lockstep.lean)",
    "date": "2026-11-16",
    "src": "holdouts/1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---/README.md"

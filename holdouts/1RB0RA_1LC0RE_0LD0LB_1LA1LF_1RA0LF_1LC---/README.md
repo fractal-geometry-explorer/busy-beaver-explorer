@@ -410,6 +410,44 @@ same theory of the transfers as the halting question itself: in the run, the fir
 always swept (and lengthened) before the next one, except at the end of a transfer that moves the second run, and
 nothing local rules out a tail that sends the head back sooner (a game against an arbitrary tail drains it).
 
+### The condition Good40600: reduced, then parked (9 December 2026)
+
+Scripts in `py/good/` (they use `py/rsim.py`). Orientation of this machine, table started in D; r0 is the first run,
+then r1, x1, y1, ... as above. Good40600 says r0 never gets shorter than 4 cells.
+
+**Measured** (`trip2.py 1e14`, `trip2_1e14.txt`, 3,153,668 trips): the left end does one of 9 things per trip and r0
+changes by +5, +2, +1 (digit 0 going 0→1, 1→2, carry) or by −1; the −1 happens only in the 14 trips that end a
+transfer of r1, at least 17 trips apart. r0 is about 8/3 times the trip count.
+
+**Why no local proof.** An arbitrary tape right of r1 can drain r0 (returns in state A, then C, repeated). But a long
+run of alternating cells can only be crossed leftwards in the sweep phase (every other left-moving state turns right
+or joins the sweep within 3 cells), so the tape beyond the first long run can only send the head back by a sweep, or
+shorten that run from the right. `absgame.py`, `absgame2.py`, `absgame3.py` turn this into finite games: the window is
+r0 (its change is the weight), r1, short runs, and the first long run after them (the wall); long runs are kept as
+residue mod 4 and simulated at two huge lengths, which must agree; a negative cycle (Bellman–Ford) is a way to drain r0.
+
+* Wall = r1, no shortening: 6 states, +8 per 3 trips. While r1 is long, nothing beyond it can drain r0.
+* Every transfer of r1 is exactly `[r0, r1, 2, y1, x2, y2, …] → [r0−1, y1+12, x2+2, y2+3, …]` (`trans.py`, 13 of 13
+  to 10^14 steps), and each time r1 first drops below 8 cells the window is r0 ≡ 2 · 7 · 1 · (long, ≡ 0) with the head
+  far right (`reveal.py`, `reveal_1e14.txt`). With that shape as the only way r1 is shortened: 15 states, no
+  negative cycle, r0 dips at most 3 cells (`absgame2.py 20000 2 8 3 1 0 0 0 0 1`). With any other remnant the
+  opponent drains r0.
+* Window to both ends of r1 (`CAP=1 absgame3.py 20000 none 7`): 1,166 states, no negative cycle, dip at most 3. Every
+  one of the 501,619 trip starts and exits of trips 20,000 to 284,510 (10^12 steps, three transfers of r1) is a state
+  of this game (`validate3b.py 1e12 20000 40`, after running absgame3.py in the same folder).
+
+So from trip 20,000 on (r0 = 53,320 there) Good40600 follows from three facts about the tape beyond r1: the first
+long run after r1 (≥ 12 cells) is never cut below 12 cells from the right; when it has 12 to 15 cells, a run of
+≥ 16 cells follows it, directly or after one short run; at trip starts and exits there is at most one short run
+between r1 and it. In counter terms: x1 and x2 never run out together. That holds to 10^12 steps (x1 and x2 are both
+below 40 at a trip start 28 times, all before trip 2,000; `xtiming.py`), but it cannot simply be dropped: with two
+short runs allowed the game drains r0 through `r0 · 1 · 11 · long`.
+
+**Parked.** Whether two neighbouring levels of the counter can run out at the same moment is a question about the
+counter's exact values over all time, of the same kind as this machine's halting question (does a run of exactly 2
+cells meet the head at the wrong moment). Heuristically the chance at each transfer of r1 is about 12/(length of x2),
+so a coincidence after trip 2,000 is very unlikely; that is not a proof. The T63 lockstep stays conditional.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/explainer.html`](../../pages/holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/explainer.html)

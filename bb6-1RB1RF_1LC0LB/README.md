@@ -223,6 +223,12 @@ same theory of the transfers as the halting question itself: in the run, the fir
 always swept (and lengthened) before the next one, except at the end of a transfer that moves the second run, and
 nothing local rules out a tail that sends the head back sooner (a game against an arbitrary tail drains it).
 
+**Reduced, then parked (9 December 2026).** Finite games over the left end (section "The condition Good40600" in the
+README of 1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---, scripts in its `py/good/`) show that from trip 20,000 on
+Good40600 follows from one fact about the counter: its two lowest x-runs never run out at the same time. Every
+trip start and exit up to 10^12 steps fits the game. That fact is a question about the counter's exact values, of the
+same kind as the halting question, so the condition stays open.
+
 ## Files
 
 | path | what it is |
