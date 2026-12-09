@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The binary counter's word tail runs out, and the rebuilds stop writing k = 3",
+ "text": "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB halts only if k, the number of trailing 1 digits of its word, is 2 mod 3 when the right sweep reaches the end. Of the three statements that would keep k safe, one is false: the run continued to 1.275·10^127 steps reaches the predicted epochs with no standard slots left at the end, and the rebuild at 5.554·10^73 writes k = 9 instead of 3. k still never becomes 2 mod 3 (1,155 events, 14 end visits in E or B, never F), but the later rebuilds write irregular tails, and the same word with 6 end slots deleted by hand halts. Two independent exact simulators agree on every common event.",
+ "rests": "py/tailext.py with C stepping (c/accel_fast.c), tools/py/chain2/chain2x.cpp (trusted)",
+ "machines": [
+  "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB"
+ ]
+}
