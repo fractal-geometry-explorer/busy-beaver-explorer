@@ -9,16 +9,16 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | certify the halt found (`verify`) | 1 |
 | a halt hunt pays (`hunt`) | 3 |
 | probably halts, out of reach (`neither`) | 24 |
-| a proof is the only route (`proof`) | 122 |
-| work out the model (`model`) | 48 |
+| a proof is the only route (`proof`) | 126 |
+| work out the model (`model`) | 44 |
 | decode first (`decode`) | 176 |
 
 | target | machines |
 |---|---:|
-| `unknown` | 191 |
+| `unknown` | 187 |
 | `regular` | 59 |
 | `exact` | 29 |
-| `word` | 25 |
+| `word` | 29 |
 | `coin` | 21 |
 | `power` | 20 |
 | `blocked` | 17 |
@@ -185,6 +185,10 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | a proof is the only route | [`1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---`](1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/README.md) | small (structural, not quantified) | negligible | regular | low |
 | a proof is the only route | [`1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC`](1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC/README.md) | about 10^-(4.5*10^16) | negligible | exact | low |
 | a proof is the only route | [`1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB`](1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/README.md) | about 10^(-1.4*10^34) | negligible | exact | medium |
+| a proof is the only route | [`1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE`](1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/README.md) | small (structural): the stack never matters, and the word fronts at failed ticks repeat exactly | negligible | word | low |
+| a proof is the only route | [`1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---`](1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/README.md) | small (structural): the stack never matters, and the word fronts at failed ticks come in two classes, 3 cells or more from a halting front | negligible | word | low |
+| a proof is the only route | [`1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`](1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/README.md) | small: no stack and no word front of up to 30 cells halts at a failed tick | negligible | word | low |
+| a proof is the only route | [`1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD`](1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD/README.md) | small: no stack and no word front of up to 30 cells halts at a failed tick | negligible | word | low |
 | work out the model | [`1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---`](1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/README.md) | not quantified | unknown | blocked | medium |
 | work out the model | [`1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---`](1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/README.md) | not quantified | unknown | blocked | low |
 | work out the model | [`1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD`](1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD/README.md) | about 1 if each wave has a fixed chance; that chance is unknown | unknown | coin | low |
@@ -206,12 +210,8 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | work out the model | [`1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB`](1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/README.md) | not computed (small: a bad window gets rarer as timers grow) | unknown | exact | low |
 | work out the model | [`1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---`](1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/README.md) | unknown: the naive model says about 1 (about 1 expected hit per tenfold of map steps), but it predicted about 10 hits in the 6*10^10 map steps already run and none occurred | naive model about 0.8 for 100 times the compute; the observed zero makes that unreliable | power | low |
 | work out the model | [`1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD`](1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/README.md) | not quantified | not estimated | unknown | low |
-| work out the model | [`1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`](1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/README.md) | not estimated | not estimated | unknown | low |
-| work out the model | [`1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD`](1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD/README.md) | not estimated | not estimated | unknown | low |
 | work out the model | [`1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE`](1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/README.md) | not quantified | not estimated | unknown | low |
-| work out the model | [`1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---`](1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/README.md) | not estimated | not estimated | unknown | low |
 | work out the model | [`1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA`](1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/README.md) | no model yet | unknown | unknown | low |
-| work out the model | [`1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE`](1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/README.md) | not estimated | not estimated | unknown | low |
 | work out the model | [`1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA`](1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/README.md) | not quantified | unknown | unknown | low |
 | work out the model | [`1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA`](1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA/README.md) | no model yet | negligible: the disturbance front reaches the old zone only near d = 2,600 doublings (about 3*2^2600 sweeps), extrapolated | unknown | low |
 | work out the model | [`1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA`](1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA/README.md) | no model yet | negligible: the old zone is frozen until the new zone eats a block of 403,835 letters; the front reaches it near d = 122,000 doublings (extrapolated) | unknown | low |

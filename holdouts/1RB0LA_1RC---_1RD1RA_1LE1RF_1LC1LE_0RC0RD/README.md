@@ -108,6 +108,16 @@ This table is the table of `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF` with the 
 - Trusted computation: the exact accelerated simulator (`clock.py` with `R02-clock-word/py/clockx.py`) agrees with `tools/c/tmrun.c` at all 56 visits of the clock end in the first 2·10^9 steps, and follows the run past 6.30·10^79 steps without a halt (`R02-clock-word/out/run_1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD.txt`).
 - A halt can only come at a phase end, when a trip does not return.
 
+## The phase map (9 December 2026)
+
+`lean/PhaseMap.lean` instantiates the generic phase map of `tools/lean/TM/ClockPhase.lean` (kernel only) and proves `halts_iff`, with no hypothesis: the machine halts from blank tape exactly when the orbit `CP.orb spec .A` reaches `halt`. One step of the map goes from one tick start to the next: every tick the zeros on the left allow, then either the stack of a failed tick (theorem `part`: after R < 2^K returning P-steps of tick K the tape left of the head writes R in binary) or the tape past the used zeros, then a checked plain run. Here g = 4 and the stack digit is `1 0 0 0`. The sweep and merge rules in the standard shape are in `lean/StdRules.lean` (written by `holdouts/R02-clock-word/py/gen_stdrules.py`); through the mirror bridge it is stated for this machine.
+
+- **Runs.** `py/cwmodel.py` (in `holdouts/R02-clock-word/`) matches the visits of `clock.py` with blank left tape to 6.6·10^26 and follows the orbit to 10^80 steps: 491 map steps, 12 after a failed tick.
+- **Classes.** As for its twin: the word fronts at failed ticks are mostly runs of 1s with a single 0.
+- **Odds.** At a failed tick nothing nearby can halt: re-drawn stacks (0 of 400), and random word fronts of 8 or 30 cells (no 8-cell front halts at any of the first 8 failed ticks; 0 of 200 with 30 cells).
+
+Tools and the four machines together: [`../R02-clock-word/README.md`](../R02-clock-word/README.md).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

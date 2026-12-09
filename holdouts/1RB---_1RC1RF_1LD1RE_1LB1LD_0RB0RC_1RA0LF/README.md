@@ -138,6 +138,16 @@ gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF 1e10 F 2
 ```
 
+## The phase map (9 December 2026)
+
+`lean/PhaseMap.lean` instantiates the generic phase map of `tools/lean/TM/ClockPhase.lean` (kernel only) and proves `halts_iff`, with no hypothesis: the machine halts from blank tape exactly when the orbit `CP.orb spec .A` reaches `halt`. One step of the map goes from one tick start to the next: every tick the zeros on the left allow, then either the stack of a failed tick (theorem `part`: after R < 2^K returning P-steps of tick K the tape left of the head writes R in binary) or the tape past the used zeros, then a checked plain run. Here g = 4 and the stack digit is `1 0 0 0`. Through the mirror bridge (`halts_mirror`), it is stated for this machine.
+
+- **Runs.** `py/cwmodel.py` (in `holdouts/R02-clock-word/`) matches the visits of `clock.py` with blank left tape to 6.7·10^26 and follows the orbit to 10^245 steps: 1,164 map steps, 15 after a failed tick.
+- **Classes.** The word fronts at failed ticks are mostly runs of 1s with a single 0 (`1111…10111`).
+- **Odds.** At a failed tick nothing nearby can halt: re-drawn stacks (0 of 400), and random word fronts of 8 or 30 cells (no 8-cell front halts at any of the first 8 failed ticks; 0 of 200 with 30 cells).
+
+Tools and the four machines together: [`../R02-clock-word/README.md`](../R02-clock-word/README.md).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

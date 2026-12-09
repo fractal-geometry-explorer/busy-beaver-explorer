@@ -15,16 +15,16 @@
   "<b>The question is open.</b> Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick; exact accelerated run past 6.30·10<sup>79</sup> steps, no halt. A halt can only come at a phase end."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "9 December 2026",
   "log10_p_ever": null,
-  "p_ever": "not estimated",
-  "p_hunt": "not estimated",
+  "p_ever": "small: no stack and no word front of up to 30 cells halts at a failed tick",
+  "p_hunt": "negligible",
   "outlook": "unknown",
-  "route": "model",
-  "target": "unknown",
-  "model": "Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end whose halt can only come at a phase end, which is not decoded.",
-  "proof": "No random model yet.",
-  "basis": "digest VERDICT (same table, renamed); model reused from 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF; exact accelerated run past 6.30*10^79 steps",
+  "route": "proof",
+  "target": "word",
+  "model": "Phase map proved in Lean (halts_iff, through the mirror). At failed ticks, re-drawn stacks (0 of 400) and random word fronts of 30 cells (0 of 200) never halt; no 8-cell front halts at any of the first 8 failed ticks.",
+  "proof": "Show that the plain runs after failed ticks and on stack zeros never reach the halting context.",
+  "basis": "holdouts/R02-clock-word/py/cwmodel.py deep (10^80, 12 failed ticks), cwfronts.py, cwodds.py; lean/PhaseMap.lean",
   "confidence": "low"
  },
  "claims": [
@@ -111,6 +111,18 @@
    "title": "The word map",
    "text": "What one excursion does to the blocks left of the counter as arithmetic, what a rebuild (an excursion that does not return to the counter) does, and whether an excursion can reach the halting context B on 1. An invariant of the words closed under P and under the rebuilds would decide the machine.",
    "where": ""
+  },
+  {
+   "level": "kernel",
+   "title": "The phase map",
+   "text": "<code>lean/PhaseMap.lean</code> instantiates the generic phase map of <code>tools/lean/TM/ClockPhase.lean</code> (kernel only) and proves <code>halts_iff</code>, with no hypothesis: the machine halts from blank tape exactly when the orbit <code>CP.orb spec .A</code> reaches <code>halt</code>. One step of the map goes from one tick start to the next: every tick the zeros on the left allow, then either the stack of a failed tick (theorem <code>part</code>: after R < 2<sup>K</sup> returning P-steps of tick K the tape left of the head writes R in binary) or the tape past the used zeros, then a checked plain run. The sweep and merge rules in the standard shape are in <code>lean/StdRules.lean</code> (written by <code>holdouts/R02-clock-word/py/gen_stdrules.py</code>); through the mirror bridge it is stated for this machine.",
+   "where": "<code>holdouts/1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD/lean/PhaseMap.lean</code>, <code>tools/lean/TM/ClockPhase.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Failed ticks: classes and odds",
+   "text": "<code>py/cwmodel.py</code> (in <code>holdouts/R02-clock-word/</code>) matches the visits of <code>clock.py</code> with blank left tape to 6.6·10<sup>26</sup> and follows the orbit to 10<sup>80</sup> steps: 491 map steps, 12 after a failed tick. As for its twin: the word fronts at failed ticks are mostly runs of 1s with a single 0. At a failed tick nothing nearby can halt: re-drawn stacks (0 of 400), and random word fronts of 8 or 30 cells (no 8-cell front halts at any of the first 8 failed ticks; 0 of 200 with 30 cells).",
+   "where": "<code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>cwfronts.py</code>, <code>cwodds.py</code>"
   },
   {
    "level": "trusted",
@@ -235,6 +247,16 @@
      "<p>After 10<sup>9</sup> steps the tape spans 244 cells (23 left of the start, 216 right), with a density of 1s of 0.5.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>right</td><td>608,611,315</td><td><code>1^2 0 1 0 1 0 1^5 0 1^5 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1^5 0 1^5 0 1 0 1 0 1 0 1 0 1^5 0 1 0 1^5 0 1 0 1^5 0 1^5 0 1^13 0 1^93 0 1 F&gt;0</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "phase-map",
+    "eyebrow": "Phase map",
+    "heading": "The whole run as one map, proved in Lean",
+    "html": [
+     "<p><code>lean/PhaseMap.lean</code> instantiates the generic phase map of <code>tools/lean/TM/ClockPhase.lean</code> (kernel only) and proves <code>halts_iff</code>, with no hypothesis: the machine halts from blank tape exactly when the orbit <code>CP.orb spec .A</code> reaches <code>halt</code>. One step of the map goes from one tick start to the next: every tick the zeros on the left allow, then either the stack of a failed tick (theorem <code>part</code>: after R < 2<sup>K</sup> returning P-steps of tick K the tape left of the head writes R in binary) or the tape past the used zeros, then a checked plain run. The sweep and merge rules in the standard shape are in <code>lean/StdRules.lean</code> (written by <code>holdouts/R02-clock-word/py/gen_stdrules.py</code>); through the mirror bridge it is stated for this machine.</p>",
+     "<p><code>py/cwmodel.py</code> (in <code>holdouts/R02-clock-word/</code>) matches the visits of <code>clock.py</code> with blank left tape to 6.6·10<sup>26</sup> and follows the orbit to 10<sup>80</sup> steps: 491 map steps, 12 after a failed tick. As for its twin: the word fronts at failed ticks are mostly runs of 1s with a single 0.</p>",
+     "<p>At a failed tick nothing nearby can halt: re-drawn stacks (0 of 400), and random word fronts of 8 or 30 cells (no 8-cell front halts at any of the first 8 failed ticks; 0 of 200 with 30 cells).</p>"
     ]
    },
    {

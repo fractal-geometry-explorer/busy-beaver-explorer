@@ -148,6 +148,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A mirror lemma (<code>step_mir</code>, <code>steps_mir</code>: one step of the mirror image is one step of the machine on the mirrored configuration) carries the tick over: <code>tick_right_end</code> and <code>tick</code> state the same clock for the machine itself, at the right end of the tape.</p>
         <p class="where"><code>tick_right_end</code>, <code>tick</code>, <code>lean/MirrorBridge.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The phase map</h3>
+        <p><code>lean/PhaseMap.lean</code> instantiates the generic phase map of <code>tools/lean/TM/ClockPhase.lean</code> (kernel only) and proves <code>halts_iff</code>, with no hypothesis: the machine halts from blank tape exactly when the orbit <code>CP.orb spec .A</code> reaches <code>halt</code>. One step of the map goes from one tick start to the next: every tick the zeros on the left allow, then either the stack of a failed tick (theorem <code>part</code>: after R < 2<sup>K</sup> returning P-steps of tick K the tape left of the head writes R in binary) or the tape past the used zeros, then a checked plain run. Through the mirror bridge (<code>halts_mirror</code>), it is stated for this machine.</p>
+        <p class="where"><code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/PhaseMap.lean</code>, <code>tools/lean/TM/ClockPhase.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -226,6 +231,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Binary clock</h3>
         <p>The gaps between consecutive new right cells double (for example 71,443,498, 142,886,824 and 285,773,694 steps just after step 10<sup>9</sup>), so the width grows like the logarithm of the step count.</p>
         <p class="where">records of <code>tools/c/tmrun.c</code></p>
+      </div>
+      <div class="card">
+        <h3>Failed ticks: classes and odds</h3>
+        <p><code>py/cwmodel.py</code> (in <code>holdouts/R02-clock-word/</code>) matches the visits of <code>clock.py</code> with blank left tape to 6.7·10<sup>26</sup> and follows the orbit to 10<sup>245</sup> steps: 1,164 map steps, 15 after a failed tick. The word fronts at failed ticks are mostly runs of 1s with a single 0 (<code>1111…10111</code>). At a failed tick nothing nearby can halt: re-drawn stacks (0 of 400), and random word fronts of 8 or 30 cells (no 8-cell front halts at any of the first 8 failed ticks; 0 of 200 with 30 cells).</p>
+        <p class="where"><code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>cwfronts.py</code>, <code>cwodds.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

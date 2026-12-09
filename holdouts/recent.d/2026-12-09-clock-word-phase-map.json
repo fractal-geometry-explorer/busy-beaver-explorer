@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The whole run of four clock-and-word machines is one map in Lean",
+ "text": "A generic Lean file (tools/lean/TM/ClockPhase.lean) turns a proved clock into a map from one tick start to the next: every tick the zeros allow, then the stack of a failed tick (which writes the number of returning P-steps in binary, theorem part) and a checked plain run. For 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE, 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---, 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF and 1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD it proves halts_iff, with no hypothesis: the machine halts exactly when the orbit of the map reaches a halt. The same map in Python matches the accelerated runs and runs to 10^155, 10^245 and 10^80. At a failed tick the stack never matters (no halt in 3,400 re-drawn stacks); halting depends only on the word fronts P leaves there, which repeat exactly. Odds moved from 'not estimated' to small, route proof, target word.",
+ "rests": "Lean kernel (PhaseMap.lean in each folder, ClockPhase.lean); cwmodel.py, cwfronts.py and cwodds.py runs (heuristic)",
+ "machines": [
+  "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+  "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---",
+  "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF",
+  "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD"
+ ]
+}
