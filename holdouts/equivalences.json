@@ -238,7 +238,7 @@
    ],
    "label": "F05 start twin",
    "how": "One frame-A table started in A and in C; the start-C tape is the start-A tape with the word (10)^16 inside the first block, crossed unchanged twice a round.",
-   "condition": "RoundGood: the start-A run's first block never runs out during a round (at least 6 at all 505 left-end events checked, 278 F-events).",
+   "condition": "RoundGood: the start-A run's first block never runs out during a round. Block lists agree to 10^600; start-A first block 6 with no block-2 run-out from event 14 to 10^1000; a run-out with b2 mod 18 in {8, 12, 14} would part the pair.",
    "rests": "Lean kernel (StartTwin.lean, halt_together)",
    "date": "2026-11-18",
    "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
@@ -270,16 +270,15 @@
    "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
   },
   {
-   "kind": "conditional",
+   "kind": "parted",
    "machines": [
     "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
     "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---"
    ],
-   "label": "F05 start twin",
-   "how": "One frame-A table started in A and in C; the start-C tape is the start-A tape with the word (10)^16 inside the first block, crossed unchanged twice a round.",
-   "condition": "RoundGood: the start-A run's first block never runs out during a round (at least 6 at all 577 left-end events checked, 192 F-events).",
-   "rests": "Lean kernel (StartTwin.lean, halt_together)",
-   "date": "2026-11-18",
+   "label": "F05 A/C pair (parts)",
+   "how": "Start twins for 983 left-end events, then the start-A run's first block (4) runs out when block 2 runs out with b2 = 8 (start-A step about 2.3e335): [4, 8, 223624, ...] -> [223588, ...] vs start C [20, 8, 223624, ...] -> [16, 223572, ...]. RoundGood is false; halt_together stays true but its condition fails.",
+   "rests": "computation",
+   "date": "2026-12-06",
    "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
   },
   {
@@ -316,7 +315,7 @@
    ],
    "label": "F05 start twin",
    "how": "One frame-A table started in A and in C; the start-C tape is the start-A tape with the word (10)^16 inside the first block, crossed unchanged twice a round.",
-   "condition": "RoundGood: the start-A run's first block never runs out during a round (at least 6 at all 58 (to 10^22 steps, `hybrid2.py`) left-end events checked, 21 F-events).",
+   "condition": "RoundGood: the start-A run's first block never runs out during a round. Block lists agree at every left-end event to 10^545, 1,490 events (exact list map with loop acceleration, py/accel.py); first block 6 from event 238, where a block-2 run-out with b2 mod 18 in {8, 14} would part the pair.",
    "rests": "Lean kernel (StartTwin.lean, halt_together)",
    "date": "2026-11-18",
    "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
