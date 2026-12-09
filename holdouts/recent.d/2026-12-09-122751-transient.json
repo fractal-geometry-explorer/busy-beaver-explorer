@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The overflow transient of 1RB0LD_0LC0RE is a break cascade and one slipped cell",
+ "text": "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---: in all 471 overflows of the run to 5.41·10^279 the tape is back in the shape of the counting lemma near the engine within 39,226 steps, with all 56 long P2s before that point (the 1.5·10^6-step case of the earlier check was one extra cell deep in the chain). An overflow sends a break back from the left end region by region; Lean proves how runs of digits pass it on. On the right one cell is left out of step, and 53 of the 56 long P2s are a carry into it.",
+ "rests": "Cascade.lean (kernel); c/transient.c, py/transient (trusted)",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+ ]
+}

@@ -1,0 +1,133 @@
+used 90 engine arrival states Counter({'B': 78, 'C': 10, 'A': 1, 'D': 1})
+    46    9 END        <D >B <C >E
+    30   21 END        <A >B
+    14   11 END        <D >B <C >D
+    94   21 M:0110     <D >B <C >F <D >C <A >C
+    89   17 M:0110     <D >B <C >C <A >C <A >C
+    87   10 M:0110     <D >B <C >D
+    12   20 M:0110     <D >B <C >B <C >E
+     2   20 M:0110     <D >B <C >B <C >E <D >B <C >F <D >C <A >C
+     2  100 M:0110     <D >B <C >F <D >C <A >C <D >C <A >C <A >C
+     2  243 M:0110     <D >B <C >E
+     2  384 M:0110     <D >B <C >C <A >C <A >C <D >C <A >C <A >C
+     1    9 M:0110     <D >B <C >F
+     1  127 M:0110     <D >B <C >B <C >E <D >B <C >F <D >C <A >C <D >C <A >C <A >C <D >C <A >C <A >C
+     1  129 M:0110     <D >B <C >B <C >E <D >B <C >D
+     1  230 M:0110     <D >B <C >B <C >E <D >B <C >B <C >E <D >B <C >C <A >C <A >C <D >C <A >C <A >C <D >C <A >C <A >C
+     1  420 M:0110     <D >B <C >B <C >E <D >B <C >C <A >C <A >C <D >C <A >C <A >C
+     1  429 M:0110     <D >B <C >B <C >E <D >B <C >C <A >C <A >C
+     1  437 M:0110     <D >B <C >B <C >E <D >B <C >B <C >E
+     1  439 M:0110     <D >B <C >B <C >E <D >B <C >F <D >C <A >C <D >C <A >C <A >C
+     1  440 M:0110     <D >B <C >B <C >E <D >B <C >C <A >C <A >C <D >C <A >C <A >C <D >C <A >C <A >C
+     1  450 M:0110     <D >B <C >C <A >C
+    71   41 P:1101     <A >D <D >B <C >D <A >B
+    70   81 P:1101     <A >A <D >D <A >B
+    58   56 P:1101     <A >B
+     6  158 P:1101     <A >C
+     3  108 P:1101     <A >C <A >D <D >B <C >D <A >B <A >D <D >B <C >D <A >B
+     3  109 P:1101     <A >C <A >A <D >D <A >B <A >D <D >B <C >D <A >B
+     3  241 P:1101     <A >A <D >D <A >B <A >D <D >B <C >D <A >B
+     3  420 P:1101     <A >C <A >B <A >B
+     2   20 P:1101     <D >C <A >A <D >D
+     1  127 P:1101     <A >C <A >D <D >B <C >D <A >B <A >D <D >B <C >D <A >B <A >D <D >B <C >D <A >B
+     1  167 P:1101     <D >B <C >E
+     1  168 P:1101     <D >A
+     1  240 P:1101     <A >C <A >A <D >D <A >B <A >D <D >B <C >D <A >B <A >D <D >B <C >D <A >B
+     1  440 P:1101     <A >D <D >B <C >D <A >B <A >D <D >B <C >D <A >B
+   106    9 X1:1       <A >D <D >B <C >E <D >B <C >E <D >B <C >E
+    97   20 X1:1       <A >C
+    76   10 X1:1       <A >E <D >B <C >E <D >B <C >E
+     7  158 X1:1       <A >D <D >B <C >D <A >B
+     4  115 X1:1       <A >B
+     2   20 X1:1       <A >D <D >B <C >D <A >B <A >D <D >B <C >D <A >B
+     2   32 X1:1       <A >D <D >B <C >D <A >B <A >C
+     2  243 X1:1       <A >E
+     1   17 X1:1       <A >D <D >B <C >D <A >B <A >D <D >B <C >D <A >B <A >D <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E
+     1  129 X1:1       <A >D <D >B <C >D <A >B <A >D <D >B <C >E <D >B <C >E <D >B <C >E
+     1  300 X1:1       <A >D <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E
+     1  445 X1:1       <A >D <D >B <C >B <C >E <D >B <C >B <C >E <D >B <C >B <C >E
+    97   21 X2:101     <A >D <D >B <C >D <A >B
+    82    9 X2:101     <A >B
+    72   24 X2:101     <A >A <D >D <A >B
+     8  158 X2:101     <A >C
+     5  127 X2:101     <A >D <D >B <C >D <A >B <A >D <D >B <C >D <A >B
+     3  287 X2:101     <A >C <A >A <D >D <A >B <A >D <D >B <C >D <A >B
+     2  199 X2:101     <D >C <A >A <D >D
+     1   20 X2:101     <A >C <A >C
+     1  115 X2:101     <D >C <A >D <D >B <C >D
+     1  129 X2:101     <A >C <A >B
+     1  340 X2:101     <D >D
+     1  445 X2:101     <D >C <A >C <A >A <D >D <A >B <A >D <D >B <C >D <A >B <A >D <D >B <C >D <A >B
+     1  450 X2:101     <D >C <A >C <A >B <A >B <A >B
+    77   41 d0:1000    <D >B <C >E <D >B <C >D
+    71   81 d0:1000    <D >B <C >E <D >B <C >D <D >B <C >D
+     3  108 d0:1000    <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >D <D >B <C >D <D >B <C >D
+     3  158 d0:1000    <D >B <C >E <D >B <C >E <D >B <C >E
+     3  241 d0:1000    <D >B <C >E <D >B <C >D <D >B <C >D <D >B <C >D
+     3  420 d0:1000    <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >D <A >B
+     1  127 d0:1000    <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >D <D >B <C >D <D >B <C >D <D >B <C >D <D >B <C >D
+  8501   11 d0:1010    <D >B <C >D
+   132   20 d0:1010    <D >B <C >E
+    76   41 d0:1010    <D >B <C >E <D >B <C >E <D >B <C >D <D >B <C >D
+    59   56 d0:1010    <D >B <C >D <A >B
+     3  109 d0:1010    <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >D <D >B <C >D <D >B <C >D
+     3  127 d0:1010    <D >B <C >E <D >B <C >E <D >B <C >D <D >B <C >D <D >B <C >D
+     3  241 d0:1010    <D >B <C >D <D >B <C >D
+     2   20 d0:1010    <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >D <D >B <C >D
+     2   20 d0:1010    <D >B <C >E <D >B <C >E <D >B <C >D
+     2  243 d0:1010    <D >B <C >E <D >B <C >E <D >B <C >E
+     1  240 d0:1010    <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >E <D >B <C >D <D >B <C >D <D >B <C >D <D >B <C >D <D >B <C >D
+     1  243 d0:1010    <D >B <C >E <D >B <C >E
+    98   21 d1:0100    <A >B <A >C <A >C
+    94    9 d1:0100    <A >B <A >C
+     4  158 d1:0100    <A >B <A >B
+     4  199 d1:0100    <A >B <A >B <A >B
+     2  100 d1:0100    <A >B <A >C <A >C <A >C
+     1  129 d1:0100    <A >B <A >B <A >B <A >C
+     1  420 d1:0100    <A >B <A >B <A >B <A >B <A >B <A >C <A >C <A >C
+     1  429 d1:0100    <A >B <A >B <A >B <A >B <A >B <A >C <A >C
+     1  440 d1:0100    <A >B <A >B <A >B <A >B <A >B <A >C <A >C <A >C <A >C <A >C
+ 11312    9 d1:0101    <A >C
+    91   24 d1:0101    <A >B <A >B <A >C <A >C
+    36  115 d1:0101    <A >B
+     9   20 d1:0101    <A >B <A >B <A >B
+     4   20 d1:0101    <A >B <A >B <A >C
+     4  127 d1:0101    <A >B <A >B <A >C <A >C <A >C
+     3  115 d1:0101    <A >B <A >B
+     2   20 d1:0101    <A >B <A >B <A >B <A >B <A >C <A >C
+     2  100 d1:0101    <A >C <A >C
+     2  230 d1:0101    <A >B <A >B <A >B <A >B <A >C <A >C <A >C
+     1  127 d1:0101    <A >B <A >B <A >B <A >B <A >C <A >C <A >C <A >C <A >C
+     1  230 d1:0101    <A >B <A >B <A >B <A >B <A >B <A >B <A >B <A >B <A >C <A >C <A >C <A >C <A >C
+     1  437 d1:0101    <A >B <A >B <A >B <A >B <A >B <A >B
+   195    9 d2:0001    <A >C <A >B <A >B
+   148   10 d2:0001    <D >C <A >B <A >B <A >B
+     7   32 d2:0001    <A >C <A >B
+     6  158 d2:0001    <A >C <A >C
+     5  158 d2:0001    <D >C <A >C <A >C
+     5  300 d2:0001    <A >C <A >B <A >B <A >B
+     3   32 d2:0001    <D >C <A >C <A >C <D >B <C >E
+     2  115 d2:0001    <D >C <A >C <A >C <D >C <A >C <A >B <A >B <A >B
+     2  243 d2:0001    <D >C <A >B
+     1  158 d2:0001    <D >C <A >C <A >C <D >C <A >C <A >C
+     1  445 d2:0001    <D >C <A >C <A >C <D >C <A >C <A >C <D >C <A >B <A >B <A >B <A >B <A >B <A >B <A >B <A >B <A >B
+     1  445 d2:0001    <A >C <A >C <A >C <A >B <A >B <A >B <A >B <A >B
+     1  450 d2:0001    <A >C <A >C <A >C <A >B <A >B <A >B <A >B
+ 20706    9 d2:0101    <A >B
+   202    9 d2:0101    <D >C <A >C <A >B <A >B <A >B
+   144   10 d2:0101    <A >B <A >B
+   136  158 d2:0101    <A >C
+   132   21 d2:0101    <D >B <C >E
+     8  158 d2:0101    <D >C <A >C <A >C
+     6  127 d2:0101    <D >C <A >C <A >B <A >B <A >B <A >B <A >B <A >B
+     4   17 d2:0101    <A >C <A >C <A >B <A >B <A >B
+     4  115 d2:0101    <A >C <A >C <A >B <A >B
+     3  158 d2:0101    <A >C <A >C
+     3  287 d2:0101    <D >C <A >C <A >C <D >C <A >B <A >B <A >B <A >B <A >B <A >B
+     2   20 d2:0101    <A >C <A >C <A >C
+     2  199 d2:0101    <D >C <A >C <A >C <D >C <A >B <A >B <A >B
+     1   17 d2:0101    <D >C <A >C <A >C <D >C <A >C <A >C <D >C <A >C <A >B <A >B <A >B <A >B <A >B <A >B <A >B <A >B <A >B
+     1   17 d2:0101    <A >C <A >C <A >C <A >C <A >B <A >B <A >B <A >B <A >B
+     1   20 d2:0101    <D >C <A >C <A >C <D >C <A >C <A >C
+     1  340 d2:0101    <D >C <A >C <A >B <A >B
+     1  450 d2:0101    <D >C <A >C <A >C <D >C <A >C <A >C <D >B <C >E <D >B <C >B <C >E
