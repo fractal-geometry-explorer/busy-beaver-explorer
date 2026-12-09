@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The twin counters' run as an 11-rule model on chunk lists",
+ "text": "For 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD and its twin 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB (same sweep starts at the same step counts up to 3e10 steps), every sweep is one of eleven rules on chunk lists (digits a, b, ab, bb with blocks of ba = 111010 that may be empty, ends E4, E3, E1) plus four tape identities; Lean proves each rule for all block lengths and carry lists, for both tables, and that a halt from blank tape needs a chunk list no rule covers. The accelerated model stays inside the rules to 10^2000 steps. The top block, where short-timer tapes halt, is refilled longer at each top reset: 61, 4,236, 240,721. The question stays open.",
+ "rests": "Lean kernel (Model.lean, ModelRules.lean in both folders); xmodel3.py against the exact run to 3e10 and xaccel.py (trusted); timers.py (heuristic)",
+ "machines": ["1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD", "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB"]
+}

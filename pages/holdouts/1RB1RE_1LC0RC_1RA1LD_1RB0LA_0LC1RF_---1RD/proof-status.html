@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 November 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine runs a base-4 counter at the left end of the tape: digits a, b, ab, bb (0 to 3) separated by long blocks of pairs <code>ba</code>, incremented once per excursion of the head, and every block shrinks by two pairs per cycle of the digit after it (a countdown timer). The digit rules are proved in Lean for all block lengths. Lean also shows that tapes of the same shape with short blocks halt, so nonhalting cannot follow from the shape alone: it depends on the block lengths the run from blank tape produces. No halt in 10<sup>11</sup> steps.</p>
+      <p><b>The question is open.</b> The machine runs a base-4 counter at the left end of the tape: digits a, b, ab, bb (0 to 3) separated by long blocks of pairs <code>ba</code>, incremented once per excursion of the head, and every block shrinks by two pairs per cycle of the digit after it (a countdown timer). The digit rules are proved in Lean for all block lengths. Lean also shows that tapes of the same shape with short blocks halt, so nonhalting cannot follow from the shape alone: it depends on the block lengths the run from blank tape produces. No halt in 10<sup>11</sup> steps. Lean also proves that a halt needs a sweep outside an 11-rule model of the run on chunk lists (<code>halts_imp_stuck</code>); the accelerated model stays inside it up to 10<sup>2000</sup> steps, and the top timer is refilled longer at each top reset.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -134,6 +134,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Where it would halt</h3>
         <p>The only halting transition is F reading 0, and F is entered only from E reading 1, so the machine halts exactly when the head in state E reads <code>1 0</code> (from the transition table).</p>
         <p class="where"><code>step_none_iff</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Halting needs a sweep outside an 11-rule model on chunk lists</h3>
+        <p>Read each sweep start as a list of chunks (a word and n copies of <code>ba = 111010</code>): a lead, the digits <code>a, b, ab, bb</code> each with a block that may be empty, and an end <code>E4</code>, <code>E3</code> or <code>E1</code>. Eleven sweep rules (three digit turns after any list of carried digits 3, four end rules, four lead rules after an overflow), each a theorem for every block length and every list of carried digits, and four tape identities make one model step; <code>mstep_sound</code>: a model step is a positive number of machine steps; the run reaches the model's start at step 301. So <code>halts_imp_stuck</code>: a halt from blank tape needs the model to reach a chunk list where no rule applies.</p>
+        <p class="where"><code>halts_imp_stuck</code>, <code>lean/Model.lean</code>, <code>lean/ModelRules.lean</code></p>
       </div>
       <div class="card">
         <h3>The twin tie contains both halting questions</h3>
@@ -197,6 +202,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/ratrack.py run 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD 6 100</code>; <code>/mnt/project-files/countdown-hunt/A.md</code></p>
       </div>
       <div class="card">
+        <h3>The model is the run, up to 10<sup>2000</sup> steps</h3>
+        <p><code>py/xmodel3.py</code> applies the model at every sweep start of the exact run up to 3&middot;10<sup>10</sup> steps (144,432 sweeps, from <code>py/simc.c</code>) and agrees at each. The accelerated model <code>py/xaccel.py</code> (closed-form counter stretches, repeated stretches over fused digits) agrees with the exact run at every state it lands on, step counts included, and runs to 10<sup>2000</sup> steps without a sweep outside the rules.</p>
+        <p class="where"><code>py/xmodel3.py</code>, <code>py/xaccel.py</code></p>
+      </div>
+      <div class="card">
         <h3>No break of the twin tie in the first 10<sup>7585</sup> steps</h3>
         <p>The region-memo accelerator (<code>tools/py/bbtools/regaccel.py</code>, blocks of 6, 1500 s) runs the break detector from blank tape past step 10<sup>7585</sup> without a halt, so the two machines run step for step (and neither halts) at least that long. The run used 1RG1RE_1LC0RC_1RA1LD_1RH0LA_0LC1RF_---1RD_1LC---_---0RC, the same detector with its states renamed (B-from-A is G, B-from-D is H, and an unreachable row B). A bounded run.</p>
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RG1RE_1LC0RC_1RA1LD_1RH0LA_0LC1RF_---1RD_1LC---_---0RC 6 1500</code></p>
@@ -214,6 +224,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.506). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.063).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
       </div>
+      <div class="card">
+        <h3>The top timer is refilled longer each time</h3>
+        <p>The block before the end, where the short-timer tapes halt, loses one pair per overflow; when it runs out the end is rebuilt and the next block becomes the top. Its refills: 61 (near 10<sup>5</sup> steps), 4,236 (10<sup>17</sup>), 240,721 (10<sup>172</sup>), the next due near 10<sup>15500</sup>. Other blocks are not refilled: a block that runs out fuses two digits, which the carry reads again as digits.</p>
+        <p class="where"><code>py/timers.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -229,7 +244,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/lean/check.sh
 PYTHONPATH=tools/py python3 holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/py/gen_rules.py | diff - holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/lean/Rules.lean
 gcc -O2 -o events holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/c/events.c &amp;&amp; ./events 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD 200000 B 1 | python3 holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/py/tokens.py
-python3 holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/py/perturb.py 2 300000</code></pre>
+python3 holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/py/perturb.py 2 300000
+gcc -O2 -o simc holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/py/simc.c &amp;&amp; ./simc 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD 3e10 &gt; run.txt    # 2.5 min
+python3 holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/py/xmodel3.py run.txt    # the chunk model at every sweep start
+python3 holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/py/xaccel.py check run.txt &amp;&amp; python3 holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/py/timers.py 2000</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/status.json</code>; edit that file and rebuild rather than editing this page.</p>
