@@ -20,3 +20,4 @@ Trusted (C++/Python) tools used for the levels above the first left-end event. N
                           (lean/Jump.lean `jump`): direct, and with the memo (./rorbacc 25 600: 25 jumps, about 40 s)
   P6.txt                  P after S6 (546 cells), after 2,860,203,590 jumps on P5
   P7.txt                  P after S7 (566 cells), after 13,354,778,653 jumps on P6
+  P8.txt                  P after S8 (601 cells), after 40,057,703,509 jumps on P7

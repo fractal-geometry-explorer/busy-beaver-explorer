@@ -24,7 +24,7 @@
   "target": "coin",
   "model": "Each S event (an overflow that reaches the left end) is decided by an irregular region P under a pseudo-random map J (proved as a jump rule in Lean, lean/Jump.lean). Between jumps the carry region R next to the counter runs its own irregular orbit, with gaps between jumps roughly doubling; a halt in R is not excluded by computation, only by the empirical odd-run parity (a halt needs a run of exactly two 1s).",
   "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
-  "basis": "README 'Level 2 and beyond', 'The carry region R is a second clock', 'Why a halt away from the left end looks impossible' (S2 to S7 without a halt in the passes through P; R without a halt for its first 32 jumps)",
+  "basis": "README 'Level 2 and beyond', 'The carry region R is a second clock', 'Why a halt away from the left end looks impossible' (S2 to S8 without a halt in the passes through P; R without a halt for its first 32 jumps)",
   "confidence": "low"
  },
  "claims": [
@@ -114,8 +114,8 @@
   },
   {
    "level": "trusted",
-   "title": "Jumps, and the third to seventh S events",
-   "text": "The blocks are transparent: a carry crosses them in state C and returns in state A. A carry into P (a jump) changes P by a map J that depends on P only. Iterating J: 170,793,835 jumps on P2, no halt, then the third S event, giving P3 of 460 cells; 2,048,289,505 jumps on P3, then P4 of 500 cells; 1,018,741,077 jumps on P4, then P5 of 526 cells; 2,860,203,590 jumps on P5, then P6 of 546 cells; 13,354,778,653 jumps on P6, then P7 of 566 cells. Levels 2 and 3 were reproduced exactly by a second program with checkpoints (<code>jhunt.cpp</code>), which computes each S event twice with different block counts, counters and walls. This covers the passes through P and the S events only, not the carry region R (next claims).",
+   "title": "Jumps, and the third to eighth S events",
+   "text": "The blocks are transparent: a carry crosses them in state C and returns in state A. A carry into P (a jump) changes P by a map J that depends on P only. Iterating J: 170,793,835 jumps on P2, no halt, then the third S event, giving P3 of 460 cells; 2,048,289,505 jumps on P3, then P4 of 500 cells; 1,018,741,077 jumps on P4, then P5 of 526 cells; 2,860,203,590 jumps on P5, then P6 of 546 cells; 13,354,778,653 jumps on P6, then P7 of 566 cells; 40,057,703,509 jumps on P7, then P8 of 601 cells. Levels 2 and 3 were reproduced exactly by a second program with checkpoints (<code>jhunt.cpp</code>), which computes each S event twice with different block counts, counters and walls. This covers the passes through P and the S events only, not the carry region R (next claims).",
    "where": "<code>py/accel/acc.cpp</code> (<code>JUMP=1</code>), <code>py/accel/jhunt.cpp</code>, README, section Level 2 and beyond"
   },
   {
@@ -179,7 +179,7 @@
    {
     "level": "trusted",
     "value": "7 levels",
-    "text": "Simulated through the second to seventh left-end events without a halt in the passes through the irregular part; the carry region next to the counter is not covered."
+    "text": "Simulated through the second to eighth left-end events without a halt in the passes through the irregular part; the carry region next to the counter is not covered."
    }
   ],
   "presets": [
