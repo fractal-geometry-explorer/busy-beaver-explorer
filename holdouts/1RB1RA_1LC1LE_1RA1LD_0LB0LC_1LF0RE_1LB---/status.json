@@ -22,7 +22,7 @@
   "log10_p_ever": null,
   "p_ever": "about 0 (structural, not proved): halting needs the word 1 0 B>1, which no tick can make (Lean); its weaker form 0 B>1 never occurred among 9,411,764,705 visits of B to a 1 in the first 1.6·10^11 steps, restructures included. A naive random model (each visit independently has a 0 on its left with probability q) only gives q < 3·10^-10, and the visits never end, so the estimate rests on structure, not on a sum of chances",
   "p_hunt": "negligible: a hunt through the next restructures (at about 10^23 and beyond) has no near miss to aim at",
-  "outlook": "probably-not",
+  "outlook": "unlikely",
   "route": "proof",
   "target": "word",
   "model": "Decoded (9 December 2026): two binary counters on one tick; the left one's period doubles and the long counter W gains 2^(j-1) per period (Lean: tick, tick_overflow, period). Halting is possible only outside regular ticks, i.e. in the restructure after W overflows (one per epoch; epochs end near steps 1.4·10^6, 1.5·10^11, 1.9·10^15, 3.4·10^23 with j up to 14, 32, 47, 73). A random model would give each restructure some chance of writing 1 0 B>1, but the run never comes near that word: B never stands on a 1 with a 0 on its left.",

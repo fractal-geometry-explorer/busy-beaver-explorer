@@ -19,7 +19,7 @@
   "log10_p_ever": -2,
   "p_ever": "about 1% (heuristic): a halt needs the fixed left prefix broken, and no phase change seen in 2^6063 steps nor any front of up to 12 cells does that",
   "p_hunt": "negligible: the accelerated run to 2^6063 steps repeats the same twelve rebuild cases with all residues, and the halt is not one of their outcomes",
-  "outlook": "probably-not",
+  "outlook": "unlikely",
   "route": "proof",
   "target": "blocked",
   "model": "Level lists w^a 00 1^b; drain (kernel), build (kernel), rebuild of a run B = 12q + r into q words + 5q ones with junk J_r and offsets (al_r, be_r) for r = 0..11 (computed, exact on all occurrences). The halting configuration 0^inf B> 0 (kernel: halts_iff_left_edge) needs the head at the left end with the prefix 0 1 0 0 w 11110 x broken; every drain round the head is in B one cell from it, guarded by the leftmost 1.",

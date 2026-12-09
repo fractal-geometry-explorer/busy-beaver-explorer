@@ -19,7 +19,7 @@
   "log10_p_ever": -4,
   "p_ever": "~1e-4 (heuristic: chance that a 000 pair forms with gap 1 in front)",
   "p_hunt": "negligible: the decoded model already runs to 6.27e1199 steps (10^600 visits) without a precursor",
-  "outlook": "probably-not",
+  "outlook": "unlikely",
   "route": "proof",
   "target": "word",
   "model": "Binary counter of domain walls: word 0 1 (10)^a0 s1 (10)^a1 ... at each visit; a visit increments the counter (walls 0 = bit 1, least significant on the left), a0 += 2, and the gap behind the digit that goes 0 -> 1 drops by 1. Gaps reaching 0 give annihilation ([0] 0 [1]) or a 000 pair ([0] 0 [0]); a halt needs [0] 0 [0] 0 [0], which needs the gap in front of a newly formed 000 pair to be exactly 1. About 27 pairs form per decade of visits; the gap in front is of the order of the visit count for young walls and a frozen number from the early run (>= 17; 29,573 and 786,881 late in the run; 466,977 is the smallest pending one at 10^150 visits) for old walls at the top.",
