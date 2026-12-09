@@ -29,7 +29,7 @@ width ~ t^(1/3) (fitted 0.327; 4,362 cells). `py/shape.py` and `py/switches.py` 
 ## Later
 
 1. ~~Find the rule that maps one side switch to the next~~: done, see "Decoded" below (the round map, `lean/Rounds.lean`).
-2. Run the round map far past 8.9e12 rounds (the job above).
+2. Run the round map far past 8.9e12 rounds (the job above; target 10^15 since 9 December, see "Faster hunt").
 3. ~~Prove the round map from the machine itself~~: done, `lean/RoundsTM.lean` (no axiom; see below).
 
 ## First look
@@ -92,7 +92,29 @@ bits to past 10^17). It reproduces the near misses of the wiki's analysis (d = -
 2,012,212,667). Going from 8.9e12 to 10^14 rounds gives a halt with probability about 1 - e^(-0.37) = 0.3 if the model is
 right. A halt found this way is a decision through the cited map, and the round numbers make it checkable.
 
+**Faster hunt (9 December).** `c/hunt_fast.c` runs the same map about 5 times faster (6.5e8 rounds a second on the
+thread machines against 1.3e8 for `hunt.c`). It works on S = x + c and d = c - 2x + 2 (so x = (S - d + 2)/3), where one
+round is
+
+| d | new d | new S |
+|---|---|---|
+| d >= 2 (up) | 3d - 2S - 8 | S + 5 |
+| d < 0 (down) | floor((3d + 17)/2) + S | S + 3 (d even), S + 5 (d odd) |
+| 0 or 1 | halt | |
+
+(one formula covers both down cases, since floor((3d+17)/2) = 3d/2 + 8 for even d), and it picks the branch with
+`cmov` instead of a jump, because the branch is a coin flip that the CPU cannot predict. Rounds with -2 <= d <= 3 leave
+the fast loop and are logged and checked one at a time. It keeps `hunt.c`'s checkpoint format, so the longrun job
+switched to it in place at round 2.045e13; `py/hunt_verify.py` checks a checkpoint's invariants on resume. It agrees
+with `hunt.c` on 10^10 rounds from the round-2.027e13 state, and on 3·10^9 rounds from the start including every near
+miss. The job's target is now 10^15 rounds (112 times the 8.9e12 reported upstream), about 17 core-days; under the
+model the stretch from 8.9e12 to 10^15 holds a halt with probability 1 - e^(-0.35·2.05) = 0.51. There is no faster
+method than one round at a time that we know of: the branch word has about 0.9 bits of entropy per round (the map
+expands by 3 or 3/2), and the branch depends on both the sign of d (high bits) and its parity (low bits), so the
+lookup-table speedups used for Collatz-type maps do not apply.
+
 ```sh
+gcc -O2 -o /tmp/hf holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/c/hunt_fast.c && /tmp/hf --bench 3e9 4 11   # 3e9 rounds, 5 s
 gcc -O2 -o /tmp/nearmiss holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/c/nearmiss.c && /tmp/nearmiss 10000000000   # 70 s
 python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/dm_rounds.py    # round map = DeepMind's next, 2000 steps
 ```

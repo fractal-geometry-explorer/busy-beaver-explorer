@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA (BMO problem 8): a 5x faster halt hunt, now aimed at 10^15 rounds",
+ "text": "In the variables S = x + c and d = c - 2x + 2 one round of the Lean-proved round map is d -> 3d - 2S - 8 (d >= 2) or floor((3d+17)/2) + S (d < 0), with a halt at d = 0 or 1. c/hunt_fast.c runs it branch-free at 6.5e8 rounds a second (5 times c/hunt.c, which it matches on 10^10 rounds from round 2.03e13). The longrun hunt switched to it at round 2.045e13 with target 10^15 rounds, 112 times the depth reported upstream; the random model gives about even odds of a halt in that stretch.",
+ "rests": "trusted computation (c/hunt_fast.c, checked against c/hunt.c); the round map itself is Lean kernel",
+ "machines": [
+  "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA"
+ ]
+}
