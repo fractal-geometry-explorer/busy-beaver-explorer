@@ -1,0 +1,24 @@
+# c/fastlr.c, run with the longrun tool in two-hour chunks, resumed from the checkpoint of c/fast.c (9.50e11 walls)
+# STOPW=10000000000000; 869 checkpoint generations, 8-9 Dec 2026; no chunk saw d = m - 3b = 1
+# near-miss lines (|d - 1| <= 2), all from the first leg; none after it:
+(leg1) near miss d=M-3B=3 at sweep start M=6 B=1 (n=4.000e+00 t=4.200e+01)
+(leg1) near miss d=M-3B=0 at sweep start M=66 B=22 (n=2.810e+02 t=1.856e+04)
+(leg1) near miss d=M-3B=2 at sweep start M=1178 B=392 (n=8.080e+04 t=8.635e+07)
+(leg1) near miss d=M-3B=-1 at sweep start M=4196 B=1399 (n=9.834e+05 t=3.699e+09)
+(leg1) near miss d=M-3B=2 at sweep start M=4466 B=1488 (n=1.121e+06 t=4.507e+09)
+(leg1) near miss d=M-3B=2 at sweep start M=14708 B=4902 (n=1.223e+07 t=1.590e+11)
+(leg1) near miss d=M-3B=0 at sweep start M=48402 B=16134 (n=1.311e+08 t=5.612e+12)
+(leg1) near miss d=M-3B=-1 at sweep start M=92210 B=30737 (n=4.740e+08 t=3.880e+13)
+(leg1) near miss d=M-3B=-1 at sweep start M=9268235 B=3089412 (n=4.774e+12 t=3.934e+19)
+(leg1) near miss d=M-3B=3 at sweep start M=137772351 B=45924116 (n=1.054e+15 t=1.291e+23)
+(leg1) near miss d=M-3B=3 at sweep start M=170282439 B=56760812 (n=1.611e+15 t=2.438e+23)
+(leg1) near miss d=M-3B=2 at sweep start M=690493460 B=230164486 (n=2.649e+16 t=1.626e+25)
+(leg1) near miss d=M-3B=2 at sweep start M=10548953984 B=3516317994 (n=6.182e+18 t=5.797e+28)
+(leg1) near miss d=M-3B=3 at sweep start M=27400485546 B=9133495181 (n=4.171e+19 t=1.016e+30)
+(leg1) near miss d=M-3B=3 at sweep start M=35553885255 B=11851295084 (n=7.023e+19 t=2.219e+30)
+(leg1) near miss d=M-3B=0 at sweep start M=129906556764 B=43302185588 (n=9.375e+20 t=1.083e+32)
+(leg1) END n=1.9291e+23 t=3.1952e+35 walls=310568288256 sweep starts=1242273524760 jumped=931705235575 near misses=16 m=700805934981 k=0 b=1783739452866
+# final PROGRESS:
+walls=10000000876544 starts=39999985515744 n=2.0000e+26 t=1.0667e+40 m=64872413593328 k=0 b=15127559018336 I=79999972611664 near=16
+
+TARGET REACHED walls=10000000876544, no halt

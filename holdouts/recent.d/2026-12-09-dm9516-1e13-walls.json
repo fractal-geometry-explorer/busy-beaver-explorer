@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---: DeepMind's map iterated to 10<sup>40</sup> machine steps, no halt",
+ "text": "The batched iterator, now resumable (<code>c/fastlr.c</code>), ran on from 9.5&middot;10<sup>11</sup> to 10<sup>13</sup> walls: 2.0&middot;10<sup>26</sup> map steps, 1.07&middot;10<sup>40</sup> machine steps, sizes about 8&middot;10<sup>13</sup>. No sweep start had m = 3b + 1, which Lean proves is the only way to halt, and no new near miss came. One more decade of size gave about a 25% chance of a halt under the random model; it did not come. <code>c/mapcheck.c</code> also compared 3,992,715 consecutive map states with a direct simulation of the machine: all agree.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---"
+ ]
+}
