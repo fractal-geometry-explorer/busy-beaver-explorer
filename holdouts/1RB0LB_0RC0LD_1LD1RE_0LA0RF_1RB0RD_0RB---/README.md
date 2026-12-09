@@ -369,6 +369,7 @@ A junk event after a digit needs geometry G and a count of 4 to 7 at its first b
 
 ## Scripts
 
+- `c/piperun.c` also runs 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- (`PIPE_MODE_A=1`, its `lean/Word.lean`) and logs the junk window of `lean/JunkShapes.lean` each round (`NEAR`, `HIST`, `MISC` lines); `c/piperun_driver2.py TARGET SEG THREADS [a]` runs it under the long-run tool with that log in the checkpoint.
 - `py/junkshapes.py MAXLEN`: the junk shapes by brute force on the word pass (checks the table of `lean/JunkShapes.lean`); `c/junkpair.c` (`./junkpair ROUNDS > pair.txt`, 400,000 rounds in about 25 minutes) logs the tail of each round and the next round's count, and `py/junkmargin.py pair.txt` gives the margin per j.
 - `py/events.py` writes `lean/Events.lean` (`--coverage STEPS [SHOW]`: match every event of the run against the rules).
 `py/rules.py` writes `lean/Rules.lean` (with `../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/py/g11rules.py`). The C

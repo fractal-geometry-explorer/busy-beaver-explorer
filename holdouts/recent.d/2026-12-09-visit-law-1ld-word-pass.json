@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The 1LD visit-law machine gets the word pass in Lean, and its word re-synchronises with its relatives'",
+ "text": "For 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---, the visit law on words with exact counts and its deficit form are proved to be the machine (as for its two 0LB relatives), with the first 2,000 rounds evaluated. The pipelined deficit engine now runs all three machines and logs the junk window each round. Its word and the 0LB machines' word differ after their first 1011 event (round 161,211) and are identical again by round 200,000.",
+ "rests": "Lean kernel (Word.lean, Deficit.lean), native_decide (WordRun.lean); piperun.c runs (trusted)",
+ "machines": [
+  "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---",
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---",
+  "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---"
+ ]
+}
