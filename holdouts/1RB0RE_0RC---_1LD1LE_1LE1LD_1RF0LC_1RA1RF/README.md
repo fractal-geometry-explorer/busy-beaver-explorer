@@ -489,7 +489,9 @@ for a moment in D. Closing it needs the letter structure (block lengths mod 4) i
   `py/port_pascal.py`); the mirrored two would need the tape sides exchanged. The 2-cell-letter invariant holds at
   every right turn of all three runs for 10^9 steps.
 - The slower twin `1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF` follows this machine step for step up to a break
-  (`lean/Twin.lean` there), so the bounce applies to it through that simulation; the four other holdouts on the twin's
+  (`lean/Twin.lean` there; `lean/Joint.lean` there: one of the two halts exactly when a break comes, so a non-halting
+  proof here settles the twin, but a halt here need not: in 60 of 60 perturbed orbits that halt this machine the twin
+  runs on, `c/pairfail.cpp` there), so the bounce applies to it through that simulation; the four other holdouts on the twin's
   table are that table started in B, C, E and F. The invariant holds at every right turn in E for 10^9 steps of the
   twin table started in A, B, C and E; started in F (`1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE`) it fails at 12 right
   turns near step 2.6·10^7, each within 30 cells of the right end. The twin halts only on `F> 0 0 1 1`, so a failure

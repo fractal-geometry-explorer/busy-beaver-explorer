@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 9 December 2026.",
  "verdict": [
-  "<b>The question is open, and now the same as its twin's.</b> This machine follows <a href=\"../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html\">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a> step for step, about 1.5 times slower, until a <em>break</em> (the twin in B with a 1 in one of the two cells ahead). Lean proves that the twin's own reduction to a list program also rules out every break: if that list program never fails, neither machine halts. So one proof would now settle both. It halts only when B stands left of a cell holding 1."
+  "<b>The question is open, and only half tied to its twin's.</b> This machine follows <a href=\"../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html\">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a> step for step, about 1.5 times slower, until a <em>break</em> (the twin in B with a 1 in one of the two cells ahead). Lean proves, with no assumption, that one of the two halts exactly when a break comes, and that the twin's own reduction to a list program rules out every break. So a non-halting proof for the twin settles both. A halt of the twin does not: at a break the twin halts and this machine goes on, and in machine-like orbits where the twin halts this machine keeps running (observed). It halts only when B stands left of a cell holding 1."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -111,6 +111,18 @@
    "title": "The twin's list question settles this machine too",
    "text": "If the twin's list machine never fails from the first right turn (the hypothesis of the twin's <code>not_halts_of_arun</code>), then neither this machine nor the twin halts from blank tape. The proof runs the twin's own list-machine files, copied unchanged, on a <em>watched twin</em>: the twin's table with a seventh state G after <code>B&gt; 0</code> that halts on a 1, so it halts exactly at a break. With <code>Twin.lean</code> (this machine follows the twin until a break), no break means no halt for either.",
    "where": "<code>not_halts_of_arun</code>, <code>noBreak_of_watched</code>, <code>lean/NoBreak.lean</code>; <code>lean/watch/*.lean</code> (written by <code>py/port_watch.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "One of the two halts exactly when a break comes",
+   "text": "With no assumption: this machine or the twin halts if and only if the twin's run reaches a break, and neither halts if and only if no break ever comes. At the first break they part ways (on <code>B&gt; 1</code> the twin halts and this machine goes on; on <code>B&gt; 0 1</code> the reverse), so \"halts iff the twin halts\" is not proved.",
+   "where": "<code>halts_or_iff_break</code>, <code>neither_iff_noBreak</code>, <code>lean/Joint.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "When the twin halts, this machine runs on (perturbed orbits)",
+   "text": "In 1,300 machine-like perturbed orbits of the twin's list program, 60 failures made the twin halt, each at a first break <code>B&gt; 1 0</code>; started from the same configurations, this machine ran on for 3&middot;10<sup>8</sup> steps in all 60. The two halting questions are probably different.",
+   "where": "<code>c/pairfail.cpp</code> (<code>./pairfail 186 10 1000 9 12 100000000</code>, and seed 11 with 300 orbits)"
   },
   {
    "level": "trusted",

@@ -199,7 +199,7 @@
   {
    "level": "trusted",
    "title": "A twin machine",
-   "text": "The holdout <a href=\"../1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/explainer.html\">1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF</a> has exactly this machine's configuration (tape, head position, state) at 12 of the 13 epoch starts up to 1.7·10<sup>9</sup> steps, reaching each about 1.5 times later.",
+   "text": "The holdout <a href=\"../1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/explainer.html\">1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF</a> has exactly this machine's configuration (tape, head position, state) at 12 of the 13 epoch starts up to 1.7·10<sup>9</sup> steps, reaching each about 1.5 times later. Lean proves (in the twin's folder, <code>lean/Twin.lean</code>, <code>NoBreak.lean</code>, <code>Joint.lean</code>) that it follows this machine step for step until a break, that one of the two halts exactly when a break comes, and that this machine's list hypothesis rules out every break: a non-halting proof here settles the twin. A halt here need not: in 60 of 60 perturbed orbits that make this machine halt, the twin runs on (<code>c/pairfail.cpp</code> there).",
    "where": "<code>holdouts/1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/c/dump.c</code>"
   },
   {

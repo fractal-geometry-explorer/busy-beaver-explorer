@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 4 December 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and now the same as its twin's.</b> This machine follows <a href="../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a> step for step, about 1.5 times slower, until a <em>break</em> (the twin in B with a 1 in one of the two cells ahead). Lean proves that the twin's own reduction to a list program also rules out every break: if that list program never fails, neither machine halts. So one proof would now settle both. It halts only when B stands left of a cell holding 1.</p>
+      <p><b>The question is open, and only half tied to its twin's.</b> This machine follows <a href="../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a> step for step, about 1.5 times slower, until a <em>break</em> (the twin in B with a 1 in one of the two cells ahead). Lean proves, with no assumption, that one of the two halts exactly when a break comes, and that the twin's own reduction to a list program rules out every break. So a non-halting proof for the twin settles both. A halt of the twin does not: at a break the twin halts and this machine goes on, and in machine-like orbits where the twin halts this machine keeps running (observed). It halts only when B stands left of a cell holding 1.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>not_halts_of_arun</code>, <code>noBreak_of_watched</code>, <code>lean/NoBreak.lean</code>; <code>lean/watch/*.lean</code> (written by <code>py/port_watch.py</code>)</p>
       </div>
       <div class="card">
+        <h3>One of the two halts exactly when a break comes</h3>
+        <p>With no assumption: this machine or the twin halts if and only if the twin's run reaches a break, and neither halts if and only if no break ever comes. At the first break they part ways (on <code>B&gt; 1</code> the twin halts and this machine goes on; on <code>B&gt; 0 1</code> the reverse), so "halts iff the twin halts" is not proved.</p>
+        <p class="where"><code>halts_or_iff_break</code>, <code>neither_iff_noBreak</code>, <code>lean/Joint.lean</code></p>
+      </div>
+      <div class="card">
         <h3>One bounce is one row of Pascal's triangle mod 2 (Lean, no assumption)</h3>
         <p>Proved from this machine's own table, with no break hypothesis: at a right turn (E on a frozen block <code>1 1 1</code>, the zone of 4-cell letters u = <code>1110</code>, v = <code>1111</code> to its left), one bounce turns the zone into <code>tmap ws</code>, the running XOR of <code>ws 1</code>: the next row of Pascal's triangle mod 2, as for the twin. The leftward sweep carries a hole (B, C, D) where the twin walks in D; per letter 10, 4, 6 or 12 steps. The inner wall, frozen blocks and right end are not covered.</p>
         <p class="where"><code>bounce</code>, <code>bounces</code>, <code>lean/Bounce.lean</code></p>
@@ -189,6 +194,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Regular-language deciders tried (F11)</h3>
         <p>None of these closes: each reaches a halting configuration in its abstraction, which says nothing about whether the machine halts. n-gram CPS (<code>tools/c/ngramcps.c</code>), equal widths on both sides: a halting local configuration is reached with plain up to width 18, history 1 up to width 18, history 2 up to width 16, history 3 up to width 16, LRU history up to width 3 (larger widths ran out of the 150 s or 60 million configuration budget). n-gram CPS with every cell tagged by its position mod p: fails for p = 2 up to width 16, p = 3 up to width 16, p = 4 up to width 16, p = 6 up to width 16. n-gram CPS where each side also carries the state of a small automaton that has read that side from the far end (every automaton with up to 3 states on both sides, or 4 states on one side), with position mod 1..4 and widths 4, 6, 8: no closed set without a halt in all 120 parameter sets. Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4). Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..9; n = 10 not finished in 150 s.</p>
         <p class="where">sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet</p>
+      </div>
+      <div class="card">
+        <h3>When the twin halts, this machine runs on (perturbed orbits)</h3>
+        <p>In 1,300 machine-like perturbed orbits of the twin's list program, 60 failures made the twin halt, each at a first break <code>B&gt; 1 0</code>; started from the same configurations, this machine ran on for 3&middot;10<sup>8</sup> steps in all 60. The two halting questions are probably different.</p>
+        <p class="where"><code>c/pairfail.cpp</code> (<code>./pairfail 186 10 1000 9 12 100000000</code>, and seed 11 with 300 orbits)</p>
       </div>
       <div class="card">
         <h3>No break in the first 3·10<sup>9</sup> steps of the twin</h3>
