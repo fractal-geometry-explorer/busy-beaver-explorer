@@ -1296,6 +1296,22 @@
      "threads": []
     },
     {
+     "m": "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF",
+     "id": 106698,
+     "st": "open",
+     "tc": "Skelet 1-like Class 1",
+     "old": "F06",
+     "set": "T40",
+     "set_size": 3,
+     "folder": "holdouts/1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF",
+     "pr": [],
+     "map": false,
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
+    },
+    {
      "m": "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA",
      "id": 129533,
      "st": "open",
@@ -5723,22 +5739,6 @@
      "threads": []
     },
     {
-     "m": "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF",
-     "id": 106698,
-     "st": "open",
-     "tc": "Skelet 1-like Class 1",
-     "old": "F06",
-     "set": "T40",
-     "set_size": 3,
-     "folder": "holdouts/1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": []
-    },
-    {
      "m": "1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC",
      "id": 18046,
      "st": "open",
@@ -6622,7 +6622,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "neither",
      "tier": "",
      "threads": []
     },
@@ -6638,7 +6638,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "neither",
      "tier": "",
      "threads": []
     },
@@ -8705,7 +8705,7 @@
   "1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD": "R15",
   "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA": "R15",
   "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF": "F08",
-  "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF": "F06",
+  "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF": "R04",
   "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF": "F11",
   "1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA": "R15",
   "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---": "R03",
