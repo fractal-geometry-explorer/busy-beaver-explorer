@@ -264,6 +264,58 @@ by an even group and no even group is followed by `3_2`.** It is a statement abo
 payouts and fuses change the stretch while the `1_0` lives (that stretch gets no pass), not a closed language of
 whole tails.
 
+## Halting needs a collision (9 December 2026, `py/collisions.py`)
+
+Follow-up of the bulk rule above. Four results, from searches with the exact round trip (`endlaws.FastModel`), every
+parity sequence, 8 round trips; "doomed" means that some sequence halts while a `1_0` is present.
+
+**A touching 1 lives at most 4 round trips.** In the first 1,000,000 tails of the search from `2$` (every parity
+input), the tails with a `1_0` are a front of one particle (`e`, `3_2`, `3_0 e`, rarely two or three), a stretch of
+0 to 16 odd groups, and one of the windows `3 5 1 1_0 1$`, `7 1 1 1_0 1$`, `3 1 1 1_0 1$` (or the whole tail is `1_0 1$`); whatever the parities,
+the `1_0` is gone after at most 4 round trips (only the front's payouts freeze the sweep in front of it).
+
+**The odd groups in between matter only as fuses.** One particle (`2`, `4`, `6`, `8`, `3_0`, `3_0 2`, `3_0 4`,
+`3_2`, with or without a partner `1`), then *any* stretch of 0 to 4 odd groups of sizes 1, 3, 5, 7, then a window:
+none of 12,276 is doomed (`collisions.py seas`). With two particles and any stretches of up to 2 groups
+(`collisions.py skeleton 2`), 205 of 95,256 left sides are doomed, and they are exactly these: an even group, or a
+`3_0` at the front (which turns the next group into an even group), sees a `3_0` through a fuse (groups of size
+3 mod 4, possibly none), with nothing or a single `3` between that `3_0` and the window. So the sizes of the odd groups
+enter only through the fuse condition, and an arbitrary sea is harmless in front of a lone particle.
+
+**Every doomed left side has a `3_0` that is not followed by an even group.** Three particles, stretches of up to one
+group (`collisions.py skeleton 3`): 3,943 of 162,000 left sides are doomed, all with such a `3_0`; none of the
+99,750 left sides in which every `3_0` is directly followed by an even group is doomed. The rule "no even group before
+`3_2`" is not needed at this size. A weaker rule, "a `3_0` not followed by an even group comes right after a `1`"
+(true of every such `3_0` in the middle of the reachable tails, more than 3 tokens from the end and not at the front: the `1` stops fuses), is not enough:
+`2 1 2 1 3_0 3 5 1 1_0 1$` is doomed.
+
+**Each halting route goes through a collision that the reachable tails never show.** A *law instance* is the front
+pattern a law of "The round trip as a recursion" is applied to: slot, class of the group and class of the next token
+(sizes 1 to 4 exact, mod 4 above), counting the nested round trips of doubles. On the first 1,000,000 tails of the
+search, G uses 213 law instances (211 for the other table), and the laws give exactly G on every one of them
+(`collisions.py census`). Every halting path of the doomed left sides above (4,148 of them for this table) applies a
+law instance outside that list (`collisions.py routes 2`, `routes 3`), and the first one on the path is always a
+collision of two particles:
+
+| collision | what it makes |
+|---|---|
+| an even group meets a `3_0` | an even group touching the next one (`2_0`, the one case the laws do not cover) |
+| `3_0 1 3_0` | `1_5 3_0` |
+| `3_0` meets `3_0` | `3_0 3_0` in a first slot |
+| `e 1 e 1 3_0` | `3_2 3_0` in a second slot, which makes a fresh `1_0` far from the end, then `3_2 1_0` |
+| an even group meets `3_2` | `e 3_2` in a first slot |
+
+The tables differ here: for 1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE--- (the table of `8 1 2$`), the first collision
+(even group meets `3_0`) does not lead to a halt, so none of the 95,256 two-particle left sides is doomed and only
+277 of the 162,000 three-particle ones are (all through the other collisions).
+
+So the bulk-side lemma can be stated as a list of collisions that never happen away from the end: no even group
+reaches a `3_0` (through a fuse or by payouts), no `3_0` reaches a `3_0`, and the `3_2 3_0` that makes a `1_0`
+only forms at the end. Proving it still needs an invariant: a sound abstraction that keeps the particles exact and
+lets every stretch of odd groups be anything (nonempty), with the last 3 to 5 tokens exact, finds no halt in 15
+abstract round trips but keeps growing by a factor of about 1.5 per round trip, and starts to produce even groups
+touching the next group at round trip 12 to 16 (project notes `rule102-endlayer/bulk-rule/NOTES.md`).
+
 ## Halting
 
 F1 is the only halting transition; F is entered only by B1 (write 0, move right), so the machine halts exactly when B reads a 1 followed by a

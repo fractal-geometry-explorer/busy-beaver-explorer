@@ -244,6 +244,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A touching 1 (the halting ingredient) is born in one of six windows such as <code>5 3 5 1 1_0 1$</code>. Every left side of up to 4 tokens that drives one of them to a halt within 8 round trips, for some parity sequence, has a <code>3_0</code> followed by a token that is not an even group, or an even group followed by <code>3_2</code> (2,856 of 193,260); with four local rules on the left side, none of 872,448 left sides of up to 5 tokens does. Every reachable tail with a touching 1 obeys those rules, and no reachable tail has an even group before <code>3_2</code>. Proving that rule near a touching 1 is the missing bulk-side lemma.</p>
         <p class="where"><code>py/bulkrule.py classify 8 4</code>, <code>py/bulkrule.py doom 8 5 local</code>; README "What the bulk has to deliver"</p>
       </div>
+      <div class="card">
+        <h3>Halting needs a collision</h3>
+        <p>Near a touching 1 the odd groups matter only as fuses: one particle, then any stretch of up to 4 odd groups, then a birth window, never halts (12,276 left sides, every parity sequence, 8 round trips). Every one of the 3,943 halting left sides of three particles has a <code>3_0</code> not followed by an even group, and on every halting path the first law instance that the 1,000,000 reachable tails never use is a collision of two particles: an even group meeting a <code>3_0</code> (which makes an even group touching the next one), <code>3_0</code> meeting <code>3_0</code>, <code>3_0 1 3_0</code>, <code>e 1 e 1 3_0</code> (which makes a fresh <code>1_0</code> far from the end), or an even group meeting <code>3_2</code>. A touching 1 lives at most 4 round trips in those tails. The bulk-side lemma is that none of these collisions happens away from the end.</p>
+        <p class="where"><code>py/collisions.py seas</code>, <code>skeleton 2</code>, <code>skeleton 3</code>, <code>census 1e6</code>, <code>routes 3 1e6</code>; README "Halting needs a collision"</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
