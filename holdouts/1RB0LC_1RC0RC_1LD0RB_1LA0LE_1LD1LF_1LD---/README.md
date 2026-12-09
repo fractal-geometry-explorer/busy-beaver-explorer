@@ -108,6 +108,17 @@ So the halt below is a halt of the trimmed model, not evidence about the machine
 the fresh counter (it may halt, run forever, or eventually deliver the arrivals), which is the original question one
 level down.
 
+**The fresh counter, observed (9 December 2026).** Just after the first deep O-Z of event 62,085 the bottom of the tape
+reads: 4 fresh items, one `Y n` with n about 2^8219.1, the 8,203 old low digits (all digits 0), then the top part. In an
+exact run (`fresh4.cpp` in the project notes; a copy cut to the 100 lowest old digits reproduces the full run exactly)
+every cycle of the fresh counter is one O-Z, one carry, one wall-Y and on average 0.88 drops, and it takes exactly 1
+from n and adds exactly 1 to the old digits, as a TM10 binary counter. This held at every one of 70,000 cycles (fresh
+depth 8,429, past the depth at which the first counter broke); it is not proved. If it keeps holding, the first
+arrival at the top part comes after exactly 2^8203 cycles and event 62,085 (2,048 arrivals) after about 2^8214, well
+before `Y` runs out. The lowest old digit then runs out of v around event 62,092 and `Y` around 62,094 (estimate from
+the Lean run's arrival counts), so the low part breaks again after a handful of events, far short of the about
+2^31.8 arrivals the trimmed run's halt uses.
+
 The original description follows. Not a proof; one step is unproven (and now known to fail). Code: `py/abs/` (abstract digit model `absm.py`, exact RLE check `absrle.py`).
 
 - **Halting mechanism.** When a carry passes a wall, this machine leaves a marker `M = 001` above it and takes one unit

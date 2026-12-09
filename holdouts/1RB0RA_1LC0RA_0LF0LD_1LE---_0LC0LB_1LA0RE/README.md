@@ -78,7 +78,9 @@ mirror. The two runs differ by the word `01010101`: one short block of backgroun
 **Coq version (9 December 2026).** The same theorem is proved for busycoq in `../1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/coq/Eqv_F11Shield.v`
 (`F11Shield.eqv : halts tm c0 <-> halts tm' c0`; closed under the global context, about 3 s with Coq 8.20.1,
 coqchk OK). It is on the fork branch `claude/project-thread-o3atyc` of fractal-geometry-explorer/busycoq
-(fork PR 7); submitted upstream as ccz181078/busycoq#142 (9 Dec 2026, open). Check: `sh coq/build.sh /path/to/busycoq` in the
+(fork PR 7); submitted upstream as ccz181078/busycoq#142 (9 Dec 2026). The maintainer merged a shorter version the same day:
+[`verify/Eqv_F11ShieldShort.v`](https://github.com/ccz181078/busycoq/blob/BB6/verify/Eqv_F11ShieldShort.v) (commit [20f5933](https://github.com/ccz181078/busycoq/commit/20f59334d93f682ee02771ae2605949a3a9b5372)), which checks each shield
+visit with busycoq's symbolic return checker (`vsideRL_es`) instead of a custom simulator. Check: `sh coq/build.sh /path/to/busycoq` in the
 first machine's folder.
 
 ## Status and evidence

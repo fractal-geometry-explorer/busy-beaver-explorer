@@ -34,6 +34,15 @@ counts. **Coverage** (3·10^9 steps): 65,868,043 events, 13,872 unmatched (99.98
 1LF, F0 halts). In 3·10^9 steps it never occurs; `1 C> 0` occurs 25 times (19 before the first event, 6 in uncovered
 events, none in a proved rule). It follows (not as a theorem) that a halt would have to come from an uncovered event.
 
+**Every chance to halt is at the right end** (thread "Find the clean reset table for #136"). Every halt passes through
+C reading 0 (`0 C> 0` halts). `c/c0.c` logs all such reads: in 2·10^10 steps there are only 26, every one on the first
+blank cell past the right end, always with a 1 to its left. From step 6,236 on, the end word cycles with period 3
+(`...1110111111`, `...10111011010111`, `...11111101110111`; the end advances 2, 2, 3 cells). A halt needs an overflow to
+leave a 0 there instead. Changing one cell of the tape the overflow wave still has to cross (step 695,839,860)
+halts the machine in 11 of about 240 cases; inserting two cells never does. So, as for the partner
+`1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA`, halting looks like a parity question at the right end that the relayout
+residues do not enter; the defect accounting that would prove the parity is kept is still open.
+
 ## The two counters
 
 At every visit of the hub turn, A reading 0 at cell -136 from step 9.5·10^8 to step 1.34·10^11 (two cells left of the E event of `Events.lean`), the tape reads as two binary counters back to back:

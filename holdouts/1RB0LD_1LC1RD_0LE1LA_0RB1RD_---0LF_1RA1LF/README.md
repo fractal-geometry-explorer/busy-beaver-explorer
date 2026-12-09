@@ -118,9 +118,10 @@ tape to the first cycle start (6,517, 6,053 and 7,741 steps) are evaluated with 
 Build: `sh coq/build.sh /path/to/busycoq` (copies both files into `verify/`, builds the core they need, compiles them;
 about 5 + 3 minutes with Coq 8.20.1, almost all in the cycle lemmas; `coqchk` accepts both). The proof is split in
 two so it can go upstream as two pull requests: `Eqv_CarryWave.v` holds the shared map, the `Sim` section and tm1, tm2;
-`Eqv_CarryWave3.v` imports it and adds tm3. Both are submitted upstream as busycoq pull requests [#139](https://github.com/ccz181078/busycoq/pull/139) (`Eqv_CarryWave.v`) and
-[#140](https://github.com/ccz181078/busycoq/pull/140) (`Eqv_CarryWave3.v`, needs #139), opened 8 December 2026 and not yet merged; they are also on the
-BB6 branch of the fork [fractal-geometry-explorer/busycoq](https://github.com/fractal-geometry-explorer/busycoq).
+`Eqv_CarryWave3.v` imports it and adds tm3. Both were submitted upstream as busycoq pull requests #139 (`Eqv_CarryWave.v`) and #140 (`Eqv_CarryWave3.v`,
+needs #139) on 8 December 2026. On 9 December the maintainer merged a shorter version into busycoq BB6 instead:
+[`verify/Eqv_CarryWaveShort.v`](https://github.com/ccz181078/busycoq/blob/BB6/verify/Eqv_CarryWaveShort.v) (commit [20f5933](https://github.com/ccz181078/busycoq/commit/20f59334d93f682ee02771ae2605949a3a9b5372)), one 166-line file with one
+frame map and one set of step lemmas indexed by the machine (`CarryWave.eqv12`, `CarryWave.eqv13`).
 
 ## Reproduce
 

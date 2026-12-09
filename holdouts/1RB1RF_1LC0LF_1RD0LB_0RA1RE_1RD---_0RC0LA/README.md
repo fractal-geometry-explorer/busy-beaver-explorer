@@ -266,9 +266,17 @@ An overflow is a carry that runs through every group up to the leftmost group `1
   - Seeding that closure with every D window and any Y does push 3.3, 2.4 and 3.6, so the invariant depends on Y.
 - **Lean (`lean/NearEnd.lean`, kernel apart from `Classical.byContradiction`): the near end keeps the deep body in D.**
   `R` lists 21 near windows: the end e and the 3 nearest groups. It is the closure of the real run's windows under the proved pass, with any deep carry beyond the window (`py/slot_leanwin.py`).
-  `near_inv`: suppose the tape is a window of `R` followed by groups of D, and some deep group does not pass, so the carry stops before the far part. Then after the pass the tape is again a window of `R` followed by groups of D.
+  `near_inv`: suppose the tape is a window of `R`, then groups of D, then any far part, and some group of the window or the D part does not pass, so the carry stops before the far part. Then after the pass the tape is again a window of `R`, then groups of D, then the same far part. In 1,000 sampled excursions the near window enters `R` within 11 passes after the excursion ends.
   The proof splits into three parts: `pass_window` (a carry that stops in the window), `pass_deep` (a carry that stops at a deep 2.1, 3.4 or 3.7, with D closed under `Rs`, `MRs _ 3` and the C-turns), and a `decide` check over `R` (`R_ok`).
   So in normal running the near end can never push 3.3, 3.6, 2.4 or 2.6 into the body. That leaves the excursions and the far part.
+- **Lean (`lean/FarEnd.lean`, kernel apart from `Classical.byContradiction`): the whole tape between overflows.**
+  - `RF` lists the 14 far parts of the run to 3·10^9 steps: the far end up to its last group outside D, which are the left-part shapes such as 1.4 2.6 3.5 3.6 or 1.3 5.2 3.5 2.3 2.1 3.3. They close under the proved pass with any passing D group next to them (`RF_ok`, by `decide`; `py/slot_farcanon.py`).
+  - `far_step`: a carry that passes everything nearer leaves a far part in `RF` and only D groups before it.
+  - `far_overflow`: if the pass is undefined there (an overflow), the slot under the leftmost 1.4 is 2.5 or 2.6.
+  - `step_inv`: the tape "window of `R`, nonempty D part, far part of `RF`" stays so under every pass (the D part may become empty in principle; the run never shows it).
+  - 22,600 of the 22,619 B-at-the-right moments of the run to 3·10^9 steps have this form. The other 19 are the first 1,133 steps, before the counter is long (`py/slot_invcheck.py`).
+  - So, from any such tape, every overflow has slot 2.5 or 2.6.
+  - What is not yet proved: that the tape after an excursion has this form again (sampled), and that the D part stays nonempty.
 - **Simulated: every excursion start with a deep body in D**, for the 4 left forms × all 125 three-group body prefixes. The far 4 groups settle by pass 15 and do not depend on the tail. They give 18 far windows, and the far-window closure from those has 78 states, all with slot 2.5 or 2.6.
 
 Conjecture: from the real start, the machine halts iff some overflow has a slot other than 2.5 or 2.6, and it never does, because the deep body stays in D. A proof still needs three things:
@@ -315,6 +323,7 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `py/slot_farwin.py` (seeds `py/slot_farwin_seeds.txt`), `py/slot_chainrun.py`: the slot under the leftmost 1.4.
 - `py/slot_nearwin.py` (seeds `py/slot_nearwin_seeds.txt`), `py/slot_deepclose.py`: the deep body stays in D.
 - `lean/NearEnd.lean`, `py/slot_leanwin.py` (seeds `py/slot_leanwin_seeds.txt`): the near-end invariant `near_inv` and the list `R`.
+- `lean/FarEnd.lean`, `py/slot_farcanon.py` (seeds `py/slot_farcanon_seeds.txt`, closure `py/slot_RF.txt`), `py/slot_farD.py`, `py/slot_invcheck.py` (uses `py/slot_R.txt`, `py/slot_RF.txt`): the far part and `step_inv`.
 - `py/shape_screen.py`: the shape screen (random counter words, and tapes of the run with runs and digits
   scrambled), run with `tools/c/batchrun.c`.
 

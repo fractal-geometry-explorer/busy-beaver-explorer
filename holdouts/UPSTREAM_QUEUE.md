@@ -6,6 +6,24 @@ Highest pull request: #131. Sources: every `holdouts/*/status.json` with a decis
 `equivalences.json`, `git ls-remote` of busycoq and of our fork, and one GitHub search for pull requests updated
 since 24 November.
 
+## Update, 9 December 2026: seven equivalences merged in simplified form
+
+The maintainer incorporated #128, #129, #131, #139, #140, #141 and #142 into BB6 as commit
+[20f5933](https://github.com/ccz181078/busycoq/commit/20f59334d93f682ee02771ae2605949a3a9b5372), rewritten and without our branch histories. Five files, all closed under the global context:
+
+| File on BB6 | Theorems | From |
+|---|---|---|
+| `verify/Eqv_DoublingShort.v` (148 lines) | `Doubling.eqv` | #128 (F10 doubling pair) |
+| `verify/Eqv_R04Short.v` (63 lines) | `R04.eqv` | #129 (R04 pair) |
+| `verify/Eqv_SOC23PairsShort.v` (341 lines) | `SOC23Pairs.eqv_131`, `SOC23Pairs.eqv_141` | #131 (F03 pair, 10 files) and #141 (SOC23 pair): one shared counter model |
+| `verify/Eqv_CarryWaveShort.v` (166 lines) | `CarryWave.eqv12`, `CarryWave.eqv13` | #139 and #140 (carry-wave trio) |
+| `verify/Eqv_F11ShieldShort.v` (162 lines) | `F11Shield.eqv` | #142 (F11 shield pair), via the symbolic return checker `vsideRL_es` |
+
+The maintainer asked that future BB(6) pull requests target BB6, branch each one directly from upstream BB6
+(no unrelated changes such as the 414 files of #120), and reuse existing lemmas and shared abstractions.
+Our notes on the rewrite: `/mnt/project-files/notes/busycoq-upstream-style.md` in the project folder.
+Still open from us: #120 and #130. The tables below are the audit of 7 December, kept as it was.
+
 ## Summary
 
 This repository records 113 decided holdouts (42 halt, 71 never halt).
