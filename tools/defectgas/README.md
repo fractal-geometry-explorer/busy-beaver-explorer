@@ -1,0 +1,27 @@
+# Defect gases on a `10` background (G10 bouncers)
+
+Tools for the four G10 machines whose tape is a `10` background swept by a bouncing head, with a gas of defects
+(doubled cells) on the slow side: 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA, 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF,
+1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB and 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---. See each machine's README,
+section "Particle table and the halting collision".
+
+A *defect* is a spot where two equal cells touch (`00`, `11`, `000`, `0000`, ...). Between defects the head
+*travels*: it crosses the background in a fixed rhythm of 2 or 4 steps, writing the background shifted by one cell.
+The rhythm's states are found by `ptable.travel_sets` (run the head on an infinite background and keep the
+(state, read) pairs of the steady motion). A *collision* is what happens from the moment a travelling head steps onto
+the last background cell before a defect (its state there is the *phase*) until it travels again: it passes, turns
+back, or halts.
+
+| file | what it does |
+|---|---|
+| `tm.py` | machine parser and a dictionary-tape simulator |
+| `ptable.py` | the particle table: isolated defects in a `10` background, hit by a travelling head in every phase (`python3 ptable.py M`) |
+| `allhalt.py` | every defect cluster up to a length that halts for some phase (`python3 allhalt.py M 7`) |
+| `clhit.cpp` | census of the real run: (direction, phase, defect word) each time a travelling head reaches a defect |
+| `census.py` | runs `clhit` and joins each observed collision with its synthetic outcome; lists the dangerous defects and how often each phase met them (`python3 census.py M 1e10`, about 3 minutes; build `clhit` first) |
+| `nearmiss.c` | counts, whenever the machine is in a given state, the cells at given offsets (the halting pattern and its one-cell misses) |
+| `around.c` | prints the tape near the head for a range of steps (to look at a near miss) |
+| `genlean.py` | writes each machine's `lean/Particles.lean`: one window rule per (defect, direction, phase), proved by `rfl` |
+| `viewer.py` | builds the explainer section with the clickable collision table (used when editing `status.json`) |
+
+Words in `census.py` output are written left to right on the tape, whatever the direction of the head.
