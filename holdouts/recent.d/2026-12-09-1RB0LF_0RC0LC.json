@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "A counter of ten-state walls: 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD decoded",
+ "text": "The tape of 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD is runs of the word 0101111 separated by walls, ten short words that are the digits of a counter: each sweep advances every wall it reaches and passes only walls in states 0, 3 and 5. A carry out of the top digit (the left end, three states) lays down a new wall at the right end; inner runs shrink until walls merge. Lean proves every wall rule and that one sweep is one step of the map for any number of walls, plus 183,604 steps from blank tape through 104 sweeps. A halt needs D to read a 0 with a 0 to its right, which no sweep of the map does; only a merge or birth not seen yet could. Halting odds: probably not (about 1%, heuristic).",
+ "rests": "Lean kernel (Walls.lean, Pass.lean, Reach.lean); the model agrees with direct simulation to 2x10^8 steps (computed)",
+ "machines": [
+  "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD"
+ ]
+}
