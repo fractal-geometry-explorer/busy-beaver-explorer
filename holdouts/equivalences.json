@@ -563,6 +563,18 @@
    "rests": "Lean kernel (halts_iff in the G07 pair's Wave.lean, H141594.halts_iff_iter in SameOrbit.lean); also Coq (Eqv_CarryWave.v and Eqv_CarryWave3.v, busycoq fork branches, not yet submitted)",
    "date": "2026-12-08",
    "src": "holdouts/EQUIVALENCES.md"
+  },
+  {
+   "kind": "proved",
+   "machines": [
+    "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+    "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---"
+   ],
+   "label": "Shift-overflow pair (G12 1a/1b)",
+   "how": "Both follow one closed shift-overflow counter model whose step does not depend on the machine; each halts exactly when the model orbit from cfgL 2 0 5 reaches a corner X = 2^L.",
+   "rests": "Coq on busycoq's definitions (SOC23Pair.eqv, Eqv_SOC23Pair.v; busycoq fork PR 6, not yet submitted upstream); also Lean on DeepMind's library (halts_iff_pair)",
+   "date": "2026-12-09",
+   "src": "holdouts/EQUIVALENCES.md#shift-overflow-pair-proved-in-coq-9-december-2026"
   }
  ]
 }

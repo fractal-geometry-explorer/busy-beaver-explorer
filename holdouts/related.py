@@ -274,6 +274,17 @@ def relations(data):
 # Pairs proved to be one halting question (the relation is not a configuration match, so the screen cannot see it).
 SAME_QUESTION = {frozenset(("1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE", "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC"))}
 
+# Pairs whose runs nearly agree and which are proved to halt together (by a model, not by the run agreement).
+SOC23 = "holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/coq/"
+RUN_PROVED = {
+    frozenset(("1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---", "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---")):
+        lambda o: (" The agreement of the runs is only observed, but the tie itself is proved: both machines follow "
+                   "one closed counter model, which stops only at a corner, and every corner halts in both, so the "
+                   "two halt together or not at all (Coq on busycoq's definitions: " + o.code("SOC23Pair.eqv") +
+                   ", " + o.code(SOC23 + "Eqv_SOC23Pair.v") + "; independently in Lean on DeepMind's library: " +
+                   o.code("halts_iff_pair") + "). So these two are one halting question."),
+}
+
 
 def lean_twin(machine, other, o, slowed=False):
     """What lean/Twin.lean proves about the pair, if one of the two folders has it."""
@@ -323,7 +334,8 @@ def paragraphs(machine, rels, steps, o):
                     f"{'one cell' if r['max_cells'] == 1 else 'at most ' + str(r['max_cells']) + ' cells'}, first at "
                     f"step {fmt(r['first'])} and last at step {fmt(r['last'])}, and come together again. The tables "
                     f"differ and are not renamings of each other. While the runs agree, the states pair up as "
-                    f"{', '.join(pairs)} (this machine first).")
+                    f"{', '.join(pairs)} (this machine first)." +
+                    RUN_PROVED.get(frozenset((machine, other)), lambda o: "")(o))
         elif kind == "slow":
             other = r["fast"] if i == 0 else r["slow"]
             ident = ", ".join(f"{S[k]} as {c}" for k, c in enumerate(r["states"]) if c != "-")

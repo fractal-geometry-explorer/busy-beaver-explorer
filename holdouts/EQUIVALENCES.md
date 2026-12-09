@@ -579,6 +579,19 @@ gcc -O2 -o inscheck tools/c/inscheck.c && NOEXC=1 ./inscheck 1RB0LC_0RC0RB_1LD0R
 . /etc/profile.d/lean.sh && holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/lean/check.sh
 ```
 
+## Shift-overflow pair proved in Coq (9 December 2026)
+
+`1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---` and `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---` (family G12, 1a and 1b) differ only in F0, and their runs differ at 12 of the first 10^7 steps
+(one cell, then re-sync). They halt together. Both follow one closed shift-overflow counter model whose step `f` does
+not depend on the machine; a halt needs the model orbit from `cfgL 2 0 5` to reach a corner `cfgL L 0 (2^L)`, and every
+corner halts in both machines. Coq proves `SOC23Pair.eqv : halts tm_a c0 <-> halts tm_b c0` on busycoq's own
+definitions, in one self-contained file
+[`1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/coq/Eqv_SOC23Pair.v`](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/coq/Eqv_SOC23Pair.v) (Coq 8.20.1, busycoq BB6 33209bc, 28 s, closed, coqchk clean),
+staged as [fractal-geometry-explorer/busycoq PR 6](https://github.com/fractal-geometry-explorer/busycoq/pull/6) for
+submission upstream. Lean proves the same independently on DeepMind's library (`halts_iff_pair`,
+`tools/deepmind/segmented/pair-1RB1LA/`). DeepMind's segmented reductions of the two machines (cryptids PRs 71 and 72)
+prove closure for each machine, not the equivalence.
+
 ## Count
 
 Of the 552 open holdouts, none are newly proved equivalent here. The one-way implication

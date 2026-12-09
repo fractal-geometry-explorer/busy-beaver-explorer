@@ -79,12 +79,36 @@ rules out every break**, so it settles this machine as well (`not_halts_of_arun`
 * `noBreak_of_watched`: if the watched twin never halts, the twin's run has no break; with `not_halts_of_noBreak`
   neither machine halts.
 
-So the two machines now stand or fall together: whatever proves that the twin's list machine never fails (lead 5 of
-the plan) proves both. If the twin's files change, rerun `python3 py/port_watch.py` and `lean/check.sh`.
+So a proof that the twin's list machine never fails (lead 5 of the plan) proves both machines never halt. That is
+only half of an equivalence: see the next section for why a halt of the twin need not settle this machine. If the twin's files change, rerun `python3 py/port_watch.py` and `lean/check.sh`.
 
 The watched twin runs 3·10^9 steps (113,048 cells) without a halt, i.e. the twin has no break in that run
 (`c/watch.c`).
 
+
+## The tie is "neither halts", not "halt together" (9 December 2026)
+
+`lean/Joint.lean` (kernel, no assumption) closes the other direction of the simulation:
+
+* `halts_or_iff_break`: this machine halts **or** the twin halts if and only if the twin's run reaches a break.
+* `neither_iff_noBreak`: neither halts if and only if no break ever comes.
+
+So "does at least one of the two halt?" is exactly one question. "Does this machine halt iff the twin halts?" is not
+proved, and it is probably false. At the first break the two part ways: on `B> 1` the twin halts and this machine
+goes on (`break_one`); on `B> 0 1` this machine halts and the twin goes on (`break_zero_one`). Which kind comes, and
+what the survivor does next, depends on the whole tape.
+
+**What happens when the list program fails (observed, `c/pairfail.cpp`).** The twin's perturbed-orbit experiment
+(`c/perturb.cpp` in its folder: machine-like list orbits through 9 crossings) was rerun with both machines started
+from each failing configuration. In 1,300 perturbed orbits (seeds 11 and 12), 84 failed: 60 made the twin halt, every
+one at a first break `B> 1 0`, and in all 60 this machine ran on for 3·10^8 steps afterwards (its written tape keeps
+growing irregularly to the left; no simple pattern); 24 halted neither machine within the budget. No failure gave a
+`B> 0 1` break, and this machine never halted. The twin's model (`halting_odds` there) says it probably halts at a
+far-off failing crossing; if so, the runs above suggest this machine keeps running past that point, and its own
+question stays open even after the twin is settled.
+
+Consequence for busycoq: there is no equivalence to submit. The one-way statement (twin's list program never fails ⇒
+neither halts) depends on the twin's list program, which busycoq does not have.
 
 <!-- wiki-family 2026-12-03 -->
 ## The six list orbits of the Wiki clusters (3 December 2026)

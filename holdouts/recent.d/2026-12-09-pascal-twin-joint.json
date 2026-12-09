@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The slowed Pascal twin is tied to Pascal only on \"neither halts\"",
+ "text": "1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF and the Pascal machine 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: Lean proves with no assumption that one of the two halts exactly when the Pascal machine's run reaches a break (B with a 1 in the two cells ahead), so a non-halting proof of the Pascal machine settles both. \"Halts iff\" is not proved and probably false: in 1,300 perturbed list orbits, all 60 failures that halt the Pascal machine leave the twin running for 3·10^8 steps.",
+ "rests": "Joint.lean (kernel); perturbed-orbit runs c/pairfail.cpp (trusted)",
+ "machines": [
+  "1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF",
+  "1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF"
+ ]
+}

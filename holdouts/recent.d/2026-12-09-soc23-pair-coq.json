@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "equivalence",
+ "title": "The shift-overflow pair halts together, now in one Coq file for busycoq",
+ "text": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- and 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---: SOC23Pair.eqv proves on busycoq's definitions that the two halt together (both follow one closed counter model, and each halts exactly when its orbit reaches a corner). Eqv_SOC23Pair.v is self-contained and staged on the busycoq fork (PR 6) for an upstream submission; Lean already proved the same on DeepMind's library.",
+ "rests": "Coq 8.20.1 on busycoq BB6 33209bc, closed under the global context, coqchk clean",
+ "machines": [
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---"
+ ]
+}
