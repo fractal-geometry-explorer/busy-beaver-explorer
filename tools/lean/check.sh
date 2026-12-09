@@ -80,7 +80,7 @@ STORED=0
 # now and then, after storing, keep the shared cache under its size limit (LEAN_CACHE_MAX_MB, default 300)
 prune() { if [ $STORED = 1 ] && [ $((RANDOM % 20)) = 0 ]; then LEAN_CACHE="$LEAN_CACHE" "$HERE/cache_prune.sh" "${LEAN_CACHE_MAX_MB:-300}" || true; fi; }
 trap prune EXIT
-for f in Basic Fin CTL ListFrame Sync Insert Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun; do
+for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun; do
   echo "== tools/lean/TM/$f.lean"
   build "$HERE" "TM/$f.lean"
 done

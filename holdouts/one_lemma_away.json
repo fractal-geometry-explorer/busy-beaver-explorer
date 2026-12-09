@@ -392,19 +392,6 @@
    "note": "Listed in consecutive pairs. Subsumed by the F05 plan (in the orbit tier since 7 December)."
   },
   {
-   "tier": "pair",
-   "title": "GoodPair: the F11 inserted-word pair",
-   "lead": [],
-   "machines": [
-    "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
-    "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE"
-   ],
-   "condition": "GoodPair: the followed run of the shorter configuration never brings the head back to the inserted word 01010101 in a state other than the one it entered.",
-   "proved": "halt_together from TM/Insert.lean's halts_iff_of_good, in each machine's lean/Insert_<partner>.lean (kernel).",
-   "evidence": "GoodPair holds for 10^10 steps (cell level, tools/c/inscheck.c), and the coupling it keeps (the second tape is the first with 01010101 inserted) holds at all 3,345,359 comparisons up to 2.3·10^16 steps (tools/c/pairrun.cpp, exact accelerated runs compared cell for cell; 7 Dec), past the bounce 2.674·10^14 where the F08 pair of the same screen broke. The word sits about 765 cells from the right end, among the background's defects.",
-   "note": "A local window argument does not close; it needs a fact about the whole run. The F06 pair (1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- / 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---) left this entry on 7 December: its coupling breaks at step 1.016·10^22 on the item model (EQUIVALENCES.md), so GoodPair is false for it."
-  },
-  {
    "tier": "orbit",
    "title": "Antihydra",
    "lead": [],
@@ -926,7 +913,8 @@
   "Machines whose only reduction is an opaque abstract machine (DeepMind's stack, segmented and one-sided reductions, Coq hybrid simulators) with no condition that fits in a sentence.",
   "Proved equivalences between two open machines with no single condition yet (the R04 pair, the twins of 1RB0RC_1LC1LA, the shadow pairs of 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF): see EQUIVALENCES.md.",
   "The F06 inserted-word pair (1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- with 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---): GoodPair is false for it (the coupling breaks at step 1.016·10^22 on the item model, and holds cell for cell to 10^17), and neither machine has another one-sentence condition yet.",
-  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC (was \"Every B-overflow transient recovers\"): removed on 8 December because the lemma is false as stated. The clean-up fails for the first time at width 36 (around 10^22 steps), where a travelling digit pattern turns the far end of the block into a small base-3 counter and the machine never makes a normal sweep again. A whole-tape model follows the run to width 2,359 (beyond 10^700 steps) without a halt, and Lean proves no halt before the flip of width 63,629,140,425, but no single condition is stated past that width."
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC (was \"Every B-overflow transient recovers\"): removed on 8 December because the lemma is false as stated. The clean-up fails for the first time at width 36 (around 10^22 steps), where a travelling digit pattern turns the far end of the block into a small base-3 counter and the machine never makes a normal sweep again. A whole-tape model follows the run to width 2,359 (beyond 10^700 steps) without a halt, and Lean proves no halt before the flip of width 63,629,140,425, but no single condition is stated past that width.",
+  "The F11 inserted-word pair (1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE): left on 9 December because no condition is left. Lean proves the two halt together (halts_iff_partner, lean/Shield.lean: the part of the tape holding the extra word is a finite shield), so they are one open question."
  ],
  "shortlist": [
   [

@@ -125,6 +125,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The twin tie is the same question as the two machines</h3>
+        <p>The step-for-step tie with 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- holds under the condition NoBreak (no break of the locked runs). Lean proves that NoBreak holds exactly when neither machine halts (<code>noBreak_iff_not_halts_both</code>): both breaks of this pair are halting reads (A reading 1 for 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC, F reading 1 after C read 1 for 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---). So the tie is not a reduction: proving NoBreak means proving both machines never halt, and a halt of one does not carry over to the other. Lean also proves NoBreak holds exactly when the 7-state machine 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- (this table with F split: G is F entered from C reading 1) never halts (<code>noBreak_iff_det</code>).</p>
+        <p class="where"><code>holdouts/1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/lean/Detector.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -160,6 +165,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The passes and the rebuilds are one group rule</h3>
         <p>Read at D-at-the-right moments in groups (01)<sup>p</sup>(11)<sup>q</sup>, every pass up to 2&middot;10<sup>9</sup> steps except the start and five overflows (18,306 of 18,312) follows the group pass that Lean proves for this table (<code>pass_sound</code>, on the page of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA, whose state B is this machine's D). The rebuilds are overflows: the carry runs off the top (steps 194, 527, 2,150, 6,217 and 37,772,736), the tape is converted into another period and the counter runs again over it. The other visits to the left end are ordinary turns at the blank.</p>
         <p class="where"><code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/group_pass.py 2e9 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC D</code></p>
+      </div>
+      <div class="card">
+        <h3>No break of the twin tie in the first 10<sup>54</sup> steps</h3>
+        <p>The region-memo accelerator (<code>tools/py/bbtools/regaccel.py</code>, blocks of 8, mirrored, 1500 s) runs the 7-state break detector 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- from blank tape past step 10<sup>54</sup> without a halt, so the two machines run step for step (and neither halts) at least that long. A bounded run.</p>
+        <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- 8 1500 mirror</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

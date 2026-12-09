@@ -47,9 +47,7 @@ See "Next" at the end of "Level rules".
 ## Level rules (8 December 2026)
 
 Decoded: the counter is a system of particles in a sea of t = `110`, with fifteen round rules proved in Lean for
-every value of their parameters (`lean/Rules.lean`, kernel-checked). Whether it halts is still open: what is missing
-is the full list of what a marker does when it runs into a frozen wall (the first merge rules are below), and a proof
-that the round rules hold with any number of defects in the active region, not only one.
+every value of their parameters (`lean/Rules.lean`, kernel-checked). Whether it halts is still open: what is missing is the full list of what a marker does when it runs into a frozen wall (the first merge rules are below). The rules also hold with any number of active defects ("Any number of defects" below, `lean/Many.lean`, `lean/ManyRules.lean`).
 
 **Snapshots and rounds.** A snapshot is the tape at a moment when the head, in E, stands on the blank cell right of
 it (`E> 0^inf`). The head sweeps left and back once between two snapshots: that is a round. Written with t = `110`
@@ -144,12 +142,33 @@ gcc -O2 -o atround ../../c/atround.c && python3 validate.py 1000 5000 10000 2000
 python3 levelsim.py 1e300 600
 python3 perturb.py res 1e9 30 80
 python3 ../rules.py > ../../lean/Rules.lean     # regenerate the Lean rules (symtm)
+python3 ../many.py > ../../lean/ManyRules.lean  # the same rules with any number of active defects
 ```
 
+**Any number of defects (9 December 2026).** The rules above are stated with one active D; the real tape has
+thousands. `lean/Many.lean` proves that this makes no difference, for every list of active runs of length at least 2.
+Going left, the head (in D, carrying a 1) crosses each run of t in 3 steps per t and each D in 23 steps, whatever
+their neighbours (`left_mid`). Coming back (in D, carrying a 0), each t takes 5 steps and each D 45 steps, during
+which it takes two t from the run on its right (`right_mid`): every active D moves two t to the right and the runs
+between them keep their length. So a round is fixed by what the head does left of the first active D (the
+*gadget*, a statement for every tape on the right), and `round_lift` turns any gadget into a round with any list of
+active defects. `py/many.py` finds and proves the gadget of every round of every rule with symtm and writes
+`lean/ManyRules.lean`: `drift_one_many`, `drift_zero_many`, `generator_many`, `passage_many`, `merge_one_one_many`,
+`merge_zero_one_many`, `merge_zero_zero_many`, `fast_many`, `fast_end_odd_many`, `fast_end_even_many`,
+`birth_zero_many` and `birth_one_many`, each for every value of its variables, every list `ws` and every tape on the
+left, with the exact step count (`costL ws`, `costR ws` for the sweeps over the list). For example
+
+`L t^(y+8) D 0 t^(b+10) D t^(w₁+2) D … t^(wₖ+2) D t^(c+18)` → `L t^y 0 t^18 D t^(b+18) D t^(w₁+2) D … t^(wₖ+2) D t^(c+9)`
+
+in 9 rounds (`passage_many`). The births have a right end of their own (the reservoir is empty and the last D is at
+the end; the round is two sweeps), done in pieces by `py/many_pieces.py`:
+`L t^(a+1) 0 t^b D … t^(z+4) D` → `L t^a 0 t^(b+5) D … t^(z+4) 0 t^2`. All kernel-checked (axioms `propext`,
+`Quot.sound`), about 10 s.
+
 **Next.** (1) The merges as rules: list the frozen wall forms (every wall form, frozen at a birth) and prove what an
-arriving marker does with each. (2) The round with any number of active defects: in Lean, an induction over the list
-of runs, from a one-unit crossing lemma for each sweep. (3) With both, the reachable wall forms are a finite set of
-templates, and if no template reaches `B> 0 1 1 1`, that is a non-halting proof.
+arriving marker does with each (a marker reaching the generator, a fast marker reaching the generator, a marker
+reaching a frozen passage). (2) With the merges and the rules above (now for any number of defects), the reachable
+wall forms are a finite set of templates, and if no template reaches `B> 0 1 1 1`, that is a non-halting proof.
 
 ## Accelerated run (13 November 2026)
 

@@ -125,6 +125,18 @@
    "where": ""
   },
   {
+   "level": "kernel",
+   "title": "The twin tie contains both halting questions",
+   "text": "The step-for-step tie with 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB holds under the condition NoBreak. Lean proves that NoBreak holds exactly when neither machine halts and the locked runs never split at the one break that is not a halt (B entered from A reads 1: 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD writes 0, 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB writes 1) (<code>noBreak_iff</code>), and exactly when the 7-state machine 1RB1RE_1LC---_1RA1LD_1RG0LA_0LC1RF_---1RD_---0RC (this table with B split: B is B entered from A, G is B entered from D) never halts (<code>noBreak_iff_det</code>). So proving NoBreak is at least as hard as proving both machines never halt; the tie is not a reduction.",
+   "where": "<code>holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/lean/Detector.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No break of the twin tie in the first 10<sup>7585</sup> steps",
+   "text": "The region-memo accelerator (<code>tools/py/bbtools/regaccel.py</code>, blocks of 6, 1500 s) runs the break detector from blank tape past step 10<sup>7585</sup> without a halt, so the two machines run step for step (and neither halts) at least that long. The run used 1RG1RE_1LC0RC_1RA1LD_1RH0LA_0LC1RF_---1RD_1LC---_---0RC, the same detector with its states renamed (B-from-A is G, B-from-D is H, and an unreachable row B). A bounded run.",
+   "where": "<code>python3 tools/py/bbtools/regaccel.py 1RG1RE_1LC0RC_1RA1LD_1RH0LA_0LC1RF_---1RD_1LC---_---0RC 6 1500</code>"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same tape and head as 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB at every one of the first 10<sup>7</sup> steps (the tables differ). The same table as 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",

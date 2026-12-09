@@ -1,0 +1,471 @@
+0 tov=105 lset=118 B0=34 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+1 tov=130 lset=147 B0=41 B=+19 np2=0 nlp2=0 lastlp2=-1 halt=0
+2 tov=129 lset=157 B0=42 B=+24 np2=1 nlp2=0 lastlp2=-1 halt=0
+3 tov=190 lset=143 B0=55 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+4 tov=182 lset=605 B0=61 B=+13 np2=1 nlp2=1 lastlp2=339 halt=0 LP2@339:+19(B-9999)
+5 tov=214 lset=245 B0=63 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+6 tov=190 lset=286 B0=61 B=+38 np2=1 nlp2=0 lastlp2=-1 halt=0
+7 tov=230 lset=2414 B0=67 B=+30 np2=1 nlp2=1 lastlp2=1195 halt=0 LP2@1195:+43(B-9999)
+8 tov=296 lset=1297 B0=99 B=+7 np2=1 nlp2=0 lastlp2=-1 halt=0
+9 tov=258 lset=814 B0=73 B=+56 np2=0 nlp2=0 lastlp2=-1 halt=0
+10 tov=234 lset=393 B0=75 B=+57 np2=0 nlp2=0 lastlp2=-1 halt=0
+11 tov=224 lset=300 B0=59 B=+40 np2=0 nlp2=0 lastlp2=-1 halt=0
+12 tov=266 lset=522 B0=59 B=+82 np2=0 nlp2=0 lastlp2=-1 halt=0
+13 tov=831 lset=844 B0=128 B=+11 np2=0 nlp2=0 lastlp2=-1 halt=0
+14 tov=558 lset=927 B0=129 B=+23 np2=1 nlp2=1 lastlp2=826 halt=0 LP2@826:+26(B-9999)
+15 tov=419 lset=895 B0=102 B=+48 np2=1 nlp2=0 lastlp2=-1 halt=0
+16 tov=350 lset=889 B0=103 B=+67 np2=0 nlp2=0 lastlp2=-1 halt=0
+17 tov=526 lset=402 B0=105 B=+14 np2=1 nlp2=0 lastlp2=-1 halt=0
+18 tov=768 lset=206 B0=167 B=-48 np2=0 nlp2=0 lastlp2=-1 halt=0
+19 tov=482 lset=551 B0=167 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+20 tov=633 lset=271 B0=168 B=-22 np2=0 nlp2=0 lastlp2=-1 halt=0
+21 tov=519 lset=401 B0=168 B=+24 np2=1 nlp2=0 lastlp2=-1 halt=0
+22 tov=512 lset=441 B0=183 B=+7 np2=1 nlp2=0 lastlp2=-1 halt=0
+23 tov=547 lset=505 B0=168 B=+34 np2=0 nlp2=0 lastlp2=-1 halt=0
+24 tov=527 lset=537 B0=166 B=+56 np2=0 nlp2=0 lastlp2=-1 halt=0
+25 tov=576 lset=701 B0=181 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+26 tov=567 lset=1904 B0=182 B=+13 np2=1 nlp2=1 lastlp2=1119 halt=0 LP2@1119:+48(B-9999)
+27 tov=584 lset=1200 B0=197 B=+32 np2=1 nlp2=0 lastlp2=-1 halt=0
+28 tov=571 lset=621 B0=186 B=+60 np2=0 nlp2=0 lastlp2=-1 halt=0
+29 tov=679 lset=311 B0=208 B=-20 np2=0 nlp2=0 lastlp2=-1 halt=0
+30 tov=697 lset=1563 B0=208 B=+36 np2=0 nlp2=0 lastlp2=-1 halt=0
+31 tov=697 lset=1062 B0=210 B=+21 np2=1 nlp2=0 lastlp2=-1 halt=0
+32 tov=683 lset=863 B0=206 B=+64 np2=0 nlp2=0 lastlp2=-1 halt=0
+33 tov=616 lset=589 B0=209 B=+67 np2=0 nlp2=0 lastlp2=-1 halt=0
+34 tov=814 lset=393 B0=265 B=-41 np2=0 nlp2=0 lastlp2=-1 halt=0
+35 tov=812 lset=635 B0=265 B=+23 np2=0 nlp2=0 lastlp2=-1 halt=0
+36 tov=824 lset=621 B0=263 B=+25 np2=1 nlp2=0 lastlp2=-1 halt=0
+37 tov=812 lset=1681 B0=277 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+38 tov=1040 lset=1951 B0=275 B=+9 np2=1 nlp2=0 lastlp2=-1 halt=0
+39 tov=1087 lset=3236 B0=286 B=+35 np2=0 nlp2=0 lastlp2=-1 halt=0
+40 tov=991 lset=666 B0=288 B=+15 np2=0 nlp2=0 lastlp2=-1 halt=0
+41 tov=920 lset=590 B0=299 B=+22 np2=0 nlp2=0 lastlp2=-1 halt=0
+42 tov=993 lset=852 B0=310 B=+9 np2=1 nlp2=1 lastlp2=702 halt=0 LP2@702:+19(B-9999)
+43 tov=1048 lset=536 B0=321 B=-64 np2=0 nlp2=0 lastlp2=-1 halt=0
+44 tov=970 lset=1563 B0=321 B=+7 np2=1 nlp2=1 lastlp2=1052 halt=0 LP2@1052:+20(B-9999)
+45 tov=974 lset=860 B0=313 B=+38 np2=0 nlp2=0 lastlp2=-1 halt=0
+46 tov=927 lset=882 B0=304 B=+47 np2=0 nlp2=0 lastlp2=-1 halt=0
+47 tov=1109 lset=918 B0=340 B=+13 np2=1 nlp2=1 lastlp2=817 halt=0 LP2@817:+16(B-9999)
+48 tov=1109 lset=618 B0=350 B=+3 np2=1 nlp2=0 lastlp2=-1 halt=0
+49 tov=1063 lset=1007 B0=350 B=+12 np2=0 nlp2=0 lastlp2=-1 halt=0
+50 tov=1012 lset=2992 B0=359 B=-10 np2=1 nlp2=1 lastlp2=1899 halt=0 LP2@1899:+21(B-9999)
+51 tov=1092 lset=2348 B0=361 B=+18 np2=0 nlp2=0 lastlp2=-1 halt=0
+52 tov=1096 lset=427 B0=363 B=-125 np2=0 nlp2=0 lastlp2=-1 halt=0
+53 tov=1106 lset=709 B0=363 B=+9 np2=1 nlp2=0 lastlp2=-1 halt=0
+54 tov=1042 lset=690 B0=369 B=+16 np2=0 nlp2=0 lastlp2=-1 halt=0
+55 tov=1164 lset=878 B0=393 B=-6 np2=1 nlp2=0 lastlp2=-1 halt=0
+56 tov=1102 lset=744 B0=383 B=+6 np2=1 nlp2=0 lastlp2=-1 halt=0
+57 tov=1180 lset=927 B0=397 B=+13 np2=1 nlp2=1 lastlp2=826 halt=0 LP2@826:+16(B-9999)
+58 tov=1148 lset=845 B0=407 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+59 tov=1245 lset=886 B0=410 B=+19 np2=0 nlp2=0 lastlp2=-1 halt=0
+60 tov=1209 lset=766 B0=418 B=+17 np2=1 nlp2=0 lastlp2=-1 halt=0
+61 tov=1297 lset=910 B0=424 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+62 tov=1233 lset=870 B0=430 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+63 tov=1297 lset=870 B0=436 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+64 tov=1241 lset=932 B0=442 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+65 tov=1305 lset=842 B0=448 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+66 tov=1353 lset=906 B0=454 B=+17 np2=1 nlp2=0 lastlp2=-1 halt=0
+67 tov=1353 lset=872 B0=460 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+68 tov=1305 lset=819 B0=466 B=+20 np2=0 nlp2=0 lastlp2=-1 halt=0
+69 tov=1433 lset=1136 B0=472 B=+13 np2=1 nlp2=1 lastlp2=987 halt=0 LP2@987:+16(B-9999)
+70 tov=1421 lset=995 B0=482 B=+16 np2=1 nlp2=0 lastlp2=-1 halt=0
+71 tov=1393 lset=977 B0=480 B=+24 np2=1 nlp2=0 lastlp2=-1 halt=0
+72 tov=1803 lset=981 B0=486 B=+24 np2=0 nlp2=0 lastlp2=-1 halt=0
+73 tov=1955 lset=1129 B0=492 B=+20 np2=1 nlp2=1 lastlp2=1028 halt=0 LP2@1028:+23(B-9999)
+74 tov=1534 lset=1205 B0=509 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+75 tov=1597 lset=1155 B0=516 B=+0 np2=0 nlp2=0 lastlp2=-1 halt=0
+76 tov=1550 lset=1083 B0=521 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+77 tov=1542 lset=964 B0=535 B=+4 np2=0 nlp2=0 lastlp2=-1 halt=0
+78 tov=1599 lset=806 B0=544 B=-59 np2=0 nlp2=0 lastlp2=-1 halt=0
+79 tov=1569 lset=1191 B0=544 B=-18 np2=1 nlp2=1 lastlp2=960 halt=0 LP2@960:+7(B-9999)
+80 tov=1606 lset=1646 B0=553 B=-14 np2=0 nlp2=0 lastlp2=-1 halt=0
+81 tov=1504 lset=1443 B0=535 B=+27 np2=1 nlp2=0 lastlp2=-1 halt=0
+82 tov=1553 lset=1190 B0=546 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+83 tov=1561 lset=1467 B0=548 B=+34 np2=0 nlp2=0 lastlp2=-1 halt=0
+84 tov=1704 lset=1295 B0=559 B=+21 np2=0 nlp2=0 lastlp2=-1 halt=0
+85 tov=1628 lset=1077 B0=557 B=+21 np2=1 nlp2=0 lastlp2=-1 halt=0
+86 tov=1661 lset=1076 B0=554 B=+17 np2=1 nlp2=0 lastlp2=-1 halt=0
+87 tov=1633 lset=547 B0=554 B=-246 np2=0 nlp2=0 lastlp2=-1 halt=0
+88 tov=1647 lset=1152 B0=554 B=+45 np2=0 nlp2=0 lastlp2=-1 halt=0
+89 tov=1633 lset=1038 B0=596 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+90 tov=1758 lset=1572 B0=599 B=+4 np2=1 nlp2=1 lastlp2=1265 halt=0 LP2@1265:+21(B-9999)
+91 tov=1708 lset=1155 B0=605 B=+25 np2=0 nlp2=0 lastlp2=-1 halt=0
+92 tov=1772 lset=1147 B0=601 B=+35 np2=1 nlp2=0 lastlp2=-1 halt=0
+93 tov=1877 lset=1539 B0=600 B=+42 np2=1 nlp2=0 lastlp2=-1 halt=0
+94 tov=1980 lset=1316 B0=631 B=-16 np2=0 nlp2=0 lastlp2=-1 halt=0
+95 tov=1966 lset=1124 B0=631 B=-16 np2=0 nlp2=0 lastlp2=-1 halt=0
+96 tov=1796 lset=1161 B0=631 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+97 tov=1836 lset=1171 B0=637 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+98 tov=1872 lset=1203 B0=643 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+99 tov=1908 lset=1215 B0=641 B=+17 np2=1 nlp2=0 lastlp2=-1 halt=0
+100 tov=1935 lset=1730 B0=658 B=+13 np2=1 nlp2=1 lastlp2=1408 halt=0 LP2@1408:+19(B-9999)
+101 tov=1817 lset=1408 B0=660 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+102 tov=1833 lset=1046 B0=662 B=+25 np2=0 nlp2=0 lastlp2=-1 halt=0
+103 tov=1929 lset=1140 B0=676 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+104 tov=1921 lset=1300 B0=682 B=+13 np2=1 nlp2=1 lastlp2=1151 halt=0 LP2@1151:+16(B-9999)
+105 tov=1921 lset=1188 B0=692 B=+5 np2=1 nlp2=0 lastlp2=-1 halt=0
+106 tov=1989 lset=1224 B0=704 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+107 tov=2061 lset=1215 B0=710 B=+2 np2=1 nlp2=0 lastlp2=-1 halt=0
+108 tov=2102 lset=1584 B0=719 B=+6 np2=0 nlp2=0 lastlp2=-1 halt=0
+109 tov=2194 lset=1437 B0=721 B=+9 np2=1 nlp2=0 lastlp2=-1 halt=0
+110 tov=1955 lset=1280 B0=720 B=+27 np2=1 nlp2=0 lastlp2=-1 halt=0
+111 tov=2255 lset=2002 B0=722 B=+27 np2=1 nlp2=1 lastlp2=1853 halt=0 LP2@1853:+30(B-9999)
+112 tov=2221 lset=812 B0=746 B=-257 np2=0 nlp2=0 lastlp2=-1 halt=0
+113 tov=2127 lset=1296 B0=746 B=+3 np2=0 nlp2=0 lastlp2=-1 halt=0
+114 tov=2057 lset=1216 B0=746 B=+19 np2=0 nlp2=0 lastlp2=-1 halt=0
+115 tov=2277 lset=1246 B0=758 B=-7 np2=1 nlp2=0 lastlp2=-1 halt=0
+116 tov=2223 lset=1281 B0=758 B=+10 np2=0 nlp2=0 lastlp2=-1 halt=0
+117 tov=2199 lset=1349 B0=764 B=+6 np2=1 nlp2=1 lastlp2=1248 halt=0 LP2@1248:+9(B-9999)
+118 tov=2132 lset=1304 B0=767 B=+12 np2=0 nlp2=0 lastlp2=-1 halt=0
+119 tov=2201 lset=1315 B0=776 B=+16 np2=0 nlp2=0 lastlp2=-1 halt=0
+120 tov=2166 lset=1344 B0=779 B=+4 np2=0 nlp2=0 lastlp2=-1 halt=0
+121 tov=2249 lset=1494 B0=780 B=+23 np2=0 nlp2=0 lastlp2=-1 halt=0
+122 tov=2188 lset=1400 B0=787 B=+18 np2=1 nlp2=0 lastlp2=-1 halt=0
+123 tov=2379 lset=1530 B0=812 B=-9 np2=1 nlp2=1 lastlp2=1388 halt=0 LP2@1388:+9(B-9999)
+124 tov=2456 lset=1572 B0=815 B=+16 np2=1 nlp2=0 lastlp2=-1 halt=0
+125 tov=2469 lset=3886 B0=820 B=+9 np2=1 nlp2=1 lastlp2=2771 halt=0 LP2@2771:+22(B-9999)
+126 tov=2424 lset=2325 B0=815 B=+43 np2=0 nlp2=0 lastlp2=-1 halt=0
+127 tov=2531 lset=1790 B0=816 B=+25 np2=0 nlp2=0 lastlp2=-1 halt=0
+128 tov=2413 lset=2025 B0=838 B=+16 np2=1 nlp2=1 lastlp2=1868 halt=0 LP2@1868:+19(B-9999)
+129 tov=2553 lset=1469 B0=850 B=+6 np2=0 nlp2=0 lastlp2=-1 halt=0
+130 tov=2579 lset=1265 B0=854 B=-54 np2=1 nlp2=0 lastlp2=-1 halt=0
+131 tov=2577 lset=1649 B0=854 B=+22 np2=0 nlp2=0 lastlp2=-1 halt=0
+132 tov=2452 lset=1627 B0=855 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+133 tov=2472 lset=2183 B0=857 B=+37 np2=0 nlp2=0 lastlp2=-1 halt=0
+134 tov=2400 lset=1969 B0=855 B=+45 np2=1 nlp2=0 lastlp2=-1 halt=0
+135 tov=2660 lset=1703 B0=857 B=+21 np2=0 nlp2=0 lastlp2=-1 halt=0
+136 tov=2512 lset=1587 B0=857 B=+49 np2=0 nlp2=0 lastlp2=-1 halt=0
+137 tov=2468 lset=1713 B0=863 B=+41 np2=0 nlp2=0 lastlp2=-1 halt=0
+138 tov=2428 lset=1577 B0=861 B=+57 np2=0 nlp2=0 lastlp2=-1 halt=0
+139 tov=3056 lset=1571 B0=925 B=-9 np2=1 nlp2=0 lastlp2=-1 halt=0
+140 tov=2722 lset=1317 B0=923 B=-91 np2=0 nlp2=0 lastlp2=-1 halt=0
+141 tov=2620 lset=1463 B0=923 B=+7 np2=1 nlp2=0 lastlp2=-1 halt=0
+142 tov=2504 lset=1561 B0=887 B=+49 np2=0 nlp2=0 lastlp2=-1 halt=0
+143 tov=2560 lset=1697 B0=893 B=+45 np2=1 nlp2=1 lastlp2=1548 halt=0 LP2@1548:+48(B-9999)
+144 tov=2696 lset=1787 B0=935 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+145 tov=2651 lset=1863 B0=942 B=+0 np2=0 nlp2=0 lastlp2=-1 halt=0
+146 tov=2643 lset=1729 B0=944 B=+14 np2=0 nlp2=0 lastlp2=-1 halt=0
+147 tov=2747 lset=1698 B0=946 B=+29 np2=0 nlp2=0 lastlp2=-1 halt=0
+148 tov=2688 lset=1603 B0=943 B=+17 np2=1 nlp2=0 lastlp2=-1 halt=0
+149 tov=2604 lset=1596 B0=943 B=+30 np2=0 nlp2=0 lastlp2=-1 halt=0
+150 tov=2724 lset=1657 B0=991 B=-1 np2=0 nlp2=0 lastlp2=-1 halt=0
+151 tov=3276 lset=1775 B0=997 B=-1 np2=1 nlp2=0 lastlp2=-1 halt=0
+152 tov=2853 lset=1629 B0=964 B=+2 np2=0 nlp2=0 lastlp2=-1 halt=0
+153 tov=2647 lset=1627 B0=964 B=+32 np2=0 nlp2=0 lastlp2=-1 halt=0
+154 tov=2932 lset=1655 B0=1003 B=-5 np2=0 nlp2=0 lastlp2=-1 halt=0
+155 tov=2790 lset=1787 B0=995 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+156 tov=2753 lset=4343 B0=1002 B=+0 np2=0 nlp2=0 lastlp2=-1 halt=0
+157 tov=2997 lset=1981 B0=1004 B=+0 np2=0 nlp2=0 lastlp2=-1 halt=0
+158 tov=2889 lset=882 B0=1000 B=-485 np2=0 nlp2=0 lastlp2=-1 halt=0
+159 tov=2891 lset=2727 B0=1006 B=+0 np2=0 nlp2=0 lastlp2=-1 halt=0
+160 tov=2775 lset=2363 B0=1008 B=+0 np2=0 nlp2=0 lastlp2=-1 halt=0
+161 tov=2807 lset=2696 B0=1010 B=+43 np2=0 nlp2=0 lastlp2=-1 halt=0
+162 tov=2779 lset=2042 B0=1006 B=+53 np2=0 nlp2=0 lastlp2=-1 halt=0
+163 tov=2765 lset=1779 B0=1010 B=+26 np2=0 nlp2=0 lastlp2=-1 halt=0
+164 tov=2867 lset=1579 B0=1010 B=+26 np2=0 nlp2=0 lastlp2=-1 halt=0
+165 tov=3707 lset=2000 B0=1066 B=-9 np2=0 nlp2=0 lastlp2=-1 halt=0
+166 tov=2868 lset=3049 B0=1059 B=-19 np2=0 nlp2=0 lastlp2=-1 halt=0
+167 tov=2885 lset=1613 B0=1062 B=+10 np2=0 nlp2=0 lastlp2=-1 halt=0
+168 tov=2997 lset=1569 B0=1068 B=-30 np2=0 nlp2=0 lastlp2=-1 halt=0
+169 tov=2955 lset=1776 B0=1068 B=+27 np2=0 nlp2=0 lastlp2=-1 halt=0
+170 tov=2996 lset=1769 B0=1083 B=+15 np2=1 nlp2=0 lastlp2=-1 halt=0
+171 tov=2932 lset=1837 B0=1073 B=+31 np2=1 nlp2=0 lastlp2=-1 halt=0
+172 tov=3014 lset=1717 B0=1093 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+173 tov=3030 lset=1637 B0=1099 B=+11 np2=0 nlp2=0 lastlp2=-1 halt=0
+174 tov=3044 lset=1741 B0=1099 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+175 tov=2979 lset=2038 B0=1108 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+176 tov=3075 lset=1814 B0=1110 B=+21 np2=0 nlp2=0 lastlp2=-1 halt=0
+177 tov=3097 lset=1786 B0=1120 B=+9 np2=1 nlp2=0 lastlp2=-1 halt=0
+178 tov=3148 lset=1753 B0=1147 B=-9 np2=0 nlp2=0 lastlp2=-1 halt=0
+179 tov=3121 lset=2696 B0=1138 B=+13 np2=1 nlp2=1 lastlp2=2290 halt=0 LP2@2290:+19(B-9999)
+180 tov=3229 lset=2423 B0=1140 B=+16 np2=1 nlp2=0 lastlp2=-1 halt=0
+181 tov=3105 lset=1804 B0=1142 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+182 tov=3358 lset=1917 B0=1159 B=+17 np2=1 nlp2=0 lastlp2=-1 halt=0
+183 tov=3272 lset=2099 B0=1165 B=+9 np2=1 nlp2=1 lastlp2=1949 halt=0 LP2@1949:+19(B-9999)
+184 tov=3255 lset=4035 B0=1170 B=+26 np2=0 nlp2=0 lastlp2=-1 halt=0
+185 tov=3296 lset=2096 B0=1173 B=-10 np2=0 nlp2=0 lastlp2=-1 halt=0
+186 tov=3216 lset=2647 B0=1175 B=+19 np2=1 nlp2=1 lastlp2=1972 halt=0 LP2@1972:+36(B-9999)
+187 tov=3344 lset=2189 B0=1173 B=+51 np2=0 nlp2=0 lastlp2=-1 halt=0
+188 tov=3376 lset=2026 B0=1175 B=+28 np2=0 nlp2=0 lastlp2=-1 halt=0
+189 tov=3360 lset=2653 B0=1193 B=+37 np2=1 nlp2=0 lastlp2=-1 halt=0
+190 tov=3304 lset=2179 B0=1195 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+191 tov=3436 lset=2191 B0=1205 B=+27 np2=1 nlp2=1 lastlp2=2090 halt=0 LP2@2090:+30(B-9999)
+192 tov=3694 lset=3137 B0=1229 B=+5 np2=1 nlp2=1 lastlp2=2546 halt=0 LP2@2546:+18(B-9999)
+193 tov=3370 lset=2129 B0=1231 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+194 tov=3474 lset=2091 B0=1241 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+195 tov=3623 lset=2101 B0=1244 B=+2 np2=0 nlp2=0 lastlp2=-1 halt=0
+196 tov=3649 lset=2352 B0=1244 B=+15 np2=1 nlp2=1 lastlp2=2195 halt=0 LP2@2195:+18(B-9999)
+197 tov=3456 lset=2859 B0=1261 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+198 tov=3545 lset=2600 B0=1250 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+199 tov=3527 lset=1810 B0=1248 B=-75 np2=0 nlp2=0 lastlp2=-1 halt=0
+200 tov=3449 lset=5986 B0=1248 B=+37 np2=1 nlp2=1 lastlp2=4056 halt=0 LP2@4056:+47(B-9999)
+201 tov=3517 lset=2083 B0=1246 B=+28 np2=1 nlp2=0 lastlp2=-1 halt=0
+202 tov=3681 lset=2192 B0=1294 B=+3 np2=0 nlp2=0 lastlp2=-1 halt=0
+203 tov=3446 lset=1981 B0=1251 B=+21 np2=1 nlp2=0 lastlp2=-1 halt=0
+204 tov=3578 lset=2387 B0=1251 B=+63 np2=1 nlp2=0 lastlp2=-1 halt=0
+205 tov=3467 lset=2376 B0=1282 B=+41 np2=0 nlp2=0 lastlp2=-1 halt=0
+206 tov=3571 lset=2223 B0=1284 B=+38 np2=1 nlp2=1 lastlp2=2122 halt=0 LP2@2122:+41(B-9999)
+207 tov=3778 lset=2796 B0=1319 B=-14 np2=0 nlp2=0 lastlp2=-1 halt=0
+208 tov=3806 lset=2394 B0=1321 B=+20 np2=0 nlp2=0 lastlp2=-1 halt=0
+209 tov=3755 lset=2204 B0=1330 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+210 tov=3711 lset=2188 B0=1336 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+211 tov=3811 lset=2312 B0=1342 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+212 tov=3891 lset=2442 B0=1348 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+213 tov=3730 lset=2193 B0=1359 B=+7 np2=1 nlp2=0 lastlp2=-1 halt=0
+214 tov=3772 lset=2013 B0=1363 B=-57 np2=0 nlp2=0 lastlp2=-1 halt=0
+215 tov=3802 lset=2204 B0=1363 B=+12 np2=0 nlp2=0 lastlp2=-1 halt=0
+216 tov=3799 lset=33536 B0=1372 B=-17 np2=0 nlp2=0 lastlp2=-1 halt=0
+217 tov=3902 lset=2520 B0=1379 B=+24 np2=0 nlp2=0 lastlp2=-1 halt=0
+218 tov=3860 lset=3009 B0=1353 B=+49 np2=0 nlp2=0 lastlp2=-1 halt=0
+219 tov=3888 lset=2103 B0=1355 B=-23 np2=0 nlp2=0 lastlp2=-1 halt=0
+220 tov=3862 lset=2366 B0=1355 B=+32 np2=1 nlp2=0 lastlp2=-1 halt=0
+221 tov=3905 lset=4155 B0=1384 B=+44 np2=0 nlp2=0 lastlp2=-1 halt=0
+222 tov=3805 lset=2245 B0=1386 B=+48 np2=1 nlp2=0 lastlp2=-1 halt=0
+223 tov=3938 lset=3934 B0=1389 B=+50 np2=0 nlp2=0 lastlp2=-1 halt=0
+224 tov=4049 lset=4169 B0=1390 B=+62 np2=0 nlp2=0 lastlp2=-1 halt=0
+225 tov=3957 lset=2274 B0=1392 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+226 tov=4324 lset=2821 B0=1431 B=+27 np2=0 nlp2=0 lastlp2=-1 halt=0
+227 tov=4058 lset=2057 B0=1455 B=-117 np2=0 nlp2=0 lastlp2=-1 halt=0
+228 tov=4276 lset=2565 B0=1455 B=+3 np2=0 nlp2=0 lastlp2=-1 halt=0
+229 tov=4126 lset=2689 B0=1455 B=+1 np2=0 nlp2=0 lastlp2=-1 halt=0
+230 tov=4237 lset=2766 B0=1452 B=+23 np2=0 nlp2=0 lastlp2=-1 halt=0
+231 tov=4110 lset=1214 B0=1447 B=-746 np2=0 nlp2=0 lastlp2=-1 halt=0
+232 tov=3992 lset=3181 B0=1447 B=+23 np2=0 nlp2=0 lastlp2=-1 halt=0
+233 tov=4060 lset=2182 B0=1445 B=-28 np2=0 nlp2=0 lastlp2=-1 halt=0
+234 tov=4030 lset=2336 B0=1445 B=+44 np2=0 nlp2=0 lastlp2=-1 halt=0
+235 tov=4125 lset=8143 B0=1454 B=+48 np2=1 nlp2=1 lastlp2=5857 halt=0 LP2@5857:+54(B-9999)
+236 tov=4011 lset=6379 B0=1456 B=+48 np2=0 nlp2=0 lastlp2=-1 halt=0
+237 tov=3987 lset=2224 B0=1458 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+238 tov=4234 lset=2437 B0=1511 B=+13 np2=1 nlp2=0 lastlp2=-1 halt=0
+239 tov=4228 lset=3087 B0=1513 B=+19 np2=0 nlp2=0 lastlp2=-1 halt=0
+240 tov=4250 lset=3656 B0=1511 B=+34 np2=0 nlp2=0 lastlp2=-1 halt=0
+241 tov=4090 lset=3599 B0=1513 B=+33 np2=1 nlp2=0 lastlp2=-1 halt=0
+242 tov=4091 lset=2290 B0=1468 B=+21 np2=0 nlp2=0 lastlp2=-1 halt=0
+243 tov=4180 lset=2175 B0=1511 B=-57 np2=0 nlp2=0 lastlp2=-1 halt=0
+244 tov=4242 lset=3530 B0=1511 B=+38 np2=1 nlp2=0 lastlp2=-1 halt=0
+245 tov=4203 lset=2430 B0=1526 B=-11 np2=1 nlp2=0 lastlp2=-1 halt=0
+246 tov=4270 lset=3583 B0=1547 B=-19 np2=1 nlp2=1 lastlp2=2882 halt=0 LP2@2882:+24(B-9999)
+247 tov=4308 lset=3098 B0=1547 B=+6 np2=0 nlp2=0 lastlp2=-1 halt=0
+248 tov=4205 lset=2436 B0=1550 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+249 tov=4245 lset=2419 B0=1552 B=+38 np2=1 nlp2=0 lastlp2=-1 halt=0
+250 tov=4479 lset=2458 B0=1572 B=+3 np2=1 nlp2=0 lastlp2=-1 halt=0
+251 tov=4365 lset=13050 B0=1572 B=+5 np2=1 nlp2=1 lastlp2=7692 halt=0 LP2@7692:+35(B-9999)
+252 tov=4285 lset=2810 B0=1570 B=+47 np2=0 nlp2=0 lastlp2=-1 halt=0
+253 tov=4385 lset=2623 B0=1572 B=+32 np2=0 nlp2=0 lastlp2=-1 halt=0
+254 tov=4394 lset=2545 B0=1601 B=+19 np2=0 nlp2=0 lastlp2=-1 halt=0
+255 tov=4562 lset=2499 B0=1611 B=+15 np2=0 nlp2=0 lastlp2=-1 halt=0
+256 tov=4474 lset=2531 B0=1601 B=+25 np2=0 nlp2=0 lastlp2=-1 halt=0
+257 tov=4530 lset=2701 B0=1601 B=+31 np2=0 nlp2=0 lastlp2=-1 halt=0
+258 tov=4554 lset=2206 B0=1607 B=-118 np2=0 nlp2=0 lastlp2=-1 halt=0
+259 tov=4444 lset=2457 B0=1607 B=+23 np2=0 nlp2=0 lastlp2=-1 halt=0
+260 tov=4380 lset=2451 B0=1605 B=+39 np2=0 nlp2=0 lastlp2=-1 halt=0
+261 tov=4476 lset=2505 B0=1619 B=+27 np2=0 nlp2=0 lastlp2=-1 halt=0
+262 tov=4512 lset=3200 B0=1643 B=+12 np2=1 nlp2=1 lastlp2=2822 halt=0 LP2@2822:+18(B-9999)
+263 tov=4549 lset=2816 B0=1652 B=+5 np2=1 nlp2=0 lastlp2=-1 halt=0
+264 tov=4577 lset=2660 B0=1662 B=+15 np2=0 nlp2=0 lastlp2=-1 halt=0
+265 tov=4525 lset=2988 B0=1652 B=+25 np2=0 nlp2=0 lastlp2=-1 halt=0
+266 tov=4577 lset=2310 B0=1652 B=-65 np2=0 nlp2=0 lastlp2=-1 halt=0
+267 tov=4503 lset=2558 B0=1652 B=+31 np2=0 nlp2=0 lastlp2=-1 halt=0
+268 tov=4503 lset=2455 B0=1658 B=+34 np2=0 nlp2=0 lastlp2=-1 halt=0
+269 tov=4908 lset=3262 B0=1667 B=+16 np2=1 nlp2=1 lastlp2=2867 halt=0 LP2@2867:+33(B-9999)
+270 tov=4956 lset=2889 B0=1669 B=+27 np2=0 nlp2=0 lastlp2=-1 halt=0
+271 tov=4876 lset=2274 B0=1703 B=-116 np2=0 nlp2=0 lastlp2=-1 halt=0
+272 tov=4842 lset=2763 B0=1703 B=+13 np2=1 nlp2=0 lastlp2=-1 halt=0
+273 tov=4566 lset=2545 B0=1691 B=+37 np2=0 nlp2=0 lastlp2=-1 halt=0
+274 tov=4934 lset=2635 B0=1703 B=+11 np2=1 nlp2=0 lastlp2=-1 halt=0
+275 tov=4641 lset=2691 B0=1710 B=+24 np2=0 nlp2=0 lastlp2=-1 halt=0
+276 tov=4749 lset=2659 B0=1712 B=+28 np2=0 nlp2=0 lastlp2=-1 halt=0
+277 tov=4768 lset=2615 B0=1729 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+278 tov=4840 lset=2705 B0=1735 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+279 tov=4752 lset=2639 B0=1745 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+280 tov=4881 lset=2758 B0=1748 B=+11 np2=0 nlp2=0 lastlp2=-1 halt=0
+281 tov=4784 lset=2805 B0=1749 B=+27 np2=0 nlp2=0 lastlp2=-1 halt=0
+282 tov=4832 lset=2703 B0=1751 B=+23 np2=0 nlp2=0 lastlp2=-1 halt=0
+283 tov=4821 lset=2601 B0=1754 B=+20 np2=0 nlp2=0 lastlp2=-1 halt=0
+284 tov=4935 lset=2728 B0=1792 B=-1 np2=0 nlp2=0 lastlp2=-1 halt=0
+285 tov=5603 lset=5032 B0=1798 B=-5 np2=0 nlp2=0 lastlp2=-1 halt=0
+286 tov=5491 lset=2830 B0=1800 B=-1 np2=0 nlp2=0 lastlp2=-1 halt=0
+287 tov=4999 lset=2884 B0=1768 B=+41 np2=0 nlp2=0 lastlp2=-1 halt=0
+288 tov=4957 lset=2870 B0=1778 B=+29 np2=0 nlp2=0 lastlp2=-1 halt=0
+289 tov=5160 lset=2841 B0=1825 B=-1 np2=1 nlp2=0 lastlp2=-1 halt=0
+290 tov=5472 lset=2879 B0=1831 B=-1 np2=0 nlp2=0 lastlp2=-1 halt=0
+291 tov=5068 lset=2767 B0=1837 B=-1 np2=1 nlp2=0 lastlp2=-1 halt=0
+292 tov=5396 lset=3011 B0=1843 B=-5 np2=0 nlp2=0 lastlp2=-1 halt=0
+293 tov=5054 lset=1542 B0=1835 B=-930 np2=0 nlp2=0 lastlp2=-1 halt=0
+294 tov=5048 lset=2997 B0=1835 B=+1 np2=1 nlp2=1 lastlp2=2763 halt=0 LP2@2763:+15(B-9999)
+295 tov=5053 lset=2828 B0=1844 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+296 tov=5126 lset=2859 B0=1847 B=+19 np2=0 nlp2=0 lastlp2=-1 halt=0
+297 tov=5106 lset=2819 B0=1855 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+298 tov=5066 lset=2793 B0=1861 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+299 tov=5098 lset=2846 B0=1867 B=+20 np2=0 nlp2=0 lastlp2=-1 halt=0
+300 tov=5357 lset=3034 B0=1876 B=+17 np2=1 nlp2=0 lastlp2=-1 halt=0
+301 tov=5151 lset=2906 B0=1882 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+302 tov=5207 lset=2972 B0=1892 B=+1 np2=0 nlp2=0 lastlp2=-1 halt=0
+303 tov=5215 lset=2996 B0=1890 B=+5 np2=1 nlp2=0 lastlp2=-1 halt=0
+304 tov=5309 lset=3080 B0=1904 B=+25 np2=0 nlp2=0 lastlp2=-1 halt=0
+305 tov=5320 lset=3019 B0=1905 B=+33 np2=0 nlp2=0 lastlp2=-1 halt=0
+306 tov=5312 lset=3731 B0=1903 B=+37 np2=1 nlp2=1 lastlp2=3258 halt=0 LP2@3258:+40(B-9999)
+307 tov=5276 lset=3207 B0=1901 B=+37 np2=0 nlp2=0 lastlp2=-1 halt=0
+308 tov=5332 lset=3230 B0=1899 B=+28 np2=0 nlp2=0 lastlp2=-1 halt=0
+309 tov=5353 lset=3150 B0=1924 B=+33 np2=0 nlp2=0 lastlp2=-1 halt=0
+310 tov=5398 lset=3137 B0=1929 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+311 tov=5418 lset=3204 B0=1957 B=+2 np2=0 nlp2=0 lastlp2=-1 halt=0
+312 tov=5387 lset=3303 B0=1956 B=+16 np2=0 nlp2=0 lastlp2=-1 halt=0
+313 tov=5435 lset=3153 B0=1958 B=+34 np2=1 nlp2=0 lastlp2=-1 halt=0
+314 tov=5519 lset=3295 B0=1970 B=+22 np2=1 nlp2=0 lastlp2=-1 halt=0
+315 tov=5800 lset=3407 B0=1981 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+316 tov=5835 lset=3382 B0=1990 B=+17 np2=1 nlp2=0 lastlp2=-1 halt=0
+317 tov=5541 lset=2726 B0=1996 B=-175 np2=0 nlp2=0 lastlp2=-1 halt=0
+318 tov=5607 lset=3262 B0=1996 B=+17 np2=1 nlp2=0 lastlp2=-1 halt=0
+319 tov=5451 lset=3086 B0=2002 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+320 tov=5507 lset=3068 B0=2008 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+321 tov=5735 lset=3434 B0=2014 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+322 tov=5822 lset=2962 B0=2041 B=-102 np2=1 nlp2=0 lastlp2=-1 halt=0
+323 tov=5636 lset=2922 B0=2023 B=-58 np2=0 nlp2=0 lastlp2=-1 halt=0
+324 tov=5698 lset=3263 B0=2023 B=+23 np2=0 nlp2=0 lastlp2=-1 halt=0
+325 tov=5639 lset=3754 B0=2022 B=+23 np2=0 nlp2=0 lastlp2=-1 halt=0
+326 tov=5599 lset=3251 B0=2024 B=+40 np2=0 nlp2=0 lastlp2=-1 halt=0
+327 tov=5575 lset=3054 B0=2026 B=+3 np2=0 nlp2=0 lastlp2=-1 halt=0
+328 tov=5613 lset=3390 B0=2026 B=+41 np2=0 nlp2=0 lastlp2=-1 halt=0
+329 tov=5597 lset=3108 B0=2028 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+330 tov=5594 lset=3068 B0=2049 B=+24 np2=0 nlp2=0 lastlp2=-1 halt=0
+331 tov=5679 lset=3188 B0=2062 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+332 tov=5779 lset=2639 B0=2068 B=-258 np2=0 nlp2=0 lastlp2=-1 halt=0
+333 tov=5613 lset=3021 B0=2068 B=+20 np2=0 nlp2=0 lastlp2=-1 halt=0
+334 tov=5772 lset=3247 B0=2077 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+335 tov=5698 lset=3296 B0=2083 B=-2 np2=1 nlp2=1 lastlp2=3154 halt=0 LP2@3154:+16(B-9999)
+336 tov=5757 lset=3258 B0=2098 B=+11 np2=1 nlp2=0 lastlp2=-1 halt=0
+337 tov=5802 lset=3234 B0=2091 B=+16 np2=0 nlp2=0 lastlp2=-1 halt=0
+338 tov=5863 lset=3265 B0=2100 B=+24 np2=0 nlp2=0 lastlp2=-1 halt=0
+339 tov=5880 lset=3391 B0=2113 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+340 tov=5939 lset=3176 B0=2122 B=-19 np2=0 nlp2=0 lastlp2=-1 halt=0
+341 tov=5957 lset=3272 B0=2122 B=+17 np2=1 nlp2=0 lastlp2=-1 halt=0
+342 tov=5751 lset=3150 B0=2128 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+343 tov=5855 lset=3560 B0=2134 B=+9 np2=1 nlp2=1 lastlp2=3366 halt=0 LP2@3366:+19(B-9999)
+344 tov=5842 lset=3274 B0=2145 B=+18 np2=1 nlp2=0 lastlp2=-1 halt=0
+345 tov=5951 lset=3394 B0=2150 B=+15 np2=1 nlp2=1 lastlp2=3293 halt=0 LP2@3293:+18(B-9999)
+346 tov=5945 lset=3190 B0=2170 B=-5 np2=0 nlp2=0 lastlp2=-1 halt=0
+347 tov=5911 lset=3297 B0=2170 B=+8 np2=0 nlp2=0 lastlp2=-1 halt=0
+348 tov=5935 lset=3359 B0=2160 B=+30 np2=0 nlp2=0 lastlp2=-1 halt=0
+349 tov=5980 lset=3259 B0=2173 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+350 tov=5980 lset=3455 B0=2179 B=+9 np2=1 nlp2=0 lastlp2=-1 halt=0
+351 tov=5932 lset=3313 B0=2177 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+352 tov=6079 lset=3384 B0=2194 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+353 tov=6073 lset=3728 B0=2200 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+354 tov=5961 lset=3334 B0=2202 B=+27 np2=0 nlp2=0 lastlp2=-1 halt=0
+355 tov=5961 lset=3456 B0=2200 B=+29 np2=0 nlp2=0 lastlp2=-1 halt=0
+356 tov=6177 lset=2211 B0=2218 B=-784 np2=0 nlp2=0 lastlp2=-1 halt=0
+357 tov=6007 lset=4040 B0=2218 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+358 tov=6079 lset=3314 B0=2216 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+359 tov=6106 lset=3592 B0=2235 B=+0 np2=0 nlp2=0 lastlp2=-1 halt=0
+360 tov=6182 lset=3614 B0=2231 B=+6 np2=0 nlp2=0 lastlp2=-1 halt=0
+361 tov=6098 lset=35536 B0=2239 B=+0 np2=1 nlp2=1 lastlp2=19364 halt=0 LP2@19364:+40(B-9999)
+362 tov=6230 lset=3512 B0=2235 B=+6 np2=0 nlp2=0 lastlp2=-1 halt=0
+363 tov=6124 lset=3566 B0=2239 B=+22 np2=0 nlp2=0 lastlp2=-1 halt=0
+364 tov=6157 lset=4182 B0=2252 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+365 tov=6123 lset=3478 B0=2252 B=+37 np2=0 nlp2=0 lastlp2=-1 halt=0
+366 tov=6171 lset=3554 B0=2258 B=+33 np2=1 nlp2=1 lastlp2=3453 halt=0 LP2@3453:+36(B-9999)
+367 tov=6121 lset=3606 B0=2288 B=+1 np2=1 nlp2=1 lastlp2=3372 halt=0 LP2@3372:+15(B-9999)
+368 tov=6334 lset=3965 B0=2297 B=+15 np2=0 nlp2=0 lastlp2=-1 halt=0
+369 tov=6326 lset=3795 B0=2299 B=+15 np2=0 nlp2=0 lastlp2=-1 halt=0
+370 tov=6317 lset=3867 B0=2296 B=+20 np2=0 nlp2=0 lastlp2=-1 halt=0
+371 tov=6377 lset=3784 B0=2304 B=+33 np2=0 nlp2=0 lastlp2=-1 halt=0
+372 tov=6346 lset=23704 B0=2301 B=+38 np2=1 nlp2=1 lastlp2=13027 halt=0 LP2@13027:+53(B-9999)
+373 tov=6318 lset=3959 B0=2303 B=+45 np2=0 nlp2=0 lastlp2=-1 halt=0
+374 tov=6477 lset=3216 B0=2312 B=-127 np2=0 nlp2=0 lastlp2=-1 halt=0
+375 tov=6756 lset=3457 B0=2355 B=-41 np2=0 nlp2=0 lastlp2=-1 halt=0
+376 tov=6726 lset=3691 B0=2355 B=+3 np2=0 nlp2=0 lastlp2=-1 halt=0
+377 tov=6445 lset=3707 B0=2322 B=+42 np2=0 nlp2=0 lastlp2=-1 halt=0
+378 tov=6497 lset=3721 B0=2328 B=+38 np2=0 nlp2=0 lastlp2=-1 halt=0
+379 tov=6546 lset=3654 B0=2363 B=+16 np2=0 nlp2=0 lastlp2=-1 halt=0
+380 tov=6558 lset=3706 B0=2361 B=+24 np2=0 nlp2=0 lastlp2=-1 halt=0
+381 tov=6507 lset=3648 B0=2374 B=+17 np2=1 nlp2=0 lastlp2=-1 halt=0
+382 tov=6619 lset=3800 B0=2380 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+383 tov=6603 lset=3742 B0=2390 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+384 tov=6658 lset=3732 B0=2391 B=+18 np2=0 nlp2=0 lastlp2=-1 halt=0
+385 tov=6499 lset=3744 B0=2398 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+386 tov=6571 lset=3600 B0=2396 B=+25 np2=1 nlp2=0 lastlp2=-1 halt=0
+387 tov=6687 lset=3826 B0=2410 B=+9 np2=1 nlp2=0 lastlp2=-1 halt=0
+388 tov=6694 lset=3695 B0=2419 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+389 tov=6704 lset=3445 B0=2425 B=-105 np2=1 nlp2=0 lastlp2=-1 halt=0
+390 tov=6774 lset=3773 B0=2425 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+391 tov=6646 lset=4901 B0=2431 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+392 tov=6758 lset=3733 B0=2429 B=+21 np2=1 nlp2=0 lastlp2=-1 halt=0
+393 tov=6718 lset=3807 B0=2439 B=+21 np2=0 nlp2=0 lastlp2=-1 halt=0
+394 tov=6766 lset=2944 B0=2449 B=-434 np2=0 nlp2=0 lastlp2=-1 halt=0
+395 tov=6724 lset=3681 B0=2449 B=+17 np2=1 nlp2=0 lastlp2=-1 halt=0
+396 tov=6668 lset=3769 B0=2455 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+397 tov=6692 lset=3633 B0=2461 B=+17 np2=1 nlp2=0 lastlp2=-1 halt=0
+398 tov=6952 lset=3843 B0=2467 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+399 tov=6899 lset=3854 B0=2476 B=+13 np2=1 nlp2=1 lastlp2=3753 halt=0 LP2@3753:+16(B-9999)
+400 tov=6873 lset=3044 B0=2486 B=-403 np2=1 nlp2=0 lastlp2=-1 halt=0
+401 tov=6815 lset=3826 B0=2486 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+402 tov=6856 lset=4193 B0=2489 B=+21 np2=0 nlp2=0 lastlp2=-1 halt=0
+403 tov=6862 lset=3766 B0=2489 B=+6 np2=1 nlp2=0 lastlp2=-1 halt=0
+404 tov=6920 lset=3817 B0=2509 B=+3 np2=0 nlp2=0 lastlp2=-1 halt=0
+405 tov=6828 lset=3773 B0=2517 B=+7 np2=1 nlp2=0 lastlp2=-1 halt=0
+406 tov=6939 lset=3966 B0=2506 B=+35 np2=0 nlp2=0 lastlp2=-1 halt=0
+407 tov=6868 lset=3862 B0=2505 B=+42 np2=0 nlp2=0 lastlp2=-1 halt=0
+408 tov=6995 lset=3964 B0=2536 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+409 tov=6962 lset=3975 B0=2545 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+410 tov=7120 lset=4007 B0=2551 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+411 tov=6936 lset=3771 B0=2557 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+412 tov=7060 lset=4023 B0=2563 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+413 tov=7260 lset=4219 B0=2573 B=+5 np2=1 nlp2=0 lastlp2=-1 halt=0
+414 tov=7244 lset=4072 B0=2575 B=+20 np2=0 nlp2=0 lastlp2=-1 halt=0
+415 tov=7292 lset=4212 B0=2583 B=+14 np2=1 nlp2=1 lastlp2=4111 halt=0 LP2@4111:+17(B-9999)
+416 tov=7197 lset=8618 B0=2594 B=+1 np2=1 nlp2=1 lastlp2=6233 halt=0 LP2@6233:+24(B-9999)
+417 tov=7237 lset=6942 B0=2592 B=+5 np2=1 nlp2=0 lastlp2=-1 halt=0
+418 tov=7213 lset=4118 B0=2594 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+419 tov=7406 lset=28819 B0=2619 B=-7 np2=1 nlp2=1 lastlp2=16380 halt=0 LP2@16380:+26(B-9999)
+420 tov=7501 lset=4271 B0=2608 B=+28 np2=0 nlp2=0 lastlp2=-1 halt=0
+421 tov=7233 lset=4245 B0=2622 B=+14 np2=0 nlp2=0 lastlp2=-1 halt=0
+422 tov=7354 lset=4131 B0=2625 B=+17 np2=0 nlp2=0 lastlp2=-1 halt=0
+423 tov=7290 lset=4221 B0=2639 B=+19 np2=0 nlp2=0 lastlp2=-1 halt=0
+424 tov=7510 lset=4958 B0=2637 B=+20 np2=1 nlp2=1 lastlp2=4580 halt=0 LP2@4580:+26(B-9999)
+425 tov=7250 lset=6387 B0=2639 B=+5 np2=1 nlp2=1 lastlp2=5314 halt=0 LP2@5314:+36(B-9999)
+426 tov=7434 lset=4356 B0=2641 B=+20 np2=0 nlp2=0 lastlp2=-1 halt=0
+427 tov=7319 lset=19188 B0=2674 B=-15 np2=1 nlp2=1 lastlp2=11545 halt=0 LP2@11545:+22(B-9999)
+428 tov=7611 lset=4430 B0=2672 B=+3 np2=0 nlp2=0 lastlp2=-1 halt=0
+429 tov=7477 lset=4964 B0=2646 B=+31 np2=1 nlp2=0 lastlp2=-1 halt=0
+430 tov=7678 lset=5930 B0=2637 B=+78 np2=0 nlp2=0 lastlp2=-1 halt=0
+431 tov=7371 lset=5078 B0=2674 B=+47 np2=0 nlp2=0 lastlp2=-1 halt=0
+432 tov=7607 lset=39226 B0=2690 B=+29 np2=1 nlp2=1 lastlp2=21669 halt=0 LP2@21669:+48(B-9999)
+433 tov=7717 lset=4050 B0=2650 B=+69 np2=0 nlp2=0 lastlp2=-1 halt=0
+434 tov=7781 lset=4411 B0=2698 B=+6 np2=1 nlp2=0 lastlp2=-1 halt=0
+435 tov=7437 lset=4270 B0=2716 B=+1 np2=0 nlp2=0 lastlp2=-1 halt=0
+436 tov=7630 lset=4461 B0=2715 B=+33 np2=0 nlp2=0 lastlp2=-1 halt=0
+437 tov=7557 lset=3687 B0=2726 B=-198 np2=0 nlp2=0 lastlp2=-1 halt=0
+438 tov=7763 lset=4961 B0=2726 B=+24 np2=1 nlp2=1 lastlp2=4860 halt=0 LP2@4860:+27(B-9999)
+439 tov=7683 lset=4347 B0=2728 B=+22 np2=0 nlp2=0 lastlp2=-1 halt=0
+440 tov=7879 lset=4821 B0=2746 B=+6 np2=1 nlp2=1 lastlp2=4659 halt=0 LP2@4659:+16(B-9999)
+441 tov=7668 lset=7607 B0=2757 B=-7 np2=1 nlp2=1 lastlp2=5906 halt=0 LP2@5906:+20(B-9999)
+442 tov=7701 lset=4486 B0=2766 B=+15 np2=0 nlp2=0 lastlp2=-1 halt=0
+443 tov=7540 lset=4612 B0=2749 B=+38 np2=0 nlp2=0 lastlp2=-1 halt=0
+444 tov=7925 lset=4121 B0=2794 B=-116 np2=0 nlp2=0 lastlp2=-1 halt=0
+445 tov=7928 lset=4412 B0=2775 B=+10 np2=0 nlp2=0 lastlp2=-1 halt=0
+446 tov=7741 lset=3517 B0=2784 B=-408 np2=0 nlp2=0 lastlp2=-1 halt=0
+447 tov=8035 lset=3991 B0=2784 B=-78 np2=1 nlp2=0 lastlp2=-1 halt=0
+448 tov=7757 lset=6124 B0=2784 B=+1 np2=0 nlp2=0 lastlp2=-1 halt=0
+449 tov=7787 lset=4417 B0=2784 B=+18 np2=0 nlp2=0 lastlp2=-1 halt=0
+450 tov=7931 lset=4325 B0=2790 B=+14 np2=1 nlp2=1 lastlp2=4224 halt=0 LP2@4224:+17(B-9999)
+451 tov=7768 lset=4477 B0=2801 B=+5 np2=0 nlp2=0 lastlp2=-1 halt=0
+452 tov=7827 lset=4789 B0=2808 B=+14 np2=1 nlp2=1 lastlp2=4528 halt=0 LP2@4528:+17(B-9999)
+453 tov=7740 lset=5729 B0=2811 B=-5 np2=0 nlp2=0 lastlp2=-1 halt=0
+454 tov=7788 lset=4358 B0=2813 B=+28 np2=1 nlp2=0 lastlp2=-1 halt=0
+455 tov=7713 lset=4620 B0=2816 B=+25 np2=0 nlp2=0 lastlp2=-1 halt=0
+456 tov=7881 lset=4452 B0=2816 B=+31 np2=0 nlp2=0 lastlp2=-1 halt=0
+457 tov=7713 lset=4300 B0=2822 B=+31 np2=1 nlp2=0 lastlp2=-1 halt=0
+458 tov=7889 lset=4396 B0=2828 B=+43 np2=0 nlp2=0 lastlp2=-1 halt=0
+459 tov=7841 lset=4360 B0=2826 B=+39 np2=0 nlp2=0 lastlp2=-1 halt=0
+460 tov=7917 lset=4011 B0=2840 B=-134 np2=1 nlp2=0 lastlp2=-1 halt=0
+461 tov=7935 lset=4430 B0=2840 B=+23 np2=0 nlp2=0 lastlp2=-1 halt=0
+462 tov=8050 lset=4338 B0=2881 B=+2 np2=0 nlp2=0 lastlp2=-1 halt=0
+463 tov=7883 lset=4337 B0=2858 B=+34 np2=0 nlp2=0 lastlp2=-1 halt=0
+464 tov=7971 lset=4354 B0=2896 B=-1 np2=0 nlp2=0 lastlp2=-1 halt=0
+465 tov=7869 lset=4444 B0=2870 B=+31 np2=0 nlp2=0 lastlp2=-1 halt=0
+466 tov=8013 lset=4834 B0=2890 B=+9 np2=0 nlp2=0 lastlp2=-1 halt=0
+467 tov=8040 lset=4545 B0=2901 B=+15 np2=0 nlp2=0 lastlp2=-1 halt=0
+468 tov=8075 lset=3963 B0=2920 B=-204 np2=1 nlp2=0 lastlp2=-1 halt=0
+469 tov=7971 lset=4334 B0=2908 B=+13 np2=0 nlp2=0 lastlp2=-1 halt=0
+470 tov=8015 lset=4611 B0=2918 B=+46 np2=0 nlp2=0 lastlp2=-1 halt=0

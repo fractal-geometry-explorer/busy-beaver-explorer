@@ -335,17 +335,16 @@
    "src": "holdouts/EQUIVALENCES.md#pairs-whose-runs-differ-by-one-inserted-word-17-november-2026"
   },
   {
-   "kind": "conditional",
+   "kind": "proved",
    "machines": [
     "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
     "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE"
    ],
    "label": "F11 insertion pair",
-   "how": "One tape is the other with a word inserted (01010101 about 440 cells from the right end); the head crosses it unchanged.",
-   "condition": "GoodPair: the word is never reached by the defect region (210,678 crossings checked in 10^10 steps).",
-   "rests": "Lean kernel (TM/Insert.lean, halt_together)",
-   "date": "2026-11-17",
-   "src": "holdouts/EQUIVALENCES.md#pairs-whose-runs-differ-by-one-inserted-word-17-november-2026"
+   "how": "One tape is the other with a word inserted (01010101 in a short block of background next to the long growing block). Cut at a fixed cell past that block, the left part is a finite shield: 26 pairs of forms, and every visit from the rest of the tape gets the same answer in both runs, whatever the rest holds.",
+   "rests": "Lean kernel (TM/Shield.lean halts_iff_of_shield; 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean halts_iff_partner)",
+   "date": "2026-12-09",
+   "src": "holdouts/EQUIVALENCES.md#the-f11-pair-without-goodpair-9-december-2026"
   },
   {
    "kind": "parted",
@@ -560,7 +559,7 @@
    ],
    "label": "G07 carry-wave trio",
    "how": "All three halt iff one map on digit lists reaches none: the G07 pair zigzags a carry wave through the digits, the G05 machine runs the same orbit with a moving gap whose block is the wave value plus one.",
-   "rests": "Lean kernel (halts_iff in the G07 pair's Wave.lean, H141594.halts_iff_iter in SameOrbit.lean); also Coq (Eqv_CarryWave.v and Eqv_CarryWave3.v, busycoq fork branches, not yet submitted)",
+   "rests": "Lean kernel (halts_iff in the G07 pair's Wave.lean, H141594.halts_iff_iter in SameOrbit.lean); also Coq (Eqv_CarryWave.v and Eqv_CarryWave3.v, busycoq pull requests #139 and #140, open)",
    "date": "2026-12-08",
    "src": "holdouts/EQUIVALENCES.md"
   },

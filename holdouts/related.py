@@ -302,6 +302,11 @@ def lean_twin(machine, other, o, slowed=False):
     return " If the agreement lasts for ever neither machine halts; that it lasts is not proved."
 
 
+# Same-table pairs proved to halt together by a shield left of a fixed cell (tools/lean/TM/Shield.lean).
+F11_SHIELD = "holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean"
+SHIELD_PROVED = {frozenset(("1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE", "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE"))}
+
+
 def paragraphs(machine, rels, steps, o):
     """The paragraphs of the section for one machine."""
     ps = []
@@ -385,6 +390,13 @@ def paragraphs(machine, rels, steps, o):
                      f"together or not at all (Lean: {o.code(lean_name)}, Coq: {o.code('TailWord.eqv')}; "
                      f"see the section \"One halting question for two machines\"). So these two are one halting "
                      f"question.")
+        elif shared == 0 and any(frozenset((machine, m)) in SHIELD_PROVED for m in others):
+            head += (f"These are different runs: in the first {n} steps of each, no configuration of this machine's "
+                     f"run occurs in the other's, even up to a shift of the tape. But it is proved that the two halt "
+                     f"together or not at all: the part of the tape left of a fixed cell (the long growing block and "
+                     f"the short block that holds the one extra word) answers every visit of the head in the same "
+                     f"way in both runs, whatever the rest of the tape does (Lean: {o.code('halts_iff_partner')}, "
+                     f"{o.code(F11_SHIELD)}). So these two are one halting question.")
         elif shared == 0:
             head += (f"These are different runs: in the first {n} steps of each, no configuration of this machine's "
                      f"run occurs in {'any of the others' if many else 'the other'}, even up to a shift of the "

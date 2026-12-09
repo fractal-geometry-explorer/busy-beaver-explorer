@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "equivalence",
+ "title": "The F11 insertion pair is one halting question, with no condition",
+ "text": "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE halts from blank tape if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does. The runs differ by the word 01010101 in a short block next to the long growing block. Cut the tape at a fixed cell past that block: the part left of the cut takes only 26 pairs of forms, and every visit of the head from the rest of the tape gets the same answer in both runs, whatever the rest holds. So the irregular defect region never has to be understood for this tie. This replaces the condition GoodPair.",
+ "rests": "Lean kernel (halts_iff_partner in lean/Shield.lean; general step halts_iff_of_shield in tools/lean/TM/Shield.lean)",
+ "machines": [
+  "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
+  "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE"
+ ]
+}

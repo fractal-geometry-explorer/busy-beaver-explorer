@@ -284,6 +284,30 @@ So the two drifts at a merge have comparable sizes, and how close their sum
 comes to 0 is spread smoothly: the same cancellation question as before, with no ordering to exclude it. This
 closes item 47 of leads-50-20261207 (lower odds) as a negative result; the F05 plan stays in the orbit tier.
 
+### Can the twin window condition be proved? (seventh pass, 9 December 2026)
+
+The ten *F05 twin* pairs (tables differ only in D1 and F0, frame A; `py/gen_twins.py`, `Twin.lean` in each pair's
+folder) halt together under NoBad: every D-reads-1 entry with a 0 on its left is inside the pair's window (`0 0 D>1`
+for seven pairs, `1 0 0 0 D>1 1` for the three where one twin has F0 = 0LE). NoBad does not exclude halts (`1 D>1`,
+where both halt), so it is a different question from non-halting. It is not an easier one:
+
+- **No local tie.** `py/twin_tree.py` explores every tape around `0 D>1` (lazy branching, up to 16 cells, 400 steps):
+  some contexts make one twin halt within 30 to 35 steps while the other runs on, so no larger window works for every tape.
+- **The twins can part for good on block tapes.** `py/twin_ctx.py` classifies the F-entries of 200 random block lists
+  per pair (3·10^5 steps each, 300 known cells, 60,000 steps of lookahead): 96 to 100% resync or halt together,
+  1 to 8 per pair do not. In one (pair 0, list [25, 1, 10, 0], bad entry at step 1,342) the two runs share no
+  configuration after step 1,339 within 3·10^5 steps. Over 3,000 random lists (2·10^6 steps) no list made exactly one twin halt (41 made both halt).
+- **A bad entry needs a drift near 0, like a halt.** `py/twin_bad_danger.py` repeats the `f05_danger.py` scan (event-60
+  list, blocks (a, b) at positions 1 and 2, 12 more left-end events) and records the first bad entry
+  (`data/twin_window/bad_danger_event60_pos1.txt`). For the three window-`0 0 D>1` pairs measured the bad classes
+  (a mod 18, d) are exactly {(14, 0), (14, 2)}; for the two window-`1 0 0 0 D>1 1` pairs measured, 22 to 23 classes with d in [-32, 4]
+  (one at -158). The real runs' F-entries are all inside the window.
+
+So NoBad is a near-cancellation window on the drifts, of the same Collatz type as the halting question (the fifth and
+sixth passes show no residue or size ordering keeps drifts out of such a window). For the `0 0 D>1` pairs the target is
+smaller than the halting window (two classes instead of six or more), for the other pairs larger. The ties stay
+conditional: twenty open machines, not ten questions. Nothing here is a busycoq candidate.
+
 ## What is established
 
 | level | claim | where |
