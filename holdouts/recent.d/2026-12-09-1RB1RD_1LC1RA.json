@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1RD_1LC1RA: first decode, the sweep ignores the block and halts need the far end",
+ "text": "For 1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB the tape is a string of pairs 01/11. Lean proves that a sweep acts on the region alone for every block length (sweep) and that the machine halts iff E reads a 0 after 1, 0, 0 (halts_iff_pattern), which needs the far end of the tape. The leftward pass is a three-mode transducer; the way back is a chaotic counter eating a reservoir at 15.6 cells per doubling, so the next far-end contact is about 2^1180 sweeps away. In a random-region model about 0.3% of far-end contacts halt: odds route 'neither', p_ever about 0.6.",
+ "rests": "Lean kernel (lean/Rules.lean, lean/Macro.lean); c/sweepcheck.c, py/verify_sweep.py (trusted); c/small.c random-region model (heuristic)",
+ "machines": [
+  "1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB"
+ ]
+}

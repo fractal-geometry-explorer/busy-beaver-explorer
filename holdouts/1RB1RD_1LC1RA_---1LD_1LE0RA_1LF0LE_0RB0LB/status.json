@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 14 November 2026.",
+ "asof": "Status as of 9 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> At each visit of the right end the tape is a block of <code>10111010</code> words that grows, then a region transformed by a fixed map, with a chaotic counter next to the block eating a reservoir. Three events so far (after sweeps 24, 91 and 9,305) each turned the block into a new reservoir; the third, which earlier notes left unexplained, is confirmed on the true run. The present region has 18,659 cells and should last about 2<sup>1100</sup> sweeps. No scaled-down model of this machine was seen to halt."
+  "<b>The question is open, and the machine is decoded down to a chaotic counter.</b> The tape is a string of pairs <code>01</code>/<code>11</code>; a sweep crosses the growing block without changing it (Lean: <code>sweep</code>), so the visit map acts on the region alone. The leftward pass is a three-mode transducer, the way back is a chaotic counter that eats a reservoir at about 16 cells per doubling of the number of sweeps, and a halt is possible only at the far end of the tape (Lean: <code>halts_iff_pattern</code>). The next far-end contact is about 2<sup>1180</sup> sweeps away; in a random-region model about 0.3% of the contacts halt."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "unknown; no scaled-down run halts (block cut to 2 to 5 words, frequent events, 5*10^6 visits)",
-  "p_hunt": "negligible: the next event is about 2^1100 visits away",
-  "outlook": "unlikely",
-  "route": "model",
+  "asof": "9 December 2026",
+  "log10_p_ever": -0.2,
+  "p_ever": "about 0.6: in the random-region model about 0.3% of far-end contacts halt (8 of 3,112 after the 12th contact, falling slowly), and there are infinitely many epochs, each ending with a few contacts; tempered because no machine-made far end (about 70 contacts) ever halted, which does not exclude a structural zero",
+  "p_hunt": "negligible: the next far-end contact is about 2^1180 sweeps (10^710 steps) away, and a halt would need hundreds of epochs",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
   "target": "coin",
-  "model": "Mirror image of the reservoir counters, where far-end events are the trials; unlike its three siblings, no shortened model of this machine ever halts at an event, so no chance per event can be given and it may be zero for a structural reason.",
-  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
-  "basis": "README 'Status' (shortened runs with frequent events never halt; three events so far, after visits 24, 91 and 9,305) and the sibling 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC",
+  "model": "Sweeps act on the region alone (Lean); a three-mode leftward transducer and a chaotic return form a counter that eats a fresh reservoir at about 15.6 cells per doubling of the sweeps; halts are possible only at far-end contacts (Lean: E reads 0 with 1,0,0 to its left), each an independent coin with a small chance (random-region model: 18% at a random far end, about 0.3% once the machine has rebuilt it).",
+  "proof": "If the coin model is right the machine halts, after a tower of epochs: no non-halting proof exists and the halt is far beyond any computation. A proof of non-halting would need an invariant of the far-end rebuild that excludes 0 0 1 E>0.",
+  "basis": "README 'Decode (9 December 2026)': lean/Macro.lean (sweep, halts_iff_pattern), c/sweepcheck.c, depth records of epoch 3, c/small.c random-region model (1,500 runs)",
   "confidence": "low"
  },
  "claims": [
@@ -39,6 +39,24 @@
    "title": "No halt in the first 10,000 steps",
    "text": "The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.",
    "where": "<code>blank_runs_kernel</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The sweep map acts on the region alone",
+   "text": "A visit is <code>X 1 (01011101)^n B&gt; 0^&infin;</code>. If the run of the region, started in state C on <code>X 1 | 1 T</code>, comes back in state A onto <code>T</code> after <code>s</code> steps without looking at <code>T</code>, then for every <code>n</code> the visit goes to <code>X' 1 (01011101)^n B&gt;</code> in 20<i>n</i> + 2 + <i>s</i> steps.",
+   "where": "<code>sweep</code>, <code>lean/Macro.lean</code> (with <code>block_left</code>, <code>block_right</code> in <code>lean/Rules.lean</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "Halts iff E reads 0 after 1, 0, 0",
+   "text": "The machine halts from blank tape if and only if it reaches state E on a 0 whose three left neighbours are 1, 0, 0 (then E0, F1, B0 and C reads 0). Inside a region of pairs (x,1) there is no 00, so a halt needs the far end of the tape.",
+   "where": "<code>halts_iff_pattern</code>, <code>halt_pattern</code>, <code>lean/Macro.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The leftward pass is a three-mode transducer",
+   "text": "On pairs a = 01, b = 11 (head on the 1): mode C on a goes on in mode E, on b turns; mode E on b erases it and goes on in E, on a goes on in F; mode F on a goes on in C, on b turns. The fresh reservoir (b a a a, read leftwards) is passed in mode E for any length.",
+   "where": "<code>c_a c_b e_a e_b f_a f_b reservoir_left</code>, <code>lean/Rules.lean</code>"
   },
   {
    "level": "native",
@@ -71,10 +89,16 @@
    "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB --replay '8:c@0,8:co@6728000,8b:c@9850000,8b2:c@10446000' --macro 10719000</code>"
   },
   {
-   "level": "heuristic",
-   "title": "Next event about 2<sup>1100</sup> sweeps away",
-   "text": "The counter's front advances about 16.6 cells per doubling of the number of sweeps; the reservoir has about 18,400 cells.",
-   "where": "<code>rvis</code> depth records"
+   "level": "trusted",
+   "title": "Every sweep but six has the form of the theorem",
+   "text": "Every sweep of the true run to visit 9,400, and of the run with the block cut to 10 words to visit 4,000,000, satisfies the hypothesis of <code>sweep</code>, except the event sweeps after visits 1, 5, 24, 91, 94 and 9,305 (the return reaches the block in state D and turns it into a new reservoir). At every visit the region is a string of pairs (x,1).",
+   "where": "<code>c/sweepcheck.c</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The pair-level sweep agrees with the run",
+   "text": "The sweep simulated on the region's pairs with a 2-word block gives the true region at each of 600 consecutive sweeps after visit 9,310.",
+   "where": "<code>py/sweep.py</code>, <code>py/verify_sweep.py</code>, <code>c/vsim.c</code>"
   },
   {
    "level": "heuristic",
@@ -89,9 +113,21 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
+   "level": "heuristic",
+   "title": "About 0.3% of far-end contacts halt (random-region model)",
+   "text": "From 1,500 random regions of 16 pairs with the block cut to 2 to 5 words, the chance that a far-end contact halts is 18% at the first, then 7%, 1.2%, 0.6%, 0.45% and 0.26% from the 12th on (8 of 3,112). Every halt happens in the rebuild of an erased zone at the far end. The machine-made far ends of the true run and the blank-start small-block runs (about 70 contacts) never halted.",
+   "where": "<code>c/small.c</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Next far-end contact about 2<sup>1180</sup> sweeps away",
+   "text": "The deepest point reached in epoch 3 grows by about 15.6 cells per doubling of the number of sweeps (172 cells at sweep 2,467 after the event, 316 at 1,509,283); about 18,400 cells of reservoir are left.",
+   "where": "<code>c/vsim.c</code> depth records"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The halting pattern <code>0 B&gt;0</code> has not been excluded at the far end, and no invariant of the tail left by an event is known.",
+   "text": "Not known. A halt needs a far-end contact (Lean), the next one about 2<sup>1180</sup> sweeps away; which contacts halt depends on the rebuild of the far end, for which no invariant is known, and the return part of a sweep has no known law.",
    "where": ""
   }
  ],
@@ -104,7 +140,7 @@
   "./rvis 1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB R B - 10111010 100000 1 1 9400 0 | awk '{d=$4-p; if(d>20||d<-20) print; p=$4}'   # events on the true run"
  ],
  "explainer": {
-  "lede": "Nobody knows. A block of repeated eight-cell words grows at every sweep; behind it a scrambled counter slowly eats a reservoir, and when the reservoir is gone the whole block becomes the next one. This page runs the real machine in your browser and explains the pieces.",
+  "lede": "Nobody knows. A block of repeated eight-cell words grows at every sweep without being read; behind it a scrambled counter slowly eats a reservoir, and only when it reaches the far end of the tape can the machine stop. This page runs the real machine in your browser and explains the pieces.",
   "facts": [
    {
     "level": "trusted",
@@ -123,8 +159,8 @@
    },
    {
     "level": "heuristic",
-    "value": "~2<sup>1100</sup> sweeps",
-    "text": "Estimated wait for the next event."
+    "value": "~2<sup>1180</sup> sweeps",
+    "text": "Estimated wait for the next far-end contact, the only place a halt can happen (proved in Lean)."
    },
    {
     "level": "native",
@@ -152,12 +188,24 @@
     ]
    },
    {
+    "id": "decode",
+    "eyebrow": "The decode",
+    "heading": "Pairs, three modes, and a counter",
+    "html": [
+     "<p>At every visit the tape, cell pair by cell pair, reads <code>01</code> or <code>11</code> (call them <i>a</i> and <i>b</i>): the region is a binary string and the block is the word <i>a a b a</i> repeated.</p>",
+     "<p>A sweep starts with a pass to the left. The head arrives on each pair in one of three <em>modes</em>: each <i>a</i> moves the mode one step round C &rarr; E &rarr; F &rarr; C, and a <i>b</i> is passed only in mode E (it is erased, to be rebuilt on the way back); in C or F a <i>b</i> turns the pass round. The block word is passed in mode C and leaves the pass in mode C, so the block is crossed whatever its length, and Lean proves that the whole sweep acts on the region alone.</p>",
+     "<table><tr><th>mode</th><th>on <i>a</i> = 01</th><th>on <i>b</i> = 11</th></tr><tr><td>C</td><td>&rarr; E</td><td>turn</td></tr><tr><td>E</td><td>&rarr; F</td><td>erase, stay E</td></tr><tr><td>F</td><td>&rarr; C</td><td>turn</td></tr></table>",
+     "<p>The way back zigzags and launches new passes; that part has no short law and behaves like a scrambled counter. A fresh reservoir is <i>b a a a</i> repeated, the block word rotated, which only mode E can cross; the counter eats it at about 16 cells each time the number of sweeps doubles.</p>",
+     "<p>The machine can stop only when state E reads a 0 with 1, 0, 0 to its left (proved in Lean), which never happens inside a string of pairs: only at the far end of the tape. In a scaled-down model about 0.3% of the far-end contacts stop the machine once it has rebuilt the far end a few times. The next contact here is about 2<sup>1180</sup> sweeps away.</p>"
+    ]
+   },
+   {
     "id": "counter",
     "eyebrow": "Macro structure",
     "heading": "A counter that eats its reservoir, then refills it",
     "html": [
      "<p>The busy stretch behaves like a scrambled odometer: cells next to the block change all the time, deeper ones more and more rarely, and the deepest cell ever touched advances about 17 cells each time the number of sweeps doubles.</p>",
-     "<p>When it reaches the far end there is an <em>event</em>: the whole block is turned into a fresh reservoir and a new block starts. Events so far: after sweeps 24, 91 and 9,305. The third made the region 18,659 cells long, which should last about 2<sup>1100</sup> sweeps.</p>"
+     "<p>When it reaches the far end there is an <em>event</em>: the whole block is turned into a fresh reservoir and a new block starts. Events so far: after sweeps 24, 91 and 9,305. The third made the region 18,659 cells long, which should last about 2<sup>1180</sup> sweeps.</p>"
     ]
    },
    {
@@ -168,7 +216,7 @@
      "<p>Between two events nothing can go wrong: the machine sweeps, the block grows, the counter eats a little more reservoir. Everything is decided in the few sweeps in which the counter touches the far end of the tape. Each such contact either stops the machine or turns the block into the next reservoir, which is as long as the block had become, so the next contact is exponentially further away than the last one, and the one after that exponentially further again.</p>",
      "<svg viewBox=\"0 0 580 96\" role=\"img\" aria-label=\"Epochs: each reservoir is as long as the block was at the previous event, so each epoch is exponentially longer than the one before\" style=\"width:100%;max-width:620px;height:auto\"><g font-family=\"var(--body)\" font-size=\"11\" fill=\"var(--fg2)\"><text x=\"10\" y=\"14\">epoch k: reservoir of L cells</text><text x=\"10\" y=\"58\">epoch k+1: reservoir of about 2^(L/c) cells</text><text x=\"300\" y=\"36\">eaten in about 2^(L/c) sweeps</text></g><rect x=\"10\" y=\"20\" width=\"60\" height=\"18\" fill=\"var(--accent-soft)\" stroke=\"var(--line-strong)\"/><rect x=\"70\" y=\"20\" width=\"14\" height=\"18\" fill=\"var(--sunk)\" stroke=\"var(--line-strong)\"/><rect x=\"10\" y=\"64\" width=\"520\" height=\"18\" fill=\"var(--accent-soft)\" stroke=\"var(--line-strong)\"/><rect x=\"530\" y=\"64\" width=\"14\" height=\"18\" fill=\"var(--sunk)\" stroke=\"var(--line-strong)\"/><circle cx=\"84\" cy=\"29\" r=\"4\" fill=\"var(--head)\"/><circle cx=\"544\" cy=\"73\" r=\"4\" fill=\"var(--head)\"/></svg>",
      "<p>Machines like this are called <em>cryptids</em> in the Busy Beaver community: their fate hangs on an unbounded sequence of yes/no questions about a pseudo-random process, and no known method answers all of them at once.</p>",
-     "<p>The machine halts only if state B arrives on a 0 with another 0 just behind it. Unlike for its sister machines, no scaled-down version of this one was seen to halt, so it is not even clear which way to bet: it may be that the far end never offers the fatal pattern, but nobody has found the reason.</p>"
+     "<p>The machine halts only if state E reads a 0 with 1, 0, 0 to its left, which can happen only at the far end of the tape. Scaled-down versions started from random regions do halt there, a few times in a thousand contacts once the machine has rebuilt the far end itself; the real machine has touched its far end eleven times without halting, and its next contact is about 2<sup>1180</sup> sweeps away.</p>"
     ]
    },
    {
@@ -176,12 +224,12 @@
     "eyebrow": "Evidence",
     "heading": "What was checked, and how",
     "html": [
-     "<ul><li>A version of the machine that cuts the block back to 10 words at every sweep sees exactly the same region as the real machine at each of the first 8,000 sweeps.</li><li>The real machine was run through the third event; from there the shortened version runs 4 million more sweeps without a halt.</li><li>Not known: the counter's rule, and any invariant of the far end.</li></ul>"
+     "<ul><li>Lean proves that a sweep acts on the region alone, for every block length, and that a halt needs the far end of the tape.</li><li>A pair-level simulation of the sweep gives exactly the real machine's region at 600 consecutive sweeps; every sweep but six (the events) of the first 4 million has the form the theorem needs.</li><li>The real machine was run through the third event; from there the shortened version runs 4 million more sweeps without a halt.</li><li>Not known: a law for the way back of a sweep, and which far-end contacts halt.</li></ul>"
     ]
    }
   ]
  },
- "family": "chaotic counter eating a reservoir (mirror image, 8-cell words; cryptid-like)",
- "summary": "Mirror image of the reservoir counters: a block of 10111010 words grows at the right and a chaotic counter eats a reservoir (about 17 cells per doubling of sweeps); events after sweeps 24, 91 and 9,305 (region now 18,659 cells), the next about 2^1100 sweeps away. Accelerated run: no halt in 1.87e12 steps.",
+ "family": "chaotic counter eating a reservoir (pairs 01/11, three-mode leftward pass; mirror image of the reservoir counters; cryptid)",
+ "summary": "Decoded: pairs 01/11; the sweep ignores the block (Lean `sweep`), a three-mode leftward transducer plus a chaotic return eats a reservoir (15.6 cells per doubling); halts iff E reads 0 with 1,0,0 to its left (Lean), i.e. only at far-end contacts, the next about 2^1180 sweeps away; random-region model: about 0.3% of contacts halt.",
  "decision": "open"
 }
