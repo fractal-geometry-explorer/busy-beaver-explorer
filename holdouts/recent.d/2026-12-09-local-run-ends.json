@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The 1RB0RE_1LC0RA table: halting if and only if the phase orbit reaches a halt, with no condition",
+ "text": "The local run at the end of a phase of 1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE--- is now computed on blocks: eleven block rules and three recursive ones (an inner event on the rest of the tail, then an event on the token left over), each a machine lemma, and one induction proves that every local run ends, in state C or with a halt. So the phase map phiG never fails, and halts_iff (kernel) says, with no condition, that the machine halts if and only if the orbit of phiG from PS(9, []) reaches a halt; the same for its three same-table twins.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---",
+  "1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA",
+  "1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---",
+  "1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---"
+ ]
+}

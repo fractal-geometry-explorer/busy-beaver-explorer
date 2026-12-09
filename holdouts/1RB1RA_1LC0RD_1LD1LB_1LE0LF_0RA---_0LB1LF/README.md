@@ -190,6 +190,20 @@ whether the sweep acts on it as a finite transducer.
   11,739,960,658,092,436,307,838,884,036,274 steps (1.17·10^31).** The `longrun` job
   `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF-chain-engine3` continues; `c/run_chain.sh` tries a period skip before
   each chunk.
+- **Checked jumps to 1.05·10^33 (9 December 2026).** Past 2.4·10^32 the main job jumped, within one checkpoint
+  window, to 2.0·10^36, and a rerun from 1.17·10^31 with the same settings slowed at 7.0·10^34; neither is
+  recorded. A third rerun from 1.17·10^31 (`longrun` job `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF-split`) kept
+  every checkpoint and stopped at 10^33. Replaying its fast stretches with every jump logged shows 12 jumps of
+  10^9 repeats or more: ten between 2.9·10^31 and 5.7·10^31 (3 visits per repeat, as in the counter phases) and two
+  from 5.7·10^31 to 1.05·10^33 (249 visits per repeat, a block that shrinks by 166 and later by 8 per repeat). Each
+  jump, cut to 2,000 repeats, gives the same tape, state and step count as direct simulation of those repeats
+  (`runto` or `landmark` mode), and the first of the last two also at 50,000. From a state on the last stretch
+  (the main job's 2.4·10^32 checkpoint rebuilt from the jump), the period skip finds a period of 249 left turns,
+  checks 50 periods by direct simulation and lands on the same tape as the jump (4·10^23 steps earlier, as it stops
+  10^5 copies short). So all three runs were in the same phase at 2.4·10^32, and the later difference is speed, not
+  disagreement: past 1.05·10^33 the tape holds counter phases (`(010110110111)^n` beside a chain of runs of 1s that
+  double), which each run crossed at its own pace. **No halt in
+  1,046,576,252,455,039,969,828,994,237,482,755 steps (1.05·10^33).**
 
 The same table from other starts: 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF (start B),
 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF (start C) and 1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF (start D). The same

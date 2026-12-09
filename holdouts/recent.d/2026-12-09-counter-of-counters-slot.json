@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "screen",
+ "title": "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA: the slot under the leftmost 1.4 alternates 2.5, 2.6",
+ "text": "For 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA the group right after the leftmost 1.4 at an overflow (the slot) decides halting in the macro model: with any slot other than 2.5 or 2.6 the next excursion overflows again at a 0001 point and halts. In the run to 3e9 steps, and in 37 sampled overflows, the slot is always 2.5 or 2.6 and alternates. A far-window closure over the proved pass finds no other slot. New Lean lemmas (lean/Slot.lean): what the pass can write, and that a full carry rewrites the whole tape.",
+ "rests": "simulation (macro model) and Lean lemmas",
+ "machines": [
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA"
+ ]
+}

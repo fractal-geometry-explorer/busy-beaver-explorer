@@ -1,6 +1,6 @@
 # 1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF
 
-bbchallenge id 173888. A BB(6) holdout, group G10 (one side of the tape grows like the square root of the step count, the other more slowly). Analysed by hand from the generated folder.
+bbchallenge id 173888. A BB(6) holdout, group G10 (one side of the tape grows like the square root of the step count, the other more slowly). Decoded on 9 December 2026: a ray among mirror walls (see below).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -11,44 +11,95 @@ bbchallenge id 173888. A BB(6) holdout, group G10 (one side of the tape grows li
 | E | 1LD | 1LE |
 | F | 1RA | 0RF |
 
-## What it does
+## What it does (decoded 9 December 2026)
 
-The background is the pair `10`; the leftward sweep over it is a proved shift rule. Many short walls (`1`, `0`,
-`000`, `0000`, phase changes) split it into domains. The right end at step 398,057,107 (width 23,283):
+**The same table as a decoded machine.** Renaming this machine's states A..F as F, A, B, C, D, E turns its table
+into exactly `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`, decoded the same day as a ray among mirror walls (see the
+related machines below). So this run is that table started in its state F, and every rule of that decode holds
+here word for word, with the states renamed. The runs are different: no configuration of one occurs in the other
+in the first 10^7 steps (`holdouts/related.py`), and their left-end clusters are different words at every sweep
+looked at (to 10^13 steps), so the two counters below differ. `1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD`, of the
+same batch, is the same table with one transition changed (B0, fired only at the right end) and runs by the same
+rules too.
+
+**The ray picture** (this machine's state names). The tape alternates `1010...` except at *walls*, two equal
+neighbouring cells. Going right the head crosses alternating tape in the four-cell cycle F@1, F@0, A@1, D@0, going
+left in the two-cell cycle E@0, D@1; both complement every cell they cross. At a wall the ray goes through or
+turns back, according to the wall and the state in which it reads the wall's first cell (Lean, `lean/Rays.lean`):
+
+| wall | rightward ray reads its first cell in F | in the other state (A on a 1, D on a 0) | leftward ray |
+|---|---|---|---|
+| `11`, `111`, `1111`, `11111` | through | back | through |
+| `00` | back | through | back |
+| `000` | **halts** | back | back |
+| `0000` | back | **halts** | back |
+| blank right end | back (`right_end_F`) | back (`right_end_D`) | |
+
+Every sweep starts at the left end, where the head reaches a new cell in E and writes two new cells, and ends when
+the ray comes back there. `c/raysim.cpp` runs exactly this picture; it agrees byte for byte with direct simulation
+on all 16,597 sweep snapshots of the first 10^9 steps (`py/check_raysim.py`).
+
+**The counter.** The walls form clusters between long blocks of alternating cells. At sweep 2^20 (step 3.93·10^12):
 
 ```
-1 (10)^5 (01)^5205 (10)^3 1 (10)^3 000 (10)^1301 1 (10)^18 1 (10)^61 (01)^8 (10)^1129 1 (10)^79 (01)^495
-(10)^20 (01)^556 (10)^54 1 (10)^411 (01)^58 0000 (10)^118 (01)^122 0 (01)^76 (10)^143 000 (10)^87 ...
-... 0010100 (101101010101)^5 00101 (10)^3 1 (10)^3 000 10100101 (10)^5 0101 0000 10100101 (10)^4 1101 (10)^5 (0101000)^3
+walls from the left end, as gap : cell   (c/raysim.cpp ... sweeps)
+11:0 1048617:0 9:0 4:1 262159:1 38:0 120:1 15:1 408601:1 12201:1 31807:1 5581:1 17955:1 1:1 1:1 5683:1 50109:1 ...
 ```
 
-The domains shrink from the left end to the right roughly by halves; the right end is a dense mix of short pieces.
-`1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` (same batch) looks similar.
+- Two regular levels: the first block is S cells (S = the sweep count), the second S/4; the cluster after the
+  first block repeats with period 8 sweeps, the one after the second with period 32. 18 of each 32 sweeps stay
+  within these two blocks and are proved in Lean for all block lengths (`lean/Sweeps.lean`, `sweep_k` for k the
+  class mod 32); the other 14 are carries into the high part.
+- The high part (the last ~0.75 S cells) is irregular: blocks of a few to some 10^5 cells, merging and splitting
+  (the third block was 0.25 S, 0.41 S, 0.39 S at sweeps 2^18, 2^19, 2^20). Same shape as the decoded table's run
+  from its own start, which has three regular levels (periods 2, 8, 32) instead of two.
+- The "domains that shrink by halves" of the earlier description are these blocks: S, S/4, then the high part.
+
+Run: sweep S ends near step 3.6·S²; the tape reaches 2S cells left of the start and, on the right, 22,180 cells at
+10^13 steps and 134,420 at 10^15.
 
 ## Halting
 
-C1 is the only halting transition, reached as `B>0 1`. It cannot happen inside a domain; whether a wall ever
-produces it is open.
+Only C on 1 halts. C is entered only from B on 0 and B only from A on 0 (`enter_C`, `enter_B`), so a halt is a
+rightward ray reading `0001` with F on the first 0 (`halt_000`) or `00001` with D on the first 0 (`halt_0000`).
+As in the decoded table, a zero run `000` comes to stand ahead of the ray only after the ray turns back on `1100`
+(D on the second 1, rewriting it to 0). When the ray comes back it reads that cell in D (safe: it turns back on
+the third 0) or in F (halt). Turns on `1100` so far: 2 in 10^15 steps (sweeps 62 and 25,747), each followed by a
+`000` met in the safe phase.
 
-## What is proved
+**Random model** (the decoded table's, with this run's counts). For an ordinary turn of D on a 1, the next
+rightward ray reaches that cell in F 35% of the time (`raysim ... stats`, 10^13 steps). Turns on `1100` come about
+0.08 (2 in 24 doublings, none since sweep 25,747) per doubling of the sweep count, so a halt has a chance of about 0.03 per doubling of the sweeps (a factor
+4 in steps). The sum diverges, so the model says it halts, but the median halt is far past the run so far; a hunt
+with `c/raysim.cpp` to 10^17 steps (about 3 more doublings of the sweeps, a day or two of one core) has a chance of
+roughly 0.1.
+
+## What is proved, and where
 
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10^4 steps (kernel) and 10^7 (`native_decide`).
-- `lean/Rules.lean` (from `py/rules.py`, kernel): the leftward sweep over `10` in both phases (`d_left`, `e_left`).
-- Computed (`tools/c/triage.c`): no halt in 10^9 steps.
+- `lean/Rules.lean` (kernel, `py/rules.py`): the leftward sweep over `10` in both phases (`d_left`, `e_left`).
+- `lean/Rays.lean` (kernel, written by `py/rays.py`): the flights `fly_right_F`, `fly_right_A`, `fly_left` for any
+  length; the 19 wall rules `wall_11_F` ... `wall_11111_left` (the table above); `right_end_F`, `right_end_D`;
+  `enter_B`, `enter_C`, `halt_000`, `halt_0000`.
+- `lean/Sweeps.lean` (kernel, written by `py/sweeps.py`): the 18 sweep classes mod 32 that stay within the first two
+  long blocks, each for all block lengths.
+- Trusted computation: `c/raysim.cpp` (exact, checked against `c/leftsnaps.c`): no halt in 10^15 steps
+  (16,739,224 sweeps, tape from -33,478,448 to 134,420, 39,130 walls; 18 minutes).
+- Heuristic: the periods beyond the proved classes, the random model.
 
-Everything else on this page is heuristic: read off runs of up to 2·10^9 steps (`tools/c/tokrun.c`), not proved.
+## What is open
 
-## For later
-
-- Classify the wall types and write a sweep across each as a rule; then look for a recursive (counter-like)
-  structure in the domain lengths, which the halving suggests.
+Whether it halts. A non-halting proof would have to show that turns on `1100` always come back in the safe phase,
+which depends on the irregular high part; the local rules allow the unsafe return. A halt is plausible but far.
 
 ## Reproduce
 
 ```sh
-python3 holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/py/rules.py | diff - holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/lean/Rules.lean   # the rules file is current
-gcc -O2 -o tokrun tools/c/tokrun.c
-./tokrun 1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF 400000000 x=0 LR 2000 | tail -4   # the tape each time the head extends it (x is a 0)
+python3 holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/py/rays.py            # rewrites lean/Rays.lean
+g++ -O2 -o /tmp/raysim holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/c/raysim.cpp
+/tmp/raysim 1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF 1100000000 1 | head -16032 | python3 holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/py/sweeps.py 16001 32   # rewrites lean/Sweeps.lean
+python3 holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/py/check_raysim.py      # raysim = direct, 10^9 steps
+/tmp/raysim 1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF 1000000000000000 0 sweeps   # 10^15 steps, the walls every 2^j sweeps
 ```
 
 ## Pages
@@ -60,6 +111,7 @@ gcc -O2 -o tokrun tools/c/tokrun.c
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/lean/check.sh
+python3 holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/py/check_raysim.py
 ```
 
 <!-- related machines: written by holdouts/related.py -->

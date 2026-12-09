@@ -228,6 +228,38 @@ A generic closed-language search with counting automata (windows plus run length
 and a grammar of groups for the cells beyond the window) does not close either: the right side keeps growing and
 admits halting tapes, because windows lose the link between the two sides of the head.
 
+## The slot under the leftmost 1.4 (9 December 2026)
+
+An overflow is a carry that runs through every group up to the leftmost group `1.4`. The group right after that
+`1.4` (the *slot*) decides what follows. All results below come from the macro model of `py/group_macro.py`.
+
+- **Simulated: with a slot other than 2.5 or 2.6, the excursion halts.** The excursion that follows the overflow
+  overflows again while the remaining old tape starts with `0001`, the head meets `0000`, and the machine halts within
+  2 to 3 passes. Example, checked on the plain machine: the tape 1.4 4.3 3.6 3.5 2.3 W1 3.5 W2 (farthest group first)
+  halts after 975 steps.
+- **Trusted (run to 3·10^9 steps, 22,619 B-at-the-right moments):** the slot is always 2.6 (10,928 moments) or
+  2.5 (9,602). These groups pass the carry, so a carry that reaches the slot is always an overflow.
+- **Simulated: the far end runs through one short chain.** After an overflow the far end of the new counter goes
+  1.1, (empty), 1.2, 1.3 4.1, and then either 1.3 5.1 5.1, 1.3 5.1 6.2, 1.3 6.8 2.3, 1.4 2.6 2.1 or 1.3 5.2 2.1,
+  1.3 5.2 3.5, 1.4 2.5 2.3. The branch is fixed by the old slot, so the slot alternates 2.5, 2.6, 2.5, … from one
+  overflow to the next. Of 120 sampled excursions, all followed the chain. Over 15 pairs of consecutive overflows in
+  `py/slot_chainrun.py` (22 random tapes, 30,000 passes each, 37 overflows, no halt), the slot alternated every time.
+- **Simulated: far-window closure** (`py/slot_farwin.py`). The far groups change only through the proved pass. So
+  a window of the K farthest groups evolves exactly, as long as the end step does not reach it, with any passing
+  group as its outside neighbour. Starting from 109 windows sampled at excursion ends, the closure has 116 states
+  (K = 4) and 5,161 states (K = 6). No state gets stuck, and every overflow it reaches has slot 2.5 or 2.6.
+- **Lean (`lean/Slot.lean`, kernel):** the pass writes only groups 2.q, P.q (the merged turning group) and
+  (p+1).3 (`Rs_fst`, `MRs_fst`, `turnC_fst`; for example `core_never_42`). A pass over a tape whose groups all pass
+  rewrites the whole tape into groups 2.q and one leftmost 1.q (`full_carry`).
+- **The condition is not about the slot alone.** A tape whose body holds groups that the run never shows (4.2, 3.2)
+  halts with slot 2.6: 2.6 4.3 4.2 W1 4.3 W2 4.2 W5 2.6 W11 4.2 W20 2.3 W42 3.5 W258 3.2 W343, then 1.4, halts after
+  23,271 steps on the plain machine. Such groups do appear briefly after an excursion, but in every sampled run
+  they were gone by the next overflow.
+
+Conjecture: from the real start, the machine halts iff some overflow has a slot other than 2.5 or 2.6. A proof needs
+three more steps: the excursion ends exactly (not sampled), the end step reaching the far window of a short
+counter, and the claim that groups outside the run's alphabet never survive to an overflow.
+
 ## Does it halt?
 
 The only halt is E reading 1, and E is entered only from D reading 1 (D1 = 1RE): the machine stops exactly when the
@@ -263,6 +295,8 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `py/group_macro.py`: the macro simulator (proved pass plus simulated end moves and overflows), checked against the run.
 - `py/old_tape_screen.py`: the layers of the old tape during excursions (front words, frozen fronts), in the
   macro model.
+- `lean/Slot.lean`: what the pass writes (`Rs_fst`, `MRs_fst`, `turnC_fst`) and the full carry (`full_carry`).
+- `py/slot_farwin.py` (seeds `py/slot_farwin_seeds.txt`), `py/slot_chainrun.py`: the slot under the leftmost 1.4.
 - `py/shape_screen.py`: the shape screen (random counter words, and tapes of the run with runs and digits
   scrambled), run with `tools/c/batchrun.c`.
 
@@ -291,6 +325,8 @@ gcc -O2 -o /tmp/frontrun tools/c/frontrun.c && python3 holdouts/1RB1RF_1LC0LF_1R
 python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/group_pass.py 3e8
 python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/group_pass.py 2e9 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC D
 python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/group_macro.py 874000000 1200000000 7000
+(cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 slot_farwin.py 6 slot_farwin_seeds.txt)   # 1 minute
+python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/slot_chainrun.py 2 24 30000   # 30 minutes
 ./tmrun 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA 1600000000 every 400000000 > every.txt && python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/regions.py every.txt
 ```
 

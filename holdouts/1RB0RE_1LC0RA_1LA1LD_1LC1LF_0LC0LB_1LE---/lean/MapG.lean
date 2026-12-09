@@ -1,26 +1,27 @@
 import Twins
 import LocalRules
-import TM.MacroRun
+import ModelRun
 
 /-!
-# A phase map for every tail, and the halts-iff (8 December 2026)
+# A phase map for every tail, and the halts-iff (8 December 2026; unconditional 9 December 2026)
 
 `phi` of `Map.lean` is undefined on one shape: two ones left over and a block `0 1 1` followed by a block of 0, 1 or
 2 ones.  That shape is not one rule: there the machine runs nested sub-phases inside the tail (rounds against the
 ones it has just written, gaps running left through the tokens), and the outcome depends on the whole tail.  So no
 finite list of block rules closes it.  What does hold for every tail is that the end of the phase stays near the
 tail: the head crosses the wall once to the right (`sweepB`), works on the tail and at most four wall pairs, and
-leaves to the left in state C, after which one pass turns the wall into ones (`unwallC`).  `localEnd` runs exactly
-that middle part on a finite list of cells with the checked window simulator `TM.MR.lrun` (`lrun_sound`: a step-by-
-step proof for every outer tape), so it is one rule for every tail, every k and every tape beyond.
+leaves to the left in state C, after which one pass turns the wall into ones (`unwallC`).  `localEnd` computes that
+middle part on blocks with the model run of `ModelRun.lean` (the event `(B, 2, 2, T)` and three wall events), so
+it is one rule for every tail, every k and every tape beyond.  (Until 9 December `localEnd` ran it cell by cell
+with `TM.MR.lrun`, with a fixed fuel and window, and could fail.)
 
-* `phiG`: `phi` where it is defined, the local run elsewhere, with three outcomes: the next phase start, a halt
-  (proved: `phiG_halt`), or `fail` (the local run did not end within `FUEL` steps inside its window, or left it in
-  another way; never seen).
-* `halts_iff_from`, `halts_iff`: **if the orbit of `phiG` never fails, the machine halts if and only if the orbit
-  reaches `halt`.**  The condition is no longer about the shape of tails: a failing local run is a finite run of
-  at most 10^6 steps on a window of a few hundred cells that did not end, and every phase of the deep runs
-  (`py/deep.py`) is a run that did end.
+* `phiG`: `phi` where it is defined, the local run elsewhere: the next phase start (`phiG_ps`), a halt
+  (`phiG_halt`), or `fail`.
+* `localEnd_ne_fail`, `orbG_ne_fail`: the local run never fails (`ev_total`), so from a phase start with at least
+  five ones the orbit never fails (`Good`: every phase start it reaches has at least five ones).
+* `halts_iff`: **the machine halts if and only if the orbit of `phiG` from PS(9, []) reaches `halt`**, with no
+  condition.  `halts_iff_from` is the same from any configuration that reaches a phase start, given that its orbit
+  never fails.
 * `halts17454_iff_orbit`, `halts58362_iff_orbit`, `halts104936_iff_orbit`: the same for the three holdouts with
   this table (`Twins.lean`).
 
@@ -31,75 +32,14 @@ namespace H103424
 
 open TM
 
-/-- The outcome of a phase: the next phase start, a halt, or not decided by the local run. -/
+/-- The outcome of a phase: the next phase start, a halt, or not decided. -/
 inductive Out where
   | ps (M : Nat) (T : List Nat)
   | halt
   | fail
   deriving DecidableEq, Repr
 
-/-! ## Tails as lists of cells -/
-
-/-- The cells of `enc T`. -/
-def encC : List Nat → List Bool
-  | [] => []
-  | u :: R => false :: (List.replicate u true ++ encC R)
-
-theorem app_replicate_true (u : Nat) (X : Tape) : app (List.replicate u true) X = rep u [true] X := by
-  induction u with
-  | zero => rfl
-  | succ u ih => simp [List.replicate_succ, ih]
-
-theorem app_encC (T : List Nat) : app (encC T) blank = enc T := by
-  induction T with
-  | nil => rfl
-  | cons u R ih =>
-    show app (false :: (List.replicate u true ++ encC R)) blank = cons false (rep u [true] (enc R))
-    rw [app_cons, ← app_app, app_replicate_true, ih]
-
-/-- Blocks of ones after the separators, the current block having c ones so far. -/
-def decAux : Nat → List Bool → List Nat
-  | c, [] => [c]
-  | c, true :: xs => decAux (c + 1) xs
-  | c, false :: xs => c :: decAux 0 xs
-
-theorem decAux_spec : ∀ (xs : List Bool) (c : Nat), cons false (rep c [true] (app xs blank)) = enc (decAux c xs)
-  | [], _ => rfl
-  | true :: xs, c => by
-    rw [decAux, ← decAux_spec xs (c + 1)]
-    show cons false (rep c [true] (app [true] (app xs blank))) = _
-    rw [rep_app_comm]
-  | false :: xs, c => by
-    rw [decAux]
-    show _ = cons false (rep c [true] (enc (decAux 0 xs)))
-    rw [← decAux_spec xs 0]
-    rfl
-
-/-- The leading ones of a list of cells, and the rest. -/
-def lead : List Bool → Nat × List Bool
-  | true :: xs => ((lead xs).1 + 1, (lead xs).2)
-  | xs => (0, xs)
-
-theorem lead_spec : ∀ (xs : List Bool) (X : Tape), app xs X = rep (lead xs).1 [true] (app (lead xs).2 X)
-  | [], _ => rfl
-  | false :: _, _ => rfl
-  | true :: xs, X => by
-    show cons true (app xs X) = rep ((lead xs).1 + 1) [true] (app (lead xs).2 X)
-    rw [lead_spec xs X]
-    rfl
-
-/-- A list of cells that is empty or starts with a 0, as blocks. -/
-def decB : List Bool → List Nat
-  | false :: xs => decAux 0 xs
-  | _ => []
-
-theorem decB_lead (xs : List Bool) : app (lead xs).2 blank = enc (decB (lead xs).2) := by
-  induction xs with
-  | nil => rfl
-  | cons a xs ih =>
-    cases a with
-    | true => exact ih
-    | false => exact (decAux_spec xs 0)
+/-! ## Tails -/
 
 /-- Drop empty blocks at the end (blank tape either way). -/
 def trim : List Nat → List Nat
@@ -123,20 +63,8 @@ theorem enc_trim : ∀ L : List Nat, enc (trim L) = enc L
 
 /-! ## The local run -/
 
-/-- The four wall pairs next to the tail, nearest cell first, inside the window. -/
+/-- The four wall pairs next to the tail, nearest cell first. -/
 def W8 : List Bool := [true, false, true, false, true, false, true, false]
-
-/-- Steps allowed to one local run. -/
-def FUEL : Nat := 1000000
-
-/-- The end of a phase with two ones left over, on the wall of k pairs, by one local run of the tail region. -/
-def localEnd (k : Nat) (T : List Nat) : Out :=
-  if k < 3 then .fail else
-  let X := true :: true :: encC T
-  match MR.lrun trans FUEL 0 W8 (X ++ List.replicate (2 * X.length + 64) false) .B with
-  | some (.exL _ r .C) => .ps (2 * (k - 3) + 4 + (lead r).1) (trim (decB (lead r).2))
-  | some .halt => .halt
-  | _ => .fail
 
 /-- What an outcome says about a configuration. -/
 def OutOK (c : Config) : Out → Prop
@@ -181,10 +109,16 @@ theorem ps_four (j : Nat) (X : Tape) :
   rw [h]
   rfl
 
-/-- The left end of the window in the form `unwallC` starts from. -/
-theorem lcfg_wall (j : Nat) (Y : Tape) :
-    lcfg (rep (j + 1) [true, false] (app [true, true] blank)) Y St.C =
-      (⟨cons false (rep j [true, false] (cons true (cons true blank))), cons true Y, .C⟩ : Config) := rfl
+/-! ## The local run -/
+
+/-- The end of a phase with two ones left over, on the wall of k pairs: the event `(B, 2, 2, T)` and three events
+on wall tokens, computed on blocks. -/
+def localEnd (k : Nat) (T : List Nat) : Out :=
+  if k < 3 then .fail else
+  match wall1 (wall1 (wall1 (ev (FUELM T) .B 2 2 T))) with
+  | some (.ex .C (l + 1) Y) => .ps (2 * (k - 3) + 4 + l) (trim Y)
+  | some .halt => .halt
+  | _ => .fail
 
 theorem localEnd_ok (k : Nat) (T : List Nat) :
     OutOK (DW k (cons true (cons true (enc T)))) (localEnd k T) := by
@@ -193,32 +127,32 @@ theorem localEnd_ok (k : Nat) (T : List Nat) :
   · trivial
   · rename_i hk
     obtain ⟨j, rfl⟩ : ∃ j, k = j + 3 := ⟨k - 3, by omega⟩
-    simp only
-    generalize hX : true :: true :: encC T = X
-    have hXt : cons true (cons true (enc T)) = app (X ++ List.replicate (2 * X.length + 64) false) blank := by
-      rw [← app_app, MR.app_replicate_false_blank, ← hX, app_cons, app_cons, app_encC]
     have hsw := sweepB (j + 3) (cons true (cons true (enc T)))
     rw [swept] at hsw
     split
-    · rename_i n r h
-      have hl := MR.lrun_sound trans _ _ _ _ _ _ h (rep (j + 1) [true, false] (app [true, true] blank)) blank
-      simp only [Nat.sub_zero] at hl
-      rw [← hXt] at hl
-      rw [lcfg_wall] at hl
-      have hu := unwallC j (app r blank)
+    · rename_i l Y h
+      have hw := wall_ok _ h (cons false (rep j [true, false] (cons true (cons true blank))))
+      have hu := unwallC j (rep l [true] (enc Y))
       rw [ps_four] at hu
-      have e : PS (2 * j + 4) (app r blank) = PS (2 * (j + 3 - 3) + 4 + (lead r).1) (enc (trim (decB (lead r).2))) := by
-        rw [enc_trim, ← decB_lead, show j + 3 - 3 = j by omega]
-        show (⟨blank, cons false (rep (2 * j + 4) [true] (app r blank)), .F⟩ : Config) =
-          ⟨blank, cons false (rep (2 * j + 4 + (lead r).1) [true] (app (lead r).2 blank)), .F⟩
-        rw [← ones_rep (2 * j + 4) (lead r).1, ← lead_spec]
+      have e : PS (2 * j + 4) (rep l [true] (enc Y)) = PS (2 * (j + 3 - 3) + 4 + l) (enc (trim Y)) := by
+        rw [enc_trim, show j + 3 - 3 = j by omega]
+        show (⟨blank, cons false (rep (2 * j + 4) [true] (rep l [true] (enc Y))), .F⟩ : Config) =
+          ⟨blank, cons false (rep (2 * j + 4 + l) [true] (enc Y)), .F⟩
+        rw [ones_rep]
       rw [e] at hu
-      exact ⟨_, steps_seq trans hsw (steps_seq trans hl hu)⟩
+      exact reach_trans ⟨_, hsw⟩ (reach_trans hw ⟨_, hu⟩)
     · rename_i h
-      have hl := MR.lrun_sound trans _ _ _ _ _ _ h (rep (j + 1) [true, false] (app [true, true] blank)) blank
-      rw [← hXt] at hl
-      exact halts_of_steps hsw hl
+      exact halts_of_steps hsw (wall_ok _ h (cons false (rep j [true, false] (cons true (cons true blank)))))
     · trivial
+
+/-- **The local run on blocks never fails.** -/
+theorem localEnd_ne_fail (k : Nat) (T : List Nat) (hk : 3 ≤ k) : localEnd k T ≠ .fail := by
+  obtain ⟨r, hr, o⟩ := (ev_total (FUELM T)).2.1 T (Nat.le_refl _)
+  unfold localEnd
+  have hk' : ¬ k < 3 := by omega
+  simp only [hk', ↓reduceIte]
+  rw [hr]
+  rcases wall3 _ _ o with e | ⟨l, Y, e⟩ <;> rw [e] <;> nofun
 
 /-! ## The total map -/
 
@@ -303,6 +237,60 @@ theorem phiG_halt (M : Nat) (T : List Nat) (h : phiG (M, T) = .halt) : Halts tra
       exact halts_of_steps hn hok
     | fail => cases h
 
+/-! ## The orbit never fails -/
+
+theorem end2r_ge (k j : Nat) (r : List Nat) (M' : Nat) (T' : List Nat) (h : end2r k j r = some (M', T')) :
+    2 * k + 1 ≤ M' := by
+  unfold end2r at h
+  split at h
+  all_goals first
+    | (unfold endOnes at h; split at h <;> (try split at h) <;> simp only [Option.some.injEq, Prod.mk.injEq,
+        reduceCtorEq] at h <;> omega)
+    | (unfold endTwo at h; split at h <;> (try split at h) <;> simp only [Option.some.injEq, Prod.mk.injEq,
+        reduceCtorEq] at h <;> omega)
+    | (simp only [Option.some.injEq, Prod.mk.injEq] at h; omega)
+    | (split at h <;> simp only [Option.some.injEq, Prod.mk.injEq, reduceCtorEq] at h; omega)
+
+/-- A halt, or a phase start with at least five ones. -/
+def Good : Out → Prop
+  | .ps M _ => 5 ≤ M
+  | .halt => True
+  | .fail => False
+
+theorem localEnd_good (k : Nat) (T : List Nat) (hk : 5 ≤ k) : Good (localEnd k T) := by
+  obtain ⟨r, hr, o⟩ := (ev_total (FUELM T)).2.1 T (Nat.le_refl _)
+  unfold localEnd
+  have hk' : ¬ k < 3 := by omega
+  simp only [hk', ↓reduceIte]
+  rw [hr]
+  rcases wall3 _ _ o with e | ⟨l, Y, e⟩ <;> rw [e]
+  · trivial
+  · show 5 ≤ 2 * (k - 3) + 4 + l; omega
+
+theorem end2G_good (k : Nat) (T : List Nat) (hk : 5 ≤ k) : Good (end2G k T) := by
+  unfold end2G
+  split
+  · rename_i M' T' h
+    have := end2r_ge _ _ _ _ _ h
+    show 5 ≤ M'; omega
+  · exact localEnd_good k T hk
+
+theorem dEndG_good : ∀ (T : List Nat) (k m : Nat), 5 ≤ k → m < 3 → Good (dEndG k m T)
+  | [], k, 0, hk, _ => by show 5 ≤ 2 * k + 7; omega
+  | u :: R, k, 0, hk, _ => by show 5 ≤ 2 * k + 7 + u; omega
+  | [], k, 1, hk, _ => by show 5 ≤ 2 * k + 9; omega
+  | u :: R, k, 1, hk, _ => dEndG_good R (k + 1 + 4 * (u / 3)) (u % 3) (by omega) (Nat.mod_lt _ (by omega))
+  | T, k, 2, hk, _ => by cases T <;> exact end2G_good k _ hk
+  | _, _, m + 3, _, hm => absurd hm (by omega)
+
+theorem phiG_good (M : Nat) (T : List Nat) (hM : 5 ≤ M) : Good (phiG (M, T)) := by
+  unfold phiG
+  have hM' : ¬ M < 5 := by omega
+  simp only [hM', ↓reduceIte]
+  have h := dEndG_good T (5 + 4 * ((M - 5) / 3)) ((M - 5) % 3) (by omega) (Nat.mod_lt _ (by omega))
+  generalize dEndG (5 + 4 * ((M - 5) / 3)) ((M - 5) % 3) T = d at h
+  cases d <;> exact h
+
 /-! ## The orbit and the halts-iff -/
 
 /-- The orbit of `phiG` from a phase start; `halt` and `fail` are kept. -/
@@ -337,6 +325,28 @@ theorem orbG_spec {c₀ : Config} {t M₀ : Nat} {T₀ : List Nat} (h₀ : steps
       rw [e']
       exact ⟨fun _ _ h => (by cases h), fun h => (by cases h)⟩
 
+theorem orbG_good (M₀ : Nat) (T₀ : List Nat) (h : 5 ≤ M₀) : ∀ n, Good (orbG (M₀, T₀) n)
+  | 0 => h
+  | n + 1 => by
+    have ih := orbG_good M₀ T₀ h n
+    cases e : orbG (M₀, T₀) n with
+    | ps M T =>
+      have e' : orbG (M₀, T₀) (n + 1) = phiG (M, T) := by simp [orbG, e]
+      rw [e]  at ih
+      rw [e']
+      exact phiG_good M T ih
+    | halt =>
+      have e' : orbG (M₀, T₀) (n + 1) = .halt := by simp [orbG, e]
+      rw [e']; trivial
+    | fail => rw [e] at ih; exact ih.elim
+
+/-- **The orbit of `phiG` from a phase start with at least five ones never fails.** -/
+theorem orbG_ne_fail (M₀ : Nat) (T₀ : List Nat) (h : 5 ≤ M₀) (n : Nat) : orbG (M₀, T₀) n ≠ .fail := by
+  intro e
+  have := orbG_good M₀ T₀ h n
+  rw [e] at this
+  exact this
+
 /-- **The halts-iff** from any configuration that reaches a phase start: if the orbit of `phiG` never fails, the
 machine halts exactly when the orbit reaches `halt`. -/
 theorem halts_iff_from {c₀ : Config} {t M₀ : Nat} {T₀ : List Nat} (h₀ : steps t c₀ = some (PS M₀ (enc T₀)))
@@ -362,26 +372,26 @@ theorem halts_iff_from {c₀ : Config} {t M₀ : Nat} {T₀ : List Nat} (h₀ : 
     exact (orbG_spec h₀ n).2 hn
 
 /-- **1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE--- halts if and only if the orbit of `phiG` from PS(9, []) reaches
-`halt`**, provided no local run along it fails. -/
-theorem halts_iff (hf : ∀ n, orbG (9, []) n ≠ .fail) : HaltsFromBlank ↔ ∃ n, orbG (9, []) n = .halt :=
-  halts_iff_from blank9 hf
+`halt`.** -/
+theorem halts_iff : HaltsFromBlank ↔ ∃ n, orbG (9, []) n = .halt :=
+  halts_iff_from blank9 (orbG_ne_fail 9 [] (by decide))
 
 /-- 1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA: the same from PS(11, [6]). -/
-theorem halts17454_iff_orbit (hf : ∀ n, orbG (11, [6]) n ≠ .fail) :
+theorem halts17454_iff_orbit :
     Halts H17454.trans (blankCfg .A) ↔ ∃ n, orbG (11, [6]) n = .halt := by
   rw [halts17454_iff]
-  exact halts_iff_from blankF hf
+  exact halts_iff_from blankF (orbG_ne_fail _ _ (by decide))
 
 /-- 1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---: the same from PS(15, []). -/
-theorem halts58362_iff_orbit (hf : ∀ n, orbG (15, []) n ≠ .fail) :
+theorem halts58362_iff_orbit :
     Halts H58362.trans (blankCfg .A) ↔ ∃ n, orbG (15, []) n = .halt := by
   rw [halts58362_iff]
-  exact halts_iff_from blankC hf
+  exact halts_iff_from blankC (orbG_ne_fail _ _ (by decide))
 
 /-- 1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---: the same from PS(5, []). -/
-theorem halts104936_iff_orbit (hf : ∀ n, orbG (5, []) n ≠ .fail) :
+theorem halts104936_iff_orbit :
     Halts H104936.trans (blankCfg .A) ↔ ∃ n, orbG (5, []) n = .halt := by
   rw [halts104936_iff]
-  exact halts_iff_from blankB hf
+  exact halts_iff_from blankB (orbG_ne_fail _ _ (by decide))
 
 end H103424

@@ -316,6 +316,27 @@ lets every stretch of odd groups be anything (nonempty), with the last 3 to 5 to
 abstract round trips but keeps growing by a factor of about 1.5 per round trip, and starts to produce even groups
 touching the next group at round trip 12 to 16 (project notes `rule102-endlayer/bulk-rule/NOTES.md`).
 
+## Abstract tail graphs do not close (9 December 2026, `c/absg2.c`)
+
+An attempt to turn the collision picture into a finite invariant: the least fixpoint of the end-layer laws over a
+graph of abstract tails, for every parity input. A node stands for all tails with the same key: the first F and last R
+class tokens (sizes 1 to 4 exact, larger sizes mod 4). Runs of regular odd groups away from the end merge into one
+symbol `S_q`, where q records chosen XOR parities of the run's letters (s = 1, c = 0 for the odd group 2k+1 = s c^k).
+`c/absg2.c` is a C port of the Python prototype and gives identical counts on it; it checkpoints for `longrun`.
+A fixpoint with no halt would be a checkable certificate. None was found:
+
+- With a free stretch (q empty), false halts appear at keys (2,4) and (2,5) (`4 1_0 ..` in a first slot). This is the
+  same leak as the arbitrary-sea searches above.
+- With q = letter count mod 2 plus the carry now and after one more sweep (`DFAMASK=7`), the false halts disappear at
+  (2,4) and (2,5). So the slot parity carried through the stretches is the information the invariant needs. Smaller keys
+  ((1,3), (1,4), (1,5), (2,3)) still halt falsely.
+- The (2,5) graph does not close: nodes roughly double each round (293,000 at round 13, against 7,060 distinct (2,5)
+  keys among 1,000,000 real tails of `1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---`), and the double law G(G(y)) makes
+  evaluation quadratic in the set sizes. The fuse and pair flags (`DFAMASK=63`) add junk shapes outside the laws'
+  domain.
+
+So stretches have to be tracked by their XOR structure, not by any finite summary of fronts and ends.
+
 ## Halting
 
 F1 is the only halting transition; F is entered only by B1 (write 0, move right), so the machine halts exactly when B reads a 1 followed by a

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "structure",
+ "title": "The drifting defects are a base-4 odometer",
+ "text": "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF has the table of 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF up to renaming the states, and its run is the same counter: the defects on the (100)^n background are walls whose four shapes are the digits of a base-4 odometer the head counts up on every trip. Lean proves the digit rules for every block length (24 theorems), four-trip digit cycles and visits of the left end for up to one wall (9 theorems). The sister's exact macro, checked against this machine's direct run to 2*10^10 steps, follows it from blank tape to 6.72*10^706 steps with no halt; the first block ran out seven times, always folding the same harmless way. Whether it halts is still open.",
+ "rests": "Lean kernel (lean/Odometer.lean, lean/Macro.lean); exact macro run validated against direct simulation (trusted)",
+ "machines": [
+  "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF"
+ ]
+}

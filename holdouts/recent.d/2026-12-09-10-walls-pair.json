@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "Rays among walls: first decode of 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD and 1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF",
+ "text": "Both bouncers over 10 run by the ray rules of 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC: 1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF is that table renamed and started in another state, and 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD is it with C and D swapped and one transition changed (B0, which fires only at the blank right end). The head is a ray flying through alternating tape and going through or turning back at walls by its phase; Lean proves the flights, 19 wall rules and the right-end turn for each, plus 26 (resp. 18) of the 32 low-level sweep classes for all block lengths. The walls form counters: blocks S, S/4, S/4, S/8, S/16, ... with a regular part that keeps deepening in 1RB1LC_..., two regular levels and a chaotic high part in 1RB0RD_.... Not equivalent runs. A halt needs a turn on 1100 that comes back in the wrong phase: 2 such turns (both safe) in 10^15 steps for 1RB0RD_..., none in 2.4*10^14 steps for 1RB1LC_.... Exact ray simulators: no halt.",
+ "rests": "Lean kernel (Rays.lean, Sweeps*.lean); c/raysim.cpp checked against direct simulation (trusted); random models (heuristic)",
+ "machines": [
+  "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD",
+  "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF"
+ ]
+}

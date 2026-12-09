@@ -129,7 +129,7 @@ int main(int argc,char**argv){
     string x=string(top-S.P.size(),'0')+S.P;
     Res r=G(levels-1,x);
     S.jumps+=r.c; size_t p=r.x.find('1'); S.P= p==string::npos? "": r.x.substr(p);
-    if(r.st==TIMEOUT || r.st==EXIT){ save(S); if(now()>hard){ return 10; } continue; }   // EXIT: the window grows on the next round
+    if(r.st==TIMEOUT || r.st==EXIT){ save(S); if(now()>hard){ for(;;) sleep(60); } continue; }  /* past the deadline: checkpoint saved, wait for the wrapper */   // EXIT: the window grows on the next round
     if(r.st==HALT){ S.status="HALT"; S.hist.push_back("level "+to_string(S.level)+": HALT inside a jump after "+u2s(S.jumps)+" jumps"); save(S); printf("HALT\n"); return 0; }
     // SPECIAL: S event, computed twice with different block counts, counters and walls
     string B="111111111010", Q="1111101010", L1,L2,i1,i2; string bb; for(int i=0;i<20;i++)bb+=B; string bb2=bb; for(int i=0;i<10;i++)bb2+=B;

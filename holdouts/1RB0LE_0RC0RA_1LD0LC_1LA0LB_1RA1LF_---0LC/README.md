@@ -28,7 +28,7 @@ question does not close.
   has about 2.9·10²³ decimal digits.
 - Lean, kernel: a carry that crosses the blocks into the irregular left region `P` and comes back (a *jump*), for
   every number of blocks and every tape around it, with the change to `P` as a Lean function `J` (`lean/Jump.lean`).
-- Trusted computation (C++ and Python, `py/accel/`): the next four left-end events (S2 to S5) do not halt, as far as
+- Trusted computation (C++ and Python, `py/accel/`): the next five left-end events (S2 to S6) do not halt, as far as
   the passes through `P` go. But the carry region `R` next to the counter is a second irregular clock whose jumps
   get about twice as rare each time; it cannot be simulated to the S events, so a halt there is not excluded. A halt
   needs a run of exactly two 1s, and away from the head all runs seen are odd; proving that parity would close the gap.
@@ -155,9 +155,10 @@ different `R`. Lean now proves the jump itself for every number of blocks (`lean
 | 2 | `P2`, 406 cells | 170,793,835 | `P3`, 460 cells |
 | 3 | `P3`, 460 cells | 2,048,289,505 | `P4`, 500 cells |
 | 4 | `P4`, 500 cells | 1,018,741,077 | `P5`, 526 cells |
-| 5 | `P5`, 526 cells | more than 2.4·10⁹ (running) | |
+| 5 | `P5`, 526 cells | 2,860,203,590 | `P6`, 546 cells |
+| 6 | `P6`, 546 cells | more than 7.8·10⁹ (running) | |
 
-No halt occurs in the passes through `P` at levels 2 to 4, nor at S2 to S5. Levels 4 and 5 were run on
+No halt occurs in the passes through `P` at levels 2 to 5, nor at S2 to S6. Levels 4 and 5 were run on
 9 December 2026 by `py/accel/jhunt.cpp` (the `acc.cpp` memo with checkpoints; each S event is computed twice, with
 different block counts, counters and walls, and both must give the same next `P`), as the longrun job
 `1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC-S-hunt`; it reproduces levels 2 and 3 exactly. But see the next section:
@@ -194,6 +195,9 @@ comes back on the first cell of `R`, now 0, in state A. So `R` follows one fixed
 | carries into `R` before it | 6 | 3,462 | 48,518 | 6,933,190 | 122,197,510 | 4,390,680,454 |
 | cells in `R` | 22 | 106 | 142 | 238 | 346 | 442 |
 
+Further on (`rorbacc.cpp`, 40 minutes): jump 28 after 5.9·10¹⁰ carries, jump 31 after 1.0·10¹¹, jump 32 after
+2.8·10¹¹ (`R` has 526 cells), no halt.
+
 The gaps between jumps roughly double each time (one carry can even make two jumps: jumps 7 and 8 both come at carry
 42,374). `R` itself looks irregular (it holds its own `101011101110` blocks).
 
@@ -202,8 +206,8 @@ Two consequences:
 1. Reaching the 1.7·10⁸th jump of level 2 takes something like 2^(10⁸) carries into `R`, far more than the counter
    alone suggested. The order of events is unchanged.
 2. **The J hunt does not cover `R`.** If `R` halted before its `N`th jump, the machine would halt at the first level
-   whose S event comes after `N` jumps. `R` has been run without a halt for 25 jumps (4.4·10⁹ carries); level 2
-   needs 170,793,835. So "no halt at levels 2 to 4" is shown only for the passes through `P` and the S events.
+   whose S event comes after `N` jumps. `R` has been run without a halt for 32 jumps (2.8·10¹¹ carries); level 2
+   needs 170,793,835. So "no halt at levels 2 to 5" is shown only for the passes through `P` and the S events.
 
 A third gap, smaller: at an S event the old `R` stays where it is, between the old blocks and the blocks made from
 the old counter (`P' B^a X B^b Q`). From level 3 on, jumps must cross these remnants `X`. For one remnant (from an
@@ -264,9 +268,9 @@ counter, which costs about the number of jumps.
 | `lean/Frontier.lean` | `reach_L17`, `reach_S1`, `reach_jump` (blank tape to just before the seventh carry into `L1`), `no_halt_early : ∀ t ≤ 8^(p0+1), ∃ c, steps t init = some c` | kernel, on top of native `reach_s0` |
 | `lean/Jump.lean` | `cross_blocks_left`, `cross_blocks_right`, `pass` (the map `J`), `jump`, `jump_halts`, `jump_exits_B`: a jump through any number of blocks, for every tape around it | kernel |
 | `lean/JumpCheck.lean` | `pass` agrees with `jhunt.cpp` on the first jump from `P3` | kernel (`decide +kernel`) |
-| `py/accel/` | S2 after 2,266,846,918 carries into `L1`; S3 after 170,793,835 jumps; S4 after 2,048,289,505 jumps; S5 after 1,018,741,077 jumps (`jhunt.cpp`) | trusted |
+| `py/accel/` | S2 after 2,266,846,918 carries into `L1`; S3 after 170,793,835 jumps; S4 after 2,048,289,505 jumps; S5 after 1,018,741,077 jumps; S6 after 2,860,203,590 jumps (`jhunt.cpp`) | trusted |
 | | that the next `P` after an S event does not depend on the blocks and `R`; that jumps cross the remnants of old `R` regions | trusted, checked on samples |
-| `py/accel/rdirect.cpp`, `rorbacc.cpp` | the `R` orbit: no halt in its first 25 jumps (4.4·10⁹ carries) | trusted |
+| `py/accel/rdirect.cpp`, `rorbacc.cpp` | the `R` orbit: no halt in its first 32 jumps (2.8·10¹¹ carries) | trusted |
 
 `no_halt_early` uses one `native_decide` (in `reach_s0`) and otherwise only the kernel.
 

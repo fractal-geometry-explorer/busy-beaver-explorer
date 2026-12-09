@@ -19,7 +19,7 @@
   "log10_p_ever": -2,
   "p_ever": "about 1% (heuristic)",
   "p_hunt": "below 10^-3",
-  "outlook": "probably-not",
+  "outlook": "unlikely",
   "route": "proof",
   "target": "blocked",
   "model": "Walls between runs of 0101111 are ten-state digits of a counter (carry on 3 of 10 states, so wall k is reached on (3/10)^(k-1) of the sweeps); the left end is a 3-state top digit whose carry adds a new wall at the right end; inner runs shrink and walls merge. Every sweep of the rule tables is proved halt-free (pass_spec). A halt needs an event outside the tables: a merge of walls or a birth.",

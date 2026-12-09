@@ -29,13 +29,17 @@ Open, and now exactly a question about one orbit of a map on three numbers.
   by m mod 3^L), each used only with a margin of 101 so every sweep start with |m − 3b − 1| ≤ 100 is still examined.
   It agrees exactly with `c/far.c` to 3·10^8 walls and is 1.9 times as fast. Three two-hour legs from checkpoints:
   **1.81e24 map steps, 9.16e36 machine steps**, 9.50e11 walls, 3.80e12 sweep starts, m + b up to 7.6e12, no halt.
+  Then `c/fastlr.c` (the same iterator with a resumable checkpoint, run in two-hour chunks) continued to
+  **10^13 walls: 2.0e26 map steps, 1.07e40 machine steps**, 4.0e13 sweep starts, m + 2k + b about 8e13, no halt and
+  no new near miss (`runs/fastlr-1e13.log`). `c/mapcheck.c` compares 3,992,715 consecutive map states, with their step
+  counts, against a direct simulation of the machine to step 3e10: all agree.
   Earlier: `c/far.c`, 3.26e21 map steps (7.03e32 machine steps) in 56 minutes; `tools/collatz/c/dm9516.c`, 10^12
   accelerated steps.
 - **Near misses (heuristic):** m − 3b came within 2 of 1 at 16 sweep starts (values −1, 0, 2, 3), at sizes up
-  to about 1.3e11, and at none in the 1.8 further decades of the fast run (about 2 expected). Sweep starts with
+  to about 1.3e11, and at none in the 2.8 further decades of the fast runs (about 2.3 expected). Sweep starts with
   |m − 3b − 1| ≤ 100: 669 in all, 38 to 71 per decade of b, flat in d (about 3 per value of d; d = 1 is one of many
-  values with none). If m − 3b behaved like a random number of the size of b, about 3.3 hits of d = 1 were expected
-  by now and none came (chance about 4%); residues of d at walls mod 2, 3, 4, 5, 8, 9, 16, 27 are uniform, so there is
+  values with none). If m − 3b behaved like a random number of the size of b, about 3.6 hits of d = 1 were expected
+  by now and none came (chance about 3%); residues of d at walls mod 2, 3, 4, 5, 8, 9, 16, 27 are uniform, so there is
   no sign of an invariant. The model gives about 0.28 expected hits per decade of b: probability 1 eventually, very late.
 - Older checks: no halt in 10^7 steps by `native_decide` and 10^9 by C; Quick_Sim 7.07·10^14 steps.
 
