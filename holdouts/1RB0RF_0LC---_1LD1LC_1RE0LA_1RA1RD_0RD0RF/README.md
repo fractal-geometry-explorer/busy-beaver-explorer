@@ -68,6 +68,15 @@ halt in the first 10^7768 steps (*computed*). Details: [`coq/README.md`](coq/REA
 . /etc/profile.d/lean.sh && holdouts/1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF/lean/check.sh
 ```
 
+## The left-end clusters (9 December 2026)
+
+This machine is one start of the table W of PR 93's engine. Run from this start, the engine's raw stretches (the only
+places a halt could hide) all fall in clusters at the far left end of its tape, the same as for start C: a raw stretch
+leaves a fixed scar `0 1 1101 1 0 1` under a block of n ones, and when the head returns to the scar it misses the
+halt by exactly one 0, in one of two ways fixed by n mod 3. Details, the perturbation test and the Lean lemmas:
+[1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF](../1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/README.md#the-left-end-clusters-9-december-2026).
+Observed, not proved.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
