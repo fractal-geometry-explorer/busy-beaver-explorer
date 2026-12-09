@@ -132,6 +132,18 @@
    "where": "<code>g++ -O2 -o tools/defectgas/clhit tools/defectgas/clhit.cpp && python3 tools/defectgas/census.py 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB 10000000000</code>"
   },
   {
+   "level": "kernel",
+   "title": "A halting seed made of the run's own defect words",
+   "text": "The 36-cell segment <code>010101010101001001010110101010101010</code> with the head in state B on cell 3 halts after 39 steps whatever the tape around it: the head crosses <code>00100</code>, turns at <code>11</code>, turns again inside the rewritten <code>00100</code> leaving <code>1100</code> behind it, bounces off the <code>11</code> and comes back moving left in state C onto the <code>1100</code>. Both words occur in the collision census.",
+   "where": "<code>halting_seed</code>, <code>lean/Seed.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Where the <code>1100</code> blocks go, in the first 10<sup>10</sup> steps",
+   "text": "Of 1,465,855 blocks <code>1100</code> that appeared, 197,377 outlived the collision that made them. Every one of them was left with the head on its left and was next reached by a head moving right (state A 102,028 times, state B 95,341 times), which is safe. None was left with the head on its right, which is the only way a leftward head could meet it.",
+   "where": "<code>tools/defectgas/fatepat.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Lean reduces it to one question: does the run ever reach the halting collision (a head moving left meeting <code>1100</code> in state C)? <b>Next step (9 December 2026).</b> Show that the block <code>1100</code> never stands in front of a head moving left: the run only makes <code>11100</code> in front of heads moving right, which turn it into <code>1110100</code>. That needs the composite blocks of the slow right end (<code>1110100</code>, <code>11101000</code>, <code>000100</code>) as particles, with their own collision table.",
@@ -239,7 +251,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (9 December 2026).</b> Show that the block <code>1100</code> never stands in front of a head moving left: the run only makes <code>11100</code> in front of heads moving right, which turn it into <code>1110100</code>. That needs the composite blocks of the slow right end (<code>1110100</code>, <code>11101000</code>, <code>000100</code>) as particles, with their own collision table.</p>"
+     "<p><b>Next step (9 December 2026).</b> The block <code>1100</code> is made often (1.47 million times in 10<sup>10</sup> steps) but always left with the head on its left, so the next head moving right repairs it. Lean proves a 36-cell halting seed in which a head turning back to the right leaves <code>1100</code> behind it and returns moving left (<code>lean/Seed.lean</code>). What is left is to show that such a turn never happens next to a <code>1100</code> in the run, or that when it does the head comes back in a harmless way.</p>"
     ]
    },
    {

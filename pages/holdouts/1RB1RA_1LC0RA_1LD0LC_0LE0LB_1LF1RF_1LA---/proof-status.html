@@ -198,6 +198,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/defectgas/fate000.cpp</code>, <code>tools/defectgas/routes.py</code></p>
       </div>
       <div class="card">
+        <h3>Merges in the first 10<sup>10</sup> steps, in both phases</h3>
+        <p>At every interior merge (a head moving left arriving next to <code>0011</code>) the real tape was saved and run again with the head in the other phase. Of the 13 that met the pair on a cell where one phase turns and leaves a <code>000</code>, only one was in the turning phase (step 102,826,933; the head came back in state D, safe). In the other 12, swapping the head into the turning phase on the same real tape leaves a <code>000</code> and then halts in 7 cases; in 4 the head goes more than 300 cells away first (unresolved) and in 1 no <code>000</code> is left. The other 37 merges leave no <code>000</code> in either phase. So the shapes beside merging pairs are not safe by themselves; the phase at the merge is what has kept the run safe.</p>
+        <p class="where"><code>tools/defectgas/merges.cpp</code>, <code>tools/defectgas/mergecf.py</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>

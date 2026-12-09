@@ -197,6 +197,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Of the blocks <code>000</code> that outlive the collision that made them, 76 had the head on the slow side; the next head, moving right, has a single phase and destroyed each of them (a proved collision rule). 1 was left behind a head that turned back at <code>0011</code>; the next head came moving left, once: formed at step 681,374,789 and reached at step 681,374,892 in state E. In synthetic runs the returning head is in the dangerous phase in none of 310 placements of one or two defects beyond the pair and in 15 of 489 placements of up to six random defects.</p>
         <p class="where"><code>tools/defectgas/fate000.cpp</code>, <code>tools/defectgas/routes.py</code></p>
       </div>
+      <div class="card">
+        <h3>Merges in the first 10<sup>10</sup> steps, in both phases</h3>
+        <p>At every interior merge (a head moving left arriving next to <code>0011</code>) the real tape was saved and run again with the head in the other phase. Of the 2 that met the pair on a cell where one phase turns and leaves a <code>000</code>, one was in the turning phase (step 681,374,780: the head came back to the <code>000</code> in state E, safe) and one was not; swapped into the turning phase, that one leaves a <code>000</code> and the head goes more than 300 cells away before returning, beyond the saved window. The other 7 merges leave no <code>000</code> in either phase. So the shapes beside merging pairs are not safe by themselves; the phase at the merge is what has kept the run safe.</p>
+        <p class="where"><code>tools/defectgas/merges.cpp</code>, <code>tools/defectgas/mergecf.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

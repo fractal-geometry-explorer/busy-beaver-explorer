@@ -85,6 +85,23 @@ dangerous phase in 15 of 489 placements of one to six random defects within 80 c
 **What is left.** A proof of non-halting has to control which arrangements of defects stand beside a merging pair
 when the head turns there; the run produced only 2 such merges in 10^10 steps.
 
+## Merging pairs: the neighbours do not protect, the phase does (9 December 2026, third pass)
+
+A *merge* is a head moving right that arrives next to the pair `1100` away from the blank end of the tape;
+it is the only way to make a `000` that the next head can meet in the dangerous phase (second pass). `tools/defectgas/merges.cpp`
+saves the real tape (300 cells each side) at every merge of the first 10^10 steps, and `tools/defectgas/mergecf.py` runs
+the machine from each saved tape once with the real phase and once with the other phase of the same travel rhythm.
+
+- There were 8 interior merges. Of the 4 that met the pair on a cell where one phase turns and leaves a `000`, two were in the turning phase (steps 57,803 and 186,771; both came back in state C, safe). In the other two, swapping the head into the turning phase on the same real tape **halts once** (step 2,194,823,990) and once goes more than 300 cells away first (unresolved). The other 4 merges leave no `000` in either phase.
+- So no closed set of neighbour shapes can be safe in both phases: the arrangements the run itself puts beside a merging pair
+  include ones that halt in the turning phase. What has kept the run safe is a link between the phase at the merge and the
+  shape beside it. A proof has to carry the phase along with the shapes.
+- Distance does not help either. In synthetic merges (`tools/defectgas/mergesynth.py` with 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA; the head crosses the
+  random defects first, as in the run) the returning head is in the dangerous phase in about 2 to 4 percent of placements
+  whether the nearest defect is 1 cell or 50 cells beyond the pair. The return phase follows mostly the distance to where the head turns
+  on its excursion (in the dangerous phase 21 of 30 times when that distance is 0 mod 4, 12 of 810 when it is 2 mod 4), not
+  exactly.
+
 ## Evidence and how to reproduce
 
 ```sh

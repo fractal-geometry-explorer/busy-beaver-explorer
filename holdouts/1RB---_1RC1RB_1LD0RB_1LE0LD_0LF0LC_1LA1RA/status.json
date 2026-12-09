@@ -138,6 +138,12 @@
    "where": "<code>tools/defectgas/fate000.cpp</code>, <code>tools/defectgas/routes.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "Merges in the first 10<sup>10</sup> steps, in both phases",
+   "text": "At every interior merge (a head moving left arriving next to <code>0011</code>) the real tape was saved and run again with the head in the other phase. Of the 2 that met the pair on a cell where one phase turns and leaves a <code>000</code>, one was in the turning phase (step 681,374,780: the head came back to the <code>000</code> in state E, safe) and one was not; swapped into the turning phase, that one leaves a <code>000</code> and the head goes more than 300 cells away before returning, beyond the saved window. The other 7 merges leave no <code>000</code> in either phase. So the shapes beside merging pairs are not safe by themselves; the phase at the merge is what has kept the run safe.",
+   "where": "<code>tools/defectgas/merges.cpp</code>, <code>tools/defectgas/mergecf.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Lean reduces it to one question: does the run ever reach the halting collision (a head moving left meeting <code>000</code> in state D)? <b>Next step (9 December 2026).</b> The question is now a phase question: show that a head moving left never reaches a <code>000</code> in state D (nor a <code>0000</code> in the other phase). A <code>000</code> is not one of the gas's own particles (the gas is single doubled cells and blocks of four): it appears when two defects merge, and the next head moving right normally destroys it. An invariant that ties the phase of the head (its state in the 4-step rhythm of the sweep) to the position of the merged pair would prove that it never halts; a counterexample to such an invariant would point at the halting run.",
@@ -246,7 +252,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Where it stands (9 December 2026).</b> A <code>000</code> can only reach the dangerous phase on one route: it is left behind a head moving left that turned back at the pair <code>0011</code>, and the next head returns to it after bouncing among the defects beyond. Lean proves a 40-cell halting seed of this kind made only of defects that occur in the run (<code>lean/Seed.lean</code>), so a proof of non-halting must control which arrangements of defects stand beside a merging pair. The run made this merge 1 time in 10<sup>10</sup> steps, and each time the returning head was in the safe phase.</p>"
+     "<p><b>Where it stands (9 December 2026).</b> A <code>000</code> can reach the dangerous phase only after a merge: a head moving left turns at the pair <code>0011</code> and comes back after bouncing among the defects beyond. In 10<sup>10</sup> steps there were 9 interior merges; the one in the turning phase came back safe; in the other phase the one comparable neighbourhood is unresolved within 300 cells. So a proof cannot rest on which shapes stand beside a merge; it has to tie the phase at the merge to those shapes. Lean proves a 40-cell halting seed made of the run's own defects (<code>lean/Seed.lean</code>).</p>"
     ]
    },
    {

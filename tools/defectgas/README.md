@@ -26,5 +26,10 @@ back, or halts.
 | `fate000.cpp` | follows every `1 000 1` block in the real run until it is destroyed or reached, and says which route it formed by (head on its slow side, or left behind a turn at a merging pair) and in which phase the next head arrived |
 | `routes.py` | the synthetic route-B experiment: a merging pair with random defects beyond it, run until the head comes back to the `000`, counting returns in the halting phase |
 | `genseed.py` | writes `lean/Seed.lean`: a 40-cell window made only of defects the run produces, proved by `rfl` to halt |
+| `fatepat.cpp` | like `fate000.cpp` for any pattern: every occurrence in the real run, which side the head left it on, and the state of the next head that reached it (`./fatepat MACHINE 1e10 1100`) |
+| `seedsearch.py` | halting seeds for 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB from random arrangements of the census words |
+| `merges.cpp` | saves the real tape (300 cells each side) at every merge: a head arriving next to the pair `0011` moving left (`1100` moving right for the mirror) |
+| `mergecf.py` | reruns each saved merge with the head in each phase of the travel rhythm and follows the `000` it leaves: halts, safe return, or unresolved |
+| `mergesynth.py` | synthetic merges with random defects at a chosen distance beyond the pair; the head crosses them first, as in the run |
 
 Words in `census.py` output are written left to right on the tape, whatever the direction of the head.
