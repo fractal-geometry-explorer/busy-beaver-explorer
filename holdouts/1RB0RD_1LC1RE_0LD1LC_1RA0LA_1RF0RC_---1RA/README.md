@@ -50,6 +50,17 @@ then simulates directly until it can learn the new layout. Seen so far: the hub 
 
 **The relayout is a shift** (thread "Decode the counter resets for #136 jumps", `/mnt/project-files/reset-decode-136/NOTES.md`). The left counter runs out every 2^m hub events and is refilled half a digit longer at the left end. When the right counter overflows, the hub moves left by s left-counter digits (s = 5, 1, 3, 2 so far); a perturbation test at the overflow of step 4.99·10^9 shows the left digits from s up pass through unchanged and only the low s digits are rebuilt into the new right side. Within an epoch every refill cycle is a multiple of 2^s events, so the overflow reads the event count only modulo 2^s.
 
+**Halting is a parity question at the right end** (thread "Find the clean reset table for #136", [`notes/defects.md`](notes/defects.md)).
+Read in the 4-cell template `111x`, the right counter carries only single-cell phase defects (378 of them in the 29
+logged relayouts to 5.33·10^34, no other kind), created by the hub relayouts and drifting 4 cells per overflow toward
+the right end, where they are absorbed as 7-cell end pieces. A halt (`B>1 0 0`) needs the overflow wave
+`A> 1 0 0 1` to reach the end with the wrong parity: as `A> 1001 1^m (0 1^6)^k 0^inf`, the distance m + 7k has
+been odd at all 18 overflows of a direct run to 2·10^10 steps (`c/wv.c`), and changing it by one cell gives ends
+that halt later. One-cell defects cannot change that parity, so the residue table of the relayout (the shift s,
+which reads L mod 2^s) decides when things happen but not whether the machine can halt. The end rule for all
+counts is found symbolically (`py/end_rule.py`); proving the defect crossing and that relayouts only make one-cell
+defects would give a nonhalting proof.
+
 ## Status
 
 Open.

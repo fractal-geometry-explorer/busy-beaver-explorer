@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "analysis",
+ "title": "A #136 counter machine can only halt through a parity slip at its right end",
+ "text": "1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA: the right counter is a 4-cell template with single-cell defects that drift to the right end. A halt needs the overflow wave to arrive with the wrong parity; the wave-to-end distance was odd at all 18 overflows to 2e10 steps, and one-cell defects cannot change it, so the relayout's residue table does not affect halting.",
+ "rests": "direct C simulation to 2e10 steps, 29 cjump_wide relayouts to 5.33e34, symtm symbolic end rule",
+ "machines": ["1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA"]
+}
