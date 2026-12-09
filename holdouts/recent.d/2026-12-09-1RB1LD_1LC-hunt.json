@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "Halt hunt on 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC: no halt in 3.17*10^15 steps",
+ "text": "The exact ray simulator of 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC, now with checkpoints, ran to 3.17*10^15 steps (29.8 million sweeps) without a halt and without a fourth turn on 1100, the only way a halt can start. The wall count grows with the sweeps, so the simulator slowed 20-fold and 10^17 steps would take weeks; the odds row moves from 'a halt hunt pays' to 'probably halts, out of reach'.",
+ "rests": "c/raysim_lr.cpp (trusted computation, resume checked against a straight run); random model (heuristic)",
+ "machines": [
+  "1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC"
+ ]
+}

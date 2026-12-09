@@ -80,4 +80,79 @@ theorem full_carry (f : Frame) (he : f.e ≠ 0) (hne : f.gs ≠ []) (hall : ∀ 
     · exact hA x hx
     · exact hl0 x hx
 
+theorem isPass_1_mod1 (q : Nat) (hq : q % 3 = 1) : isPass (1, q) = false := by
+  simp [isPass, hq]
+
+/-- The overflow is the one case the pass does not cover: every group passes except a leftmost `1.q`, `q ≡ 1`. -/
+theorem overflow_none (f : Frame) (a : List Grp) (q : Nat) (hgs : f.gs = a ++ [(1, q)]) (hq : q % 3 = 1)
+    (hall : ∀ x ∈ a, isPass x = true) : pass f = none := by
+  have ht : (a ++ [(1, q)]).takeWhile isPass = a := by
+    rw [List.takeWhile_append_of_pos hall]; simp [isPass_1_mod1 q hq]
+  have hd : (a ++ [(1, q)]).dropWhile isPass = [(1, q)] := by
+    rw [List.dropWhile_append_of_pos hall]; simp [isPass_1_mod1 q hq]
+  unfold pass
+  split
+  · rfl
+  · simp only [hgs, hd, turn]; simp
+
+/-- The step 1.3 -> 1.4: a full carry over `... (p.q) 1.3` ends with `2.s 1.4`, where `2.s` is the last group of
+`Rs (p, q)`: `s = p + 1` if `q ≡ 0`, else `s = p`.  So the slot under the new `1.4` is `2.5` or `2.6` when the
+second group is `5.q` (or `6.q` with `q ≢ 0`). -/
+theorem one_three_step (f : Frame) (he : f.e ≠ 0) (a : List Grp) (p q : Nat) (hgs : f.gs = a ++ [(p, q), (1, 3)])
+    (hall : ∀ x ∈ f.gs, isPass x = true) :
+    ∃ f' l, pass f = some f' ∧ f'.gs = l ++ [(2, if q % 3 = 0 then p + 1 else p), (1, 4)] := by
+  have ht := takeWhile_all f.gs hall
+  have hd := dropWhile_all f.gs hall
+  have hs : splitLast f.gs = some (a ++ [(p, q)], (1, 3)) := by
+    rw [hgs]
+    have : ∀ (b : List Grp) (x y : Grp), splitLast (b ++ [x, y]) = some (b ++ [x], y) := by
+      intro b x y
+      induction b with
+      | nil => rfl
+      | cons c b ih =>
+        cases b with
+        | nil => simp [splitLast]
+        | cons d b => simp only [List.cons_append] at ih ⊢; simp [splitLast, ih]
+    exact this a (p, q) (1, 3)
+  have hM : MRs (1, 3) 1 = [(1, 4)] := by simp [MRs]
+  have hR : ∃ r, Rs (p, q) = r ++ [(2, if q % 3 = 0 then p + 1 else p)] := by
+    unfold Rs; split <;> simp_all
+  obtain ⟨r, hr⟩ := hR
+  refine ⟨⟨(newEnd f.e ((a ++ [(p, q)]).flatMap Rs ++ MRs (1, 3) 1 ++ [])).1,
+    (newEnd f.e ((a ++ [(p, q)]).flatMap Rs ++ MRs (1, 3) 1 ++ [])).2⟩,
+    (if f.e = 1 then [] else [(2, f.e - 1)]) ++ (a.flatMap Rs ++ r), ?_, ?_⟩
+  · simp only [pass, he, ite_false, ht, hd, hs]; rfl
+  · simp only [newEnd, hM, List.flatMap_append, hr, List.flatMap_cons, List.flatMap_nil, List.append_nil]
+    split <;> simp
+
+set_option linter.deprecated false in
+/-- A carry that stops at a turning group `t` leaves every group farther than `t` unchanged: the groups `r` beyond
+`t` are a suffix of the new tape.  (Groups nearer than `t` are rewritten by `Rs`/`MRs`, and `t` by the turn.) -/
+theorem pass_keeps_far (f f' : Frame) (t : Grp) (r : List Grp) (hd : f.gs.dropWhile isPass = t :: r)
+    (h : pass f = some f') : ∃ l, f'.gs = l ++ r := by
+  unfold pass at h
+  split at h
+  · simp at h
+  · rw [hd] at h
+    obtain ⟨p, q⟩ := t
+    simp only [turn] at h
+    by_cases hE : 2 ≤ p ∧ q = 1
+    · rw [if_pos hE] at h
+      simp only at h
+      split at h
+      · simp only [Option.some.injEq] at h; subst h; exact ⟨[(p + 1, mEnd f.e)], rfl⟩
+      · rename_i a g _
+        simp only [Option.some.injEq] at h; subst h
+        simp only [newEnd]; split
+        · exact ⟨_, rfl⟩
+        · exact ⟨(2, f.e - 1) :: (a.flatMap Rs ++ MRs g (p + 1)), by simp⟩
+    · rw [if_neg hE] at h
+      by_cases hC : 2 ≤ p ∧ 4 ≤ q ∧ q % 3 = 1
+      · rw [if_pos hC] at h
+        simp only [Option.some.injEq] at h; subst h
+        simp only [newEnd]; split
+        · exact ⟨(f.gs.takeWhile isPass).flatMap Rs ++ (List.replicate ((q - 4) / 3) (2, 1) ++ [(p + 1, 3)]), by simp⟩
+        · exact ⟨(2, f.e - 1) :: ((f.gs.takeWhile isPass).flatMap Rs ++ (List.replicate ((q - 4) / 3) (2, 1) ++ [(p + 1, 3)])), by simp⟩
+      · rw [if_neg hC] at h; simp at h
+
 end H89727

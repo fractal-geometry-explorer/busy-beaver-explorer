@@ -12,19 +12,19 @@
  ],
  "asof": "Status as of 9 December 2026.",
  "verdict": [
-  "<b>Open.</b> Decoded on 9 December 2026: the head is a ray bouncing among walls (two equal neighbouring cells) in alternating tape; each wall lets it through or turns it back according to the ray's phase. The walls form a counter whose low levels are exactly periodic (2, 8, 32 sweeps) and whose high part is chaotic. A halt needs a zero run 000 met in the wrong phase, which can only follow a turn on 1100; the random model expects about 0.05 halts per doubling of the sweep count, so a halt is plausible but far."
+  "<b>Open.</b> Decoded on 9 December 2026: the head is a ray bouncing among walls (two equal neighbouring cells) in alternating tape; each wall lets it through or turns it back according to the ray's phase. The walls form a counter whose low levels are exactly periodic (2, 8, 32 sweeps) and whose high part is chaotic. A halt needs a zero run 000 met in the wrong phase, which can only follow a turn on 1100; the random model expects about 0.05 halts per doubling of the sweep count, so a halt is plausible but far. A hunt on 9 December reached 3.17&middot;10<sup>15</sup> steps with no halt and no new turn on 1100; the wall count grows with the sweeps, so going further costs weeks of compute."
  ],
  "halting_odds": {
   "asof": "9 December 2026",
   "log10_p_ever": 0,
-  "p_ever": "about 1 in the model (about 0.05 per doubling of the sweep count; the sum diverges)",
-  "p_hunt": "about 0.2 for 100 times the compute of the 10^15-step run (c/raysim.cpp to about 10^17 steps)",
-  "outlook": "probably-halts-reachable",
-  "route": "hunt",
+  "p_ever": "about 1 in the model if turns on 1100 keep coming (at most about 0.04 halts per doubling of the sweep count); less if their rate falls (none in the last 8 doublings)",
+  "p_hunt": "about 0.1 for 100 times the compute of the 3.17*10^15-step run (weeks of one core: the simulator slows as the walls multiply)",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
   "target": "word",
-  "model": "A halt is a rightward ray reading 0001 with E on the first 0 (or 00001 with C). Such a run ahead of the ray only arises when the ray turns back on 1100; the returning ray reads that cell in E (halt) instead of C when the leftward ray between crossed 1-runs. Turns on 1100 come about 0.15 per doubling of the sweep count (3 so far); for ordinary turns the return is in E 35% of the time; so about 0.05 halts per doubling of the sweeps (a factor 4 in steps). Median halt some 14 doublings past the run so far, near 10^22 steps.",
+  "model": "A halt is a rightward ray reading 0001 with E on the first 0 (or 00001 with C). Such a run ahead of the ray only arises when the ray turns back on 1100; the returning ray reads that cell in E (halt) instead of C when the leftward ray between crossed 1-runs. Turns on 1100 came 3 times, all by sweep 96,715, none in the next 8 doublings of the sweep count to 3.17*10^15 steps (rate at most about 0.12 per doubling); for ordinary turns the return is in E 35% of the time; so at most about 0.04 halts per doubling of the sweeps (a factor 4 in steps). Median halt some 14 doublings past the run so far, near 10^22 steps.",
   "proof": "A non-halting proof would have to show that turns on 1100 always come back in the safe phase; in the pure retrace case they do (proved by hand in the README's argument, not in Lean), but local configurations with 1-runs in between halt, so it depends on the chaotic high part.",
-  "basis": "Claims 'The ray rules' (Lean), 'Halting needs a 000 met in phase E' (Lean), 'Near misses' and 'The random model' (c/raysim.cpp to 10^15 steps, stats mode to 10^12).",
+  "basis": "Claims 'The ray rules' (Lean), 'Halting needs a 000 met in phase E' (Lean), 'Near misses' and 'The random model' (c/raysim.cpp to 10^15 steps, stats mode to 10^12). Hunt of 9 December (tools/longrun job 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC-hunt-1e17, c/raysim_lr.cpp): no halt and no new turn on 1100 to 3,173,163,230,999,250 steps (29,830,411 sweeps); stopped there because the rate had fallen to about 5*10^12 steps a minute (10^17 would take weeks).",
   "confidence": "low"
  },
  "claims": [
@@ -78,9 +78,9 @@
   },
   {
    "level": "trusted",
-   "title": "The ray simulator, and no halt in 10<sup>15</sup> steps",
-   "text": "<code>c/raysim.cpp</code> runs the ray picture exactly: flights in O(log n) (Fenwick tree of complements, set of wall positions), the steps at walls one by one, every halting transition checked. It agrees with direct simulation on all 16,387 sweep snapshots of the first 10<sup>9</sup> steps (byte-identical). It ran 10<sup>14</sup> steps in 170 s (5,285,579 sweeps) and 10<sup>15</sup> steps without a halt.",
-   "where": "<code>py/check_raysim.py</code>; <code>g++ -O2 -o raysim c/raysim.cpp && ./raysim 1000000000000000 0 sweeps</code>"
+   "title": "The ray simulator, and no halt in 3.17&middot;10<sup>15</sup> steps",
+   "text": "<code>c/raysim.cpp</code> runs the ray picture exactly: flights in O(log n) (Fenwick tree of complements, set of wall positions), the steps at walls one by one, every halting transition checked. It agrees with direct simulation on all 16,387 sweep snapshots of the first 10<sup>9</sup> steps (byte-identical). It ran 10<sup>14</sup> steps in 170 s (5,285,579 sweeps) and 10<sup>15</sup> steps without a halt. The checkpointed version <code>c/raysim_lr.cpp</code> (same model; resuming from a checkpoint reproduces a straight 10<sup>12</sup>-step run exactly) ran on 9 December to 3,173,163,230,999,250 steps (29,830,411 sweeps, tape from -59,660,822 to 308,374, 107,872 walls) without a halt.",
+   "where": "<code>py/check_raysim.py</code>; <code>g++ -O2 -o raysim c/raysim.cpp && ./raysim 1000000000000000 0 sweeps</code>; long run: job <code>1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC-hunt-1e17</code> (tools/longrun), <code>c/raysim_lr.cpp</code>, <code>py/raysim_lr_verify.py</code>"
   },
   {
    "level": "trusted",
@@ -91,13 +91,13 @@
   {
    "level": "trusted",
    "title": "Near misses",
-   "text": "A zero run 000 stood ahead of a rightward ray in only 3 episodes in 2.5&middot;10<sup>14</sup> steps (sweeps 30, 107, 96,715), each right after the ray turned back on <code>1100</code>, and each time the returning ray read it in the safe phase C. A has never read a 0 inside the tape after the first sweeps.",
+   "text": "A zero run 000 stood ahead of a rightward ray in only 3 episodes in 3.17&middot;10<sup>15</sup> steps (sweeps 30, 107, 96,715; none in the 29.7 million sweeps since), each right after the ray turned back on <code>1100</code>, and each time the returning ray read it in the safe phase C. A has never read a 0 inside the tape after the first sweeps.",
    "where": "<code>c/raysim.cpp</code> (the near-miss and turn counters, printed on stderr)"
   },
   {
    "level": "heuristic",
    "title": "The random model",
-   "text": "If the leftward ray met no 1-run between the turn on <code>1100</code> and its next turn, the returning ray retraces the first one's phases and is safe (the three episodes); otherwise the phase can come back as E and the machine halts (a brute-force search over small wall clusters finds such contexts). For ordinary turns of C on a 1, the next rightward ray reaches the cell in E 35% of the time (10<sup>12</sup> steps). Turns on <code>1100</code> come about 0.15 per doubling of the sweep count, so about 0.05 halts per doubling: the expected number diverges, but the median halt is near 10<sup>22</sup> steps; a hunt to 10<sup>17</sup> steps has a chance of about 0.2.",
+   "text": "If the leftward ray met no 1-run between the turn on <code>1100</code> and its next turn, the returning ray retraces the first one's phases and is safe (the three episodes); otherwise the phase can come back as E and the machine halts (a brute-force search over small wall clusters finds such contexts). For ordinary turns of C on a 1, the next rightward ray reaches the cell in E 35% of the time (10<sup>12</sup> steps). Turns on <code>1100</code> came 3 times in the first 17 doublings of the sweep count and not at all in the next 8 (to sweep 29.8 million), so their rate is at most about 0.12 per doubling and may be falling; that gives at most about 0.04 halts per doubling. The expected number still diverges if the rate holds, but the run to 3.17&middot;10<sup>15</sup> steps showed the hunt gets expensive: the wall count grows with the sweeps (107,872 walls at the end) and the simulator slowed from 10<sup>14</sup> steps a minute to about 5&middot;10<sup>12</sup>.",
    "where": "README, section Halting; <code>raysim STEPS 0 stats</code>"
   },
   {
@@ -221,7 +221,7 @@
    }
   ]
  },
- "summary": "Decoded: the head is a ray among walls (pairs of equal cells) in alternating tape; the low levels of the resulting counter repeat every 2, 8 and 32 sweeps, the high part is chaotic. A halt needs a turn on 1100 that comes back in the wrong phase; random model about 0.05 per doubling of the sweeps. No halt in 10^15 steps.",
+ "summary": "Decoded: the head is a ray among walls (pairs of equal cells) in alternating tape; the low levels of the resulting counter repeat every 2, 8 and 32 sweeps, the high part is chaotic. A halt needs a turn on 1100 that comes back in the wrong phase; random model about 0.05 per doubling of the sweeps. No halt in 3.17*10^15 steps; the hunt slows as the walls multiply.",
  "family": "a ray among mirror walls: a counter with periodic low levels and a chaotic high part",
  "decision": "open"
 }

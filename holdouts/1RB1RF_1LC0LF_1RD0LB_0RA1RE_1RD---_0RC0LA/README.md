@@ -248,17 +248,28 @@ An overflow is a carry that runs through every group up to the leftmost group `1
   a window of the K farthest groups evolves exactly, as long as the end step does not reach it, with any passing
   group as its outside neighbour. Starting from 109 windows sampled at excursion ends, the closure has 116 states
   (K = 4) and 5,161 states (K = 6). No state gets stuck, and every overflow it reaches has slot 2.5 or 2.6.
-- **Lean (`lean/Slot.lean`, kernel):** the pass writes only groups 2.q, P.q (the merged turning group) and
-  (p+1).3 (`Rs_fst`, `MRs_fst`, `turnC_fst`; for example `core_never_42`). A pass over a tape whose groups all pass
-  rewrites the whole tape into groups 2.q and one leftmost 1.q (`full_carry`).
-- **The condition is not about the slot alone.** A tape whose body holds groups that the run never shows (4.2, 3.2)
-  halts with slot 2.6: 2.6 4.3 4.2 W1 4.3 W2 4.2 W5 2.6 W11 4.2 W20 2.3 W42 3.5 W258 3.2 W343, then 1.4, halts after
-  23,271 steps on the plain machine. Such groups do appear briefly after an excursion, but in every sampled run
-  they were gone by the next overflow.
+- **Lean (`lean/Slot.lean`, kernel):**
+  - The pass writes only groups 2.q, P.q (the merged turning group) and (p+1).3 (`Rs_fst`, `MRs_fst`, `turnC_fst`; for example `core_never_42`).
+  - A pass over a tape whose groups all pass rewrites the whole tape into groups 2.q and one leftmost 1.q (`full_carry`).
+  - The pass is undefined exactly at an overflow (`overflow_none`).
+  - A full carry over `… p.q 1.3` ends with `2.s 1.4`, where s = p + 1 if q ≡ 0 (mod 3) and s = p otherwise (`one_three_step`). This is the 1.3 → 1.4 step that fixes the next slot.
+  - A carry that stops at a turning group leaves every farther group unchanged (`pass_keeps_far`).
+- **The condition is about the deep body too.** Halting tapes with slot 2.6 exist:
+  - One uses groups the run never shows: 2.6 4.3 4.2 W1 4.3 W2 4.2 W5 2.6 W11 4.2 W20 2.3 W42 3.5 W258 3.2 W343, then 1.4. It halts after 23,271 steps.
+  - Others put 3.3 or 3.6 deep in the body, for example 2.6 4.3 W1 2.3 2.3 3.3 W4 3.6 W6 …. Seven such tapes halt after 39,255 to 41,685 steps.
+  - All of these were checked on the plain machine.
+- **The run never puts those groups deep in the body.** At 6 or more groups from the far end, the run to 3·10^9 steps shows only D = {2.1, 2.2, 2.3, 2.5, 3.4, 3.5, 3.7, 4.3}. 3.3, 3.6, 2.4 and 2.6 occur only in the left part.
+- **Simulated: why D stays deep.**
+  - D is closed under the proved pass acting inside the body: 12 rules, all outputs in D.
+  - Near end: in every sampled excursion, the 3 nearest groups settle into D within 9 passes after the excursion ends. The sample covers every old near end of 3 passing D groups with old Y up to (01)^3, 2 random far parts each, 1,000 excursions. Groups outside D left during those passes are rewritten by an ordinary carry before the next overflow (69 tracked, none reached first by an overflow).
+  - From the settled states, a closure of the 3 or 4 nearest groups plus Y (any carry beyond the window) pushes only groups of D into the body. It has 99 and 256 states.
+  - Seeding that closure with every D window and any Y does push 3.3, 2.4 and 3.6, so the invariant depends on Y.
+- **Simulated: every excursion start with a deep body in D**, for the 4 left forms × all 125 three-group body prefixes. The far 4 groups settle by pass 15 and do not depend on the tail. They give 18 far windows, and the far-window closure from those has 78 states, all with slot 2.5 or 2.6.
 
-Conjecture: from the real start, the machine halts iff some overflow has a slot other than 2.5 or 2.6. A proof needs
-three more steps: the excursion ends exactly (not sampled), the end step reaching the far window of a short
-counter, and the claim that groups outside the run's alphabet never survive to an overflow.
+Conjecture: from the real start, the machine halts iff some overflow has a slot other than 2.5 or 2.6, and it never does, because the deep body stays in D. A proof still needs three things:
+- the excursion start and settling done exactly instead of sampled;
+- the near-end step proved in Lean, not simulated;
+- the excursion moves themselves (the token closure of the old tape).
 
 ## Does it halt?
 
@@ -295,8 +306,9 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `py/group_macro.py`: the macro simulator (proved pass plus simulated end moves and overflows), checked against the run.
 - `py/old_tape_screen.py`: the layers of the old tape during excursions (front words, frozen fronts), in the
   macro model.
-- `lean/Slot.lean`: what the pass writes (`Rs_fst`, `MRs_fst`, `turnC_fst`) and the full carry (`full_carry`).
+- `lean/Slot.lean`: what the pass writes (`Rs_fst`, `MRs_fst`, `turnC_fst`), the full carry (`full_carry`), the overflow (`overflow_none`), the 1.3 → 1.4 step (`one_three_step`), farther groups kept (`pass_keeps_far`).
 - `py/slot_farwin.py` (seeds `py/slot_farwin_seeds.txt`), `py/slot_chainrun.py`: the slot under the leftmost 1.4.
+- `py/slot_nearwin.py` (seeds `py/slot_nearwin_seeds.txt`), `py/slot_deepclose.py`: the deep body stays in D.
 - `py/shape_screen.py`: the shape screen (random counter words, and tapes of the run with runs and digits
   scrambled), run with `tools/c/batchrun.c`.
 
@@ -326,6 +338,7 @@ python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/group_pass.py 3e8
 python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/group_pass.py 2e9 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC D
 python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/group_macro.py 874000000 1200000000 7000
 (cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 slot_farwin.py 6 slot_farwin_seeds.txt)   # 1 minute
+(cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 slot_deepclose.py && python3 slot_nearwin.py 4 slot_nearwin_seeds.txt)
 python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/slot_chainrun.py 2 24 30000   # 30 minutes
 ./tmrun 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA 1600000000 every 400000000 > every.txt && python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/regions.py every.txt
 ```
