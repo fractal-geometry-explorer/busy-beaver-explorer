@@ -13,7 +13,11 @@ bbchallenge id 19442.
 
 ## Status
 
-**Open.** A bouncer: the block at the left end grows by one word every two sweeps, and a chaotic, never-repeating wall in the middle eats the previous block (m = 1461 down to 1455 in 2·10^10 steps).
+**Open; decoded (9 December 2026).** A bouncer whose "chaotic wall" is a **binary counter in Manchester code**: one
+sweep of the head is one count (four sweeps carry one digit), proved in Lean for every block length and every carry
+length (`lean/Counter.lean`, `counter_step`). The old block that the wall "eats" is the counter's run of zero digits;
+it shrinks by one word each time the counter doubles. A halt can only come from the rare *top events*, when a carry
+runs off the counter's last digit; the next one in the real run comes after about 10^893 steps.
 
 ## What it does
 
@@ -35,11 +39,84 @@ behind the wall, and a new growing block started. So the machine is a bouncer wh
 block; when `(011111)^m` is gone (at this pace, after an enormous time) the wall will meet the fixed tail. The
 wall's dynamics looks chaotic and nothing is known about where it leads.
 
+(The paragraph above is the first look of 5 December; the decode below replaces its last sentence.)
+
+## Decode (9 December 2026): a Manchester binary counter
+
+**Representation.** Cut the tape into 3-cell units `P = 111` and `Q = 110`. At every return of the head to the left
+end (state F on the blank cell at the left end of the visited tape) the visited tape is a word over `P` and `Q`
+(checked at every such moment of the first 2·10^10 steps), and it reads
+
+    F>0  Q (PQ)^n  λ  D  T
+
+* `Q (PQ)^n` is the growing block (the `(110111)^n` above);
+* `λ` is a low part of two or three units, one of `QQ`, `PPQ`, `QP`, `PPP`, which cycle in four sweeps;
+* `D` are the digits of a binary counter, least significant first, in **Manchester code**: digit 1 is `QP = 110111`,
+  digit 0 is `PQ = 111110` (the same word as the block, shifted by one unit). The "old block" `(011111)^m` of the first
+  look is a run of `m` zero digits of `D`: it gets one word shorter each time the counter's value doubles (1461 to 1455
+  is six doublings between 7·10^7 and 1.9·10^10 steps), and the "wall that never repeats" is the counter's value;
+* `T` is the *top*, a short word that is not Manchester (`1100 (PQ)^7 11100` and then `111` in the current phase).
+
+**Rules** (`lean/Counter.lean`, proved by the kernel for every `n`, every `k` and every tape `R` beyond):
+
+| rule | before (after the head `F>0`) | after | steps |
+|---|---|---|---|
+| S0 (`s0`) | `Q (PQ)^n QQ R` | `Q (PQ)^n PPQ R` | 16n + 21 |
+| S1 (`s1`) | `Q (PQ)^n PPQ R` | `Q (PQ)^(n+1) QP R` | 16n + 41 |
+| S2 (`s2`) | `Q (PQ)^n QP R` | `Q (PQ)^n PPP R` | 16n + 21 |
+| S3 (`s3`) | `Q (PQ)^n PPP (QP)^k PQ R` | `Q (PQ)^(n+1) QQ (PQ)^k QP R` | 16n + 61 + 16k |
+
+Chained, `counter_step`: from `F>0 Q (PQ)^n QQ enc(d)` with `d` = `k` ones, a zero, then anything, four sweeps and
+64n + 176 + 16k steps lead to `F>0 Q (PQ)^(n+2) QQ enc(d + 1)`: the counter goes up by one and the block grows by two
+words. How the machine does it: the right pass (states B, C) reads the tape in 2-cell pairs, `11 -> 10` and
+`10 -> 00` (it crosses the block and the digits 1 as words `111011`, 10 steps each), and turns at the first pair that
+starts with a 0, which is the first digit 0; the left pass (F on a 1, then D, E) rewrites every `100010` as `111110`,
+6 steps a word. The two passes are three cells out of phase over the carried digits, which turns each of them from 1
+into 0; over the block the phases agree and it is rebuilt one unit further left.
+
+**Checked against the run** (`c/counter.c`): from sweep 2,958 (6.94·10^7 steps) to sweep 73,541 (2·10^10 steps), all
+70,584 returns to the left end follow S0-S3 exactly, block, low part, counter value and the rest of the tape, with the
+counter going from 0 to 17,646 and `n` from 0 to 35,291.
+
+**Phases: what happens at the top.** The rules need a digit 0 somewhere in `D`. When all digits are 1 the carry runs
+into the top `T` (a *top event*). Two kinds were seen: either the top absorbs the carry and the visited tape grows by 3
+to 6 cells on the right (sweeps 908 of the run, and every 128 sweeps in phase 1 a carry into the top of its 5-digit
+counter), or the sweep turns into a long inner bouncer over the whole growing block (3.5·10^7 steps at sweep 2,956)
+that **rebuilds the growing block into zero digits** of a new, much wider counter (the "wall jumped to the left end"
+of the first look). The run so far:
+
+* sweeps 1-13: a small counter at the right end of the tape; at sweep 13 it fills up and is rebuilt;
+* phase 1, sweeps 14-2,956: a counter of about 5 Manchester digits under a top of several units; 22 carries into the
+  top (the one at sweep 908 extends the tape), then at sweep 2,956 the rebuild;
+* phase 2, from sweep 2,957 (6.94·10^7 steps): tape `F>0 (PQ)^1471 1100 (PQ)^7 11100 111`, the counter has 1,471 zero
+  digits under the top. It is still counting.
+
+The same tape with 1471 replaced by a small `m` (`m` = 0, 1, 2, run directly with `c/phase.c`) behaves the same way with all times scaled by 2^m: a carry into the top at sweep 3,069·2^m, the rebuild at
+sweep 11,261·2^m (10^9 steps for m = 0), after which a phase-3 tape `(PQ)^N S (PQ)^(7 or 8) 1100 1^12` starts with
+`N` = 5,630·2^m and a short word `S` (`111000`, `110001`, `11001011` for m = 0, 1, 2). Extrapolated to m = 1471:
+the next top event of the real run is at sweep about 10^446.3, that is about 10^893.5 steps, the rebuild at about
+10^894.6 steps, and phase 3's counter has about 10^446.6 digits. So the phases grow like a tower of 2s.
+
+**Halting condition.** The only undefined transition is A on a 1. A is entered only from B on a 1 (`0LA`), and B on a
+1 after A has just written a 1 to its left halts; tracing back, **the machine halts exactly when F reads a 0 with
+`11` to its left** (`F0: 1LB`, `B1: 0LA`, `A1`: halt). In the counter regime this never happens: every sweep is
+one of S0-S3 (kernel) and ends in the same form. So a halt can only come from a top event. About 45 top events have
+been seen (the run's phases 0 and 1, and the phase-2 and phase-3 analogues above), none halts, and in the real run
+the next one is after about 10^893 steps.
+
+**What is open.** A rule for the top events (how a carry into `T` rewrites it, and the rebuild as a function of `n`
+and `T`), which would give a `halts_iff` (halts iff some top event produces `11 F>0`) and the tower map of phases;
+and a reason why no top event halts.
+
 ## Results
 
 - `py/view.py` (with `c/blocks.c`, `c/gaps.c`) prints the views of the run quoted above; `python3 py/view.py 2e10 4000` is the block view at the left end.
 - Lean (`lean/Blank.lean`): no halt in 10^7 steps; C (`tools/c/triage.c`): none in 10^9.
-- No macro rule is proved yet. Next step: a description of the wall (it may be a counter in some encoding) and of how it eats the old block.
+- Lean (`lean/Counter.lean`, kernel only): the four sweep rules `s0`-`s3` and the counter step `counter_step` (see
+  the decode). `bash lean/check.sh` prints ALL CHECKED.
+- C (`c/counter.c`): every return to the left end from sweep 2,958 to 73,541 (2·10^10 steps) follows the rules:
+  `gcc -O2 -o counter c/counter.c && ./counter 20000000000 2958`.
+- Next step: the rule of the top events (carry into the top word, and the rebuild of the block into zero digits).
 
 ## First look
 

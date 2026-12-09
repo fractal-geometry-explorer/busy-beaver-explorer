@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The chaotic wall of 1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD is a binary counter",
+ "text": "Decoded: the tape is made of units 111 and 110, and the never-repeating wall is a binary counter in Manchester code (digit 1 = 110111, 0 = 111110) that goes up by one every four sweeps; the old block it seemed to eat is its run of zero digits. Lean proves the four sweep rules and the counter step for every block length and carry length (Counter.lean, kernel only), and the run follows them exactly to 2*10^10 steps. A halt can only come when the counter overflows into its irregular top; about 45 such events were seen without a halt, and the next one of the real run is about 10^893 steps away.",
+ "rests": "Lean kernel (lean/Counter.lean); C runs (c/counter.c, c/phase.c)",
+ "machines": [
+  "1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD"
+ ]
+}
