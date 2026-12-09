@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is the alternating pattern <code>0101...</code> broken by a few domain walls (two equal neighbours, <code>00</code> or <code>11</code>). E and A flip whole domains as they cross them (proved in Lean). In samples to 3&middot;10<sup>8</sup> steps the number of walls stays between 12 and 14 while the tape grows to 48,000 cells. How walls move, appear and annihilate is not worked out, so halting (D reading a 1) is not ruled out.</p>
+      <p><b>The question is open, but the machine is decoded.</b> At each visit of F to the left end the tape is <code>0 1 (10)^a0 s1 (10)^a1 ... sn (10)^an</code>, where each <code>s_i</code> is one extra cell, a domain wall: <code>0</code> (a wall <code>00</code>, bit 1) or <code>1</code> (a wall <code>11</code>, bit 0). Each visit adds one to this binary number, grows the left end by two cells and shrinks by one the gap behind the digit that goes from 0 to 1 (proved in Lean for every list of walls). Walls that meet annihilate or form a <code>000</code> pair, which later adds a new lowest digit. The machine halts exactly when three walls <code>00</code> meet with no gaps (<code>A&gt; 0 0 0 1</code>); in the word model that needs a gap of exactly 1 at the moment a <code>000</code> pair forms. The model, exact against the machine to 3&middot;10<sup>8</sup> steps, runs to 6.27&middot;10<sup>1199</sup> steps (10<sup>600</sup> visits) without it.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -130,6 +130,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>E&gt; (01)^n &rarr; (10)^n E&gt;</code> and <code>A&gt; (10)^n &rarr; (01)^n A&gt;</code>, for every n.</p>
         <p class="where"><code>e_cross</code>, <code>a_cross</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The visit rule: a binary counter of walls</h3>
+        <p>For every <code>a0</code>, every list of gaps <code>m_i + 1</code>, every <code>c</code> and every rest <code>R</code>: <code>F&gt; 0 1 (10)^a0 [0] (10)^(m1+1) ... [0] (10)^(mk+1) [1] (10)^(c+1) R</code> reaches <code>F&gt; 0 1 (10)^(a0+2) [1] (10)^(m1+1) ... [1] (10)^(mk+1) [0] (10)^c R</code> in <code>6 (a0 + (m1+1) + ... + (mk+1)) + 16</code> steps. Here <code>[0]</code>, <code>[1]</code> are single cells, domain walls <code>00</code> and <code>11</code> in the <code>10</code> background: the walls count in binary, least significant digit on the left. Proved by induction over the list of walls passed (right sweep <code>pass</code>, left sweep <code>el_pair</code>, <code>el_ones</code>).</p>
+        <p class="where"><code>visit</code>, <code>round</code>, <code>lean/Macro.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Annihilation</h3>
+        <p>When the carry reaches a wall <code>00</code> directly followed by a wall <code>11</code> (<code>[0] [1]</code>, no gap), both disappear and the gaps on their two sides merge, in the same number of steps as a counting visit.</p>
+        <p class="where"><code>visit_annihilate</code>, <code>turn_annihilate</code>, <code>lean/Macro.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -162,6 +172,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
+        <h3>The whole word model is exact to 3&middot;10<sup>8</sup> steps</h3>
+        <p>The visit rules, with three more for the rare events (a <code>000</code> pair <code>a [0] 0 [0] b</code> becomes <code>(a-1) [1] 2 [0] b</code> and switches the return to D-mode, or vanishes into <code>a+b</code> when met in D-mode; overflow at the right end appends <code>[1] 1</code>; a D-mode return adds a new lowest digit, <code>a0 &rarr; 0 [0] (a0+1)</code>) and the step counts (<code>6S+16</code>, <code>+19</code>, <code>+3</code>, <code>+7</code>), reproduce the direct simulation at every one of the 23,920 visits up to 3&middot;10<sup>8</sup> steps: same word, same step. The rare rules are checked on the events that occur there (31, 1 and 49 of them), not proved for all gaps.</p>
+        <p class="where"><code>c/word.c</code> (direct), <code>c/wsim.c</code> (rules)</p>
+      </div>
+      <div class="card">
+        <h3>Where a halt comes from</h3>
+        <p>D is entered only from C on a 0, and C from B on a 0 (moving right) or from F (moving left, when D reads the 0 that F just wrote). So the machine halts exactly when the right sweep meets <code>A&gt; 0 0 0 1</code>: four 0s then a 1, i.e. three walls <code>00</code> with no gaps, <code>[0] 0 [0] 0 [0]</code>. In the word model this needs the precursor <code>[1] 1 [0] 0 [0]</code>: a <code>000</code> pair forming while the gap in front of it is exactly 1.</p>
+        <p class="where">reading of the table; <code>py/accel.py</code> checks the precursor at every pair formation</p>
+      </div>
+      <div class="card">
+        <h3>Model run to 6.27&middot;10<sup>1199</sup> steps</h3>
+        <p>An event-driven accelerator of the word model (pure counting stretches in closed form, with big integers) agrees with <code>wsim</code> at 10<sup>3</sup>, 10<sup>6</sup>, 10<sup>8</sup> and 10<sup>10</sup> visits (6.68&middot;10<sup>19</sup> steps), word and step count. It ran to 10<sup>600</sup> visits, 6.27&middot;10<sup>1199</sup> steps: no precursor and no pattern outside the rule table. About 16,500 <code>000</code> pairs formed (27 per decade of visits), 1,990 walls at the end; the smallest gap in front of a forming pair was 17 (visit 337). This is a run of the model; its faithfulness beyond 3&middot;10<sup>8</sup> steps rests on the rare rules holding for all gaps.</p>
+        <p class="where"><code>python3 py/accel.py run 600</code> (25 minutes), <code>check</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -176,15 +201,20 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>A dozen walls</h3>
-        <p>At every 300th visit of F to the left end, from step 2.45&middot;10<sup>8</sup> to 3&middot;10<sup>8</sup>, the tape (41,000 to 48,000 cells) has 12 to 14 places where two neighbouring cells are equal.</p>
+        <p>At every 300th visit of F to the left end, from step 2.45&middot;10<sup>8</sup> to 3&middot;10<sup>8</sup>, the tape (41,000 to 48,000 cells) has 12 to 14 places where two neighbouring cells are equal. The decode explains it: the walls are the digits of a binary counter, so their number grows like the logarithm of the time (10 at 10<sup>4</sup> visits, 29 at 10<sup>10</sup>, 493 at 10<sup>150</sup>).</p>
         <p class="where"><code>tmrun M 300000000 at F L</code></p>
+      </div>
+      <div class="card">
+        <h3>Odds: about 10<sup>-4</sup></h3>
+        <p>Per forming <code>000</code> pair the chance of a halt is the chance that the gap in front is exactly 1. For young walls that gap is of the order of the visit count; old walls at the top of the counter keep gaps frozen from the early run (29,573 at visit 10<sup>37</sup>; the smallest pending one at 10<sup>150</sup> visits is about 467,000). Summing 2/gap over the pairs formed after 10<sup>10</sup> visits gives 7&middot;10<sup>-5</sup>.</p>
+        <p class="where"><code>py/accel.py run 150</code> (TF lines)</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The machine halts only when D reads a 1. D is entered from C on a 0 (writing 1, moving right), next to a wall. A halt needs a wall shape or a pair of walls closer than any seen. The walls' dynamics is not known. CTL (windows of 2 to 5 cells) and NGramCPS (widths 2 to 8, history, LRU) fail. <b>Next step (5 December 2026).</b> Write the wall dynamics as a rule: there are only about 13 walls, so record each wall's shape and position at every turn and fit how a sweep moves, creates and annihilates them, using DeepMind's transducer acceleration of this machine as the sweep. The random-tape screen sees a strong order effect (Markov block resamples halt 1 of 50 times, i.i.d. ones always), so some pair of walls never appears next to each other in the run, and that pair is the candidate invariant against D reading a 1. 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC, also open here, has the same table (<code>holdouts/related.json</code>).</p>
+        <p>Not known. The machine is decoded (a binary counter of domain walls, see the claims above). It halts exactly when the right sweep meets three walls <code>00</code> with no gaps between them (<code>A&gt; 0 0 0 1</code>), which in the word model needs a <code>000</code> pair to form at a moment when the gap in front of it is exactly 1. None in the model run to 6.27&middot;10<sup>1199</sup> steps. <b>Next step (9 December 2026).</b> Prove the <code>000</code>-pair, D-mode and overflow visits in Lean (the left sweep is a transducer: <code>E&gt; 1</code> with <code>0 1</code>, <code>1 1 1</code> or, in D-mode, <code>1 0</code> on its left) and chain them into a <code>halts_iff</code>; a non-halting proof needs an invariant on the gaps at the moment a pair forms.</p>
       </div>
     </div>
   </section>
