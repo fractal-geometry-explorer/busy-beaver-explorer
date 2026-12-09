@@ -37,7 +37,7 @@ class CGen(Gen):
                 self.emit(ind, "have %s : steps %d %s = some %s := rfl" % (name, k, start, end))
                 c, n = self.fresh('c'), self.fresh('n')
                 self.emit(ind, "obtain ⟨%s, %s⟩ := %s (%s)" % (n, c, hyp, chain.term(rk2, 'R')))
-                return Gen.tree(self, ind, Lb, [], rk2, sout, inst[1:], acc + [name, c], goal, stop)
+                return self.tree(ind, Lb, [], rk2, sout, inst[1:], acc + [name, c], goal, stop)
         return Gen.tree(self, ind, lv, lk, rk, s, inst, acc, goal, stop)
 
 
