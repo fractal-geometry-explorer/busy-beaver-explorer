@@ -32,9 +32,12 @@ _spec.loader.exec_module(G)
 symtm = G.symtm
 show = G.show
 
-M = {'c2': '1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD', 'c1': '1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB'}
-RUN = {'c2': '1LB0RD_1LC0LF_1RA1LF_0RA0LE_1RD---_0LA0LD', 'c1': M['c1']}   # the table actually simulated
-SAMPLE_STATE = {'c2': 'D', 'c1': 'B'}
+M = {'c2': '1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD', 'c1': '1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB',
+     'c3': '1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD',    # c3, c4: the same table as c2, started in other states
+     'c4': '1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---'}
+RUN = {'c2': '1LB0RD_1LC0LF_1RA1LF_0RA0LE_1RD---_0LA0LD', 'c1': M['c1'],
+       'c3': '1LB0LF_1RC1LF_1LA0RD_0RC0LE_1RD---_0LC0LD', 'c4': '1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---'}   # the table actually simulated (c2, c3 mirrored)
+SAMPLE_STATE = {'c2': 'D', 'c1': 'B', 'c3': 'D', 'c4': 'E'}
 SHAPES = {'Z': [(1, 1), (1, 1), (1, 1)], 'O': [(1, 1)], 'T': [(1, 5)]}
 
 

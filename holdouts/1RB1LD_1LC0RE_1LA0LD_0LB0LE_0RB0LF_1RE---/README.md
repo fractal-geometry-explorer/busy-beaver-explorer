@@ -166,6 +166,34 @@ ORACLE=/tmp/oracle python3 holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/py
 
 (About two hours on one core in all; `run SECONDS ... START.pkl CKPT.pkl` resumes from a checkpoint.)
 
+## One counter with three other holdouts, to 10^640 steps (9 December 2026)
+
+This machine runs the nested ternary counter of `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD`
+(section of 9 December in its [README](../1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/README.md)); the scripts and data are in that folder.
+
+**The tie, proved in Lean.** This table is the table of `1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` (bbchallenge
+id 49413) with its states mapped (no mirror, A->F, B->E, C->B, D->C, E->A, F->D). `lean/Tie.lean` (written by
+`holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/tie_lean.py`, with a copy of that machine's `Machine.lean` and `Chain.lean` under `lean/P49413/`)
+proves the map transition by transition (`is_tie`), carries any number of steps across (`tie_steps`), and proves
+`halts_iff`: this machine halts from blank tape exactly when that table halts from blank tape started in state
+E. `tie_sample` maps that machine's samples to this one's (state E), and `sweepZ` and `sweepO`
+carry over the counter rule, proved for any number of carry digits. `lean/check.sh` prints ALL CHECKED. This is not
+an equivalence of two holdouts: the four holdouts of this counter are that one table started in four different
+states (A, C, D and E), and these are different runs, so settling one settles no other.
+
+**The digit model is exact here.** `CMACH=c4 python3 py/cdigits.py check 3e7` (in that folder) compares every
+sample of the direct run with the model, with no mismatch (3,623 sweeps), and `py/directcheck.py` matched the
+accelerated state cell for cell at 5.1x10^9 steps.
+
+**No halt in the first 1.0811x10^640 steps.** The exact accelerator `py/oacc.py`, run under the long-run tool by
+`py/lr_oacc.py c4 640`, follows the counter past 10^640 steps (669 digits at the end). On the way it passes
+the top-digit collapses near 10^19, near 10^185 and between 10^233 and 10^234. No sweep came near the halting transition. The first sample past each power
+of 10 is in `data/c4_oacc_decades_1e640.txt` of that folder. This replaces the region-memo bound of
+18 November as the best bound. Halting is still open.
+
+**Next (a fit, not a proof).** The top digit holds 30,095 blocks at 10^640 and loses about 24 per power of 10,
+so the next top-digit collapse is near 10^1870.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/explainer.html`](../../pages/holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/explainer.html)

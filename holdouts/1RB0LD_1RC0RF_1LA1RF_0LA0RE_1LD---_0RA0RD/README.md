@@ -190,6 +190,91 @@ Reproduce (in the folder of 1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD):
 its test (`python3 py/tacc.py test 1e6 300000`: 24,516 landing points equal) but is slower than `py/oacc.py` here,
 because of the gadget in the middle.
 
+## Four machines, one counter, to 10^640 steps (9 December 2026)
+
+**Result.** Four holdouts run the same table and the same ternary counter:
+`1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` (c1), its mirror `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD` (c2),
+`1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` (c3, mirrored) and `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` (c4,
+renamed only). Lean proves that each of c2, c3 and c4 is the table of c1 started in another state. The exact digit
+model of the section above covers all four with no mismatch. The accelerator now takes all four past 10^640 steps.
+Each run passes its forecast top-digit collapses and more, with no halt. These are the new best bounds:
+
+| machine | no halt in the first | digits at the end | top-digit collapses passed |
+|---|---|---|---|
+| `1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` | 2.2229x10^640 steps | 668 | 1.1x10^32; 1.1453x10^154 |
+| `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD` | 3.1037x10^640 steps | 669 | 6.0x10^65; between 10^552 and 10^553 |
+| `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` | 2.2229x10^640 steps | 668 | between 10^41 and 10^42; between 10^210 and 10^211 |
+| `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` | 1.0811x10^640 steps | 669 | near 10^19; near 10^185; between 10^233 and 10^234 |
+
+The older bounds were the region-memo runs of 18 November (between 4.29x10^179 and 3.7x10^216 steps,
+`holdouts/regaccel.json`). Halting is still open for all four, and settling one does not settle another: the tie
+relates each machine to the c1 table started in a different state, not to c1's own run.
+
+**The tie, in Lean.** `py/tie_lean.py` writes `lean/Tie.lean` (with a copy of c1's `Machine.lean` and `Chain.lean`
+under `lean/P49413/`) into the folders of c2, c3 and c4. The maps on states, from c1's states A to F:
+
+* c2: mirror, A->E, B->D, C->A, D->B, E->C, F->F; c1 from blank is c2 mirrored and started in E.
+* c3: mirror, A->E, B->D, C->C, D->A, E->B, F->F.
+* c4: no mirror, A->F, B->E, C->B, D->C, E->A, F->D.
+
+`is_tie` checks the tables transition by transition. `tie_steps` carries any number of steps across, and `halts_tie`
+transfers halting. `halts_iff` states that the machine halts from blank tape exactly when c1's table halts from
+blank tape started in state C (c2), D (c3) or E (c4). `tie_sample` maps c1's samples (state B) to the samples of
+the other machine (D, D and E), and `sweepZ` and `sweepO` carry the counter rule over. All three folders print
+ALL CHECKED with `lean/check.sh` (Lean 4.34).
+
+**The digit model on c3 and c4.** `CMACH=c3` and `CMACH=c4` of `py/cdigits.py` read the samples in state D and E.
+Every sample of the direct runs equals the model: 5,432 sweeps (c3) and 3,623 sweeps (c4), no mismatch.
+`py/directcheck.py` matched accelerated states cell for cell at 6.5x10^9 and 4.9x10^10 steps (c3) and at
+5.1x10^9 steps (c4). The four machines differ only in the far-end gadget they start with and in the first digits.
+Their bottom digits fall into step: at 10^640 the bottom of c1 and c3 is the same (`[1795e319]b2_3 [66]T [1042e319]T
+[6254e319]`), and their step counts agree to five digits.
+
+**How the accelerator got there** (`py/oacc.py`, run by `py/lr_oacc.py`). The run of 24 November stalled near
+10^59. Four bottlenecks were fixed, each checked against plain symbolic sweeps:
+
+* Jumps stopped whenever any run fell below 64. The counter rule needs only the stop digit's run to be at least 1,
+  so jumps now use a threshold of 3 (`OJTHR=3`).
+* A carry out of the bottom chain into the far gadget was a full symbolic sweep of the whole tape, 3 s or more each.
+  It is now spliced: the sweep is run on a reduced tape that keeps a few digits of the chain, at four cut sizes; the
+  four step counts must be affine in the run lengths with one consistent shift, and the dropped digits are put back
+  with that shift. All 2,189 spliced overflows of the test equal the full sweep; with the `b1_4` gadget, whose carry
+  crosses the chain twice, 5,483 of 5,483.
+* The partial-jump bisection recomputed the counter from scratch, O(D^3) in the number of digits. `fast_runs` gives
+  the runs after K increments in O(D); 3,000 random cases equal the old code.
+* Near 7.7x10^200 steps (c1), a carry past a middle gadget ran through about 200 T digits. Any T run of at least 10
+  digits is now spliced the same way: 16,777 of 16,777 splices equal the full sweep.
+
+`py/lr_oacc.py` runs `oacc.py` under the project's long-run tool: the exact state is checkpointed every 4 minutes,
+and the first sample past each power of 10 is logged. These logs are `data/c1_oacc_decades_1e640.txt` to
+`data/c4_oacc_decades_1e640.txt` (step to 12 digits, exact on the last line). The runs took 2.6 to 3.3 hours each.
+
+**The collapses.** All collapses passed so far are of the two kinds above: a top digit that runs out merges into
+its neighbours at the far gadget, or a gadget in the middle eats the digit next to it. In c1 at 1.1453x10^154, the
+third digit ran out and the gadget `[0]b1_2` ate the second digit; the far end became `[0]b1_2 [0]O [88458]Z ...`.
+In c2 the top digit drained (290 blocks at 10^539, 14 at 10^552), and the far end became `[0]b2_1 [0]O [105029]T
+...`. No sweep came near the halting transition.
+
+**What comes next (fits, not proofs).** The top digit now drains by 22 to 25 blocks per power of 10 in all four:
+
+| machine | top digit at 10^640 | next top-digit collapse near |
+|---|---|---|
+| `1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` | 75,976 blocks | 10^4000 |
+| `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD` | 102,608 blocks | 10^5300 |
+| `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` | 154,792 blocks | 10^6900 |
+| `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` | 30,095 blocks | 10^1870 |
+
+The accelerator does a power of 10 in about 15 to 60 seconds at this size, slowly rising with the number of digits,
+so the collapse of c4 near 10^1870 is within reach of a run of about a day; the others are not.
+
+Reproduce (in this folder):
+
+    for c in c3 c4; do CMACH=$c python3 py/cdigits.py check 3e7; done
+    OJTHR=3 OMAXM=300 python3 py/oacc.py test 1e6 6000000 c3
+    LR_CKPT=/tmp/c4run OJTHR=3 python3 py/lr_oacc.py c4 100     # resumable; state in $LR_CKPT/state.txt
+    python3 py/tie_lean.py --check && . /etc/profile.d/lean.sh && lean/check.sh
+    ../1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD/lean/check.sh && ../1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/lean/check.sh
+
 ## What is proved, and how firmly
 
 | level | claim | where |
@@ -208,7 +293,9 @@ because of the gadget in the middle.
 | trusted | **The digit model is exact on the direct run.** Every sample (a new cell at the bouncing end in state D, or B in the mirror) of the direct run to 3x10^7 steps equals the model: 3,851 sweeps (1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD) and 4,049 (1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB), no mismatch. | `CMACH=c2 python3 holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/cdigits.py check 3e7` |
 | trusted | **The accelerator is exact.** Every closed-form counter jump and cycle jump of `py/oacc.py` equals plain sweeps (11,513 and 4,945 over 6x10^6 sweeps); accelerated states equal the direct run cell for cell at 1.13x10^11 steps (1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD) and at 9.7x10^9 and 3.2x10^10 steps (1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB). | `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/oacc.py test`, `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/directcheck.py` |
 | trusted | **Through the forecast collapses, to about 10^100 steps.** The run of 1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB passes its top digit running out at 1.1x10^32 steps; the run of 1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD passes the merge of its top digits at 6.0x10^65 steps; both go on to about 10^100 steps (103 to 104 digits) without a halt (24 November 2026). | `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c?_oacc_decades.txt`, `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c?_collapse_*.txt` |
-| heuristic | **The next collapses.** 1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB: the third digit (10,607 blocks at 1.76x10^100, 162 fewer per power of 10) runs out near 10^165. 1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD: the top digit (11,054 blocks at 1.43x10^101, about 24 fewer per power of 10) near 10^560. Fits of the drain, not proofs. | `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c?_oacc_decades.txt` |
+| kernel | **The same table as 1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB, started in state C.** Mapping the states of 1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB (mirror, A→E, B→D, C→A, D→B, E→C, F→F) turns its table into this one, transition by transition (`is_tie`). Any number of steps carries across (`tie_steps`), and `halts_iff` proves that this machine halts from blank tape exactly when that table halts from blank tape started in state C. The four holdouts of this counter are one table started in states A, C, D and E: different runs, so this settles no second halting question. `tie_sample`, `sweepZ` and `sweepO` carry the counter rule over to this machine's samples (state D) for any number of carry digits (9 December 2026). | `lean/Tie.lean`, generated by `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/tie_lean.py` |
+| trusted | **No halt in the first 3.1037×10^640 steps (exact digit-model accelerator).** The exact accelerator of the digit model (closed-form counter jumps, cycle jumps and measured affine splices of long sweeps, each checked against plain symbolic sweeps) follows the run past 10^640 steps, 669 digits at the end, through the top-digit collapses at 6.0×10^65 and between 10^552 and 10^553, without a halt (9 December 2026). | `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/lr_oacc.py c2 640`; log in `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c2_oacc_decades_1e640.txt` |
+| heuristic | **The next collapses (9 December).** At 10^640 steps the top digit holds 102,608 blocks and loses about 24 per power of 10, so it runs out near 10^5300 steps. A fit of the drain, not a proof. | `holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c2_oacc_decades_1e640.txt` |
 | open | **Does it halt from blank tape?** Not known. Halting needs the head in state D on a 1 with a 1 to its right (D1 -> 0RE, E1 halts); inside the draining regime this does not occur, and what a collapse does in general is not known. |  |
 
 ## Lean
