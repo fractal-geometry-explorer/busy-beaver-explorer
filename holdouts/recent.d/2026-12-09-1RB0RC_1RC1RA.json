@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "A bouncer whose right end is a hierarchy of draining counters",
+ "text": "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF decoded: the left end moves 16 cells per round, the middle is a run of 11-cell blocks, and the right end is a list of unary counters (runs of 110) in which the first drains into the next two, with slower counters ticking once per epoch. Lean proves ten rounds of the drain phase for every counter value (drain10, drain_iter); the machine halts exactly when a right sweep makes C1, A1, C0 in a row, which no separator word met allows. A run-length simulator with cycle jumps finds no halt in 9.1*10^35 steps; halting odds route proof, p_ever about 0.04.",
+ "rests": "Lean kernel (Macro.lean, Drain.lean); c/macro.cpp runs checked against direct simulation (trusted); odds heuristic",
+ "machines": [
+  "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF"
+ ]
+}

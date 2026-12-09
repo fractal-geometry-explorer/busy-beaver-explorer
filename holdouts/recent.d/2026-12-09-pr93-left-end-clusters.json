@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "PR 93's neighbours miss the halt at a scar, one 0 short, for every block length tried",
+ "text": "The four holdouts that run PR 93's table W (starts A, B, C, D) leave the engine's macro rules only in short clusters at the far left end of the tape: a raw stretch writes a fixed scar under a block of n ones, and when the head comes back the residue of n mod 3 decides whether it turns early or meets the scar one 0 short of the halt (two ways, both proved in Lean as runs that cannot halt). Replacing n by 0..40 and cutting the right-side counter in 173 synthetic clusters never gives a danger. Open: that no raw stretch happens anywhere else. The six F1 variants are not runs of W at all.",
+ "rests": "near-miss runs in Lean (kernel); cluster classification and perturbation test (trusted engine runs)",
+ "machines": [
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF",
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF",
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF",
+  "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF"
+ ]
+}

@@ -31,6 +31,30 @@ RULES = [
     ("last2", "0^inf 1 0 1 0 1 E> 0 1^p+4 0 1 R", "0^inf E> 0 1^p+5 0 1 1 1 1 1 1 1 R",
      "The end of a round from a block of length 4k + 2: the last two pairs make a glider, and the two 0s left at "
      "the left end make one more; both move the hole 3 cells left."),
+    ("pop", "L 0 1^k 0 1 E> 0 1^p+2 0 1 R", "L E> 0 1^k+p+2 0 1 1 1 1 R",
+     "The glider step for any left part `0 1^k 0 1`: k = 1 is `cycle` (two pairs), k = 0 is a `0 0` mark, k = 2 a "
+     "`1 1` seam between pair runs; the first block takes the k ones, the hole after it moves 3 cells left."),
+    ("pop1", "L 0 1^k 0 1 E> 0 1 0 1 R", "L E> 0 1^k+1 0 1 1 1 1 R",
+     "The glider step when the first block is a single 1."),
+    ("pop_end", "L 0 1^k 0 1 E> 0 1^p+2 0^inf", "L E> 0 1^k+p+2 0 1 1 1 0^inf",
+     "The glider step with no hole after the first block: a new block `1 1 1` appears at the right end."),
+    ("pop1_end", "L 0 1^k 0 1 E> 0 1 0^inf", "L E> 0 1^k+1 0 1 1 1 0^inf",
+     "The same with a first block of a single 1."),
+    ("split", "L 0 1^k+1 0 1 1 E> 0 1^p+1 0 1 R", "L E> 0 1^k+1 0 1^p+4 0 1 R",
+     "A left part ending `0 1^(k+1) 0 1 1`: its last k + 1 ones become a new first block, the old first block gains 3."),
+    ("split_end", "L 0 1^k+1 0 1 1 E> 0 1^p+1 0^inf", "L E> 0 1^k+1 0 1^p+4 0^inf",
+     "The same at the right end."),
+    ("open_sub", "L 1 0 E> 0 1 R", "L 1 1 0 C> 1 R",
+     "A sub-round opens: E on a 0 with a 0 to its left (a `0 0` mark, or blank tape) starts a sweep exactly as at the "
+     "left end; the 0 to its left becomes 1."),
+    ("land", "L 1 0 1 0 0 C> 0 1^a+3 0 1 R", "L 1 0 1 E> 0 1^a+2 0 1 1 1 1 R",
+     "The sweep ends after an even stretch (pairs before it): the glider crosses the next block and the hole after it "
+     "moves 3 cells left."),
+    ("land_mark", "L 0 0 1 0 C> 0 1^a+3 0 1 R", "L 0 E> 0 1^a+3 0 1 1 1 1 R",
+     "The sweep ends right after a crossing (the crossed block had 2 cells): the glider lands, and E stops on the new "
+     "mark, which opens the next sub-round at once."),
+    ("land_end", "L 1 0 1 0 0 C> 0 1^a+3 0^inf", "L 1 0 1 E> 0 1^a+2 0 1 1 1 0^inf",
+     "`land` with no hole after the next block: a new block `1 1 1` at the right end."),
 ]
 
 

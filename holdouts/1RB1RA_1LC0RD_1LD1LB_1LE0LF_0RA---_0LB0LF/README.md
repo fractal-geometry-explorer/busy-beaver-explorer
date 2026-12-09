@@ -133,6 +133,15 @@ beside a write-only bulk, the structure of DeepMind's proof of 1RB0LD_1LC0RE_---
 test (10^9 steps; a trip leaves a 24-cell window at the end and goes more than 1,000 cells further): **fails**.
 Computed, not proved: 10,673 deep trips from the right end fall on 16 end words, and 10,555 of them have an end word with more than one return state (A, B, D); 64 more cells of context still leave 10,387. The head brings back a bit that is the content of the bulk. Trips take 7.1 steps per cell of depth: these are sweeps. Details and the other 11 candidates: [`recent-proofs/followup/write-only-test.md`](../recent-proofs/followup/write-only-test.md).
 
+## The left-end clusters (9 December 2026)
+
+This machine is one start of the table W of PR 93's engine. Run from this start, the engine's raw stretches (the only
+places a halt could hide) all fall in clusters at the far left end of its tape, the same as for start C: a raw stretch
+leaves a fixed scar `0 1 1101 1 0 1` under a block of n ones, and when the head returns to the scar it misses the
+halt by exactly one 0, in one of two ways fixed by n mod 3. Details, the perturbation test and the Lean lemmas:
+[1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF](../1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/README.md#the-left-end-clusters-9-december-2026).
+Observed, not proved.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

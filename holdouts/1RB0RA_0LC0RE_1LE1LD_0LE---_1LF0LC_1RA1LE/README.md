@@ -108,6 +108,16 @@ phase end, and read off the map from one phase to the next.
 python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE tmcheck 2e10
 ```
 
+## The phase map (9 December 2026)
+
+`lean/PhaseMap.lean` instantiates the generic phase map of `tools/lean/TM/ClockPhase.lean` (kernel only) and proves `halts_iff`, with no hypothesis: the machine halts from blank tape exactly when the orbit `CP.orb spec .A` reaches `halt`. One step of the map goes from one tick start to the next: every tick the zeros on the left allow, then either the stack of a failed tick (theorem `part`: after R < 2^K returning P-steps of tick K the tape left of the head writes R in binary) or the tape past the used zeros, then a checked plain run. Here g = 2 and the stack digit is `0 1`.
+
+- **Runs.** `py/cwmodel.py` (in `holdouts/R02-clock-word/`) matches all 20 visits of `clock.py` with blank left tape to 10^40, and follows the orbit to 10^155 steps: 524 map steps, 27 of them after a failed tick.
+- **Classes.** From the failed tick K = 68 on (to K = 509), every stack event has the same word front `110101011111110101011101010101…` and a plain run of 75 (later 71) steps; the low stack digits read are R mod 16 = 3 or 9.
+- **Odds.** Re-drawing the low 16 binary digits of R, or all of R, at the first 15 stack events gave no halt in 600 trials. Random word fronts halt often (24% with 8 random cells, 53% with 30), and the real fronts are 1 or 2 cells from a halting 8-cell front at every one of the first 19 stack events. So halting is a question about which fronts P leaves at a failed tick; they repeat exactly, so they are not random.
+
+Tools and the four machines together: [`../R02-clock-word/README.md`](../R02-clock-word/README.md).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

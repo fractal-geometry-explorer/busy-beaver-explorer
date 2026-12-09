@@ -20,7 +20,7 @@ Each family now also shows three things read from today's files:
 | rank | family | machines | routes | board | threads | technique | odds |
 |---|---|---|---|---|---|---|---|
 | 1 | **[R01](#r01-base-5-marker-counter-on-one-five-state-core-f05-45-machines)** Base-5 marker counter on one five-state core (F05) | 45 | proof 45 | pair 20 · orbit 9 | none | one drift invariant on the shared core (same-run step done: 40 machines, 24 questions) | low |
-| 2 | **[R02](#r02-clock-and-word-a-block-grows-in-doubling-time-while-a-word-map-runs-2k-times-13-machines)** Clock and word: a block grows in doubling time while a word map runs 2^k times | 13 | model 4 · proof 4 · decode 5 | orbit 1 | 2 on 9 | automaton invariant for the word map P alone, plus the clock lemma in Lean | medium |
+| 2 | **[R02](#r02-clock-and-word-a-block-grows-in-doubling-time-while-a-word-map-runs-2k-times-13-machines)** Clock and word: a block grows in doubling time while a word map runs 2^k times | 13 | proof 8 · decode 5 | orbit 1 | 2 on 9 | automaton invariant for the word map P alone, plus the clock lemma in Lean | medium |
 | 3 | **[R03](#r03-blocks-of-10s-split-by-01100-one-table-core-with-cursors-that-triple-blocks-15-machines)** Blocks of 10s split by 01100: one table core with cursors that triple blocks | 15 | proof 7 · decode 8 | lemma 1 | 1 on 6 | shared Lean library for the core, then exact block-list runs to hunt halts | medium |
 | 4 | **[R04](#r04-base-4-counters-with-countdown-timers-skelet-1-like-15-machines)** Base-4 counters with countdown timers (Skelet 1-like) | 15 | model 5 · proof 9 · decode 1 | lemma 2 · orbit 2 | 2 on 4 | halt hunting with exact odometer jumps (PR 83 / 89 method) | medium-high for halts |
 | 5 | **[R05](#r05-cellular-automaton-sweeps-running-parity-and-sierpinski-triangles-10-machines)** Cellular-automaton sweeps: running parity and Sierpinski triangles | 10 | neither 3 · model 5 · proof 1 · decode 1 | lemma 4 · orbit 1 | 1 on 2 | prove each sweep is one CA step; closed form by Lucas' theorem for the parity pair | medium for the parity pair, low for the others |
@@ -34,19 +34,19 @@ Each family now also shows three things read from today's files:
 | 13 | **[R13](#r13-shifted-run-quartet-f09-4-machines)** Shifted-run quartet (F09) | 4 | proof 2 · decode 1 | - | none | transfer theory for the shifted run | medium-low |
 | 14 | **[R14](#r14-block-lists-rewritten-like-a-cellular-automaton-blocks-of-4k3-ones-6-machines)** Block lists rewritten like a cellular automaton (blocks of 4k+3 ones) | 6 | proof 6 | nearly 6 | 1 on 6 | none yet | low |
 | parked | **[R15](#r15-collatz-like-maps-and-cryptids-parked-91-machines)** Collatz-like maps and cryptids (parked) | 91 | hunt 8 · neither 20 · model 5 · proof 47 · decode 11 | lemma 2 · orbit 52 · nearly 1 | 5 on 8 | halt hunts on proved maps only | very low |
-| - | **[F01](#f01-periodic-blocks-driven-by-a-bounded-engine-rest-39-machines)** Periodic blocks driven by a bounded engine (rest) | 39 | model 4 · proof 18 · decode 17 | orbit 7 · nearly 1 | 2 on 2 | no shared technique found | |
+| - | **[F01](#f01-periodic-blocks-driven-by-a-bounded-engine-rest-39-machines)** Periodic blocks driven by a bounded engine (rest) | 39 | model 4 · proof 19 · decode 16 | orbit 7 · nearly 1 | 2 on 2 | no shared technique found | |
 | - | **[F02](#f02-clock-and-word-and-two-counter-shift-overflow-counters-rest-19-machines)** Clock-and-word and two-counter shift-overflow counters (rest) | 19 | model 1 · proof 7 · decode 11 | lemma 2 · orbit 1 | 3 on 11 | no shared technique found | |
 | - | **[F03](#f03-binary-counters-with-markers-epochs-and-resets-rest-9-machines)** Binary counters with markers, epochs and resets (rest) | 9 | proof 2 · decode 7 | - | 1 on 2 | no shared technique found | |
 | - | **[F06](#f06-other-block-list-countdown-counters-skelet-1-like-rest-21-machines)** Other block-list countdown counters (Skelet 1-like) (rest) | 21 | model 4 · proof 4 · decode 13 | lemma 1 | 2 on 2 | no shared technique found | |
 | - | **[F07](#f07-chaotic-bells-over-block-lists-rest-23-machines)** Chaotic bells over block lists (rest) | 23 | model 1 · proof 5 · decode 17 | - | 1 on 1 | no shared technique found | |
-| - | **[F08](#f08-counter-beside-a-chaotic-edge-or-wall-rest-30-machines)** Counter beside a chaotic edge or wall (rest) | 30 | hunt 2 · model 4 · proof 8 · decode 15 | lemma 1 · nearly 3 | 3 on 6 | no shared technique found | |
+| - | **[F08](#f08-counter-beside-a-chaotic-edge-or-wall-rest-30-machines)** Counter beside a chaotic edge or wall (rest) | 30 | hunt 2 · neither 1 · model 4 · proof 10 · decode 12 | lemma 1 · nearly 3 | 3 on 6 | no shared technique found | |
 | - | **[F09](#f09-bouncers-over-lists-of-counters-rest-10-machines)** Bouncers over lists of counters (rest) | 10 | decode 10 | - | 1 on 1 | no shared technique found | |
 | - | **[F10](#f10-block-splitting-mess-machines-rest-39-machines)** Block-splitting 'mess' machines (rest) | 39 | hunt 2 · neither 6 · model 4 · proof 10 · decode 14 | orbit 16 | 5 on 11 | no shared technique found | |
 | - | **[F11](#f11-defect-gases-particle-seas-and-cellular-automaton-zones-rest-41-machines)** Defect gases, particle seas and cellular-automaton zones (rest) | 41 | neither 3 · model 4 · proof 4 · decode 30 | lemma 2 · orbit 4 | 2 on 3 | no shared technique found | |
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 12 · neither 38 · model 48 · proof 211 · decode 174 · none 5; on the board 164 (lemma 28 · pair 20 · orbit 105 · nearly 11); 102 machines have a thread.
+In all: routes hunt 12 · neither 39 · model 44 · proof 218 · decode 170 · none 5; on the board 164 (lemma 28 · pair 20 · orbit 105 · nearly 11); 102 machines have a thread.
 
 ## Recommended next attacks
 
@@ -56,7 +56,7 @@ Read from the columns above (9 December 2026); these point at gaps, they are not
 - **Cheap machines with no thread:** 37 machines are on the `lemma` or `pair` tier of the board or on route `verify` or `hunt` and have no thread (F02 2, F08 1, F11 2, R01 20, R05 3, R12 3, R15 6); they are listed in the next section.
 - **Halt hunts:** 12 machines are on route `verify` or `hunt`; 7 of them have a thread.
 - **Structural lemmas:** 28 machines are on the `lemma` tier; 16 of them have a thread.
-- **Decode first:** 174 machines have no random model yet (route `decode`), 48 of them with a thread; the residual F families hold most of them.
+- **Decode first:** 170 machines have no random model yet (route `decode`), 48 of them with a thread; the residual F families hold most of them.
 
 ## Cheap machines with no thread
 
@@ -174,22 +174,22 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 
 **Odds.** medium: the remaining question is one finite-state map per machine, not a counter race; the three DeepMind cryptids are the least likely.
 
-**Now (9 December 2026).** Routes: model 4 · proof 4 · decode 5. Board: orbit 1. Threads: Decode deep tapes of G11 and G12 machines; Prove the last clock-and-word maps.
+**Now (9 December 2026).** Routes: proof 8 · decode 5. Board: orbit 1. Threads: Decode deep tapes of G11 and G12 machines; Prove the last clock-and-word maps.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
-| [`1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`](1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/README.md) | open | Shift-overflow counter | T14 (4) | F02 | model | - | thread: Prove the last clock-and-word maps |
-| [`1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD`](1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD/README.md) | open | Shift-overflow counter | T14 (4) | F02 | model | - | thread: Prove the last clock-and-word maps |
+| [`1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`](1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/README.md) | open | Shift-overflow counter | T14 (4) | F02 | proof | - | thread: Prove the last clock-and-word maps |
+| [`1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD`](1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD/README.md) | open | Shift-overflow counter | T14 (4) | F02 | proof | - | thread: Prove the last clock-and-word maps |
 | [`1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---`](1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---/README.md) | open | Shift-overflow counter | T14 (4) | F02 | decode | - | thread: Decode deep tapes of G11 and G12 machines |
 | [`1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---`](1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/README.md) | open | Shift-overflow counter | T20 (4) | F02 | proof | orbit |  |
 | [`1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---`](1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---/README.md) | open | Shift-overflow counter | T20 (4) | F02 | proof | - |  |
 | [`1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---`](1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---/README.md) | open | Shift-overflow counter | T20 (4) | F02 | proof | - |  |
 | [`1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---`](1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---/README.md) | open | Shift-overflow counter | T20 (4) | F02 | proof | - |  |
-| [`1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE`](1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/README.md) | open | Shift-overflow counter | T45 (3) | F02 | model | - | DeepMind: cryptid; thread: Prove the last clock-and-word maps |
+| [`1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE`](1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/README.md) | open | Shift-overflow counter | T45 (3) | F02 | proof | - | DeepMind: cryptid; thread: Prove the last clock-and-word maps |
 | [`1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---`](1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---/README.md) | open | Shift-overflow counter | T45 (3) | F02 | decode | - | DeepMind: cryptid; thread: Decode deep tapes of G11 and G12 machines |
 | [`1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---`](1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---/README.md) | open | Shift-overflow counter | T45 (3) | F02 | decode | - | DeepMind: cryptid; thread: Decode deep tapes of G11 and G12 machines |
 | [`1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---`](1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/README.md) | open | Shift-overflow counter | T62 (2) | F02 | decode | - | thread: Decode deep tapes of G11 and G12 machines |
-| [`1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---`](1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/README.md) | open | Shift-overflow counter | T65 (2) | F02 | model | - | thread: Prove the last clock-and-word maps |
+| [`1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---`](1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/README.md) | open | Shift-overflow counter | T65 (2) | F02 | proof | - | thread: Prove the last clock-and-word maps |
 | [`1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB`](1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/README.md) | open | Shift-overflow counter | - | F03 | decode | - | thread: Decode deep tapes of G11 and G12 machines |
 
 ### R03. Blocks of 10s split by 01100: one table core with cursors that triple blocks (15 machines)
@@ -592,7 +592,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 
 ### F01 Periodic blocks driven by a bounded engine (rest) (39 machines)
 
-**Now (9 December 2026).** Routes: model 4 · proof 18 · decode 17. Board: orbit 7 · nearly 1. Threads: Prove base-4 timer counters' timers grow; Prove the 10m/3 map's nested-remnant case.
+**Now (9 December 2026).** Routes: model 4 · proof 19 · decode 16. Board: orbit 7 · nearly 1. Threads: Prove base-4 timer counters' timers grow; Prove the 10m/3 map's nested-remnant case.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -623,7 +623,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD`](1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/README.md) | open | Quadratic Mess | T85 (2) | F01 | proof | orbit |  |
 | [`1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---`](1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/README.md) | open | Shift-overflow structural counter | T86 (2) | F01 | decode | - |  |
 | [`1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---`](1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---/README.md) | open | Shift-overflow structural counter | T86 (2) | F01 | decode | - |  |
-| [`1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA`](1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/README.md) | open | Quadratic Mess | T109 (2) | F01 | decode | - |  |
+| [`1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA`](1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/README.md) | open | Quadratic Mess | T109 (2) | F01 | proof | - |  |
 | [`1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC`](1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC/README.md) | open | Quadratic Mess | T109 (2) | F01 | proof | - |  |
 | [`1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA`](1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/README.md) | open | Chaotic Ack-like Bell | T113 (2) | F01 | decode | - |  |
 | [`1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD`](1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/README.md) | open | Chaotic Ack-like Bell | T113 (2) | F01 | proof | - |  |
@@ -738,7 +738,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 
 ### F08 Counter beside a chaotic edge or wall (rest) (30 machines)
 
-**Now (9 December 2026).** Routes: hunt 2 · model 4 · proof 8 · decode 15. Board: lemma 1 · nearly 3. Threads: Decode the defect-gas bouncers; Hunt the six-cell counter's S events; Write the irregular tokens' life-cycle table.
+**Now (9 December 2026).** Routes: hunt 2 · neither 1 · model 4 · proof 10 · decode 12. Board: lemma 1 · nearly 3. Threads: Decode the defect-gas bouncers; Hunt the six-cell counter's S events; Write the irregular tokens' life-cycle table.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -750,15 +750,15 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF`](1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/README.md) | open | Structural counter + chaotic edge | T21 (4) | F08 | decode | - |  |
 | [`1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD`](1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/README.md) | open | Structural counter + chaotic edge | T21 (4) | F08 | decode | - |  |
 | [`1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`](1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/README.md) | open | Structural counter + chaotic edge | T21 (4) | F08 | hunt | - |  |
-| [`1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD`](1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD/README.md) | open | Shift-overflow bouncer counter | T24 (3) | F08 | decode | - |  |
+| [`1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD`](1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD/README.md) | open | Shift-overflow bouncer counter | T24 (3) | F08 | proof | - |  |
 | [`1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---`](1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---/README.md) | open | Shift-overflow bouncer counter | T24 (3) | F08 | proof | - |  |
 | [`1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---`](1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---/README.md) | open | Shift-overflow bouncer counter | T24 (3) | F08 | proof | - |  |
 | [`1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE`](1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE/README.md) | open | Counter Class 2 | T30 (3) | F08 | proof | lemma | thread: Write the irregular tokens' life-cycle table |
 | [`1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA`](../bb6-1RB0LF_1RC0LB/README.md) | open | Counter Class 2 | T30 (3) | F08 | - | - |  |
-| [`1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF`](1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF/README.md) | open | Counter Class 2 | T30 (3) | F08 | decode | - |  |
+| [`1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF`](1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF/README.md) | open | Counter Class 2 | T30 (3) | F08 | neither | - |  |
 | [`1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC`](1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC/README.md) | open | Shift-overflow bouncer counter | T41 (3) | F08 | hunt | - | thread: Hunt the six-cell counter's S events |
 | [`1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB`](1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/README.md) | open | Structural counter + chaotic edge | T102 (2) | F08 | decode | - | thread: Decode the defect-gas bouncers |
-| [`1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF`](1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/README.md) | open | Bouncer + Chaotic Edge | T106 (2) | F08 | decode | - |  |
+| [`1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF`](1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/README.md) | open | Bouncer + Chaotic Edge | T106 (2) | F08 | proof | - |  |
 | [`1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF`](1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF/README.md) | open | Bouncer + Chaotic Edge | T106 (2) | F08 | model | - |  |
 | [`1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD`](1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/README.md) | open | Bouncer + Chaotic Edge | T126 (2) | F08 | proof | - |  |
 | [`1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB`](1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB/README.md) | open | Bouncer + Chaotic Edge | T126 (2) | F08 | proof | - |  |

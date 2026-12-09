@@ -369,6 +369,35 @@ tight case is k = 3, one visit above the window. What is left here is the same i
 needs the count to fall to about half of what the round before had at the same place.
 <!-- L16-junk-shapes:end -->
 
+<!-- word-pass-a:begin -->
+## The word pass, proved here too, and one engine for all three machines (9 December 2026)
+
+**Proved in Lean (`lean/Word.lean`, `lean/Deficit.lean`, kernel only; `lean/WordRun.lean`, `native_decide`).** The
+two `0LB` relatives already had the visit law on words with exact counts (`visc`, `run`) and its deficit form
+(`visd`, the count written as `2^e − c`). Both are now ported to this machine. The rules are the shared ones
+(`0`, `100`, `110`, `1010`) plus this machine's own two: `1011 s` becomes `1000 s` with one visit and nothing
+nested (`vis_1011`), and every `111` halts (`vis_111_halts`), so the pass never gets `stuck` except for fuel.
+`run_sound`: after `k` rounds of `run` the machine is at `0^∞ A> 1 0 w 0^∞`, after at least `k` steps, and a `halt`
+result is a halt of the machine (`halts_of_run`, `not_halts_of_run`). `visd_eq`: the deficit pass is that pass.
+`junk_offset1`: two visits to `0 0 1 1 s` give `1 0 0 0 s` (harmless), and `junk_offset2_halts`: two visits to
+`0 1 1 s` halt the machine. `run_2000_ok`: the first 2,000 rounds compute without a halt.
+
+**One engine.** `c/piperun.c` in `../1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/` (the pipelined deficit pass) now has
+a mode for this machine (`PIPE_MODE_A=1`: `1011 -> 1000`, any `111` is a halt). Its word after 20,000 rounds is,
+cell for cell, the tape of `c/visp.c` (the `visp` dump after 20,001 top visits is `1010` followed by it), and its
+first `1011` events are those of `visp` (rounds 161,211 and 194,647). It is about as fast per round as `visp` and
+needs no rule learning. It also logs the junk window of `lean/JunkShapes.lean` round by round (`NEAR` lines and a
+histogram of the count `c` that the last doubler sends, by `j`); see the run section below.
+
+**Computed: the words of this machine and of its `0LB` relatives re-synchronise.** Both machines have the same
+word up to round 161,210. In round 161,211 both meet `1011`; this machine writes `1000`, the `0LB` machines write
+`0001`. At round 170,000 the words differ in 25,761 of the last 66,077 cells. At rounds 200,000 and 300,000 they are
+identical again. So the different `1011` rule is, at least here, a transient: the counts that flow in from the
+front overwrite the difference. It does not always heal quickly: the `1011` events of the two runs agree (one round
+apart, as they should) up to round 2,717,690, then differ, so after about round 2.78 million the two words are not
+the same, and they have not been compared since.
+<!-- word-pass-a:end -->
+
 
 ## What is established
 
@@ -381,9 +410,12 @@ needs the count to fall to about half of what the round before had at the same p
 - **The shift law and the dirty stop.** Each round leaves tokens `000`, `100`, `1010` up to its stop. The next round's blocks start 1 or 2 cells before the end of each token and never at a boundary, so the block holding the stop starts at F−1 or F−2. After a dirty stop, the next round can halt there only at F−1, and only if the last token other than `000` before the stop is `100`. (`shift`, `never_at_stop`, `dirty`, `dirty_next`, `fin_r0`, `lean/Shift.lean`)
 - **The count condition at a dirty stop, for every length.** Behind the last doubling block, `j` blocks `0 a 0` with `2^j ≤ c < 2^(j+1)` visits are crossed and the cascade stops on the next block; they are all left `000` exactly when `c = 2^j`, so with one block in between (`k = 2`) every dirty stop is safe. (`chain_stop`, `zout_zero_iff`, `one_block_safe`, `lean/JunkShapes.lean`)
 
+- **The word pass with exact counts, and its deficit form.** What `run` computes on words is what the machine does, and a `halt` result is a halt of the machine; the deficit pass `visd` (count `2^e − c`) is the same pass. (`run_sound`, `halts_of_run`, `not_halts_of_run`, `visd_eq`, `lean/Word.lean`, `lean/Deficit.lean`)
+
 **Proved in Lean with `native_decide`:**
 
 - **No halt in the first 10^7 steps.** The same run, evaluated by compiled code. (`blank_runs_native`, `lean/Blank.lean`)
+- **The first 2,000 rounds of the word pass.** No halt (about 10^300 visits). (`run_2000_ok`, `lean/WordRun.lean`)
 
 **Trusted computation (C/Python, not Lean):**
 

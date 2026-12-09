@@ -141,6 +141,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The run of the mirror image from blank tape is at <code>D&gt; J 0 W</code> at step 9,321; the 15 excursions of the next four ticks are each proved for every tape to the left, and the tick theorem (levels 0 to 3; 56, 132, 276 and 532 steps) takes the run to <code>D&gt; J 4 W'</code> at step 10,317. So the hypothesis of the tick is met by the real run: the theorem is not vacuous.</p>
         <p class="where"><code>at_start</code>, <code>pstep0</code> … <code>pstep14</code>, <code>tick0</code> … <code>tick3</code>, <code>run_ticks</code>, <code>lean/MirrorInstance.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The phase map</h3>
+        <p><code>lean/PhaseMap.lean</code> instantiates the generic phase map of <code>tools/lean/TM/ClockPhase.lean</code> (kernel only) and proves <code>halts_iff</code>, with no hypothesis: the machine halts from blank tape exactly when the orbit <code>CP.orb spec .A</code> reaches <code>halt</code>. One step of the map goes from one tick start to the next: every tick the zeros on the left allow, then either the stack of a failed tick (theorem <code>part</code>: after R < 2<sup>K</sup> returning P-steps of tick K the tape left of the head writes R in binary) or the tape past the used zeros, then a checked plain run. The sweep and merge rules in the standard shape are in <code>lean/StdRules.lean</code> (written by <code>holdouts/R02-clock-word/py/gen_stdrules.py</code>); through the mirror bridge it is stated for this machine.</p>
+        <p class="where"><code>holdouts/1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD/lean/PhaseMap.lean</code>, <code>tools/lean/TM/ClockPhase.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -194,7 +199,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
-    <p class="empty">Nothing yet.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Failed ticks: classes and odds</h3>
+        <p><code>py/cwmodel.py</code> (in <code>holdouts/R02-clock-word/</code>) matches the visits of <code>clock.py</code> with blank left tape to 6.6·10<sup>26</sup> and follows the orbit to 10<sup>80</sup> steps: 491 map steps, 12 after a failed tick. As for its twin: the word fronts at failed ticks are mostly runs of 1s with a single 0. At a failed tick nothing nearby can halt: re-drawn stacks (0 of 400), and random word fronts of 8 or 30 cells (no 8-cell front halts at any of the first 8 failed ticks; 0 of 200 with 30 cells).</p>
+        <p class="where"><code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>cwfronts.py</code>, <code>cwodds.py</code></p>
+      </div>
+    </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">

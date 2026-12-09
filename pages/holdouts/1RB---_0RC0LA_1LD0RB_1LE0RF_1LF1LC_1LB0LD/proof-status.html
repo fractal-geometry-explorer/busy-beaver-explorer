@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The head bounces between the left end, where a block grows by one 6-cell word every two sweeps, and a chaotic wall in the middle that very slowly eats an older block; the wall never repeats and its long-term behaviour is unknown.</p>
+      <p><b>The question is open; the machine is decoded.</b> Between overflows the head bounces over a growing block and a binary counter in Manchester code, four sweeps per count, and these sweeps are proved in Lean never to halt. When the counter overflows, the carry hits a short irregular top word, and sometimes the whole growing block is rebuilt into the zero digits of a much wider counter. A halt can only come from such a top event; about 45 were seen and none halts, and the next one of the real run comes after about 10<sup>893</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -121,6 +121,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The four sweeps, and the counter step</h3>
+        <p>Cut the tape into units P = 111 and Q = 110. For every block length n, carry length k and tape R beyond: S0 <code>Q(PQ)^n QQ R</code> &rarr; <code>Q(PQ)^n PPQ R</code> (16n+21 steps), S1 <code>Q(PQ)^n PPQ R</code> &rarr; <code>Q(PQ)^(n+1) QP R</code> (16n+41), S2 <code>Q(PQ)^n QP R</code> &rarr; <code>Q(PQ)^n PPP R</code> (16n+21), S3 <code>Q(PQ)^n PPP (QP)^k PQ R</code> &rarr; <code>Q(PQ)^(n+1) QQ (PQ)^k QP R</code> (16n+61+16k), each from the head in state F on the blank cell left of the block back to the same situation. Chained: four sweeps add one to a binary counter whose digits, least significant first, are QP (1) and PQ (0), in 64n+176+16k steps (<code>counter_step</code>). Proved from the machine table by concrete runs (<code>rfl</code>) and the shift rules over the block words <code>111011</code> (right) and <code>100010</code> (left).</p>
+        <p class="where"><code>s0</code>, <code>s1</code>, <code>s2</code>, <code>s3</code>, <code>counter_step</code>, <code>lean/Counter.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -133,13 +138,23 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
       <div class="card">
+        <h3>The run follows the counter rules</h3>
+        <p>From sweep 2,958 (6.94&middot;10<sup>7</sup> steps) to sweep 73,541 (2&middot;10<sup>10</sup> steps), every return of the head to the left end has the form of the rules, with block, low part, counter value (0 to 17,646) and the rest of the tape exactly as S0-S3 say. The 'old block' <code>(011111)^m</code> of the first look is the counter's run of zero digits, and the never-repeating wall is its value.</p>
+        <p class="where"><code>gcc -O2 -o counter c/counter.c &amp;&amp; ./counter 20000000000 2958</code></p>
+      </div>
+      <div class="card">
+        <h3>Phases: counters rebuilt at overflow</h3>
+        <p>When every digit is 1 the carry runs into a short irregular top word (a top event): either the top absorbs it, or one long sweep (3.5&middot;10<sup>7</sup> steps at sweep 2,956) rebuilds the whole growing block into the zero digits of a new counter. The run had a small counter to sweep 13, a 5-digit counter with 22 carries into its top to sweep 2,956, and since sweep 2,957 the tape <code>(PQ)^1471 1100 (PQ)^7 11100 111</code>, a counter with 1,471 zero digits. The same tape with 0, 1 or 2 in place of 1471, run directly, has its top events at sweeps 3,069&middot;2<sup>m</sup> and 11,261&middot;2<sup>m</sup> (the rebuild), so in the real run the next one is at sweep about 10<sup>446</sup> (about 10<sup>893</sup> steps).</p>
+        <p class="where"><code>c/phase.c</code>, <code>c/counter.c</code>; README, Decode</p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 54,647 cells have been visited and 36,972 of them hold a 1.</p>
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
         <h3>A bouncer with a slowly eating wall</h3>
-        <p>At the left-end visits in state F the first block <code>(110111)^n</code> grows by one word every two sweeps (n = 34,521 at 1.9&middot;10<sup>10</sup> steps) and the block behind the wall goes from 1,461 to 1,455 words between 7&middot;10<sup>7</sup> and 1.9&middot;10<sup>10</sup> steps; the wall takes 33,482 different forms in the 33,482 sweeps after 8&middot;10<sup>7</sup> steps up to 5&middot;10<sup>9</sup>.</p>
+        <p>At the left-end visits in state F the first block <code>(110111)^n</code> grows by one word every two sweeps (n = 34,521 at 1.9&middot;10<sup>10</sup> steps) and the block behind the wall goes from 1,461 to 1,455 words between 7&middot;10<sup>7</sup> and 1.9&middot;10<sup>10</sup> steps; the wall takes 33,482 different forms in the 33,482 sweeps after 8&middot;10<sup>7</sup> steps up to 5&middot;10<sup>9</sup>. (Decoded on 9 December: the wall is a binary counter, see the claims above.)</p>
         <p class="where"><code>python3 py/view.py 2e10 4000</code></p>
       </div>
       <div class="card">
@@ -166,6 +181,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
+        <h3>Where a halt could come from</h3>
+        <p>The machine halts exactly when F reads a 0 with 11 to its left (F0 1LB, B1 0LA, then A on a 1). A counting sweep never does this (the rules above), so only a top event can; about 45 top events were seen (the run's first two phases, and scaled-down copies of phases 2 and 3) and none halts.</p>
+        <p class="where">README, Decode</p>
+      </div>
+      <div class="card">
         <h3>Growth shape: fixed/sqrt</h3>
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.58). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
@@ -175,7 +195,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet. <b>Next step (5 December 2026).</b> The random-tape screen says a halt is locally hard to reach here: no single or triple flip, and no i.i.d. or Markov resample of its 6-cell blocks, ever halts. Find that local reason as a closed language over the words of the wall. The lap-carry closure was tried for 110 minutes and neither leaks nor converges (about 108,000 windows after 366 rounds), so a window language is the wrong shape; a language that counts the left block's length (it grows by one word every two sweeps) and keeps the wall as words is the next shape to try.</p>
+        <p>Not known. The decoder pipeline of bbchallenge left it open; no proof either way is recorded here yet. <b>Next step (9 December 2026).</b> The counting sweeps are proved (<code>lean/Counter.lean</code>); what is missing is the rule of the top events: how a carry that runs off the counter rewrites the top word, and how the rebuild turns the growing block into zero digits. With it, a <code>halts_iff</code> (halts iff some top event produces <code>11 F&gt;0</code>) and a tower map of phases follow; a finite set of top shapes closed under that rule, none halting, would prove non-halting.</p>
       </div>
     </div>
   </section>

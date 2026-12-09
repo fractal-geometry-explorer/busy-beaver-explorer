@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA decoded: levels of words, rebuilt mod 12",
+ "text": "The tape of 1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA is a fixed prefix and a list of levels (a block of words 1111110, a run of 1s). The first block drains into its run (one word gives fifteen 1s) and the run of 12q + r ones is then rebuilt into q words and about 5q ones on the next level, with a junk word and offsets fixed by r (twelve cases): a Collatz-like register machine growing by about 5/3 per phase. Lean proves the drain and build rounds with their iterations and that the machine halts exactly when B reads 0 with only 0s to its left; the rebuild table is computed. No halt in 2^6063 steps (exact accelerated run).",
+ "rests": "Lean kernel (Macro.lean, Chain.lean, Edge.lean); computed rebuild table and accelerated run (trusted)",
+ "machines": [
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA"
+ ]
+}

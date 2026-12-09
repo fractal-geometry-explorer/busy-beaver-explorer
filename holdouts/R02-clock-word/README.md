@@ -148,9 +148,57 @@ halt (`py/bbrun.py`, `MODE=blank`). The lemma holds for all 2^30 words of up to 
 part is proving it for every word. Details, and why the refinements tried so far stop short, are in the
 machine's README.
 
+## The phase map in Lean, and odds for four machines (9 December)
+
+For `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE` (T45), `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` (T65) and the T14
+pair `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF` / `1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD` (the last open ones
+of the clock batch whose odds were "not estimated"), the whole run is now one map in Lean.
+
+- **Generic file** `tools/lean/TM/ClockPhase.lean` (namespace `TM.CP`, kernel only). A `Spec` gives the clock of
+  a machine: the block states Y and Z, growth g, the block `J(j) = pre 1^(b+g·j) 0`, and the sweep and merge rules.
+  - `tick`: the clock theorem for every level, as before.
+  - `part`, the stack theorem: if tick K does only R < 2^K P-steps that come back, the tape left of the head is
+    `PL ++ stk K R ++ rest`, where `stk` writes R in binary. Each digit is a run of g zeros followed by the fixed
+    cells C, so `stk K 0 = 0^(gK) C` and `stk K R = stk i (R−2^i) 0^(g(K−i−1)) C` with i = log2 R.
+  - `next`, the phase map from one tick start `l Y> J(j) w` to the next. It does every tick the zeros on the left
+    allow, with the P-steps run by a checked runner. Then it jumps to the stack of a failed tick, or past the
+    zeros used up, and ends with a plain run to the next tick start (`xrunC`: the checked run with the least fuel
+    that suffices, or `forever` if none does). Its outcomes are a tick start, a halt or `forever`; it never fails
+    (`next_ne_fail`: the P-steps it needs exist because the failing tick and R are taken least).
+  - `halts_iff`, with no hypothesis: the machine halts from blank tape if and only if the orbit `orb` reaches
+    `halt`.
+- **Instances**, each `lean/PhaseMap.lean` in the machine's folder, checked by its `check.sh`:
+  - T45: g = 2, C = `0 1`.
+  - T65: g = 3, C = `0 1 0`.
+  - T14: g = 4, C = `1 0 0 0`, through the mirror bridge.
+  - The twin also needs `lean/StdRules.lean` (its sweep and merge in the standard shape), written by `py/gen_stdrules.py`.
+- **The same map in Python**, `py/cwmodel.py`. Its tick starts with blank tape on the left are exactly the visits
+  of the accelerated simulator `clock.py`, in order: T45 20 of 20 to 10^40, 98843 to 6.7·10^26, the twin to
+  6.6·10^26, T65 14 to 5.3·10^10 (`check`). `deep` follows the orbit: T45 to 10^155 (524 map steps, 27 failed
+  ticks), 98843 to 10^245 (1,164 steps, 15 failed ticks), the twin to 10^80 (491 steps, 12 failed ticks).
+- **Classes.** Most steps of the map are short "zeros" steps: mini-clocks on the zeros of a stack, which use up the
+  stack and recode it. They read at most about 40 cells. A step after a failed tick (a stack event) reads only the
+  low binary digits of R (about 4 to 43 cells of stack) and the front of the word (about 8 cells, `py/cwreach.py`).
+  The fronts at the failed ticks fall into a few classes (`py/cwfronts.py`):
+  - T45: from K = 68 on, every stack event so far has the same front, `110101011111110101011101010101…`, and a
+    plain run of 75 (later 71) steps.
+  - T65: the stack events alternate between a front `1010…` and a front `1111…0…`.
+- **Odds** (`py/cwodds.py`). Halting at a stack event never depended on the stack. Re-drawing the low 16 digits of
+  R, or all of R, gave no halt in any trial: T45 600, T65 1,800, each T14 machine 400. The word front is what
+  matters.
+  - Random fronts halt often at T45 (24% with 8 random cells, 53% with 30) and at T65 (3%, 6%).
+  - The real fronts are 1 or 2 cells from a halting 8-cell front at T45, and 3 cells at T65 (the `1111…` class
+    of T65 has no halting front at all).
+  - At T14 no front halts, not even 30 random cells (0 of 200 for each machine), so the stack events of T14 look
+    safe. A halt there needs something the map has not shown yet.
+  - So the open question is a word question: which fronts can P leave at a failed tick. The fronts are far from
+    random, since they repeat exactly. The halting chance is small for this reason, not because it was measured.
+
 ## Files
 
 - `py/clockx.py`, `py/runx.py`, `py/runall.sh`, `py/gen_clockx.py`: the six new clock registrations, checks, runs, Lean.
+- `py/cwmodel.py` (phase map; `orbit`, `check`, `deep`), `py/cwreach.py` (cells a plain run reads),
+  `py/cwfronts.py` (word fronts at failed ticks), `py/cwodds.py` (perturbed stack events), `py/gen_stdrules.py`.
 - `py/phase_words.py`: the words at the start and end of every phase of a run.
 - `py/phase_probe.py`, `py/halt_words.py`, `py/rand_probe.py`: one phase from given or random words.
 - `py/pstep_probe.py`, `py/stack_probe.py`, `py/cleanup_probe.py`: T88 trips, stacks and phase ends from random input.

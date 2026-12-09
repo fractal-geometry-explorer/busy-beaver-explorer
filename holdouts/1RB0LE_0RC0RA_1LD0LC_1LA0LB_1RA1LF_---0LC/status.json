@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 November 2026.",
+ "asof": "Status as of 9 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine is a binary counter: left of a periodic wall the tape reads as six-cell units holding one or two bits, and every three sweeps add one. When the counter is full, the carry rewrites the left part of the tape and the counting starts over. Rarely the carry runs to the left end (an <i>S event</i>): the old counter freezes into blocks and the wall, by then astronomically long, becomes the new counter. Lean proves every rule on the way from blank tape through the first S event, for all counter and wall lengths: no halt in the first 8<sup>p0+1</sup> steps, p0 = 321,163,084,821,590,067,792,163 (a number with about 2.9&middot;10<sup>23</sup> digits). A trusted simulator gets through the next three S events without a halt. Each S event is a new, apparently random trial for halting, and the left part never settles into a pattern."
+  "<b>The question is open.</b> The machine is a binary counter: left of a periodic wall the tape reads as six-cell units holding one or two bits, and every three sweeps add one. When the counter is full, the carry rewrites the left part of the tape and the counting starts over. Rarely the carry runs to the left end (an <i>S event</i>): the old counter freezes into blocks and the wall, by then astronomically long, becomes the new counter. Lean proves every rule on the way from blank tape through the first S event, for all counter and wall lengths: no halt in the first 8<sup>p0+1</sup> steps, p0 = 321,163,084,821,590,067,792,163 (a number with about 2.9&middot;10<sup>23</sup> digits). A trusted simulator gets through the next four S events without a halt in the region it follows, and Lean now proves the jump through the blocks that this simulator iterates. But the carry region next to the counter is a second irregular clock that no simulation can follow to the S events, so a halt there is not excluded. Each S event is a new, apparently random trial for halting, and the left part never settles into a pattern."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "9 December 2026",
   "log10_p_ever": 0,
   "p_ever": "about 1 if each S event is an independent trial with a fixed chance; that chance is not measured",
-  "p_hunt": "unknown per event (1 halt in 10 synthetic tests, and that one has an even counter, which the run never has); 100 times the compute spent would cover a few more levels",
+  "p_hunt": "unknown per event (1 halt in 10 synthetic tests, with an even counter, which the run never has); a halt also needs a run of exactly two 1s, and away from the left end all runs seen are odd",
   "outlook": "probably-halts-reachable",
   "route": "hunt",
   "target": "coin",
-  "model": "Each S event (an overflow that reaches the left end) is decided by an irregular region P under a pseudo-random map J, a fresh trial for E over a 1 next to a 0; the levels can be computed by iterating J on a few hundred cells without the counter.",
+  "model": "Each S event (an overflow that reaches the left end) is decided by an irregular region P under a pseudo-random map J (proved as a jump rule in Lean, lean/Jump.lean). Between jumps the carry region R next to the counter runs its own irregular orbit, with gaps between jumps roughly doubling; a halt in R is not excluded by computation, only by the empirical odd-run parity (a halt needs a run of exactly two 1s).",
   "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
-  "basis": "README 'Where it could halt', 'Why it does not close' and 'For later' (S2, S3, S4 without a halt; level 3 took 2*10^9 jumps, about 50 minutes)",
+  "basis": "README 'Level 2 and beyond', 'The carry region R is a second clock', 'Why a halt away from the left end looks impossible' (S2 to S5 without a halt in the passes through P; R without a halt for its first 25 jumps)",
   "confidence": "low"
  },
  "claims": [
@@ -114,9 +114,27 @@
   },
   {
    "level": "trusted",
-   "title": "Jumps, and the third and fourth S events",
-   "text": "The blocks are transparent: a carry crosses them in state C and returns in state A. A carry into P (a jump) changes P by a map J that depends on P only. J was checked against the direct run for the first 11 jumps with 300 blocks, and the result of the S event was checked to be independent of the number of blocks and of the cells right of them. Iterating J: 170,793,835 jumps on P2, no halt, then the third S event, giving P3 of 460 cells; 2,048,289,505 jumps on P3, no halt, then the fourth, giving P4 of 500 cells.",
-   "where": "<code>py/accel/acc.cpp</code> (<code>JUMP=1</code>), <code>jmap.py</code>, README, section Level 2"
+   "title": "Jumps, and the third to fifth S events",
+   "text": "The blocks are transparent: a carry crosses them in state C and returns in state A. A carry into P (a jump) changes P by a map J that depends on P only. Iterating J: 170,793,835 jumps on P2, no halt, then the third S event, giving P3 of 460 cells; 2,048,289,505 jumps on P3, then P4 of 500 cells; 1,018,741,077 jumps on P4, then P5 of 526 cells. Levels 2 and 3 were reproduced exactly by a second program with checkpoints (<code>jhunt.cpp</code>), which computes each S event twice with different block counts, counters and walls. This covers the passes through P and the S events only, not the carry region R (next claims).",
+   "where": "<code>py/accel/acc.cpp</code> (<code>JUMP=1</code>), <code>py/accel/jhunt.cpp</code>, README, section Level 2 and beyond"
+  },
+  {
+   "level": "kernel",
+   "title": "A jump through any number of blocks",
+   "text": "From <code>P B^(k+1) C&gt;1 R</code> the carry crosses the k+1 blocks leftwards (14 steps each), passes through P, and comes back across the blocks (106 steps each): <code>J(P) B^k 101011101110 A&gt;0 R</code>, for every k, every tape R right of the head and every tape left of P. J is a Lean function (<code>pass</code>, a bounded run on P and one block); if that run halts the machine halts, and a special jump (out in state B) is reached the same way. The kernel checks that <code>pass</code> and <code>jhunt.cpp</code> agree on the first jump from P3.",
+   "where": "<code>cross_blocks_left</code>, <code>cross_blocks_right</code>, <code>jump</code>, <code>jump_halts</code>, <code>jump_exits_B</code>, <code>lean/Jump.lean</code>; <code>pass_P3_first</code>, <code>lean/JumpCheck.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The carry region is a second clock",
+   "text": "Between jumps the carries stop in R, the cells right of the blocks. By the jump rule R sees the same return whatever P is, so R runs one fixed orbit from Q at every level. With each jump replaced by its return, R makes its 1st, 10th, 20th and 25th jumps after 6, 48,518, 122,197,510 and 4,390,680,454 carries, and has no halt so far. The gaps roughly double, so the 1.7&middot;10<sup>8</sup> jumps of level 2 are beyond any simulation of R, and a halt in R before them is not excluded by the J hunt.",
+   "where": "<code>py/accel/rdirect.cpp</code>, <code>py/accel/rorbacc.cpp</code>, README, section The carry region R is a second clock"
+  },
+  {
+   "level": "heuristic",
+   "title": "A halt needs a run of exactly two 1s",
+   "text": "Tracing the table backwards, F reads 0 only after C reads 0, D reads 0, A reads 1 and E reads 1 on <code>0 1 1 0 0</code>. Every piece of the tape is made of runs of odd length; from blank tape to 10<sup>8</sup> steps and in the first 3&middot;10<sup>8</sup> carries of R, no even run lies more than 3 cells from the head and from the ends of the tape (except three at step 52,224). A proof of this parity would leave the left end as the only place to halt. Closed languages on windows of up to 10 cells with a parity rule do not prove it.",
+   "where": "README, section Why a halt away from the left end looks impossible; <code>py/parity_ctl.py</code>"
   },
   {
    "level": "heuristic",
@@ -133,7 +151,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Deciding it needs either the outcome of every future S event (each computable by iterating J on a few hundred cells, but with ever more jumps), or a reason why the left end never shows E over a 1 next to a 0.",
+   "text": "Not known. Deciding it needs the outcome of every future S event (each computable by iterating J on a few hundred cells, with ever more jumps) and a reason why the carry region R never halts (or a halt found there), or a reason why the left end never shows E over a 1 next to a 0. The odd-run parity would give the second.",
    "where": ""
   }
  ],
@@ -142,7 +160,8 @@
   "holdouts/1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC/lean/check.sh",
   "python3 holdouts/1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC/py/gen_rules.py > holdouts/1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC/lean/Rules.lean",
   "python3 holdouts/1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC/py/gen_left.py",
-  "cd holdouts/1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC/py/accel && g++ -O2 -o acc acc.cpp && ODD=1 ./acc 8 < Lp24.txt && JUMP=1 ./acc 8 < P2.txt"
+  "cd holdouts/1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC/py/accel && g++ -O2 -o acc acc.cpp && ODD=1 ./acc 8 < Lp24.txt && JUMP=1 ./acc 8 < P2.txt",
+  "cd holdouts/1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC/py/accel && g++ -O2 -o jhunt jhunt.cpp && LR_CKPT=. ./jhunt P4.txt 4 && g++ -O2 -o rorbacc rorbacc.cpp && ./rorbacc 25 600"
  ],
  "explainer": {
   "lede": "Nobody knows yet, but we know what it does: it counts in binary, and every time the counter fills up the carry scribbles on the far left of the tape. Very rarely the carry reaches the left end; then the whole counter freezes into the left part and the wall, by then unimaginably long, becomes a new counter. Lean follows the machine through the first of these events, past 8<sup>p0+1</sup> steps with p0 &asymp; 3.2&middot;10<sup>23</sup>. What happens at the later ones looks random.",
@@ -159,8 +178,8 @@
    },
    {
     "level": "trusted",
-    "value": "4 levels",
-    "text": "Simulated through the second, third and fourth left-end events without a halt."
+    "value": "5 levels",
+    "text": "Simulated through the second to fifth left-end events without a halt in the passes through the irregular part; the carry region next to the counter is not covered."
    }
   ],
   "presets": [

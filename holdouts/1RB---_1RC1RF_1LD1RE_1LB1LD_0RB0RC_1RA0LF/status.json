@@ -17,16 +17,16 @@
   "<b>The question is open.</b> The machine can halt only from <code>B&gt; 1 0 1</code> (both directions in Lean). Its run is a clock at the right end of the tape: a block of 1s grows by four cells per tick and tick k sends the word beside it through 2<sup>k</sup> trips of the head — proved in Lean for every k and every word, whenever the 2<sup>k</sup> trips all return. Between clock phases a second clock, on the next block in, takes over; it is not yet proved. An exact accelerated run follows the machine to step 2.39·10<sup>248</sup> without a halt."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "9 December 2026",
   "log10_p_ever": null,
-  "p_ever": "not estimated",
-  "p_hunt": "not estimated",
+  "p_ever": "small: no stack and no word front of up to 30 cells halts at a failed tick",
+  "p_hunt": "negligible",
   "outlook": "unknown",
-  "route": "model",
-  "target": "unknown",
-  "model": "A halt can only come at a phase end or in the second clock and needs B> 1 0 1; inside a phase B never has 1 0 1 ahead, and what a phase end does to the word is not decoded.",
-  "proof": "No random model yet.",
-  "basis": "README (halt_ctx, halt_iff_2) and digest claim 'Near misses' (B had 0 1 0 ahead 104 times, the last at step 877,024,667, all at left-end visits); exact accelerated run to 2.39*10^248 steps",
+  "route": "proof",
+  "target": "word",
+  "model": "Phase map proved in Lean (halts_iff, through the mirror). At failed ticks, re-drawn stacks (0 of 400) and random word fronts of 30 cells (0 of 200) never halt; no 8-cell front halts at any of the first 8 failed ticks.",
+  "proof": "Show that the plain runs after failed ticks and on stack zeros never reach B> 1 0 1.",
+  "basis": "holdouts/R02-clock-word/py/cwmodel.py deep (10^245, 15 failed ticks), cwfronts.py, cwodds.py; lean/PhaseMap.lean",
   "confidence": "low"
  },
  "claims": [
@@ -151,6 +151,18 @@
    "where": "<code>../1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/py/clocktest2.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "The phase map",
+   "text": "<code>lean/PhaseMap.lean</code> instantiates the generic phase map of <code>tools/lean/TM/ClockPhase.lean</code> (kernel only) and proves <code>halts_iff</code>, with no hypothesis: the machine halts from blank tape exactly when the orbit <code>CP.orb spec .A</code> reaches <code>halt</code>. One step of the map goes from one tick start to the next: every tick the zeros on the left allow, then either the stack of a failed tick (theorem <code>part</code>: after R < 2<sup>K</sup> returning P-steps of tick K the tape left of the head writes R in binary) or the tape past the used zeros, then a checked plain run. Through the mirror bridge (<code>halts_mirror</code>), it is stated for this machine.",
+   "where": "<code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/PhaseMap.lean</code>, <code>tools/lean/TM/ClockPhase.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Failed ticks: classes and odds",
+   "text": "<code>py/cwmodel.py</code> (in <code>holdouts/R02-clock-word/</code>) matches the visits of <code>clock.py</code> with blank left tape to 6.7·10<sup>26</sup> and follows the orbit to 10<sup>245</sup> steps: 1,164 map steps, 15 after a failed tick. The word fronts at failed ticks are mostly runs of 1s with a single 0 (<code>1111…10111</code>). At a failed tick nothing nearby can halt: re-drawn stacks (0 of 400), and random word fronts of 8 or 30 cells (no 8-cell front halts at any of the first 8 failed ticks; 0 of 200 with 30 cells).",
+   "where": "<code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>cwfronts.py</code>, <code>cwodds.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "A normal tick cannot halt (the clock theorem). Halting needs <code>B&gt; 1 0 1</code>, which would have to be built at the end of a phase or inside the second regime. Open: a proof of the second-regime tick, a closed form for P, and what a phase end does to the word.",
@@ -258,6 +270,16 @@
      "<p>Watch the tape at the moments the head, in state C, stands on a 0 just right of <code>1^L 0</code> at the right end. Along a <em>phase</em> L grows by four per visit and each visit takes twice as long as the previous one. Seen in the mirror (left and right swapped), the step from one visit to the next is a tick: the head sweeps the block into 0s, makes 2<sup>k</sup> trips through the word (each one application of a map P), and merges the block back four cells longer. That tick is proved in Lean for every k and every word, then carried to the machine itself by a mirror lemma.</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>first visit</th><th>block</th><th>last visit</th><th>block</th><th>ticks</th></tr></thead><tbody><tr><td>5.7718·10<sup>8</sup></td><td>1^1</td><td>3.7457·10<sup>13</sup></td><td>1^161</td><td>40</td></tr><tr><td>2.0070·10<sup>22</sup></td><td>1^1</td><td>6.5767·10<sup>26</sup></td><td>1^337</td><td>84</td></tr><tr><td>6.7309·10<sup>26</sup></td><td>1^5</td><td>1.6673·10<sup>57</sup></td><td>1^741</td><td>184</td></tr><tr><td>8.0977·10<sup>140</sup></td><td>1^1</td><td>7.7989·10<sup>245</sup></td><td>1^3245</td><td>811</td></tr></tbody></table></div>",
      "<p>Between phases a second clock runs one block further in (<code>1^N 0 1 0 C&gt;0</code>, N growing by four per visit); it is not covered by the proof yet. The run was stopped at step 2.39·10<sup>248</sup>, inside the second clock.</p>"
+    ]
+   },
+   {
+    "id": "phase-map",
+    "eyebrow": "Phase map",
+    "heading": "The whole run as one map, proved in Lean",
+    "html": [
+     "<p><code>lean/PhaseMap.lean</code> instantiates the generic phase map of <code>tools/lean/TM/ClockPhase.lean</code> (kernel only) and proves <code>halts_iff</code>, with no hypothesis: the machine halts from blank tape exactly when the orbit <code>CP.orb spec .A</code> reaches <code>halt</code>. One step of the map goes from one tick start to the next: every tick the zeros on the left allow, then either the stack of a failed tick (theorem <code>part</code>: after R < 2<sup>K</sup> returning P-steps of tick K the tape left of the head writes R in binary) or the tape past the used zeros, then a checked plain run. Through the mirror bridge (<code>halts_mirror</code>), it is stated for this machine.</p>",
+     "<p><code>py/cwmodel.py</code> (in <code>holdouts/R02-clock-word/</code>) matches the visits of <code>clock.py</code> with blank left tape to 6.7·10<sup>26</sup> and follows the orbit to 10<sup>245</sup> steps: 1,164 map steps, 15 after a failed tick. The word fronts at failed ticks are mostly runs of 1s with a single 0 (<code>1111…10111</code>).</p>",
+     "<p>At a failed tick nothing nearby can halt: re-drawn stacks (0 of 400), and random word fronts of 8 or 30 cells (no 8-cell front halts at any of the first 8 failed ticks; 0 of 200 with 30 cells).</p>"
     ]
    },
    {

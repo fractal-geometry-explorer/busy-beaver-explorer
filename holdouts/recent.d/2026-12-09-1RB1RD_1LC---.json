@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "A chaotic holdout decoded as a two-stack token machine",
+ "text": "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF keeps a stack of solid blocks 1^a left of the head and the same blocks in alternating form, with runs of 0s, on the right, converting one block at a time. Lean proves its 14 token rules for all lengths and halts_iff: the machine halts iff the token map reaches F at a run of three 0s or E at a run of two. The parity of blocks and runs forbids both, and breaks only at rare coincidences; the token map runs 10^12 steps (checked cell for cell against the machine to 10^10) without one. Random model: about 0.01 to 0.02 halting chances per tenfold of time, out of reach.",
+ "rests": "Lean kernel (lean/Macro.lean, lean/Frame.lean, lean/Orbit.lean); c/macro.c runs (trusted); perturbation tests (heuristic)",
+ "machines": [
+  "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF"
+ ]
+}

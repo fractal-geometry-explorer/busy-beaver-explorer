@@ -159,6 +159,65 @@ not a proof.
 sh engine/build.sh /path/to/busycoq && ulimit -s unlimited && engine/out/rawlog C 30442000 - ck.bin   # prints NEW/STRETCH lines and a summary
 ```
 
+## The left-end clusters (9 December 2026)
+
+**Where the raw stretches happen.** Every raw stretch of the engine (all nine shapes above) happens while the head is
+at the far left end of the engine's tape (W's orientation), and the left side there is short: a few words with large
+counts. At the start of a cluster it reads, from the head outward, `Y [10]^2 [11]^m`, with Y one of `PL1`,
+`DEF(a,3)` or `S1 DEF(a,0)` (m = 5 or a large count; in the runs from starts B and D also `Y S1 [10]^2 [111]^N [11]^1`).
+A cluster is then:
+
+1. S1 (or S6 when Y = `S1 DEF(a,0)`): A carries across a block of n ones from the right side, which lands on the left
+   with a fixed **scar** under it: `[1]^n 0 1 1101 1 0 1 Y` (S6 leaves `[1]^n 0 11 0 1 Y`);
+2. S2 or S4 turns the head back, then a dozen or so macro steps eat the block of ones three at a time;
+3. what happens when the head gets back down to the scar depends only on **n mod 3**:
+   - n ≡ 0: the block ends exactly and the head turns before the scar (no leftward 0-read);
+   - n ≡ 2: one 0 is left above the scar and B arrives on `0 | 0 1 1101 ...`: this is S5, the F1 event, C reads 0 and
+     then D reads the scar's 1;
+   - n ≡ 1: the macro rules first rewrite the scar to `1 0 0 1 1 0 1`, and B arrives on `0 | 0 1 1 0 ...`: B and C read
+     0, D reads 1.
+
+   Both returns stop exactly one 0 short of the halt (a halt needs three 0s and then a 1 in front of B).
+
+Seen in all four starts of W (this machine is start C; `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF` is start A,
+`1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF` start B, `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` start D). For example,
+from start C the clusters at fast steps 27,453, 300,696, 906,141 and 3,357,415 have n = 420, 18, 4,764, 12 (all ≡ 0),
+and the four S5 events to 5.5M fast steps (2,452,238, 5,048,935, 5,433,032, 5,449,387) have n = 7,214, 10,832, 8, 11,456
+(all ≡ 2). The first n ≡ 1 cluster is from start B at fast step 2,301,211 (n = 6,712). (Trusted runs: `engine/rs4.ml`,
+the longrun jobs `pr93W-{A,B,C,D}-rawclusters` in the project files.)
+
+Across all four starts, the leftward 0-reads on the halt route (B, C or D moving left onto a 0) seen so far have only
+these contexts, cells beyond the read one listed outward: `C< 0 | 1110…` (S5), `B< 0 | 0110…` and `C< 0 | 1101…`
+(n ≡ 1), and the blank-tape start (`0000…`). None has the `0 0 1` / `0 1` a halt needs.
+
+**Perturbation test (trusted).** `engine/exp3.ml` takes the engine state just after S1 and replaces n by other
+values, optionally also deleting the first d digits of the right side's counter, and runs 300 to 400 fast steps
+(the whole cluster) testing at every fast step whether the next steps can reach the halt:
+
+- at start C, fast 5,433,004 (Y = `PL1`): n = 0..40, no danger; the residue mod 3 alone fixes which of the three
+  endings happens;
+- at start B, fast 2,307,932 (Y = `DEF(3362,3)`): n = 0..30 and 6,710..6,714, and n = 0..11 with d = 1, 2, 3, 4, 5, 6,
+  8, 10 (132 runs): no danger in any; the only near misses are the two contexts above (for d = 3 and 4 an n ≡ 0
+  block also ends in the S5 shape).
+
+So the miss by one cell is not luck of the particular counts: the scar is written by the raw stretch itself and the
+cell above it is set by n mod 3, for every n and every right side tried.
+
+**Proved (kernel, `lean/NearMiss.lean`).** In this machine's own orientation, for every tape around: the S5 return
+(`f1_event_scar`, 20 steps) and the n ≡ 1 return (`mod3_one_scar`, 22 steps) both run through the scar without
+halting (E reads `0 0`, then B reads the scar's 1), and a halt at the scar would need two blank cells above it
+(`scar_halt_needs_two_zeros`).
+
+**What is still open.** That every raw stretch is part of such a cluster, i.e. that the engine never leaves its
+macro rules anywhere else and the left end always has one of the forms above. Both are statements about the left end
+of the tape only (a handful of words), but they depend on how the right side's counter feeds blocks of ones to the
+left end, which is not described by any rule yet. This is a classification of the runs and a perturbation test, not
+a proof.
+
+**The six other tables of this family are not runs of W.** The variants of the four tables with another F1
+(`0RE1LC`, `0RE1RF`, `0RA1LD`, `0RA1RF`, `0RD1RF`, `0LB1LF`) change the step that W uses for T3's E1, which every
+start of W takes within its first 462 steps (370 here); their runs part from W's right away and PR 93's engine says nothing about them.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/explainer.html`](../../pages/holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/explainer.html)

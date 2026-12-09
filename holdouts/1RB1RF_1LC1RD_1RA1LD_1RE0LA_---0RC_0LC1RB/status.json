@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 9 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> This machine writes the same tape as its twin 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (observed; proved in Lean up to the first break): a base-4 counter whose digits sit between blocks of pairs, every block a countdown timer. Tapes of exactly this counter shape with short blocks halt (Lean), so no invariant that forgets the block lengths can settle it; whether the run from blank tape halts depends on how its timers run out. The region-memo accelerator reaches 3.82&times;10<sup>27451</sup> steps without a halt."
+  "<b>The question is open.</b> This machine writes the same tape as its twin 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (observed; proved in Lean up to the first break): a base-4 counter whose digits sit between blocks of pairs, every block a countdown timer. Tapes of exactly this counter shape with short blocks halt (Lean), so no invariant that forgets the block lengths can settle it; whether the run from blank tape halts depends on how its timers run out. The region-memo accelerator reaches 3.82&times;10<sup>27451</sup> steps without a halt. Lean also proves that a halt needs a sweep outside the twin's 11-rule chunk model (<code>halts_imp_stuck</code>), which this machine follows at every sweep start observed."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -113,6 +113,18 @@
    "where": "<code>py/shape_screen.py</code>, <code>tools/c/batchrun.c</code>"
   },
   {
+   "level": "kernel",
+   "title": "Halting needs a sweep outside an 11-rule model on chunk lists",
+   "text": "Its twin's chunk model, word for word (this machine has the same sweep starts at the same step counts up to 3&middot;10<sup>10</sup> steps, observed), with this machine's own rule proofs: <code>halts_imp_stuck</code>, a halt from blank tape needs the model to reach a chunk list where no rule applies. Eleven sweep rules for every block length and every list of carried digits, four tape identities, start at step 301.",
+   "where": "<code>halts_imp_stuck</code>, <code>lean/Model.lean</code>, <code>lean/ModelRules.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Same sweep starts as its twin",
+   "text": "<code>simc.c</code> (in the twin's folder) prints the same 144,432 sweep starts, at the same step counts, for both machines up to 3&middot;10<sup>10</sup> steps; the twin's model and accelerated model (to 10<sup>2000</sup> steps) therefore describe this run too, as far as the tie holds.",
+   "where": "<code>holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/py/simc.c</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The tape is the twin's base-4 counter with countdown timers (see the twin's page); whether the timers ever run out in a combination that halts is the open question, and it cannot be answered from the shape of the tape alone. <b>Next step (5 December 2026).</b> An invariant has to keep the block lengths, since Lean shows that short-block counter tapes halt. Follow the countdown timers of the base-4 counter and decide whether they can run out in a combination that halts; a re-sync proof with 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD would share the result.",
@@ -142,7 +154,8 @@
   "holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/lean/check.sh",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB 100000000000",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB 1000000000",
-  "gcc -O2 -o /tmp/batchrun tools/c/batchrun.c && python3 holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/py/shape_screen.py 300 1e7"
+  "gcc -O2 -o /tmp/batchrun tools/c/batchrun.c && python3 holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/py/shape_screen.py 300 1e7",
+  "./simc 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB 3e10 | cmp - run.txt    # same sweep starts as the twin"
  ],
  "explainer": {
   "lede": "Nobody knows. The tape is a counter: two repeating patterns, and between their blocks a few digits that count in base 4 while every block slowly counts down. It writes the same tape as its twin 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD, and the same pattern with short blocks does halt, so the answer depends on how the countdowns run out.",

@@ -34,6 +34,19 @@ RULES = [
     ("last2", "0^inf 1 0 1 0 1 E> 0 1^p+4 0 1 R", "0^inf E> 0 1^p+5 0 1 1 1 1 1 1 1 R",
      "The end of a round with an odd number of pairs: the last pairs make a glider, and the two 0s left at "
      "the left end make one more; both move the hole 3 cells left."),
+    ("pop", "L 0 1^k 0 1 E> 0 1^p+2 0 1 R", "L E> 0 1^k+p+2 0 1 1 1 1 R",
+     "The glider step for any left part `0 1^k 0 1`: k = 1 is `cycle` (two pairs), k = 0 is a `0 0` mark, k = 2 a "
+     "`1 1` seam between pair runs; the first block takes the k ones, the hole after it moves 3 cells left."),
+    ("pop1", "L 0 1^k 0 1 E> 0 1 0 1 R", "L E> 0 1^k+1 0 1 1 1 1 R",
+     "The glider step when the first block is a single 1."),
+    ("pop_end", "L 0 1^k 0 1 E> 0 1^p+2 0^inf", "L E> 0 1^k+p+2 0 1 1 1 0^inf",
+     "The glider step with no hole after the first block: a new block `1 1 1` appears at the right end."),
+    ("pop1_end", "L 0 1^k 0 1 E> 0 1 0^inf", "L E> 0 1^k+1 0 1 1 1 0^inf",
+     "The same with a first block of a single 1."),
+    ("split", "L 0 1^k+1 0 1 1 E> 0 1^p+1 0 1 R", "L E> 0 1^k+1 0 1^p+4 0 1 R",
+     "A left part ending `0 1^(k+1) 0 1 1`: its last k + 1 ones become a new first block, the old first block gains 3."),
+    ("split_end", "L 0 1^k+1 0 1 1 E> 0 1^p+1 0^inf", "L E> 0 1^k+1 0 1^p+4 0^inf",
+     "The same at the right end."),
 ]
 
 

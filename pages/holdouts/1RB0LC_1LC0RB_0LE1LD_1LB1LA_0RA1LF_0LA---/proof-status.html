@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>tick</code>: for every k, every word W and all tapes L, if W reaches W' by 2<sup>k</sup> P-steps (each one a trip <code>L 0^4 B&gt; 0 W</code> → <code>L D&gt; 0 1^3 0 W'</code>) of total cost E, then <code>L 0 0 0 D&gt; 0 1^(3+3k) 0 W</code> reaches <code>L D&gt; 0 1^(3+3k+3) 0 W'</code> in exactly E + 16·2<sup>k</sup> − 3 steps. By strong induction on k: the sweep, one P-step, the ticks 0, …, k−1 (each eats three of the 0s), the merge.</p>
         <p class="where"><code>tick</code>, <code>tick_left_end</code>, <code>lean/Clock.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The phase map</h3>
+        <p><code>lean/PhaseMap.lean</code> instantiates the generic phase map of <code>tools/lean/TM/ClockPhase.lean</code> (kernel only) and proves <code>halts_iff</code>, with no hypothesis: the machine halts from blank tape exactly when the orbit <code>CP.orb spec .A</code> reaches <code>halt</code>. One step of the map goes from one tick start to the next: every tick the zeros on the left allow, then either the stack of a failed tick (theorem <code>part</code>: after R < 2<sup>K</sup> returning P-steps of tick K the tape left of the head writes R in binary) or the tape past the used zeros, then a checked plain run.</p>
+        <p class="where"><code>holdouts/1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/lean/PhaseMap.lean</code>, <code>tools/lean/TM/ClockPhase.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -193,7 +198,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
-    <p class="empty">Nothing yet.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Failed ticks: classes and odds</h3>
+        <p><code>py/cwmodel.py</code> (in <code>holdouts/R02-clock-word/</code>) matches the visits of <code>clock.py</code> with blank left tape to 5.3·10<sup>10</sup> (14 visits, block offset +1). Most map steps are short steps on stack zeros (8.8 million of them by 10<sup>12</sup> steps), so the orbit was not followed further. The stack events alternate between two classes of word front: <code>1010…</code> (3 cells from a halting front) and <code>1111…0…</code> (no 8-cell front halts there). Re-drawing the low 16 binary digits of R, or all of R, at the first 30 stack events gave no halt in 1,800 trials; random word fronts halt in 3% (8 cells) and 6% (30 cells) of trials. The real fronts stay 3 cells away.</p>
+        <p class="where"><code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>cwfronts.py</code>, <code>cwodds.py</code></p>
+      </div>
+    </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">

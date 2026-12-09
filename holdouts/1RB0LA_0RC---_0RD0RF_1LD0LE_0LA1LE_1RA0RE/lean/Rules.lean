@@ -90,4 +90,80 @@ theorem last2 (p : Nat) (R : Tape) :
   have h8 : steps 5 ⟨cons true (cons true (cons true (cons true (blank)))), cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (R)))))))))), .E⟩ = some ⟨blank, cons false (cons true (cons true (cons true (cons true (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (R))))))))))))))), .E⟩ := rfl
   exact steps_congr trans (a := 5 + ((p + 4) * 5 + (4 + ((p + 2) * 1 + (23 + ((p + 2) * 5 + (4 + ((p) * 1 + (5))))))))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 (steps_seq trans h5 (steps_seq trans h6 (steps_seq trans h7 (h8)))))))))
 
+/-- The glider step for any left part `0 1^k 0 1`: k = 1 is `cycle` (two pairs), k = 0 is a `0 0` mark, k = 2 a `1 1` seam between pair runs; the first block takes the k ones, the hole after it moves 3 cells left. -/
+theorem pop (k p : Nat) (L R : Tape) :
+    steps (k + 6 * p + 21) ⟨cons true (cons false (rep (k) [true] (cons false (L)))), cons false (rep (p + 2) [true] (cons false (cons true (R)))), .E⟩ = some ⟨L, cons false (cons true (rep (k) [true] (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (R)))))))))), .E⟩ := by
+  have h0 : steps 5 ⟨cons true (cons false (rep (k) [true] (cons false (L)))), cons false (rep (p + 2) [true] (cons false (cons true (R)))), .E⟩ = some ⟨cons false (cons false (cons true (rep (k) [true] (cons false (L))))), rep (p + 2) [true] (cons false (cons true (R))), .D⟩ := rfl
+  have c1 : ∀ L R : Tape, steps 5 ⟨app [false, false] L, app [true] R, .D⟩ = some ⟨app [false, false] (app [true] L), R, .D⟩ := fun _ _ => rfl
+  have h1 : steps ((p + 2) * 5) ⟨cons false (cons false (cons true (rep (k) [true] (cons false (L))))), rep (p + 2) [true] (cons false (cons true (R))), .D⟩ = some ⟨cons false (cons false (rep (p + 2) [true] (cons true (rep (k) [true] (cons false (L)))))), cons false (cons true (R)), .D⟩ :=
+    cross_r trans c1 (p + 2) (cons true (rep (k) [true] (cons false (L)))) (cons false (cons true (R)))
+  have h2 : steps 4 ⟨cons false (cons false (rep (p + 2) [true] (cons true (rep (k) [true] (cons false (L)))))), cons false (cons true (R)), .D⟩ = some ⟨rep (p) [true] (cons true (rep (k) [true] (cons false (L)))), cons true (cons false (cons true (cons true (cons true (cons true (R)))))), .E⟩ := rfl
+  have c3 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .E⟩ = some ⟨L, app [true] (app [true] R), .E⟩ := fun _ _ => rfl
+  have h3 : steps ((p) * 1) ⟨rep (p) [true] (cons true (rep (k) [true] (cons false (L)))), cons true (cons false (cons true (cons true (cons true (cons true (R)))))), .E⟩ = some ⟨cons true (rep (k) [true] (cons false (L))), cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (R))))))), .E⟩ :=
+    cross_l trans c3 (p) (cons true (rep (k) [true] (cons false (L)))) (cons false (cons true (cons true (cons true (cons true (R))))))
+  have h4 : steps 1 ⟨cons true (rep (k) [true] (cons false (L))), cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (R))))))), .E⟩ = some ⟨rep (k) [true] (cons false (L)), cons true (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (R)))))))), .E⟩ := rfl
+  have c5 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .E⟩ = some ⟨L, app [true] (app [true] R), .E⟩ := fun _ _ => rfl
+  have h5 : steps ((k) * 1) ⟨rep (k) [true] (cons false (L)), cons true (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (R)))))))), .E⟩ = some ⟨cons false (L), cons true (rep (k) [true] (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (R))))))))), .E⟩ :=
+    cross_l trans c5 (k) (cons false (L)) (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (R))))))))
+  have h6 : steps 1 ⟨cons false (L), cons true (rep (k) [true] (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (R))))))))), .E⟩ = some ⟨L, cons false (cons true (rep (k) [true] (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (R)))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 5 + ((p + 2) * 5 + (4 + ((p) * 1 + (1 + ((k) * 1 + (1))))))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 (steps_seq trans h5 (h6)))))))
+
+/-- The glider step when the first block is a single 1. -/
+theorem pop1 (k : Nat) (L R : Tape) :
+    steps (k + 15) ⟨cons true (cons false (rep (k) [true] (cons false (L)))), cons false (cons true (cons false (cons true (R)))), .E⟩ = some ⟨L, cons false (cons true (rep (k) [true] (cons false (cons true (cons true (cons true (cons true (R)))))))), .E⟩ := by
+  have h0 : steps 14 ⟨cons true (cons false (rep (k) [true] (cons false (L)))), cons false (cons true (cons false (cons true (R)))), .E⟩ = some ⟨rep (k) [true] (cons false (L)), cons true (cons false (cons true (cons true (cons true (cons true (R)))))), .E⟩ := rfl
+  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .E⟩ = some ⟨L, app [true] (app [true] R), .E⟩ := fun _ _ => rfl
+  have h1 : steps ((k) * 1) ⟨rep (k) [true] (cons false (L)), cons true (cons false (cons true (cons true (cons true (cons true (R)))))), .E⟩ = some ⟨cons false (L), cons true (rep (k) [true] (cons false (cons true (cons true (cons true (cons true (R))))))), .E⟩ :=
+    cross_l trans c1 (k) (cons false (L)) (cons false (cons true (cons true (cons true (cons true (R))))))
+  have h2 : steps 1 ⟨cons false (L), cons true (rep (k) [true] (cons false (cons true (cons true (cons true (cons true (R))))))), .E⟩ = some ⟨L, cons false (cons true (rep (k) [true] (cons false (cons true (cons true (cons true (cons true (R)))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 14 + ((k) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
+
+/-- The glider step with no hole after the first block: a new block `1 1 1` appears at the right end. -/
+theorem pop_end (k p : Nat) (L : Tape) :
+    steps (k + 6 * p + 21) ⟨cons true (cons false (rep (k) [true] (cons false (L)))), cons false (rep (p + 2) [true] (blank)), .E⟩ = some ⟨L, cons false (cons true (rep (k) [true] (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (blank))))))))), .E⟩ := by
+  have h0 : steps 5 ⟨cons true (cons false (rep (k) [true] (cons false (L)))), cons false (rep (p + 2) [true] (blank)), .E⟩ = some ⟨cons false (cons false (cons true (rep (k) [true] (cons false (L))))), rep (p + 2) [true] (blank), .D⟩ := rfl
+  have c1 : ∀ L R : Tape, steps 5 ⟨app [false, false] L, app [true] R, .D⟩ = some ⟨app [false, false] (app [true] L), R, .D⟩ := fun _ _ => rfl
+  have h1 : steps ((p + 2) * 5) ⟨cons false (cons false (cons true (rep (k) [true] (cons false (L))))), rep (p + 2) [true] (blank), .D⟩ = some ⟨cons false (cons false (rep (p + 2) [true] (cons true (rep (k) [true] (cons false (L)))))), blank, .D⟩ :=
+    cross_r trans c1 (p + 2) (cons true (rep (k) [true] (cons false (L)))) (blank)
+  have h2 : steps 4 ⟨cons false (cons false (rep (p + 2) [true] (cons true (rep (k) [true] (cons false (L)))))), blank, .D⟩ = some ⟨rep (p) [true] (cons true (rep (k) [true] (cons false (L)))), cons true (cons false (cons true (cons true (cons true (blank))))), .E⟩ := rfl
+  have c3 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .E⟩ = some ⟨L, app [true] (app [true] R), .E⟩ := fun _ _ => rfl
+  have h3 : steps ((p) * 1) ⟨rep (p) [true] (cons true (rep (k) [true] (cons false (L)))), cons true (cons false (cons true (cons true (cons true (blank))))), .E⟩ = some ⟨cons true (rep (k) [true] (cons false (L))), cons true (rep (p) [true] (cons false (cons true (cons true (cons true (blank)))))), .E⟩ :=
+    cross_l trans c3 (p) (cons true (rep (k) [true] (cons false (L)))) (cons false (cons true (cons true (cons true (blank)))))
+  have h4 : steps 1 ⟨cons true (rep (k) [true] (cons false (L))), cons true (rep (p) [true] (cons false (cons true (cons true (cons true (blank)))))), .E⟩ = some ⟨rep (k) [true] (cons false (L)), cons true (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (blank))))))), .E⟩ := rfl
+  have c5 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .E⟩ = some ⟨L, app [true] (app [true] R), .E⟩ := fun _ _ => rfl
+  have h5 : steps ((k) * 1) ⟨rep (k) [true] (cons false (L)), cons true (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (blank))))))), .E⟩ = some ⟨cons false (L), cons true (rep (k) [true] (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (blank)))))))), .E⟩ :=
+    cross_l trans c5 (k) (cons false (L)) (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (blank)))))))
+  have h6 : steps 1 ⟨cons false (L), cons true (rep (k) [true] (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (blank)))))))), .E⟩ = some ⟨L, cons false (cons true (rep (k) [true] (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (blank))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 5 + ((p + 2) * 5 + (4 + ((p) * 1 + (1 + ((k) * 1 + (1))))))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 (steps_seq trans h5 (h6)))))))
+
+/-- The same with a first block of a single 1. -/
+theorem pop1_end (k : Nat) (L : Tape) :
+    steps (k + 15) ⟨cons true (cons false (rep (k) [true] (cons false (L)))), cons false (cons true (blank)), .E⟩ = some ⟨L, cons false (cons true (rep (k) [true] (cons false (cons true (cons true (cons true (blank))))))), .E⟩ := by
+  have h0 : steps 14 ⟨cons true (cons false (rep (k) [true] (cons false (L)))), cons false (cons true (blank)), .E⟩ = some ⟨rep (k) [true] (cons false (L)), cons true (cons false (cons true (cons true (cons true (blank))))), .E⟩ := rfl
+  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .E⟩ = some ⟨L, app [true] (app [true] R), .E⟩ := fun _ _ => rfl
+  have h1 : steps ((k) * 1) ⟨rep (k) [true] (cons false (L)), cons true (cons false (cons true (cons true (cons true (blank))))), .E⟩ = some ⟨cons false (L), cons true (rep (k) [true] (cons false (cons true (cons true (cons true (blank)))))), .E⟩ :=
+    cross_l trans c1 (k) (cons false (L)) (cons false (cons true (cons true (cons true (blank)))))
+  have h2 : steps 1 ⟨cons false (L), cons true (rep (k) [true] (cons false (cons true (cons true (cons true (blank)))))), .E⟩ = some ⟨L, cons false (cons true (rep (k) [true] (cons false (cons true (cons true (cons true (blank))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 14 + ((k) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
+
+/-- A left part ending `0 1^(k+1) 0 1 1`: its last k + 1 ones become a new first block, the old first block gains 3. -/
+theorem split (k p : Nat) (L R : Tape) :
+    steps (k + 11) ⟨cons true (cons true (cons false (rep (k + 1) [true] (cons false (L))))), cons false (rep (p + 1) [true] (cons false (cons true (R)))), .E⟩ = some ⟨L, cons false (cons true (rep (k) [true] (cons false (cons true (cons true (cons true (rep (p + 1) [true] (cons false (cons true (R)))))))))), .E⟩ := by
+  have h0 : steps 10 ⟨cons true (cons true (cons false (rep (k + 1) [true] (cons false (L))))), cons false (rep (p + 1) [true] (cons false (cons true (R)))), .E⟩ = some ⟨rep (k) [true] (cons false (L)), cons true (cons false (cons true (cons true (cons true (rep (p + 1) [true] (cons false (cons true (R)))))))), .E⟩ := rfl
+  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .E⟩ = some ⟨L, app [true] (app [true] R), .E⟩ := fun _ _ => rfl
+  have h1 : steps ((k) * 1) ⟨rep (k) [true] (cons false (L)), cons true (cons false (cons true (cons true (cons true (rep (p + 1) [true] (cons false (cons true (R)))))))), .E⟩ = some ⟨cons false (L), cons true (rep (k) [true] (cons false (cons true (cons true (cons true (rep (p + 1) [true] (cons false (cons true (R))))))))), .E⟩ :=
+    cross_l trans c1 (k) (cons false (L)) (cons false (cons true (cons true (cons true (rep (p + 1) [true] (cons false (cons true (R))))))))
+  have h2 : steps 1 ⟨cons false (L), cons true (rep (k) [true] (cons false (cons true (cons true (cons true (rep (p + 1) [true] (cons false (cons true (R))))))))), .E⟩ = some ⟨L, cons false (cons true (rep (k) [true] (cons false (cons true (cons true (cons true (rep (p + 1) [true] (cons false (cons true (R)))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 10 + ((k) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
+
+/-- The same at the right end. -/
+theorem split_end (k p : Nat) (L : Tape) :
+    steps (k + 11) ⟨cons true (cons true (cons false (rep (k + 1) [true] (cons false (L))))), cons false (rep (p + 1) [true] (blank)), .E⟩ = some ⟨L, cons false (cons true (rep (k) [true] (cons false (cons true (cons true (cons true (rep (p + 1) [true] (blank)))))))), .E⟩ := by
+  have h0 : steps 10 ⟨cons true (cons true (cons false (rep (k + 1) [true] (cons false (L))))), cons false (rep (p + 1) [true] (blank)), .E⟩ = some ⟨rep (k) [true] (cons false (L)), cons true (cons false (cons true (cons true (cons true (rep (p + 1) [true] (blank)))))), .E⟩ := rfl
+  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .E⟩ = some ⟨L, app [true] (app [true] R), .E⟩ := fun _ _ => rfl
+  have h1 : steps ((k) * 1) ⟨rep (k) [true] (cons false (L)), cons true (cons false (cons true (cons true (cons true (rep (p + 1) [true] (blank)))))), .E⟩ = some ⟨cons false (L), cons true (rep (k) [true] (cons false (cons true (cons true (cons true (rep (p + 1) [true] (blank))))))), .E⟩ :=
+    cross_l trans c1 (k) (cons false (L)) (cons false (cons true (cons true (cons true (rep (p + 1) [true] (blank))))))
+  have h2 : steps 1 ⟨cons false (L), cons true (rep (k) [true] (cons false (cons true (cons true (cons true (rep (p + 1) [true] (blank))))))), .E⟩ = some ⟨L, cons false (cons true (rep (k) [true] (cons false (cons true (cons true (cons true (rep (p + 1) [true] (blank)))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 10 + ((k) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
+
 end H25624

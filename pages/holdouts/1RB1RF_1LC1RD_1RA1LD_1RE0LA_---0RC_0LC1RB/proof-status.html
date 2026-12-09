@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> This machine writes the same tape as its twin 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (observed; proved in Lean up to the first break): a base-4 counter whose digits sit between blocks of pairs, every block a countdown timer. Tapes of exactly this counter shape with short blocks halt (Lean), so no invariant that forgets the block lengths can settle it; whether the run from blank tape halts depends on how its timers run out. The region-memo accelerator reaches 3.82&times;10<sup>27451</sup> steps without a halt.</p>
+      <p><b>The question is open.</b> This machine writes the same tape as its twin 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (observed; proved in Lean up to the first break): a base-4 counter whose digits sit between blocks of pairs, every block a countdown timer. Tapes of exactly this counter shape with short blocks halt (Lean), so no invariant that forgets the block lengths can settle it; whether the run from blank tape halts depends on how its timers run out. The region-memo accelerator reaches 3.82&times;10<sup>27451</sup> steps without a halt. Lean also proves that a halt needs a sweep outside the twin's 11-rule chunk model (<code>halts_imp_stuck</code>), which this machine follows at every sweep start observed.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -134,6 +134,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>When it halts</h3>
         <p>The machine stops exactly when the head in state D reads a 0 followed by a 0 (D0 = 1RE, then E0 is undefined).</p>
         <p class="where"><code>halt00</code>, <code>halt00_stop</code>, <code>lean/Rules.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Halting needs a sweep outside an 11-rule model on chunk lists</h3>
+        <p>Its twin's chunk model, word for word (this machine has the same sweep starts at the same step counts up to 3&middot;10<sup>10</sup> steps, observed), with this machine's own rule proofs: <code>halts_imp_stuck</code>, a halt from blank tape needs the model to reach a chunk list where no rule applies. Eleven sweep rules for every block length and every list of carried digits, four tape identities, start at step 301.</p>
+        <p class="where"><code>halts_imp_stuck</code>, <code>lean/Model.lean</code>, <code>lean/ModelRules.lean</code></p>
       </div>
       <div class="card">
         <h3>The twin tie contains both halting questions</h3>
@@ -187,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/shape_screen.py</code>, <code>tools/c/batchrun.c</code></p>
       </div>
       <div class="card">
+        <h3>Same sweep starts as its twin</h3>
+        <p><code>simc.c</code> (in the twin's folder) prints the same 144,432 sweep starts, at the same step counts, for both machines up to 3&middot;10<sup>10</sup> steps; the twin's model and accelerated model (to 10<sup>2000</sup> steps) therefore describe this run too, as far as the tie holds.</p>
+        <p class="where"><code>holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/py/simc.c</code></p>
+      </div>
+      <div class="card">
         <h3>No break of the twin tie in the first 10<sup>7585</sup> steps</h3>
         <p>The region-memo accelerator (<code>tools/py/bbtools/regaccel.py</code>, blocks of 6, 1500 s) runs the break detector from blank tape past step 10<sup>7585</sup> without a halt, so the two machines run step for step (and neither halts) at least that long. The run used 1RG1RE_1LC0RC_1RA1LD_1RH0LA_0LC1RF_---1RD_1LC---_---0RC, the same detector with its states renamed (B-from-A is G, B-from-D is H, and an unreachable row B). A bounded run.</p>
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RG1RE_1LC0RC_1RA1LD_1RH0LA_0LC1RF_---1RD_1LC---_---0RC 6 1500</code></p>
@@ -224,7 +234,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/lean/check.sh
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB 100000000000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB 1000000000
-gcc -O2 -o /tmp/batchrun tools/c/batchrun.c &amp;&amp; python3 holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/py/shape_screen.py 300 1e7</code></pre>
+gcc -O2 -o /tmp/batchrun tools/c/batchrun.c &amp;&amp; python3 holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/py/shape_screen.py 300 1e7
+./simc 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB 3e10 | cmp - run.txt    # same sweep starts as the twin</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

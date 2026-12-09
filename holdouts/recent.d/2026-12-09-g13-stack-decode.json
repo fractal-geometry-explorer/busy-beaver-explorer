@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The hole-wandering block machines: every round is a stack of sub-rounds",
+ "text": "For the three G13 machines (hole-wandering solid block), odd rounds are now decoded. At each stop point (E on a 0 with a 1 to its right) the part of the tape left of the head is a stack of 1 0 pairs with 0 0 marks and 1 1 seams. A glider pops two pairs (or a mark, or a seam) at a time, and every mark that surfaces opens a sub-round whose sweep pushes new pairs. Lean proves the general moves and every stop-point template the runs use to 10^10 steps (51, 86 and 46 templates). The macro simulator agrees with plain simulation at every stop point to 3*10^8 steps. To 10^10 steps every block after the first has at least 3 cells and the left part uses only 12-13 six-cell words. A halt needs a block of length 0 (length 1 for the ---1LB machine), which no general move makes. The missing piece is an invariant.",
+ "rests": "Lean kernel (Rules.lean, Templates.lean in all three folders); tools/py/g13/macro.py runs (trusted)",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}

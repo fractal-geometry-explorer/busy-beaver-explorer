@@ -757,7 +757,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Prove the last clock-and-word maps"
@@ -775,7 +775,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Prove the last clock-and-word maps"
@@ -793,7 +793,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Prove the last clock-and-word maps"
@@ -811,7 +811,7 @@
      "pr": [],
      "map": false,
      "dm": "cryptid",
-     "route": "model",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Prove the last clock-and-word maps"
@@ -4706,7 +4706,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6294,7 +6294,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6608,7 +6608,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6738,7 +6738,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "neither",
      "tier": "",
      "threads": []
     },
