@@ -1,0 +1,30 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "F05 twins: the window condition is the same drift question as halting",
+ "text": "The ten F05 twin pairs halt together if no D1 entry with a 0 on its left falls outside the pair's window. No wider window ties them for every tape; on random block tapes the twins part for good at 1 to 8 of about 200 F-entries per pair; and a parting entry needs a block to run out with its drift near 0 ((a mod 18, d) in {(14,0),(14,2)} for the 0 0 D>1 pairs, d in [-32,4] for the others), as a halt does. So the condition is a Collatz-type cancellation question and the ties stay conditional.",
+ "rests": "exact block-list map (fast.py) scans and local simulation; heuristic, not a proof",
+ "machines": [
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---",
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---",
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---",
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---",
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---"
+ ]
+}
