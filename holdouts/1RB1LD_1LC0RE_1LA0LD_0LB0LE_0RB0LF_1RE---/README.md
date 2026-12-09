@@ -191,8 +191,11 @@ the top-digit collapses near 10^19, near 10^185 and between 10^233 and 10^234. N
 of 10 is in `data/c4_oacc_decades_1e640.txt` of that folder. This replaces the region-memo bound of
 18 November as the best bound. Halting is still open.
 
-**Next (a fit, not a proof).** The top digit holds 30,095 blocks at 10^640 and loses about 24 per power of 10,
-so the next top-digit collapse is near 10^1870.
+**Through the next collapse, to 1.0822x10^1900 steps.** As forecast, the top digit (30,095 blocks at 10^640,
+about 24 fewer per power of 10) ran out between 10^1817 and 10^1818 steps, and the old second digit
+(18,661,853 blocks) moved to the top. No halt: the run reached 1.0822x10^1900 steps with 1,990 digits
+(`py/lr_oacc.py c4 1900`, log `data/c4_oacc_decades_1e1900.txt` of that folder). The next top-digit collapse is
+near 10^780000 (a fit, not a proof).
 
 ## Pages
 

@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 9 December 2026.",
  "verdict": [
-  "<b>The question is open, and the run is now an explicit map.</b> The run is a base-3 countdown on blocks of <code>1000</code>, read from the head outwards. Separators pass borrows along like digits. The growing block at the right end becomes the new timer at each overflow, and walls of irregular separators hold borrows back. Thirteen tick, borrow and overflow rules are proved in Lean. The map reproduces every tick boundary of the first 10<sup>11</sup> steps exactly, and runs on to 1.6&middot;10<sup>18</sup> steps without a halting event; accelerated (16 November), to 3.7&middot;10<sup>216</sup> steps, still without one. Since 9 December it is known to be the same nested ternary counter as 1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD (proved tie in Lean, exact digit model), followed without a halt to 1.0811&times;10<sup>640</sup> steps."
+  "<b>The question is open, and the run is now an explicit map.</b> The run is a base-3 countdown on blocks of <code>1000</code>, read from the head outwards. Separators pass borrows along like digits. The growing block at the right end becomes the new timer at each overflow, and walls of irregular separators hold borrows back. Thirteen tick, borrow and overflow rules are proved in Lean. The map reproduces every tick boundary of the first 10<sup>11</sup> steps exactly, and runs on to 1.6&middot;10<sup>18</sup> steps without a halting event; accelerated (16 November), to 3.7&middot;10<sup>216</sup> steps, still without one. Since 9 December it is known to be the same nested ternary counter as 1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD (proved tie in Lean, exact digit model), followed without a halt to 1.0822&times;10<sup>1900</sup> steps, through a top-digit collapse at about 10<sup>1817</sup>."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -138,15 +138,15 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 1.0811&times;10<sup>640</sup> steps (exact digit-model accelerator)",
-   "text": "The exact accelerator of the digit model (closed-form counter jumps, cycle jumps and measured affine splices of long sweeps, each checked against plain symbolic sweeps) follows the run past 10<sup>640</sup> steps, 669 digits at the end, through the top-digit collapses near 10<sup>19</sup>, near 10<sup>185</sup> and between 10<sup>233</sup> and 10<sup>234</sup>, without a halt (9 December 2026).",
-   "where": "<code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/lr_oacc.py c4 640</code>; log in <code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c4_oacc_decades_1e640.txt</code>"
+   "title": "No halt in the first 1.0822&times;10<sup>1900</sup> steps (exact digit-model accelerator)",
+   "text": "The exact accelerator of the digit model (closed-form counter jumps, cycle jumps and measured affine splices of long sweeps, each checked against plain symbolic sweeps) follows the run past 10<sup>1900</sup> steps, 1,990 digits at the end, through the top-digit collapses near 10<sup>19</sup>, near 10<sup>185</sup>, between 10<sup>233</sup> and 10<sup>234</sup>, and between 10<sup>1817</sup> and 10<sup>1818</sup> (forecast near 10<sup>1870</sup>), without a halt (9 December 2026).",
+   "where": "<code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/lr_oacc.py c4 1900</code>; log in <code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c4_oacc_decades_1e1900.txt</code>"
   },
   {
    "level": "heuristic",
    "title": "The next top-digit collapse",
-   "text": "At 10<sup>640</sup> steps the top digit holds 30,095 blocks and loses about 24 per power of 10, so it runs out near 10<sup>1870</sup> steps. A fit of the drain, not a proof.",
-   "where": "<code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c4_oacc_decades_1e640.txt</code>"
+   "text": "At 10<sup>1900</sup> steps the top digit holds 18,659,914 blocks and loses about 24 per power of 10, so it runs out near 10<sup>780000</sup> steps. A fit of the drain, not a proof; the previous fit (near 10<sup>1870</sup>, from 10<sup>640</sup>) was met at 10<sup>1817</sup>.",
+   "where": "<code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c4_oacc_decades_1e1900.txt</code>"
   },
   {
    "level": "open",

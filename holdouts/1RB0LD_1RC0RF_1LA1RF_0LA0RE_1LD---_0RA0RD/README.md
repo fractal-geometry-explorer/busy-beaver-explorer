@@ -204,7 +204,7 @@ Each run passes its forecast top-digit collapses and more, with no halt. These a
 | `1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` | 2.2229x10^640 steps | 668 | 1.1x10^32; 1.1453x10^154 |
 | `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD` | 3.1037x10^640 steps | 669 | 6.0x10^65; between 10^552 and 10^553 |
 | `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` | 2.2229x10^640 steps | 668 | between 10^41 and 10^42; between 10^210 and 10^211 |
-| `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` | 1.0811x10^640 steps | 669 | near 10^19; near 10^185; between 10^233 and 10^234 |
+| `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` | 1.0822x10^1900 steps (since 9 December, see below) | 1,990 | near 10^19; near 10^185; between 10^233 and 10^234; between 10^1817 and 10^1818 |
 
 The older bounds were the region-memo runs of 18 November (between 4.29x10^179 and 3.7x10^216 steps,
 `holdouts/regaccel.json`). Halting is still open for all four, and settling one does not settle another: the tie
@@ -264,8 +264,30 @@ In c2 the top digit drained (290 blocks at 10^539, 14 at 10^552), and the far en
 | `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` | 154,792 blocks | 10^6900 |
 | `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` | 30,095 blocks | 10^1870 |
 
-The accelerator does a power of 10 in about 15 to 60 seconds at this size, slowly rising with the number of digits,
-so the collapse of c4 near 10^1870 is within reach of a run of about a day; the others are not.
+**`1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` through its collapse, to 10^1900 steps.** The run of c4 went on from
+10^640 under the long-run tool (`py/lr_oacc.py c4 1900`, about 9 hours of chunks). The top digit drained as fitted
+(19,983 blocks at 10^1009, 3,990 at 10^1651, 19 at 10^1817) and ran out between 10^1817 and 10^1818 steps; the far
+end became `[0]b1_2 [18661853]T [16531682]T ...`, the old second digit now on top. No halt. The run reached
+1.0822x10^1900 steps with 1,990 digits. The first sample past each power of 10 is in
+`data/c4_oacc_decades_1e1900.txt`. Twice before (near 10^905 and 10^1301) a power of 10 took several minutes of
+extra sweeps while the top digit lost a few hundred blocks at once; neither was a collapse. The new top digit holds
+18,659,914 blocks at 10^1900 and loses about 24 per power of 10, so the next top-digit collapse of c4 is near
+10^780000, out of reach.
+
+To get there, `py/oacc.py` was made about 8 times faster at a thousand digits, each change checked for equality
+with the code it replaces:
+
+* The partial-jump search (the longest jump that keeps every run at least 3) evaluated every place of the block at
+  every step of a bisection. `runs_ok` first drops the places whose run cannot fall below 3 within the jump (a
+  place loses at most one block per three arrivals), then evaluates only the rest: equal to the old test on 29,610
+  random cases and 3,912 cases of the real run.
+* The splice compared lists in quadratic time to find where the extra digit went; `_insert_positions` uses the
+  common prefix and suffix instead (20,000 random cases equal).
+* A jump composed the counter rule place by place (`advance`, O(D^2) big-number products). `fast_try` sums the step
+  count in closed form: the increments at which a place is in the carry chain, gains a block or loses one are
+  arithmetic progressions in time, so each place costs O(1). It equals `_try` (runs, digits, steps and increment
+  count) on 12,600 random cases and 656 cases of the real run, and `oacc.py test` still passes for c1 and c4.
+* `inner(p)` is built bottom-up instead of recursively: a fresh process restarting at 10^1343 needed p near 1,000.
 
 Reproduce (in this folder):
 
