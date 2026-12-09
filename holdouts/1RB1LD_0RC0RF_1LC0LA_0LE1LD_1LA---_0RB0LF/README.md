@@ -137,12 +137,20 @@ those moments:
 | 2^35 to 2^36 | 2.0·10^11 | 41 | 2 | 16 | 138 |
 | 2^36 to 2^37 | 4.0·10^11 | 40 | 1 | 19 | 123 |
 | 2^37 to 2^38 | 8.1·10^11 | 58 | 0 | 12 | 137 |
+| 2^40 to 2^41 | 6.5·10^12 | 32 | 3 | 15 | 140 |
+| 2^41 to 2^42 | 1.3·10^13 | 51 | 0 | 16 | 149 |
+| 2^42 to 2^43 | 2.6·10^13 | 62 | 0 | 14 | 117 |
+| 2^43 to 2^44 | 5.2·10^13 | 63 | 0 | 14 | 151 |
 
-In 1.1·10^12 events (2^40; 3.2·10^12 ones on the tape, 9 blocks) the map never leaves its domain, so the machine
-does not halt in that time (the map is proved in Lean; the run of it is a C program on 64-bit counts, 5.7·10^7
-events a second, 5.4 hours). The run was made in stretches, resumed from saved lists; the counts of the last two
-doublings are incomplete for that reason and are not in the table. But the near misses do not thin out: each doubling of the event count
-brings about 20 second blocks below 100 and about 2 below 50, the same in every row from 2^13 on. Reading the
+In 1.8·10^13 events (2^44; 5.2·10^13 ones on the tape, 4 blocks, at most 29 on the way) the map never leaves its
+domain, so the machine does not halt in that time (the map is proved in Lean; the run of it is a C program on 64-bit
+counts, about 5.7·10^7 events a second: 5.4 hours to 2^40, then 92 hours from 2^40 to 2^44 with `c/em44.c`, which
+saves its counts with each checkpoint). The first run, to 2^40, was made in stretches resumed from saved lists without
+the counts; its last two doublings (2^38 to 2^40) are incomplete for that reason and are not in the table. The near
+misses do not thin out much: each doubling of the event count brings about 15 to 20 second blocks below 100 and
+about 140 below 200, the same in every row from 2^13 on. Below 50 the rows up to 2^41 average about 1.4; the three
+doublings since have none (a chance of about 1 in 70 if the rate held), so the smallest second blocks may be getting
+rarer, slowly, while those below 100 are not. Reading the
 counts as a power law (about 20·(x/100)^2.3 states with second block ≤ x per doubling) gives of the order of
 0.01 halting lists per doubling. That is a guess from a fit, not a bound, but it is not a sum that converges:
 **the machine looks more likely to halt than not, and far beyond any run**: an even chance of a halt needs
@@ -181,6 +189,7 @@ gcc -O2 -o events c/events.c && gcc -O2 -o onestep c/onestep.c && gcc -O2 -o pas
 python3 py/passmap.py test ./onestep && python3 py/passmap.py off ./onestep   # ~3 min
 python3 py/passmap.py lean                                                    # the Lean definition against visit
 ./passrun 7e10                                                                # ~20 min; 1.1e12 takes 5.4 hours
+gcc -O3 -o em44 c/em44.c && ./em44 17592186044416                             # to 2^44 (~4 days); resumes from ./state.txt
 ```
 
 ## Pages
