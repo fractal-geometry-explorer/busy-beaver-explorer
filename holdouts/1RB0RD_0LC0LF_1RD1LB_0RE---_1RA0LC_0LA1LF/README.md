@@ -1,6 +1,6 @@
 # 1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF
 
-bbchallenge id 106698. One of the six-state holdouts whose halting from blank tape is open; analyzed by hand (group G02). The pages are built from [`status.json`](status.json).
+bbchallenge id 106698. One of the six-state holdouts whose halting from blank tape is open; analyzed by hand (group G02). **Decoded (9 Dec 2026): the same base-4 odometer of walls as 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF, whose table it shares up to renaming the states**; the defects are the odometer's digits. The pages are built from [`status.json`](status.json).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -24,19 +24,106 @@ Each right sweep shifts the background by one cell (A: `100` to `001`, D: `001` 
 between forms such as `1010` and `1110`, drift left at different speeds, and new ones are born at the right end.
 Width 18,579 at step 59,431,697, about quadratic time.
 
+## The decode (9 December 2026): a base-4 odometer of walls
+
+**This machine is 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF started in another state.** Renaming our states A, B, C,
+D, E, F to D, E, A, B, C, F turns our table into that one, halting transition included (`holdouts/related.json`), so
+our run from blank tape is that table's run from blank tape started in its state D.  That machine is decoded as a
+base-4 odometer whose digits are the walls between blocks of the word `100`
+([its README](../1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF/README.md#the-odometer-decoded-24-nov-2026)), and so is
+this run: the "defects" of the first look are the walls.  The two runs never share a configuration (checked on 10^7
+steps), but they obey the same rules; what differs is the start-up and so the block lengths.
+
+**Representation.**  At an *R-instant* (the head back at the right end, in state A on the next-to-last cell) the tape is
+
+    L a^n1 w1 a^n2 w2 ... wk a^n(k+1) 1 A>1 0          (a = 100)
+
+where `L` is the left end (`00` or `10`, a binary digit) and every wall `w` is one of four shapes, the digits of a
+base-4 counter whose least significant digit is the last wall.  One *trip* (R-instant to R-instant) adds 1: the head
+runs left over every wall showing 3, which becomes 0 (a carry), moves the first other wall on by one digit, and
+comes back.
+
+| wall | digit | becomes | block on its left | block on its right | steps (+ 8 per word crossed) |
+|---|---|---|---|---|---|
+| `1010` | 0 | `0` | +1 | +1 | 19 |
+| `0` | 1 | `1110` | -2 | +2 | 31 |
+| `1110` | 2 | `1` | 0 | +2 | 19 |
+| `1` | 3 | `1010`, carry goes on | -2 | +1 | 4 |
+
+A wall of r merged walls, `(1010)^r` (left when a block between walls runs out), is one digit with the four shapes
+`(1010)^r`, `(1010)^(r-1) 1000`, `1110 (1010)^(r-1)`, `1110 (1010)^(r-2) 1000` and the same totals: over a full cycle
+a wall takes 3 words from the block on its left and gives 6 to the block on its right.  When the carry passes the
+last wall and the left end is `00`, the head makes a **visit of the left end**: it sweeps left over the whole tape
+(5 steps per word), then right in a zigzag (14 steps per word, two words per cycle), every wall is back to digit 0,
+the left end is `10`, and the head arrives at the right end in E or in B depending on
+the parities of the blocks; after an arrival in E the right end grows a new wall `1010` with a block of 5 words
+(`spawn`).
+
+**Macro map** (derived for the sister machine from the digit rules, and seen in this run).  Between two visits there are 2·4^k trips (k walls), and if no block runs out the period changes the
+blocks by **-4, -12, -48, ..., -12·4^(k-2), +12·4^(k-1)** (and a new last digit every second visit).  So the first
+block counts down by 4 per visit, the second by 12, and so on, while the last blocks grow; the visits get rarer by a
+factor of about 4 per new wall (the "exp" side of the growth shape; the right end grows like the square root of
+time).  When a block between walls empties, its two walls merge into one wall `(1010)^r`; when the *first* block
+empties, it folds with its wall into the left end, which shrinks back to `10` over a few visits (transient left ends
+`110`, `101010`, `1101010`, ...), and the next block becomes the first.
+
+**From blank tape.**  The first R-instant in state A with the right end `110` is step 427, tape `00 a^3 1010 a^5 110`.
+The early tape of the first look, at the R-instant after the visit at step 186,051,726, reads
+`10 a^7 (1010)^3 a^84 (1010)^2 a^1104 (1010)^2 a^576 (1010)^2 a^5376 1010 a^3070 10101110`: walls are (1010)^r, the
+first block counts down 16, 12, 8, 4 at four visits and runs out at step ~7.8·10^8.
+
+**The exact macro** (`py/odometer/`).  `run.py` drives the sister machine's macro (`l1.py`: one exact trip with long
+blocks cut down; `macro.py`: many trips of the odometer in closed form, step count included), translating the state
+names; `c/rtrips.c` is a direct simulator of *our* table.  `validate.py 2e10`: all 113,864 trips of `l1.trip` agree
+with the direct run (state, tape, step count) and the macro agrees at all 35 visits of the left end.  `far.py`: from
+blank tape to step **6.72·10^706** (707 digits) through 4,881 visits of the left end, 584 walls at the end, no halt
+(`data/odometer/summary.json`, a thinned sample in `data/odometer/visits_sample.json`).  The first block ran out at
+visits 2, 6, 7, 24, 41, 244 and 254 (step ~10^41); since visit 274 the first block, 122,844 words, counts down by
+exactly 4 per visit, so the next run-out of the first block comes at visit ~30,985, out of reach of this run.  The
+walls met at the visits are `(1010)^r` with r in {1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20}, apart from one wall holding a
+short block (12 words) about to run out at visit 16; the left end is `10` at all but 52 visits, the others being the
+foldings after the run-outs.  Nothing new happened at any run-out.
+
+### How it could halt
+
+The halting transition is D1.  D is entered only by A1 = 0RD and C0 = 1RD, so the machine halts exactly when A reads
+`1 1` or C reads `0 1` (`halts_A_11`, `halts_C_01`); these are the sister's `D>1 1` and `A>0 1`.  None of the odometer
+moves, visits, spawns, merges or foldings seen so far writes either: two adjacent 1s appear only briefly next to the
+moving head.  A halt needs a local shape that has never occurred: a run-out of a kind not seen yet (two short blocks
+side by side, a run-out next to a transient left end, ...).  The question is now about the list of block lengths and
+the order in which they run out, not about the machine's cells.  The run is deterministic and its run-outs come at
+ever sparser times (each first-block run-out needs about 4 times more visits than the last), with nothing random to
+put odds on: a proof that the run-outs always take the shapes seen (a closed set of shapes) is the route.
+
 ## Status
 
-Open. The only halt is D reading a 1; D is entered only from A1 = 0RD and C0 = 1RD.
+Open.  The only halt is D reading a 1.
 
-- Lean, kernel: A on `1 1` and C on `0 1` halt (`halts_A_11`, `halts_C_01`); five shift rules over the background
-  and the `1010` defects (`lean/Rules.lean`); halting configurations, 10^4 steps (`lean/Blank.lean`).
-  `native_decide`: 10^7 steps.
-- Computed: no halt in 10^10 steps (`tools/c/tmrun.c`, 69,643 ones); `bbtools.ctl` K = 2..7 allows a halt.
+- **Lean, kernel** (`bash lean/check.sh`, ALL CHECKED): A on `1 1` and C on `0 1` halt (`halts_A_11`, `halts_C_01`,
+  `lean/Rules.lean`), five shift rules over the background; **the odometer rules for every block length**
+  (`lean/Odometer.lean`, 24 theorems, generated by `py/odometer_lean.py` from the sister machine's generator with
+  our state names): the three digit changes of a last wall (`last_d0`..`last_d2`) and of a double wall
+  (`last_e0`..`last_e2`), a carry from a last wall `1` or `11101000` into each digit (`carry_*`), the four phases of
+  a wall of r+2 merged walls (`multi_0`..`multi_3_carry`), the left end `10 -> 00` (`left_10`) and the new wall after
+  an arrival in E (`spawn`); **chained moves** (`lean/Macro.lean`, generated by `py/macro_lean.py`): four trips of a
+  full cycle of the last digit with the carry into its neighbour (`cycle_d0`, `cycle_d1`, `cycle_d2`: the -3/+6
+  totals), and the visit of the left end for no wall and for one wall, each block even or odd (`visit0_even`,
+  `visit0_odd`, `visit1_ee`, `visit1_oe`, `visit1_eo`, `visit1_oo`), with exact step counts.  `lean/Blank.lean`:
+  halting configurations, 10^4 steps (kernel), 10^7 (`native_decide`).
+- **Computed**: the exact macro to 6.72·10^706 steps, validated against the direct simulator to 2·10^10 steps; no halt in
+  10^10 steps (`tools/c/tmrun.c`), 2.72·10^19 (`msim.c`), 8.26·10^139 (`regaccel.py`).
+- **Not proved**: the visit of the left end for any number of walls (an induction over the wall list with the
+  zigzag's phase; the Lean visits are for at most one wall), the induction over carry chains, and above all which
+  shapes the run-outs can take.
 
 ## Notes for later
 
-- Catalogue the defects (their forms, speeds and phases), then what happens when two meet or one reaches the left
-  end; a proof would show no meeting puts A on `11` or C on `01`.
+- The general visit in Lean: per-block lemmas of the zigzag (phase in, parity of the block, wall shape -> phase out)
+  and an induction over the list.  With the induction over carry chains this makes the period map on the block list
+  a theorem, as for the sister machine.
+- Classify the run-outs (shared with 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF): which local shapes occur when a
+  block empties, depending on the digits of its neighbours; a closed set of shapes would be the non-halting proof
+  of both machines at once (the start-ups differ, the rules do not).
 
 ## Deep exact run
 
