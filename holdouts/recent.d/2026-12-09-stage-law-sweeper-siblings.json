@@ -1,0 +1,18 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "Eight two-word sweepers are one lemma away: every change of stage returns to the stage layout",
+ "text": "The stage law of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- (chain_event) is now proved for seven more tables of the family: the E1 = 0RE siblings share it word for word, the E1 = 0RA siblings and the relabelled relative 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA get left rows in a normalized form that covers both values of E1, and 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- gets the chain law too. With it, Lean proves for each of the eight that the machine never halts if every change of stage of its run returns to the stage layout (not_halts_of_stage_changes).",
+ "rests": "Lean kernel (Stage.lean, StageReduction.lean in each folder)",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---",
+  "1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA"
+ ]
+}

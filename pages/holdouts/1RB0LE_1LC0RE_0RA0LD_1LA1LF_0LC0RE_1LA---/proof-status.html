@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. It belongs to a family of six holdouts with almost the same table (F0 = 1LA, E1 = 0RE). Their tapes are made of the words 10 and 110, grouped in sections split by 000, and they grow slowly to the left. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 22 November 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -158,6 +158,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The chain law, for every layout</h3>
         <p>At an event the right side is <code>0<sup>∞</sup> 1 0 [N] A&gt; 0 [Z] 1 1 [W₁] 0 1 [U₁] 1 0 1 1 [W₂] 0 1 [U₂] … 1 0 1 1 [W<sub>m</sub>] 0 1 [U<sub>m</sub>] 0<sup>∞</sup></code>: Z (digits <code>0010</code>, <code>1010</code>), each W (<code>0001</code>, <code>0101</code>) and each U (<code>1000</code>, <code>1010</code>) binary, lowest digit first, of any width, W and U possibly empty, any number m of pairs. From one event to the next: N + 1, Z + 1; when Z wraps, W₁ gets 3; each wrap of a W gives its U 3; each wrap of a U gives the next W 3, as long as no carry leaves the last word. Equivalently Z + 2<sup>|Z|</sup>/3 · (W₁ + 2<sup>|W₁|</sup>/3 · (U₁ + 2<sup>|U₁|</sup>/3 · (W₂ + …))) grows by exactly 1 per event. 23 visit rows (24 for E1 = 0RE) of blocks of 1, 2 and 4 cells, composed by induction over the digits of each word and over the list of pairs; the generator is this family's copy of the one first written for 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA. The law holds whatever tape follows the last word (<code>encT B</code>): no visit reads past it unless a carry leaves it.</p>
         <p class="where"><code>layer_event</code>, <code>layer_event_n0t0</code> … <code>layer_event_novk</code> (the 9 cases of N), <code>lean/Layers.lean</code>, from <code>holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/layers_gen.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The stage law, for this table</h3>
+        <p>From one event of the stage layout to the next: the base-3 left words get one increment (a wrap adds 2 to the next word), Z + 1, and when Z wraps one unit into the chain of binary words on the right, for every layout and any tapes beyond. Ported 9 December 2026 from the sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---. Its F0 is not used inside an event, so the file is the same.</p>
+        <p class="where"><code>chain_event</code>, <code>lean/Stage.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Never halts if every change of stage returns to the stage layout</h3>
+        <p>If the run from blank tape reaches an event of the stage layout, and every event of the run at which the law is undefined (a change of stage: a carry leaves R or the end of the left words) is followed by another event, the machine never halts.</p>
+        <p class="where"><code>not_halts_of_stage_changes</code>, <code>StageChanges</code>, <code>lean/StageReduction.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

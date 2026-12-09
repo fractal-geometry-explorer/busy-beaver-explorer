@@ -6,12 +6,12 @@ Every open holdout whose halting question is reduced to **one stated condition**
 
 | tier | what it means | entries | machines |
 |---|---|---|---|
-| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 11 | 20 |
+| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 11 | 28 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 1 | 20 |
 | [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 51 | 138 |
 | [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 4 | 11 |
 
-In all, 169 of the 486 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
+In all, 177 of the 486 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
 **Lemma odds.** The class column says how close each condition comes to failing when the lemma's own model is perturbed ([LEMMA_ODDS.md](LEMMA_ODDS.md)); a dot means not measured.
 
@@ -50,7 +50,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 | [No cursor stalls as a 1110 before a separator](#no-cursor-stalls-as-a-1110-before-a-separator) | 1 | · |
 | [No round's cascade halts at the word's right end](#no-rounds-cascade-halts-at-the-words-right-end) | 3 | · |
 | [The Pascal bulk never sends 303 copy bits in a row](#the-pascal-bulk-never-sends-303-copy-bits-in-a-row) | 2 | V |
-| [Every change of stage returns to the stage layout](#every-change-of-stage-returns-to-the-stage-layout) | 1 | · |
+| [Every change of stage returns to the stage layout](#every-change-of-stage-returns-to-the-stage-layout) | 9 | · |
 
 ### A long P2 never carries through every counter level
 
@@ -207,13 +207,23 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 ### Every change of stage returns to the stage layout
 
-**Condition.** The run (mirrored, states renamed) reaches an event of the stage layout of the two-word sweeper family, and every event of the run where the stage law is undefined (a carry leaves R or the end of the left words) is followed by another event of that layout.
+**Condition.** The run (for 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- mirrored, states renamed) reaches an event of the stage layout of the two-word sweeper family, and every event of the run where the stage law is undefined (a carry leaves R or the end of the left words) is followed by another event of that layout.
 
-**Machine.** [1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---](1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---/)
+**Machines (9).**
 
-**Proved.** not_halts_of_stage_changes in lean/StageReduction.lean, from the stage law chain_event for this table (lean/MStage.lean, ported 7 December 2026 from the sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---) and the mirror lemmas of lean/MirrorStage.lean (kernel).
+- [1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---](1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---/)
+- [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---/)
+- [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---/)
+- [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---/)
+- [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---/)
+- [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/)
+- [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---/)
+- [1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---](1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---/)
+- [1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA](1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA/)
 
-**Evidence.** 365 stages, about 10^280 events, followed with no halt and no change of stage outside the layout (py/mstagerun.py). The sibling's StageTrans.lean proves several kinds of change of stage on a wide chain (leads-50-20261207 item 20).
+**Proved.** not_halts_of_stage_changes in each machine's lean/StageReduction.lean, from the stage law chain_event of its table (kernel). For 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- through lean/MStage.lean and the mirror lemmas of lean/MirrorStage.lean (7 December 2026); for the other eight in lean/Stage.lean (9 December 2026): the E1 = 0RE siblings share the file of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---, the E1 = 0RA siblings and the relabelled relative 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA use left rows in a normalized form (LInc), and 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- also gets the chain law (lean/Layers.lean).
+
+**Evidence.** Each run followed far with no halt and no event outside the layout that did not come back to it: 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- 365 stages, about 10^280 events (py/mstagerun.py); the stage followers and era jumpers of the family reach 10^283 to 10^927 events on the others (their READMEs). The sibling's StageTrans.lean proves several kinds of change of stage on a wide chain (leads-50-20261207 item 20).
 
 ## Conditions that merge two questions
 
@@ -1101,6 +1111,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE](1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
 | [1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE](1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
 | [1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD](1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/) | Z_k with k odd and n = 12k + 9 (orbit) | · |
+| [1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA](1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA/) | Every change of stage returns to the stage layout (lemma) | · |
 | [1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD](1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/) | An overflow lands on (d, M, 2^(d+1) + 1) (orbit) | · |
 | [1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD](1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/) | A near-power-of-2 chain (orbit) | · |
 | [1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA](1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/) | Translated counters: the higher level (nearly) | · |
@@ -1154,6 +1165,13 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF](1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/) | Each round's defect dies within one visit (orbit) | V |
 | [1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---](1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB](1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/) | The recursion G meets G(4) before G(6) (orbit) | · |
+| [1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---](1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---/) | Every change of stage returns to the stage layout (lemma) | · |
+| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/) | Every change of stage returns to the stage layout (lemma) | · |
+| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---/) | Every change of stage returns to the stage layout (lemma) | · |
+| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---/) | Every change of stage returns to the stage layout (lemma) | · |
+| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---/) | Every change of stage returns to the stage layout (lemma) | · |
+| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---/) | Every change of stage returns to the stage layout (lemma) | · |
+| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---/) | Every change of stage returns to the stage layout (lemma) | · |
 | [1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---](1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/) | DeepMind's map visits m = 3b + 1 (orbit) | · |
 | [1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD](1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/) | Q = 3M - 1, or Q = 3P - 16 / 3P - 24 (orbit) | · |
 | [1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---](1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---/) | The rule-102 end layer never makes its halting pattern (nearly) | S |

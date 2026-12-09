@@ -387,6 +387,18 @@ mechanism, read off the transitions and the windows; we have not followed the si
 beyond our runs: after 9 jumps from blank tape, about 4·10^7 events, the run leaves the layout for more than 10^11
 steps without a halt; busycoq's proof uses a shift-overflow counter with a lazy run of separators.)
 
+## The stage law and the one-lemma reduction (9 December 2026)
+
+**Lean (kernel).** `lean/StageReduction.lean`, `not_halts_of_stage_changes`: if the run from blank tape reaches an
+*event* of the stage layout (`Ev`: state A on the event cell, a 0 and base-3 left words `us` on its left,
+`0 [Z] (11 [Q] 01 [P] 10)* 11 [Q] 01 [R]` on its right, any tapes beyond), and from every event of the run at which
+the stage law is undefined (a *change of stage*: a carry leaves R or reaches the end of the left words) the run reaches
+another event (`StageChanges`), then this machine never halts from blank tape. At every other event the law
+`chain_event` gives the next event. The law: `lean/Stage.lean`, ported from the sibling for E1 = 0RA. Here E1 = 0RA, so a carry in the left words (a digit 2, or the top) comes back onto the event cell straight in state A, where the sibling with E1 = 0RE leaves in E and takes two more steps (E0, C0) to get there. The left rows are therefore written in a form that includes those two steps (`LInc`: in D on the cell left of the event cell, back on the event cell in A), which is the same for both values of E1; `py/stage_lrows.py` of this family's 0LB folder writes them for any table of the family. The unit into the chain has no bounce in E before its first increment, as in this table's `Layers.lean`.
+The reduction is the one of the mirror relative 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- (`lean/StageReduction.lean` there), without the mirror.
+
+What `StageChanges` asks is that the run keeps coming back to events. Evidence: 1000 changes of era, about 10^297 events and more, followed with no halt (`py/wordchain.py`, above).
+
 ## Status
 
 - Lean (kernel): `Blank.lean` (the start configuration) and `Rules.lean` (sweep rules `a_right_01`, `a_right_011`, `b_right_10`, `b_right_110`, `e_right_10`).
@@ -403,6 +415,7 @@ steps without a halt; busycoq's proof uses a shift-overflow counter with a lazy 
 - Trusted: `py/erachange.py`, the wave of a change of era: a 23-rule right-to-left transducer on (word type, entry state, empty?, phase of the right word) decides the kind of change (R3), cross-validated on 990 + 990 changes of both E1 = 0RA machines with no error; the new words are a − 1 (mode 1, moved by half a digit) or 3 − a (mode 2) plus carries for 98.5 % of the words with non-empty neighbours; every entry into F in 400 changes of era ends a sweep down a U at its separator `01`, F reading the 0.
 - Open: the new Z, the last word and the words next to empty words in closed form; halting.
 - (Earlier note) Open: the composed law after a visit of the a/z stream that comes out in C (the former "overflow of R"), the left side in the same form; halting.
+- Lean (kernel): `StageReduction.lean`, `not_halts_of_stage_changes`: never halts if every change of stage returns to the stage layout (`StageChanges`); the stage law `chain_event` in `Stage.lean`.
 
 ## Scripts
 

@@ -268,6 +268,18 @@ Open: the changes of stage at a word that is empty before (there widths can go n
 
 A halt can only come when a carry leaves the last word of the grammar prefix: at a change of era or when it crosses a defect. What a change of era hands on is open here; for the E1 = 0RA machines see `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---`.
 
+## The stage law and the one-lemma reduction (9 December 2026)
+
+**Lean (kernel).** `lean/StageReduction.lean`, `not_halts_of_stage_changes`: if the run from blank tape reaches an
+*event* of the stage layout (`Ev`: state A on the event cell, a 0 and base-3 left words `us` on its left,
+`0 [Z] (11 [Q] 01 [P] 10)* 11 [Q] 01 [R]` on its right, any tapes beyond), and from every event of the run at which
+the stage law is undefined (a *change of stage*: a carry leaves R or reaches the end of the left words) the run reaches
+another event (`StageChanges`), then this machine never halts from blank tape. At every other event the law
+`chain_event` gives the next event. The law: `lean/Stage.lean`.
+The reduction is the one of the mirror relative 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- (`lean/StageReduction.lean` there), without the mirror.
+
+What `StageChanges` asks is that the run keeps coming back to events. Evidence: 500 stages, about 10^480 events, followed by the proved law with no halt (`py/stage_law.py`, above).
+
 ## Status
 
 - Lean (kernel): `Blank.lean` (the start configuration) and `Rules.lean` (sweep rules `a_right_01`, `a_right_011`, `b_right_10`, `b_right_11`, `b_right_110`, `e_right_10`, `e_right_11`, `e_right_110`).
@@ -286,6 +298,7 @@ A halt can only come when a carry leaves the last word of the grammar prefix: at
 - Trusted: the new first item in 118 of the 186 changes (E; D and A with the event cell moved 2 cells; D moved 6 and A moved 9, where item 0 takes in the nearest left digits), all matching, and in 2,349 changes on a fresh tape with every choice of the three nearest left digits (`py/stage_change.py transient`, `sweep`).
 - Trusted: after a change the left words are units with at most one junction cell; a carry into a junction followed by a digit d ≤ 1 takes d + 1 increments and makes it a separator (187 of 187 such carries on rebuilt tapes, 52 of 55 in 300 stages of the real run), and in 2,349 changes followed for 200 events each nothing else leaves the stage law but the next change of stage (`py/stage_change.py settle`).
 - Open: the new first item in the other 68 changes (narrow item 0, a separator next to the event cell, empty words) and the junction 1 before a digit 2 or a separator in the left words; the C-wave at narrower words; the changes of stage the rule does not cover; the other half-digit shifts; halting.
+- Lean (kernel): `StageReduction.lean`, `not_halts_of_stage_changes`: never halts if every change of stage returns to the stage layout (`StageChanges`).
 
 ## Scripts
 

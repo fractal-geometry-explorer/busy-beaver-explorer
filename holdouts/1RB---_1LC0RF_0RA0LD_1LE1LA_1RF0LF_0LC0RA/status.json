@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. It belongs to a family of six holdouts with almost the same table (a relabelled relative (its F plays E's part)). Their tapes are made of the words 10 and 110, grouped in sections split by 000, and they grow slowly to the left. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 9 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The engine is decoded and proved in Lean for every size: a base-3 counter N on the left gets 1 per event, and the right side is a binary counter Z followed by a <i>chain</i> of items, each a pair of binary words Q and P. When Z wraps it sends one unit into the chain; a unit adds 3 to an item's Q, every wrap of Q adds 3 to its P, and every wrap of P sends a unit into the next item. This one <b>layer law</b> covers every layout the run has shown (the plain cascade is one item, the late layout <code>Z2 d c a d c a X14 d C2 R13</code> is three) and is proved in Lean for every number of items and every width (<code>lean/Layers.lean</code>); all 1,169,737 consecutive full events of a 3·10<sup>8</sup>-step run that stay in one layout follow it. No event can halt. A halt can only come at an <i>overflow of R</i>, a carry leaving the last word: 7 in that run, each rebuilding the chain (and sometimes taking digits of N). What an overflow hands on is the open part."
  ],
@@ -24,7 +24,7 @@
   "target": "regular",
   "model": "Same run as 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- (left-end configurations coincide). A chain of binary counters whose era changes (a carry leaving the last word) are the only places a halt could come from; at every era change seen, the halting state is entered at the end of a leftward sweep that stops at a separator 01 and reads 0 (2,417 entries in 400 changes for the 0LB sibling), while the halting sibling with F0 = 1LB writes a 1 there. No random element decides the halt in this picture.",
   "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "status claims 'The layer law' (Lean), 'Overflow after overflow' (1,500 overflows to about 10^874 events, no halt); the era-change picture of the two-word sweeper family (1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- README)",
+  "basis": "status claims 'The layer law' (Lean), 'Overflow after overflow' (1,500 overflows to about 10^874 events, no halt); the era-change picture of the two-word sweeper family (1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- README); missing lemma StageChanges",
   "confidence": "low"
  },
  "claims": [
@@ -141,6 +141,18 @@
    "title": "Overflow after overflow, far beyond the run",
    "text": "Between two overflows the layer law is applied in closed form (m events add m to N and Z, and the units sent down the chain add up with carries); each overflow event is run cell by cell on the machine. From step 118,003 this reproduces the 7 overflows of the run and then follows 1,500 overflows, to about 10<sup>874</sup> events, with no halt. At every overflow the next full event has N' = ⌊N / 3<sup>d</sup>⌋ + 1: the overflow eats d low base-3 digits of N (d = 1 never occurs; d counts 0: 482, 2: 446, 3: 302, 4: 155, 5: 68, 6: 33, 7: 9, 8: 4, 16: 1). When d &gt; 0 it is read off N alone: lowest digit first, skip the 0s, one nonzero digit, skip the 2s, one more digit (0 or 1); this is asserted at all 1,500.",
    "where": "<code>py/overflow_jump.py</code> with <code>c/overflow_event.c</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The stage law, for this table",
+   "text": "From one event of the stage layout to the next: the base-3 left words get one increment (a wrap adds 2 to the next word), Z + 1, and when Z wraps one unit into the chain of binary words on the right, for every layout and any tapes beyond. Ported 9 December 2026 from the sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---. This table's F plays the sibling's E; its chain law now holds with any tape after R.",
+   "where": "<code>chain_event</code>, <code>lean/Stage.lean</code> (left rows <code>LInc</code>, written by <code>py/stage_lrows.py</code> of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---)"
+  },
+  {
+   "level": "kernel",
+   "title": "Never halts if every change of stage returns to the stage layout",
+   "text": "If the run from blank tape reaches an event of the stage layout, and every event of the run at which the law is undefined (a change of stage: a carry leaves R or the end of the left words) is followed by another event, the machine never halts.",
+   "where": "<code>not_halts_of_stage_changes</code>, <code>StageChanges</code>, <code>lean/StageReduction.lean</code>"
   },
   {
    "level": "open",

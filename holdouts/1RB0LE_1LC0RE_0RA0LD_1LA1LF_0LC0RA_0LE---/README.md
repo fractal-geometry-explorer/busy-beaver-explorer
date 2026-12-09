@@ -189,6 +189,18 @@ A halt can only come during a change of era (a carry leaving the last word). Wha
 - Every entry into F in 400 changes of era (2,386) ends a leftward sweep down `1010 …` where D reads a 1, and F reads a 0
   (`erachange.py fentries 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- 400`).
 
+## The stage law and the one-lemma reduction (9 December 2026)
+
+**Lean (kernel).** `lean/StageReduction.lean`, `not_halts_of_stage_changes`: if the run from blank tape reaches an
+*event* of the stage layout (`Ev`: state A on the event cell, a 0 and base-3 left words `us` on its left,
+`0 [Z] (11 [Q] 01 [P] 10)* 11 [Q] 01 [R]` on its right, any tapes beyond), and from every event of the run at which
+the stage law is undefined (a *change of stage*: a carry leaves R or reaches the end of the left words) the run reaches
+another event (`StageChanges`), then this machine never halts from blank tape. At every other event the law
+`chain_event` gives the next event. The law: `lean/Stage.lean`, ported from the sibling for E1 = 0RA. Here E1 = 0RA, so a carry in the left words (a digit 2, or the top) comes back onto the event cell straight in state A, where the sibling with E1 = 0RE leaves in E and takes two more steps (E0, C0) to get there. The left rows are therefore written in a form that includes those two steps (`LInc`: in D on the cell left of the event cell, back on the event cell in A), which is the same for both values of E1; `py/stage_lrows.py` of this family's 0LB folder writes them for any table of the family. The unit into the chain has no bounce in E before its first increment, as in this table's `Layers.lean`.
+The reduction is the one of the mirror relative 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- (`lean/StageReduction.lean` there), without the mirror.
+
+What `StageChanges` asks is that the run keeps coming back to events. Evidence: 1000 changes of era, about 3.7·10^581 events, followed with no halt (see above).
+
 ## Status
 
 - Lean (kernel): `Blank.lean` (the start configuration) and `Rules.lean` (sweep rules `a_right_01`, `a_right_011`, `b_right_10`, `b_right_110`, `e_right_10`).
@@ -199,6 +211,7 @@ A halt can only come during a change of era (a carry leaving the last word). Wha
 - Lean (kernel): `Cascade.lean`, the cascade rule of the later layout (N + 1, Z + 1, C + 3 when Z wraps, R + 3 when C wraps) in 162 theorems for every size.
 - Trusted: in a 3·10^8-step run the full events have the plain cascade layout only at steps 20,972 to 53,160 with C of 2 digits and R of 10 (454 events), and 453 consecutive pairs follow the rule, no mismatch (`py/cascade_check.py`); the layered shapes after are listed above.
 - Open: the composed law after a visit of the a/z stream that comes out in C (the former "overflow of R"), the left side in the same form; halting.
+- Lean (kernel): `StageReduction.lean`, `not_halts_of_stage_changes`: never halts if every change of stage returns to the stage layout (`StageChanges`); the stage law `chain_event` in `Stage.lean`.
 
 ## Scripts
 

@@ -11,6 +11,18 @@ bbchallenge id 43701. One of the six-state holdouts whose halting from blank tap
 | E | 0LC | 0RA |
 | F | 0RE | --- |
 
+## The stage law and the one-lemma reduction (9 December 2026)
+
+**Lean (kernel).** `lean/StageReduction.lean`, `not_halts_of_stage_changes`: if the run from blank tape reaches an
+*event* of the stage layout (`Ev`: state A on the event cell, a 0 and base-3 left words `us` on its left,
+`0 [Z] (11 [Q] 01 [P] 10)* 11 [Q] 01 [R]` on its right, any tapes beyond), and from every event of the run at which
+the stage law is undefined (a *change of stage*: a carry leaves R or reaches the end of the left words) the run reaches
+another event (`StageChanges`), then this machine never halts from blank tape. At every other event the law
+`chain_event` gives the next event. The law: `lean/Layers.lean` (the chain law, written for this table by `py/layers_gen.py` of the 0LB folder) and `lean/Stage.lean` (the E1 = 0RA stage law of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---, unchanged). This table has E1 = 0RA like 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---, and D1 = 0LF is not used inside an event, so the chain law (`Layers.lean`, from the family generator) and the E1 = 0RA stage law hold for it unchanged.
+The reduction is the one of the mirror relative 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- (`lean/StageReduction.lean` there), without the mirror.
+
+What `StageChanges` asks is that the run keeps coming back to events. Evidence: 367 stages, about 10^283 events, followed by the stage law with no halt (above).
+
 ## Status
 
 Open. Proved in Lean (kernel): the halting configurations and the first 10,000 steps (`lean/Blank.lean`, 10^7 with
@@ -18,7 +30,9 @@ Open. Proved in Lean (kernel): the halting configurations and the first 10,000 s
 `lean/Stream.lean`, below). Trusted (December 2026): the middle is the stage layout of the family (below), and with
 the stage law the run was followed through 367 stages, about 10^283 events (so at least that many steps), with no
 halt (before: 10^11 steps of C). The stage law is proved in Lean for the siblings 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- and
-1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---, not yet for this table.
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---, and since 9 December 2026 for this table too (`lean/Stage.lean`, below), with
+`not_halts_of_stage_changes` (`lean/StageReduction.lean`).
+- Lean (kernel): `StageReduction.lean`, `not_halts_of_stage_changes`: never halts if every change of stage returns to the stage layout (`StageChanges`); the stage law `chain_event` in `Stage.lean`.
 
 ## What it does
 
@@ -83,10 +97,10 @@ moving into the chain and leaving N's low digits behind as left words.
   cell by cell. Stopped by a 25-minute limit at stage 367: about 10^283 events (so at least that many steps), no halt;
   5,709 consecutive pairs of events run cell by cell follow the law and none fail it; 24,655 spot-check events, 0
   mismatches.
-- Lean: not yet. The chain law of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- (`Layers.lean`, E1 = 0RA like this table) checks for this table
-  unchanged (with three of its `Visit.lean` rows dropped, through D1 or F0), but the left rows of `Stage.lean`
-  differ: here a digit 2 and the top, entered in D, come back out in A, not in E (`py/stage_rows.py` on this table),
-  so `chain_event` has to be redone for E1 = 0RA.
+- Lean (9 December 2026): the chain law of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- (`lean/Layers.lean`, written for this
+  table by that folder's `py/layers_gen.py`) and the stage law for E1 = 0RA (`lean/Stage.lean`, `chain_event`) hold
+  for this table unchanged; a digit 2 and the top, entered in D, come back out in A, not in E, which the left rows
+  in the form `LInc` cover. See the next section.
 
 ## How far it was run
 
@@ -96,7 +110,7 @@ moving into the chain and leaving N's low digits behind as left words.
 
 ## Open questions
 
-- (Done: the middle is the stage layout.) The stage law in Lean for this table (E1 = 0RA), and the changes of stage.
+- (Done: the middle is the stage layout; done: the stage law in Lean for this table.) The changes of stage (`StageChanges`).
 - Write the rare D1 events (the right-end series and the cascades into N) as rules on the counters.
 - Then: can D ever read 1 with a 1 to its left?
 
