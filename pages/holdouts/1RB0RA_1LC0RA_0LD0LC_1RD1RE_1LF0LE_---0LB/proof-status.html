@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open. It is close to, but not the same as, the question for <a href="../1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/explainer.html">1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF</a>.</b> Mirrored and with its states renamed this machine is that one, started in that machine's state F; after its first step it runs that machine from a tape with one extra 1, and in the first 10<sup>9</sup> steps the two tapes stay equal except for that 1 at the end of the wall (C). Lean proves (kernel) that a halt needs an E-run (<code>halt_needs_erun</code>), the mirror of the other machine's D-run.</p>
+      <p><b>The question is open. It is close to, but not the same as, the question for <a href="../1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/explainer.html">1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF</a>.</b> Mirrored and with its states renamed this machine is that one, started in that machine's state F; after its first step it runs that machine from a tape with one extra 1, and in the first 10<sup>9</sup> steps the two tapes stay equal except for that 1 at the end of the wall (C). Lean proves (kernel) that the two halt together if one condition holds (<code>halt_together</code>, given <code>GoodPair</code>, checked for 10<sup>11</sup> steps), and that a halt needs an E-run (<code>halt_needs_erun</code>), the mirror of the other machine's D-run.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -135,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Two steps before a halt the head is in state E reading a 1: F (halting on a 0) is entered only from E0, and E from D1 (then F reads the 1 that D wrote) or from E1.</p>
         <p class="where"><code>halt_needs_erun</code>, <code>lean/Halt.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Halts together with 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF, given GoodPair</h3>
+        <p>If <code>GoodPair</code> holds, 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF halts from blank tape if and only if 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB does. After the twin's first step its configuration is this machine's blank start with the word <code>1</code> inserted one cell right of the head; <code>TM.halts_iff_of_good</code> follows that inserted 1 through the run (crossed by the head in the state it entered, or slid along a block of 1s). <code>GoodPair</code> says this never fails; it is not proved.</p>
+        <p class="where"><code>halt_together</code>, <code>lean/Insert_1RB0RA1LC0RA0.lean</code> in <a href="../1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/explainer.html">1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF</a>'s folder</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -150,6 +155,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 6.28&middot;10<sup>16</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
         <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,798,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.28&middot;10<sup>16</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB 4b 2798600000</code></p>
+      </div>
+      <div class="card">
+        <h3>GoodPair for 10<sup>11</sup> steps, and why it is not local</h3>
+        <p><code>tools/c/inscheck.c</code> follows the inserted 1 for the first 10<sup>11</sup> steps without a failure: 84 crossings (42 B-runs rightwards, each undone by the C-fill that follows) and 74 slides; the twin is 85 steps behind at the end. It is not a local fact: for last blocks of 3 or more cells every arrival of the head keeps the twin's block one longer (<code>py/lastblock.py</code>), but B reaches the separator of a last block of 2 and then 1 cells at steps 46,929 and 46,939, and again at 2,160,641 and 2,160,651 (<code>c/lastblock.c</code>), and only the wall cells left of the block make the runs rejoin. With the rest of the tape free (<code>tools/py/shield.py</code>, boundary 12 to 40 cells from the right end) the end part reaches more than 3,000 contents and over 1,200 halting visits.</p>
+        <p class="where"><code>tools/c/inscheck.c</code>; <code>py/lastblock.py</code>, <code>c/lastblock.c</code> in 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF's folder</p>
       </div>
       <div class="card">
         <h3>The run of 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF from a tape with one extra 1</h3>

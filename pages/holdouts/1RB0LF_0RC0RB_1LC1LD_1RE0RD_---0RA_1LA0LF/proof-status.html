@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves (kernel) that a halt needs a <em>D-run</em> (<code>halt_needs_drun</code>) and proves exact cycle rules of the particle dynamics (<code>cycleP</code>, for all values of their parameters). In the run, D-runs happened only four times, all in the first 2.4&middot;10<sup>6</sup> steps and all at the wall at the right end. No halt in the first 10<sup>11</sup> steps (C); the twin 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB runs the same tape with one extra 1 at the wall.</p>
+      <p><b>The question is open.</b> Lean proves (kernel) that a halt needs a <em>D-run</em> (<code>halt_needs_drun</code>) and proves exact cycle rules of the particle dynamics (<code>cycleP</code>, for all values of their parameters). In the run, D-runs happened only four times, all in the first 2.4&middot;10<sup>6</sup> steps and all at the wall at the right end. No halt in the first 10<sup>11</sup> steps (C); the twin 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB runs the same tape with one extra 1 at the wall, and Lean proves that the two halt together under one condition (<code>halt_together</code>, given <code>GoodPair</code>), checked for 10<sup>11</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From <code>0^inf F&gt; 0010010111 0 01 (0101)^(x+4) 001011 (1010)^y R</code> the machine reaches the same shape with x+3 and y+3 in 40x+330 steps, for every x, y and every tape R: the left gadget moves 8 cells left, P (<code>001011</code>) 12.</p>
         <p class="where"><code>cycleP</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Halts together with its twin, given GoodPair</h3>
+        <p>If <code>GoodPair</code> holds, 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF halts from blank tape if and only if 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB does. After the twin's first step its configuration is this machine's blank start with the word <code>1</code> inserted one cell right of the head; <code>TM.halts_iff_of_good</code> follows that inserted 1 through the run (crossed by the head in the state it entered, or slid along a block of 1s). <code>GoodPair</code> says this never fails; it is not proved.</p>
+        <p class="where"><code>halt_together</code>, <code>lean/Insert_1RB0RA1LC0RA0.lean</code> (written by <code>holdouts/insert_pair.py</code>; <code>tools/lean/TM/Insert.lean</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -163,8 +168,18 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The twin runs the same tape plus one 1</h3>
-        <p>1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB is this machine mirrored, with states renamed, started in state F; at all 32,539 left-end records of the first 10<sup>9</sup> steps its tape equals this one plus one 1 at the end of the wall, and its step count is 56 more (constant since step 4,194,242).</p>
+        <p>1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB is this machine mirrored, with states renamed, started in state F; at all 48,911 left-end records of the first 3&middot;10<sup>9</sup> steps its tape equals this one plus one 1 at the end of the wall. Its lag in steps changes only when a trip reaches the wall: 56 from step 4,194,242, 84 since step 2,636,502,716.</p>
         <p class="where"><code>c/twin.c</code></p>
+      </div>
+      <div class="card">
+        <h3>GoodPair for 10<sup>11</sup> steps, and why it is not local</h3>
+        <p><code>tools/c/inscheck.c</code> follows the inserted 1 for the first 10<sup>11</sup> steps without a failure: 84 crossings (42 B-runs rightwards, each undone by the C-fill that follows) and 74 slides; the twin is 85 steps behind at the end. It is not a local fact: for last blocks of 3 or more cells every arrival of the head keeps the twin's block one longer (<code>py/lastblock.py</code>), but B reaches the separator of a last block of 2 and then 1 cells at steps 46,929 and 46,939, and again at 2,160,641 and 2,160,651 (<code>c/lastblock.c</code>), and only the wall cells left of the block make the runs rejoin. With the rest of the tape free (<code>tools/py/shield.py</code>, boundary 12 to 40 cells from the right end) the end part reaches more than 3,000 contents and over 1,200 halting visits.</p>
+        <p class="where"><code>NOEXC=1 ./inscheck 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF A 0 F 1 r 1 1 100000000000</code>; <code>py/lastblock.py</code>; <code>c/lastblock.c</code></p>
+      </div>
+      <div class="card">
+        <h3>The wall trips to 10<sup>11</sup> steps</h3>
+        <p>The head came within 16 cells of the rightmost 1 in 34 visits, in three clusters: up to step 2,454,704 (17), 4,178,754 to 4,696,016 (3), and 2,424,183,476 to 2,662,344,438 (14); none after that up to 10<sup>11</sup>. The rightmost 1 moved from cell 42 to 56 and then to 84, the last block grew from 1^6 to 1^10. Arrivals at the separator of the last block: 39 in A, 12 in B, 6 in D (each after a D-run, saved by the last block of 4 to 9 cells), none in C or E. The clusters start when a particle that walks right 24 cells per visit of the deep trip gets through to the wall (at step 2,420,282,053 one reached cell &minus;42); before that, right-walkers stopped at cells &minus;2 and &minus;18 and turned back.</p>
+        <p class="where"><code>c/wallvisits.c</code>, <code>c/lastblock.c</code>, <code>c/deepest.c</code></p>
       </div>
       <div class="card">
         <h3>Regular-language deciders tried (F11)</h3>
@@ -204,7 +219,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Open. It would need a trip of the head that reaches the wall and finds it in a shape where the D-run ends on 00. An exact macro machine for the particles is the next step. <b>Next step (5 December 2026).</b> Uniform random bulk never halts in the random-tape screen, which fits the Lean result that a halt needs a D-run and the run's D-runs all came at the right wall. So the next step is a closed tape language that leaves the 1010 sea and its particles unconstrained and tracks only a window at the wall: if the wall shapes that start a D-run ending on 00 are unreachable from the wall shapes the particles can deliver, the machine never halts. The same argument, mirrored and with one extra 1 at the wall, should settle its twin 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB.</p>
+        <p>Open. It would need a trip of the head that reaches the wall and finds it in a shape where the D-run ends on 00. An exact macro machine for the particles is the next step. <b>Next step (5 December 2026).</b> Uniform random bulk never halts in the random-tape screen, which fits the Lean result that a halt needs a D-run and the run's D-runs all came at the right wall. So the next step is a closed tape language that leaves the 1010 sea and its particles unconstrained and tracks only a window at the wall: if the wall shapes that start a D-run ending on 00 are unreachable from the wall shapes the particles can deliver, the machine never halts. The same argument, mirrored and with one extra 1 at the wall, should settle its twin 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB. <b>9 December 2026.</b> The twin question reduces to <code>GoodPair</code>, which is again about the wall trips; the wall trips come in clusters when a right-walking particle crosses the sea to the wall (last cluster 2.42 to 2.66&middot;10<sup>9</sup> steps, none since, to 10<sup>11</sup>).</p>
       </div>
     </div>
   </section>

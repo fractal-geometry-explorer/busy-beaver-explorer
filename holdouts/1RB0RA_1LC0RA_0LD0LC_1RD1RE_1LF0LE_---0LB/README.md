@@ -34,9 +34,21 @@ like a counter with carries; a halt needs an **E-run** (E erasing 1s leftwards; 
 when a rare trip reached the wall. The two machines can only behave differently on such a trip, where this
 machine's last wall block is one 1 longer.
 
+## One question under one condition (9 December 2026)
+
+**Lean, kernel** (`lean/Insert_1RB0RA1LC0RA0.lean` in
+[the other machine's folder](../1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/README.md#one-question-under-one-condition-9-december-2026)):
+`halt_together`, if `GoodPair` holds, this machine halts from blank tape if and only if
+`1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF` does. `GoodPair` says that the extra 1 can be followed through the
+other machine's run (crossed by the head in the state it entered, or slid along a block of 1s) forever;
+`tools/c/inscheck.c` checks it for the first 10^11 steps. It is not a local fact: the extra 1 meets last blocks of 2
+and 1 cells at steps 46,929 to 46,939 and 2,160,641 to 2,160,651, where only the cells of the wall left of the block
+make the runs rejoin, and an adversary at the right end reaches halting visits. So the pair is one question under
+one condition, and the condition is about the same rare wall trips as the halting question.
+
 ## Status
 
-Open. Lean: `halt_needs_erun` (kernel, `lean/Halt.lean`); the halting configurations (`step_none_iff`), no halt in
+Open. Lean: `halt_together` with the other machine under `GoodPair` (kernel, the other machine's folder); `halt_needs_erun` (kernel, `lean/Halt.lean`); the halting configurations (`step_none_iff`), no halt in
 10,000 steps by the kernel, in 10,000,000 by `native_decide` (`lean/Blank.lean`). C: no halt in 10^9 steps
 (`tools/c/triage.c`); the comparison with the other machine over 10^9 steps (`c/twin.c`, trusted). The cycle rules
 and the long runs are in the other machine's folder.
