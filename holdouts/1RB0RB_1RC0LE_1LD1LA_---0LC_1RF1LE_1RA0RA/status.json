@@ -20,13 +20,13 @@
   "asof": "9 December 2026",
   "log10_p_ever": 0,
   "p_ever": "about 1 in the model, but only through a sum that diverges like log log of the record count (expected hits per doubling of records = 1.0/(n + 3) at 2^n records)",
-  "p_hunt": "about 0.20 for the run now going from 2^34 to 10^13 records (about 60 core-hours); about 0.13 for 100 times more compute after that",
+  "p_hunt": "about 0.06 for the next 7 times the compute (1.5*10^12 to 10^13 records), about 0.023 per further doubling; no stop in 1.5*10^12 records",
   "outlook": "probably-halts-reachable",
-  "route": "hunt",
+  "route": "neither",
   "target": "power",
   "model": "Both F10 machines halt iff the common list map reaches a wall chain that starts at a power of two. Chain starts w behave like random numbers next to powers of two (near-miss counts match), so each chain counts 1/(w ln 2). Chains come at about 0.49/(log2 r + 3.3) per record: long blocks are born only at the wall (4.00 per chain) and die after about log2 of their length in records. So the expected hits per doubling fall like 1/n, fitted 0.999/(n + 3.0) for n = 18..33 (misfit under 0.4%). That is neither the 'converges' of the old README nor the steady 0.05 per doubling of the 8 December runs.",
   "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible. Hunting can add only about 1/(n + 3) expected hits per doubling.",
-  "basis": "new O(1)-per-frame engine holdouts/F10-doubling/cpp/f10hunt.cpp (agrees with listmap.py at 250,000 records): no stop frame in 2^34 = 1.7*10^10 records, 237,823,226 wall chains, none at a power of two; 0.58 expected hits from 2^18 to 2^34, 2.66 in all. See the hunt section of holdouts/F10-doubling/README.md. Longrun job 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA-F10-listmap-hunt continues to 10^13.",
+  "basis": "new O(1)-per-frame engine holdouts/F10-doubling/cpp/f10hunt.cpp (agrees with listmap.py at 250,000 records): no stop frame in 2^34 = 1.7*10^10 records, 237,823,226 wall chains, none at a power of two; 0.58 expected hits from 2^18 to 2^34, 2.66 in all. See the hunt section of holdouts/F10-doubling/README.md. The longrun job then reached 1.507*10^12 records (17.7 billion wall chains, none at a power of two), and the 1/(n+3) law held to n = 39; it was stopped there.",
   "confidence": "medium"
  },
  "claims": [
@@ -146,8 +146,8 @@
   },
   {
    "level": "trusted",
-   "title": "The common map: no stop in 1.7&middot;10<sup>10</sup> records",
-   "text": "An O(1)-per-frame C++ engine for <code>F10.nxt</code> (records equal to <code>listmap.py</code>'s at 250,000) runs the map 2<sup>34</sup> = 17,179,869,184 records from <code>rd [3, 1]</code> without a stop frame; none of its 237,823,226 wall chains starts at a power of two. The chain starts look random next to powers of two, and the expected number of hits per doubling of the record count falls like 1/n (fitted 1.0/(n + 3) at 2<sup>n</sup> records), so the model sum diverges only like log log: about 0.2 more expected hits by 10<sup>13</sup> records.",
+   "title": "The common map: no stop in 1.5&middot;10<sup>12</sup> records",
+   "text": "An O(1)-per-frame C++ engine for <code>F10.nxt</code> (records equal to <code>listmap.py</code>'s at 250,000) runs the map 1,506,520,000,000 records from <code>rd [3, 1]</code> without a stop frame; none of its 17,686,864,335 wall chains starts at a power of two. The chain starts look random next to powers of two, and the expected number of hits per doubling of the record count falls like 1/n (fitted 1.000/(n + 3.01) at 2<sup>n</sup> records, n = 18 to 39), so the model sum diverges only like log log: each further doubling adds about 0.023 expected hits.",
    "where": "<code>holdouts/F10-doubling/cpp/f10hunt.cpp</code>, <code>holdouts/F10-doubling/py/hunt_stats.py</code>, hunt section of <code>holdouts/F10-doubling/README.md</code>"
   },
   {
@@ -177,8 +177,8 @@
    },
    {
     "level": "trusted",
-    "value": "1.7&middot;10<sup>10</sup> records",
-    "text": "The common map runs 2<sup>34</sup> records (237 million wall chains) without stopping; no wall chain starts at a power of two."
+    "value": "1.5&middot;10<sup>12</sup> records",
+    "text": "The common map runs 1.5&middot;10<sup>12</sup> records (17.7 billion wall chains) without stopping; no wall chain starts at a power of two."
    },
    {
     "level": "trusted",

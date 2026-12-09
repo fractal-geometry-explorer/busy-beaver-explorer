@@ -173,8 +173,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
-        <h3>The common map: no stop in 1.7&middot;10<sup>10</sup> records</h3>
-        <p>An O(1)-per-frame C++ engine for <code>F10.nxt</code> (records equal to <code>listmap.py</code>'s at 250,000) runs the map 2<sup>34</sup> = 17,179,869,184 records from <code>rd [3, 1]</code> without a stop frame; none of its 237,823,226 wall chains starts at a power of two. The chain starts look random next to powers of two, and the expected number of hits per doubling of the record count falls like 1/n (fitted 1.0/(n + 3) at 2<sup>n</sup> records), so the model sum diverges only like log log: about 0.2 more expected hits by 10<sup>13</sup> records.</p>
+        <h3>The common map: no stop in 1.5&middot;10<sup>12</sup> records</h3>
+        <p>An O(1)-per-frame C++ engine for <code>F10.nxt</code> (records equal to <code>listmap.py</code>'s at 250,000) runs the map 1,506,520,000,000 records from <code>rd [3, 1]</code> without a stop frame; none of its 17,686,864,335 wall chains starts at a power of two. The chain starts look random next to powers of two, and the expected number of hits per doubling of the record count falls like 1/n (fitted 1.000/(n + 3.01) at 2<sup>n</sup> records, n = 18 to 39), so the model sum diverges only like log log: each further doubling adds about 0.023 expected hits.</p>
         <p class="where"><code>holdouts/F10-doubling/cpp/f10hunt.cpp</code>, <code>holdouts/F10-doubling/py/hunt_stats.py</code>, hunt section of <code>holdouts/F10-doubling/README.md</code></p>
       </div>
     </div>

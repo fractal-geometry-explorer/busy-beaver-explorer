@@ -127,3 +127,11 @@ P(halt) about 0.20 for about 60 core-hours. Every further doubling adds about 1/
 adds only about 0.14 (P about 0.13), and even going on from 2^34 to 2^63 records would add only 0.58. The model says P(ever halts) = 1, but
 through a sum that diverges like log log. A halt is unlikely to come within any feasible run, so a proof that no
 chain starts at a power of two is the realistic way to settle the pair.
+
+**The longer run (9 December, later).** The longrun job reached 1,506,520,000,000 records (about 2^40.5) with no stop
+frame. It saw 17,686,864,335 wall chains, none starting at a power of two. `PROGRESS` reads `records=1506520000000
+chains=17686864335 halted=0 blocks=7 ones=70747372572 sum=3013040000004 lastw=851338640889 dig=2844e01a288df20a`, and
+the checkpoint is `cpp/state_1p5e12.txt`. The law held over six more doublings. Refitted over n = 18 to 39, it is
+1.000/(n + 3.01) per doubling, with a misfit still under 0.4%. The expected number of hits so far is 2.82. The job was
+stopped there: going on to 10^13 would add only 0.06 expected hits (P about 6%) for about two more weeks of compute
+on these machines. Doubling the run from here adds about 0.023.
