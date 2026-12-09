@@ -103,7 +103,7 @@ The machine halts only when B reads a 1, and Lean proves that the only way there
 
 ## Status
 
-Open. Proved in Lean, kernel only: the halting configurations (`step_none_iff`, `lean/Blank.lean`), no halt in 10,000 steps, the 7 sweep rules (`lean/Rules.lean`), the 11 one-cycle particle rules (`lean/Cycles.lean`) and the same rules for any row of active walls (`lean/Row.lean`), and that every halt from blank tape passes through F reading `0 0 0 1` (`halt_needs_pattern`, `lean/Halt.lean`); also that neither the shapes of the frozen particles (`frozen20_halts`, `lean/Frozen.lean`) nor the timing of emissions against contacts (`resonance_halts`, `lean/Resonance.lean`) can exclude a halt by themselves. With `native_decide`: no halt in 10,000,000 steps. C: no halt in 1,000,000,000 steps (`tools/c/triage.c`), and F never reads `0 0 0` inside the tape in 1.2·10^11 steps (`py/inside000.c`).
+Open. Proved in Lean, kernel only: the halting configurations (`step_none_iff`, `lean/Blank.lean`), no halt in 10,000 steps, the 7 sweep rules (`lean/Rules.lean`), the 11 one-cycle particle rules (`lean/Cycles.lean`) and the same rules for any row of active walls (`lean/Row.lean`), and that every halt from blank tape passes through F reading `0 0 0 1` (`halt_needs_pattern`, `lean/Halt.lean`); also that neither the shapes of the frozen particles (`frozen20_halts`, `lean/Frozen.lean`) nor the timing of emissions against contacts (`resonance_halts`, `lean/Resonance.lean`) can exclude a halt by themselves, and that a frozen `2 0` with gaps in the 3/2 relation halts at every scale (`family_halts`, `relation_halts`, `lean/Family.lean`), so no bound on the gaps can either. With `native_decide`: no halt in 10,000,000 steps. C: no halt in 1,000,000,000 steps (`tools/c/triage.c`), and F never reads `0 0 0` inside the tape in 1.2·10^11 steps (`py/inside000.c`).
 
 ## For later
 
@@ -123,6 +123,7 @@ Open. Proved in Lean, kernel only: the halting configurations (`step_none_iff`, 
 - `py/plain_scan.c`, `py/stage_scan.c`, `py/emissions.c`: the scans and the emission log of "Timing of the halting chain" (usage in their first lines).
 - `py/emap.py check ROWS`, `py/emap_dump.c`: the exact emission map of "Exact emission map" and its check against the machine.
 - `py/rowgen.py`: writes the twin's copy of `lean/Row.lean` (the row rules; this folder's copy is written by hand).
+- `py/arrivals.c`, `py/ensemble.c`: the arrival offsets and the perturbed reruns of the run's frozen `2 0` tapes ("Why the 3/2 map is Collatz-hard"); `py/stage_scan.c` with `RND=` draws random rows for the per-stage rates by scale.
 
 ## Deciders tried (F11, 13 November 2026)
 
@@ -392,6 +393,85 @@ run ever produce a row in which four consecutive emissions stop their runners at
 consecutive stopping points x(T − 1) + 1 have to coincide with a 1-wall and then with each other, while the
 crossed walls are rescaled by 3/2 around the absorbed one each time. An invariant of the rows the run produces that
 keeps them away from that coincidence would decide the three machines.
+
+## Why the 3/2 map is Collatz-hard (9 December 2026)
+
+"Exact emission map" ends on a question: is there an invariant of the rows the run produces that keeps them away from
+a four-step resonance? This section finds none and says why one is unlikely to exist in any simple form. It has three
+parts: what a resonant row is under the map, a Lean proof that the halting coincidence exists at every scale, and
+measurements of how often the run gets close.
+
+**A resonant row is a 2/3 progression of walls.** Drop the ±1 corrections from the plain-row formula: the runner stops
+at X = 3P_1, and a crossed wall at P refreezes at P' = (3/2)(P − P_1). Take walls on a progression with ratio 2/3
+toward some cell Y, P_j = Y − L·(2/3)^(j−1) with L = Y − P_1. After one emission they are at
+P'_(j−1) = (3/2)(Y − P_1) − L·(2/3)^(j−2), again a 2/3 progression, with the same L, its limit at Y' = (3/2)L, and the new
+runner stopping at 3P'_1 = (3/2)L = Y'. From then on the first wall stays at L/2 and every runner stops at the same
+place, one wall used per emission: that is the resonance. The Lean row of `resonance_halts` is one: its walls sit at
+cells 26, 44, 56, 64 and its runners stop at 3·26 = 78, distances 52, 34, 22, 14 (ratio 0.65, 0.65, 0.64). The ±1 per
+wall form decides whether the stops coincide exactly. A deviation of a wall from the progression is multiplied by 3/2
+each time a wall in front of it is absorbed, so the stop of the k-th runner from now depends on the current gaps
+through an affine map with factor (3/2)^k, with a ±1 for each wall form passed. Collatz-type maps (x → 3x/2 rounded,
+with a branch chosen by parity) have the same shape.
+
+**The coincidence exists at every scale** (Lean, kernel: `relation_halts`, `family_halts`, `lean/Family.lean`). For
+all k, b with 3k = 2b, the sweep-start tape
+
+```
+4 D^k 1 D^(b+2) 1 D 2 D^(2k+2) 2 0 | 1 R          (R any tape)
+```
+
+halts. For k = 2m, b = 3m this is `4 D^(2m) 1 D^(3m+2) 1 D 2 D^(4m+2) 2 0 | 1 R`, which halts after 1090m² + 2192m + 1103
+steps (computed for m = 0 to 40 with `py/frozen_scan.c`; Lean proves the halt, not the count). The second wall's gap is
+3/2 of the first's (plus 2), and the frozen `2 0` is twice the first wall's distance beyond the runner, so the first
+two emissions each fall one cycle after a contact at the `2 0`. The proof runs on `lean/Row.lean`: every cycle is
+`row_rule` with one 8-step turn (`turn8`). Three uniform phases are inductions: two walls drift for k double cycles
+(`phaseA`), one wall drifts back for b+1 double cycles (`phaseD`), and a lone runner runs (`phaseF`). Four short
+transitions sit between them (`tA` to `tE`: absorb, merge into `1 0`, emit, cross the 5-wall, fuse into `0 0`, emit).
+The proof ends where F reads `0 0 0 1` (`fin7`). The family is the first halting set of this table proved for
+unboundedly large gaps. A frozen `2 0` that is resonant halts at any size, so a non-halting proof cannot rest on a bound
+on the gaps. It cannot rest on a residue either, since m is free. It has to show that the run's rows never satisfy an
+exact linear relation of this kind.
+
+**How often the run gets close** (computed; `py/arrivals.c`, `py/ensemble.c`, `py/stage_scan.c`; data and the
+working scripts in the project folder `item10-resonance-map/invariant-3-2/`).
+
+- *Arrival offsets.* `py/arrivals.c` logs, for all three runs of the table to 10^11 steps, every arrival of the first
+  runner next to a frozen particle, with d = cycles until the next emission. At a frozen fused runner (`2 0` forms,
+  stage 2, iff d = 1) there are 1,531 arrivals and d = 1 in 22 (1.4%). At an ordinary resting runner there are 92,538
+  arrivals. There P(d = k) is about 0.5% for each small k, and the same for runners 16, 64, 256 and 1024+ blocks out:
+  the median d stays near 140 cycles while the distances grow 60-fold. So the timing of a contact against the next
+  emission is scale-free. It has residue biases (at a fused runner d is even twice as often as odd; d ≡ 0 mod 3 half as
+  often as the other classes), but every class occurs, including the halting ones.
+- *Stage 2 to stage 3 in the run.* A frozen `2 0` gets a chance at stage 3 (`1 0`) only if the next runner reaches it
+  as a clean `2` exactly two cycles before an emission. In 14 such arrivals to 10^11 steps, d was 1, 1, 11, 22, 23, 25,
+  33, 40, 52, 52, 52, 56, 63 and 113, and never 2. `py/ensemble.c` takes the tape at each of the 21 stage-2 events to
+  10^11 steps and reruns it 2,000 times with every gap between the new runner and the `2 0` changed by −1, 0 or +1
+  blocks. In 17 of the 21 no sample brings a runner to the `2 0` at all (the next runners stop short and later
+  promotions dissolve it). In the other 4, 5.3%, 16.1%, 1.3% and 3.5% of the samples reach a frozen `1 0`. That is 1.2%
+  over all 42,000 samples. None of the 522 samples that reach `1 0` goes on to `0 0`.
+- *Scale.* `stage_scan.c` with random rows (4 walls, gaps uniform in 1..G, `RND=`): of the rows that freeze a fused
+  runner, the share that reaches a frozen `2 0` is 3.4%, 1.7%, 0.8%, 0.6% and 0.2% for G = 8, 16, 32, 64, 128, about
+  0.27/G. Stage 2 to stage 3 is 3.1%, 0.7% and 2.0% for G = 8, 16, 32 (47 of 1,510, 4 of 584, 5 of 245).
+- *Counts per decade.* Stage 2 appears about once per decade of steps per run below 10^11 (4, 12 and 6 times in the
+  three runs) and 11, 11 and 13 times between 10^15 and 10^16. Emissions grow like steps^0.5 and the stage-2 rate per
+  emission falls like 1/scale, and the two nearly cancel.
+
+**A rough model.** At 10^16 steps, a halt in the next decade needs one of about 12 stage-2 events per run (N2) to
+pass stage 3 (p3 ≈ 1%, the ensemble's 1.2%), then stage 4 (p4, under 0.6% by the ensemble's 0 of 522, plausibly
+0.1 to 0.5%), and then the fifth runner has to reach the `0 0` before an emission stops it (p5 ≤ 1). That gives
+**about 10^-4 to 10^-3 per machine per decade of steps**. Whether the sum over all decades is finite depends on how
+p3 and p4 scale with the gaps. If, like p2, they fall as 1/scale, they outrun the slow growth of N2 and the total
+stays near 10^-3. If they are scale-free, like the contact timing, the per-decade chance stays put and the machine
+halts with probability 1 after something like 10^1000 steps. The data to 10^16 cannot tell these apart. Either way no
+simulation will settle the question. A proof of non-halting has to control exact coincidences along one orbit of an
+expanding 3/2 map with parity-driven ±1 corrections, a problem of the same kind as Collatz. A proof of halting would
+need the orbit to be predictable far enough ahead to exhibit the coincidence.
+
+**What did not work.** Rows built on a 2/3 progression at larger scale (`gpsearch.py` in the project folder: 6 or 7
+walls, gaps of 6 to 10 blocks, every form, each gap ±1) reach frozen `0 0` in 2 to 12 of 46,656 to 279,936 rows. None
+halts, because the fifth runner stops short of the `0 0`, a resting runner forms in front of it and the next merger
+promotes the `0 0` away. So the plain-row family of `resonance_halts` has no larger members yet. The frozen-`2 0`
+family above does.
 
 ## Write-only test at the right end (27 November 2026)
 
