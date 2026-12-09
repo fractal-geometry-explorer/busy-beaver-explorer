@@ -43,7 +43,7 @@ def pieces(m, name, endstart, G0, gadget, ctxs="YZWVU"):
     texts, body, costs = [], [], []
     G = G0
     k = 0
-    cfg = Config([Ctx(ctxs[0])] + tokens(endstart), EST, [Blank()])
+    cfg = Config([Ctx(ctxs[0])] + (tokens(endstart) if isinstance(endstart, str) else list(endstart)), EST, [Blank()])
     hs = []
     while True:
         cur = ctxs[k]
