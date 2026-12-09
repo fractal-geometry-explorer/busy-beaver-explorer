@@ -144,9 +144,9 @@ split behind the rules: `python3 holdouts/1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA
 
 **Exact block-list hunt (observed, not proved).** The token simulator of 37843 (`py/tok.py`, with the jumps of the
 budget thread and a new jump over separator chains, every jump checked on explicit rounds and every 500th chain jump
-on a full round) ran this machine 1.4·10^13 steps from blank tape (3,600,916 rounds): **no halt**. No round start held `1111`; the only cell words seen directly before a separator are `"1"`, `"0"` and `"11"`. At step 3,000,129,310 the simulator's tape equals a plain C simulation cell for cell.
-As for 37843 (`py/core.py halts E0` in the 37843 folder, `scan.py halts` on each table: 143,290 tapes, a word of up to 10 cells between
-run and separator contexts), every round that halts starts from a tape holding `1111`.
+on a full round) ran this machine 1.0·10^16 steps from blank tape (109,452,515 rounds): **no halt**. Past about 1.5·10^13 steps the run entered a stretch the jumps cover, and it ended at the target. No round start held `1111`; the only cell words seen directly before a separator are `"1"`, `"0"` and `"11"`. At step 3,000,129,310 the simulator's tape equals a plain C simulation cell for cell.
+As for 37843 (`py/core.py halts E0` in the 37843 folder, `scan.py halts` on each table: 143,290 tapes, a word of up
+to 10 cells between run and separator contexts), every round that halts starts from a tape holding `1111`.
 
 <!-- related machines: written by holdouts/related.py -->
 
