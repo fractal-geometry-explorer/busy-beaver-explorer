@@ -131,7 +131,7 @@ alphabet is infinite, but `1^*` is regular. The share of long tokens (runs >= 5)
 - `ticks.py MACHINE LOG10 lo hi [width]`: every visit, the word as run lengths.
 - `marker.py MACHINE LOG10 lo F`: test 3.
 Run them from any directory, e.g. `python3 holdouts/recent-proofs/tools/word199-ext/passtest.py 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE 20`.
-`bitsvstok.py` and `topbottom.py` read a phase file written by `phases.py` (argument).
+`bitsvstok.py` and `topbottom.py` read a phase file written by `phases.py` (argument); `tailevent.py` reads it from `$PHASES`.
 
 ## 5. The phase end of `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE` in detail (8 December, later)
 
@@ -194,3 +194,52 @@ phase of the real run to 1e300, and check whether they cycle through a few patte
 Scripts added: `porbit.py`, `endtrace.py`, `endmut.py`, `closure.py`, `bodymut.py`, `noisy.py`,
 `exactnoisy.py`, `plaincheck.py`, `tracephases.py`, `mres.py`, `residue.py`, `topbottom.py`, `bitsvstok.py`;
 run outputs in the shared folder.
+
+### The tail is a countdown (9 December)
+
+At the phase starts of the real run (to 3e82), the last body tokens and the tail keep one shape for several phases,
+while the final run `(001)^n` loses one `001` per phase:
+
+| phase starts | shape of the end of the word | n |
+|---|---|---|
+| 1.98e5 to 3.86e11 | `...1.1.3.1.1.3.3.3.3.3.3.1.3.1` then `0010101101` | 2, 1, 0, (0) |
+| 4.03e12 | the same body end, the tail without `0010101101` | 3 |
+| 2.07e15 to 1.75e31 | `...1.3.1.1.3.3.3.3.2.1.1.2.1.1` | 4, 3, 2, 1, 0 |
+| 8.69e39, 7.49e49 | shape shifted by one token | 0, 2 |
+| 1.26e57 to 2.99e82 | `...1.1.3.3.3.2.1.1.2.1.1.1.3.1` then `0100101` | 13, 12, 11 |
+
+When n reaches 0, a *tail event* changes the shape and reloads n (3, 4, 2, 13). The top bits of M change at
+the same phases (section 5). So the run is a three-level nested counter: the clock (ticks) inside a
+phase, the phases inside a tail period, and the tail events. Between two tail events the top bits of M and so
+the low bits of the next M are fixed. The open question narrows to the **tail-event map**: which shape and
+which n follow a given shape. Only five events are visible to 3e82. More need the run continued past 1e100 (a
+longrun job), or the event simulated directly from a tail shape with a generic body in front of it.
+
+## Note from the clock-and-word phase-map thread (9 December)
+
+For `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE` the phase map is now in Lean: `lean/PhaseMap.lean` (generic part in `tools/lean/TM/ClockPhase.lean`) proves that the machine halts iff the orbit of the tick-start map halts, and that a failed tick leaves R (its returning P-steps) in binary on the left. At failed ticks only the low stack digits and about 8 word cells are read; re-drawn stacks never halt, and from K = 68 on every failed tick has the same word front. Details: /mnt/project-files/clockword-maps/README.md and merge-train patch clockword-phase-map.patch.
+
+### Tail events depend on the body (9 December, later)
+
+`tailevent.py` takes real phase-start words, keeps the front (6 tokens), the last 14 body tokens and the tail, replaces
+the body by 20 to 40 random odd runs, and follows the exact dynamics for 3 phases (outputs in the shared folder).
+
+- **Countdown phases (n > 0) do not depend on the body.** From the real starts with n = 13, 12, 11, every random body
+  gives n - 1, n - 2, n - 3 with the same tail shape. From n = 2 and n = 1 the count likewise goes to 0.
+- **Tail events (n = 0) do.** From the real start at 8.69e39 (shape `...3.3.3.3.2.1 |`, n = 0), six random bodies gave
+  n = 2 and then reloads of 17, 17, 14, 38 and 28, and one run **halted**. From the start at 7.49e49 (n = 2) the
+  reloads were 14, 14, 10, 13, 13, 13, while the real run reloads 13. From the start at 1.75e31 (n = 0) they were 14,
+  22, 12, 14, 14 and 19.
+- **A structurally normal word that halts.** `E> 0 1 0 W` with
+  W = `1010101010111110111110111011101110111110111010111011111010111010101010101110111010111110101110101110101110101011101010111011101110111011010101101`
+  (147 cells: a real front, a body of odd runs, and the real tail end of the 8.69e39 phase start) **halts after
+  20,670,163 steps** (`clock.Hybrid` and the plain simulator `plaincheck.py` agree).
+
+**Consequence.** No invariant of the form "front from a finite set, any body of odd runs, tail from a finite set of
+shapes with any n" exists. That language contains a halting word of ordinary length. The body matters exactly at the
+tail events, where the reloaded count, and whether the machine survives, depend on the arithmetic of the whole word.
+So the structure is a three-level counter whose top level is fed by number-theoretic data (the bits of the word,
+that is, of M). A finite-state proof would need an invariant that pins those bits down at every tail event. With the
+evidence so far this looks Collatz-like rather than regular. For this machine the Word199 route stops here.
+What would still be worth doing is to model the tail-event map arithmetically: the reloaded n as a function of the
+top bits of M. If that function has a closed form, the halting question becomes a question about one integer sequence.
