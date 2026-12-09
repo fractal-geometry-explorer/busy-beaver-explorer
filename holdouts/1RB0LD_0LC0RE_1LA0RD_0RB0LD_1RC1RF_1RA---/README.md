@@ -507,6 +507,26 @@ there (d ≤ 17 here), fewer with x2 blocks. What a proof still needs:
   region as a transducer from the answers it gets on its left to the answers it gives on its right, and the set of
   behaviours that whole chains produce. For chains shaped like the run's the samples suggest that set is small.
 
+- **An overflow re-types the chain (computed).** The list of calls does not close, and the number of calls a region
+  gets in one cascade is unbounded (up to 27 in the run, 179 in random chains), so a region's answers cannot be
+  summed up by a bounded table either. The useful view is a different one. `py/transient/heal.py` watches the first
+  time each region answers out of its own protocol, and parses what lies behind it (from its right edge to the left
+  end of the tape) as a `WF` chain with any start protocol. In 38,390 of the 43,053 such moments in the 90 overflows
+  (`retype_5.4e279.txt`), the tape behind parses to the end as a chain, and the out-of-protocol answer is exactly
+  that chain's protocol answer:
+  - d2 digits answering B leave a Q1 chain behind them (21,572 times);
+  - d1 digits answering C leave a Q2 chain (11,617);
+  - X1 answering E leaves a Q0 chain;
+  - M, X1 answering C leave a Q2 chain;
+  - P, X2 answering A or B leave a Q1 chain.
+
+  So the break is a change of protocol: the regions behind it now form a chain of another kind (d1 ones become d2
+  zeros, d2 ones become d1 zeros, as `Cascade.lean` proves for runs of digits). The D answers need one more word,
+  the broken d0 digit `0010` of `break_digits` read as a Q0 region. With it, 4,413 of the 9,076 D cases parse too.
+  The other 4,663 stop where a former M is now `1010` next to a P, a shape the `WF` grammar does not allow. If that
+  shape gets a reading as well, an overflow becomes a finite re-typing table (region kind and answer → new kind and
+  answer passed on), a transducer over the region word. That table is the general cascade statement to aim for.
+
 ## Status
 
 Open. Between overflows the run is three counters and a fixed 3-cell engine, in Lean for every size
@@ -554,7 +574,7 @@ statement about the junk, and halting asks whether a sweep ever finds `1 1 1`.
   `py/transient/fronts.py` the out-of-step cell on the right and the long P2s, `py/transient/resp.py` what each region
   word does for every answer from its left, `py/transient/cascade.py` writes `lean/Cascade.lean`;
   `py/transient/harvest.py` + `cascade_facts.py` the region calls of the cascades and `lean/CascadeFacts.lean`,
-  `py/transient/rharvest.py` + `right_facts.py` the right-side calls and `lean/RightFacts.lean`, `py/transient/synth.py` random all-ones chains, `py/transient/lp2back.py` how the head comes back to each window.
+  `py/transient/rharvest.py` + `right_facts.py` the right-side calls and `lean/RightFacts.lean`, `py/transient/synth.py` random all-ones chains, `py/transient/heal.py` the re-typing test, `py/transient/lp2back.py` how the head comes back to each window.
 - `c/w111kinds.c STEPS`: every `1 1 1` window by kind; `c/p2.c STEPS`: every P2 window and how the head comes back;
   `py/blockjump/lrjob111.py`: the accelerator as a `longrun` job with the P2 logger.
 - `py/blockjump/run.py TMAX LOG [START]`: the block-cycle accelerator (a `J` line per jump, a `T` line with the
