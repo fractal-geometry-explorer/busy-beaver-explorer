@@ -5,9 +5,9 @@ import Slot
 
 `D` is the set of groups seen 6 or more groups from the far end in the run to 3·10^9 steps.  `R` is the closure of the
 near windows (end `e`, three nearest groups) of the real run under the pass with any deep carry beyond the window
-(halt/leanwin.py).  `near_inv`: if the tape is a window of `R` followed by groups of `D`, and the carry stops
-before the far part (some deep group does not pass), then after the pass the tape is again a window of `R`
-followed by groups of `D`.
+(halt/leanwin.py).  `near_inv`: if the tape is a window of `R`, then groups of `D`, then any far part, and the carry
+stops before the far part (some group of the window or the deep part does not pass), then after the pass the tape is again a window of `R`,
+groups of `D` and the same far part.
 -/
 
 set_option linter.unusedSimpArgs false
@@ -129,14 +129,14 @@ theorem flatMap_Rs_D (l : List Grp) (h1 : ∀ x ∈ l, inD x = true) (h2 : ∀ x
   exact Rs_D g (h1 g hg) (h2 g hg) x hx
 
 /-- The carry passes the whole window and stops at a deep group: the window is rewritten by `Rs` (or its last group
-merged into a deep `2.1`, `MRs _ 3`), and everything after it lies in `D`. -/
+merged into a deep `2.1`, `MRs _ 3`), followed by groups of `D` and then the untouched rest `r`. -/
 theorem pass_deep (e : Nat) (he : e ≠ 0) (w d1 r : List Grp) (t : Grp) (hw : w ≠ [])
     (hwp : ∀ x ∈ w, isPass x = true) (hd1 : ∀ x ∈ d1, isPass x = true) (ht : isPass t = false)
-    (hDt : inD t = true) (hDd1 : ∀ x ∈ d1, inD x = true) (hDr : ∀ x ∈ r, inD x = true) (f' : Frame)
+    (hDt : inD t = true) (hDd1 : ∀ x ∈ d1, inD x = true) (f' : Frame)
     (h : pass ⟨e, w ++ (d1 ++ t :: r)⟩ = some f') :
     f'.e = eNext e ∧ ∃ B, (∀ x ∈ B, inD x = true) ∧
-      (f'.gs = front e ++ w.flatMap Rs ++ B ∨
-       f'.gs = front e ++ (w.dropLast.flatMap Rs ++ MRs (w.getLastD (0, 0)) 3) ++ B) := by
+      (f'.gs = front e ++ w.flatMap Rs ++ B ++ r ∨
+       f'.gs = front e ++ (w.dropLast.flatMap Rs ++ MRs (w.getLastD (0, 0)) 3) ++ B ++ r) := by
   have hT : (w ++ (d1 ++ t :: r)).takeWhile isPass = w ++ d1 := by
     rw [List.takeWhile_append_of_pos hwp, List.takeWhile_append_of_pos hd1]; simp [List.takeWhile_cons, ht]
   have hDr' : (w ++ (d1 ++ t :: r)).dropWhile isPass = t :: r := by
@@ -155,20 +155,19 @@ theorem pass_deep (e : Nat) (he : e ≠ 0) (w d1 r : List Grp) (t : Grp) (hw : w
     refine ⟨rfl, ?_⟩
     by_cases hd0 : d1 = []
     · subst hd0
-      refine ⟨r, hDr, Or.inr ?_⟩
+      refine ⟨[], by simp, Or.inr ?_⟩
       simp
-    · refine ⟨d1.dropLast.flatMap Rs ++ MRs (d1.getLastD (0, 0)) 3 ++ r, ?_, Or.inl ?_⟩
+    · refine ⟨d1.dropLast.flatMap Rs ++ MRs (d1.getLastD (0, 0)) 3, ?_, Or.inl ?_⟩
       · have hl : d1.getLastD (0, 0) ∈ d1 := by
           rw [List.getLastD_eq_getLast?]; cases h' : d1.getLast? with
           | none => simp at h'; exact absurd h' hd0
           | some g => simp [List.mem_of_getLast? h']
         intro x hx
         simp only [List.mem_append] at hx
-        rcases hx with (hx | hx) | hx
+        rcases hx with hx | hx
         · exact flatMap_Rs_D _ (fun y hy => hDd1 y (List.dropLast_subset _ hy))
             (fun y hy => hd1 y (List.dropLast_subset _ hy)) x hx
         · exact MRs_D _ (hDd1 _ hl) (hd1 _ hl) x hx
-        · exact hDr x hx
       · obtain ⟨g, hg⟩ : ∃ g, d1.getLast? = some g := by
           cases h' : d1.getLast? with
           | none => simp at h'; exact absurd h' hd0
@@ -177,22 +176,20 @@ theorem pass_deep (e : Nat) (he : e ≠ 0) (w d1 r : List Grp) (t : Grp) (hw : w
   · -- C-turn at a deep 3.4
     simp [turn, newEnd_eq] at h
     subst h
-    refine ⟨rfl, d1.flatMap Rs ++ ([(4, 3)] ++ r), ?_, Or.inl (by simp)⟩
+    refine ⟨rfl, d1.flatMap Rs ++ [(4, 3)], ?_, Or.inl (by simp)⟩
     intro x hx; simp only [List.mem_append, List.mem_singleton] at hx
-    rcases hx with hx | rfl | hx
+    rcases hx with hx | rfl
     · exact flatMap_Rs_D _ hDd1 hd1 x hx
     · decide
-    · exact hDr x hx
   · -- C-turn at a deep 3.7
     simp [turn, newEnd_eq] at h
     subst h
-    refine ⟨rfl, d1.flatMap Rs ++ ([(2, 1)] ++ [(4, 3)] ++ r), ?_, Or.inl (by simp)⟩
+    refine ⟨rfl, d1.flatMap Rs ++ ([(2, 1)] ++ [(4, 3)]), ?_, Or.inl (by simp)⟩
     intro x hx; simp only [List.mem_append, List.mem_singleton] at hx
-    rcases hx with hx | (rfl | rfl) | hx
+    rcases hx with hx | (rfl | rfl)
     · exact flatMap_Rs_D _ hDd1 hd1 x hx
     · decide
     · decide
-    · exact hDr x hx
 
 /-- The finite check on each window of `R`. -/
 def winOK (e : Nat) (w : List Grp) : Bool :=
@@ -208,9 +205,11 @@ def winOK (e : Nat) (w : List Grp) : Bool :=
 
 theorem R_ok : R.all (fun s => winOK s.1 s.2) = true := by decide
 
-theorem near_inv (f f' : Frame) (w d : List Grp) (hR : (f.e, w) ∈ R) (hgs : f.gs = w ++ d)
-    (hd : ∀ x ∈ d, inD x = true) (hstop : ∃ x ∈ d, isPass x = false) (h : pass f = some f') :
-    ∃ w' d', (f'.e, w') ∈ R ∧ f'.gs = w' ++ d' ∧ ∀ x ∈ d', inD x = true := by
+/-- `far` is any rest of the tape beyond the deep groups (the far part with the left part); the carry stops before
+it because some deep group does not pass. -/
+theorem near_inv (f f' : Frame) (w d far : List Grp) (hR : (f.e, w) ∈ R) (hgs : f.gs = w ++ d ++ far)
+    (hd : ∀ x ∈ d, inD x = true) (hstop0 : ∃ x ∈ w ++ d, isPass x = false) (h : pass f = some f') :
+    ∃ w' d', (f'.e, w') ∈ R ∧ f'.gs = w' ++ d' ++ far ∧ ∀ x ∈ d', inD x = true := by
   have hok : winOK f.e w = true := (List.all_eq_true.mp R_ok) _ hR
   obtain ⟨e, gs⟩ := f
   simp only at hgs hR hok
@@ -223,6 +222,12 @@ theorem near_inv (f f' : Frame) (w d : List Grp) (hR : (f.e, w) ∈ R) (hgs : f.
     simp only [Bool.and_eq_true, List.contains_iff_mem, List.all_eq_true] at hrest
     obtain ⟨⟨hA1, hA1d⟩, ⟨hA2, hA2d⟩⟩ := hrest
     have hwp : ∀ x ∈ w, isPass x = true := List.all_eq_true.mp hall
+    have hstop : ∃ x ∈ d, isPass x = false := by
+      obtain ⟨x, hx, hpx⟩ := hstop0
+      simp only [List.mem_append] at hx
+      rcases hx with hx | hx
+      · rw [hwp x hx] at hpx; cases hpx
+      · exact ⟨x, hx, hpx⟩
     have hdw := dropWhile_ne_nil d hstop
     obtain ⟨t, r, htr⟩ : ∃ t r, d.dropWhile isPass = t :: r := by
       cases h' : d.dropWhile isPass with
@@ -234,26 +239,33 @@ theorem near_inv (f f' : Frame) (w d : List Grp) (hR : (f.e, w) ∈ R) (hgs : f.
       have := List.head_dropWhile_not isPass hdw
       simpa [htr] using this
     have hmem : ∀ x ∈ t :: r, x ∈ d := fun x hx => by rw [hdd]; simp [hx]
-    have hDd1 : ∀ x ∈ d.takeWhile isPass, inD x = true := fun x hx => hd x (by rw [hdd]; exact List.mem_append_left _ hx)
-    rw [hdd] at h
-    obtain ⟨he', B, hB, hgs'⟩ := pass_deep e he w (d.takeWhile isPass) r t hne hwp hd1 ht
-      (hd t (hmem t (by simp))) hDd1 (fun x hx => hd x (hmem x (by simp [hx]))) f' h
+    have hDd1 : ∀ x ∈ d.takeWhile isPass, inD x = true :=
+      fun x hx => hd x (by rw [hdd]; exact List.mem_append_left _ hx)
+    have hDr : ∀ x ∈ r, inD x = true := fun x hx => hd x (hmem x (by simp [hx]))
+    have hgs : w ++ d ++ far = w ++ (d.takeWhile isPass ++ t :: (r ++ far)) := by
+      conv => lhs; rw [hdd]
+      simp
+    rw [hgs] at h
+    obtain ⟨he', B, hB, hgs'⟩ := pass_deep e he w (d.takeWhile isPass) (r ++ far) t hne hwp hd1 ht
+      (hd t (hmem t (by simp))) hDd1 f' h
     rcases hgs' with hg | hg
-    · refine ⟨(front e ++ w.flatMap Rs).take 3, (front e ++ w.flatMap Rs).drop 3 ++ B, ?_, ?_, ?_⟩
+    · refine ⟨(front e ++ w.flatMap Rs).take 3, (front e ++ w.flatMap Rs).drop 3 ++ B ++ r, ?_, ?_, ?_⟩
       · rw [he']; exact hA1
       · rw [hg]; simp only [← List.append_assoc, List.take_append_drop]
       · intro x hx; simp only [List.mem_append] at hx
-        rcases hx with hx | hx
+        rcases hx with (hx | hx) | hx
         · exact hA1d x hx
         · exact hB x hx
+        · exact hDr x hx
     · refine ⟨(front e ++ (w.dropLast.flatMap Rs ++ MRs (w.getLastD (0, 0)) 3)).take 3,
-        (front e ++ (w.dropLast.flatMap Rs ++ MRs (w.getLastD (0, 0)) 3)).drop 3 ++ B, ?_, ?_, ?_⟩
+        (front e ++ (w.dropLast.flatMap Rs ++ MRs (w.getLastD (0, 0)) 3)).drop 3 ++ B ++ r, ?_, ?_, ?_⟩
       · rw [he']; exact hA2
       · rw [hg]; simp only [← List.append_assoc, List.take_append_drop]
       · intro x hx; simp only [List.mem_append] at hx
-        rcases hx with hx | hx
+        rcases hx with (hx | hx) | hx
         · exact hA2d x hx
         · exact hB x hx
+        · exact hDr x hx
   · simp only [hall, ite_false, Bool.false_eq_true] at hrest
     have hw : ∃ x ∈ w, isPass x = false := by
       refine Classical.byContradiction fun hc => ?_
@@ -263,14 +275,14 @@ theorem near_inv (f f' : Frame) (w d : List Grp) (hR : (f.e, w) ∈ R) (hgs : f.
       cases hpx : isPass x
       · exact absurd ⟨x, hx, hpx⟩ hc
       · rfl
-    rw [pass_window e w d hw] at h
+    rw [List.append_assoc, pass_window e w (d ++ far) hw] at h
     cases hp : pass ⟨e, w⟩ with
     | none => simp [hp] at h
     | some f0 =>
       simp only [hp, Option.map_some, Option.some.injEq] at h hrest
       subst h
       simp only [Bool.and_eq_true, List.contains_iff_mem, List.all_eq_true] at hrest
-      refine ⟨f0.gs.take 3, f0.gs.drop 3 ++ d, hrest.1, by rw [← List.append_assoc, List.take_append_drop], ?_⟩
+      refine ⟨f0.gs.take 3, f0.gs.drop 3 ++ d, hrest.1, by simp only [← List.append_assoc, List.take_append_drop], ?_⟩
       intro x hx; simp only [List.mem_append] at hx
       rcases hx with hx | hx
       · exact hrest.2 x hx
