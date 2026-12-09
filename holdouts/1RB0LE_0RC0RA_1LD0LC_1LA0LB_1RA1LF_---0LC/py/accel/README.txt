@@ -12,3 +12,9 @@ Trusted (C++/Python) tools used for the levels above the first left-end event. N
   P2.txt, P2end.txt       P after S2 (406 cells), and after 170,793,835 jumps, just before S3 (446 cells)
   P3.txt                  P after S3 (460 cells)
   P4.txt                  P after S4 (500 cells), after 2,048,289,505 jumps on P3
+  jhunt.cpp               the acc.cpp JUMP memo with longrun checkpoints ($LR_CKPT/state.txt): J until a special jump,
+                          then the S event by direct simulation (twice, with different blocks, counters and walls) and
+                          the next P; repeats level after level (LR_CKPT=. ./jhunt P4.txt 4)
+  P5.txt                  P after S5 (526 cells), after 1,018,741,077 jumps on P4
+  rdirect.cpp, rorbacc.cpp  the carry region R from Q with B^inf to its left, every jump replaced by its return
+                          (lean/Jump.lean `jump`): direct, and with the memo (./rorbacc 25 600: 25 jumps, about 40 s)

@@ -26,9 +26,12 @@ question does not close.
   the left end (`reach_S1`). The new counter then has 2·8^(p0+1) values, so there is **no halt in the first
   8^(p0+1) steps** (`no_halt_early`, `lean/Frontier.lean`). Here p0 = 321,163,084,821,590,067,792,163, so this bound
   has about 2.9·10²³ decimal digits.
-- Trusted computation (C++ and Python, `py/accel/`): the next three left-end events (S2, S3, S4) also do not halt. Further on, the
-  question becomes iterating a chaotic map on a few hundred cells, with each level taking far longer than the one
-  before.
+- Lean, kernel: a carry that crosses the blocks into the irregular left region `P` and comes back (a *jump*), for
+  every number of blocks and every tape around it, with the change to `P` as a Lean function `J` (`lean/Jump.lean`).
+- Trusted computation (C++ and Python, `py/accel/`): the next four left-end events (S2 to S5) do not halt, as far as
+  the passes through `P` go. But the carry region `R` next to the counter is a second irregular clock whose jumps
+  get about twice as rare each time; it cannot be simulated to the S events, so a halt there is not excluded. A halt
+  needs a run of exactly two 1s, and away from the head all runs seen are odd; proving that parity would close the gap.
 
 ## What the tape is made of
 
@@ -144,16 +147,86 @@ The trusted simulator `py/accel/acc.cpp` iterates the carry map with a memo over
 
 The `J` model was checked against the direct run: for `P2 B^300 Q`, the `P` regions after jumps 1 to 11 agree
 exactly. The result of the S event was also checked: the next `P` is the same for 20, 30 and 40 blocks and for two
-different `R`.
+different `R`. Lean now proves the jump itself for every number of blocks (`lean/Jump.lean`, below).
 
 | level | P before | jumps until S | P after S |
 |---|---|---|---|
 | 1 | `P` (28 cells) | (2,266,846,918 carries in all) | `P2`, 406 cells |
 | 2 | `P2`, 406 cells | 170,793,835 | `P3`, 460 cells |
 | 3 | `P3`, 460 cells | 2,048,289,505 | `P4`, 500 cells |
+| 4 | `P4`, 500 cells | 1,018,741,077 | `P5`, 526 cells |
+| 5 | `P5`, 526 cells | more than 2.4·10⁹ (running) | |
 
-No halt occurs at S2, S3 or S4, and none in the jumps of levels 2 and 3. Level 3 took about 50 minutes with the memo
-capped at 1.5 GB (3.1·10⁸ simulated jumps, 4.3·10¹¹ simulated steps).
+No halt occurs in the passes through `P` at levels 2 to 4, nor at S2 to S5. Levels 4 and 5 were run on
+9 December 2026 by `py/accel/jhunt.cpp` (the `acc.cpp` memo with checkpoints; each S event is computed twice, with
+different block counts, counters and walls, and both must give the same next `P`), as the longrun job
+`1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC-S-hunt`; it reproduces levels 2 and 3 exactly. But see the next section:
+these levels say nothing yet about the carry region `R`.
+
+### Jumps in Lean (kernel)
+
+`lean/Jump.lean` proves the jump for every number of blocks `k`, every tape `R` right of the head and every tape left
+of `P`:
+
+- `cross_blocks_left`: from `B^k C>1` the carry crosses the blocks leftwards in state C, 14 steps per block, leaving
+  them as `100000010111 (000000010111)^(k-1)` and the first cell of `R` as 0.
+- `pass fuel l`: a function that runs the machine on `P` (the list `l`) and the block next to it until the head
+  leaves that block to the right; it returns the new `P` when the head leaves in state A with the block reading
+  `101011101110`. This is `J` as a Lean function (built on `TM.MR.lrun`, whose soundness is in the shared library).
+- `cross_blocks_right`: the head crosses the other blocks rightwards in state A, 106 steps per block, restoring them.
+- `jump`: `P B^(k+1) C>1 R` reaches `J(P) B^k 101011101110 A>0 R`. `jump_halts`: if the pass halts, the machine
+  halts. `jump_exits_B`: a special jump (the pass leaves in state B) is reached the same way.
+
+So the regions `P` met at successive jumps are the orbit of `P` under `pass`, whatever happens in `R` between jumps
+and however many blocks there are. `lean/JumpCheck.lean` checks with the kernel that `pass` and `jhunt.cpp` give the
+same first jump from `P3`.
+
+### The carry region R is a second clock
+
+Between two jumps, the carries stop in `R`, the cells right of the blocks (it starts as `Q` at each level). By
+`jump`, what a jump does to `R` does not depend on `P`: the block next to `R` becomes `101011101110` and the head
+comes back on the first cell of `R`, now 0, in state A. So `R` follows one fixed orbit, the same at every level from
+2 on, from `Q` until the special jump that starts the next S event. `py/accel/rdirect.cpp` (direct) and
+`py/accel/rorbacc.cpp` (with the memo) run that orbit with each jump replaced by its return:
+
+| jump | 1 | 5 | 10 | 15 | 20 | 25 |
+|---|---|---|---|---|---|---|
+| carries into `R` before it | 6 | 3,462 | 48,518 | 6,933,190 | 122,197,510 | 4,390,680,454 |
+| cells in `R` | 22 | 106 | 142 | 238 | 346 | 442 |
+
+The gaps between jumps roughly double each time (one carry can even make two jumps: jumps 7 and 8 both come at carry
+42,374). `R` itself looks irregular (it holds its own `101011101110` blocks).
+
+Two consequences:
+
+1. Reaching the 1.7·10⁸th jump of level 2 takes something like 2^(10⁸) carries into `R`, far more than the counter
+   alone suggested. The order of events is unchanged.
+2. **The J hunt does not cover `R`.** If `R` halted before its `N`th jump, the machine would halt at the first level
+   whose S event comes after `N` jumps. `R` has been run without a halt for 25 jumps (4.4·10⁹ carries); level 2
+   needs 170,793,835. So "no halt at levels 2 to 4" is shown only for the passes through `P` and the S events.
+
+A third gap, smaller: at an S event the old `R` stays where it is, between the old blocks and the blocks made from
+the old counter (`P' B^a X B^b Q`). From level 3 on, jumps must cross these remnants `X`. For one remnant (from an
+`R` 3,000,000 carries old) the first three jumps through it agree with `J`; nothing is proved.
+
+### Why a halt away from the left end looks impossible
+
+Following the table backwards: F reading 0 is entered only from E reading 1, E only from A reading 1, and A reads a
+1 only when it arrives from the right out of D reading 0, which C reading 0 enters. So a halt needs the head in
+state C on the last cell of `0 1 1 0 0` (moving left): **a run of exactly two 1s**. Every piece of the tape (units,
+blocks, `Q`, `101011101110`, the wall) is made of runs of odd length, and so far the run keeps it that way:
+
+- from blank tape, in 10⁸ steps (checked every 1,024 steps), no run of 1s of even length lies more than 3 cells from
+  the head and from both ends of the tape, except three at step 52,224 in the early irregular phase;
+- in the `R` orbit, no even run in `R` after any of the first 3·10⁸ carries, and E read a 1 with a 1 on its left
+  6.4·10⁸ times and never with a 0 on its left.
+
+At the left end the blank tape can close a run of two, which is how the synthetic `P B^2 Q` test halts. So the
+natural lemma is: *every run of 1s between two 0s, away from the head and from the left end, has odd length*. It
+would show that the machine can only halt at the left end, in a pass through `P` or an S event, which is exactly
+what the J hunt follows, and it would close the gap in `R`. Closed tape languages over windows of K cells with a
+parity rule (K up to 10, `py/parity_ctl.py K 59129`) do not prove it: they lose the parity of runs that
+the head is rewriting.
 
 ## Where it could halt
 
@@ -189,8 +262,11 @@ counter, which costs about the number of jumps.
 | `lean/LeftParts.lean`, `lean/LeftRules.lean` | the left parts `L_0..L_17`, `P`, `B`, `Q_0..Q_6` and the runs `fe_run_*`, `s1_run`, `fo_run_*` (`py/gen_left.py`, `py/left_parts.json`) | kernel |
 | `lean/Left.lean` | `fe` (k < 17), `s1`, `fo` (k < 6) as moves between phase-R configurations, for all counter and wall lengths | kernel |
 | `lean/Frontier.lean` | `reach_L17`, `reach_S1`, `reach_jump` (blank tape to just before the seventh carry into `L1`), `no_halt_early : ∀ t ≤ 8^(p0+1), ∃ c, steps t init = some c` | kernel, on top of native `reach_s0` |
-| `py/accel/` | S2 after 2,266,846,918 carries into `L1`; S3 after 170,793,835 jumps; S4 after 2,048,289,505 jumps | trusted |
-| | the jump model and its independence of the blocks and `R` | trusted, checked on samples |
+| `lean/Jump.lean` | `cross_blocks_left`, `cross_blocks_right`, `pass` (the map `J`), `jump`, `jump_halts`, `jump_exits_B`: a jump through any number of blocks, for every tape around it | kernel |
+| `lean/JumpCheck.lean` | `pass` agrees with `jhunt.cpp` on the first jump from `P3` | kernel (`decide +kernel`) |
+| `py/accel/` | S2 after 2,266,846,918 carries into `L1`; S3 after 170,793,835 jumps; S4 after 2,048,289,505 jumps; S5 after 1,018,741,077 jumps (`jhunt.cpp`) | trusted |
+| | that the next `P` after an S event does not depend on the blocks and `R`; that jumps cross the remnants of old `R` regions | trusted, checked on samples |
+| `py/accel/rdirect.cpp`, `rorbacc.cpp` | the `R` orbit: no halt in its first 25 jumps (4.4·10⁹ carries) | trusted |
 
 `no_halt_early` uses one `native_decide` (in `reach_s0`) and otherwise only the kernel.
 
@@ -204,16 +280,19 @@ cd holdouts/1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC/py/accel && g++ -O2 -o acc
 ODD=1 ./acc 8 < Lp24.txt      # level 1: S2 after 2266846918 events, about 30 s
 JUMP=1 ./acc 8 < P2.txt       # level 2: S3 after 170793835 jumps, a few minutes
 MEMCAP=1500000000 python3 chain.py P3.txt 3   # level 3 (about 50 min, S4 -> P4.txt), then level 4 onwards
+g++ -O2 -o jhunt jhunt.cpp && LR_CKPT=. ./jhunt P4.txt 4   # levels 4 on, with checkpoints in ./state.txt
+g++ -O2 -o rorbacc rorbacc.cpp && ./rorbacc 25 600    # the R orbit to its 25th jump (about 40 s)
 ```
 
 `Counter.lean` takes about 1.5 minutes (the 10⁸-increment `native_decide`), and `LeftRules.lean` about 1 minute.
 
 ## For later
 
-1. Level 4: iterate `J` on `P4` (`py/accel/P4.txt`, 500 cells) until S5. Not run. Level 3 took 2·10⁹ jumps, which
-   is about 50 minutes, so level 4 is feasible if its count is similar. Each later level is a new trial for halting.
-2. Lean: S2 is out of reach as a direct proof (2.3·10⁹ carries), but the jump rules (blocks transparent in both
-   directions) could be proved for every number of blocks. With them, S2 and S3 would follow from finite checks on
-   `P` alone, using the compiled checker, as `reach_s0` does.
-3. A non-halting proof would need a reason why the arrival state at the left end is never E over a 1 next to a 0. No
-   such reason is visible: the `P` regions look random.
+1. The parity lemma of "Why a halt away from the left end looks impossible": every run of 1s between two 0s, more
+   than a few cells from the head and from the left end, is odd. It would leave the left end as the only place to
+   halt and close the gap in `R`. A closed language needs to keep the parity of the run the head is rewriting, so
+   the next try is a hand-made automaton on the units and blocks rather than raw windows.
+2. Keep iterating `J` (longrun job `1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC-S-hunt`): each level is about 10⁹
+   jumps, under an hour.
+3. Lean: with `jump`, the level-2 pass sequence is `pass` iterated 170,793,835 times; a compiled check of that
+   (`native_decide`) is feasible but would still leave `R` and the S event unproved.
