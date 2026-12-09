@@ -264,11 +264,16 @@ An overflow is a carry that runs through every group up to the leftmost group `1
   - Near end: in every sampled excursion, the 3 nearest groups settle into D within 9 passes after the excursion ends. The sample covers every old near end of 3 passing D groups with old Y up to (01)^3, 2 random far parts each, 1,000 excursions. Groups outside D left during those passes are rewritten by an ordinary carry before the next overflow (69 tracked, none reached first by an overflow).
   - From the settled states, a closure of the 3 or 4 nearest groups plus Y (any carry beyond the window) pushes only groups of D into the body. It has 99 and 256 states.
   - Seeding that closure with every D window and any Y does push 3.3, 2.4 and 3.6, so the invariant depends on Y.
+- **Lean (`lean/NearEnd.lean`, kernel apart from `Classical.byContradiction`): the near end keeps the deep body in D.**
+  `R` lists 21 near windows: the end e and the 3 nearest groups. It is the closure of the real run's windows under the proved pass, with any deep carry beyond the window (`py/slot_leanwin.py`).
+  `near_inv`: suppose the tape is a window of `R` followed by groups of D, and some deep group does not pass, so the carry stops before the far part. Then after the pass the tape is again a window of `R` followed by groups of D.
+  The proof splits into three parts: `pass_window` (a carry that stops in the window), `pass_deep` (a carry that stops at a deep 2.1, 3.4 or 3.7, with D closed under `Rs`, `MRs _ 3` and the C-turns), and a `decide` check over `R` (`R_ok`).
+  So in normal running the near end can never push 3.3, 3.6, 2.4 or 2.6 into the body. That leaves the excursions and the far part.
 - **Simulated: every excursion start with a deep body in D**, for the 4 left forms × all 125 three-group body prefixes. The far 4 groups settle by pass 15 and do not depend on the tail. They give 18 far windows, and the far-window closure from those has 78 states, all with slot 2.5 or 2.6.
 
 Conjecture: from the real start, the machine halts iff some overflow has a slot other than 2.5 or 2.6, and it never does, because the deep body stays in D. A proof still needs three things:
 - the excursion start and settling done exactly instead of sampled;
-- the near-end step proved in Lean, not simulated;
+- the step from an excursion's end back into a window of `R` (sampled: within 9 passes);
 - the excursion moves themselves (the token closure of the old tape).
 
 ## Does it halt?
@@ -309,6 +314,7 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `lean/Slot.lean`: what the pass writes (`Rs_fst`, `MRs_fst`, `turnC_fst`), the full carry (`full_carry`), the overflow (`overflow_none`), the 1.3 → 1.4 step (`one_three_step`), farther groups kept (`pass_keeps_far`).
 - `py/slot_farwin.py` (seeds `py/slot_farwin_seeds.txt`), `py/slot_chainrun.py`: the slot under the leftmost 1.4.
 - `py/slot_nearwin.py` (seeds `py/slot_nearwin_seeds.txt`), `py/slot_deepclose.py`: the deep body stays in D.
+- `lean/NearEnd.lean`, `py/slot_leanwin.py` (seeds `py/slot_leanwin_seeds.txt`): the near-end invariant `near_inv` and the list `R`.
 - `py/shape_screen.py`: the shape screen (random counter words, and tapes of the run with runs and digits
   scrambled), run with `tools/c/batchrun.c`.
 
