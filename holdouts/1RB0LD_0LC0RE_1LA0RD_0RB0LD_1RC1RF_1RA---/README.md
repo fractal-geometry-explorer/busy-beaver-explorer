@@ -573,9 +573,15 @@ there (d ≤ 17 here), fewer with x2 blocks. What a proof still needs:
   the answer letter.) The other 613 fall in nine kinds: M called in C answering F (101) or C (96), X2 called in A
   answering D with no Q1 parse to the end (103) or answering A (78), P called in A answering A (79) or D (76), X1 called
   in A answering E (78), and two single cases. All of them come late in a cascade, when the far part of the tape has
-  become `1010` followed by long runs of `0010`; they are calls that none of the four protocols makes, so they need
-  either a fifth protocol or the far end's own behaviour (`end_a`). Next: those calls, then the engine's answer to a
-  Q0d chain, which starts the out-of-step cell on the right.
+  become `1010` followed by long runs of `0010`.
+
+- **The other 613 are sweeps to the blank end (computed).** `py/transient/sweeps.py` follows each of the 613 calls
+  (`sweeps_5.4e279.txt`): every one runs left over the whole chain to exactly 2 cells past the tape's left end and
+  comes back, at most 4.67 steps per cell (chains up to 3,821 cells). These are the far end answering, as at the first
+  break (`end_a`), not a fifth protocol. They occur in 89 overflows, at most 16 in one overflow. So every first
+  out-of-protocol answer in the run is either a call of a fitting table chain (`tchain_n`) or a sweep to the blank
+  end. Next: the engine's answer to a Q0d chain, which starts the out-of-step cell on the right, and the far end's
+  answers to the sweeps.
 
 ## Status
 
@@ -624,7 +630,7 @@ statement about the junk, and halting asks whether a sweep ever finds `1 1 1`.
   `py/transient/fronts.py` the out-of-step cell on the right and the long P2s, `py/transient/resp.py` what each region
   word does for every answer from its left, `py/transient/cascade.py` writes `lean/Cascade.lean`;
   `py/transient/harvest.py` + `cascade_facts.py` the region calls of the cascades and `lean/CascadeFacts.lean`,
-  `py/transient/rharvest.py` + `right_facts.py` the right-side calls and `lean/RightFacts.lean`, `py/transient/synth.py` random all-ones chains, `py/transient/heal.py` the re-typing test, `py/transient/retype.py` writes `lean/ReType.lean`, `py/transient/table.py` the re-typing table, `py/transient/table_lean.py` writes `lean/ReTable.lean`, `py/transient/rechain.py` writes `lean/ReChain.lean`, `py/transient/heal_table.py` checks the run against the table, `py/transient/lp2back.py` how the head comes back to each window.
+  `py/transient/rharvest.py` + `right_facts.py` the right-side calls and `lean/RightFacts.lean`, `py/transient/synth.py` random all-ones chains, `py/transient/heal.py` the re-typing test, `py/transient/retype.py` writes `lean/ReType.lean`, `py/transient/table.py` the re-typing table, `py/transient/table_lean.py` writes `lean/ReTable.lean`, `py/transient/rechain.py` writes `lean/ReChain.lean`, `py/transient/heal_table.py` checks the run against the table, `py/transient/sweeps.py` the calls that sweep to the blank end, `py/transient/lp2back.py` how the head comes back to each window.
 - `c/w111kinds.c STEPS`: every `1 1 1` window by kind; `c/p2.c STEPS`: every P2 window and how the head comes back;
   `py/blockjump/lrjob111.py`: the accelerator as a `longrun` job with the P2 logger.
 - `py/blockjump/run.py TMAX LOG [START]`: the block-cycle accelerator (a `J` line per jump, a `T` line with the
