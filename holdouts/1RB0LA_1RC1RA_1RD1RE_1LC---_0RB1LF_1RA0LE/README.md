@@ -13,7 +13,7 @@ bbchallenge id 124869. One of the six-state holdouts whose halting from blank ta
 
 ## Status
 
-Open. Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `C> 0 1`, four contexts that lead to it and 7 shift rules (`lean/Rules.lean`, kernel); the converse, every configuration that halts 1, 2 or 3 steps later (`lean/HaltPred.lean`, kernel). C: no halt in 20,000,000,000 steps; the gap-parity law (below) holds in 3·10^9 steps.
+Open. Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `C> 0 1`, four contexts that lead to it and 7 shift rules (`lean/Rules.lean`, kernel); the converse, every configuration that halts 1, 2 or 3 steps later (`lean/HaltPred.lean`, kernel). On the token machine (`lean/Tokens.lean`, kernel): the parity law can break only through one shape, a defect followed by a lone 1 and a finite gap; the irregular lengths move as conserved charges (section "The charge life cycle"), so the law is one race between charges and rare lone 1s. C: no halt in 20,000,000,000 steps; the gap-parity law (below) holds in 3·10^9 steps.
 
 ## What it does
 
@@ -56,6 +56,9 @@ Automata tried (none closes):
 - `c/at.c`: the tape each time the head is in a state on a symbol, `./at M 300000000 E 0 1000`.
 - `c/grammar.c`: the refined side grammars checked on the run, `./grammar 1000000000` (about 5 s).
 - `py/token_machine.py`: token parse and one-step replay of the run (section "The token machine").
+- `py/charge_life.py`: the token rules as arithmetic (`check N`) and the charge tracker (`run N`), section "The charge life cycle".
+- `py/charge_closure.py`: the closed set over charge skeletons, `python3 py/charge_closure.py 8 2 10 2000`.
+- `lean/Tokens.lean`: the token machine, `good_step`, `good_no_halt` and the charge table (`ch_*`).
 - `py/parity_ctl.py`: the closed-language explorer of "The parity law", `python3 py/parity_ctl.py WL WR`.
 - `c/far.c`: the finite-automata-reduction search, `./far M 7` and `./far M 7 m` (shared by the batch).
 - The near-miss counts come from `c/ctxcount.c` and `c/forbid.c` in
@@ -112,11 +115,99 @@ right side is a generic interior (k odd >= 3, z = 2 mod 4) followed by a short i
 the last gap counts down by 4 per visit. Token n-gram closures (2 to 4 tokens) and token-level CTLs with irregular-token
 counters do not close. They lose the distance to the tape end, or the life cycle of a 0-mod-4 block.
 
+## The charge life cycle (9 December)
+
+**The rules as arithmetic.** `py/charge_life.py` runs the token machine without a tape. With missing left blocks
+counted as 0 (the blank end), the rules and their step counts are:
+
+| point | case | next point | steps |
+|---|---|---|---|
+| D | c odd | push ((c+1)/2, g-1); S with c = 1 | c+5 |
+| D | c even | pop b2, b3; push (c/2, g-1); D with c = b3+3, g = b2+1 | c+9+b2 |
+| S at (k, blank) | | close c+1; D with c = 2k, blank | 2k+2 |
+| S at (k, 2) | | close c+1; S with c = 2k-1 at the next chain | 2k+1 |
+| S at (k, z), z >= 4 | | close c+1; D with c = 2k, g = z-3 | 2k+2 |
+| S at (k, 3) | | **halt** | |
+| S at a defect (k, 0), k >= 2, then (k2, z2) | k2 >= 2 | D with c+4, g = 2k-3; next chain (k2-1, z2) | 4k |
+| | k2 = 1, blank after | D with c+4, blank | 4k |
+| | k2 = 1, z2 finite | D with c+4, g = 2k-2+z2 (**even: the law breaks**) | 4k |
+| S at a defect (1, 0), then (k2, z2) | | pop b2, b3; D with c = b3+3, g = b2+1; next chain (k2+(c-1)/2, z2) | c+9+b2 |
+
+A push with g = 2 joins the chain to the next one, and g = 1 pushes a defect. `python3 py/charge_life.py check 3e8`
+compares every step with the tape replay of `py/token_machine.py`: 19,342,451 macro steps, no difference (the
+k = 1 defect case never occurs in the run and was checked separately on hand-made tapes).
+
+**Lean** (`lean/Tokens.lean`, kernel, no library): the token machine as a function `Tok.step`; `good_step`: from a
+configuration with closed blocks even, gaps even, c odd at S and g odd at D, one step gives such a configuration again
+or starts from the shape `Danger` (S at a defect (k >= 2, 0) whose next chain is a lone 1 followed by a finite gap);
+`good_no_halt`: such a configuration does not halt at the next step. So, given the token replay (checked, not
+proved), **the machine can only halt after reaching Danger**; the whole parity law is the statement "Danger never
+happens".
+
+**Charges.** Call a token *charged* when its length is in the irregular class: a closed block 0 mod 4 (including the
+missing blocks beyond the left end), an even chain, a gap 0 mod 4 (a defect included), an open block 3 or 0 mod 4
+at D (3 at S), a head gap 1 mod 4. Every rule hands the charge of one input token to one output token (lemmas
+`ch_*` in `lean/Tokens.lean`), so charges are conserved, with one source and three sinks. The life-cycle table:
+
+| a charge on | goes, by rule, to | value |
+|---|---|---|
+| closed block b (0 mod 4) | popped as b3: open block at D | c = b+3 |
+| | popped as b2: head gap | g = b+1 (b = 0 gives g = 1) |
+| open block at D, c = 3 mod 4 | D, c odd: pushed chain | k = (c+1)/2, even |
+| open block at D, c = 0 mod 4 | D, c even: pushed chain | k = c/2, even |
+| open block at S, c = 3 mod 4 | S closes it: block | b = c+1 (0 mod 4) |
+| | S at a defect: open block at D | c+4 |
+| even chain k | S, z = 2: open block at S | c = 2k-1 |
+| | S, z >= 4 or blank: open block at D | c = 2k |
+| | S at it as a defect's chain: head gap | g = 2k-3 |
+| head gap g = 1 mod 4 | pushed: gap | z = g-1 (g = 1 gives a defect) |
+| gap z = 0 mod 4, z >= 4 | S: head gap | g = z-3 (z = 4 gives g = 1) |
+| defect | S: the next chain on the right | k2-1 (its parity flips) |
+
+- **Source:** a pop beyond the left end (a missing block, length 0).
+- **Sinks:** a defect reaching an even chain (k2-1 is odd: the two charges annihilate); the right end (a defect
+  before the last chain when that chain is a lone 1); the k = 1 defect case (never seen).
+
+What one charge does, from `python3 py/charge_life.py run 2e10` (12 minutes): it is born when the head pops past the
+left end as b3, so the open block is 3 and the chain pushed is 2. It then bounces at the left end, closed as a block of
+4, then 8, then 12 (the left-end staircase of the earlier notes: the same charge, one bounce per lap), and is carried
+back and forth as an even chain and a 0-mod-4 block. Once it is popped as b2 it becomes a gap of the same length in
+the right side. That gap loses 4 at every visit of the head, becomes a defect, and the defect hands the charge one
+chain to the right (k2 -> k2-1). The charge comes back left as a 0-mod-4 block, or travels on to the right end. In
+2·10^10 steps (1,290,322,168 macro steps): 58 charges (57 born at the left end, 1 at the start), 26 pairs annihilated
+by a defect meeting an even chain, 5 absorbed at the right end, 1 alive at the end; lifetimes 99 to 3.2·10^9 steps; at
+most 4 alive at once (sampled in 3·10^8 steps). The rows of the table were used 1 to 1,284 times each.
+
+**Where Danger would come from.** A lone 1 with a finite gap that is not the last chain (call it a *scar*) is made only
+when a defect meets a chain of exactly 2 (an annihilation that leaves `k2-1 = 1`). This happened 3 times in 2·10^10
+steps, leaving scars with gaps 10, 2 and 2. A scar lasts until the head reaches it with gap 2 (S closes it into a
+block); every earlier visit takes 4 off its gap. Danger needs a defect pushed directly left of a scar, which happens
+exactly when a charge comes to rest there: a head gap g = 1 mod 4 next to the scar (popped block b2 = 0 mod 4, a
+missing block at the left end, or S arriving at the scar with c = 3 mod 4, whose closed block 0 mod 4 is popped at
+once as b2), or a defect with a 2-chain. Random one-step tests (`py/charge_closure.py` and the project notes) confirm
+that "no charge directly left of a scar" is not inductive on its own: it fails exactly through these arrivals. So the
+parity law is the statement that **no charge reaches a scar before the scar is closed**, a race between the rare
+charges (born only at the left end) and the few visits a scar survives.
+At the stops where a scar existed (981 sampled stops in 2·10^10 steps), a charge was somewhere left of it at 173, never more than one; in the closest case the scar was the first chain right of the head, with gap 2 (the next visit closes it), and the charge was a left block.
+
+**A closed set over charge skeletons does not saturate.** `py/charge_closure.py 8 2 10 2000` abstracts a
+configuration to its sequence of charged tokens and lone 1s (lengths exact up to 8, else mod 4), with the runs of
+generic tokens between them counted 1 or "2 or more", seeded with 2,000 real macro points. In 28 minutes it expanded 19,000,000 abstract configurations (28.2 million
+seen) without reaching Danger, an odd gap or a halt, but it does not saturate: the skeletons keep growing (79,930
+successors cut at 10 items). The abstraction does not count the visits a scar has left, so it is not expected to close.
+
 ## Next steps
 
-Follow each irregular token (0-mod-4 gap, `11` defect, even chain, 0-mod-4 block) from birth in the right-end tail to its
-death, write that life cycle as a finite table, turn it into the token invariant, and prove the five rules in Lean with
-`bbtools.symtm` (lengths as variables). Thread notes with all tools: project folder `parity-law/` (NOTES sections 10-14).
+The parity law now rests on one race (above): a charge must not come to rest directly left of a scar while the scar
+is still open. Two ways to prove it:
+- bound the births: a charge is born only when the head pops past the left end, and the left end is reached ever
+  more rarely (the tape grows logarithmically); show that between the birth of a scar (two charges annihilating at a
+  2-chain) and its closing (at most (z-2)/4 visits) no third charge can arrive, using the travel times in the table;
+- or a closed set over charge skeletons that also records, for each scar, how many visits it has left, and for the
+  generic stretch to its left whether a charge can cross it in that many visits.
+Then prove the token rules from the Turing machine in Lean with `bbtools.symtm` (lengths as variables), which would
+join `Tok.good_step` to the machine. Thread notes and tools: project folder `parity-law/` (NOTES sections 10 to 14)
+and `lifecycle/` (section 15).
 
 ## Pages
 

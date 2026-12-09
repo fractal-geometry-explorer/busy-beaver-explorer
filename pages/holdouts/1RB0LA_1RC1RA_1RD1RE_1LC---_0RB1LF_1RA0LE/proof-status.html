@@ -85,12 +85,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p><p>Seen when the head reaches a new cell on the right, the tape is often a list of numbers m written as blocks <code>1^(4m+2) 0</code>: two more than a multiple of four ones, each followed by a single 0. In the run of 2·10<sup>10</sup> steps 57 of the 143 new right cells reached in state D have exactly this form. The numbers range from 0 to about 10 with no evident order, and the last block grows by one 1 at each new right cell (four new cells per visit, in states A, B, C, D). The left end is short and changes little.</p></p>
     <p><p>The head works in sweeps. Moving right in states A and B (or E, B, C) it turns the alternation <code>1 0 1 0 1</code> back into solid blocks; moving left in E and F it turns a solid block into an alternation <code>1 0 1 0 ...</code>, and A erases runs of 1s. Between sweeps the tape left of the head is a list of blocks <code>0 1^a</code> of even length (mostly 2 mod 4) and right of the head a list of alternations <code>1 (0 1)^k</code> separated by gaps <code>0^(4j+2)</code>, with a few irregular cells at the two ends. The halt needs a right-moving A or B to land at the start of a gap of the wrong length: a gap of length 3 in front of A, or 2 in front of B.</p></p>
-    <p class="asof">2026-12-08</p>
+    <p class="asof">2026-12-09</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine halts exactly from <code>C&gt; 0 1</code> (both directions proved in Lean); the moves before it are fixed, so it halts exactly when, moving right, B meets <code>0 0 1</code> or A meets <code>0 0 0 1</code> (the runs from these to the halt are proved in Lean; that there is no other way in rests on the table: Lean lists every configuration two steps before a halt, <code>B&gt; 0 0 1</code> and <code>0 D&gt; 0</code>, and the second cannot occur because D is entered only from C, which writes a 1 and moves right). Counting every time the head moves right from a 1 onto a 0 over 3·10<sup>9</sup> steps: A always finds a single 0 or a run of 0s of even length, B a single 0 or a run of odd length (293 million and 145 million times). Halting is a break of this parity law, which nothing has broken; no proof of the law has been found.</p>
+      <p><b>The question is open.</b> The machine halts exactly from <code>C&gt; 0 1</code> (both directions proved in Lean); the moves before it are fixed, so it halts exactly when, moving right, B meets <code>0 0 1</code> or A meets <code>0 0 0 1</code> (the runs from these to the halt are proved in Lean; that there is no other way in rests on the table: Lean lists every configuration two steps before a halt, <code>B&gt; 0 0 1</code> and <code>0 D&gt; 0</code>, and the second cannot occur because D is entered only from C, which writes a 1 and moves right). Counting every time the head moves right from a 1 onto a 0 over 3·10<sup>9</sup> steps: A always finds a single 0 or a run of 0s of even length, B a single 0 or a run of odd length (293 million and 145 million times). Halting is a break of this parity law, which nothing has broken; no proof of the law has been found. Since 9 December the law is reduced to one race on the token machine (Lean, <code>lean/Tokens.lean</code>): the irregular lengths behave as conserved charges born only at the left end, and a halt needs a charge to arrive next to a rare lone 1 (a scar) before the head closes it.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -137,6 +137,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Four more halting contexts</h3>
         <p>Moving right, B on <code>0 0 1</code> and A on <code>0 0 0 1</code> reach <code>D&gt; 1</code>; B on <code>1 1 1</code> after a 0 and F on <code>0 1 1</code> after a 0 do too (A erases the two 1s and turns). Each is a fixed run of 2 to 6 steps.</p>
         <p class="where"><code>halt_ctx_B</code>, <code>halt_ctx_A</code>, <code>halt_ctx_B1</code>, <code>halt_ctx_F</code>, <code>lean/Rules.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The parity law can break only through one shape</h3>
+        <p>On the token machine (a Lean function, not yet linked to the Turing machine): if closed blocks and gaps are even, c is odd at S and g is odd at D, the next stop has the same property, unless the step starts from S at a defect (k &ge; 2, 0) whose next chain is a lone 1 followed by a finite gap; and such a configuration does not halt at the next stop. So, given the token replay (checked, not proved), the machine can halt only after reaching that shape.</p>
+        <p class="where"><code>Tok.good_step</code>, <code>Tok.good_no_halt</code>, <code>lean/Tokens.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -189,6 +194,26 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 7.1&middot;10<sup>7</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
+      <div class="card">
+        <h3>The token machine as arithmetic</h3>
+        <p>Stopped at D (state D reading 0) and S (C reading a 1 after a right move), the tape is closed blocks of 1s with single-0 separators, an open block of c ones, the head, a gap g, then chains (k, z): k ones at step 2 followed by z zeros. Ten rules give the next stop from the nearest two tokens on each side, with missing left blocks counted as 0; for example D with c even pops blocks b2 and b3, pushes the chain (c/2, g&minus;1) and stops at D with c = b3+3, g = b2+1. The arithmetic rules agree with the tape replay at all 19,342,451 stops of the first 3&middot;10<sup>8</sup> steps.</p>
+        <p class="where"><code>py/charge_life.py</code>: <code>python3 py/charge_life.py check 3e8</code>; README "The charge life cycle"</p>
+      </div>
+      <div class="card">
+        <h3>The life cycle of the irregular tokens</h3>
+        <p>Call a token charged when its length is in the irregular class (block 0 mod 4, even chain, gap 0 mod 4 including a defect, head values 3 or 0 mod 4, head gap 1 mod 4). Every rule hands each charge to one output token (lemmas <code>ch_*</code>, kernel), so a charge can be followed from birth to death: it is born only when the head pops past the left end, bounces there as blocks of 4, 8, 12, becomes a gap when popped as the first block, which loses 4 per visit and turns into a defect, and the defect hands it one chain to the right. It dies when a defect meets an even chain (two charges annihilate) or at the right end. In 2&middot;10<sup>10</sup> steps: 58 charges, 26 annihilated pairs, 5 absorbed at the right end, 1 alive; lifetimes 99 to 3.2&middot;10<sup>9</sup> steps.</p>
+        <p class="where"><code>python3 py/charge_life.py run 2e10</code> (12 minutes); README "The charge life cycle"</p>
+      </div>
+      <div class="card">
+        <h3>Where the shape would come from</h3>
+        <p>A lone 1 with a finite gap before the last chain (a scar) is made only when a defect meets a chain of exactly 2; this happened 3 times in 2&middot;10<sup>10</sup> steps (gaps 10, 2, 2). The halting shape needs a charge to come to rest directly left of a scar before the head closes it, which takes at most (z&minus;2)/4 visits. At the 981 sampled stops with a scar, a charge was left of it at 173, never more than one, and in the closest case the scar was the first chain right of the head, with gap 2 (the next visit closes it), and the charge a left block.</p>
+        <p class="where">README "The charge life cycle"; <code>py/charge_life.py</code></p>
+      </div>
+      <div class="card">
+        <h3>No closed set over charge skeletons yet</h3>
+        <p>A configuration abstracted to its charged tokens and lone 1s (lengths exact up to 8, else mod 4), with the generic tokens between them counted 1 or more: from 2,000 real stops, 19,000,000 abstract configurations were expanded without reaching the halting shape, but the set does not saturate. It does not record how many visits a scar has left.</p>
+        <p class="where"><code>python3 py/charge_closure.py 8 2 10 2000</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -212,7 +237,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Is the gap-parity law an invariant? A proof would be a closed language that keeps the gap lengths mod 4 and the arrival state together; it must also cover the two ends of the tape, which do not follow the pattern of the middle. <b>Next step (5 December 2026).</b> Prove the gap-parity law: a closed language that keeps each gap's length mod 4 together with the state that arrives at it. The search for a small automaton found none with at most 7 states, so write the language by hand from the block shapes (blocks <code>0 1<sup>a</sup></code> with a &equiv; 2 or 0 mod 4) and let a closure check find the missing cases at the two ends of the tape. Two other machines with the same table (<code>pattern-counts.md</code>) would be decided by the same language.</p>
+        <p>Does a charge ever come to rest directly left of a scar before the scar is closed? The parity law, and so non-halting, is equivalent to this never happening (given the token replay). <b>Next step (9 December 2026).</b> Bound the race: a third charge would have to be born at the left end and travel to the scar within the at most (z&minus;2)/4 visits the scar survives; use the travel times of the life-cycle table, or add to the skeleton closure a count of the visits each scar has left. Then link <code>Tok.step</code> to the machine with symbolic rules in Lean.</p>
       </div>
     </div>
   </section>
