@@ -1,7 +1,7 @@
 {
- "_source": "holdouts/regroup.py, 21 November 2026. Families of the undecided holdouts (standing open, cryptid or pr on the index) that one proof technique could settle together; ranked R01 first. 'set' is the table set (single-linkage at table distance <= 1 up to renaming and mirror; T1 is the largest, and table_sets names each by its smallest member); 'old' is the 13 November family; 'pending' are the machines whose only proof is an uncompiled outside pull request.",
- "asof": "21 November 2026",
- "undecided": 520,
+ "_source": "holdouts/regroup.py, 9 December 2026. Families of the undecided holdouts (standing open, cryptid or pr on the index) that one proof technique could settle together; ranked R01 first. 'set' is the table set (single-linkage at table distance <= 1 up to renaming and mirror; T1 is the largest, and table_sets names each by its smallest member); 'old' is the 13 November family; 'pending' are the machines whose only proof is an uncompiled outside pull request.",
+ "asof": "9 December 2026",
+ "undecided": 488,
  "families": [
   {
    "id": "R01",
@@ -24,7 +24,10 @@
      "folder": "holdouts/1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---",
@@ -37,7 +40,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---",
@@ -50,7 +56,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---",
@@ -63,7 +72,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
@@ -76,7 +88,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---",
@@ -89,7 +104,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---",
@@ -102,7 +120,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---",
@@ -115,7 +136,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
@@ -128,7 +152,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
@@ -141,7 +168,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
@@ -154,7 +184,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---",
@@ -167,7 +200,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
@@ -180,7 +216,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---",
@@ -193,7 +232,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---",
@@ -206,7 +248,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---",
@@ -219,7 +264,10 @@
      "folder": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---",
@@ -232,7 +280,10 @@
      "folder": "holdouts/1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---",
@@ -245,7 +296,10 @@
      "folder": "holdouts/1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---",
@@ -258,7 +312,10 @@
      "folder": "holdouts/1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---",
@@ -271,7 +328,10 @@
      "folder": "holdouts/1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---",
@@ -284,7 +344,10 @@
      "folder": "holdouts/1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
@@ -297,7 +360,10 @@
      "folder": "holdouts/1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---",
@@ -310,7 +376,10 @@
      "folder": "holdouts/1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
@@ -323,7 +392,10 @@
      "folder": "holdouts/1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---",
@@ -336,7 +408,10 @@
      "folder": "holdouts/1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---",
@@ -349,7 +424,10 @@
      "folder": "holdouts/1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---",
@@ -362,7 +440,10 @@
      "folder": "holdouts/1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
@@ -375,7 +456,10 @@
      "folder": "holdouts/1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---",
@@ -388,7 +472,10 @@
      "folder": "holdouts/1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
@@ -401,7 +488,10 @@
      "folder": "holdouts/1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF",
@@ -414,7 +504,10 @@
      "folder": "holdouts/1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---",
@@ -427,7 +520,10 @@
      "folder": "holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---",
@@ -440,7 +536,10 @@
      "folder": "holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---",
@@ -453,7 +552,10 @@
      "folder": "holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---",
@@ -466,7 +568,10 @@
      "folder": "holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---",
@@ -479,7 +584,10 @@
      "folder": "holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---",
@@ -492,7 +600,10 @@
      "folder": "holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---",
@@ -505,7 +616,10 @@
      "folder": "holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---",
@@ -518,7 +632,10 @@
      "folder": "holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---",
@@ -531,7 +648,10 @@
      "folder": "holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---",
@@ -544,7 +664,10 @@
      "folder": "holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---",
@@ -557,7 +680,10 @@
      "folder": "holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
@@ -570,7 +696,10 @@
      "folder": "holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---",
@@ -583,7 +712,10 @@
      "folder": "holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "pair",
+     "threads": []
     },
     {
      "m": "1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---",
@@ -596,7 +728,10 @@
      "folder": "holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     }
    ]
   },
@@ -621,7 +756,12 @@
      "folder": "holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": [
+      "Prove the last clock-and-word maps"
+     ]
     },
     {
      "m": "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD",
@@ -634,7 +774,12 @@
      "folder": "holdouts/1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": [
+      "Prove the last clock-and-word maps"
+     ]
     },
     {
      "m": "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---",
@@ -647,20 +792,12 @@
      "folder": "holdouts/1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB",
-     "id": 38215,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T88",
-     "set_size": 2,
-     "folder": "holdouts/1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": [
+      "Prove the last clock-and-word maps"
+     ]
     },
     {
      "m": "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
@@ -673,7 +810,12 @@
      "folder": "holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "model",
+     "tier": "",
+     "threads": [
+      "Prove the last clock-and-word maps"
+     ]
     },
     {
      "m": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
@@ -686,7 +828,10 @@
      "folder": "holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
@@ -699,7 +844,10 @@
      "folder": "holdouts/1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
@@ -712,7 +860,12 @@
      "folder": "holdouts/1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
@@ -725,7 +878,10 @@
      "folder": "holdouts/1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
@@ -738,7 +894,10 @@
      "folder": "holdouts/1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB",
@@ -751,20 +910,12 @@
      "folder": "holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB",
-     "id": 97431,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F03",
-     "set": "T267",
-     "set_size": 1,
-     "folder": "holdouts/1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---",
@@ -777,7 +928,12 @@
      "folder": "holdouts/1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---",
@@ -790,7 +946,12 @@
      "folder": "holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
@@ -803,7 +964,12 @@
      "folder": "holdouts/1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     }
    ]
   },
@@ -828,7 +994,10 @@
      "folder": "holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---",
@@ -841,7 +1010,12 @@
      "folder": "holdouts/1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode the R03 cursor-core machines"
+     ]
     },
     {
      "m": "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---",
@@ -854,7 +1028,12 @@
      "folder": "holdouts/1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "lemma",
+     "threads": [
+      "Decode the R03 cursor-core machines"
+     ]
     },
     {
      "m": "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---",
@@ -867,7 +1046,12 @@
      "folder": "holdouts/1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode the R03 cursor-core machines"
+     ]
     },
     {
      "m": "1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---",
@@ -880,7 +1064,10 @@
      "folder": "holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---",
@@ -893,7 +1080,10 @@
      "folder": "holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---",
@@ -906,7 +1096,10 @@
      "folder": "holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---",
@@ -919,7 +1112,12 @@
      "folder": "holdouts/1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode the R03 cursor-core machines"
+     ]
     },
     {
      "m": "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---",
@@ -932,7 +1130,12 @@
      "folder": "holdouts/1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode the R03 cursor-core machines"
+     ]
     },
     {
      "m": "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---",
@@ -945,7 +1148,12 @@
      "folder": "holdouts/1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode the R03 cursor-core machines"
+     ]
     },
     {
      "m": "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---",
@@ -958,7 +1166,10 @@
      "folder": "holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---",
@@ -971,7 +1182,10 @@
      "folder": "holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---",
@@ -984,7 +1198,10 @@
      "folder": "holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB",
@@ -997,7 +1214,10 @@
      "folder": "holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---",
@@ -1010,7 +1230,10 @@
      "folder": "holdouts/1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     }
    ]
   },
@@ -1035,7 +1258,10 @@
      "folder": "holdouts/1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD",
@@ -1048,7 +1274,10 @@
      "folder": "holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA",
@@ -1061,7 +1290,10 @@
      "folder": "holdouts/1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA",
@@ -1074,7 +1306,10 @@
      "folder": "holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---",
@@ -1087,7 +1322,10 @@
      "folder": "holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB",
@@ -1100,7 +1338,10 @@
      "folder": "holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD",
@@ -1113,7 +1354,10 @@
      "folder": "holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC",
@@ -1126,7 +1370,10 @@
      "folder": "holdouts/1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF",
@@ -1139,7 +1386,10 @@
      "folder": "holdouts/1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE",
@@ -1152,7 +1402,12 @@
      "folder": "holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "lemma",
+     "threads": [
+      "Prove the rebuild end-of-word statements"
+     ]
     },
     {
      "m": "1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD",
@@ -1165,7 +1420,12 @@
      "folder": "holdouts/1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "lemma",
+     "threads": [
+      "Prove the rebuild end-of-word statements"
+     ]
     },
     {
      "m": "1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA",
@@ -1178,7 +1438,10 @@
      "folder": "holdouts/1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA",
@@ -1191,7 +1454,10 @@
      "folder": "holdouts/1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD",
@@ -1204,7 +1470,12 @@
      "folder": "holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "model",
+     "tier": "",
+     "threads": [
+      "Prove base-4 timer counters' timers grow"
+     ]
     },
     {
      "m": "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---",
@@ -1217,7 +1488,12 @@
      "folder": "holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": [
+      "Prove base-4 timer counters' timers grow"
+     ]
     }
    ]
   },
@@ -1242,7 +1518,10 @@
      "folder": "holdouts/1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD",
      "pr": [],
      "map": false,
-     "dm": "reduction"
+     "dm": "reduction",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF",
@@ -1255,7 +1534,12 @@
      "folder": "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "lemma",
+     "threads": [
+      "Fit and prove the Sierpinski sweep pair"
+     ]
     },
     {
      "m": "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA",
@@ -1268,7 +1552,12 @@
      "folder": "holdouts/1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": [
+      "Fit and prove the Sierpinski sweep pair"
+     ]
     },
     {
      "m": "1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD",
@@ -1281,7 +1570,10 @@
      "folder": "holdouts/1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF",
@@ -1294,7 +1586,10 @@
      "folder": "holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF",
      "pr": [],
      "map": false,
-     "dm": "reduction"
+     "dm": "reduction",
+     "route": "neither",
+     "tier": "lemma",
+     "threads": []
     },
     {
      "m": "1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF",
@@ -1307,7 +1602,10 @@
      "folder": "holdouts/1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "lemma",
+     "threads": []
     },
     {
      "m": "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB",
@@ -1320,7 +1618,10 @@
      "folder": "holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB",
@@ -1333,7 +1634,10 @@
      "folder": "holdouts/1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "lemma",
+     "threads": []
     },
     {
      "m": "1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE",
@@ -1346,7 +1650,10 @@
      "folder": "holdouts/1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---",
@@ -1359,7 +1666,10 @@
      "folder": "holdouts/1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     }
    ]
   },
@@ -1384,7 +1694,12 @@
      "folder": "holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": [
+      "Prove PR 93 neighbours miss the halt"
+     ]
     },
     {
      "m": "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD",
@@ -1397,7 +1712,12 @@
      "folder": "holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Prove PR 93 neighbours miss the halt"
+     ]
     },
     {
      "m": "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF",
@@ -1410,7 +1730,12 @@
      "folder": "holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Prove PR 93 neighbours miss the halt"
+     ]
     },
     {
      "m": "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF",
@@ -1423,7 +1748,12 @@
      "folder": "holdouts/1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Prove PR 93 neighbours miss the halt"
+     ]
     },
     {
      "m": "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF",
@@ -1436,7 +1766,12 @@
      "folder": "holdouts/1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Prove PR 93 neighbours miss the halt"
+     ]
     },
     {
      "m": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF",
@@ -1449,7 +1784,12 @@
      "folder": "holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": [
+      "Prove PR 93 neighbours miss the halt"
+     ]
     },
     {
      "m": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF",
@@ -1462,7 +1802,12 @@
      "folder": "holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Prove PR 93 neighbours miss the halt"
+     ]
     },
     {
      "m": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE",
@@ -1475,7 +1820,12 @@
      "folder": "holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF",
@@ -1488,7 +1838,12 @@
      "folder": "holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": [
+      "Prove PR 93 neighbours miss the halt"
+     ]
     },
     {
      "m": "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC",
@@ -1501,7 +1856,12 @@
      "folder": "holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Prove PR 93 neighbours miss the halt"
+     ]
     },
     {
      "m": "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF",
@@ -1514,7 +1874,12 @@
      "folder": "holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Prove PR 93 neighbours miss the halt"
+     ]
     }
    ]
   },
@@ -1539,7 +1904,10 @@
      "folder": "holdouts/1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---",
@@ -1552,7 +1920,12 @@
      "folder": "holdouts/1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
@@ -1565,7 +1938,10 @@
      "folder": "holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---",
@@ -1578,7 +1954,10 @@
      "folder": "holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---",
@@ -1591,7 +1970,10 @@
      "folder": "holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---",
@@ -1604,7 +1986,10 @@
      "folder": "holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB",
@@ -1617,7 +2002,10 @@
      "folder": "holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---",
@@ -1630,7 +2018,10 @@
      "folder": "holdouts/1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE",
@@ -1643,7 +2034,10 @@
      "folder": "holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     }
    ]
   },
@@ -1668,7 +2062,10 @@
      "folder": "holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA",
@@ -1681,7 +2078,10 @@
      "folder": "holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA",
@@ -1694,7 +2094,10 @@
      "folder": "holdouts/1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB",
@@ -1707,7 +2110,12 @@
      "folder": "holdouts/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB",
      "pr": [],
      "map": false,
-     "dm": "reduction"
+     "dm": "reduction",
+     "route": "neither",
+     "tier": "",
+     "threads": [
+      "Compute g(512) for the transducer counter"
+     ]
     },
     {
      "m": "1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB",
@@ -1720,7 +2128,10 @@
      "folder": "holdouts/1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC",
@@ -1733,7 +2144,10 @@
      "folder": "holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE",
@@ -1746,7 +2160,10 @@
      "folder": "holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD",
@@ -1759,7 +2176,10 @@
      "folder": "holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB",
@@ -1772,7 +2192,10 @@
      "folder": "holdouts/1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB",
@@ -1785,7 +2208,10 @@
      "folder": "holdouts/1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     }
    ]
   },
@@ -1810,7 +2236,10 @@
      "folder": "holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
@@ -1823,7 +2252,10 @@
      "folder": "holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
@@ -1836,7 +2268,10 @@
      "folder": "holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
@@ -1849,7 +2284,10 @@
      "folder": "holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---",
@@ -1862,7 +2300,10 @@
      "folder": "holdouts/1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
@@ -1875,7 +2316,10 @@
      "folder": "holdouts/1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---",
@@ -1888,7 +2332,10 @@
      "folder": "holdouts/1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     }
    ]
   },
@@ -1913,7 +2360,12 @@
      "folder": "holdouts/1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "lemma",
+     "threads": [
+      "Settle the PR 59 visit-law trio"
+     ]
     },
     {
      "m": "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---",
@@ -1926,7 +2378,12 @@
      "folder": "holdouts/1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "lemma",
+     "threads": [
+      "Settle the PR 59 visit-law trio"
+     ]
     },
     {
      "m": "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---",
@@ -1939,7 +2396,12 @@
      "folder": "holdouts/1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "proof",
+     "tier": "lemma",
+     "threads": [
+      "Settle the PR 59 visit-law trio"
+     ]
     }
    ]
   },
@@ -1964,7 +2426,12 @@
      "folder": "holdouts/1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Run nested ternary counters to overflow"
+     ]
     },
     {
      "m": "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---",
@@ -1977,7 +2444,10 @@
      "folder": "holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---",
@@ -1990,7 +2460,10 @@
      "folder": "holdouts/1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD",
@@ -2003,7 +2476,12 @@
      "folder": "holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Run nested ternary counters to overflow"
+     ]
     },
     {
      "m": "1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD",
@@ -2016,7 +2494,12 @@
      "folder": "holdouts/1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": [
+      "Run nested ternary counters to overflow"
+     ]
     },
     {
      "m": "1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---",
@@ -2029,7 +2512,12 @@
      "folder": "holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": [
+      "Run nested ternary counters to overflow"
+     ]
     },
     {
      "m": "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---",
@@ -2042,7 +2530,10 @@
      "folder": "holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": []
     }
    ]
   },
@@ -2067,7 +2558,12 @@
      "folder": "holdouts/1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "proof",
+     "tier": "",
+     "threads": [
+      "Port the stage law to seven sweeper siblings"
+     ]
     },
     {
      "m": "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
@@ -2080,7 +2576,12 @@
      "folder": "holdouts/1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---",
@@ -2093,7 +2594,10 @@
      "folder": "holdouts/1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "proof",
+     "tier": "lemma",
+     "threads": []
     },
     {
      "m": "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---",
@@ -2106,7 +2610,10 @@
      "folder": "holdouts/1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "proof",
+     "tier": "lemma",
+     "threads": []
     },
     {
      "m": "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---",
@@ -2119,7 +2626,12 @@
      "folder": "holdouts/1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "proof",
+     "tier": "",
+     "threads": [
+      "Port the stage law to seven sweeper siblings"
+     ]
     },
     {
      "m": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
@@ -2132,7 +2644,12 @@
      "folder": "holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "proof",
+     "tier": "",
+     "threads": [
+      "Port the stage law to seven sweeper siblings"
+     ]
     },
     {
      "m": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
@@ -2145,7 +2662,12 @@
      "folder": "holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "proof",
+     "tier": "",
+     "threads": [
+      "Port the stage law to seven sweeper siblings"
+     ]
     },
     {
      "m": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
@@ -2158,7 +2680,12 @@
      "folder": "holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "proof",
+     "tier": "",
+     "threads": [
+      "Port the stage law to seven sweeper siblings"
+     ]
     },
     {
      "m": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---",
@@ -2171,7 +2698,12 @@
      "folder": "holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "proof",
+     "tier": "",
+     "threads": [
+      "Port the stage law to seven sweeper siblings"
+     ]
     },
     {
      "m": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---",
@@ -2184,7 +2716,12 @@
      "folder": "holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "proof",
+     "tier": "",
+     "threads": [
+      "Port the stage law to seven sweeper siblings"
+     ]
     },
     {
      "m": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
@@ -2197,7 +2734,10 @@
      "folder": "holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     }
    ]
   },
@@ -2222,7 +2762,10 @@
      "folder": "holdouts/1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---",
@@ -2235,7 +2778,10 @@
      "folder": "holdouts/1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---",
@@ -2248,7 +2794,10 @@
      "folder": "holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---",
@@ -2261,7 +2810,10 @@
      "folder": "bb6-1RB1RF_1LC0LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "",
+     "tier": "",
+     "threads": []
     }
    ]
   },
@@ -2286,7 +2838,12 @@
      "folder": "holdouts/1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "nearly",
+     "threads": [
+      "Prove the rule-102 bulk lemma"
+     ]
     },
     {
      "m": "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE",
@@ -2299,7 +2856,12 @@
      "folder": "holdouts/1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "nearly",
+     "threads": [
+      "Prove the rule-102 bulk lemma"
+     ]
     },
     {
      "m": "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---",
@@ -2312,7 +2874,12 @@
      "folder": "holdouts/1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "nearly",
+     "threads": [
+      "Prove the rule-102 bulk lemma"
+     ]
     },
     {
      "m": "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
@@ -2325,7 +2892,12 @@
      "folder": "holdouts/1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "nearly",
+     "threads": [
+      "Prove the rule-102 bulk lemma"
+     ]
     },
     {
      "m": "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---",
@@ -2338,7 +2910,12 @@
      "folder": "holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "nearly",
+     "threads": [
+      "Prove the rule-102 bulk lemma"
+     ]
     },
     {
      "m": "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
@@ -2351,7 +2928,12 @@
      "folder": "holdouts/1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "nearly",
+     "threads": [
+      "Prove the rule-102 bulk lemma"
+     ]
     }
    ]
   },
@@ -2376,7 +2958,10 @@
      "folder": "holdouts/1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "hunt",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA",
@@ -2389,7 +2974,12 @@
      "folder": "holdouts/1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA",
      "pr": [],
      "map": false,
-     "dm": "reduction"
+     "dm": "reduction",
+     "route": "neither",
+     "tier": "",
+     "threads": [
+      "Prove every phase-orbit local run ends"
+     ]
     },
     {
      "m": "1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD",
@@ -2402,7 +2992,10 @@
      "folder": "holdouts/1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD",
      "pr": [],
      "map": true,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE",
@@ -2415,7 +3008,10 @@
      "folder": "holdouts/1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "hunt",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD",
@@ -2428,7 +3024,10 @@
      "folder": "holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---",
@@ -2441,20 +3040,10 @@
      "folder": "holdouts/1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
-    },
-    {
-     "m": "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---",
-     "id": 121010,
-     "st": "open",
-     "tc": "Bell-like",
-     "old": "F04",
-     "set": "T4",
-     "set_size": 7,
-     "folder": "holdouts/1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---",
-     "pr": [],
-     "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "hunt",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---",
@@ -2467,7 +3056,10 @@
      "folder": "holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB",
@@ -2480,7 +3072,10 @@
      "folder": "holdouts/1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA",
@@ -2493,7 +3088,10 @@
      "folder": "holdouts/1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA",
@@ -2506,7 +3104,10 @@
      "folder": "holdouts/1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---",
@@ -2519,7 +3120,10 @@
      "folder": "holdouts/1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE",
@@ -2532,7 +3136,10 @@
      "folder": "holdouts/1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---",
@@ -2545,7 +3152,12 @@
      "folder": "holdouts/1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---",
      "pr": [],
      "map": false,
-     "dm": "reduction"
+     "dm": "reduction",
+     "route": "neither",
+     "tier": "",
+     "threads": [
+      "Prove every phase-orbit local run ends"
+     ]
     },
     {
      "m": "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA",
@@ -2558,20 +3170,12 @@
      "folder": "holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA",
      "pr": [],
      "map": false,
-     "dm": "map"
-    },
-    {
-     "m": "1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---",
-     "id": 107543,
-     "st": "open",
-     "tc": "Bell-like",
-     "old": "F04",
-     "set": "T172",
-     "set_size": 1,
-     "folder": "holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---",
-     "pr": [],
-     "map": false,
-     "dm": "cryptid"
+     "dm": "map",
+     "route": "hunt",
+     "tier": "",
+     "threads": [
+      "Hunt the BMO problem 8 machine further"
+     ]
     },
     {
      "m": "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE",
@@ -2584,7 +3188,10 @@
      "folder": "holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE",
@@ -2597,7 +3204,10 @@
      "folder": "holdouts/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---",
@@ -2610,7 +3220,10 @@
      "folder": "holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA",
@@ -2623,7 +3236,10 @@
      "folder": "holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA",
      "pr": [],
      "map": false,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA",
@@ -2636,7 +3252,10 @@
      "folder": "holdouts/1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---",
@@ -2649,7 +3268,12 @@
      "folder": "holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---",
      "pr": [],
      "map": false,
-     "dm": "map"
+     "dm": "map",
+     "route": "hunt",
+     "tier": "orbit",
+     "threads": [
+      "Hunt for the halt of 1RB0LE_1LC1RA_1RA1LD"
+     ]
     },
     {
      "m": "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---",
@@ -2662,7 +3286,10 @@
      "folder": "holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---",
@@ -2675,7 +3302,10 @@
      "folder": "holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "lemma",
+     "threads": []
     },
     {
      "m": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",
@@ -2688,7 +3318,10 @@
      "folder": "holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA",
@@ -2701,7 +3334,10 @@
      "folder": "holdouts/1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---",
@@ -2714,7 +3350,10 @@
      "folder": "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---",
@@ -2727,20 +3366,10 @@
      "folder": "holdouts/1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---",
-     "id": 112769,
-     "st": "open",
-     "tc": "Bell-like",
-     "old": "F04",
-     "set": "T101",
-     "set_size": 2,
-     "folder": "holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "lemma",
+     "threads": []
     },
     {
      "m": "1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC",
@@ -2753,7 +3382,10 @@
      "folder": "holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB",
@@ -2766,7 +3398,10 @@
      "folder": "holdouts/1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC",
@@ -2779,7 +3414,10 @@
      "folder": "holdouts/1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD",
@@ -2792,7 +3430,12 @@
      "folder": "holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "hunt",
+     "tier": "orbit",
+     "threads": [
+      "Continue the 1RB0RC_1LC1RE halt hunt"
+     ]
     },
     {
      "m": "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA",
@@ -2805,7 +3448,10 @@
      "folder": "holdouts/1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA",
@@ -2818,7 +3464,26 @@
      "folder": "holdouts/1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": []
+    },
+    {
+     "m": "1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC",
+     "id": 74982,
+     "st": "cryptid",
+     "tc": "Shift-overflow bouncer counter",
+     "old": "F08",
+     "set": "T107",
+     "set_size": 2,
+     "folder": "holdouts/1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC",
+     "pr": [],
+     "map": false,
+     "dm": "",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---",
@@ -2831,7 +3496,10 @@
      "folder": "holdouts/1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---",
@@ -2844,7 +3512,12 @@
      "folder": "holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---",
      "pr": [],
      "map": false,
-     "dm": "reduction"
+     "dm": "reduction",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": [
+      "Prove every phase-orbit local run ends"
+     ]
     },
     {
      "m": "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB",
@@ -2857,33 +3530,10 @@
      "folder": "holdouts/1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB",
      "pr": [],
      "map": true,
-     "dm": "map"
-    },
-    {
-     "m": "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---",
-     "id": 152969,
-     "st": "open",
-     "tc": "Bell-like",
-     "old": "F04",
-     "set": "T101",
-     "set_size": 2,
-     "folder": "holdouts/1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---",
-     "pr": [],
-     "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
-     "id": 92948,
-     "st": "open",
-     "tc": "Bell-like",
-     "old": "F04",
-     "set": "T4",
-     "set_size": 7,
-     "folder": "holdouts/1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
-     "pr": [],
-     "map": false,
-     "dm": "cryptid"
+     "dm": "map",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD",
@@ -2896,7 +3546,10 @@
      "folder": "holdouts/1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA",
@@ -2909,7 +3562,10 @@
      "folder": "holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA",
@@ -2922,20 +3578,10 @@
      "folder": "holdouts/1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA",
      "pr": [],
      "map": false,
-     "dm": "cryptid"
-    },
-    {
-     "m": "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
-     "id": 119593,
-     "st": "open",
-     "tc": "Bell-like",
-     "old": "F04",
-     "set": "T4",
-     "set_size": 7,
-     "folder": "holdouts/1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
-     "pr": [],
-     "map": false,
-     "dm": "cryptid"
+     "dm": "cryptid",
+     "route": "hunt",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB",
@@ -2948,7 +3594,10 @@
      "folder": "holdouts/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE",
@@ -2961,7 +3610,10 @@
      "folder": "holdouts/1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD",
@@ -2974,7 +3626,10 @@
      "folder": "holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA",
@@ -2987,7 +3642,10 @@
      "folder": "holdouts/1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF",
@@ -3000,7 +3658,10 @@
      "folder": "holdouts/1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF",
      "pr": [],
      "map": false,
-     "dm": "reduction"
+     "dm": "reduction",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---",
@@ -3013,7 +3674,10 @@
      "folder": "holdouts/1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD",
@@ -3026,7 +3690,10 @@
      "folder": "holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---",
@@ -3039,7 +3706,10 @@
      "folder": "holdouts/1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---",
@@ -3052,7 +3722,10 @@
      "folder": "holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---",
@@ -3065,7 +3738,10 @@
      "folder": "holdouts/1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---",
@@ -3078,7 +3754,10 @@
      "folder": "holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA",
@@ -3091,20 +3770,10 @@
      "folder": "holdouts/1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC",
-     "id": 8084,
-     "st": "cryptid",
-     "tc": "Cubic Mess",
-     "old": "F12",
-     "set": "T258",
-     "set_size": 1,
-     "folder": "holdouts/1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC",
-     "pr": [],
-     "map": true,
-     "dm": "map"
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE",
@@ -3117,7 +3786,10 @@
      "folder": "holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA",
@@ -3130,7 +3802,10 @@
      "folder": "holdouts/1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA",
      "pr": [],
      "map": false,
-     "dm": "map"
+     "dm": "map",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD",
@@ -3143,7 +3818,10 @@
      "folder": "holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC",
@@ -3156,7 +3834,10 @@
      "folder": "holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE",
@@ -3169,7 +3850,10 @@
      "folder": "holdouts/1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE",
      "pr": [],
      "map": false,
-     "dm": "map"
+     "dm": "map",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB",
@@ -3182,7 +3866,10 @@
      "folder": "holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "nearly",
+     "threads": []
     },
     {
      "m": "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD",
@@ -3195,7 +3882,10 @@
      "folder": "holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD",
      "pr": [],
      "map": false,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC",
@@ -3208,7 +3898,10 @@
      "folder": "holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC",
      "pr": [],
      "map": false,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---",
@@ -3221,7 +3914,10 @@
      "folder": "holdouts/1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE",
@@ -3234,7 +3930,10 @@
      "folder": "holdouts/1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA",
@@ -3247,7 +3946,10 @@
      "folder": "holdouts/1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD",
@@ -3260,7 +3962,10 @@
      "folder": "holdouts/1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD",
      "pr": [],
      "map": true,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE",
@@ -3273,7 +3978,10 @@
      "folder": "holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC",
@@ -3286,7 +3994,10 @@
      "folder": "holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC",
      "pr": [],
      "map": true,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---",
@@ -3299,7 +4010,10 @@
      "folder": "holdouts/1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE",
@@ -3312,7 +4026,10 @@
      "folder": "holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC",
@@ -3325,7 +4042,10 @@
      "folder": "holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA",
@@ -3338,7 +4058,26 @@
      "folder": "holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
+    },
+    {
+     "m": "1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE",
+     "id": 41677,
+     "st": "cryptid",
+     "tc": "Chaotic Bell Class 3",
+     "old": "F07",
+     "set": "T294",
+     "set_size": 1,
+     "folder": "holdouts/1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE",
+     "pr": [],
+     "map": false,
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC",
@@ -3351,7 +4090,10 @@
      "folder": "holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC",
      "pr": [],
      "map": false,
-     "dm": "map"
+     "dm": "map",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA",
@@ -3364,7 +4106,10 @@
      "folder": "holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE",
@@ -3377,7 +4122,10 @@
      "folder": "holdouts/1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD",
@@ -3390,7 +4138,10 @@
      "folder": "holdouts/1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA",
@@ -3403,7 +4154,10 @@
      "folder": "holdouts/1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE",
@@ -3416,7 +4170,10 @@
      "folder": "holdouts/1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE",
@@ -3429,7 +4186,10 @@
      "folder": "holdouts/1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE",
@@ -3442,7 +4202,10 @@
      "folder": "holdouts/1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---",
@@ -3455,7 +4218,12 @@
      "folder": "holdouts/1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---",
      "pr": [],
      "map": false,
-     "dm": "reduction"
+     "dm": "reduction",
+     "route": "neither",
+     "tier": "",
+     "threads": [
+      "Prove every phase-orbit local run ends"
+     ]
     },
     {
      "m": "1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC",
@@ -3468,7 +4236,10 @@
      "folder": "holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE",
@@ -3481,7 +4252,10 @@
      "folder": "holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE",
@@ -3494,7 +4268,26 @@
      "folder": "holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
+    },
+    {
+     "m": "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC",
+     "id": 132695,
+     "st": "cryptid",
+     "tc": "Shift-overflow bouncer counter",
+     "old": "F08",
+     "set": "T107",
+     "set_size": 2,
+     "folder": "holdouts/1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC",
+     "pr": [],
+     "map": false,
+     "dm": "",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA",
@@ -3507,20 +4300,10 @@
      "folder": "holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
-    },
-    {
-     "m": "1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF",
-     "id": 116538,
-     "st": "cryptid",
-     "tc": "Bell-like",
-     "old": "F12",
-     "set": "T321",
-     "set_size": 1,
-     "folder": "holdouts/1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF",
-     "pr": [],
-     "map": true,
-     "dm": "map"
+     "dm": "acceleration",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA",
@@ -3533,7 +4316,10 @@
      "folder": "holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE",
@@ -3546,7 +4332,12 @@
      "folder": "holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "hunt",
+     "tier": "orbit",
+     "threads": [
+      "Hunt for the halt of 1RB1RF_0LC0RF"
+     ]
     },
     {
      "m": "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB",
@@ -3559,7 +4350,26 @@
      "folder": "holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
+    },
+    {
+     "m": "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC",
+     "id": 279,
+     "st": "cryptid",
+     "tc": "Chaotic Bell Class 2",
+     "old": "F07",
+     "set": "T330",
+     "set_size": 1,
+     "folder": "holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC",
+     "pr": [],
+     "map": false,
+     "dm": "",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD",
@@ -3572,7 +4382,10 @@
      "folder": "holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD",
      "pr": [],
      "map": true,
-     "dm": "map"
+     "dm": "map",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE",
@@ -3585,7 +4398,10 @@
      "folder": "holdouts/1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---",
@@ -3598,7 +4414,10 @@
      "folder": "holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     }
    ]
   },
@@ -3630,7 +4449,10 @@
      "folder": "holdouts/1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD",
@@ -3643,7 +4465,10 @@
      "folder": "holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC",
@@ -3656,7 +4481,10 @@
      "folder": "holdouts/1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC",
@@ -3669,7 +4497,10 @@
      "folder": "holdouts/1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---",
@@ -3682,7 +4513,10 @@
      "folder": "holdouts/1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
@@ -3695,7 +4529,10 @@
      "folder": "holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA",
@@ -3708,7 +4545,10 @@
      "folder": "holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA",
@@ -3721,7 +4561,10 @@
      "folder": "holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---",
@@ -3734,7 +4577,10 @@
      "folder": "holdouts/1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---",
@@ -3747,7 +4593,10 @@
      "folder": "holdouts/1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD",
@@ -3760,7 +4609,10 @@
      "folder": "holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---",
@@ -3773,20 +4625,10 @@
      "folder": "holdouts/1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE",
-     "id": 125689,
-     "st": "open",
-     "tc": "Bouncer + Chaotic Edge",
-     "old": "F01",
-     "set": "T95",
-     "set_size": 2,
-     "folder": "holdouts/1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE",
@@ -3799,7 +4641,10 @@
      "folder": "holdouts/1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD",
@@ -3812,7 +4657,10 @@
      "folder": "holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---",
@@ -3825,7 +4673,10 @@
      "folder": "holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB",
@@ -3838,7 +4689,10 @@
      "folder": "holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA",
@@ -3851,7 +4705,10 @@
      "folder": "holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---",
@@ -3864,7 +4721,12 @@
      "folder": "holdouts/1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Prove the 10m/3 map's nested-remnant case"
+     ]
     },
     {
      "m": "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
@@ -3877,7 +4739,10 @@
      "folder": "holdouts/1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD",
@@ -3890,7 +4755,10 @@
      "folder": "holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA",
@@ -3903,7 +4771,10 @@
      "folder": "holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---",
@@ -3916,7 +4787,10 @@
      "folder": "holdouts/1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE",
@@ -3929,7 +4803,10 @@
      "folder": "holdouts/1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD",
@@ -3942,7 +4819,10 @@
      "folder": "holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB",
@@ -3955,7 +4835,10 @@
      "folder": "holdouts/1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB",
@@ -3968,7 +4851,10 @@
      "folder": "holdouts/1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA",
@@ -3981,7 +4867,10 @@
      "folder": "holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA",
@@ -3994,7 +4883,10 @@
      "folder": "holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB",
@@ -4007,7 +4899,10 @@
      "folder": "holdouts/1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE",
@@ -4020,7 +4915,10 @@
      "folder": "holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC",
@@ -4033,7 +4931,10 @@
      "folder": "holdouts/1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB",
@@ -4046,7 +4947,10 @@
      "folder": "holdouts/1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB",
@@ -4059,7 +4963,10 @@
      "folder": "holdouts/1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---",
@@ -4072,7 +4979,10 @@
      "folder": "holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---",
@@ -4085,7 +4995,10 @@
      "folder": "holdouts/1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC",
@@ -4098,7 +5011,10 @@
      "folder": "holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "nearly",
+     "threads": []
     },
     {
      "m": "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA",
@@ -4111,20 +5027,10 @@
      "folder": "holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA",
-     "id": 144461,
-     "st": "open",
-     "tc": "Bouncer + Chaotic Edge",
-     "old": "F01",
-     "set": "T95",
-     "set_size": 2,
-     "folder": "holdouts/1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB",
@@ -4137,7 +5043,12 @@
      "folder": "holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": [
+      "Prove base-4 timer counters' timers grow"
+     ]
     },
     {
      "m": "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE",
@@ -4150,7 +5061,10 @@
      "folder": "holdouts/1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     }
    ]
   },
@@ -4169,7 +5083,10 @@
      "folder": "holdouts/1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "lemma",
+     "threads": []
     },
     {
      "m": "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
@@ -4182,7 +5099,10 @@
      "folder": "holdouts/1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "lemma",
+     "threads": []
     },
     {
      "m": "1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA",
@@ -4195,7 +5115,10 @@
      "folder": "holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB",
@@ -4208,7 +5131,12 @@
      "folder": "holdouts/1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD",
@@ -4221,7 +5149,10 @@
      "folder": "holdouts/1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD",
@@ -4234,7 +5165,12 @@
      "folder": "holdouts/1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA",
@@ -4247,7 +5183,10 @@
      "folder": "holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB",
@@ -4260,7 +5199,10 @@
      "folder": "holdouts/1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB",
      "pr": [],
      "map": false,
-     "dm": "reduction"
+     "dm": "reduction",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC",
@@ -4273,7 +5215,13 @@
      "folder": "holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Write the far-end map for 1RB0LD_1LC1RE",
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF",
@@ -4286,7 +5234,12 @@
      "folder": "holdouts/1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF",
@@ -4299,7 +5252,10 @@
      "folder": "holdouts/1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---",
@@ -4312,7 +5268,10 @@
      "folder": "holdouts/1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---",
@@ -4325,7 +5284,13 @@
      "folder": "holdouts/1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Continue the 1RB0RC_1LC1RE halt hunt",
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA",
@@ -4338,7 +5303,12 @@
      "folder": "holdouts/1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---",
@@ -4351,7 +5321,12 @@
      "folder": "holdouts/1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB",
@@ -4364,46 +5339,12 @@
      "folder": "holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF",
-     "id": 111363,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T88",
-     "set_size": 2,
-     "folder": "holdouts/1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF",
-     "pr": [],
-     "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF",
-     "id": 72232,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T121",
-     "set_size": 2,
-     "folder": "holdouts/1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF",
-     "pr": [],
-     "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF",
-     "id": 51101,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T121",
-     "set_size": 2,
-     "folder": "holdouts/1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---",
@@ -4416,7 +5357,12 @@
      "folder": "holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE",
@@ -4429,7 +5375,12 @@
      "folder": "holdouts/1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE",
@@ -4442,7 +5393,12 @@
      "folder": "holdouts/1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     }
    ]
   },
@@ -4461,7 +5417,10 @@
      "folder": "holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC",
@@ -4474,7 +5433,12 @@
      "folder": "holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---",
@@ -4487,7 +5451,12 @@
      "folder": "holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     },
     {
      "m": "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---",
@@ -4500,7 +5469,10 @@
      "folder": "holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD",
@@ -4513,7 +5485,10 @@
      "folder": "holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA",
@@ -4526,7 +5501,10 @@
      "folder": "holdouts/1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA",
@@ -4539,7 +5517,10 @@
      "folder": "holdouts/1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
@@ -4552,7 +5533,10 @@
      "folder": "holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
@@ -4565,7 +5549,10 @@
      "folder": "holdouts/1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     }
    ]
   },
@@ -4584,7 +5571,10 @@
      "folder": "holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC",
@@ -4597,7 +5587,10 @@
      "folder": "holdouts/1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB",
@@ -4610,7 +5603,10 @@
      "folder": "holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF",
@@ -4623,20 +5619,10 @@
      "folder": "holdouts/1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE",
-     "id": 35069,
-     "st": "open",
-     "tc": "Skelet 1-like Class 1",
-     "old": "F06",
-     "set": "T77",
-     "set_size": 2,
-     "folder": "holdouts/1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---",
@@ -4649,7 +5635,12 @@
      "folder": "holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Prove the Skelet 1-like fuel lemma"
+     ]
     },
     {
      "m": "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB",
@@ -4662,7 +5653,12 @@
      "folder": "holdouts/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "lemma",
+     "threads": [
+      "Write the far-end map for 1RB0LD_1LC1RE"
+     ]
     },
     {
      "m": "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---",
@@ -4675,7 +5671,10 @@
      "folder": "holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---",
@@ -4688,7 +5687,10 @@
      "folder": "holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---",
@@ -4701,7 +5703,10 @@
      "folder": "holdouts/1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD",
@@ -4714,7 +5719,10 @@
      "folder": "holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF",
@@ -4727,7 +5735,10 @@
      "folder": "holdouts/1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC",
@@ -4740,7 +5751,10 @@
      "folder": "holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---",
@@ -4753,7 +5767,10 @@
      "folder": "holdouts/1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---",
@@ -4766,7 +5783,10 @@
      "folder": "holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---",
@@ -4779,7 +5799,10 @@
      "folder": "holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
@@ -4792,7 +5815,10 @@
      "folder": "holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC",
@@ -4805,7 +5831,10 @@
      "folder": "holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD",
@@ -4818,7 +5847,10 @@
      "folder": "holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---",
@@ -4831,7 +5863,10 @@
      "folder": "holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD",
@@ -4844,7 +5879,10 @@
      "folder": "holdouts/1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---",
@@ -4857,7 +5895,10 @@
      "folder": "holdouts/1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     }
    ]
   },
@@ -4876,7 +5917,10 @@
      "folder": "holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA",
@@ -4889,7 +5933,10 @@
      "folder": "holdouts/1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC",
@@ -4902,7 +5949,10 @@
      "folder": "holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---",
@@ -4915,20 +5965,10 @@
      "folder": "holdouts/1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF",
-     "id": 169745,
-     "st": "open",
-     "tc": "Bell eats counter",
-     "old": "F07",
-     "set": "T66",
-     "set_size": 2,
-     "folder": "holdouts/1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE",
@@ -4941,7 +5981,10 @@
      "folder": "holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---",
@@ -4954,7 +5997,10 @@
      "folder": "holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB",
@@ -4967,7 +6013,10 @@
      "folder": "holdouts/1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---",
@@ -4980,7 +6029,10 @@
      "folder": "holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---",
@@ -4993,7 +6045,10 @@
      "folder": "holdouts/1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB",
@@ -5006,7 +6061,10 @@
      "folder": "holdouts/1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC",
@@ -5019,7 +6077,10 @@
      "folder": "holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE",
@@ -5032,7 +6093,10 @@
      "folder": "holdouts/1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB",
@@ -5045,7 +6109,12 @@
      "folder": "holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Tie the 1010-sea mirror pair"
+     ]
     },
     {
      "m": "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB",
@@ -5058,20 +6127,10 @@
      "folder": "holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC",
-     "id": 69417,
-     "st": "open",
-     "tc": "Bell eats counter",
-     "old": "F07",
-     "set": "T66",
-     "set_size": 2,
-     "folder": "holdouts/1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB",
@@ -5084,7 +6143,10 @@
      "folder": "holdouts/1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC",
@@ -5097,7 +6159,10 @@
      "folder": "holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---",
@@ -5110,7 +6175,10 @@
      "folder": "holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC",
@@ -5123,7 +6191,10 @@
      "folder": "holdouts/1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB",
@@ -5136,7 +6207,10 @@
      "folder": "holdouts/1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---",
@@ -5149,7 +6223,10 @@
      "folder": "holdouts/1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA",
@@ -5162,20 +6239,10 @@
      "folder": "holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE",
-     "id": 41677,
-     "st": "open",
-     "tc": "Chaotic Bell Class 3",
-     "old": "F07",
-     "set": "T294",
-     "set_size": 1,
-     "folder": "holdouts/1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE",
@@ -5188,20 +6255,10 @@
      "folder": "holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC",
-     "id": 279,
-     "st": "open",
-     "tc": "Chaotic Bell Class 2",
-     "old": "F07",
-     "set": "T330",
-     "set_size": 1,
-     "folder": "holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
@@ -5214,7 +6271,10 @@
      "folder": "holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     }
    ]
   },
@@ -5233,7 +6293,10 @@
      "folder": "holdouts/1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
@@ -5246,7 +6309,12 @@
      "folder": "holdouts/1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode the defect-gas bouncers"
+     ]
     },
     {
      "m": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA",
@@ -5259,7 +6327,10 @@
      "folder": "holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "nearly",
+     "threads": []
     },
     {
      "m": "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA",
@@ -5272,7 +6343,10 @@
      "folder": "holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "nearly",
+     "threads": []
     },
     {
      "m": "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE",
@@ -5285,20 +6359,12 @@
      "folder": "holdouts/1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA",
-     "id": 149962,
-     "st": "open",
-     "tc": "Bouncer + Chaotic Edge",
-     "old": "F08",
-     "set": "T35",
-     "set_size": 3,
-     "folder": "holdouts/1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "lemma",
+     "threads": [
+      "Write the irregular tokens' life-cycle table"
+     ]
     },
     {
      "m": "1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---",
@@ -5311,20 +6377,10 @@
      "folder": "holdouts/1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA",
-     "id": 137602,
-     "st": "open",
-     "tc": "Bouncer + Chaotic Edge",
-     "old": "F08",
-     "set": "T170",
-     "set_size": 1,
-     "folder": "holdouts/1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE",
@@ -5337,7 +6393,10 @@
      "folder": "holdouts/1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC",
@@ -5350,20 +6409,12 @@
      "folder": "holdouts/1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC",
-     "id": 101395,
-     "st": "open",
-     "tc": "Bouncer + Chaotic Edge",
-     "old": "F08",
-     "set": "T35",
-     "set_size": 3,
-     "folder": "holdouts/1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "hunt",
+     "tier": "",
+     "threads": [
+      "Hunt the six-cell counter's S events"
+     ]
     },
     {
      "m": "1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---",
@@ -5376,7 +6427,10 @@
      "folder": "holdouts/1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA",
@@ -5389,7 +6443,10 @@
      "folder": "bb6-1RB0LF_1RC0LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF",
@@ -5402,7 +6459,12 @@
      "folder": "holdouts/1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode the defect-gas bouncers"
+     ]
     },
     {
      "m": "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF",
@@ -5415,7 +6477,10 @@
      "folder": "holdouts/1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA",
@@ -5428,20 +6493,10 @@
      "folder": "holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---",
-     "id": 85142,
-     "st": "open",
-     "tc": "Shift-overflow bouncer counter",
-     "old": "F08",
-     "set": "T100",
-     "set_size": 2,
-     "folder": "holdouts/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA",
@@ -5454,7 +6509,10 @@
      "folder": "holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB",
@@ -5467,7 +6525,12 @@
      "folder": "holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode the defect-gas bouncers"
+     ]
     },
     {
      "m": "1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC",
@@ -5480,7 +6543,10 @@
      "folder": "holdouts/1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE",
@@ -5493,7 +6559,10 @@
      "folder": "holdouts/1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC",
@@ -5506,7 +6575,10 @@
      "folder": "holdouts/1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA",
@@ -5519,20 +6591,10 @@
      "folder": "holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF",
-     "id": 173393,
-     "st": "open",
-     "tc": "Bouncer + Chaotic Edge",
-     "old": "F08",
-     "set": "T219",
-     "set_size": 1,
-     "folder": "holdouts/1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF",
@@ -5545,20 +6607,10 @@
      "folder": "holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC",
-     "id": 74982,
-     "st": "open",
-     "tc": "Shift-overflow bouncer counter",
-     "old": "F08",
-     "set": "T107",
-     "set_size": 2,
-     "folder": "holdouts/1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF",
@@ -5571,20 +6623,10 @@
      "folder": "holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---",
-     "id": 45361,
-     "st": "open",
-     "tc": "Shift-overflow bouncer counter",
-     "old": "F08",
-     "set": "T100",
-     "set_size": 2,
-     "folder": "holdouts/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD",
@@ -5597,7 +6639,10 @@
      "folder": "holdouts/1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC",
@@ -5610,20 +6655,10 @@
      "folder": "holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB",
-     "id": 105740,
-     "st": "open",
-     "tc": "Bouncer + Chaotic Edge",
-     "old": "F08",
-     "set": "T35",
-     "set_size": 3,
-     "folder": "holdouts/1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC",
@@ -5636,7 +6671,10 @@
      "folder": "holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD",
@@ -5649,7 +6687,10 @@
      "folder": "holdouts/1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
@@ -5662,7 +6703,12 @@
      "folder": "holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode the defect-gas bouncers"
+     ]
     },
     {
      "m": "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB",
@@ -5675,7 +6721,10 @@
      "folder": "holdouts/1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF",
@@ -5688,7 +6737,10 @@
      "folder": "holdouts/1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF",
@@ -5701,20 +6753,10 @@
      "folder": "holdouts/1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC",
-     "id": 132695,
-     "st": "open",
-     "tc": "Shift-overflow bouncer counter",
-     "old": "F08",
-     "set": "T107",
-     "set_size": 2,
-     "folder": "holdouts/1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC",
@@ -5727,7 +6769,10 @@
      "folder": "holdouts/1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "nearly",
+     "threads": []
     }
    ]
   },
@@ -5746,7 +6791,10 @@
      "folder": "holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF",
@@ -5759,7 +6807,10 @@
      "folder": "holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF",
@@ -5772,7 +6823,10 @@
      "folder": "holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---",
@@ -5785,7 +6839,10 @@
      "folder": "holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC",
@@ -5798,7 +6855,10 @@
      "folder": "holdouts/1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC",
@@ -5811,33 +6871,10 @@
      "folder": "holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC",
-     "id": 71477,
-     "st": "open",
-     "tc": "Unknown",
-     "old": "F09",
-     "set": "T224",
-     "set_size": 1,
-     "folder": "holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC",
-     "pr": [],
-     "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---",
-     "id": 21160,
-     "st": "open",
-     "tc": "Unknown",
-     "old": "F09",
-     "set": "T227",
-     "set_size": 1,
-     "folder": "holdouts/1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD",
@@ -5850,7 +6887,10 @@
      "folder": "holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC",
@@ -5863,7 +6903,10 @@
      "folder": "holdouts/1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC",
@@ -5876,7 +6919,10 @@
      "folder": "holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE",
@@ -5889,7 +6935,12 @@
      "folder": "holdouts/1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     }
    ]
   },
@@ -5908,7 +6959,10 @@
      "folder": "holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA",
@@ -5921,7 +6975,10 @@
      "folder": "holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
@@ -5934,7 +6991,12 @@
      "folder": "holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode the hole-wandering block triple"
+     ]
     },
     {
      "m": "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE",
@@ -5947,7 +7009,12 @@
      "folder": "holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode the hole-wandering block triple"
+     ]
     },
     {
      "m": "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB",
@@ -5960,7 +7027,12 @@
      "folder": "holdouts/1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode the hole-wandering block triple"
+     ]
     },
     {
      "m": "1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD",
@@ -5973,7 +7045,10 @@
      "folder": "holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD",
      "pr": [],
      "map": false,
-     "dm": "reduction"
+     "dm": "reduction",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB",
@@ -5986,7 +7061,10 @@
      "folder": "holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---",
@@ -5999,7 +7077,10 @@
      "folder": "holdouts/1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA",
@@ -6012,7 +7093,10 @@
      "folder": "holdouts/1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF",
@@ -6025,7 +7109,10 @@
      "folder": "holdouts/1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA",
@@ -6038,7 +7125,10 @@
      "folder": "holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---",
@@ -6051,7 +7141,10 @@
      "folder": "holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB",
@@ -6064,7 +7157,12 @@
      "folder": "holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": [
+      "Resume the G two-way hunt"
+     ]
     },
     {
      "m": "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD",
@@ -6077,7 +7175,10 @@
      "folder": "holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA",
@@ -6090,7 +7191,10 @@
      "folder": "holdouts/1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
@@ -6103,7 +7207,12 @@
      "folder": "holdouts/1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "hunt",
+     "tier": "orbit",
+     "threads": [
+      "Extend the F10 list-map hunt"
+     ]
     },
     {
      "m": "1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE",
@@ -6116,7 +7225,10 @@
      "folder": "bb6-holdout",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA",
@@ -6129,7 +7241,12 @@
      "folder": "holdouts/1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "hunt",
+     "tier": "orbit",
+     "threads": [
+      "Extend the F10 list-map hunt"
+     ]
     },
     {
      "m": "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC",
@@ -6142,7 +7259,12 @@
      "folder": "holdouts/1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": [
+      "Hunt the four block-halving maps"
+     ]
     },
     {
      "m": "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB",
@@ -6155,7 +7277,12 @@
      "folder": "holdouts/1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": [
+      "Hunt the four block-halving maps"
+     ]
     },
     {
      "m": "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB",
@@ -6168,7 +7295,12 @@
      "folder": "holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": [
+      "Hunt the four block-halving maps"
+     ]
     },
     {
      "m": "1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB",
@@ -6181,7 +7313,10 @@
      "folder": "holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF",
@@ -6194,7 +7329,12 @@
      "folder": "holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": [
+      "Run the 2^44 event map for 1RB1LD_0RC0RF"
+     ]
     },
     {
      "m": "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB",
@@ -6207,7 +7347,10 @@
      "folder": "holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB",
@@ -6220,7 +7363,10 @@
      "folder": "holdouts/1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB",
      "pr": [],
      "map": false,
-     "dm": "reduction"
+     "dm": "reduction",
+     "route": "decode",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF",
@@ -6233,7 +7379,10 @@
      "folder": "holdouts/1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF",
      "pr": [],
      "map": false,
-     "dm": "reduction"
+     "dm": "reduction",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA",
@@ -6246,7 +7395,12 @@
      "folder": "holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "orbit",
+     "threads": [
+      "Hunt the four block-halving maps"
+     ]
     },
     {
      "m": "1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB",
@@ -6259,7 +7413,10 @@
      "folder": "bb6-1RB1RA_1LC1LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC",
@@ -6272,7 +7429,10 @@
      "folder": "holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB",
@@ -6285,7 +7445,10 @@
      "folder": "bb6-1RB1RA_1RC1LB",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD",
@@ -6298,7 +7461,10 @@
      "folder": "bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF",
@@ -6311,7 +7477,10 @@
      "folder": "holdouts/1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF",
      "pr": [],
      "map": false,
-     "dm": "reduction"
+     "dm": "reduction",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE",
@@ -6324,7 +7493,10 @@
      "folder": "holdouts/1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE",
@@ -6337,7 +7509,10 @@
      "folder": "holdouts/1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE",
@@ -6350,7 +7525,10 @@
      "folder": "holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA",
@@ -6363,7 +7541,10 @@
      "folder": "holdouts/1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE",
@@ -6376,7 +7557,10 @@
      "folder": "holdouts/1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD",
@@ -6389,7 +7573,10 @@
      "folder": "holdouts/1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC",
@@ -6402,7 +7589,10 @@
      "folder": "holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     }
    ]
   },
@@ -6421,7 +7611,10 @@
      "folder": "holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF",
@@ -6434,7 +7627,10 @@
      "folder": "holdouts/1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC",
@@ -6447,7 +7643,10 @@
      "folder": "holdouts/1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA",
@@ -6460,7 +7659,10 @@
      "folder": "holdouts/1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---",
@@ -6473,7 +7675,10 @@
      "folder": "holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA",
@@ -6486,7 +7691,10 @@
      "folder": "holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA",
@@ -6499,20 +7707,10 @@
      "folder": "holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF",
-     "id": 31128,
-     "st": "open",
-     "tc": "Spaghetti",
-     "old": "F11",
-     "set": "T157",
-     "set_size": 1,
-     "folder": "holdouts/1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD",
@@ -6525,7 +7723,10 @@
      "folder": "holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD",
@@ -6538,20 +7739,10 @@
      "folder": "holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE",
-     "id": 152404,
-     "st": "open",
-     "tc": "Spaghetti",
-     "old": "F11",
-     "set": "T173",
-     "set_size": 1,
-     "folder": "holdouts/1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE",
@@ -6564,7 +7755,10 @@
      "folder": "holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---",
@@ -6577,7 +7771,10 @@
      "folder": "holdouts/1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF",
@@ -6590,7 +7787,10 @@
      "folder": "holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---",
@@ -6603,7 +7803,10 @@
      "folder": "holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF",
@@ -6616,7 +7819,10 @@
      "folder": "holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF",
@@ -6629,7 +7835,12 @@
      "folder": "holdouts/1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Tie the 1010-sea mirror pair"
+     ]
     },
     {
      "m": "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---",
@@ -6642,7 +7853,10 @@
      "folder": "holdouts/1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB",
@@ -6655,7 +7869,12 @@
      "folder": "holdouts/1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Tie the 1010-sea mirror pair"
+     ]
     },
     {
      "m": "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE",
@@ -6668,20 +7887,10 @@
      "folder": "holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD",
-     "id": 75665,
-     "st": "open",
-     "tc": "Spaghetti",
-     "old": "F11",
-     "set": "T207",
-     "set_size": 1,
-     "folder": "holdouts/1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB",
@@ -6694,7 +7903,10 @@
      "folder": "holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD",
@@ -6707,7 +7919,10 @@
      "folder": "holdouts/1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD",
@@ -6720,7 +7935,10 @@
      "folder": "holdouts/1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "lemma",
+     "threads": []
     },
     {
      "m": "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF",
@@ -6733,7 +7951,10 @@
      "folder": "holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE",
@@ -6746,7 +7967,10 @@
      "folder": "holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC",
@@ -6759,7 +7983,10 @@
      "folder": "holdouts/1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA",
@@ -6772,7 +7999,12 @@
      "folder": "holdouts/1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
+     "dm": "acceleration",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": [
+      "Prove the zone never reaches the right end"
+     ]
     },
     {
      "m": "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC",
@@ -6785,7 +8017,10 @@
      "folder": "holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC",
@@ -6798,7 +8033,10 @@
      "folder": "holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
@@ -6811,7 +8049,10 @@
      "folder": "holdouts/1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB",
@@ -6824,7 +8065,10 @@
      "folder": "holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA",
@@ -6837,7 +8081,10 @@
      "folder": "holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
@@ -6850,7 +8097,10 @@
      "folder": "holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---",
@@ -6863,20 +8113,10 @@
      "folder": "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---",
      "pr": [],
      "map": false,
-     "dm": ""
-    },
-    {
-     "m": "1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---",
-     "id": 82729,
-     "st": "open",
-     "tc": "Unknown",
-     "old": "F11",
-     "set": "T284",
-     "set_size": 1,
-     "folder": "holdouts/1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---",
@@ -6889,7 +8129,10 @@
      "folder": "holdouts/1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA",
@@ -6902,7 +8145,10 @@
      "folder": "holdouts/1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA",
@@ -6915,7 +8161,10 @@
      "folder": "holdouts/1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---",
@@ -6928,7 +8177,10 @@
      "folder": "holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC",
@@ -6941,7 +8193,10 @@
      "folder": "holdouts/1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "neither",
+     "tier": "lemma",
+     "threads": []
     },
     {
      "m": "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB",
@@ -6954,20 +8209,10 @@
      "folder": "holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB",
      "pr": [],
      "map": false,
-     "dm": "acceleration"
-    },
-    {
-     "m": "1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA",
-     "id": 8805,
-     "st": "open",
-     "tc": "Unknown",
-     "old": "F11",
-     "set": "T322",
-     "set_size": 1,
-     "folder": "holdouts/1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA",
-     "pr": [],
-     "map": false,
-     "dm": ""
+     "dm": "acceleration",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD",
@@ -6980,7 +8225,10 @@
      "folder": "holdouts/1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
     },
     {
      "m": "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC",
@@ -6993,7 +8241,10 @@
      "folder": "holdouts/1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC",
@@ -7006,12 +8257,210 @@
      "folder": "holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC",
      "pr": [],
      "map": false,
-     "dm": ""
+     "dm": "",
+     "route": "model",
+     "tier": "",
+     "threads": []
     }
    ]
   }
  ],
  "pending": [],
+ "threads_asof": "9 December 2026, 03:17 UTC",
+ "left_since_first": [
+  {
+   "m": "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---",
+   "family": "R15",
+   "st": "computed",
+   "folder": "holdouts/1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---"
+  },
+  {
+   "m": "1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF",
+   "family": "F07",
+   "st": "outside",
+   "folder": "holdouts/1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF"
+  },
+  {
+   "m": "1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF",
+   "family": "F11",
+   "st": "outside",
+   "folder": "holdouts/1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF"
+  },
+  {
+   "m": "1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE",
+   "family": "F06",
+   "st": "outside",
+   "folder": "holdouts/1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE"
+  },
+  {
+   "m": "1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA",
+   "family": "F08",
+   "st": "outside",
+   "folder": "holdouts/1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA"
+  },
+  {
+   "m": "1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA",
+   "family": "F08",
+   "st": "outside",
+   "folder": "holdouts/1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA"
+  },
+  {
+   "m": "1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---",
+   "family": "R15",
+   "st": "outside",
+   "folder": "holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---"
+  },
+  {
+   "m": "1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE",
+   "family": "F11",
+   "st": "outside",
+   "folder": "holdouts/1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE"
+  },
+  {
+   "m": "1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB",
+   "family": "R02",
+   "st": "outside",
+   "folder": "holdouts/1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB"
+  },
+  {
+   "m": "1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC",
+   "family": "F08",
+   "st": "outside",
+   "folder": "holdouts/1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC"
+  },
+  {
+   "m": "1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE",
+   "family": "F01",
+   "st": "outside",
+   "folder": "holdouts/1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE"
+  },
+  {
+   "m": "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---",
+   "family": "F08",
+   "st": "computed",
+   "folder": "holdouts/1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---"
+  },
+  {
+   "m": "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---",
+   "family": "R15",
+   "st": "here",
+   "folder": "holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---"
+  },
+  {
+   "m": "1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD",
+   "family": "F11",
+   "st": "outside",
+   "folder": "holdouts/1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD"
+  },
+  {
+   "m": "1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC",
+   "family": "F07",
+   "st": "outside",
+   "folder": "holdouts/1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC"
+  },
+  {
+   "m": "1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF",
+   "family": "F08",
+   "st": "outside",
+   "folder": "holdouts/1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF"
+  },
+  {
+   "m": "1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC",
+   "family": "F09",
+   "st": "outside",
+   "folder": "holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC"
+  },
+  {
+   "m": "1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---",
+   "family": "F09",
+   "st": "outside",
+   "folder": "holdouts/1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---"
+  },
+  {
+   "m": "1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---",
+   "family": "F08",
+   "st": "computed",
+   "folder": "holdouts/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---"
+  },
+  {
+   "m": "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---",
+   "family": "R15",
+   "st": "here",
+   "folder": "holdouts/1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---"
+  },
+  {
+   "m": "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+   "family": "R15",
+   "st": "computed",
+   "folder": "holdouts/1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF"
+  },
+  {
+   "m": "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+   "family": "R15",
+   "st": "computed",
+   "folder": "holdouts/1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA"
+  },
+  {
+   "m": "1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF",
+   "family": "F02",
+   "st": "outside",
+   "folder": "holdouts/1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF"
+  },
+  {
+   "m": "1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC",
+   "family": "R15",
+   "st": "computed",
+   "folder": "holdouts/1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC"
+  },
+  {
+   "m": "1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF",
+   "family": "F02",
+   "st": "outside",
+   "folder": "holdouts/1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF"
+  },
+  {
+   "m": "1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB",
+   "family": "R02",
+   "st": "outside",
+   "folder": "holdouts/1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB"
+  },
+  {
+   "m": "1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB",
+   "family": "F08",
+   "st": "outside",
+   "folder": "holdouts/1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB"
+  },
+  {
+   "m": "1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF",
+   "family": "F02",
+   "st": "outside",
+   "folder": "holdouts/1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF"
+  },
+  {
+   "m": "1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---",
+   "family": "F11",
+   "st": "outside",
+   "folder": "holdouts/1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---"
+  },
+  {
+   "m": "1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF",
+   "family": "R15",
+   "st": "computed",
+   "folder": "holdouts/1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF"
+  },
+  {
+   "m": "1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA",
+   "family": "F11",
+   "st": "outside",
+   "folder": "holdouts/1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA"
+  },
+  {
+   "m": "1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA",
+   "family": "F01",
+   "st": "outside",
+   "folder": "holdouts/1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA"
+  }
+ ],
  "machine": {
   "1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA": "R01",
   "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE": "F02",
@@ -7054,12 +8503,10 @@
   "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE": "F10",
   "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD": "F02",
   "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---": "R15",
-  "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---": "R15",
   "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB": "F10",
   "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA": "F11",
   "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---": "R15",
   "1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD": "F02",
-  "1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF": "F07",
   "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA": "F08",
   "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA": "F08",
   "1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC": "F01",
@@ -7078,7 +8525,6 @@
   "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF": "F09",
   "1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF": "F06",
   "1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA": "F11",
-  "1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF": "F11",
   "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA": "R15",
   "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA": "R15",
   "1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---": "R01",
@@ -7121,10 +8567,8 @@
   "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---": "R03",
   "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---": "R02",
   "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE": "R15",
-  "1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE": "F06",
   "1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD": "F10",
   "1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB": "F10",
-  "1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA": "F08",
   "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD": "F11",
   "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---": "R03",
   "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---": "R03",
@@ -7144,14 +8588,11 @@
   "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---": "R12",
   "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB": "F02",
   "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA": "F01",
-  "1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA": "F08",
   "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA": "F01",
   "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---": "F01",
   "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---": "F01",
   "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA": "R15",
-  "1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---": "R15",
   "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE": "R15",
-  "1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE": "F11",
   "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF": "F10",
   "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB": "F06",
   "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC": "F02",
@@ -7167,7 +8608,6 @@
   "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA": "F10",
   "1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---": "R15",
   "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF": "F02",
-  "1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB": "R02",
   "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---": "F11",
   "1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC": "F07",
   "1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---": "F06",
@@ -7189,7 +8629,6 @@
   "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---": "R12",
   "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---": "R12",
   "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---": "R15",
-  "1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC": "F08",
   "1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD": "F01",
   "1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---": "R03",
   "1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---": "F08",
@@ -7203,7 +8642,6 @@
   "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD": "F06",
   "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF": "F11",
   "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB": "F07",
-  "1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE": "F01",
   "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---": "R15",
   "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA": "R04",
   "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD": "F10",
@@ -7221,18 +8659,14 @@
   "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC": "F09",
   "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---": "R15",
   "1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---": "R15",
-  "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---": "F08",
-  "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---": "R15",
   "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB": "F11",
   "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE": "F11",
   "1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA": "F08",
-  "1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD": "F11",
   "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB": "F11",
   "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB": "F08",
   "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---": "R13",
   "1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC": "R15",
   "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---": "R02",
-  "1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC": "F07",
   "1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC": "F08",
   "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE": "F08",
   "1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA": "F10",
@@ -7253,7 +8687,6 @@
   "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---": "R03",
   "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---": "R03",
   "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---": "R03",
-  "1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF": "F08",
   "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD": "F01",
   "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---": "R01",
   "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---": "R01",
@@ -7273,16 +8706,14 @@
   "1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---": "F02",
   "1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD": "R15",
   "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA": "R15",
-  "1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC": "F09",
   "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF": "F08",
   "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF": "F06",
   "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF": "F11",
   "1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA": "R15",
-  "1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---": "F09",
   "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---": "R03",
   "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---": "R03",
   "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---": "R03",
-  "1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC": "F08",
+  "1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC": "R15",
   "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD": "F09",
   "1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA": "F02",
   "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---": "F02",
@@ -7300,16 +8731,13 @@
   "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---": "F01",
   "1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE": "F10",
   "1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---": "R15",
-  "1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---": "F08",
   "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---": "F06",
   "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---": "F06",
   "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB": "R15",
   "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA": "R04",
   "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---": "R02",
   "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---": "R02",
-  "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---": "R15",
   "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---": "F07",
-  "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF": "R15",
   "1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF": "R05",
   "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC": "F11",
   "1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD": "R15",
@@ -7319,7 +8747,6 @@
   "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC": "F07",
   "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA": "R15",
   "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA": "R15",
-  "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA": "R15",
   "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---": "F06",
   "1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD": "F01",
   "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA": "F01",
@@ -7359,7 +8786,6 @@
   "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC": "F09",
   "1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD": "R15",
   "1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---": "R15",
-  "1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF": "F02",
   "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC": "F06",
   "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB": "R07",
   "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD": "F01",
@@ -7373,10 +8799,8 @@
   "1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB": "F10",
   "1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB": "F01",
   "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA": "R15",
-  "1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC": "R15",
   "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD": "F08",
   "1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE": "R15",
-  "1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF": "F02",
   "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA": "R15",
   "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB": "F11",
   "1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA": "F01",
@@ -7388,9 +8812,7 @@
   "1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB": "F01",
   "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---": "F03",
   "1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---": "R11",
-  "1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB": "R02",
   "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA": "F07",
-  "1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB": "F08",
   "1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB": "R08",
   "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD": "R15",
   "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---": "F03",
@@ -7413,10 +8835,8 @@
   "1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---": "R15",
   "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE": "R07",
   "1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA": "F03",
-  "1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF": "F02",
   "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE": "R04",
   "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE": "R15",
-  "1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---": "F11",
   "1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD": "R04",
   "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA": "R15",
   "1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD": "R15",
@@ -7432,7 +8852,7 @@
   "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC": "R15",
   "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD": "F08",
   "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA": "R15",
-  "1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE": "F07",
+  "1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE": "R15",
   "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC": "R15",
   "1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA": "F11",
   "1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA": "F11",
@@ -7493,10 +8913,8 @@
   "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE": "R15",
   "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD": "R04",
   "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---": "R04",
-  "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC": "F08",
+  "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC": "R15",
   "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA": "R15",
-  "1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF": "R15",
-  "1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA": "F11",
   "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---": "R02",
   "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA": "R15",
   "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC": "F01",
@@ -7516,8 +8934,7 @@
   "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": "F03",
   "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---": "R02",
   "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---": "R11",
-  "1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA": "F01",
-  "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC": "F07",
+  "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC": "R15",
   "1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD": "F10",
   "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD": "R15",
   "1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE": "R15",

@@ -4,13 +4,16 @@
 // run goes on and the furthest stage reached is counted: frozen 2 0, frozen 1 0, frozen 0 0 (checked at emissions),
 // or a halt.  usage: ./stage_scan K G1 G [steplimit part nparts]   (env GR=g1max,g2max,... overrides G1, G)
 //   gcc -O2 -o stage_scan stage_scan.c && TGT=1 ./stage_scan 3 24 20
+// More env (README, "Why the 3/2 map is Collatz-hard"): RND=n draws n random rows per part instead of all of them
+// (gaps uniform in 1..GR[i], forms random); BASE=b1,...,bK centres gap i on b_i (range GR[i]); WF=1551.. fixes the
+// forms; P3=1 prints every row that reaches a frozen 0 0.  E.g. GR=32,32,32,32 RND=25000 ./stage_scan 4 1 1 400000000 0 4
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 static const int W[6][2]={{1,0},{1,-1},{0,0},{1,1},{1,0},{1,1}};
 static const int Mv[6][2]={{1,1},{-1,0},{1,-1},{-1,-1},{1,-1},{1,1}};
 static const int Nx[6][2]={{1,4},{2,-1},{0,3},{2,3},{5,0},{2,4}};
-#define N (1<<15)
+#define N (1<<17)
 #define OFF 2000
 static unsigned char t[N];
 static int put(int q,int k){ for(int i=0;i<k;i++) t[q++]=1; t[q++]=0; return q; }
@@ -33,15 +36,16 @@ static int build(int F,int last){ memset(t,0,N); int q=OFF; q=put(q,4); q=put(q,
   if(F>=0){ q=putD(q,F); for(int j=0;j<NT;j++){ if(TT[j]<0) q=putD(q,-TT[j]); else q=put(q,TT[j]); } } putD(q,1200); return base; }
 int main(int argc,char**argv){
   K=atoi(argv[1]); { char*e=getenv("TGT"); if(e){ NT=0; char*p=e; while(*p){ TT[NT++]=strtol(p,&p,10); if(*p==',')p++; } } else { TT[0]=1; NT=1; } } int G1=atoi(argv[2]),G=atoi(argv[3]); long lim=argc>4?atol(argv[4]):30000000;
-  int GR[8]; for(int i=0;i<K;i++) GR[i]=(i==0?G1:G); { char*e=getenv("GR"); if(e){ char*p=e; for(int i=0;i<K;i++){ GR[i]=strtol(p,&p,10); if(*p==',')p++; } } }
-  long rows=0,placed=0,halts=0; long tot=1; for(int i=0;i<K;i++) tot*= GR[i]*2;
+  int GR[8]; int BS[8]={0}; { char*e=getenv("BASE"); if(e){ char*p=e; for(int i=0;i<K;i++){ BS[i]=strtol(p,&p,10); if(*p==',')p++; } } } for(int i=0;i<K;i++) GR[i]=(i==0?G1:G); { char*e=getenv("GR"); if(e){ char*p=e; for(int i=0;i<K;i++){ GR[i]=strtol(p,&p,10); if(*p==',')p++; } } }
+  long rows=0,placed=0,halts=0; long tot=1; for(int i=0;i<K;i++) tot*= GR[i]*(getenv("WF")?1:2);
   int part=argc>6?atoi(argv[5]):0, nparts=argc>6?atoi(argv[6]):1;
-  for(long idx=part;idx<tot;idx+=nparts){ long r=idx; for(int i=0;i<K;i++){ int m=GR[i]; g[i]=1+r%m; r/=m; w[i]=(r%2)?5:1; r/=2; }
+  long NS=getenv("RND")?atol(getenv("RND")):0; unsigned long long rs=1234567+part*7919; if(NS) tot=NS*nparts;
+  for(long idx=part;idx<tot;idx+=nparts){ long r=idx; if(NS){ rs^=rs<<13; rs^=rs>>7; rs^=rs<<17; r=(long)(rs>>2); } for(int i=0;i<K;i++){ int m=GR[i]; g[i]=(BS[i]?BS[i]-m/2:1)+r%m; if(g[i]<1){g[i]=1;} r/=m; if(getenv("WF")){ w[i]=(getenv("WF")[i]=='5')?5:1; } else { w[i]=(r%2)?5:1; r/=2; } }
     if(getenv("ROW")){ if(idx) break; char*p=getenv("ROW"); for(int i=0;i<K;i++){ g[i]=strtol(p,&p,10); p++; w[i]=strtol(p,&p,10); if(*p==',')p++; } }
     rows++; int base=build(-1,0); int blk; long S=run(0,lim,&blk); if(S<0) continue; // S = end cell (0) of stopped runner
     long F0=(S+OFF-base)/4; if(getenv("DBG")) fprintf(stderr,"S=%ld F0=%ld\n",S,F0);
     for(long F=F0-2;F<=F0+2;F++){ if(F<0) continue; build(F,1); long E=run(0,lim,&blk); if(getenv("DBG")) fprintf(stderr,"F=%ld E=%ld blk=%d\n",F,E,blk); if(E<0||blk!=0) continue;
-      placed++; build(F,1); TG=E+OFF; stage=0; long h=run(1,lim,&blk); TG=-1; stc[stage]++;
+      placed++; build(F,1); TG=E+OFF; stage=0; long h=run(1,lim,&blk); TG=-1; stc[stage]++; if(stage>=3&&getenv("P3")){ fprintf(stdout,"S3"); for(int i=0;i<K;i++) fprintf(stdout," %d:%d",g[i],w[i]); fprintf(stdout," F=%ld\n",F);}
       if(h==1){ halts++; printf("HALT"); for(int i=0;i<K;i++) printf(" %d:%d",g[i],w[i]); printf(" F=%ld\n",F); fflush(stdout);} } }
   fprintf(stderr,"stages(none,frozen 2 0,frozen 1 0,frozen 0 0) %ld %ld %ld %ld\n",stc[0],stc[1],stc[2],stc[3]); fprintf(stderr,"rows %ld placed %ld halts %ld\n",rows,placed,halts);
 }

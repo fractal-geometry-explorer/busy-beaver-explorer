@@ -69,7 +69,7 @@
    ],
    "label": "T63 group (one_question)",
    "how": "One table from four starts: the tapes differ only by periods 1010 at the left end, which the head crosses unchanged in C or D.",
-   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps.",
+   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps. Parked 2026-12-09: reduced to \"x1 and x2 never run out together\" (README of 1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---, section Good40600), a coincidence question of the same kind as halting.",
    "rests": "Lean kernel (Lockstep.lean)",
    "date": "2026-11-16",
    "src": "holdouts/1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---/README.md"
@@ -82,7 +82,7 @@
    ],
    "label": "T63 group (one_question)",
    "how": "One table from four starts: the tapes differ only by periods 1010 at the left end, which the head crosses unchanged in C or D.",
-   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps.",
+   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps. Parked 2026-12-09: reduced to \"x1 and x2 never run out together\" (README of 1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---, section Good40600), a coincidence question of the same kind as halting.",
    "rests": "Lean kernel (Lockstep.lean)",
    "date": "2026-11-16",
    "src": "holdouts/1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---/README.md"
@@ -95,7 +95,7 @@
    ],
    "label": "T63 group (one_question)",
    "how": "One table from four starts: the tapes differ only by periods 1010 at the left end, which the head crosses unchanged in C or D.",
-   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps.",
+   "condition": "Good40600: in the run of 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- the head never reads a 1 in state B or C with only 0s to its right (the first run never gets shorter than 4 cells). Checked to 10^14 steps. Parked 2026-12-09: reduced to \"x1 and x2 never run out together\" (README of 1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---, section Good40600), a coincidence question of the same kind as halting.",
    "rests": "Lean kernel (Lockstep.lean)",
    "date": "2026-11-16",
    "src": "holdouts/1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---/README.md"
@@ -238,7 +238,7 @@
    ],
    "label": "F05 start twin",
    "how": "One frame-A table started in A and in C; the start-C tape is the start-A tape with the word (10)^16 inside the first block, crossed unchanged twice a round.",
-   "condition": "RoundGood: the start-A run's first block never runs out during a round (at least 6 at all 505 left-end events checked, 278 F-events).",
+   "condition": "RoundGood: the start-A run's first block never runs out during a round. Block lists agree to 10^600; start-A first block 6 with no block-2 run-out from event 14 to 10^1000; a run-out with b2 mod 18 in {8, 12, 14} would part the pair.",
    "rests": "Lean kernel (StartTwin.lean, halt_together)",
    "date": "2026-11-18",
    "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
@@ -270,16 +270,15 @@
    "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
   },
   {
-   "kind": "conditional",
+   "kind": "parted",
    "machines": [
     "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
     "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---"
    ],
-   "label": "F05 start twin",
-   "how": "One frame-A table started in A and in C; the start-C tape is the start-A tape with the word (10)^16 inside the first block, crossed unchanged twice a round.",
-   "condition": "RoundGood: the start-A run's first block never runs out during a round (at least 6 at all 577 left-end events checked, 192 F-events).",
-   "rests": "Lean kernel (StartTwin.lean, halt_together)",
-   "date": "2026-11-18",
+   "label": "F05 A/C pair (parts)",
+   "how": "Start twins for 983 left-end events, then the start-A run's first block (4) runs out when block 2 runs out with b2 = 8 (start-A step about 2.3e335): [4, 8, 223624, ...] -> [223588, ...] vs start C [20, 8, 223624, ...] -> [16, 223572, ...]. RoundGood is false; halt_together stays true but its condition fails.",
+   "rests": "computation",
+   "date": "2026-12-06",
    "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"
   },
   {
@@ -316,7 +315,7 @@
    ],
    "label": "F05 start twin",
    "how": "One frame-A table started in A and in C; the start-C tape is the start-A tape with the word (10)^16 inside the first block, crossed unchanged twice a round.",
-   "condition": "RoundGood: the start-A run's first block never runs out during a round (at least 6 at all 58 (to 10^22 steps, `hybrid2.py`) left-end events checked, 21 F-events).",
+   "condition": "RoundGood: the start-A run's first block never runs out during a round. Block lists agree at every left-end event to 10^545, 1,490 events (exact list map with loop acceleration, py/accel.py); first block 6 from event 238, where a block-2 run-out with b2 mod 18 in {8, 14} would part the pair.",
    "rests": "Lean kernel (StartTwin.lean, halt_together)",
    "date": "2026-11-18",
    "src": "holdouts/EQUIVALENCES.md#f05-start-twins-one-table-two-starts-18-november-2026"

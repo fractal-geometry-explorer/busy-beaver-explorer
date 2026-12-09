@@ -10,23 +10,23 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is a few long blocks of 1s separated by single 0s, followed by an alternating tail <code>(10)^k</code> that grows by one copy now and then. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 9 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps.",
   "Lean proves that this machine halts from blank tape if and only if <a href=\"../1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html\"><code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code></a> does (<code>F10.halts_iff</code>): both reduce to the same map on lists of block lengths, so the two holdouts are one open question, and halting of both is reduced in Lean to a question about that map."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "9 December 2026",
   "log10_p_ever": 0,
-  "p_ever": "about 1 (about 0.05 expected hits per doubling of the record count, not converging)",
-  "p_hunt": "about 0.3 for 100 times more records of the list map (6 to 7 doublings); the record count reached by the 10^15-step macro run is not known",
+  "p_ever": "about 1 in the model, but only through a sum that diverges like log log of the record count (expected hits per doubling of records = 1.0/(n + 3) at 2^n records)",
+  "p_hunt": "about 0.20 for the run now going from 2^34 to 10^13 records (about 60 core-hours); about 0.13 for 100 times more compute after that",
   "outlook": "probably-halts-reachable",
   "route": "hunt",
   "target": "power",
-  "model": "Lean (F10.halts_iff) ties halting to the shared F10 list map stopping, which needs a wall chain to start at a power of two; chain starts of size u treated as random hit with chance 1/(u ln 2), and the number of chains grows in step with their size.",
-  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
-  "basis": "new: own run of holdouts/F10-doubling/py/listmap.py (nxt) to 250,000 records, logging wall-chain starts w = m + 3 (matches the README's 18,073 maximum at 20,000 records); expected hits per half-doubling of records steady at 0.021 to 0.031 from 2^10 records on, 0.77 expected from record 256 to 250,000, none seen. The partner page's remark that the expectation converges counts chains, not their growth in number. Same open question as 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA.",
-  "confidence": "low"
+  "model": "Both F10 machines halt iff the common list map reaches a wall chain that starts at a power of two. Chain starts w behave like random numbers next to powers of two (near-miss counts match), so each chain counts 1/(w ln 2). Chains come at about 0.49/(log2 r + 3.3) per record: long blocks are born only at the wall (4.00 per chain) and die after about log2 of their length in records. So the expected hits per doubling fall like 1/n, fitted 0.999/(n + 3.0) for n = 18..33 (misfit under 0.4%). That is neither the 'converges' of the old README nor the steady 0.05 per doubling of the 8 December runs.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible. Hunting can add only about 1/(n + 3) expected hits per doubling.",
+  "basis": "new O(1)-per-frame engine holdouts/F10-doubling/cpp/f10hunt.cpp (agrees with listmap.py at 250,000 records): no stop frame in 2^34 = 1.7*10^10 records, 237,823,226 wall chains, none at a power of two; 0.58 expected hits from 2^18 to 2^34, 2.66 in all. See the hunt section of holdouts/F10-doubling/README.md. Longrun job 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA-F10-listmap-hunt continues to 10^13.",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -102,6 +102,12 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "trusted",
+   "title": "The common map: no stop in 1.7&middot;10<sup>10</sup> records",
+   "text": "An O(1)-per-frame C++ engine for <code>F10.nxt</code> (records equal to <code>listmap.py</code>'s at 250,000) runs the map 2<sup>34</sup> = 17,179,869,184 records from <code>rd [3, 1]</code> without a stop frame; none of its 237,823,226 wall chains starts at a power of two. The chain starts look random next to powers of two, and the expected number of hits per doubling of the record count falls like 1/n (fitted 1.0/(n + 3) at 2<sup>n</sup> records), so the model sum diverges only like log log: about 0.2 more expected hits by 10<sup>13</sup> records.",
+   "where": "<code>holdouts/F10-doubling/cpp/f10hunt.cpp</code>, <code>holdouts/F10-doubling/py/hunt_stats.py</code>, hunt section of <code>holdouts/F10-doubling/README.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. <b>Next step (5 December 2026).</b> Lean proves it halts exactly when 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA does (<code>F10.halts_iff</code>), so all further work is on the common map on block lists and is tracked on that page; the explainer for the pair (#824) shows the map. The concrete step there is to look for a congruence on the wall chain starts that no power of two satisfies.",
@@ -124,6 +130,11 @@
     "level": "kernel",
     "value": "halts &#8660; partner halts",
     "text": "Proved in Lean (<code>F10.halts_iff</code>): halts from blank tape exactly when <code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code> does; both run one map on lists of blocks (the four layers below)."
+   },
+   {
+    "level": "trusted",
+    "value": "1.7&middot;10<sup>10</sup> records",
+    "text": "The common map runs 2<sup>34</sup> records (237 million wall chains) without stopping; no wall chain starts at a power of two."
    },
    {
     "level": "trusted",

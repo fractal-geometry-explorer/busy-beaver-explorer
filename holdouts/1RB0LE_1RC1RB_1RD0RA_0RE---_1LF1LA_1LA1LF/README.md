@@ -90,6 +90,14 @@ such an `EO` turn: at list steps 18, 874, 1,645 and 5,334 the near part is exact
 whole families of states. What stays open is the same as there: that witnesses never run out later in a crossing,
 which depends on the far parts the growing phase builds (`eo_W1_fails`: the near part alone is not enough).
 
+## The slow twin follows this run (9 December 2026)
+
+[1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA](../1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/README.md) is the slow Pascal twin table started in the same state, and its folder now proves the tie
+in Lean (`lean/TwinE.lean`, `JointE.lean`, `NoBreakE.lean` there): it is a slowed copy of this run up to the first
+break (this machine in D with a 1 in one of the two cells ahead), one of the two halts iff a break comes, and this
+machine's `not_halts_of_arun` hypothesis rules out every break. So the list statement of `lean/Start.lean` settles
+both machines.
+
 ## Notes for later
 
 - The natural conjecture is "every 0 inside the tape stays single". It would prove non-halting. It is not a regular

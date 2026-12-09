@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: the far end's four shapes, and one that is a digit from halting",
+ "text": "After the collision of 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC the far end takes four shapes in 70,000 simulated arrivals. Lean now proves arrivals at three of them with any tape beyond (the far counter needs at most 4 zero words), and that the fourth, a number that only counts up behind a 1011 word, halts at its next overflow if that number is 1 mod 3. Trips keep it at 0 mod 3 and no halt has been seen; halting is still open.",
+ "rests": "Lean kernel (propext, Quot.sound)",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

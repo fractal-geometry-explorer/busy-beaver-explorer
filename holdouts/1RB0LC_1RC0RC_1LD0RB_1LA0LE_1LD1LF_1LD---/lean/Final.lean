@@ -10,7 +10,8 @@ with `native_decide`), where the visible part ends in `d1(1, 0) M` and bottom di
 WM-to-zero rule (`r_wmz`: `M` below `d1(1, 0)` becomes `I`) and the halt on `I` (`r_haltI`).
 
 The hidden part is described by any predicates `Inv` and `Post` with the closure properties of `HidHyp`; they are the
-open part of the math proof (the deep fuel).
+open part of the math proof (the deep fuel). The real run breaks the intended invariant at event 62,084
+(the hidden part restarts as a fresh counter), so this theorem is not known to lead to a proof.
 -/
 
 namespace H83065

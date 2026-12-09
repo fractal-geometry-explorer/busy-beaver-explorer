@@ -76,7 +76,10 @@ left run (block i) loses 1 each time.
 
 Open. The digit model is exact (checked against the direct run) and it ran to 2.2·10^15 steps without a halt or
 an unknown event; every edge event seen is a Lean rule for any carry chain, but no closed set of configurations
-has been found (Notes for later).
+has been found (Notes for later). Every birth and merger sets the K and drift Δ of its new neighbour pairs by a
+fixed rule (`lean/Events.lean`, 9 December), and by the merger table it can only halt at a merger after an S1 whose right
+neighbour is nearly used up: in the exact run to 1.49·10^90 steps the closest such approach (Δ = 74,718 against the
+needed 2, 6 or 10) was near 10^15 steps.
 
 - **Lean, kernel**: `lean/Sweeps.lean` (from `py/sweeps.py`, lists by `lean/Seq.lean`): `sweep_s0`, `sweep_s1`,
   `sweep_s2`, `sweep_x5`, `sweep_x6`, `merge_s_s1`, `merge_s3_s1`, `merge_s2_s1`, `overflow`, and the eight
@@ -265,6 +268,70 @@ births and mergers is the next step toward odds or a proof.
 ```sh
 python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/merger_table.py table /tmp/mt.txt     # a few minutes, 4 cores
 python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/merger_table.py drift holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/state_2.88e90.json
+```
+
+## How births and mergers set K and the drift (9 December 2026)
+
+**Rules (Lean, kernel, abstract digit model; checked on the exact digit model): every new neighbour pair gets its K
+and Δ from the old ones by a fixed formula.** K and Δ (sections above) do not change while two neighbours live, so
+they change only when a digit is born or dies. Write `w y x z v` for neighbouring digits, x the one that dies (an S1
+of run 0 taking a carry from z, which is S3 with run rz and steps to S0). Then Δ(x, z) = 4rz + 2 and K(y, x) is the
+phase of y, so one of four mergers happens; each is standard again (walls S0..S3 only) two carries at y later:
+
+| event | y before | after | new K | new Δ |
+|---|---|---|---|---|
+| birth (overflow) | | newborn `[L]S1` after the old lowest digit `[r]S0` | 3 | 4L − 16r − 6 |
+| y in S3 (K = 3) | `[a]S3` | `[a]S [0]S0` → `[a]S0`; x gone | (w,y'): K − 1; (y',z): K(x,z) | (w,y'): Δ − 4; (y',z): Δ(y,x) + Δ(x,z) − 6 |
+| y in S2 (K = 2) | `[a]S2` | X6 → `[a]S0 [0]S` → `[a]S1`, a birth at the bottom; x gone | (w,y'): K − 1; (y',z): K(x,z) + 1 | (w,y'): Δ − 4; (y',z): Δ(y,x) + Δ(x,z) + 2 |
+| y in S0 (K = 0) | `[a]S0` | X5 → `[a+1]S` → z swallows y: `[a+rz−1]S0`, w takes a carry, a birth; x, z gone | (w,y'): K + rz; (y',v): K(z,v) | (w,y'): Δ + Δ(x,z) − 2; (y',v): Δ(y,x) + Δ(z,v) − 10 |
+| y in S1 (K = 1) | `[a]S1` | U → V → z swallows y: `[a+rz−1]S0`; x, z gone (if rz ≥ 3; else halt) | (w,y'): K + rz − 1; (y',v): K(z,v) | (w,y'): Δ + Δ(x,z) − 6; (y',v): Δ(y,x) + Δ(z,v) − 14 |
+
+- `lean/Events.lean`: `birth` (with `overflow_L`: the last run is 3 mod 4 at an overflow, because last run + 3·phase
+  of the lowest digit is 0 mod 4 from a birth on), `death_s3`, `death_s2`, `death_s0`, `death_s1`, `swallow_right`.
+  The states after each event are read off the sweep theorems (`merge_s3_s1`, `merge_s_s1`, `merge_s2_s1`,
+  `sweep_x6`, `sweep_x5`) and off digit-model runs (the X5 and U/V endings have no Lean sweep theorem); the link is not
+  one Lean statement, as for `lean/Drift.lean`.
+- Checked on the exact digit model (`py/drift_events.py`, trusted): 2,000 random quiet neighbourhoods
+  `[0]S [u] w y [0]S1 [rz]S3 (S3)^m`, m = 0..3 below z, runs 20..400 (`rules 2000 7`): all 1,966 agree with the
+  table; the other 34 are one left-end case, an X5 merger whose carry to w runs off the top of the tape (w the first
+  digit and in S3), which goes on as an overflow instead. From the sample at 2·10^7 steps, 3·10^6 sweeps of the live
+  run (`live 2e7 3e6`): every change of the neighbour invariants, 13 births, 7 deaths after S3 and 1 after S2,
+  agrees.
+- **Δ is a gap between deaths.** Δ(x, z) is the number of carries z still takes after x dies (x dies first when
+  Δ > 0). When x dies, the gaps on its two sides add up, Δ(y, x) + Δ(x, z), plus a constant. K is 3 for every pair a
+  birth makes; K(w, y) changes only when y's right neighbour dies (by −1 when y is then S3 or S2, by rz when S0, by
+  rz − 1 when S1), and the pair made by a death gets K(x, z) or K(x, z) + 1. So the pairs with K = 1, the only ones
+  whose merger can halt, are all made or moved by mergers, never by births.
+
+**Deep run of the dangerous pairs (trusted, exact).** By the merger table the machine can halt only at the death of
+an x with K(y, x) = 1 and Δ(x, z) ∈ {2, 6, 10}. `py/drift_events.py danger` ran the exact macro engine
+(`macro4.py twin`, the same code as the 16 November run) from 3·10^7 steps for 1,500 s and, at every landing point,
+listed every triple y x z with K(y,x) = 1 and x dying before both neighbours (Δ(y,x) < 0 < Δ(x,z)):
+
+- To **1.49·10^90 steps** (1.2·10^45 sweeps, 3.57·10^6 landing points): 512 neighbour pairs seen (K = 0, 1, 2, 3:
+  62, 67, 136, 247) and 20 dangerous triples from 16 distinct pairs (y, x). The smallest Δ(x, z) is **74,718** (z's
+  run 18,679 at x's death), first seen near 1.6·10^14 steps; the next is 214,567,902 (near 8·10^27 steps), and every
+  other one is above 6·10^9; those first seen after 10^60 steps are above 2·10^30. All were within 15 digits of the
+  bottom.
+- The same scan over the top-part forecast of 21 November (`py/forecast.py`, P = 19, 1.09·10^6 overflow cycles after
+  2.88·10^90 steps; `drift_events.py top 19 1.09e6 1500`): 11 dangerous triples from 5 pairs, all 13 to 17 digits
+  from the top, the smallest Δ(x, z) 490,494,176,190. Some Δ(x, z) are seen several times, 4 apart: the rule
+  (w, y'): Δ − 4 at work, a death further down changing z.
+
+**What this gives.** Δ at a dangerous death is a sum of earlier gaps plus small constants, and the gaps grow with
+the run: the closest approach ever, Δ = 74,718, was passed near 10^15 steps. Heuristic odds (not a proof): if z's run
+at such a death were spread evenly up to its size, each dangerous death would halt with chance about 12/Δ. Summed
+over the pairs seen (smallest Δ of each): 1.6·10^-4 for the exact run, all but 6·10^-8 of it from the 74,718 pair
+at 10^14 to 10^15 steps, inside the exact no-halt bound; 2.7·10^-11 for the top part over 1.09·10^6 cycles. Near the
+top the gaps scale with the top runs, which grow at every left-end event. This is the picture of the base-5
+counters: a halt needs a coincidence whose chance shrinks as the run goes on. A proof would need an argument that
+the sums of gaps never land on 2, 6 or 10; the rules above are the bookkeeping such an argument would start from.
+
+```sh
+python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/drift_events.py rules 2000 7     # about 2 minutes
+python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/drift_events.py live 2e7 3e6    # about 3 minutes
+python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/drift_events.py danger 3e7 1500 # 25 minutes, 1.8 GB
+python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/drift_events.py top 19 1.09e6 1500 # about 2 minutes
 ```
 
 ## Pages

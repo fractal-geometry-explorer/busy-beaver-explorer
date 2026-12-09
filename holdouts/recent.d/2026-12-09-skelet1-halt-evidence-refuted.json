@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "refutation",
+ "title": "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---: the accelerated run that reached a halt is not evidence; the real low part restarts at event 62,084",
+ "text": "The untrimmed abstract run (every digit kept), lined up with the Lean replay of the top of the tape, satisfies busycoq TM10's fuel invariant with a factor-2 margin for events 0 to 62,083. From event 62,076 the phases become unequal (8192 and 2048 arrivals); an even value in the low part runs out as d1(u,1) at event 62,084, a deep d0(0,.) appears and the bottom restarts as a fresh small counter (deep O-Z, wall-Y). The stand-in of the accelerated run, and the hypothesis of the Lean theorem halts_of_hidHyp, assume this never happens. The machine stays open; the halt evidence of 7 December is withdrawn.",
+ "rests": "computation (exact abstract run with rules proved in Lean; C++/GMP simulator)",
+ "machines": [
+  "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---"
+ ]
+}

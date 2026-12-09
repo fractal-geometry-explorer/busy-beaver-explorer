@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 9 December 2026.",
  "verdict": [
   "<b>The question is open, and the route to a proof has changed.</b> The machine is a binary counter that gains 39 or 42 every 8 sweeps. Lean proves that a halt can only come out of a <em>B-overflow</em> transient (once every second doubling), and that the machine never halts if every such transient ends in a normal sweep again. On 7 December the transients were tabulated with the counter cut out of the tape: the digits a transient leaves are a closed form, 8&middot;&lfloor;(2<sup>w+1</sup> &minus; 7)/81&rfloor;, and the clean-up that follows fails for the first time at width 36 (around 10<sup>22</sup> steps). There a travelling digit pattern crosses the whole block and turns its far end into a small base-3 counter, and the machine never makes a normal sweep again. So the one-lemma route is closed. A model of the whole tape follows the run through this new regime to width 2,359 (beyond 10<sup>700</sup> steps) without a halt. Lean now proves that no halt happens before the flip of width 63,629,140,425 (more than 2<sup>6&middot;10<sup>10</sup></sup> steps); past that width the number the machine writes meets the far end, and what happens there is not known."
  ],
@@ -217,6 +217,13 @@
    "where": "<code>collision/</code> (<code>rowend/rle.c</code>, <code>rowend/indep3.py</code>, <code>real.py</code>, <code>epo.c</code>)"
   },
   {
+   "level": "kernel",
+   "title": "The far end with any tape behind it (after the collision)",
+   "added": true,
+   "text": "<code>lean/FarGad.lean</code>: an arriving <code>2 1</code> pattern at the far counter (all 121 blocks of up to 4 digits) needs at most 4 zero words after the block and only sends at most 5 E-sends into whatever lies beyond them; arrivals at two other far-end shapes found by simulation (a digit behind one zero word, and the words <code>0110 1101 1011</code>, which turn each E-send into four) need no zero words; and a third shape, <code>1011</code> followed by a number U that only counts up, halts at its next overflow when U &equiv; 1 (mod 3). Simulation keeps U &equiv; 0 (mod 3); a no-halt proof must show that it always does.",
+   "where": "README.md, collision/README.md (\"The far end's shapes\")"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "added": true,
@@ -233,6 +240,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/lean/check.sh      # about 12 minutes",
+  "python3 holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/py/far_gadgets.py --check",
   "gcc -O2 -o visits holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/c/visits.c && ./visits 20000000000",
   "python3 holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/py/counter.py check",
   "python3 holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/py/glue.py check",

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, but there is strong evidence that the machine halts.</b> The tape is a binary counter with two-block digits, the same as in a machine of the same class that busycoq proves never halts, which differs from this one in a single transition. The carry is proved in Lean for every digit list. Where the two machines differ, a digit with a short first block stops the carry (a wall), and a carry that is deferred onto a wall with no fuel left leaves a lone 1 inside the tape, where the machine halts. An accelerated run that replaces the huge low part of the tape by a stand-in reaches such a configuration, and exact simulation halts from it. The replacement is the one step not proved.</p>
+      <p><b>The question is open.</b> The tape is a binary counter with two-block digits, the same as in a machine of the same class that busycoq proves never halts, which differs from this one in a single transition. The carry is proved in Lean for every digit list, and Lean proves that the machine halts if the low part of the tape behaves like the stand-in of an accelerated run that reaches a halt. <b>The real run refutes that assumption</b> (9 December 2026): at accelerated event 62,084 a value in the low part runs out with the wrong parity, the low part restarts as a fresh small counter, and nothing is known about when it delivers the carries the accelerated run assumed. So the accelerated run is no longer evidence that the machine halts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -190,16 +190,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>README.md</code>, <code>py/counter.py</code></p>
       </div>
       <div class="card">
-        <h3>Evidence that it halts (accelerated run, one unproven step)</h3>
-        <p>From the exact special sweep 5000 of the run from blank tape, an accelerated run keeps the top of the tape and replaces everything from the first digit with both blocks &ge; 2<sup>30</sup> downward by one stand-in digit with blocks 2<sup>700</sup> (the outer runs a, b also kept &ge; 2<sup>700</sup>). Runs of plain carries are done in closed form. Every other special sweep is done either by derived local rules or, in an independent re-run (4.7 hours), by exact simulation of the machine. In both runs, after 4,468,397 accelerated sweeps a carry is deferred onto a wall d1(1,1) inside the tape, leaving a lone 1 inside the tape: <code>&hellip; d1(590091,736995) d1(721434,967108) 1 &hellip;</code>, and on the next sweep the exact simulation halts. The same event, with the same context, appears for thresholds 2<sup>22</sup> to 2<sup>50</sup>, stand-ins 2<sup>700</sup> to 2<sup>2000</sup>, and start sweeps 5000 and 7000; with stand-ins 2<sup>700</sup> and 2<sup>1500</sup> the whole trajectory is identical. The replacement reproduces all 14,545 changes of the top 21 items in 20,000 sweeps of the unaccelerated run. Not a proof: the replacement of the low part needs a lemma (the items above evolve the same for all large enough values below), and the halting time has not been estimated.</p>
-        <p class="where"><code>python3 py/abs/halt_evidence.py rules</code> (minutes), <code>python3 py/abs/halt_evidence.py oracle</code> (about 5 hours)</p>
+        <h3>Withdrawn evidence: the accelerated run (its replacement step fails)</h3>
+        <p>An accelerated run from sweep 5000 that replaces the low part of the tape by one stand-in digit reaches, after 4,468,397 accelerated sweeps, a configuration from which exact simulation halts. <b>This is not evidence that the machine halts:</b> on 9 December 2026 the untrimmed run (every digit kept, C++/GMP simulator), aligned event by event with the Lean replay of the top of the tape, shows that the low part stops behaving like the stand-in at event 62,084. There the visible phases become unequal (8192 and 2048 arrivals), values of one class in the low part run down every cycle, an even one runs out as <code>d1(u,1)</code>, and a deep <code>d0(0,&middot;)</code> appears 3 digits above the bottom. The deep rebuilds then reset a and b to small numbers and a fresh small counter starts at the bottom (deep O-Z, wall-Y, carry), about 8,200 digits below the visible part, which waits for its next arrival. Up to event 62,083 the low part satisfies busycoq TM10's invariant exactly, with a factor-2 margin.</p>
+        <p class="where"><code>/notes</code> of the project; <code>py/abs/halt_evidence.py</code> for the accelerated run</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Strong evidence says it halts (see above). <b>Next step (7 December 2026).</b> Prove the replacement lemma: if every digit from some point down has both blocks above a bound, the items above evolve the same for every choice of those values, as long as the low part overflows only through its top digit. With it, the accelerated run becomes a halting proof, to be checked by a verified simulator or per-step certificates.</p>
+        <p>Not known. The accelerated run that reached a halt assumed the low part of the tape behaves like a stand-in; the real run breaks that at accelerated event 62,084, where the low part restarts as a fresh small counter. <b>Next step (9 December 2026).</b> Follow that fresh counter: it may halt, run forever, or eventually deliver the carries the top of the tape waits for, which is the original question one level down.</p>
       </div>
     </div>
   </section>

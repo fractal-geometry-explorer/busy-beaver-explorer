@@ -47,3 +47,42 @@ def lparse_tokens(tape,lo,e,st0=0):
     while reach[i][st] is not None:
         pi,pst,tk=reach[i][st]; toks.append(tk); i,st=pi,pst
     return n-best, toks[::-1]
+
+
+# WF grammar of Chain.lean (state = protocol the next region answers), optionally with extra words
+WFG = {0: [('d0', ('1000', '1010'), 0), ('M', ('0110',), 1)],
+       1: [('d1', ('0100', '0101'), 1), ('X1', ('1',), 2)],
+       2: [('d2', ('0001', '0101'), 2), ('X2', ('101',), 2), ('P', ('1101',), 0)]}
+
+
+def wf_tokens(tape, lo, e, st0=0, extra=()):
+    """longest WF parse of cells lo..e read right to left; extra: (state, name, word, next) items.
+    Returns (cells left over, tokens nearest first)."""
+    G = {k: list(v) for k, v in WFG.items()}
+    for st, name, w, nx in extra:
+        G[st].append((name, (w,), nx))
+    n = e - lo + 1
+    reach = [dict() for _ in range(n + 9)]
+    reach[0][st0] = None
+    best = 0
+    for i in range(n + 1):
+        if not reach[i]:
+            continue
+        best = i
+        for st in list(reach[i]):
+            for name, ws, nx in G[st]:
+                for w in ws:
+                    L = len(w)
+                    if i + L > n:
+                        continue
+                    if all(tape.get(e - i - L + 1 + k, 0) == int(w[k]) for k in range(L)):
+                        if nx not in reach[i + L]:
+                            reach[i + L][nx] = (i, st, name + ':' + w)
+    i = best
+    st = next(iter(reach[i]))
+    toks = []
+    while reach[i][st] is not None:
+        pi, pst, tk = reach[i][st]
+        toks.append(tk)
+        i, st = pi, pst
+    return n - best, toks[::-1]

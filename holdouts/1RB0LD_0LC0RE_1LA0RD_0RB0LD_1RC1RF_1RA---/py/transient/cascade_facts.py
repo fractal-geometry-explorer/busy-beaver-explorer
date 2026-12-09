@@ -21,7 +21,8 @@ import ChainRules
 
 Every call the head makes into a single region of the chain, from an overflow until it is back at the engine, in
 the 90 overflows of the run to 5.41e279 whose start tape parses as a chain from the engine (py/transient/harvest.py),
-is one of these %d facts: the region's cells, the entry state, the calls on its left with their answers (as
+in 450 copies of them with every run of digits given a random length (py/transient/mutate.py), and in 600 random
+all-ones chains shaped like the run's (py/transient/synth_unit.py), is one of these %d facts: the region's cells, the entry state, the calls on its left with their answers (as
 hypotheses, for any tape there), the exit state and the region's cells afterwards. Kernel only.
 -/
 

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "How new digits set the drift of the base-4 wall counter",
+ "text": "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---: every birth and every merger gives its new neighbour pairs a K and a drift computed from the old ones by a fixed rule (births K = 3; when a digit dies the gaps on its two sides add up), proved in Lean for the abstract digit model and checked on the exact digit model. A halt needs a death after an S1 with drift 2, 6 or 10; following every such dangerous pair through an exact run to 1.49e90 steps, the closest approach was a drift of 74,718, near 10^15 steps, and the gaps grow with the run.",
+ "rests": "event rules in Lean (kernel, abstract digit model); checks and the deep scan on the exact digit model (trusted); odds heuristic",
+ "machines": [
+  "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---"
+ ]
+}

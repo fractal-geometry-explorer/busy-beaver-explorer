@@ -238,7 +238,16 @@ local run takes to PS(2k + 3, [2j + 6, 1, 1, 1, 1]). The tail stays at most 41 c
 ## For later
 
 - Remove the condition of `halts_iff`: prove that the local run of every tail ends (a bound on the sub-phases inside
-  the tail), or at least for every tail the orbit can reach.
+  the tail), or at least for every tail the orbit can reach. What is known (9 December 2026): every tail of up to
+  10 blocks of 0..3 ends, within 331 steps; an exit never writes more than 2 cells past the last 1 of the tail; and
+  the steps grow linearly with the tail (about 6 to 14 per cell on long tails of blocks 1 and 2, 14,071 steps for
+  1,000 blocks), so `FUEL` = 10^6 only fails on tails of tens of thousands of cells and a proof needs a fuel that
+  grows with the tail. On the way back the run is a transducer that takes one token `0 1` or `0 1 1` per event at its
+  left front and runs sub-phases (rounds, pops, merges) on the cells to its right; a sub-phase ending with two ones
+  left over starts a nested local run on a tail at least 9 cells shorter. A proof would be an induction on the
+  length of the tail with one parametric rule per event; the number of crossings per event is not bounded, so a
+  crossing-sequence argument does not apply directly. Notes and scripts: project files,
+  `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/localrun-termination/`.
 - Bound how long a run of residues the halting tails need from any reachable tail, and test those residue patterns
   along the orbit with arithmetic modulo 3^k instead of the full numbers.
 

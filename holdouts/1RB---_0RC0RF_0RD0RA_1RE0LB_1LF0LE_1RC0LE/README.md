@@ -67,7 +67,7 @@ real runs to 2·10^7 steps lands in it.
 **Coq version (9 December 2026).** The same theorem is proved for busycoq in `coq/Eqv_F11Shield.v`
 (`F11Shield.eqv : halts tm c0 <-> halts tm' c0`; closed under the global context, about 3 s with Coq 8.20.1,
 coqchk OK). It is on the fork branch `claude/project-thread-o3atyc` of fractal-geometry-explorer/busycoq
-(fork PR 7); an upstream PR is drafted, not yet opened. Check: `sh coq/build.sh /path/to/busycoq` in the
+(fork PR 7); submitted upstream as ccz181078/busycoq#142 (9 Dec 2026, open). Check: `sh coq/build.sh /path/to/busycoq` in the
 first machine's folder.
 
 ## First look

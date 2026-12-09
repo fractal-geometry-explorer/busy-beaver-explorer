@@ -127,7 +127,15 @@ class Gen:
             self.emit(ind, "obtain ⟨%s, %s⟩ := %s (%s)" % (n, c, callh, rterm))
             self.tree(ind, Lnew, [], rk2, snew, rest, acc + [c], goal, stop)
 
-        if pk == 'Q0':
+        if pk == 'Q0d':
+            # the plain "add one" of ReType.lean's Q0d: a D-call that changes nothing and returns B, a C-call returning D
+            if ph == 0 and ns == 'D':
+                ret('%s.1' % hyp, La, 'B', [[pk, hyp, La, Lb, 1]] + inst[1:])
+            elif ph in (0, 1) and ns == 'C':
+                ret('%s.2' % hyp, Lb, 'D', inst[1:])
+            else:
+                raise SimError('Q0d phase %d call %s' % (ph, ns))
+        elif pk == 'Q0':
             if ph == 0 and ns == 'D':
                 ret('%s.1' % hyp, La, 'B', [[pk, hyp, La, Lb, 1]] + inst[1:])
             elif ph in (0, 1) and ns == 'C':

@@ -143,6 +143,8 @@ python3 levelsim.py 1e300 600
 python3 perturb.py res 1e9 30 80
 python3 ../rules.py > ../../lean/Rules.lean     # regenerate the Lean rules (symtm)
 python3 ../many.py > ../../lean/ManyRules.lean  # the same rules with any number of active defects
+python3 classify.py 1e300 1500 ../../data/round_patterns.json  # round patterns of the run (25 min)
+python3 ../roundlib.py ../../data/round_patterns.json > ../../lean/RoundLib.lean
 ```
 
 **Any number of defects (9 December 2026).** The rules above are stated with one active D; the real tape has
@@ -164,6 +166,18 @@ in 9 rounds (`passage_many`). The births have a right end of their own (the rese
 the end; the round is two sweeps), done in pieces by `py/many_pieces.py`:
 `L t^(a+1) 0 t^b D … t^(z+4) D` → `L t^a 0 t^(b+5) D … t^(z+4) 0 t^2`. All kernel-checked (axioms `propext`,
 `Quot.sound`), about 10 s.
+
+**Every round of the run (9 December 2026).** `py/levels/classify.py` runs the exact accelerated simulator
+(`levelsim.py`) for 25 minutes (6,856,900 rounds, 1.22x10^14 steps; it stops at 6,459 snapshots) and sorts the round
+starting at each of those snapshots into a symbolic pattern: the part of the wall the head reads, the active defects
+as a list, and the right end, with every run of t replaced by a variable plus the smallest offset for which the round
+still goes through. 41 patterns cover all of them (`data/round_patterns.json`): drifts, the generator, passages, the
+merges that actually occur (a marker reaching the generator, a fast marker, a marker reaching a frozen passage), births
+and the end of the reservoir. `py/roundlib.py` proves each one in Lean for every value of its variables, every list
+of active defects and every tape further left (`round_0` … `round_40`, `lean/RoundLib.lean`, kernel-checked, about
+13 s). That every snapshot of the run fits one of them is checked by the simulator only. What is still missing is the
+other direction: a set of tape templates, closed under these rounds, that contains the start; a first attempt with
+exact small runs and an abstract frozen part does not close, because it lets births happen too close together.
 
 **Next.** (1) The merges as rules: list the frozen wall forms (every wall form, frozen at a birth) and prove what an
 arriving marker does with each (a marker reaching the generator, a fast marker reaching the generator, a marker

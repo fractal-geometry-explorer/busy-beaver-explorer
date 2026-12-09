@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "Nested counter: every round of a 1.2·10^14-step run proved in Lean",
+ "text": "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---: the rounds of an exact accelerated run to 1.22·10^14 steps fall into 41 symbolic patterns (wall window, any list of active defects, right end), including the merges that occur. Each pattern is proved in Lean for every value of its variables. What is left for a decision is a set of tape templates closed under these rounds.",
+ "rests": "lean/RoundLib.lean (kernel); coverage of the run by the simulator",
+ "machines": [
+  "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---"
+ ]
+}
