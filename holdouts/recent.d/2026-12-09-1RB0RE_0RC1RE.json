@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC decoded: a binary counter of domain walls",
+ "text": "At each visit to the left end the tape of 1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC is 0 1 (10)^a0 s1 (10)^a1 ... with one-cell domain walls s_i (00 = digit 1, 11 = digit 0); a visit is a binary increment that shrinks by one the gap behind the digit going 0 to 1. Lean proves the counting and annihilation visits for every list of walls (6S+16 steps). Rare events (000 pairs, overflow, a second return phase that adds a low digit) complete an exact word model, checked at all 23,920 visits to 3e8 steps and run to 6.27e1199 steps. A halt needs three 00 walls in a row, i.e. a gap of exactly 1 when a 000 pair forms; heuristic chance ~1e-4.",
+ "rests": "Lean kernel (lean/Macro.lean: visit, visit_annihilate); c/wsim.c and py/accel.py (trusted); odds heuristic",
+ "machines": [
+  "1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC"
+ ]
+}

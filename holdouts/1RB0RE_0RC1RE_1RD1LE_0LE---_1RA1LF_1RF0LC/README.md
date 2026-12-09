@@ -1,6 +1,8 @@
 # 1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC
 
-bbchallenge id 18046. Domains of the pairs 01 and 10 separated by about a dozen domain walls (00 or 11); sweeps flip the phase of every domain and move the walls, so the domains grow while the number of walls stays near 13; the domain lengths look irregular.
+bbchallenge id 18046. Decoded (9 December 2026): a binary counter whose digits are domain walls (00 = 1, 11 = 0) in the 10
+background. Each visit to the left end is one increment; the gap behind a digit shrinks by one each time it goes from 0 to 1, so
+walls drift together and annihilate or form 000 pairs that add a new low digit. It halts only if three 00 walls meet with no gaps.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -19,24 +21,105 @@ The tape is `0101...` broken by about a dozen walls (`00` or `11`). Step 83,090,
 
 E and A flip whole domains (`lean/Rules.lean`, kernel): `E> (01)^n -> (10)^n E>`, `A> (10)^n -> (01)^n A>`. The
 walls move a little each sweep. Their number stays at 12 to 14 (every 300th sample, steps 2.45e8 to 3e8, 41k to 48k
-cells) while the domains grow (heuristic). Domain lengths look irregular.
+cells) while the domains grow. The decode below explains both: the walls are the digits of a binary counter, so
+their number grows only like the logarithm of the time, and the domain lengths are the counter's gaps.
+
+## Decode (9 December 2026): a binary counter of domain walls
+
+**Representation.** Call a *visit* the moment F stands on the 0 at the left end of the tape. At every visit the
+tape is the word
+
+    F> 0 1 (10)^a0 s1 (10)^a1 s2 (10)^a2 ... sn (10)^an 0^inf
+
+where each `s_i` is one extra cell in the `10` background: `s_i = 0` makes a wall `00`, `s_i = 1` a wall `11`.
+Read a wall `0` as the bit 1 and a wall `1` as the bit 0, least significant bit on the left. A visit is one
+increment of this binary number. The head runs right in E/A across the leading walls `0` and turns at the first
+wall `1`; on the way back (E/F/C) it rewrites everything it crossed. The gaps `a_i` are the domain lengths.
+
+**Macro rules of one visit** (exact; the first two proved in Lean, all checked against the machine):
+
+| what the right sweep meets | what the visit does | steps |
+|---|---|---|
+| walls `0` with gaps >= 1, then a wall `1` with gap `c+1` | passed walls become `1`, the wall `1` becomes `0`, its gap becomes `c`; `a0 += 2` | `6 S + 16` |
+| a wall `0` directly followed by a wall `1` (`[0] 0 [1]`) | both walls vanish, the gaps on their two sides add up; `a0 += 2` | `6 S + 16` |
+| two walls `0` with no gap (`[0] 0 [0]`, cells `000`), returned over normally | `a [0] 0 [0] b -> (a-1) [1] 2 [0] b`; the return switches to *D-mode* | `+19` |
+| the same pair returned over in D-mode | `a [0] 0 [0] b -> (a+b)`; the return switches back to normal | `+3` |
+| the end of the tape (every wall is `0`: overflow) | a new wall `1` at the far end, `an -> an [1] 1`; return in D-mode | `+7` |
+| D-mode reaching the left end | a new least significant bit: `a0 -> 0 [0] (a0+1)` instead of `a0 + 2` | |
+
+`S` is the sum of the gaps in front of the wall where the head turns (`a0` included). In D-mode the left sweep
+reads the tape in the other phase: `E> 1` with `1 0` on its left goes through `C0` and `D0` (`el_dpair`, Lean).
+
+**What it does in plain words.** A binary counter whose digits are domain walls. Each time a digit goes from 0
+to 1 the gap behind it shrinks by one, so neighbouring walls drift together (the lower digit twice as fast) and
+then either annihilate (`[0] 0 [1]`) or form a `000` pair, which on the next carry turns into a gap-2 pair and
+sends a D-mode return that adds a new least significant digit at the left end. Overflow adds a digit at the right
+end. So the number of walls grows like the logarithm of the time (10 walls at 10^4 visits, 29 at 10^10, 493 at
+10^150) and the domains grow linearly in the number of visits; the step count grows like the square of the number
+of visits (`t ~ 0.67 v^2`).
+
+**Where a halt can come from.** The only halting transition is D1, and D is entered only from C on a 0 (C from
+B on a 0 moving right, or from F moving left, in which case D reads the 0 F just wrote). So the machine halts
+exactly when the right sweep meets `A> 0 0 0 1`, i.e. four 0s in a row followed by a 1, with E on the first:
+three walls `0` with no gaps, `[0] 0 [0] 0 [0]`. In the word dynamics this needs a precursor `[1] 1 [0] 0 [0]`:
+a `000` pair forms (a wall `1` with gap 1 in front of a wall `0` turns) at a moment when the gap in front of it
+is exactly 1. When the pair at walls `j, j+1` forms, the gap `a_(j-1)` in front of it has to be 1.
+
+**Long run.** `c/wsim.c` (the word rules) reproduces the direct simulation at every one of the 23,920 visits up to
+3*10^8 steps (word and step count). `py/accel.py` jumps over pure counting stretches in closed form (bigints) and
+agrees with `wsim` at 10^3, 10^6, 10^8 and 10^10 visits (6.68*10^19 steps). It ran to 10^150 visits, 5.57*10^299
+steps, and on to 10^600 visits, 6.27*10^1199 steps (25 minutes): no precursor, no pattern outside the rule table. About 16,500 `000` pairs formed by 10^600 visits (about 27 per
+decade of visits);
+the smallest gap in front of one (beyond the first wall) was 17, at visit 337.
+
+**Odds.** Per `000` pair the chance of a halt is the chance that the gap in front is exactly 1. For young walls
+that gap is of the order of the visit count; the near misses come from old walls at the far end of the counter,
+whose gaps were frozen early (29,573 at visit 10^37, 786,881 at 2.7*10^31; the smallest values of
+`a_(k-1) - 2 a_k` at the top at 10^150 visits are 466,977 and 698,914). Summing 2/gap over the pairs formed after
+10^10 visits gives 7*10^-5. Heuristic `p_ever ~ 10^-4`; the run already covers everything a halt hunt could reach.
+
+## Lean
+
+`lean/Macro.lean` (kernel only, no `native_decide`):
+
+- `visit`: for every `a0`, list of gaps `m_i + 1`, `c` and rest `R`,
+  `F> 0 1 (10)^a0 [0] (10)^(m1+1) ... [0] (10)^(mk+1) [1] (10)^(c+1) R` reaches
+  `F> 0 1 (10)^(a0+2) [1] (10)^(m1+1) ... [1] (10)^(mk+1) [0] (10)^c R` in `6 (a0 + sum (m_i+1)) + 16` steps
+  (two blank cells on the left are used up).
+- `visit_annihilate`: the same with `[0] [1] (10)^(c+1)` at the turn: both walls vanish, gaps merge.
+- built from `round` (induction over the list of walls passed), `Turn`, `turn_one`, `turn_annihilate`, `pass`,
+  `el_pair` (`cross_l`), `el_ones`, with `e_cross` of `lean/Rules.lean`; `el_dpair` is the left sweep in D-mode.
+
+Not in Lean: the `000` pair rules, the D-mode return, overflow at the right end, and the chaining into a
+`halts_iff`. These are checked against the machine (31 `000` pairs returned over normally, 1 in D-mode and 49 overflows
+up to 3*10^8 steps) but not proved for all gaps.
 
 ## Status
 
-Open. Kernel: halting configurations, no halt in 10^4 steps (10^7 native), the two crossing rules. Halting needs D
-to read a 1. CTL (K = 2..5) and NGramCPS (widths 2-8, -H, -U) fail.
+Open. Decoded: a binary counter of domain walls (above). Halting needs three walls `00` in a row, which needs the
+coincidence above; none in the model run to 6.27*10^1199 steps. Kernel: the counting and annihilation visits for
+all parameters, the crossing rules, the halting configurations, no halt in 10^4 steps (10^7 native). CTL
+(K = 2..5) and NGramCPS (widths 2-8, -H, -U) fail.
 
 ## For later
 
-Classify the walls (left/right sweep shapes) and their motion per sweep (symtm rules with the domain lengths as
-variables); record wall births and annihilations over a long run; then try an abstraction keeping only wall types
-and order. More than a day.
+Prove the `000`-pair, D-mode and overflow visits in Lean (the left sweep is a transducer: `E> 1` with `0 1`,
+`1 1 1` or, in D-mode, `1 0` on its left), then chain them into `halts_iff` (halts iff the word orbit meets
+`[1] 1 [0] 0 [0]`). A non-halting proof needs an invariant on the gaps at the moment a `000` pair forms; the gaps
+there look like frozen arithmetic of the early run, not like random numbers, so a proof is not hopeless.
 
 ## Reproduce
 
 ```sh
 ./tmrun 1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC 300000000 at F L 1000000 | awk 'NR%300==0'
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/check.sh
+D=holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC
+gcc -O2 -o word $D/c/word.c && ./word 300000000 > words.txt    # the word at every visit, direct simulation
+gcc -O2 -o wsim $D/c/wsim.c && ./wsim 23921 1 1 > wsim.txt     # the same words from the macro rules
+./wsim 10000000000                                             # 10^10 visits, 6.68e19 steps
+python3 $D/py/accel.py check 1000 1000000 100000000            # compare with wsim
+python3 $D/py/accel.py run 150                                 # 10^150 visits, 5.57e299 steps, ~10 s
+python3 $D/py/accel.py run 600                                 # 10^600 visits, 6.27e1199 steps, ~25 min
 ```
 
 ## Deep exact run
