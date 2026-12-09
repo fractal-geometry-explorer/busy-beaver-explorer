@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "computation",
+ "title": "The F10 list map runs 1.7·10^10 records without a halt, and its halting model diverges only like log log: 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA and 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
+ "text": "A new engine for F10.nxt, the list map that Lean proves both machines follow, does O(1) work per frame: 10^8 records in 1.5 s, against about 0.8 ms per record for the Python map at 200,000. Its records equal listmap.py's at 250,000. It runs 2^34 = 17,179,869,184 records with no stop frame, and none of the 237,823,226 wall chains starts at a power of two. The chain starts look random next to powers of two, so each chain counts 1/(w ln 2) expected hits. Long blocks are born only at the wall (4.00 per chain) and die after about log2 of their length in records, so chains come at about 0.49/(log2 r + 3.3) per record. The expected hits per doubling of the record count therefore fall like 1/n: fitted 0.999/(n + 3.0), with a misfit under 0.4% from 2^18 to 2^33. So the model sum diverges, but only like log log. This settles the disagreement in HALTING_ODDS.md: 'converges' was wrong, and so was 'no decay'. A longrun job continues to 10^13 records, where P(halt) is about 0.20.",
+ "rests": "computation (C++ engine checked against holdouts/F10-doubling/py/listmap.py); the model is a heuristic",
+ "machines": [
+  "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA",
+  "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA"
+ ]
+}

@@ -68,3 +68,62 @@ its left, at the wall. There, with w = m + 3, R2 and R4 take w to w/2 while w is
 odd, and H2 is w = 4: the map stops at the wall exactly when a wall chain starts at a power of two (read off the rules;
 `check_layers.js` checks the halving on every chain). In 20,000 records: 625 wall chains, starts up to 18,073, at
 most 8 halvings in a chain, none from a power of two.
+
+## The hunt to 1.7·10^10 records (9 December 2026)
+
+**Result.** The map runs 17,179,869,184 = 2^34 records from `rd [3, 1]` without a stop frame: 68,000 times (16
+doublings) past the 250,000 records of the earlier runs. Its 237,823,226 wall chains include none that starts at a
+power of two. This is a trusted computation, not a Lean statement.
+
+**A faster engine.** `cpp/f10hunt.cpp` runs `nxt` with O(1) work per frame. It stores the record list left to right
+(wall first) and keeps the trailing blocks of one 1 as a count. Then every rule only rewrites the two or three numbers
+next to the cursor: R3 turns `a, m=1, q+1` into `a-1, 1, q+2` one place to the left, and the record rule turns
+`a, m=0, q+1` into `a+2, q+1` and bumps the block before. Only the wall rules insert a block at the front. The
+Python map copies the whole list at every frame, which is why its cost seemed to grow like the record count. Here
+10^8 records take 1.5 s. The C++ records equal `listmap.py`'s for each of the first 3,000 records and at record
+250,000, and the 20,000-record figures above come out the same (625 chains, largest start 18,073, total 40,004).
+The program follows the longrun checkpoint contract. Job `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA-F10-listmap-hunt`
+continues it toward 10^13 records.
+
+    g++ -O2 -o f10hunt holdouts/F10-doubling/cpp/f10hunt.cpp
+    LR_CKPT=. ./f10hunt 17179869184                        # about 6 minutes; writes state.txt and PROGRESS
+    python3 holdouts/F10-doubling/py/hunt_stats.py state.txt
+
+`PROGRESS` at 2^34 reads `records=17179869184 chains=237823226 halted=0 blocks=9 ones=951263545 sum=34359738372
+lastw=6362763652 dig=8415064fc793115a`. `dig` is an FNV hash of every chain start, for independent reruns.
+`cpp/state_2p34.txt` is that checkpoint, with the statistics per doubling.
+
+**What the list looks like.** A record list has only about 8 blocks longer than 1 (7.1 at 2^16 records, 8.05 at 2^33)
+in front of a long tail of blocks of one 1 (951 million at 2^34). The tail never takes part again. Each record halves
+the last long block. Half of it goes to the block on its left, and while the remainder is odd the carry moves one
+block left. A wall chain is a carry that crosses every long block. So its chance is about 2^-(k-1) for k long blocks,
+and chains come at 0.025 per record at 2^16 and 0.0135 at 2^33. The chain starts w lie between r/1000 and r for
+record r, mostly near r/2.
+
+**The model is settled: the expectation diverges, but only like log log r.**
+* *Chain starts look random next to powers of two.* For starts above 10^6 (records up to 10^8), the counts with
+  |w - 2^j| < D are 1, 2, 12, 37, 448 and 4,356 for D = 3, 10, 30, 100, 1,000 and 10,000. The random model predicts
+  1.0, 3.8, 11.9, 40.1, 403 and 4,032. The chain lengths are distributed like the 2-adic valuations of random
+  integers (mean 2.000), and 1.93% of the starts lie within 0.01 of a power of two in log2 (random: 2%). So each
+  chain counts 1/(w ln 2) expected hits.
+* *The expected hits per doubling fall like 1/n, not geometrically.* With n = log2 of the record count, a fit over
+  n = 18 to 33 gives **0.999 / (n + 3.0)** expected hits per doubling, with a misfit of at most 0.4%. A geometric fit
+  (ratio 0.962 per doubling) misses by a growing amount: the ratio from one doubling to the next rises steadily,
+  from 0.955 to 0.972. With rate 1/(n + 3), the sum over doublings diverges, but only like ln(n + 3).
+* *Why 1/n.* Long blocks are born only at the wall: on average exactly 4.00 per wall chain, measured at every
+  doubling up to 2^31. A long block dies when it is the last one and has been halved down to 1. That takes about
+  log2 of its length in records, so deaths come at 1.97/(n + 3.3) per record (constant to 0.2% from 2^21 to 2^31).
+  Births balance deaths, since k grows only by about 0.06 per doubling. So chains come at about 0.49/(n + 3.3) per
+  record, and with a mean r/w of about 2.07 that gives the 1/(n + 3) law. This is a heuristic balance, not a proof.
+* *What both earlier notes got right and wrong.* The partner README's "converges" assumed one chain per size scale.
+  In fact the number of chains grows almost in step with the records, so it was wrong. The two odds runs ("about
+  0.05 per doubling, no decay" and "0.18 per tenfold") measured the right size over 2^10 to 2^18, but the rate does
+  decay, slowly. The expected number of hits so far is 2.66. Of that, 2.08 falls before record 2^18, where the
+  starts are small and the smoothed estimate is rough, and 0.58 falls from 2^18 to 2^34. None happened. The chance
+  of that under the model is about e^-0.58 = 0.56.
+
+**What more compute buys.** By the fit, 2^34 to 10^13 records (2^43.2, the job's target) adds 0.22 expected hits:
+P(halt) about 0.20 for about 60 core-hours. Every further doubling adds about 1/(n + 3), so 100 times more compute
+adds only about 0.14 (P about 0.13), and even going on from 2^34 to 2^63 records would add only 0.58. The model says P(ever halts) = 1, but
+through a sum that diverges like log log. A halt is unlikely to come within any feasible run, so a proof that no
+chain starts at a power of two is the realistic way to settle the pair.

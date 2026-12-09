@@ -36,7 +36,7 @@ In the first 10^9 steps there are 121 chains; their starting values grow irregul
 
 ## Halting
 
-A chain starting at a power of two halts (a theorem). That this is the only way to halt is heuristic: the long sweep from W(odd) to the next wall is not proved. The 5-cell closed language agrees on where: it allows a halt only at the left wall, D reading 0 with one 1 to its left and blank beyond. If the chain starts behave like random numbers of size N, the chance of a power of two is about log₂N/N per chain, and the starts grow, so the expected number of hits converges: probably never halts, but nothing here proves it.
+A chain starting at a power of two halts (a theorem). That this is the only way to halt is heuristic: the long sweep from W(odd) to the next wall is not proved. The 5-cell closed language agrees on where: it allows a halt only at the left wall, D reading 0 with one 1 to its left and blank beyond. If the chain starts behave like random numbers of size N, the chance of a power of two is about log₂N/N per chain, and the starts grow, so the expected number of hits converges: probably never halts, but nothing here proves it. *(Corrected 9 December 2026: the number of chains grows almost in step with the records, so the expected number of hits diverges, slowly, like log log of the record count. A run to 2^34 records found no hit. See the hunt section of [`../F10-doubling/README.md`](../F10-doubling/README.md).)*
 
 Closed tape language with 5-cell windows (`python3 -m bbtools.ctl M 5`, trusted Python check): a halt (D reading 0) needs the head at the left wall: one 1 to its left and blank tape beyond, `01010`/`01011` to the right (only 2 of the abstract configurations can halt). This is the halt at x = 2 of the halving chains.
 
