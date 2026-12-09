@@ -11,6 +11,12 @@ bbchallenge id 110152. The tape is a list of pairs of (10)-blocks (big, small); 
 | E | 1LE | 0LF |
 | F | 1RD | --- |
 
+
+## Decided upstream (9 December 2026): halts
+
+[busycoq pull request 144](https://github.com/ccz181078/busycoq/pull/144) (Alex Havrilla, open) proves `halt : halts tm c0` (8,287 lines).
+Compiled here on 9 December 2026 (Coq 8.20.1, BB6 e4a955c, 254 s, closed under the global context). The proof keeps the tape as run-length blocks with a base-3/2 digit algebra for the carries between them, proves each accelerated step (single and multiple carries, sweeps, drains, fused right-moving super-steps) sound against the machine, and then evaluates 1,736,693 accelerated steps from blank tape with `vm_compute` to reach the halting configuration. This repository's own runs had gone 8.83·10^12 steps without a halt, so the halt comes later than that; the proof does not state the step count.
+
 ## What it does
 
 The left side grows like √t (a bouncer), the right side like t^0.24. Whenever the visited part grows on the left,

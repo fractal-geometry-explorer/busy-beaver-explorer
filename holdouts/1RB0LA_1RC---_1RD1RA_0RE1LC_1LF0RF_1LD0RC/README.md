@@ -11,6 +11,12 @@ bbchallenge id 76289, group G08 (two-sided square-root growth). Whether it halts
 | E | 1LF | 0RF |
 | F | 1LD | 0RC |
 
+
+## Decided upstream (9 December 2026): never halts
+
+[busycoq pull request 143](https://github.com/ccz181078/busycoq/pull/143) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0` (18,581 lines).
+Compiled here on 9 December 2026 (Coq 8.20.1, BB6 e4a955c, 104 s, closed under the global context; coqchk OK, 139 s). The proof keeps the tape in a compressed form (stacks of binary-coded block counts), runs a checked macro simulator on it (a mixed-radix carry adder for the counter and a one-pass ripple transducer for the sweeps), and closes the run with a checked cycle theorem: a safety checker shows that a macro configuration reached from blank tape comes back shifted, with all the counts it needs still large enough, so the run repeats forever. The same engine is used for pull request 145.
+
 ## What it does
 
 A two-sided bouncer whose head zig-zags across the tape. At the moments the head reaches a new cell on the right, the

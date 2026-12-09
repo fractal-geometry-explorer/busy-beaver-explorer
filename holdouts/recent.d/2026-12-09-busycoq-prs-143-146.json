@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "halts",
+ "title": "Four more holdouts decided upstream: busycoq pull requests 143 to 146 (one halts, three never halt)",
+ "text": "Alex Havrilla's busycoq pull requests 143 to 146 (opened 9 December 2026, open, not merged) all compile here with Coq 8.20.1 on the BB6 branch (e4a955c), closed under the global context. <a href=\"https://github.com/ccz181078/busycoq/pull/144\">144</a> proves that 1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD--- halts, by a checked run of 1,736,693 accelerated steps (beyond the 8.83&middot;10<sup>12</sup> steps this repository had run). <a href=\"https://github.com/ccz181078/busycoq/pull/143\">143</a> and <a href=\"https://github.com/ccz181078/busycoq/pull/145\">145</a> share one engine (compressed carry-adder macro simulation closed by a checked shifted cycle) and prove that 1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC and 1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD--- never halt; <a href=\"https://github.com/ccz181078/busycoq/pull/146\">146</a> proves that 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD never halts with a symbolic invariant on its base-4 countdown. Also on 9 December busycoq's maintainer merged a shared, simplified version of this repository's proofs of 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- and 1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA--- (pull requests 130 and 138; BB6 e4a955c, rechecked here).",
+ "rests": "coq",
+ "machines": [
+  "1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC",
+  "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---",
+  "1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---",
+  "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD",
+  "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---",
+  "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---"
+ ]
+}

@@ -13,6 +13,12 @@ Group G08 (two-sided square-root growth). Whether it halts from blank tape is **
 
 
 **26 November 2026.** This is the table of [`1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC`](../1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC/README.md) started in E, mirrored, and its tape is the same binary counter (digits `0001111`/`0111111`, spacers `0001`, prefix `111 xxxxz`); see the section "The middle zone is a binary counter" there.
+
+## Decided upstream (9 December 2026): never halts
+
+[busycoq pull request 145](https://github.com/ccz181078/busycoq/pull/145) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0` (21,958 lines).
+Compiled here on 9 December 2026 (Coq 8.20.1, BB6 e4a955c, 124 s, closed under the global context; coqchk OK, 235 s). The proof uses the same engine as pull request 143: a compressed tape of binary-coded block counts, a checked macro simulator (mixed-radix carry adder and one-pass ripple transducer), and a checked cycle theorem showing that a macro configuration reached from blank tape returns shifted with its counts still large enough, so the run repeats forever.
+
 ## What it does
 
 Two regular regions grow on either side of an irregular boundary where the head works. On the left a 26-cell word

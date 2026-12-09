@@ -368,9 +368,13 @@ and the carry counter behind the front run on its own.
 - [`pages/holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/explainer.html`](../../pages/holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/explainer.html)
 - [`pages/holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/proof-status.html`](../../pages/holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/proof-status.html)
 
+## Rocq version (merged upstream)
+
+The proof was ported to busycoq's definitions as [busycoq pull request 130](https://github.com/ccz181078/busycoq/pull/130) (6 December 2026). On 9 December 2026 busycoq's maintainer merged a shared, simplified version of pull requests 130 and 138 into the BB6 branch: `verify/PR130_138_NestedBouncer.v` (1,464 lines, commit e4a955c, crediting the arithmetic invariant to this repository); `TM1.nonhalt` is this machine. Recompiled here with Coq 8.20.1 (55 s), closed under the global context.
+
 ## For later
 
-1. Port `never_halts` to busycoq's definitions (Coq), as a second check.
+1. (Done: busycoq BB6 e4a955c, see above.) Port `never_halts` to busycoq's definitions (Coq), as a second check.
 2. Make the copy-stage and block lemmas shorter: `lean/OneRules.lean` is 5.5 MB (nine files) because every run is a separate
    symbolic proof.
 
