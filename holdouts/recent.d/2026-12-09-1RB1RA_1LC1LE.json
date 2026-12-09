@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "A doubling clock and a long counter on one tick",
+ "text": "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB--- is decoded between its restructures: two binary counters in four-cell digits share one tick, the left one gains a digit each time it fills (so the gap between overflows doubles) and the long right counter gains 2^(j-1) per period. Lean (kernel) proves the tick, the overflow tick and the step from one overflow to the next. A restructure follows each overflow of the long counter (steps 1.35*10^6, 1.51*10^11, then 1.94*10^15 and 3.36*10^23 in an exact accelerated run checked against direct simulation to 1.58*10^11). A halt needs the word 1 0 B>1; no tick can make it, and in the first 1.6*10^11 steps (9.4*10^9 visits of B to a 1) the run never even shows 0 B>1.",
+ "rests": "Lean kernel (lean/Macro.lean, lean/Period.lean); py/accel.py and c/near.c runs (trusted)",
+ "machines": [
+  "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---"
+ ]
+}
