@@ -18,13 +18,13 @@
   "asof": "9 December 2026",
   "log10_p_ever": 0,
   "p_ever": "about 1 (about 0.02 expected hits per e-fold growth of the tape)",
-  "p_hunt": "about 0.1 for each further factor of 50 in map steps (about 0.026 expected per e-fold of the tape); 10^12 map steps run",
+  "p_hunt": "about 0.06 for the remaining factor of 9 to 10^14 map steps (about 0.026 expected per e-fold of the tape); 1.13*10^13 map steps run",
   "outlook": "probably-halts-unreachable",
   "route": "neither",
   "target": "power",
   "model": "Lean (Halving.halts_iff) reduces halting to the halving map stopping, which away from the first 200 steps needs a wall chain to start at a power of two; with random starts the expected count grows by about 0.02 per e-fold of the tape.",
   "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
-  "basis": "tools/deep-hunts/halving-map: 5,108,968,957 wall chains in 9.94*10^11 map steps (starts up to 6.08*10^11), none a power of two; 0.54 expected among starts of 16 bits or more under a random-number model, and the near-miss counts match that model",
+  "basis": "tools/deep-hunts/halving-map: 53,417,203,078 wall chains in 1.13*10^13 map steps (starts up to 6.92*10^12), none a power of two; 0.59 expected among starts of 16 bits or more under a random-number model, and the near-miss counts match that model",
   "confidence": "low"
  },
  "claims": [
@@ -132,8 +132,8 @@
   },
   {
    "level": "trusted",
-   "title": "The halving map runs 9.9&middot;10<sup>11</sup> steps without stopping",
-   "text": "A C port of the halving map (all rounds of one block in one step; identical output to <code>py/halving.py</code> to 2&middot;10<sup>7</sup> steps) runs 993,600,000,000 map steps from <code>hv [] 0 0 [1]</code> without a stop or a hand-over to the block map; the blocks then hold 607,577,777,038 cells. There are 5,108,968,957 wall chains, starts up to 6.08&middot;10<sup>11</sup>, none from a power of two. For starts of 16 bits or more a model of random starts expects 0.54 powers of two, and the near misses (odd part of the start only a few bits long) occur as often as that model says.",
+   "title": "The halving map runs 1.13&middot;10<sup>13</sup> steps without stopping",
+   "text": "A C port of the halving map (all rounds of one block in one step; identical output to <code>py/halving.py</code> to 2&middot;10<sup>7</sup> steps) runs 11,326,700,000,000 map steps from <code>hv [] 0 0 [1]</code> without a stop or a hand-over to the block map; the blocks then hold 6,916,426,304,553 cells. There are 53,417,203,078 wall chains, starts up to 6.92&middot;10<sup>12</sup>, none from a power of two. For starts of 16 bits or more a model of random starts expects 0.59 powers of two, and the near misses (odd part of the start only a few bits long) occur about as often as that model says.",
    "where": "<code>tools/deep-hunts/halving-map/hvrun.c</code>, <code>summary.json</code> there; longrun job <code>1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC-halving-map-hunt</code>"
   },
   {
@@ -162,8 +162,8 @@
    },
    {
     "level": "trusted",
-    "value": "9.9&middot;10<sup>11</sup> map steps",
-    "text": "The halving map, whose stop is proved equivalent to a halt, runs this far without stopping: 5.1&middot;10<sup>9</sup> wall chains, none from a power of two."
+    "value": "1.13&middot;10<sup>13</sup> map steps",
+    "text": "The halving map, whose stop is proved equivalent to a halt, runs this far without stopping: 5.3&middot;10<sup>10</sup> wall chains, none from a power of two."
    },
    {
     "level": "trusted",

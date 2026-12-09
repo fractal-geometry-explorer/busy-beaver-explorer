@@ -192,8 +192,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
-        <h3>The halving map runs 9.9&middot;10<sup>11</sup> steps without stopping</h3>
-        <p>A C port of the halving map (all rounds of one block in one step; identical output to <code>py/halving.py</code> to 2&middot;10<sup>7</sup> steps) runs 993,600,000,000 map steps from <code>hv [] 0 0 [1]</code> without a stop or a hand-over to the block map; the blocks then hold 607,577,777,038 cells. There are 5,108,968,957 wall chains, starts up to 6.08&middot;10<sup>11</sup>, none from a power of two. For starts of 16 bits or more a model of random starts expects 0.54 powers of two, and the near misses (odd part of the start only a few bits long) occur as often as that model says.</p>
+        <h3>The halving map runs 1.13&middot;10<sup>13</sup> steps without stopping</h3>
+        <p>A C port of the halving map (all rounds of one block in one step; identical output to <code>py/halving.py</code> to 2&middot;10<sup>7</sup> steps) runs 11,326,700,000,000 map steps from <code>hv [] 0 0 [1]</code> without a stop or a hand-over to the block map; the blocks then hold 6,916,426,304,553 cells. There are 53,417,203,078 wall chains, starts up to 6.92&middot;10<sup>12</sup>, none from a power of two. For starts of 16 bits or more a model of random starts expects 0.59 powers of two, and the near misses (odd part of the start only a few bits long) occur about as often as that model says.</p>
         <p class="where"><code>tools/deep-hunts/halving-map/hvrun.c</code>, <code>summary.json</code> there; longrun job <code>1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC-halving-map-hunt</code></p>
       </div>
     </div>

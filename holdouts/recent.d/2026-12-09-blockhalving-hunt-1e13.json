@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The four block-halving maps run past 10^13 applications without a halt",
+ "text": "The three unary-block maps proved equivalent to halting in Lean ran 10 times past the 7 December deep run (1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB and 1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB to 1.0·10^13 applications, about 1.1·10^36 machine steps; 1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA to 1.3·10^13, 5.7·10^35 steps), and the halving map of 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC to 1.13·10^13 steps. No halt; near misses match random-number models. 1RB1RA_1LC1LB's last block came within a deficit of 2 (2^40 + 2^39 − 1). The runs continue toward 100 times.",
+ "rests": "Lean halts_iff maps (kernel); tools/deep-hunts/unary-blocks/blk.c and tools/deep-hunts/halving-map/hvrun.c (trusted)",
+ "machines": [
+  "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB",
+  "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB",
+  "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA",
+  "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC"
+ ]
+}

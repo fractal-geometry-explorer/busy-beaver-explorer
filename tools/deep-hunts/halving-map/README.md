@@ -39,3 +39,9 @@ python3 holdouts/1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC/py/halving.py run 2e7
 ./hvrun plain 9.936e11        # about 70 minutes; the last line is the result above
 ./hvrun run 1e14              # checkpointed (state in ./ck or $LR_CKPT)
 ```
+
+## Update, 9 December 2026 19:45 UTC
+
+1.13·10^13 map steps (`summary.json` now holds this checkpoint): no stop, no hand-over; 53,417,203,078 wall chains,
+largest start 6.92·10^12, at most 34 halvings, none from a power of two (0.59 expected among starts of 16 bits or more).
+Near misses by deficit, seen against expected: 2: 1/1.2, 3: 1/2.4, 4: 2/4.7, 5: 8/9.5, 6: 28/19.0, 7: 43/38.0.
