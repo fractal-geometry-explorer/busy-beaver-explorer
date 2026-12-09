@@ -224,6 +224,13 @@
    "where": "README.md, collision/README.md (\"The far end's shapes\")"
   },
   {
+   "level": "kernel",
+   "title": "The up-counter shape for every U; trips that come back in B",
+   "added": true,
+   "text": "<code>lean/UpCounter.lean</code>: at the far-end shape <code>1011</code>, block, <code>1011</code>, U, an overflow of the block sends twice into U (U gains 12) and leaves the block's top digit at 1, so trips keep U &equiv; 0 (mod 3) for every U, and so do the 121 arrivals of the travelling pattern at that shape. A trip that comes back in state B instead of C is absorbed by the row word in front of it, which drops from digit 1 to digit 0; the shapes with no block that this produces lead to an absorbing gadget. New: an arrival within about 3<sup>j</sup> trips of an arrival that left a <code>0000</code> top word halts the machine (19 cases). Real arrivals are an epoch apart, so this does not show a halt, but a no-halt proof must use that gap.",
+   "where": "README.md, collision/README.md (\"The up-counter for every U, trips back in B, and a trap\")"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "added": true,

@@ -321,6 +321,14 @@ So a single no-halt theorem now needs, besides the pieces listed in the collisio
 automaton (four shapes, the transitions above, U ≡ 0 (mod 3) kept by arrivals for every U, not just U < 3^5) and an
 argument for the up-counter shape: either that it is always left, or an induction over levels.
 
+**The up-counter for every U (9 December 2026, evening).** `lean/UpCounter.lean` settles the up-counter shape's
+arithmetic for every U. The rule above was slightly off: an overflow of the block sends twice into U (U gains 12)
+and leaves the block's top digit at 1, so U ≡ 0 (mod 3) is kept by trips (proved for every U) and by the 121
+arrivals at the shape (proved for every U). Trips that come back in B are absorbed by the row word in front, which
+drops from 1 to 0, and the shapes with no block that this produces close up into an absorbing gadget (proved). One
+new danger: an arrival within about 3^j trips of an arrival that left a `0000` top word halts (19 proved cases). Real
+arrivals are an epoch apart, so a proof has to use that gap.
+
 ## Evidence
 
 * `c/visits.c` simulates the machine, parses every visit and checks every consecutive pair against the rule:
@@ -504,6 +512,13 @@ starts a transient that the steady words do not describe:
   digit behind one zero word; the words `0110 1101 1011`), needing no zero words. **`x4`**: an E-send into
   `0110 1101 1011 X` is four E-sends into X; `hole`, `hole_trip`, `x4_trip`: the trips of those shapes.
   **`s3halt<k>`**: a trip into `1011 2^k 1011 0010` halts (see `collision/README.md`, "The far end's shapes").
+* `lean/UpCounter.lean` (kernel, about 1 minute; generated part by `py/up_counter.py`): the up-counter shape
+  `1011 ds 1011 U` for **every** U ≡ 0 (mod 3). `csend0`, `incrU`, **`up_trip_num`**: a trip adds 2 to the block
+  (`incC`: an overflow leaves the top digit at 1) and 12 to U per overflow, back in C. **`uarr<i>`** (121 blocks):
+  arrivals send C-sends then E-sends into U and keep its lowest digit 0 (`up_sends`). **`TripB.row`**: a trip that
+  comes back in B turns the row word in front from `1001` into `1000` and comes back in C. `sa..sd`: the shapes
+  with no block, their trips and arrivals. **`tarr<i>`**: 19 arrivals that halt if they come within about 3^j
+  trips of an arrival that left a `0000` top word.
 * `lean/Blank.lean`: the halting configurations (only F reading 0 halts), no halt in 10^7 steps.
 
 No `sorry`; `#print axioms nonhalting_of_transients` and `#print axioms no_halt_bound` list only `propext`, `Classical.choice`, `Quot.sound` and the

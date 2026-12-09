@@ -160,6 +160,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>lean/FarGad.lean</code>: an arriving <code>2 1</code> pattern at the far counter (all 121 blocks of up to 4 digits) needs at most 4 zero words after the block and only sends at most 5 E-sends into whatever lies beyond them; arrivals at two other far-end shapes found by simulation (a digit behind one zero word, and the words <code>0110 1101 1011</code>, which turn each E-send into four) need no zero words; and a third shape, <code>1011</code> followed by a number U that only counts up, halts at its next overflow when U &equiv; 1 (mod 3). Simulation keeps U &equiv; 0 (mod 3); a no-halt proof must show that it always does.</p>
         <p class="where">README.md, collision/README.md ("The far end's shapes")</p>
       </div>
+      <div class="card">
+        <h3>The up-counter shape for every U; trips that come back in B</h3>
+        <p><code>lean/UpCounter.lean</code>: at the far-end shape <code>1011</code>, block, <code>1011</code>, U, an overflow of the block sends twice into U (U gains 12) and leaves the block's top digit at 1, so trips keep U &equiv; 0 (mod 3) for every U, and so do the 121 arrivals of the travelling pattern at that shape. A trip that comes back in state B instead of C is absorbed by the row word in front of it, which drops from digit 1 to digit 0; the shapes with no block that this produces lead to an absorbing gadget. New: an arrival within about 3<sup>j</sup> trips of an arrival that left a <code>0000</code> top word halts the machine (19 cases). Real arrivals are an epoch apart, so this does not show a halt, but a no-halt proof must use that gap.</p>
+        <p class="where">README.md, collision/README.md ("The up-counter for every U, trips back in B, and a trap")</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
