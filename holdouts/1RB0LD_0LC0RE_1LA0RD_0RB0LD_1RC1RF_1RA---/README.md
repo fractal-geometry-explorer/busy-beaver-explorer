@@ -478,8 +478,10 @@ there (d ≤ 17 here), fewer with x2 blocks. What a proof still needs:
   unit at the far end. Two batches of 300 use only 16 distinct calls each, 2 of them not in the run, and the second
   batch adds none to the first (`synth_unit_calls_seed*.txt`). Those 2 are proved too (79 rules in all).
   The run's own chains at an overflow are not all ones: a multiplier passes three calls on, so a carry also passes
-  digits 0 beyond it. That is where most of the run's other calls come from. A sample over that wider set of chains
-  is the next test. Still missing is the statement for every chain: that an all-ones
+  digits 0 beyond it. That is where most of the run's other calls come from. `py/transient/synth_carry.py` samples
+  that wider set: run-shaped chains with random digits, kept only if one call at the engine carries off the far end.
+  Two batches of 300 give 109 and 121 distinct calls; 32 and then 19 more are outside the 79
+  (`synth_carry_calls_seed*.txt`). So with digits 0 in the chain the list does not close either. Still missing is the statement for every chain: that an all-ones
   chain can only produce these rules.
 - **The comparison (point 3) holds at all 56 long P2s, with a factor of at least 2,000 to spare.** With d bounded by
   the window's distance from the engine / 3, 3·3^d is at most 5·10^-4 of the calls the chain could still take. The
@@ -496,7 +498,7 @@ there (d ≤ 17 here), fewer with x2 blocks. What a proof still needs:
   one step and becomes `1`: that step opens the long P2, and the digit `100` on its left takes the A as `r_t2` takes
   any answer. The out-of-step `1` answers a C-call in A after a D-call and a B-call on its right. The other calls come
   in B or D: the engine's out-of-step calls after the cascade.
-- **Over arbitrary chains the cascade rules do not close (over run-shaped ones they do; see above).** `py/transient/synth.py` builds random all-ones chains of
+- **Over arbitrary chains the cascade rules do not close (over run-shaped all-ones ones they do; see above).** `py/transient/synth.py` builds random all-ones chains of
   the `WF` grammar (1 to 30 regions, any digit counts, ends `''`, `10`, `101`), with the engine and a short right
   counter. Two batches of 400 give 132 and 141 distinct single-region calls against the run's 77. The second batch
   still has 19 that neither the run nor the first batch has (`synth_calls_seed1.txt`, `synth_calls_seed2.txt`). There
