@@ -13,31 +13,112 @@ bbchallenge id 21851. One of the six-state holdouts whose halting from blank tap
 
 ## What it does
 
-F sweeps left erasing 1s and turns at a 0; A, B and C sweep right. Each time F reaches a new cell on the left, the
-tape is a short prefix from a cycle of about ten, a middle of identical blocks `1 0 1 0^8`, and a right end (here with
-`a = 10`, `b = 110`):
+F sweeps left erasing 1s and turns at a 0; A, B and C sweep right. The head bounces between the two ends of the tape;
+one bounce is a *round*. The tape has three parts:
 
-    step 19,164:   0000000010100001011011010000001010000 (1010^8)^16 ... 0a0aa0abbba0aa000aba0aa00000ab1
-    step 356,532:  0000101... (1010^8)^104 ... 0a00000aa0aa000aa0aa0aa0aa000aba0aa000abbbbbbbbba000ab1
+- **Left end.** A fixed word `E = 111111011110011111101111111101111111111111101111` with blank beyond. Each round it
+  moves 16 cells to the left, leaving 16 cells of block material behind it.
+- **Middle.** Blocks of 11 cells, dense `1^10 0` (in the rotation `1^6 0 1^4` at the moment F starts its leftward
+  crossing) left of the head and sparse `1 0 1 0^8` right of it: F turns dense blocks into sparse ones (19 steps a
+  block), the right sweep turns them back (53 steps a block). The middle gains 7 blocks every 5 rounds.
+- **Right end: a hierarchy of unary counters.** Runs of `b = 110` (both sweeps cross them unchanged: F in 11 steps
+  per b, A in 14 steps per pair `110110`), separated by short words, mostly `S = 001010000`, `00` and `0000`. The
+  right sweep crosses the counters up to the separator where the round's work is, turns, and the left sweep brings
+  everything back to the sparse form. The right edge of the tape hardly moves (cell 164 after 9·10^35 steps); the
+  counters grow to the left, into the middle.
 
-The middle gains about one block per cycle of the left end; the right end's runs of b grow and collapse with no
-pattern decoded. Width grows linearly with the sweeps, so time is about quadratic in the width (width 5,692 at step
-6,664,000).
+### The counters
+
+At step 1,018,027,141 (round 4,440) the tape is, exactly (direct simulation, `c/tapeat.c`):
+
+    0^inf E (1^6 0 1^4)^6264  F>  1001010000 b^138 S b^157 S b^6 00 b^245 0000 b^2 S b^224 0000 b^2
+
+Call the counters X (next to the middle), Y, Z, W, ... In the **drain phase**, every ten rounds the middle gains 14
+blocks, X loses 6 b's and Y and Z gain 4 each (the junction word between the middle and X cycles through five forms
+with period 5). Lean proves this for every value of the counters (below). When
+X runs out, the cascade shifts: roughly the new X is the old Y plus 2, the new Y the old Z plus 4, a new small
+counter appears after them, and the first slow counter W (after `00`) loses 2:
+
+| round | X | Y | Z | W | V |
+|---|---|---|---|---|---|
+| 4,427 | 147 | 150 | 2 | 245 | 224 |
+| 4,670 | 2 | 247 | 98 | 245 | 224 |
+| 4,690 | 243 | 106 | 3 | 243 | 225 |
+| 5,099 | 263 | 166 | 2 | 241 | 226 |
+
+Each epoch (X draining) lasts about 5X/3 rounds; the counters grow roughly in proportion to the rounds, while the
+slow counters move by one or two units per epoch. When a slow counter runs out
+(W, from 247 at round 4,048 down to 0 near round 8·10^7) the structure is rebuilt one level deeper: by round
+1.35·10^8 a new slow counter of 4,050,072 is in place, which has only reached 4,048,735 at round 1.3·10^17. At round
+1.3·10^17 the tape right of the middle reads
+
+    00 b^3 0000 b^1537070159362836 S b^1537070159362834 0000 b^4048735 S b^12671114534198626 S b^6461945595018136
+       S b^4117004193896 S b^3376187244269571 0010100 b^7713387226 0000 b^2
+
+So the machine is a counter machine with a hierarchy of time scales: fast counters drain into each other in a
+Collatz-like way (the remainders mod 3 and the parities of the counters decide the details of each epoch), and each
+slower counter ticks once per epoch of the faster ones.
+
+### Long runs
+
+`c/macro.cpp` is a run-length simulator for this machine: two stacks of (word, count) items; a run of a block word is
+crossed in one move when one copy is crossed by a window simulation that never leaves the copy and a carried word of
+up to 11 cells (the `cross_r`/`cross_l` shape of the Lean library); and with `JUMP=10`, cycle jumps: when the tape at
+four round ends ten rounds apart has the same words and counts changing by the same amounts (and the step counts by
+the same second difference), the ten-round cycle is applied k times at once, k chosen so that every decreasing count
+stays above 64.
+
+- Checked against direct simulation: the step of every new leftmost or rightmost cell agrees in the first 5.2·10^6
+  steps, and the whole tape (hash), state and step agree at 770 checkpoints up to 3·10^8 steps; the run with jumps
+  agrees with the run without jumps at round 225,361 (step 2,576,019,457,943).
+- `JUMP=10 ./macro 4000000000` reaches round 4·10^9 (step 8.13·10^20) in under 30 seconds; a 9-minute run reaches
+  round 258,644,570,606,619,664 at step 910,373,108,489,007,266,355,143,718,592,621,383 (9.1·10^35) with no halt.
+- New local words: about 70 separator words appear by round 2,700, then five new ones in the level-2 rebuild (rounds
+  6.0·10^7 to 1.64·10^8), and none after that up to round 2.6·10^17 (the jumps repeat cycles exactly, so they cannot
+  hide one); the 51 junction words all appear before round 2,100.
+
+### The halting configuration
+
+The only halt is E reading a 0. E comes only from D reading a 0, and D only from C reading a 0; a C that reads a 0
+goes left to D on the cell just written, which is a 0 only if the right sweep came into C from A reading a 1 (A1 =
+0RC), and then E reads the cell before, which is a 0 only if A came from C reading a 1 (C1 = 0RA). So the machine
+halts exactly when a right sweep makes the moves C1, A1, C0 in a row: C enters `1 1 0` (Lean: `halts_C_even`). In the
+counter picture, the right sweep crosses every counter in state A (two b's at a time, `right_A_bb`), so a halt needs a
+separator or junction word that hands the sweep to the first cell of a b-run in state C. None of the words met does,
+and in the drain phase Lean proves the rounds run without halting.
+
+## What Lean proves
+
+- `lean/Rules.lean`: the shift rules for `(11)^n` and `halts_C_even` (C going right over `1^(2n+2) 0` halts).
+- `lean/Macro.lean` (written by `py/gen_macro.py` with `bbtools.symtm`): the shift rules of the decode,
+  `left_F_dense` (19 steps a block), `right_C_sparse` (53), `left_F_b` (11 a b) and `right_A_bb` (14 a pair), and
+  `drain10`: ten rounds of the drain phase, for every middle length n, counters X = 2x+8, Y = 2y+3, Z = 2z+2 and every
+  tape R right of Z, in 720n + 288x + 144y + 21782 steps.
+- `lean/Drain.lean`: `cfgD n x y z R` (the drain-phase configuration), `drain10_cfg` (ten rounds from `cfgD n (x+3) y
+  z R` to `cfgD (n+14) x (y+2) (z+2) R`) and `drain_iter` (k times: `cfgD n (x+3k) y z R` reaches `cfgD (n+14k) x
+  (y+2k) (z+2k) R`). The run is at `cfgD 6259 65 77 2 R` at step 1,018,027,141 (computed), so Lean then carries it
+  through the next 210 rounds.
 
 ## Status
 
-Open. The only halt is E reading a 0, after D reads a 0.
+Open. The macro behaviour is decoded (computed, and proved in Lean for the drain phase), the halting condition is
+known exactly, and no halt occurs in 9.1·10^35 steps.
 
-- Lean, kernel: C going right over `1^(2n+2) 0` halts, for every n and any surrounding tape (`halts_C_even`); shift
-  rules for C and A over `(11)^n` (`lean/Rules.lean`); halting configurations, 10^4 steps (`lean/Blank.lean`).
-  `native_decide`: 10^7 steps.
-- Computed: no halt in 10^10 steps (`tools/c/tmrun.c`, 176,203 ones); in 10^9 steps D read a 0 about 7·10^6 times and
-  E always read a 1 next; `bbtools.ctl` K = 2..7 allows a halt.
+- What is open: the epoch transitions (what happens when a counter runs out) are read off the simulation, not proved,
+  and there is no proof that no separator word ever hands state C to a b-run. A proof would need the finite set of
+  epoch rules (with the parities and remainders mod 3 of the counters) and an invariant showing the set is closed at
+  every level of the hierarchy.
+- Halting odds: every separator word since round 1.64·10^8 belongs to a fixed set, none halting; the next new
+  kind of event is the slow counter W (4,048,735 at round 1.3·10^17, one unit per 0.0067 decades of rounds) running
+  out, about 10^27,000 rounds away. If that rebuild brings about five new words, as the last one did, and each new
+  word halts with chance about 1/125 (none of about 125 did), the chance of a halt there is about 0.04.
 
 ## Notes for later
 
-- Decode the right end (the runs of `110` between `10`s) at the sweep turns; then check which configurations put C on
-  an even run of 1s before a 0, or D on a 0 after another 0.
+- Write the epoch map: the counters (X, Y, Z, W, ...) at the start of each epoch, with the junction form and the
+  parities, as a finite rule table, and prove each rule in Lean with `symtm` as `drain10` is proved. With it the run
+  can be followed to the W rebuild with exact big-integer arithmetic.
+- Look for an invariant on the separator words (they all hand state A to the next counter).
 
 ## Pages
 
@@ -48,6 +129,8 @@ Open. The only halt is E reading a 0, after D reads a 0.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check.sh
+g++ -O2 -o macro holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/macro.cpp && JUMP=10 ./macro 4000000000 1000000000
+python3 holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/gen_macro.py > Macro.lean   # regenerates lean/Macro.lean
 ```
 
 <!-- related machines: written by holdouts/related.py -->
