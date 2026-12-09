@@ -28,7 +28,7 @@ a 0 (moving left, which leaves a 0 under E). So it halts iff `C> 0 0 1` or `C> 0
 
 ## Status
 
-Open.
+Open. Under the partner's list hypothesis neither machine halts (`lean/NoBreakE.lean`, kernel).
 
 - **Lean, kernel** (`lean/Rules.lean`, from `py/rules.py`): `b_run`, `a_right`, `b_right`, `a_left`, `f_left`,
   `d_left`, `halt_shape0`, `halt_shape1`, `halt_after_shape`. `lean/Blank.lean`: no halt in 10^7 steps.
@@ -37,8 +37,8 @@ Open.
 
 ## Notes for later
 
-- Prove the simulation relation with 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF (a map between configurations, three
-  steps here for two there on average); then the two holdouts stand or fall together.
+- Done (9 December 2026): the simulation relation with 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF up to the first
+  break, and the list hypothesis rules out breaks (see "Tied to ... in Lean" below).
 - Both need an invariant saying C never reads a 0 inside the tape: e.g. that the zeros stay single and C is only
   entered from B on a 0 at the right end.
 
@@ -98,7 +98,32 @@ argument covers the cluster only if it is an invariant closed under `astep` that
 (`Twin.lean`'s `sim_step` is about the tables, not the start, so each twin-table machine follows its Pascal partner
 up to the first *break*; only for start A is it proved, `NoBreak.lean`, that the list hypothesis rules out breaks.)
 
-This machine is the twin table started in E; its right turns are the list states of the Pascal E (that is 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF's list orbit) orbit (observed). If that list program never fails, the Pascal partner never halts; this machine could still halt at a break, which is ruled out in Lean only for start A (`NoBreak.lean`).
+This machine is the twin table started in E; its right turns are the list states of the Pascal E (that is 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF's list orbit) orbit (observed). If that list program never fails, the Pascal partner never halts; this machine could still halt at a break, which the same list hypothesis rules out (`lean/NoBreakE.lean`, 9 December 2026).
+
+## Tied to 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF in Lean (9 December 2026)
+
+Both tables are the two Pascal tables (this one the slow twin 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF, the partner
+1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF) with the same renaming A→C, B→D, C→E, D→F, E→A, F→B, so both are their
+table started in the table's state E. The slow twin's `Twin.lean`, `NoBreak.lean` and `Joint.lean` (written for the start
+in A) are ported to this start; all kernel-checked, axioms `propext`, `Classical.choice`, `Quot.sound` only:
+
+* `lean/TwinE.lean`: `Sim` pairs this machine (M) with the partner (P, its `Machine.lean` copied into `lean/P58953/`).
+  The two differ only in a leftward run over 1s: P walks left in F one cell a step, M carries a hole (a 0) left in
+  D, E, F, three steps a cell. `sim_step`: one step of P is one or three steps of M, unless P stands in D with a 1 in
+  one of the two cells ahead (a **break**). `sim_or_break`, `not_halts_of_noBreak`, `break_of_halts`.
+* `lean/JointE.lean`: `halts_or_iff_break`, M halts or P halts **iff** P's run reaches a break (no assumption). At a
+  break they part ways: on `D> 1` P halts and M goes on, on `D> 0 1` M halts one step later and P goes on.
+* `lean/NoBreakE.lean`: `lean/P58953/watch/` is P's list reduction (its `Pascal.lean` ... `Start.lean`) re-checked by
+  `py/port_watchE.py` for a watched P whose seventh state G halts exactly at a break. `not_halts_of_arun`: if the
+  Pascal list program `arun` never fails from `EO [b, a, b, a, a, a] none 1` (step 48), **neither** machine halts.
+* `lean/TwinOdd.lean`: `halts_of_odd`, a right turn in A at a frozen block `1^(2k+1)` followed by `0 1 1` halts (the
+  partner halts already on `1^(2k+1) 0 1`). The k bounces are rows of Pascal's triangle mod 2 (`TwinBounce.lean`,
+  Lucas' closed form); the last sweep breaks on `D> 1`, M writes 0 and its E halts on the next 1. With `0 1 0` it may
+  run on (observed on random zones). So inside a growing phase the halt is a parity condition on the frozen blocks
+  and the cells after them, not a condition on the binary digits of the zone.
+
+So the two holdouts are one open statement (the list program never fails) for non-halting; "M halts iff P halts" is
+not proved (a break halts exactly one of them).
 
 ## Pages
 

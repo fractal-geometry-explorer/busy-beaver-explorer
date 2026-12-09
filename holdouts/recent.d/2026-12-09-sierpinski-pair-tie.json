@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "progress",
+ "title": "The Sierpinski sweep pair is one question in Lean",
+ "text": "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA is proved a slowed copy of 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF (one or three steps per step, same tape) up to the first break; one of the two halts iff a break comes; and the partner's Pascal list reduction, re-checked for a watched table that halts at breaks, rules out every break. So if the Pascal list program never fails from the partner's step-48 start, neither machine halts. Also: in the slow machine a right turn at an odd frozen block followed by 0 1 1 halts (bounces are rows of Pascal's triangle mod 2).",
+ "rests": "Lean kernel (TwinE.lean, JointE.lean, NoBreakE.lean, TwinOdd.lean, P58953/watch/ in the slow machine's folder); axioms propext, Classical.choice, Quot.sound",
+ "machines": [
+  "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF",
+  "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA"
+ ]
+}
