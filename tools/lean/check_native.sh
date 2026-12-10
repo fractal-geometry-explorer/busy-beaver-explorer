@@ -40,7 +40,7 @@ cc() {  # cc SRC_DIR FILE NAME
     gzip -c "$NAT/$3.o" > "$c.tmp.$$" && mv -f "$c.tmp.$$" "$c" || rm -f "$c.tmp.$$"
   fi
 }
-for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun; do cc "$HERE" "TM/$f.lean" "TM_$f"; done
+for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun PdsExit; do cc "$HERE" "TM/$f.lean" "TM_$f"; done
 cc "$HERE" TM.lean TM_all
 for f in $MODS; do m="${f%.lean}"; cc "$DIR" "$f" "M_${m//\//_}"; done
 "$LEANC" -shared -o "$NAT/lib.so" "$NAT"/*.o -Wl,--no-gc-sections

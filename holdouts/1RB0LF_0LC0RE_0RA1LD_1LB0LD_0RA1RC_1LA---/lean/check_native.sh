@@ -14,7 +14,7 @@ HERE="$(pwd)"
 export LEAN_PATH="$LEANLIB:$TOOLS/out:$HERE/out"
 C="$HERE/out/c"
 mkdir -p "$C"
-for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun; do
+for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun PdsExit; do
   (cd "$TOOLS" && "$LEAN" TM/$f.lean -c "$C/TM_$f.c")
 done
 (cd "$TOOLS" && "$LEAN" TM.lean -c "$C/TM.c")
