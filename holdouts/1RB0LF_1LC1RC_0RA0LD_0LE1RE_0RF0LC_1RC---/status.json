@@ -137,6 +137,12 @@
    "where": "<code>../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/c/zvis.cpp</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 6.51&middot;10<sup>18</sup> steps (accelerated run, blockjump)",
+   "text": "The block-cycle accelerator <code>tools/py/blockjump/run.py</code> (a hub window and two sides cut into blocks; each block's run under the periodic stream of visits it receives is computed once, every assumed return state is checked one level further out, and a jump stops before the first visit not checked; on the sweep of 6 December 2026 every tape it recorded up to 2&middot;10<sup>10</sup> steps, 9,209 tapes of 465 machines, equals plain C simulation cell for cell) makes 55 jumps from blank tape without a halt, in 904 seconds. That is more than 6.51&middot;10<sup>18</sup> machine steps. It proves nothing about the run after that, so it does not decide the machine.",
+   "where": "<code>python3 tools/py/blockjump/run.py 1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC--- 6515286029132152991 log.txt --wall 904</code>"
+  },
+  {
    "level": "kernel",
    "title": "The shared rounds: one defect never halts",
    "text": "Lean proves, for the rounds of the twin 1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF, that a tape with at most one defect cannot halt within a round. Since 22 November 2026 it applies to this machine in Lean too: its rounds are the twin's rounds (next claim).",
@@ -194,6 +200,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine has run 20,000,000,000 steps without stopping. Its tape is a slow counter with two ends: a long run of <code>10</code> on the left and runs of <code>110</code> on the right. It can stop only from one local pattern, <code>1 C&gt; 1 1</code>, which it has never produced.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "6.51&middot;10<sup>18</sup> steps",
+    "text": "No halt in the block-cycle accelerator (blockjump: checked block returns, jumps over whole visit cycles)."
+   },
    {
     "level": "trusted",
     "value": "20,000,000,000 steps",
@@ -305,7 +316,7 @@
    }
   ]
  },
- "summary": "Same rounds as its twin, proved in Lean: a binary counter with doublers and one travelling defect per round; Lean: a tape with at most one defect cannot halt, and if from round 9 on every defect needs at most one visit this machine never halts; every defect followed for 500,000 rounds; open: that hypothesis.",
+ "summary": "Same rounds as its twin, proved in Lean: a binary counter with doublers and one travelling defect per round; Lean: a tape with at most one defect cannot halt, and if from round 9 on every defect needs at most one visit this machine never halts; every defect followed for 500,000 rounds; open: that hypothesis. Accelerated run: no halt in 6.51e18 steps.",
  "family": "two-ended counter, (10)^n left / 110 digits right",
  "decision": "open"
 }
