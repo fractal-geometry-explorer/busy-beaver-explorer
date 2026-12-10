@@ -16,7 +16,7 @@ Family: **One machine and its shadow, 3-cell binary counters (G12 family 3a)**.
 
 ## Decided upstream (3 December 2026): never halts
 
-[busycoq pull request 133](https://github.com/ccz181078/busycoq/pull/133) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0`.
+[busycoq pull request 133](https://github.com/ccz181078/busycoq/pull/133) (Alex Havrilla; merged 10 December 2026 into BB6 eb0feec as part of the shared `verify/SOC199.v`, theorem `TM133.nonhalt`, rebuilt here: Coq 8.20.1, 571 s, closed under the global context) proves `nonhalt : ~ halts tm c0`.
 Compiled here on 8 December 2026 (Coq 8.20.1, BB6 69c20cb, 1020 s, closed under the global context). The proof writes the tape, at the start of each sweep cycle (an 'era'), as a list of three fixed words (V, K and Q), checks by computation that an executable step function sends each such list to the next one exactly as the machine does, and proves for every list a checkable invariant (`good199B`) that the step function preserves and that keeps a next era defined. The run from blank tape reaches such a list after a short checked start, so the machine never halts. The same engine (about 28,000 lines) is used for all four machines Alex Havrilla submitted on 3 December (pull requests 132 to 135).
 
 ## What it does
