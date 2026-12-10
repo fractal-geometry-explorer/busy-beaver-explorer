@@ -165,16 +165,20 @@ static inline u64 mix64(u64 x) {
 // ---------------------------------------------------------------- open-addressing map: index table + dense entries
 template <class K, class V, class H>
 struct FlatMap {
-    std::vector<std::pair<K, V>> ent;
+    // entries live in chunks of up to CS (each chunk grows by doubling until full), so a big table never
+    // reallocates (and briefly doubles) all of its entries at once
+    static const int CB = 20; static const size_t CS = (size_t)1 << CB;
+    std::vector<std::vector<std::pair<K, V>>> ch; size_t n = 0;
     std::vector<u32> slot;   // 0 = empty, else index+1
     u64 mask = 0;
-    size_t size() const { return ent.size(); }
-    void clear() { std::vector<std::pair<K, V>>().swap(ent); std::vector<u32>().swap(slot); mask = 0; }
+    std::pair<K, V>& at(size_t i) { return ch[i >> CB][i & (CS - 1)]; }
+    size_t size() const { return n; }
+    void clear() { std::vector<std::vector<std::pair<K, V>>>().swap(ch); n = 0; std::vector<u32>().swap(slot); mask = 0; }
     void grow() {
         size_t cap = slot.empty() ? 16 : slot.size() * 2;
-        std::vector<u32>(cap, 0).swap(slot); mask = cap - 1;
-        for (size_t i = 0; i < ent.size(); i++) {
-            u64 p = H()(ent[i].first) & mask;
+        std::vector<u32>().swap(slot); std::vector<u32>(cap, 0).swap(slot); mask = cap - 1;
+        for (size_t i = 0; i < n; i++) {
+            u64 p = H()(at(i).first) & mask;
             while (slot[p]) p = (p + 1) & mask;
             slot[p] = (u32)(i + 1);
         }
@@ -183,21 +187,23 @@ struct FlatMap {
         if (slot.empty()) return nullptr;
         u64 p = H()(k) & mask;
         while (u32 s = slot[p]) {
-            if (ent[s - 1].first == k) return &ent[s - 1].second;
+            std::pair<K, V>& e = at(s - 1);
+            if (e.first == k) return &e.second;
             p = (p + 1) & mask;
         }
         return nullptr;
     }
     V& insert(const K& k, const V& v) {   // k must be absent
-        if ((ent.size() + 1) * 10 >= slot.size() * 7) grow();
-        if (ent.size() >= 0xfffffff0u) fatal("table too big");
-        ent.emplace_back(k, v);
+        if ((n + 1) * 10 >= slot.size() * 7) grow();
+        if (n >= 0xfffffff0u) fatal("table too big");
+        if (ch.empty() || ch.back().size() == CS) ch.emplace_back();
+        ch.back().emplace_back(k, v); n++;
         u64 p = H()(k) & mask;
         while (slot[p]) p = (p + 1) & mask;
-        slot[p] = (u32)ent.size();
-        return ent.back().second;
+        slot[p] = (u32)n;
+        return ch.back().back().second;
     }
-    size_t bytes() const { return ent.capacity() * sizeof(std::pair<K, V>) + slot.capacity() * 4; }
+    size_t bytes() const { size_t b = slot.capacity() * 4; for (auto& c : ch) b += c.capacity() * sizeof(std::pair<K, V>); return b; }
 };
 
 // ---------------------------------------------------------------- machine
@@ -463,16 +469,107 @@ struct Side {
 struct NKey { u64 c; u32 j, prev; bool operator==(const NKey& o) const { return c == o.c && j == o.j && prev == o.prev; } };
 struct HNK { u64 operator()(const NKey& k) const { return mix64(k.c ^ mix64(((u64)k.j << 32) | k.prev)); } };
 struct NInfo { u64 c; u32 j, prev; };
+// hash-consed left-region nodes (content c of level j on top of node prev); ids are stable; dead ids (j == DEADJ) are
+// recycled through a free list after a node cleanup (Engine::gc)
+static const u32 DEADJ = 0xfffffffeu;
+struct NodeTab {
+    static const int CB = 20; static const size_t CS = (size_t)1 << CB;
+    std::vector<std::vector<NInfo>> ch; size_t n = 0, live = 0;
+    std::vector<u32> slot; u64 mask = 0;   // 0 = empty, else id+1
+    std::vector<u32> freel;
+    NInfo& operator[](size_t i) { return ch[i >> CB][i & (CS - 1)]; }
+    const NInfo& operator[](size_t i) const { return ch[i >> CB][i & (CS - 1)]; }
+    size_t size() const { return live; }
+    size_t ids() const { return n; }
+    static u64 hk(u64 c, u32 j, u32 prev) { return mix64(c ^ mix64(((u64)j << 32) | prev)); }
+    void reindex(size_t cap) {
+        std::vector<u32>().swap(slot); std::vector<u32>(cap, 0).swap(slot); mask = cap - 1;
+        for (size_t i = 0; i < n; i++) {
+            const NInfo& x = (*this)[i]; if (x.j == DEADJ) continue;
+            u64 p = hk(x.c, x.j, x.prev) & mask;
+            while (slot[p]) p = (p + 1) & mask;
+            slot[p] = (u32)(i + 1);
+        }
+    }
+    u32 get(u64 c, u32 j, u32 prev) {
+        if (slot.empty()) reindex(1024);
+        u64 p = hk(c, j, prev) & mask;
+        while (u32 s = slot[p]) {
+            const NInfo& x = (*this)[s - 1];
+            if (x.c == c && x.j == j && x.prev == prev) return s - 1;
+            p = (p + 1) & mask;
+        }
+        if ((live + 1) * 10 >= slot.size() * 7) {
+            reindex(slot.size() * 2); p = hk(c, j, prev) & mask;
+            while (slot[p]) p = (p + 1) & mask;
+        }
+        u32 i;
+        if (!freel.empty()) { i = freel.back(); freel.pop_back(); (*this)[i] = NInfo{c, j, prev}; }
+        else {
+            if (n >= 0xfffffff0u) fatal("too many nodes");
+            if (ch.empty() || ch.back().size() == CS) { ch.emplace_back(); ch.back().reserve(CS); }
+            ch.back().push_back(NInfo{c, j, prev}); i = (u32)n; n++;
+        }
+        live++;
+        slot[p] = i + 1;
+        return i;
+    }
+    // keep only the ids with mark[i] set; the others go to the free list
+    void sweep(const std::vector<u64>& mark) {
+        std::vector<u32>().swap(freel);
+        live = 0;
+        for (size_t i = 0; i < n; i++) {
+            NInfo& x = (*this)[i];
+            if ((mark[i >> 6] >> (i & 63)) & 1) { live++; continue; }
+            x.j = DEADJ;
+        }
+        for (size_t i = n; i-- > 0;) if ((*this)[i].j == DEADJ) freel.push_back((u32)i);   // lowest ids reused first
+        size_t cap = 1024; while (cap * 7 <= live * 20) cap *= 2;   // load <= 0.35 after a cleanup
+        reindex(cap);
+    }
+    size_t bytes() const { size_t b = slot.capacity() * 4 + freel.capacity() * 4; for (auto& c : ch) b += c.capacity() * sizeof(NInfo); return b; }
+};
 struct MKey { u32 nid, rv; u8 q; bool operator==(const MKey& o) const { return nid == o.nid && rv == o.rv && q == o.q; } };
 struct HMK { u64 operator()(const MKey& k) const { return mix64(((u64)k.nid << 32) ^ ((u64)k.rv << 8) ^ k.q); } };
 struct MVal { U steps; u32 nid, rope; u8 q; };
+// left memo with the step counts stored in a limb pool (only the limbs in use), ~3x smaller than FlatMap<MKey, MVal>
+struct MValC { u64 off; u32 nid, rope; u8 q, hit; };
+struct LeftMemo {
+    FlatMap<MKey, MValC, HMK> m;
+    static const size_t PS = (size_t)1 << 20;
+    std::vector<std::vector<u64>> pool;
+    size_t size() const { return m.size(); }
+    void clear() { m.clear(); std::vector<std::vector<u64>>().swap(pool); }
+    bool find(const MKey& k, MVal& out) {
+        MValC* c = m.find(k); if (!c) return false;
+        c->hit = 1;
+        out.nid = c->nid; out.rope = c->rope; out.q = c->q;
+        memset(out.steps.w, 0, sizeof out.steps.w);
+        int nl = (int)(c->off & 0xff); size_t ci = c->off >> 28, ix = (c->off >> 8) & (PS - 1);
+        for (int i = 0; i < nl; i++) out.steps.w[i] = pool[ci][ix + i];
+        return true;
+    }
+    void insert(const MKey& k, const MVal& v) {
+        int nl = (v.steps.bits() + 63) / 64;
+        if (pool.empty() || pool.back().size() + nl > PS) { pool.emplace_back(); pool.back().reserve(PS); }
+        size_t ci = pool.size() - 1, ix = pool.back().size();
+        for (int i = 0; i < nl; i++) pool.back().push_back(v.steps.w[i]);
+        MValC c; c.off = ((u64)ci << 28) | ((u64)ix << 8) | (u64)nl; c.nid = v.nid; c.rope = v.rope; c.q = v.q; c.hit = 0;
+        m.insert(k, c);
+    }
+    size_t bytes() const { size_t b = m.bytes(); for (auto& p : pool) b += p.capacity() * 8; return b; }
+    void steps_of(const MValC& c, U& out) const {
+        memset(out.w, 0, sizeof out.w);
+        int nl = (int)(c.off & 0xff); size_t ci = c.off >> 28, ix = (c.off >> 8) & (PS - 1);
+        for (int i = 0; i < nl; i++) out.w[i] = pool[ci][ix + i];
+    }
+};
 static const u32 NONE = 0xffffffffu;
 
 struct Tables {
     Ropes R;
-    FlatMap<NKey, u32, HNK> nodes;
-    std::vector<NInfo> ninfo;
-    FlatMap<MKey, MVal, HMK> memo;
+    NodeTab ninfo;
+    LeftMemo memo;
     Rho core_rho;
     std::unique_ptr<Side> Rs;
 };
@@ -490,7 +587,15 @@ struct Engine {
     std::string m; std::vector<std::array<Tr, 2>> T; int cl, cr, w;
     Tape tape; long h = 0; int q = 0; U t;
     U direct; long rebuilds = 0; bool halted = false; U halted_at;
-    long oracles = 0, excursions = 0, rho_changes = 0, flushes = 0, core_changes = 0;
+    long gcs = 0, gc_every = 0; double gc_s = 0; long gc_mem = 0; double gc_keep = 0.35; bool gc_due = false;
+    std::vector<u32> pins;   // node ids held by live run_level/oracle frames (roots for gc)
+    struct Pin {
+        std::vector<u32>& v; size_t i;
+        Pin(std::vector<u32>& v_, u32 x) : v(v_), i(v_.size()) { v.push_back(x); }
+        ~Pin() { v.resize(i); }
+        void set(u32 x) { v[i] = x; }
+    };
+    long memo_drops = 0, oracles = 0, excursions = 0, rho_changes = 0, flushes = 0, core_changes = 0;
     size_t rope_cap = 1500000; long hard_mem = 0;
     std::map<u64, u32> rvers; long rv_cache = -1;
     std::map<std::string, long> fails;
@@ -525,14 +630,10 @@ struct Engine {
 
     // ---------- cut
     u32 node0(u64 core) {
-        NKey k{core, 0, NONE}; u32* p = tb->nodes.find(k);
-        if (p) return *p;
-        u32 i = (u32)tb->ninfo.size(); tb->nodes.insert(k, i); tb->ninfo.push_back(NInfo{core, 0, NONE}); return i;
+        return tb->ninfo.get(core, 0, NONE);
     }
     u32 nodej(u32 j, u32 prev, u64 blk) {
-        NKey k{blk, j, prev}; u32* p = tb->nodes.find(k);
-        if (p) return *p;
-        u32 i = (u32)tb->ninfo.size(); tb->nodes.insert(k, i); tb->ninfo.push_back(NInfo{blk, j, prev}); return i;
+        return tb->ninfo.get(blk, j, prev);
     }
     std::vector<u64> levels_of(u32 nid) {
         std::vector<u64> out;
@@ -612,14 +713,70 @@ struct Engine {
         }
     }
     MVal oracle(u32 nid, int qq) {
+        Pin pin(pins, nid);
+        if (gc_due) gc();
         MKey k{nid, rver(), (u8)qq};
-        MVal* p = tb->memo.find(k);
-        if (p) return *p;
+        { MVal hit; if (tb->memo.find(k, hit)) return hit; }
+        if (ev_cap > 0 && oracles - ev_oracles0 > ev_cap) throw Trouble{"event oracle cap (pivot re-chosen)"};
         MVal v = run_level(nid, qq, -1, nullptr);
         // rver may have changed during run_level (a guessed core answer); Python keys by the value before the run
         tb->memo.insert(k, v); oracles++;
-        if (oracles % 50000 == 0 && hard_mem > 0 && rss_bytes() > hard_mem) throw Trouble{"memory guard"};
+        if (oracles % 50000 == 0 && gc_mem > 0 && rss_bytes() > gc_mem) gc_due = true;
+        if (gc_every > 0 && oracles % gc_every == 0) gc_due = true;   // test knob   // cleanup at the next oracle entry
         return v;
+    }
+    // node cleanup: keep the memo entries used since the last cleanup (highest levels first, at most gc_keep of the
+    // memo), drop the rest, then free every node not reachable from the kept entries, the live frames (pins) and top.
+    // The memo is only a cache and node ids never reach the output, so results do not change.
+    void gc() {
+        gc_due = false; double t0 = now();
+        LeftMemo& M = tb->memo; NodeTab& N = tb->ninfo;
+        size_t before_nodes = N.size(), before_memo = M.size();
+        size_t keep_max = (size_t)(gc_keep * (double)M.size());
+        std::vector<size_t> hist;
+        for (size_t i = 0; i < M.m.size(); i++) {
+            auto& e = M.m.at(i); if (!e.second.hit) continue;
+            u32 j = N[e.first.nid].j; if (hist.size() <= j) hist.resize(j + 1, 0); hist[j]++;
+        }
+        // half the budget for entries hit since the last cleanup (highest levels first), the rest for the newest entries
+        size_t acc = 0; long jmin = (long)hist.size();
+        while (jmin > 0 && acc + hist[jmin - 1] <= keep_max / 2) { jmin--; acc += hist[jmin]; }
+        std::vector<u8> keep(M.m.size(), 0);
+        for (size_t i = 0; i < M.m.size(); i++) { auto& e = M.m.at(i); if (e.second.hit && (long)N[e.first.nid].j >= jmin) keep[i] = 1; }
+        for (size_t i = M.m.size(); i-- > 0 && acc < keep_max;) if (!keep[i]) { keep[i] = 1; acc++; }
+        LeftMemo K;
+        for (size_t i = 0; i < M.m.size(); i++) {
+            if (!keep[i]) continue;
+            auto& e = M.m.at(i);
+            MVal v; v.nid = e.second.nid; v.rope = e.second.rope; v.q = e.second.q; M.steps_of(e.second, v.steps);
+            K.insert(e.first, v);
+        }
+        M.clear(); std::swap(M, K);
+        mark_sweep();
+        if (gc_mem > 0 && rss_bytes() > 0.85 * gc_mem) {   // still too big: drop the whole memo
+            M.clear(); memo_drops++; mark_sweep();
+            if (hard_mem > 0 && rss_bytes() > hard_mem) throw Trouble{"memory guard"};
+        }
+        gcs++; gc_s += now() - t0;
+        if (log_gc) {
+            char buf[300];
+            snprintf(buf, sizeof buf, "gc %ld: nodes %zu -> %zu, memo %zu -> %zu (hit levels >= %ld), rss %.2f GB, %.1f s\n", gcs, before_nodes, N.size(),
+                     before_memo, M.size(), jmin, rss_bytes() / 1e9, now() - t0);
+            log_gc(buf);
+        }
+    }
+    std::function<void(const char*)> log_gc;
+    void mark_sweep() {
+        NodeTab& N = tb->ninfo; LeftMemo& M = tb->memo;
+        std::vector<u64> mark((N.ids() + 63) / 64, 0);
+        auto root = [&](u32 x) {
+            while (x != NONE && !((mark[x >> 6] >> (x & 63)) & 1)) { mark[x >> 6] |= 1ULL << (x & 63); x = N[x].prev; }
+        };
+        for (u32 x : pins) root(x);
+        root(top);
+        for (size_t i = 0; i < M.m.size(); i++) { auto& e = M.m.at(i); root(e.first.nid); root(e.second.nid); }
+        N.sweep(mark);
+        malloc_trim(0);
     }
     MVal run_level(u32 nid, int qq, int start, const U* budget) {
         Ropes& Rp = R();
@@ -632,13 +789,14 @@ struct Engine {
             return v;
         }
         u64 cells = inf.c; u32 prev = inf.prev; U steps; u64 dsteps = 0; std::vector<u32> ropes; U used;
+        Pin pin(pins, prev);
         int idx;
         if (start < 0) idx = w - 1;
         else {
             MVal v;
             try { v = run_level(prev, qq, start, budget); }
             catch (StopEx& e) { e.levels.push_back(cells); throw; }
-            prev = v.nid; qq = v.q; steps += v.steps; ropes.push_back(v.rope); used += Rp.len(v.rope); idx = 0;
+            prev = v.nid; pin.set(prev); qq = v.q; steps += v.steps; ropes.push_back(v.rope); used += Rp.len(v.rope); idx = 0;
         }
         while (true) {
             if (idx >= w) {
@@ -656,7 +814,7 @@ struct Engine {
                         catch (StopEx& e) { e.steps += steps; e.steps += dsteps; e.levels.push_back(cells); throw; }
                     }
                 }
-                prev = v.nid; qq = v.q; steps += v.steps; ropes.push_back(v.rope); used += R().len(v.rope); idx = 0;
+                prev = v.nid; pin.set(prev); qq = v.q; steps += v.steps; ropes.push_back(v.rope); used += R().len(v.rope); idx = 0;
                 continue;
             }
             int c = (cells >> idx) & 1; const Tr& tr = T[qq][c];
@@ -690,6 +848,7 @@ struct Engine {
     // returns 1 committed, 0 fell back, -1 (Python None) handled a failure and is back in the core
     int step_engine() {
         if (R().size() > rope_cap) flush_tables_ropecap();
+        ev_oracles0 = oracles;
         MVal ev = event_run(nullptr);
         u32 rp = ev.rope;
         std::vector<u8> rbl; U rst; bool ok = true;
@@ -739,7 +898,7 @@ struct Engine {
         if (p < U(64)) early_streak++; else early_streak = 0;
         if (early_streak >= 1) dlearn(std::min(20000L << std::min(early_streak, 12L), 20000000L), false, nullptr, nullptr);
         Counter cnt;
-        dlearn(20000, false, nullptr, &cnt);
+        dlearn(piv_win, false, nullptr, &cnt);
         long nb = choose(cnt);
         if (nb != b) { build(nb); rebuilds++; dlearn(20000, false, nullptr, nullptr); }
         if (!back_to_core()) return 0;
@@ -801,7 +960,11 @@ struct Engine {
         return true;
     }
     long pick_pivot(long n) { Counter cnt; dstep(n, [&](long x) { cnt.add(x); }); return choose(cnt); }
+    long ev_cap = 0, ev_oracles0 = 0;   // --evcap: give up an event after this many new left oracles
+    long piv_win = 20000;   // --pivwin: steps of plain simulation counted when choosing a pivot
+    bool has_fixb = false; long fixb = 0;   // --fixb: always use this pivot (experiments)
     long choose(const Counter& cnt) {
+        if (has_fixb) return fixb;
         bool have = false; long bv = 0, bp = 0;
         for (long p : cnt.order) {
             long v = 0; for (long x = p - cl; x <= p + cr; x++) v += cnt.get(x);
@@ -820,7 +983,7 @@ struct Engine {
             try {
                 if (!engine) {
                     if (has_b) dlearn(plain, false, nullptr, nullptr); else dstep(plain);
-                    long nb = pick_pivot(20000);
+                    long nb = pick_pivot(piv_win);
                     build(nb); rebuilds++;
                     dlearn(20000, false, nullptr, nullptr);
                     if (!back_to_core()) continue;
@@ -1003,7 +1166,7 @@ static std::string u128s(u128 x) { U u; u.w[0] = (u64)x; u.w[1] = (u64)(x >> 64)
 static u128 parse128(const std::string& s) { U u = U::parse(s); return ((u128)u.w[1] << 64) | u.w[0]; }
 
 struct Args {
-    std::string machine; bool mir = false; int cl = 4, cr = 4, w = 2; std::string tmax; double ropecap = 0, memcap = 0, hardmem = 0;
+    std::string machine; bool mir = false; int cl = 4, cr = 4, w = 2; std::string tmax; double ropecap = 0, memcap = 0, hardmem = 0, gcmem = 0, gckeep = 0.35; long gcevery = 0; std::string fixb; long pivwin = 20000; double evcap = 0;
     bool guess = false, cold = false, check = false; std::string events_out; double report = 60;
 };
 
@@ -1051,14 +1214,14 @@ static void save() {
 
 static void report(const char* tag) {
     Engine& e = *E;
-    fprintf(stdout, "[%s %.0fs] t=%s events=%zu J=%u hint=%ld oracles=%ld exc=%ld rhochg=%ld flushes=%ld ropes=%zu nodes=%zu memo=%zu rss=%.2fGB",
-            tag, now() - t_start, fmt_g(e.t).c_str(), e.events.size(), e.J, e.hint_used, e.oracles, e.excursions, e.rho_changes, e.flushes,
+    fprintf(stdout, "[%s %.0fs] t=%s events=%zu J=%u hint=%ld oracles=%ld exc=%ld rhochg=%ld flushes=%ld drops=%ld gcs=%ld(%.0fs) ropes=%zu nodes=%zu memo=%zu rss=%.2fGB",
+            tag, now() - t_start, fmt_g(e.t).c_str(), e.events.size(), e.J, e.hint_used, e.oracles, e.excursions, e.rho_changes, e.flushes, e.memo_drops, e.gcs, e.gc_s,
             e.tb ? e.R().size() : 0, e.tb ? e.tb->ninfo.size() : 0, e.tb ? e.tb->memo.size() : 0, rss_bytes() / 1e9);
     if (e.tb) {
         size_t rs = 0, rsn = 0; for (auto& m : e.Rs().memo) { rs += m.bytes(); rsn += m.size(); }
-        size_t cb = 0; for (auto& c : e.cache) if (c.second != e.tb) { cb += c.second->R.bytes() + c.second->memo.bytes() + c.second->nodes.bytes(); for (auto& m : c.second->Rs->memo) cb += m.bytes(); }
+        size_t cb = 0; for (auto& c : e.cache) if (c.second != e.tb) { cb += c.second->R.bytes() + c.second->memo.bytes() + c.second->ninfo.bytes(); for (auto& m : c.second->Rs->memo) cb += m.bytes(); }
         fprintf(stdout, " MB[ropes=%.0f memo=%.0f nodes=%.0f rsmemo=%.0f(%zu) cache=%.0f(%zu) inv=%.0f]", e.R().bytes() / 1e6, e.tb->memo.bytes() / 1e6,
-                (e.tb->nodes.bytes() + e.tb->ninfo.capacity() * sizeof(NInfo)) / 1e6, rs / 1e6, rsn, cb / 1e6, e.cache.size(), (INV1.bytes() + INV2.bytes()) / 1e6);
+                e.tb->ninfo.bytes() / 1e6, rs / 1e6, rsn, cb / 1e6, e.cache.size(), (INV1.bytes() + INV2.bytes()) / 1e6);
     }
     int k = 0;
     std::vector<std::pair<long, std::string>> f;
@@ -1114,6 +1277,7 @@ static bool load_state(Engine& e, bool& warm) {
     }
     if (read_file(d + "/cuts.txt", cuts_txt)) { ncuts = std::count(cuts_txt.begin(), cuts_txt.end(), '\n') / 2; }
     e.search_hint = saved_search;
+    if (have_eng && !A.fixb.empty() && eb != atol(A.fixb.c_str())) have_eng = false;   // saved cut at another pivot: start cold
     if (have_eng && !A.cold) {
         e.build(eb);
         for (int i = 0; i < 8; i++) if (core[i] >= 0) e.tb->core_rho[i] = core[i];
@@ -1138,6 +1302,11 @@ static int main2() {
     e->guess_r = A.guess;
     double memcap = A.memcap > 0 ? A.memcap : 4.5e9;
     e->hard_mem = (long)(A.hardmem > 0 ? A.hardmem : 1.3 * memcap);
+    e->gc_mem = (long)(A.gcmem > 0 ? A.gcmem : 0.8 * (double)e->hard_mem);
+    e->gc_keep = A.gckeep; e->gc_every = A.gcevery;
+    e->piv_win = A.pivwin; e->ev_cap = (long)A.evcap;
+    if (!A.fixb.empty()) { e->has_fixb = true; e->fixb = atol(A.fixb.c_str()); }
+    e->log_gc = [&](const char* s) { fputs(s, stdout); fflush(stdout); };
     bool warm = false;
     bool loaded = load_state(*e, warm);   // otherwise a fresh start: blank tape, t = 0
     if (A.check) {
@@ -1209,6 +1378,12 @@ int main(int argc, char** argv) {
         else if (a == "--memcap") A.memcap = atof(nx().c_str());
         else if (a == "--hardmem") A.hardmem = atof(nx().c_str());
         else if (a == "--guess") A.guess = true;
+        else if (a == "--gcmem") A.gcmem = atof(nx().c_str());
+        else if (a == "--fixb") A.fixb = nx();
+        else if (a == "--evcap") A.evcap = atof(nx().c_str());
+        else if (a == "--pivwin") A.pivwin = atol(nx().c_str());
+        else if (a == "--gcevery") A.gcevery = atol(nx().c_str());
+        else if (a == "--gckeep") A.gckeep = atof(nx().c_str());
         else if (a == "--cold") A.cold = true;
         else if (a == "--check-ckpt") A.check = true;
         else if (a == "--events-out") { evf = fopen(nx().c_str(), "w"); }
