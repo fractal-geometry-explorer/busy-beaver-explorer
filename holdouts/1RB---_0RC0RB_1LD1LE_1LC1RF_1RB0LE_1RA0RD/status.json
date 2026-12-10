@@ -18,7 +18,7 @@
   "asof": "6 December 2026",
   "log10_p_ever": 0,
   "p_ever": "about 1 (halts with probability 1)",
-  "p_hunt": "high: an outside repository reports the halt near 1.9e12 passes",
+  "p_hunt": "medium: the model expects a halt near 10^12 passes; an outside repository reports one near 1.9e12 passes, unconfirmed here",
   "outlook": "probably-halts-reachable",
   "route": "hunt",
   "target": "word",

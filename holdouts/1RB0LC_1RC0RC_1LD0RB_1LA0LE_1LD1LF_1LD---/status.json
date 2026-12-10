@@ -17,7 +17,7 @@
  "halting_odds": {
   "asof": "9 December 2026",
   "log10_p_ever": null,
-  "p_ever": "unknown (the accelerated run that reached a halt rests on an assumption the real run breaks)",
+  "p_ever": "unknown (the accelerated run that reached a halt is withdrawn: its stand-in step rests on an assumption the real run breaks)",
   "p_hunt": "unknown; the low part restarts as a fresh counter at accelerated event 62,084, whose fate decides the question",
   "outlook": "unknown",
   "route": "decode",

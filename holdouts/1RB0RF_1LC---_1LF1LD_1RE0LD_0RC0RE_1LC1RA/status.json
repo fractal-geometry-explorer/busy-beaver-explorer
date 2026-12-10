@@ -18,7 +18,7 @@
   "asof": "6 December 2026",
   "log10_p_ever": 0,
   "p_ever": "about 1 (halts with probability 1)",
-  "p_hunt": "high: the vampire Markov model expects the halt near 10^12 half-phases",
+  "p_hunt": "medium: the vampire Markov model expects a halt near 10^12 half-phases (its word table is measured, not proved)",
   "outlook": "probably-halts-reachable",
   "route": "hunt",
   "target": "word",

@@ -107,6 +107,66 @@ class TestHoldouts(unittest.TestCase):
                 self.assertNotIn("open", claims, (name, dec, leads))
                 self.assertNotIn("question is open", spec.get("summary", ""), name)
 
+    def test_halt_claims_confirmed(self):
+        """A halt claim links to its confirmation: a proof, or an exact run whose every step is proved to follow the
+        machine (TECHNIQUES.md section 6, "An accelerated halt is a prediction until an exact run reaches it").
+
+        1. A "halts" decision rests on an outside proof compiled here ("decision_level": "outside" with its source
+           in external.json) or has an entry under "decisions" in halt_confirmations.json.
+        2. A halting_odds row with outlook "halt-found" belongs to a decided "halts" machine.
+        3. A halting_odds field that says a run reached, found, reported or predicted a halt either has an entry
+           under "odds" or calls that halt unconfirmed, withdrawn or not reproduced.
+        4. A "very likely halts" row (outlook probably-halts-*, rated high) has an entry under "odds".
+        5. A recent result whose title says an open machine halts calls that unconfirmed or withdrawn.
+        Every "where" of an entry is a repository path that exists, or an https URL."""
+        import re
+        import build_overview
+        with open(os.path.join(HERE, "halt_confirmations.json")) as f:
+            conf = json.load(f)
+        for part in ("decisions", "odds"):
+            for M, e in conf[part].items():
+                Machine.parse(M)
+                self.assertIn(e.get("kind"), ("proof", "exact-run"), M)
+                if e["kind"] == "exact-run":
+                    self.assertIn(e.get("ran"), ("here", "outside"), M)
+                self.assertTrue(e.get("text") and e.get("where"), M)
+                for w in e["where"]:
+                    self.assertTrue(w.startswith("https://") or os.path.exists(os.path.join(REPO, w)), (M, w))
+        caveat = re.compile(r"\b(unconfirmed|withdrawn|not reproduced)\b", re.I)
+        reached = re.compile(r"\b(reach(es|ed|ing)?|found|finds|report(s|ed)?|predict(s|ed)?) (a |the |its )?halt\b"
+                             r"|\bhalts at (pass|step|visit|event|round)\b|\bhalt (is|was) found\b", re.I)
+        pages = [(n, s) for n, s in build_pages.specs()] + [(f, s) for f, _, s in build_pages.studied_specs()]
+        decision = {}
+        for name, spec in pages:
+            M = spec.get("machine", name)
+            decision[M] = spec.get("decision")
+            if spec.get("decision") == "halts":
+                if spec.get("decision_level") == "outside":
+                    self.assertTrue(build_pages.outside_by(M, "halts"), M)
+                else:
+                    self.assertIn(M, conf["decisions"], f"{M}: halts with no confirmation in halt_confirmations.json")
+            o = spec.get("halting_odds")
+            if not o:
+                continue
+            if o.get("outlook") == "halt-found":
+                self.assertEqual(spec.get("decision"), "halts", M)
+            if M in conf["odds"] or spec.get("decision") == "halts":  # a decided halt is confirmed by rule 1
+                continue
+            for k in ("p_ever", "p_hunt", "outlook", "model", "basis"):
+                v = str(o.get(k) or "")
+                if reached.search(v):
+                    self.assertRegex(v, caveat, f"{M}: halting_odds.{k} claims a halt with no confirmation")
+            if str(o.get("outlook", "")).startswith("probably-halts"):
+                high = o.get("confidence") == "high" or str(o.get("p_hunt", "")).startswith("high")
+                self.assertFalse(high, f"{M}: a very-likely-halts odds row with no confirmation")
+        says_halts = r"\s*(\([^)]*\)\s*)?:?\s*(probably |very likely |likely )?halts\b(?!\s*(if|iff|exactly|only|when|together))"
+        for e in build_overview.recent_entries()[1]:
+            for M in e.get("machines", []):
+                if decision.get(M) == "halts" or M not in e["title"]:
+                    continue
+                if re.search(re.escape(M) + says_halts, e["title"]):
+                    self.assertRegex(e["title"], caveat, f"{e['date']} {e['title']}")
+
     def test_status_files_clean(self):
         """Every status.json states its decision, its prose has no unfilled placeholder, and the plain-text
         versions of its prose keep exponents (10<sup>7</sup> becomes 10^7, not 107).
