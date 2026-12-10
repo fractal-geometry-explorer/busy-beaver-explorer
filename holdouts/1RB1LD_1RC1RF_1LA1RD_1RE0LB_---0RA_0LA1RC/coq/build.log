@@ -1,0 +1,6 @@
+
+real	2m25.524s
+user	2m24.511s
+sys	0m0.587s
+coqchk -silent -o: real	21m27.341s rc=0
+Print Assumptions: Closed under the global context

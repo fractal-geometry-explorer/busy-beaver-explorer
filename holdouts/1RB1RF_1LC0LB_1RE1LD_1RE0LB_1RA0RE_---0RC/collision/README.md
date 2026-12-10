@@ -135,3 +135,19 @@ c ≤ 4 zero words (`garr0` … `garr120`, that tape only gets w ≤ 5 E-sends),
 What this leaves for the far end: the shape automaton now has its B-returns and the k = 0 shapes in Lean; still open
 are the shapes that keep a `0000` digit with U behind, blocks longer than 4 digits (the lemmas are per block), the
 gap bound between arrivals, and the up-counter that grows forever (U fills the zero words behind it).
+
+### Arrivals are a row apart (10 December 2026)
+
+`../lean/Gap.lean` (kernel, seconds). The tail behind the end counter is one base-3 number v; only its front (the
+lowest nonzero digit) moves, and a walking defect arrives when the front reaches the top of the row. `step_bound`:
+v < 2·3^L stays below 2·3^(L+1) after one clean-up step; `burst_bound`: the same for a burst of at most 3^L carries.
+So from a clean tail (as right after an arrival: everything below the front was 0) the front is at most
+L0 + t + b after t steps and b bursts (`front_le`, `arrival_gap`), and the next arrival at a row of m words needs at
+least m - 2 - L0 - b trips. `farend/gap_check.py` runs exact trips from v = 2c: the defect reaches the last two row
+words 3 to 5 trips later than the bound at the earliest (500 runs, m = 40 and 80, c up to 10^5).
+
+With m in the billions of words (of the order of an epoch's trips) and L0, b of order log3 of an epoch's carries, consecutive arrivals are vastly more than
+27 trips apart. So the trap of `tarr<i>` (a second arrival within about 3^j ≤ 27 trips of one that left a `0000` top
+word) is not sprung while the far block has at most 4 digits, and the up-counter arrivals never lengthen the block.
+The assumption still to justify in Lean is the link "v = 0 right after an arrival and arrivals happen only with the
+front at the top" for the real tape (true in every exact run so far), and that the row length m stays large.

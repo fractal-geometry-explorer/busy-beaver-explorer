@@ -1,5 +1,6 @@
 import Chain
 import Blank
+import TM.Hybrid
 
 /-! # A model of 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB that is defined everywhere
 
@@ -12,9 +13,13 @@ itself, on a configuration written out as two finite lists (`raw`).
   `halt`.  No hypothesis.
 * `hrun_of_orbit`: as long as the orbit of `F` is not stuck, the hybrid orbit *is* the orbit of `F`; so the fallback
   matters only if an uncovered node is ever reached (none in the first 3·10^7 nodes, `orbit_native`).
+* Re-entry (10 December): after each machine step the fallback reads the configuration back as a node if it is one
+  (`decode`, checked by `TM.Hybrid.verified`), and from there the hybrid map is `F` again.  `reenter_examples`: five
+  uncovered nodes of the kinds a fresh run inside a gap meets (`py/stuck_scan.py`) are followed back to a node
+  where `F` is defined (kernel evaluation).
 
-The fallback adds no understanding: after an uncovered node the hybrid map simply is the machine.  What the theorem
-buys is a statement with nothing assumed. -/
+The fallback explains nothing about the uncovered nodes themselves, but it hands the run back to `F` at the next
+node the machine reaches, so the hybrid map is `F` with a cell-level patch for each uncovered case. -/
 
 namespace H8002
 
@@ -86,6 +91,61 @@ theorem toF_cfg (n : Node) : (toF n).toCfg = n.cfg := by
       ⟨blank, rep n [false, true] (envT e), .E⟩
     rw [app_repL, ebits_tape]; rfl
 
+/-! ## Reading a node back from a written-out configuration -/
+
+/-- Leading copies of a two-cell word, and the rest. -/
+def pairsL (a b : Bool) : List Bool → Nat × List Bool
+  | x :: y :: r => if x = a ∧ y = b then let p := pairsL a b r; (p.1 + 1, p.2) else (0, x :: y :: r)
+  | r => (0, r)
+
+/-- Leading copies of one cell, and the rest. -/
+def runL (a : Bool) : List Bool → Nat × List Bool
+  | x :: r => if x = a then let p := runL a r; (p.1 + 1, p.2) else (0, x :: r)
+  | [] => (0, [])
+
+/-- Blocks `0^g (10)^c 1` of an environment (lazy: a block ends at the first 1 that is not followed by `0 1`). -/
+def envD : Nat → List Bool → Option (List (Nat × Nat))
+  | 0, _ => none
+  | _ + 1, [] => some []
+  | f + 1, r =>
+    let (g, r1) := runL false r
+    let (p, r2) := pairsL true false r1
+    match r2, p with
+    | true :: r3, _ => (envD f r3).map ((g, p) :: ·)
+    | _, p + 1 => (envD f (false :: r2)).map ((g, p) :: ·)
+    | _, _ => none
+
+/-- `1^A (01)^B` read nearest first: pairs `10`, then ones only. -/
+def leftD (l : List Bool) : Option (Nat × Nat) :=
+  let (B, r) := pairsL true false l
+  if r.all (· = true) then some (r.length, B) else none
+
+/-- A node read off a written-out configuration (a candidate, checked by `TM.Hybrid.verified`). -/
+def decode (c : FCfg St) : Option Node :=
+  let l := Hybrid.trim c.l
+  let r := Hybrid.trim c.r
+  match c.st, l, r with
+  | .C, false :: l', false :: r' =>
+    match envD (r'.length + 1) r' with
+    | none => none
+    | some e =>
+      match leftD l' with
+      | some (A, B) => some (.d A B (canon e))
+      | none =>
+        match l' with
+        | true :: true :: true :: false :: l'' => (leftD l'').map fun (A, B) => .p A B (canon e)
+        | _ => none
+  | .E, [], r =>
+    let (n, r1) := pairsL false true r
+    (envD (r1.length + 1) r1).map fun e => mkT n (canon e)
+  | _, _, _ => none
+
+/-- The reader used by the fallback. -/
+def parse : FCfg St → Option Node := Hybrid.verified toF decode
+
+theorem parse_sound {c : FCfg St} {n : Node} (h : parse c = some n) : n.cfg = c.toCfg :=
+  Hybrid.verified_sound (cfg := Node.cfg) toF_cfg h
+
 /-- A state of the hybrid map: a node, or a written-out configuration of the machine. -/
 inductive HS where
   | node (n : Node)
@@ -101,11 +161,14 @@ inductive HRes where
   | next (s : HS)
   | halt
 
-/-- One step of the machine on a written-out configuration. -/
+/-- One step of the machine on a written-out configuration, then back to a node if it reads as one. -/
 def rawStep (c : FCfg St) : HRes :=
   match fstep c with
   | none => .halt
-  | some c' => .next (.raw c')
+  | some c' =>
+    match parse c' with
+    | some n => .next (.node n)
+    | none => .next (.raw c')
 
 /-- From a node: `F` if it is defined, one machine step otherwise. -/
 def nodeStep (n : Node) : HRes :=
@@ -142,14 +205,19 @@ theorem rawStep_next {c : FCfg St} {s : HS} (h : rawStep c = .next s) :
   cases e : fstep c with
   | none => rw [e] at h; cases h
   | some c' =>
-    rw [e] at h; cases h
+    rw [e] at h
+    dsimp only at h
+    have h1 : steps 1 c.toCfg = some c'.toCfg := by
+      have := FCfg.steps_eq trans 1 c
+      change steps 1 c.toCfg = (TM.fsteps trans 1 c).map FCfg.toCfg at this
+      rw [this]
+      show (TM.fsteps trans 1 c).map FCfg.toCfg = some c'.toCfg
+      have e' : TM.fstep trans c = some c' := e
+      simp [TM.fsteps, e']
     refine ⟨1, by omega, ?_⟩
-    have := FCfg.steps_eq trans 1 c
-    change steps 1 c.toCfg = (TM.fsteps trans 1 c).map FCfg.toCfg at this
-    rw [this]
-    show (TM.fsteps trans 1 c).map FCfg.toCfg = some c'.toCfg
-    have e' : TM.fstep trans c = some c' := e
-    simp [TM.fsteps, e']
+    cases ep : parse c' with
+    | some n => rw [ep] at h; cases h; show _ = some n.cfg; rw [parse_sound ep]; exact h1
+    | none => rw [ep] at h; cases h; exact h1
 
 theorem rawStep_halt {c : FCfg St} (h : rawStep c = .halt) : Halts trans c.toCfg := by
   unfold rawStep at h
@@ -158,7 +226,10 @@ theorem rawStep_halt {c : FCfg St} (h : rawStep c = .halt) : Halts trans c.toCfg
     refine ⟨0, c.toCfg, rfl, ?_⟩
     have e' : TM.fstep trans c = none := e
     rw [FCfg.step_eq, e']; rfl
-  | some c' => rw [e] at h; cases h
+  | some c' =>
+    rw [e] at h
+    dsimp only at h
+    cases ep : parse c' <;> rw [ep] at h <;> cases h
 
 /-- A `next` of the hybrid map is a run of the machine of at least one step. -/
 theorem hstep_next {s s' : HS} (h : hstep s = .next s') : ∃ t, 0 < t ∧ steps t s.cfg = some s'.cfg := by
@@ -307,5 +378,31 @@ theorem halts_iff_hybrid :
     rw [h_steps_add, hb] at h1
     exact ⟨d, c, h1, h2⟩
   · intro h; exact halts_of_steps start_cfg h
+
+/-! ## Re-entry, evaluated -/
+
+/-- The state is a node where `F` is defined. -/
+def onF : HS → Bool
+  | .node n => match F n with | .stuck => false | _ => true
+  | .raw _ => false
+
+/-- Within `fuel` hybrid moves after the first, the run is at a node where `F` is defined (or halts). -/
+def backOnF : Nat → HS → Bool
+  | 0, _ => false
+  | f + 1, s =>
+    match hstep s with
+    | .next s' => onF s' || backOnF f s'
+    | .halt => true
+
+/-- Eleven uncovered nodes, one of each kind that fresh runs inside gaps of 1 to 1,500 zeros meet: a left end next
+to `0^g 1` with g = 0, 3, 4; an odd sweep at `0 1` followed by gaps 0, 2, 4; a parity tail at gaps 0 and 1; a
+drain at two blocks with no gap; an odd sweep at a last pair followed by two blocks with no gap.  For each, `F` is
+stuck and the hybrid run is back at a node where `F` is defined within 2,200 moves (58 to 2,125 machine steps). -/
+theorem reenter_examples :
+    [Node.t 3 [(3, 0)], .t 3 [(4, 0)], .t 3 [(0, 0)], .d 15 3 [(1, 0), (0, 0)], .p 33 30 [(0, 0)],
+      .d 32 0 [(2, 31), (0, 0)], .d 35 27 [(1, 0), (2, 0)], .d 35 27 [(1, 0), (4, 0)],
+      .d 15 3 [(1, 1), (0, 1), (0, 4)], .d 12 0 [(2, 61), (0, 1)], .p 391 141 [(1, 0)]].all
+      (fun n => F n == .stuck && backOnF 2200 (.node n)) = true := by
+  decide +kernel
 
 end H8002

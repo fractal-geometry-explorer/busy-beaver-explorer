@@ -1,4 +1,4 @@
-# Techniques that carry over between holdouts (9 December 2026)
+# Techniques that carry over between holdouts (10 December 2026)
 
 A catalogue of what the per-machine and per-family work has taught that is not tied to one machine: faster engines,
 ways of stating a machine's rules, Lean proof patterns, invariant searches, and the dead ends. Each entry says where it
@@ -48,8 +48,8 @@ Techniques inside the engines that transfer:
   [`c/hunt_fast.c`](1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/README.md)). When the branch of a round map is close to
   a coin flip, the CPU mispredicts it about half the time. Computing both branches and choosing with `cmov` gave 5
   times the speed (6.4·10^8 rounds/s). Rare rounds near the halting region leave the fast loop and are checked one at a
-  time. *Generalises to* any hunt over a chaotic piecewise-affine map: the six-cell counter's S events, the R03 cursor
-  hunts, the unary-block maps, the four block-halving maps.
+  time. *Generalises to* scalar maps with two or three cheap branches. *Does not pay* on block-list maps (10 December:
+  a branch-free step for the unary-block maps gave identical results but ran 2.5 times slower, see the list below).
 - **Divide and conquer on residues** (vampire family, `../bb6-vampire-family/c/orbit.c`; base 3 in
   `1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD/c/r3orbit.c`). If k rounds depend only on n mod b^k, compose the effect of
   k rounds once and apply it to huge n. *Does not apply* when a branch depends on high bits (the sign of a difference)
@@ -103,7 +103,7 @@ The proofs that closed this month all started from a rule statement short enough
 
 - **Generated rule lemmas, one per rule, kernel-checked.** `symtm.prove` and `symframe.prove_framed` (framed proofs are
   about 30 times smaller), `roundrules.py` (BMO problem 8: 14 tape lemmas, no axiom beyond the standard three),
-  `modelrules.py` (the block model above), `gen_clock.py` (R02). Write each rule as a symbolic run with its lengths as
+  `modelrules.py` and its general form `tools/py/evmodel.py` (the block model above), `gen_clock.py` (R02). Write each rule as a symbolic run with its lengths as
   variables and let the generator write the proof. A hand-written proof is only needed for the induction that ties
   the rules together.
 - **Removing a `stuck` or fuel hypothesis: measure as fuel** (new on 9 December, `ModelRun.lean` of
@@ -117,6 +117,12 @@ The proofs that closed this month all started from a rule statement short enough
      measure as explicit fuel (`4·size + c`). `ev_total` is then plain induction on fuel.
   4. Re-check the new map against the old one on random inputs (3,000 here) and compile from scratch with
      `LEAN_CACHE=off`.
+- **A partial map made total, with re-entry** (`tools/lean/TM/Hybrid.lean`, 10 December). When `stuck` means a case
+  no rule covers and excluding it is Collatz-hard, give the map a fallback instead: at a stuck node run the machine
+  one step at a time on the written-out configuration, and after each step read it back as a node
+  (`Hybrid.verified` turns any decoder into a sound reader by comparing written-out configurations). A folder
+  supplies `cfg`, `F` with its soundness, `toF` and a decoder; `halts_iff` and `hrun_orbit` come for free. Used by
+  the three Hybrid.lean files of follow-up 1.
 - **Safety side conditions by exact pushdown reachability** (the automatic exit-state tool, `NOTES-eng3.md` and
   `scratch/eng3/ctl/` in the same project folder). To show "a local run never exits in states other than C, for every
   tail": keep the tape left of the head **exactly as a stack**, cut the right side to its nearest K cells, and compute
@@ -136,6 +142,24 @@ The proofs that closed this month all started from a rule statement short enough
   | by unbounded amounts, with no local re-sync | one joint map on block lists | F10 doubled blocks (`F10.halts_iff`), R04 pair |
   | by the start state of one table | the same rules from both starts | the carry-wave trio, the G05/G07 same-orbit proof |
 
+- **Re-run an upstream proof on a related table** (new on 10 December,
+  [`recent-proofs/upstream-prs-143-146-dec10.md`](recent-proofs/upstream-prs-143-146-dec10.md)). DeepMind's busycoq
+  proofs are accelerated simulators whose contact with the machine is a few step lemmas and one stepping tactic
+  (`tm_step_one`, `exec_prog`); in PR 146 that is 580 of 11,900 lines. Swap in a related table and recompile: whatever
+  still checks is a proof for that table, and whatever fails names the rule that differs. This reproduced, in an afternoon,
+  DeepMind's own follow-ups #147 to #149 (opened a few hours earlier): the lockstep twin of PR 146 (a 133-line patch: the right-facing configuration had to be
+  split into the twin's two states) and both tables started in state B (42 steps join PR 146's raw configurations,
+  then 105 lines reuse its invariant through `perm_nonhalt`). For a new start state, search for the first
+  configuration the engine can encode, then evaluate the engine's own entry checker from it with `vm_compute`.
+  *Find candidates with* `tools/deepmind/neighbours/screen.py` (same table, other start, mirror, one transition) and
+  the twin pairs of `EQUIVALENCES.md`. A one-transition change that a base rule uses breaks the port at that rule.
+- **Close an accelerated simulator three ways** (PRs 143 to 146). (1) A *shifted cycle*: one checked run returns to
+  the same small state with a wall counter shifted, made general by a lemma that the step treats every counter above
+  a threshold alike and never looks inside a deep sub-structure except through a fixed summary (#143/#145). (2) *Run
+  to the halt* with `halts (step s) -> halts s` (#144, 1.7·10^6 accelerated steps, far beyond our 8.8·10^12 raw
+  steps). (3) A *symbolic engine with an invariant*: values exact or symbolic (base-3 towers with bounds and residues
+  modulo 2^a·3^b·5^c), an entry run to the invariant, and one checked symbolic run per value of a small parameter
+  (#146).
 - **Checked accelerated simulators.** `TM/RLE.lean`, `TM/RSim.lean` and `TM/MacroRun.lean` let one evaluation stand in
   for 10^197282 steps (the 63 halt certificates). Use them for deep "no halt before N" statements as well.
 - **Kernel only when it is cheap, `native_decide` when it is not, and say which.** Split big `decide +kernel` goals into
@@ -151,7 +175,7 @@ The proofs that closed this month all started from a rule statement short enough
 | method | closed something | where it helps |
 |---|---|---|
 | abstract interpretation on a hand-made model (`absint2.py`) | the local-run exit states and growth bound of `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` | once a model with a few call kinds exists |
-| pushdown post* with one side exact | the same exit states, independently | safety questions about sub-runs |
+| pushdown post* with one side exact (`tools/py/pdsexit/`) | the same exit states, independently; no uncovered meeting in the zone simulator of `1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD` | safety questions about sub-runs |
 | linear mod-m invariants (`invariants.py`) | early holdouts | a first screen; cheap |
 | mod-2^M residue counters (busycoq PR 136) | upstream only | a map that adds amounts fixed by low bits and never divides; no decoded open holdout qualifies yet (`/mnt/project-files/notes/upstream-lessons/pr136-generalization.md`) |
 | fuzz screens and lemma odds (`fuzzscreen`, `tools/lemmaodds/`) | nothing, by design | sorts lemmas into structural, hazard, vanishing hazard and mixed before anyone spends days proving them ([`LEMMA_ODDS.md`](LEMMA_ODDS.md)) |
@@ -174,6 +198,8 @@ Record these before retrying them. Each line gives the evidence.
   reachability is the better tool for sub-run questions.
 - **Residues on Collatz-type maps**: halting classes occur at every modulus tried (BMO problem 8 to 3^j, the
   `1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB` recursion G, F05). See `TM/Tame.lean`.
+- **Branch-free steps for block-list maps** (unary-block map GA, 10 December): identical results, 2.5 times slower. With
+  four or more case bodies and list stores on the critical path, computing every case costs more than the mispredicts.
 - **Lookup tables for round maps whose branch reads both high and low bits** (BMO problem 8): only one round at a time
   works, so tune that loop instead (branch-free, part 1).
 - **Generic detectors swept over all open holdouts**: morphic tapes (0 of 47 candidates), closedjump (0), globcycle
@@ -182,6 +208,13 @@ Record these before retrying them. Each line gives the evidence.
 - **Transplanting a proof where the holdout differs**: busycoq templates stop at exactly the rule where the holdout
   differs (139 copies), and PR 115 to 119 cores are 4 transitions from the nearest holdout.
 - **Signatures without a mechanism**: the wall-carry mod-3 "invariant" was one zigzag counted once per lap.
+
+- **Shifted cycles on rsim (10 December 2026).** The closing argument of busycoq PRs 143 and 145 (a checked
+  accelerated period that returns with no count smaller) is now in the checked simulator:
+  `tools/lean/TM/RSimCycle.lean` (`forever_of_cycle`, `cycle_ok`), search and results in `tools/shiftcycle/`. Run
+  over all 478 open holdouts (30 s each) and deeper on the three G08 candidates: no hit. Every repeating period in
+  these machines has a shrinking count, so they are counters, not shifted cycles. Keep the tool for new machines and
+  for families where a decider reports a long-running bouncer.
 
 ## 6. Process lessons
 
@@ -210,21 +243,42 @@ Record these before retrying them. Each line gives the evidence.
      already names this as the next step)
    - `1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC` (`Reduction.lean`, the same zone simulator; `stuck` is working room
      or an uncovered meeting)
-   - `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` (`halts_iff_model`, the gap counter getting stuck)
-   - `1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB` (`Chain.lean`, a case no rule covers)
-   - `1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD` (`ExitMap.lean`, `orbit2 ≠ stuck`)
-   - `1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA` (`Map.lean`, `orbit ≠ small`: a small-case hypothesis, the same shape)
+   - Done 10 December, as far as it can go: `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` (`halts_iff_model`),
+     `1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB` (`Chain.lean`) and `1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD`
+     (`ExitMap.lean`). None of the three is a fuel limit: `stuck` is a case no rule covers, and excluding it is as
+     hard as the halting question (in `1RB1RE_0RC---…` fresh runs inside gaps get stuck about six times as often as
+     they halt; in `1RB---_1LC0LD…` the stuck case is k catching up with n, which a halt needs too). Each now has an
+     unconditional `halts_iff_hybrid` with **re-entry** (`tools/lean/TM/Hybrid.lean`): at a stuck node the run takes
+     single machine steps and reads the configuration back as a node after each step, so it returns to the map at the
+     next node the machine reaches. `1RB---_1LC0LD…` also has a kernel-only version. Making these maps total with
+     more rules remains open (for `1RB1RE_0RC---…`, 17 kinds of stuck node occur in fresh runs inside gaps).
+   - `1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA` was already unconditional (`Map.lean`, `orbit_dom` shows the
+     orbit never meets `.small`).
 
    Each one removed turns a conditional reduction into an unconditional halts-iff.
 2. **Package the exit-state pushdown tool** as `tools/py/pdsexit/`: machine, start-window family and K in;
    reachable exit states and a Lean certificate (chunked `decide +kernel`) out. Then run it over every Zone-style
    sub-simulator in follow-up 1 before any modelling.
+   *Done (10 Dec):* [`tools/py/pdsexit/`](../tools/py/pdsexit/README.md) with the generic Lean library
+   `tools/lean/TM/PdsExit.lean` (it regenerates the eng3 certificate of `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---`
+   unchanged). Its Zone driver finds **no uncovered meeting** in the zone simulator of
+   `1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD` at K = 8, for every tail and block length (Python fixpoint, checked
+   against every concrete zone entry of tails up to 11 cells; a Lean certificate of it is in progress). The zone
+   simulator of `1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC` is not closed yet: it needs `decodeJ` and `decodeS` as
+   stop predicates.
 3. **Generalise `modelrules.py` into an event-model generator**: from a table of local rules plus glue and nested
    calls, write the Lean `ev` function, `ev_sound` and a fuel skeleton. The block model took one thread about five
-   hours; most of that was writing out the rules, which a generator can do.
+   hours; most of that was writing out the rules, which a generator can do. *Done 10 December:* `tools/py/evmodel.py`. The
+   table of the reference machine is `lean/model_spec.py` of `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` (about 40
+   lines); it regenerates `ModelRules.lean` and the model half of `ModelRun.lean` byte for byte. Only the outcome
+   predicates and the cases of `ev_total` stay by hand; the skeleton lists the outcomes seen on random tails.
 4. **Port the branch-free loop to the other round-map hunters** (six-cell counter S events, the four block-halving maps,
-   R03 cursor hunts, unary-block maps). Benchmark against the current loop first. The gain depends on how unpredictable
-   the branch is.
+   R03 cursor hunts, unary-block maps). *Done 10 December, negative:* no hunter changed. The S-event hunter (string
+   memo) and the R03 cursor hunts (Python token tapes) have no scalar round map. The block-halving and unary-block maps
+   (`blk.c`, `hvrun.c`) are block-list maps with 4 to 8 live cases per step, mispredicted about one step in five; a
+   branch-free step for GA (m0, m1) matched the original exactly to 10^9 applications but was 2.4 to 2.6 times slower,
+   because computing every case body (with 128-bit step counts) costs more than the mispredicts it saves. What could
+   still help: macro-steps over repeating case patterns, or the top blocks kept in registers.
 5. **Put every new halts-iff map on the GMP engine first** and write special C only after profiling. Use F10's
    frame-stack layout for list maps.
 6. **Try chain2x on the F08 family** (counter beside a chaotic edge or wall, 30 machines) and on the shift-overflow
@@ -232,3 +286,11 @@ Record these before retrying them. Each line gives the evidence.
 7. **A rule for halt claims**: a `halts` verdict or a "very likely halts" odds row needs an exact replay of the
    accelerated stand-in step or a proof. Add a check to `test_holdouts.py` that a halts-evidence claim links to its
    confirmation.
+8. **Screen every decided upstream proof for relatives** (10 December). For each busycoq or cryptids proof whose
+   machine-facing layer is small, list holdouts that share its table up to renaming and start state, or that are lockstep
+   twins, and recompile with the swapped table (section 3). PR 146 gave three (also DeepMind's #147 to #149); PRs 143 to 145 have no open relative.
+9. **A shifted-cycle detector with an opaque deep part** (from #143/#145): extend `blockjump`'s cycle search so that a
+   sub-structure is compared only through a summary, and large counters only above a threshold. First targets: the
+   G08 bouncers whose zone repeats exactly (see the table in the PR 143-146 note).
+10. **Symbolic tower values with {2,3,5}-adic residues** (from #146) for the base-k odometers of G06: the nested
+    base-5 family and `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` (the same block-list countdown as #146, base 3).

@@ -1,0 +1,133 @@
+--- verify/M_1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_HHH1RD.v
++++ verify/M_1RB1LD_1RC1RF_1LA1RD_1RE0LB_HHH0RA_0LA1RC.v
+@@ -1,3 +1,13 @@
++(* 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC never halts.
++
++   This is pull request 146's proof for its twin 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD (Alex Havrilla),
++   run again on this machine's table.  The two machines write the same tape step for step (state C of the
++   twin is this machine's C after B reads 0 and E after D reads 0; the twin's E is this machine's F, its F
++   this machine's C), so only the machine-facing part changes: the step lemmas and the tactic tm_step_one,
++   and the right-facing configuration cfg_B, which is state E here except after B reads 0 on the far end
++   (cfg_Bc, state C).  Everything else, including the InvM5 invariant and the checked symbolic runs, is
++   unchanged. *)
++
+ From BusyCoq Require Import Individual62.
+ From Coq Require Import Bool List Lists.Streams PeanoNat NArith PArith ZArith Lia String.
+ Import ListNotations.
+@@ -10,7 +20,7 @@
+ Local Open Scope bool_scope.
+ Local Open Scope N_scope.
+ 
+-Definition tm : TM := TM_from_str "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD".
++Definition tm : TM := TM_from_str "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC".
+ Arguments tm _ : simpl never.
+ 
+ (* ========================================================================== *)
+@@ -1893,32 +1903,32 @@
+ Definition p_to_s {c1 c2 : Q * tape} (h : c1 -[ tm ]->+ c2) : c1 -[ tm ]->* c2 :=
+   progress_evstep tm c1 c2 h.
+ 
+-(* Fast single-step lemmas for tm = 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD *)
++(* Fast single-step lemmas for tm = 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC *)
+ Lemma tm_A0 : tm (A, S0) = Some (S1, R, B). Proof. reflexivity. Qed.
+ Lemma tm_A1 : tm (A, S1) = Some (S1, L, D). Proof. reflexivity. Qed.
+ Lemma tm_B0 : tm (B, S0) = Some (S1, R, C). Proof. reflexivity. Qed.
+-Lemma tm_B1 : tm (B, S1) = Some (S1, R, E). Proof. reflexivity. Qed.
++Lemma tm_B1 : tm (B, S1) = Some (S1, R, F). Proof. reflexivity. Qed.
+ Lemma tm_C0 : tm (C, S0) = Some (S1, L, A). Proof. reflexivity. Qed.
+-Lemma tm_C1 : tm (C, S1) = Some (S0, R, A). Proof. reflexivity. Qed.
+-Lemma tm_D0 : tm (D, S0) = Some (S1, R, C). Proof. reflexivity. Qed.
++Lemma tm_C1 : tm (C, S1) = Some (S1, R, D). Proof. reflexivity. Qed.
++Lemma tm_D0 : tm (D, S0) = Some (S1, R, E). Proof. reflexivity. Qed.
+ Lemma tm_D1 : tm (D, S1) = Some (S0, L, B). Proof. reflexivity. Qed.
+-Lemma tm_E0 : tm (E, S0) = Some (S0, L, A). Proof. reflexivity. Qed.
+-Lemma tm_E1 : tm (E, S1) = Some (S1, R, F). Proof. reflexivity. Qed.
+-Lemma tm_F1 : tm (F, S1) = Some (S1, R, D). Proof. reflexivity. Qed.
++Lemma tm_E1 : tm (E, S1) = Some (S0, R, A). Proof. reflexivity. Qed.
++Lemma tm_F0 : tm (F, S0) = Some (S0, L, A). Proof. reflexivity. Qed.
++Lemma tm_F1 : tm (F, S1) = Some (S1, R, C). Proof. reflexivity. Qed.
+ 
+ Ltac tm_step_one :=
+   lazymatch goal with
+   | |- (A, (?l, S0, ?r)) -[ tm ]-> _ => apply (@step_right tm A B S0 S1 l r tm_A0)
+   | |- (A, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_left  tm A D S1 S1 l r tm_A1)
+   | |- (B, (?l, S0, ?r)) -[ tm ]-> _ => apply (@step_right tm B C S0 S1 l r tm_B0)
+-  | |- (B, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm B E S1 S1 l r tm_B1)
++  | |- (B, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm B F S1 S1 l r tm_B1)
+   | |- (C, (?l, S0, ?r)) -[ tm ]-> _ => apply (@step_left  tm C A S0 S1 l r tm_C0)
+-  | |- (C, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm C A S1 S0 l r tm_C1)
+-  | |- (D, (?l, S0, ?r)) -[ tm ]-> _ => apply (@step_right tm D C S0 S1 l r tm_D0)
++  | |- (C, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm C D S1 S1 l r tm_C1)
++  | |- (D, (?l, S0, ?r)) -[ tm ]-> _ => apply (@step_right tm D E S0 S1 l r tm_D0)
+   | |- (D, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_left  tm D B S1 S0 l r tm_D1)
+-  | |- (E, (?l, S0, ?r)) -[ tm ]-> _ => apply (@step_left  tm E A S0 S0 l r tm_E0)
+-  | |- (E, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm E F S1 S1 l r tm_E1)
+-  | |- (F, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm F D S1 S1 l r tm_F1)
++  | |- (E, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm E A S1 S0 l r tm_E1)
++  | |- (F, (?l, S0, ?r)) -[ tm ]-> _ => apply (@step_left  tm F A S0 S0 l r tm_F0)
++  | |- (F, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm F C S1 S1 l r tm_F1)
+   end.
+ 
+ Lemma hd_const_sym (x : Sym) : hd (const x) = x. Proof. reflexivity. Qed.
+@@ -2051,6 +2061,9 @@
+   encLeft1 L <{{D}} encRight1 R.
+ 
+ Definition cfg_B (L R : list N) : Q * tape :=
++  encLeft1 L {{E}}> encRight1 R.
++
++Definition cfg_Bc (L R : list N) : Q * tape :=
+   encLeft1 L {{C}}> encRight1 R.
+ 
+ Definition incTop (L : list N) : list N :=
+@@ -2166,9 +2179,9 @@
+ Qed.
+ 
+ Lemma step_B_succ_nil (a : N) (Lrest : list N) :
+-  cfg_B ((a + 1) :: Lrest) [] -[ tm ]->+ cfg_D (a :: Lrest) [1].
++  cfg_Bc ((a + 1) :: Lrest) [] -[ tm ]->+ cfg_D (a :: Lrest) [1].
+ Proof.
+-  unfold cfg_B, cfg_D.
++  unfold cfg_Bc, cfg_D.
+   rewrite encLeft_succ, encRight_nil.
+   change [1] with [0 + 1].
+   rewrite encRight_succ, encRight_zero, encRight_nil, zero_cons_0inf.
+@@ -2182,7 +2195,7 @@
+ Qed.
+ 
+ Lemma step_B_shift (d : N) (sL sR : side) :
+-  (sL {{C}}> repSymN S1 (d + 1) (S0 >> sR)) -[ tm ]->+
++  (sL {{E}}> repSymN S1 (d + 1) (S0 >> sR)) -[ tm ]->+
+   ((S1 >> S0 >> repSymN S1 d sL) {{B}}> sR).
+ Proof.
+   revert sL. induction d using N.peano_ind; intro sL.
+@@ -2191,8 +2204,8 @@
+     exec_prog 1.
+   - rewrite <- N.add_1_r.
+     rewrite (repSymN_succ S1 (d + 1)), (repSymN_succ S1 d).
+-    assert (h3 : (sL {{C}}> (S1 >> S1 >> repSymN S1 d (S0 >> sR))) -[ tm ]->+
+-                 ((S1 >> sL) {{C}}> (S1 >> repSymN S1 d (S0 >> sR)))).
++    assert (h3 : (sL {{E}}> (S1 >> S1 >> repSymN S1 d (S0 >> sR))) -[ tm ]->+
++                 ((S1 >> sL) {{E}}> (S1 >> repSymN S1 d (S0 >> sR)))).
+     { norm_tape_step. exec_prog 2. }
+     pose proof (IHd (S1 >> sL)) as hend.
+     rewrite repSymN_succ in hend.
+@@ -2214,8 +2227,8 @@
+   cfg_B L [d] -[ tm ]->+ cfg_D (bumpTop d L) [3].
+ Proof.
+   assert (h1 : (encLeft1 (0 :: bumpTop d L) {{B}}> encRight1 []) -[ tm ]->+
+-               cfg_B (1 :: bumpTop d L) []).
+-  { unfold cfg_B. rewrite encRight_nil.
++               cfg_Bc (1 :: bumpTop d L) []).
++  { unfold cfg_Bc. rewrite encRight_nil.
+     change 1 with (0 + 1). rewrite encLeft_succ. norm_tape_step.
+     apply progress_base. tm_step_one. }
+   exact (ptrans (step_B_to_A_gen d L [])
+@@ -11892,7 +11905,7 @@
+ 
+ End Internal.
+ 
+-Definition tm : TM := TM_from_str "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD".
++Definition tm : TM := TM_from_str "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC".
+ 
+ Theorem nonhalt : ~ halts tm c0.
+ Proof.

@@ -2,7 +2,7 @@
  "date": "2026-12-07",
  "prs": [],
  "kind": "evidence",
- "title": "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- probably halts: an accelerated run reaches a configuration from which exact simulation halts",
+ "title": "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- probably halts (withdrawn 9 December): an accelerated run reaches a configuration from which exact simulation halts",
  "text": "A carry deferred onto a counter wall with no fuel left leaves a lone 1 inside the tape, and the machine halts when it reaches it. Keeping the top of the tape and replacing its huge low part by a stand-in, a run from the exact special sweep 5000 reaches such a configuration after 4,468,397 sweeps; redone with every sweep by exact simulation of the machine (4.7 hours), it halts in sweep 4,468,398 from the same items. The replacement is the one unproven step, so the holdout stays open. py/abs/halt_evidence.py.",
  "rests": "computation (accelerated run with one unproven replacement step; not a proof)",
  "machines": [

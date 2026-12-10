@@ -80,14 +80,17 @@ STORED=0
 # now and then, after storing, keep the shared cache under its size limit (LEAN_CACHE_MAX_MB, default 300)
 prune() { if [ $STORED = 1 ] && [ $((RANDOM % 20)) = 0 ]; then LEAN_CACHE="$LEAN_CACHE" "$HERE/cache_prune.sh" "${LEAN_CACHE_MAX_MB:-300}" || true; fi; }
 trap prune EXIT
-for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun ClockPhase; do
+for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim RSimCycle MacroRules Tame MacroRun ClockPhase PdsExit; do
   echo "== tools/lean/TM/$f.lean"
   build "$HERE" "TM/$f.lean"
 done
 build "$HERE" TM.lean
+# TM.Hybrid is imported directly (not through TM.lean), so adding it changes no other module's key.
+echo "== tools/lean/TM/Hybrid.lean"
+build "$HERE" TM/Hybrid.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
-  for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync; do
+  for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4; do
     echo "== tools/lean/Test/$f.lean"
     build "$HERE" "Test/$f.lean"
   done

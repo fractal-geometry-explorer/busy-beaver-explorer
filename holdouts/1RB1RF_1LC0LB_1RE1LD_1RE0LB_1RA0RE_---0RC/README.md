@@ -328,6 +328,9 @@ arrivals at the shape (proved for every U). Trips that come back in B are absorb
 drops from 1 to 0, and the shapes with no block that this produces close up into an absorbing gadget (proved). One
 new danger: an arrival within about 3^j trips of an arrival that left a `0000` top word halts (19 proved cases). Real
 arrivals are an epoch apart, so a proof has to use that gap.
+`lean/Gap.lean` (10 December) gives that gap: only the lowest nonzero digit of the tail number moves, at most one
+digit per trip, so two arrivals at a row of m words are at least m - 2 - L0 - b trips apart (L0, b: log3 of the
+carries and the number of bursts in between), which is far more than the 27 trips the trap needs.
 
 ## Evidence
 
@@ -519,6 +522,9 @@ starts a transient that the steady words do not describe:
   comes back in B turns the row word in front from `1001` into `1000` and comes back in C. `sa..sd`: the shapes
   with no block, their trips and arrivals. **`tarr<i>`**: 19 arrivals that halt if they come within about 3^j
   trips of an arrival that left a `0000` top word.
+* `lean/Gap.lean` (kernel): `step_bound`, `burst_bound`, `run_bound`, **`front_le`**/**`arrival_gap`**: from a clean
+  tail, after t clean-up steps and b bursts of at most 3^L0 carries, v < 2·3^(L0+t+b), so the walking defect's front
+  is at most L0 + t + b words in; checked against exact trips by `collision/farend/gap_check.py`.
 * `lean/Blank.lean`: the halting configurations (only F reading 0 halts), no halt in 10^7 steps.
 
 No `sorry`; `#print axioms nonhalting_of_transients` and `#print axioms no_halt_bound` list only `propext`, `Classical.choice`, `Quot.sound` and the

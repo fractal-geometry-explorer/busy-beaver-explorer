@@ -19,14 +19,14 @@ VAMP = ("Word states on the tape follow a Markov chain driven by the parities of
 ROWS = [
  # M, log10, p_ever, p_hunt, outlook, route, target, model, basis
  ("1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD", 0, "about 1 (halts with probability 1)",
-  "high: an outside repository reports the halt near 1.9e12 passes", "probably-halts-reachable", "hunt", WORD, VAMP,
+  "medium: the model expects a halt near 10^12 passes; an outside repository reports one near 1.9e12 passes, unconfirmed here", "probably-halts-reachable", "hunt", WORD, VAMP,
   "status claims and tools/collatz/triage.json (vampire orbit O4)"),
  ("1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD", -1000, "below 10^-1000",
   "negligible", "negligible", "proof", WALK,
   "A halt needs the tail index k to catch up with n/12; chance about (n/12)^-1.2 per phase, and n has thousands of "
   "digits after 10^5 passes.", "status claim 'Probviously non-halting', evaluated at the end of the 10^5 passes"),
  ("1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE", 0, "about 1 (halts with probability 1)",
-  "high: an outside repository reports the halt near 7.5e11 passes", "probably-halts-reachable", "hunt", WORD, VAMP,
+  "medium: the model expects a halt near 10^12 passes; an outside repository reports one near 7.5e11 passes, unconfirmed here", "probably-halts-reachable", "hunt", WORD, VAMP,
   "status claims and tools/collatz/triage.json (vampire orbit O1)"),
  ("1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD", -1700, "below 10^-1700",
   "negligible", "negligible", "proof", EXACT,
@@ -34,7 +34,7 @@ ROWS = [
   "status claim 'Why a halt looks very unlikely' (0.3187 summed, all but 10^-30 in the first 200 rounds, which "
   "Lean checks), evaluated after the 10,000 rounds iterated"),
  ("1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---", 0, "about 1 (halts with probability 1)",
-  "high: an outside repository reports the halt near 2.0e12 passes", "probably-halts-reachable", "hunt", WORD, VAMP,
+  "medium: the model expects a halt near 10^12 passes; an outside repository reports one near 2.0e12 passes, unconfirmed here", "probably-halts-reachable", "hunt", WORD, VAMP,
   "status claims and tools/collatz/triage.json (vampire orbit O3)"),
  ("1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB", -28700, "about 10^-28,700",
   "negligible", "negligible", "proof", WALK,
@@ -96,7 +96,7 @@ ROWS = [
   "A round with fuel z halts when z equals the fuel spent before some odd u: 33.6% of values.",
   "status claim 'Each round halts with chance about 1/3'"),
  ("1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA", 0, "about 1 (halts with probability 1)",
-  "high: the vampire Markov model expects the halt near 10^12 half-phases", "probably-halts-reachable", "hunt", WORD, VAMP,
+  "medium: the vampire Markov model expects a halt near 10^12 half-phases (its word table is measured, not proved)", "probably-halts-reachable", "hunt", WORD, VAMP,
   "status claim 'Probviously halting' and tools/collatz/triage.json"),
  ("1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB", -24000, "about 2^-80,000",
   "negligible", "negligible", "proof", POW,

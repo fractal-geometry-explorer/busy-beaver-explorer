@@ -15,6 +15,8 @@ halts-iff machines" in `RANKING.md`.
 | `target` | what a halt needs: `power` (a power of 2 or relative: a residue condition, where a structural invariant is most plausible), `exact` (two growing numbers coincide), `walk` (a drifting counter returns to 0), `coin` (a residue per epoch), `word` (a Markov word reaches a halting word), `unknown` |
 | `model`, `proof`, `basis` | the model in one sentence, what it says about a proof, and where the number comes from |
 
+**Halt claims need a confirmation** (checked by `test_halt_claims_confirmed` in `holdouts/test_holdouts.py`). A row whose text says a run reached, found, reported or predicted a halt must call that halt unconfirmed, withdrawn or not reproduced, unless `holdouts/halt_confirmations.json` lists a proof or an exact run for it; a `probably-halts` row rated high (`confidence` high or `p_hunt` starting "high") needs such an entry too; `halt-found` is only for machines decided `halts`. A `halts` decision needs an outside proof compiled here or an entry in that file. An accelerated run that reaches a halt is a prediction until an exact run reaches it.
+
 `odds_data.py` holds one row per machine and `inject.py` writes the rows into the folders (idempotent). A row may
 carry a tenth field, the date of an update after `ASOF` (used for the three unary-block machines, updated on
 7 December 2026 after their 10^12-application runs in `tools/deep-hunts/unary-blocks`):

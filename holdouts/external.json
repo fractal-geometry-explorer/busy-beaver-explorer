@@ -21092,6 +21092,30 @@
    "coq": "8.18.0",
    "only": true,
    "note": "The proof of 1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD--- (DeepMind's busycoq pull request 93 engine changed for T4) with the table, the state map, the start (D) and the final run (run_pow 20) changed; the proved engine's run from blank tape, 688,228 engine steps, is one evaluation of about 12 hours. The generator is tools/coq/t4engine/proof/mkD.py."
+  },
+  "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC": {
+   "id": 157488,
+   "dir": "holdouts/1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC/coq",
+   "theorem": "nonhalt",
+   "statement": "~ halts tm c0",
+   "coq": "8.20.1",
+   "note": "An independent cross-check of busycoq pull request 147 (Alex Havrilla), which decides the machine: busycoq pull request 146's proof for the twin with coq/twin146.patch applied (133 lines, made by coq/port.py): the twin's table, step lemmas and stepping tactic, and the right-facing configuration split into states E and C. 145 s; coqchk OK (21 min)."
+  },
+  "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD": {
+   "id": 44531,
+   "dir": "holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/coq",
+   "theorem": "nonhalt",
+   "statement": "~ halts tm c0",
+   "coq": "8.20.1",
+   "note": "An independent cross-check of busycoq pull request 148 (Alex Havrilla), which decides the machine: a 105-line file on top of pull request 146: 42 steps reach #146's raw configuration REra true [VZ0] false, #146's engine reaches InvM5 after 263,397 steps, and perm_nonhalt renames the states. 56 s after #146."
+  },
+  "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB": {
+   "id": 110862,
+   "dir": "holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/coq",
+   "theorem": "nonhalt",
+   "statement": "~ halts tm c0",
+   "coq": "8.20.1",
+   "note": "An independent cross-check of busycoq pull request 149 (Alex Havrilla), which decides the machine: a 105-line file on top of the twin port, by the same route as the B start of #146's own table. 57 s after the twin."
   }
  },
  "deepmind": {

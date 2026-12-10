@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-10",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: arrivals at the far end are a row apart",
+ "text": "Lean proves that after the collision of 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC the travelling pattern's front moves at most one digit per trip, so two arrivals at the far end are at least about a row length apart (billions of trips). That rules out the 27-trip window in which a second arrival at the up-counter shape would halt. Halting is still open.",
+ "rests": "Lean kernel (propext, Quot.sound)",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

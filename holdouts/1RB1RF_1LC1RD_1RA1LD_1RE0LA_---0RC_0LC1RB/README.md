@@ -17,6 +17,13 @@ bbchallenge id 110862. One of the six-state holdouts whose halting from blank ta
 [busycoq pull request 149](https://github.com/ccz181078/busycoq/pull/149) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0` (11,906 lines).
 Compiled here on 10 December 2026 (Coq 8.20.1, BB6 e4a955c, 180 s, closed under the global context). It uses the engine of pull request 146 (base-4 countdown odometer, symbolic block lengths as base-3 towers with residues modulo powers of 2, 3 and 5): a checked entry run of 263,397 accelerated steps reaches a five-counter configuration satisfying an invariant `InvM5`, and fifteen checked symbolic runs show that every such configuration makes progress to another one, so the machine never halts. Pull request 148 proves its twin 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD the same way.
 
+## Independent cross-check in Coq (10 December 2026)
+
+Before we knew of pull request 149, this repository made the same proof independently: a 105-line file on top of the twin port, by the same route as the B start of #146's own table. 57 s after the twin. It is closed under the
+global context on busycoq BB6 e4a955c (Coq 8.20.1). Files and `build.sh` are in `coq/`. Pull request 149 is
+the deciding proof, and ours is a cross-check of it. How and why it works:
+[`../recent-proofs/upstream-prs-143-146-dec10.md`](../recent-proofs/upstream-prs-143-146-dec10.md).
+
 ## What it does: two periodic regions that turn into each other
 
 The tape is made of two periodic regions, the 6-cell words `111010` and `111110` (each seen at any phase), and only
