@@ -130,5 +130,7 @@
   "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD": ["N2", "high", "N2+N3: busycoq PR 146 (Alex Havrilla): invariant InvM5 on five counters of the base-4 countdown, values as base-3 towers with residues mod 2^a 3^b 5^c; 15 checked symbolic cases"],
   "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC": ["N2", "high", "N2+N3: busycoq PR 147 (Alex Havrilla): PR 146 engine on the twin table, invariant InvM5 on five countdown counters; base-3 towers with residues mod 2^a 3^b 5^c"],
   "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD": ["N2", "high", "N2+N3: busycoq PR 148 (Alex Havrilla): PR 146 engine, invariant InvM5 on five countdown counters; base-3 towers with residues mod 2^a 3^b 5^c"],
-  "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB": ["N2", "high", "N2+N3: busycoq PR 149 (Alex Havrilla): PR 146 engine (twin of PR 148), invariant InvM5; base-3 towers with residues mod 2^a 3^b 5^c"]
+  "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB": ["N2", "high", "N2+N3: busycoq PR 149 (Alex Havrilla): PR 146 engine (twin of PR 148), invariant InvM5; base-3 towers with residues mod 2^a 3^b 5^c"],
+  "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB": ["N2", "high", "N2+N3: busycoq PR 150 (Alex Havrilla): PR 146 engine, invariant InvM5 on five counters; base-3 towers with residues mod 2^a 3^b 5^c"],
+  "1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC": ["N2", "high", "N2+N3: busycoq PR 151 (Alex Havrilla): PR 146 engine, invariant InvM5 on five counters; base-3 towers with residues mod 2^a 3^b 5^c"]
 }

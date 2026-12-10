@@ -8,25 +8,13 @@
  "home": "../index.html",
  "source": "holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 10 December 2026 an outside Rocq proof settled it: it never halts. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "4 December 2026",
+ "asof": "Status as of 10 December 2026.",
  "verdict": [
-  "<b>Open.</b> The tape is a list of registers, runs of the word <code>011101</code> with short separators. The first register grows while the second shrinks, about four units for one, and when the second runs low the list shifts by one. The transfer and shift rules have not been extracted. Direct simulation: no halt in 10<sup>11</sup> steps. A run-out of the last timer halts when the next timer is left with exactly 4 words; every run-out reached so far left it with a huge number of words, and no remainder rules the value 4 out (4 December 2026)."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> <a href=\"https://github.com/ccz181078/busycoq/pull/150\">Busycoq pull request 150</a> (Alex Havrilla, 10 December 2026; open, not merged) contains <code>verify/M_1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_HHH1RB.v</code>, whose theorem <code>nonhalt : ~ halts tm c0</code> we compiled on 10 December 2026 with Coq 8.20.1 on busycoq's BB6 branch (e4a955c): 238 s, <code>Print Assumptions</code> says closed under the global context, and <code>tm</code> is this machine. It uses the engine of pull request 146 (tape as tokens with an odometer, the odometer cycle, a 6-cycle drain and a third-stage rule proved against the machine, block lengths tracked symbolically as base-3 power towers with residues modulo powers of 2, 3 and 5): a checked entry run of 523,399 accelerated steps reaches a five-counter configuration satisfying an invariant <code>InvM5</code>, and checked symbolic runs show that every such configuration makes progress to another one, so the machine never halts. It is their proof, not one written in this repository; everything else on this page is what this repository found on its own.",
+  "<b>From this repository's own work alone: open.</b> The tape is a list of registers, runs of the word <code>011101</code> with short separators. The first register grows while the second shrinks, about four units for one, and when the second runs low the list shifts by one. The transfer and shift rules have not been extracted. Direct simulation: no halt in 10<sup>11</sup> steps. A run-out of the last timer halts when the next timer is left with exactly 4 words; every run-out reached so far left it with a huge number of words, and no remainder rules the value 4 out (4 December 2026)."
  ],
- "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": -1.4e+34,
-  "p_ever": "about 10^(-1.4*10^34)",
-  "p_hunt": "negligible",
-  "outlook": "negligible",
-  "route": "proof",
-  "target": "exact",
-  "model": "A halt needs a newborn last timer of exactly 4 words when the previous last timer runs out; newborn timers are what is left of older, much larger timers, so the chance per run-out is about one over the newborn timer's size, and the newest one logged is about 2^(4.7*10^34) words.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
-  "basis": "Status claims 'Where a halt can come from: a timer born with 4 words' and 'No run-out so far could halt: every new last timer is huge' (py/births.py, period-skip run with residues); 2^(4.7*10^34) is about 10^(1.4*10^34), and later timers are larger still.",
-  "confidence": "medium"
- },
  "claims": [
   {
    "level": "kernel",
@@ -120,7 +108,7 @@
   "gcc -O2 -o /tmp/tmrun tools/c/tmrun.c && /tmp/tmrun 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB 100000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
     "level": "trusted",
@@ -181,6 +169,7 @@
    }
   ]
  },
- "summary": "A cascade of registers made of the word 011101: the first grows about four units for each unit the second loses, then the list shifts; no halt in 10^11 steps; the rules are not decoded. Deepest exact run so far: no halt in 4.05&middot;10<sup>9,138</sup> steps (region-memo accelerator, through two top-level resets). Decoded at right-end visits (4 December 2026): timers losing 2&middot;4^(k-1) words per visit and a front block F -> 9F + c per 15-visit cycle, a level tower; period skips with residues pass 20 more run-outs without a halt (heuristic).",
- "decision": "open"
+ "summary": "A cascade of registers made of the word 011101: the first grows about four units for each unit the second loses, then the list shifts; no halt in 10^11 steps; the rules are not decoded. Deepest exact run so far: no halt in 4.05&middot;10<sup>9,138</sup> steps (region-memo accelerator, through two top-level resets). Decoded at right-end visits (4 December 2026): timers losing 2&middot;4^(k-1) words per visit and a front block F -> 9F + c per 15-visit cycle, a level tower; period skips with residues pass 20 more run-outs without a halt (heuristic). Decided outside: busycoq PR 150 (Rocq, compiled here) proves it never halts.",
+ "decision": "nonhalting",
+ "decision_level": "outside"
 }
