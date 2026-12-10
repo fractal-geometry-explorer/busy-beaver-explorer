@@ -68,7 +68,9 @@ grows like log(time), so the model says "halts eventually, astronomically late";
 ## For later
 
 - Look for structure in the carries past the end (mod powers of 2) that could exclude powers of 2.
-- Push the map iteration further (10^12 steps is a few hours of `c/cascade.c`).
+- Push the map iteration further: done to 2.45·10^12 map steps on 10 December 2026 with `c/cascade_lr.c` (the Lean `F`
+  case for case, resumable under longrun; no `none`, smallest odd part of a carry past the end still 3; see
+  [`tools/sweep/gmp/RUNS.md`](../../tools/sweep/gmp/RUNS.md)). Next: continue the paused job toward 10^13.
 
 ## Reproduce
 
