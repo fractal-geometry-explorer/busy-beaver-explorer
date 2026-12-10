@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-10",
+ "prs": [],
+ "kind": "progress",
+ "title": "Alternating counters of 1RB1LC_1LA1RE: no halt in 9.07·10^182 steps",
+ "text": "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB: past 1.275·10^127 steps its counters at two bases take turns, and pairs of pairs take turns one level up. A new nested-anchor simulator (nest.py) accelerates these, agrees with the direct engine and reproduces all 1,154 earlier reference events, and runs to 9.07·10^182 steps: two more rebuilds, k never 2 mod 3, the right end reached 4 times and never in F, no halt.",
+ "rests": "py/nest.py and c/nest_fast.c (trusted runs, validated against c/accel_fast.c and the direct C engine)",
+ "machines": [
+  "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB"
+ ]
+}
