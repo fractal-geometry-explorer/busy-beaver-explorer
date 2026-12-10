@@ -222,6 +222,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 py/hyb.py 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA--- 300</code> in 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---</p>
       </div>
       <div class="card">
+        <h3>1,391 transients without a halt</h3>
+        <p>The same accelerated simulator, run longer (10 December 2026): 1,391 anomalies and collisions from blank tape, up to about 2<sup>3041</sup> steps and a tape 6,078 cells wide, with no halt (stopped by its 28-minute time limit after transient 1,391). From transient 794 on, every transient is a collision with a one-unit counter that lengthens the next gap by 3 cells (597 in a row when the run stopped), each simulated cell by cell, so the run advanced slowly there.</p>
+        <p class="where"><code>python3 py/hyb.py 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA--- 3000</code> in 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---; logs in the project files, <code>accel51/g12hyb/</code></p>
+      </div>
+      <div class="card">
         <h3>Shapes of the irregular phases</h3>
         <p>In 300 transients of the accelerated run: all 290 collisions start with the counter's low part one unit, then only gaps of length 2, then a misaligned gap of length 0 (10) or 1 (280); all 10 anomalies start from the word <code>[x]</code> or <code>[x, 1]</code>, 4 of them with a misaligned gap still pending.</p>
         <p class="where"><code>python3 py/phases.py 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA--- 300</code> in 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---</p>
