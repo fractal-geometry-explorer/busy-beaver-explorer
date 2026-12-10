@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-10",
+ "prs": [],
+ "kind": "progress",
+ "title": "The 51 plain-simulation holdouts: 14 pushed far past 10^13 with existing accelerators",
+ "text": "Of the 51 open holdouts whose deepest recorded check was a plain run (10^9 to 10^13 steps), the six G12 word-and-counter machines now run without a halt to 2^632 to 2^7386 steps (their own hybrid simulator, run ten times longer), and blockjump takes eight G11 counters to 10^18.8 to 10^264 (the two-ended counter 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA to 1.24·10^264, a visit-law machine to 10^92). rleaccel_auto (10 minutes each, 28 machines) never passes 10^11 on the bouncers. blockjump is now a recordable tool in holdouts/accel_runs.py. Per-machine table: project files accel51/SUMMARY.md.",
+ "rests": "trusted runs: tools/py/blockjump (tapes checked against plain C on its sweep), py/hyb.py of the G12 family (validated against direct runs)",
+ "machines": [
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---", "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---", "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---", "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---", "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---",
+  "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA", "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE", "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---", "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---", "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA",
+  "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC", "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---"
+ ]
+}
