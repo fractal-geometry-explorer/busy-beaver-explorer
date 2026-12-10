@@ -192,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/</code><code>longrun.c</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 2.07&middot;10<sup>19</sup> steps (accelerated run, blockjump)</h3>
+        <p>The block-cycle accelerator <code>tools/py/blockjump/run.py</code> (a hub window and two sides cut into blocks; each block's run under the periodic stream of visits it receives is computed once, every assumed return state is checked one level further out, and a jump stops before the first visit not checked; on the sweep of 6 December 2026 every tape it recorded up to 2&middot;10<sup>10</sup> steps, 9,209 tapes of 465 machines, equals plain C simulation cell for cell) makes 96 jumps from blank tape without a halt, in 901 seconds. That is more than 2.07&middot;10<sup>19</sup> machine steps. It proves nothing about the run after that, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/blockjump/run.py 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA--- 20694681135458527254 log.txt --wall 901</code></p>
+      </div>
+      <div class="card">
         <h3>The left side is clockwork</h3>
         <p>Between consecutive left-end extensions the busiest cell turns exactly 2<sup>k</sup> times, each power twice (64, 64, 128, 128, ..., 2<sup>24</sup>), in the first 1.5&middot;10<sup>9</sup> steps.</p>
         <p class="where"><code>holdouts/1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/</code><code>ymax.c</code></p>

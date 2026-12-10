@@ -28,6 +28,8 @@ TOOLS = {
                             "python3 tools/py/bbtools/rleaccel_reprobe.py {m} --replay '{schedule}' --macro {macro}"),
     "rleaccel_auto.py": ("<code>tools/py/bbtools/rleaccel_auto.py</code>",
                          "python3 tools/py/bbtools/rleaccel_auto.py {m} --replay '{schedule}' --macro {macro}"),
+    "blockjump": ("<code>tools/py/blockjump/run.py</code>",
+                  "python3 tools/py/blockjump/run.py {m} {tmax} log.txt --wall {seconds}"),
     "Quick_Sim": ("Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611)",
                   "python3 Code/Quick_Sim.py -r --max-loops={macro} {m}"),
 }
@@ -41,6 +43,14 @@ REC_TEXT = ("The run-length simulator {tool} (blocks of {K} cells{back}, runs cr
             "lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs {macro:,} macro "
             "steps from blank tape without a halt, in {seconds:,} seconds. That is more than {depth} machine steps. "
             "It found no rule that repeats forever, so it does not decide the machine.")
+
+BJ_TEXT = ("The block-cycle accelerator {tool} (a hub window and two sides cut into blocks; each block's run under the "
+           "periodic stream of visits it receives is computed once, every assumed return state is checked one level "
+           "further out, and a jump stops before the first visit not checked; on the sweep of 6 December 2026 every "
+           "tape it recorded up to 2&middot;10<sup>10</sup> steps, 9,209 tapes of 465 machines, equals plain C "
+           "simulation cell for cell) makes {jumps:,} jumps from blank tape without a halt, in {seconds:,} seconds. "
+           "That is more than {depth} machine steps. It proves nothing about the run after that, so it does not decide "
+           "the machine.")
 
 REC_TOOL = "<code>tools/py/bbtools/rleaccel_rec.py</code>"
 REPROBE_TEXT = ("The run-length simulator {tool} (runs crossed in one step, cycle jumps used only after a symbolic proof "
@@ -128,7 +138,7 @@ def back_what(r, sep):
 
 
 def claim_for(r):
-    m, K, macro = r["machine"], r["K"], r["macro"]
+    m, K, macro = r["machine"], r.get("K"), r.get("macro")
     tool, cmd = TOOLS[r["tool"]]
     depth = sci_html(r["log10"])
     if r["tool"] == "Quick_Sim":
@@ -143,6 +153,8 @@ def claim_for(r):
     elif r["tool"] == "rleaccel_auto.py":
         text = AUTO_TEXT.format(tool=REC_TOOL, tool2=tool, macro=macro, seconds=r["seconds"], depth=depth,
                                 sched="; ".join(sched_words(r["schedule"])))
+    elif r["tool"] == "blockjump":
+        text = BJ_TEXT.format(tool=tool, jumps=r["jumps"], seconds=r["seconds"], depth=depth)
     elif r["tool"] == "rleaccel_reprobe.py":
         text = REPROBE_TEXT.format(tool=REC_TOOL, tool2=tool, macro=macro, seconds=r["seconds"], depth=depth,
                                    sched=", ".join(sched_words(r["schedule"])))
@@ -153,12 +165,13 @@ def claim_for(r):
             f"minimums it needs; tested cell for cell against direct runs) runs {macro:,} macro steps from blank tape "
             f"without a halt, in {r['seconds']:,} seconds. That is more than {depth} machine steps. "
             f"It found no rule that repeats forever, so it does not decide the machine.")
-    what = ("Quick_Sim" if r["tool"] == "Quick_Sim" else "block size re-probed" if r["tool"] == "rleaccel_reprobe.py"
+    what = ("Quick_Sim" if r["tool"] == "Quick_Sim" else "blockjump" if r["tool"] == "blockjump" else "block size re-probed" if r["tool"] == "rleaccel_reprobe.py"
             else "best mode" if r["tool"] == "rleaccel_auto.py" else f"blocks of {K}" + back_what(r, " and "))
     if r.get("collatz"):
         what += ", Collatz rules"
     return {"level": "trusted", "title": f"No halt in the first {depth} steps ({TAG}, {what})", "text": text,
-            "where": "<code>" + cmd.format(m=m, K=K, macro=macro, b=back_arg(r), schedule=r.get("schedule", "")) + "</code>"}
+            "where": "<code>" + cmd.format(m=m, K=K, macro=macro, b=back_arg(r), schedule=r.get("schedule", ""),
+                                         tmax=r.get("tmax", ""), seconds=r["seconds"]) + "</code>"}
 
 
 def apply(spec, r):
@@ -178,6 +191,8 @@ def apply(spec, r):
         facts = [f for f in ex["facts"] if not f.get("text", "").startswith(("No halt in the run-length accelerator", "No halt in an accelerated run"))]
         facts.insert(0, {"level": "trusted", "value": sci_html(r["log10"]) + " steps",
                          "text": ("No halt in an accelerated run (Quick_Sim, an outside program)." if r["tool"] == "Quick_Sim"
+                                  else "No halt in the block-cycle accelerator (blockjump: checked block returns, jumps over whole visit cycles)."
+                                  if r["tool"] == "blockjump"
                                   else "No halt in the run-length accelerator (proved cycle jumps, block size re-probed when the run stalls)."
                                   if r["tool"] == "rleaccel_reprobe.py"
                                   else "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: "
