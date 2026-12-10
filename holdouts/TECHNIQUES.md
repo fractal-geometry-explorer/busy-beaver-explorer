@@ -103,7 +103,7 @@ The proofs that closed this month all started from a rule statement short enough
 
 - **Generated rule lemmas, one per rule, kernel-checked.** `symtm.prove` and `symframe.prove_framed` (framed proofs are
   about 30 times smaller), `roundrules.py` (BMO problem 8: 14 tape lemmas, no axiom beyond the standard three),
-  `modelrules.py` (the block model above), `gen_clock.py` (R02). Write each rule as a symbolic run with its lengths as
+  `modelrules.py` and its general form `tools/py/evmodel.py` (the block model above), `gen_clock.py` (R02). Write each rule as a symbolic run with its lengths as
   variables and let the generator write the proof. A hand-written proof is only needed for the induction that ties
   the rules together.
 - **Removing a `stuck` or fuel hypothesis: measure as fuel** (new on 9 December, `ModelRun.lean` of
@@ -246,7 +246,10 @@ Record these before retrying them. Each line gives the evidence.
    sub-simulator in follow-up 1 before any modelling.
 3. **Generalise `modelrules.py` into an event-model generator**: from a table of local rules plus glue and nested
    calls, write the Lean `ev` function, `ev_sound` and a fuel skeleton. The block model took one thread about five
-   hours; most of that was writing out the rules, which a generator can do.
+   hours; most of that was writing out the rules, which a generator can do. *Done 10 December:* `tools/py/evmodel.py`. The
+   table of the reference machine is `lean/model_spec.py` of `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` (about 40
+   lines); it regenerates `ModelRules.lean` and the model half of `ModelRun.lean` byte for byte. Only the outcome
+   predicates and the cases of `ev_total` stay by hand; the skeleton lists the outcomes seen on random tails.
 4. **Port the branch-free loop to the other round-map hunters** (six-cell counter S events, the four block-halving maps,
    R03 cursor hunts, unary-block maps). Benchmark against the current loop first. The gain depends on how unpredictable
    the branch is.
