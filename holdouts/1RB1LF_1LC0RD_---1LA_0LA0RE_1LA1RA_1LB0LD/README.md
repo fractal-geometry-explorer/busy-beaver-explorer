@@ -121,10 +121,26 @@ Open; reduced to the orbit of the round map. Lean, all by the kernel:
   `astep` never meets the block in a way no rule covers. `halts_iff_safe`: assuming `ZoneSafe`,
   `HaltsFromBlank ↔ ∃ f i, orbitF f i = .halt`. `roundMap_eq`: the old map is `roundMapF` with the old fuel.
   `ZoneSafe` holds for every tail by an exact pushdown reachability check with an 8-cell window (Python, thread
-  "Package the exit-state pushdown tool"; the Lean certificate is being generated), and by an independent
+  "Package the exit-state pushdown tool"; now proved in Lean, next item), and by an independent
   event-level abstraction (an 8-cell window on the excursions into the right zone): the right zone reads
   `0111 0 ...` at the start of every cycle, the excursions after `A` crossings leave only in A or C reading 1,
   those after `D` crossings only in D or F reading 0.
+* `lean/ZoneSafe.lean` (10 December 2026): **`zone_safe : ZoneSafe`**, so the reduction holds without
+  hypotheses. `halts_iff_uncond : HaltsFromBlank ↔ ∃ f i, orbitF f i = .halt`.
+  * The certificate is an invariant on simulator configurations, from the exact pushdown runs of
+    `tools/py/pdsexit/zone.py` at K = 7.
+  * Each configuration is cut to a key. The key holds the zone, the state and the block word. It also holds, for
+    each zone's far side, a 7-cell window and the state of a far DFA for `((0|10|110)?(0110)*0101|101|01|1)?`.
+  * The stack from the head to the block must be accepted by a 546-state automaton. Its labels carry the state of
+    a stop DFA for `decode`'s head word followed by ones.
+  * The certificate is generated into `lean/ZoneCert.lean` by `zonecert.py` (4,404 keys) and checked by
+    `decide +kernel` in 18 chunks.
+  * `lean/ZoneSafeCore.lean` and `lean/ZoneSafeStep.lean` are generic in the machine and the rules. `step_ok`
+    proves that from the invariant, `astep` is never `stuck`, and the invariant is kept unless the stop predicate
+    holds.
+  * The machine's own lemmas: `stop_sound` (the stop predicate implies `decode`), and `inv_ini` (every `ini c T`
+    is in the invariant, because its key depends only on `T.take 3`; `start_ok` checks the 45 cases).
+  * Axioms: `propext`, `Classical.choice`, `Quot.sound`. The whole `lean/check.sh` takes about 1.5 minutes.
 
 Computed: `py/zonemap.py` is the Lean round map in Python: `check 3000` compares it with a plain simulation of the
 round (`py/roundmap.py`, two values of `t` per case) on 7,947 cases (tail, c), no mismatch, 4 halting cases, never

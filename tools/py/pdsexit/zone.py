@@ -48,8 +48,10 @@ CONFIGS = {
         'right0': ['01110(1|11|111).*'],  # the right zone's list at the start: 0111 0 1^c T, T any word
         # the left zone beyond the K cells, nearest first (from concrete runs: suffixes of (0110)* 0101)
         'left_far': '((0|10|110)?(0110)*0101|101|01|1)?',
-        # decode: z = L, D, a = [] (the left list empty), m = 1111, b = 001110 1^j
-        'stops': [('L', '1111', 'D', '0011101*', 'empty')],
+        # decode: z = L, D, a = [] (the left list empty), m = 1111, b = 001110 1^j.  The stack DFA reads b from the
+        # block up: 1* then 0 1 1 1 0 0; state k = k cells of 011100 matched after the ones, 7 = dead; accepts 6.
+        'stop_dfa': ([(1, 0), (7, 2), (7, 3), (7, 4), (5, 7), (6, 7), (7, 7), (7, 7)], 0, {6}),
+        'stops': [('L', '1111', 'D', 'empty')],
     },
     # 1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC (Reduction.lean, stepMap): starts ini1 and ini2.
     '3292': {
@@ -100,7 +102,7 @@ def pops(far, ds, n):
     return ds
 
 
-def analyse(cfg, k, verbose=False):
+def analyse(cfg, k, verbose=False, collect=None):
     """Worklist over zone entries.  An entry is (zone, state, block word, stack, far sides, tag); the tag is what the
     other zone holds while the head is away (fixed during the run): for a left-zone run the right zone's
     (head cell, far side) as it was left, for a right-zone run the left zone's far side.  Keeping it ties each
@@ -123,8 +125,10 @@ def analyse(cfg, k, verbose=False):
     # toward the block), 'blank' = the far side must be certainly blank, or 'any')
     stops = cfg.get('stops', [])
     nstop = defaultdict(int)
-    sdfas = [regex.rev_dfa(st[3]) for st in stops]
-    sdfa = product_dfa(sdfas) if sdfas else None
+    sdfa = None
+    if 'stop_dfa' in cfg:
+        tab, s0, acc = cfg['stop_dfa']
+        sdfa = ({(i, c): t[int(c)] for i, t in enumerate(tab) for c in '01'}, s0)
     work = []
     for (z, q, blk, srx, frx, then) in cfg['starts']:
         assert z == 'L', 'starts in the left zone only'
@@ -165,7 +169,7 @@ def analyse(cfg, k, verbose=False):
 
             def hook(q, bit, marked, sa, d, z=z, blk=blk, zstops=zstops):
                 for i, st in zstops:
-                    if q == st[2] and sa[i] in sdfas[i][2] and (st[4] != 'empty' or far_of[z].is_empty(d)):
+                    if q == st[2] and sa in cfg['stop_dfa'][2] and (st[3] != 'empty' or far_of[z].is_empty(d)):
                         events[('stop', i)].add(d)
                         return False
                 if z != 'R' or not marked:
@@ -194,6 +198,8 @@ def analyse(cfg, k, verbose=False):
 
             rel, _, h = pds.poststar(mach, k, starts, mark=True, hook=hook, exit_hook=exit_hook, far=far, sdfa=sdfa,
                                      virtual_head=(z == 'R'))
+            if collect is not None:
+                collect.append((z, blk, tag, rel))
             for (d, q) in h:
                 halts.add((z, blk, q))
             for key, vals in events.items():
@@ -222,23 +228,6 @@ def analyse(cfg, k, verbose=False):
                         work.append(('R', q, v, ('word', hd + u), dR, dL))
     return {'stuck': stuck, 'halts': halts, 'crossings': crossings, 'runs': runs, 'entries': len(seen), 'seen': seen,
             'stops': dict(nstop)}
-
-
-def product_dfa(dfas):
-    """The product of complete DFAs (delta, start, accepting) over 0/1: (delta, start) on tuples."""
-    start = tuple(d[1] for d in dfas)
-    delta = {}
-    fr = [start]
-    seen = {start}
-    while fr:
-        x = fr.pop()
-        for a in '01':
-            y = tuple(dfas[i][0][(x[i], a)] for i in range(len(dfas)))
-            delta[(x, a)] = y
-            if y not in seen:
-                seen.add(y)
-                fr.append(y)
-    return delta, start
 
 
 def main():
