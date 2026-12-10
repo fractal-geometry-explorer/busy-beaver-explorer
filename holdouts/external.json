@@ -440,6 +440,16 @@
    "title": "Prove 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB does not halt",
    "author": "Alex Havrilla",
    "date": "2026-12-09"
+  },
+  "150": {
+   "title": "Prove 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB does not halt",
+   "author": "Alex Havrilla",
+   "date": "2026-12-10"
+  },
+  "151": {
+   "title": "Prove 1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC does not halt",
+   "author": "Alex Havrilla",
+   "date": "2026-12-10"
   }
  },
  "machines": {
@@ -2599,7 +2609,22 @@
      "date": "3 December 2026",
      "identical": true
     }
-   }
+   },
+   "prs": [
+    {
+     "n": 151,
+     "claim": "nonhalting",
+     "file": "verify/M_1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_HHH1LC.v",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "e4a955c",
+      "date": "10 December 2026",
+      "seconds": 252,
+      "theorem": "nonhalt : ~ halts tm c0",
+      "axioms": []
+     }
+    }
+   ]
   },
   "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---": {
    "tracker": {
@@ -15928,7 +15953,22 @@
      "date": "3 December 2026",
      "identical": true
     }
-   }
+   },
+   "prs": [
+    {
+     "n": 150,
+     "claim": "nonhalting",
+     "file": "verify/M_1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_HHH1RB.v",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "e4a955c",
+      "date": "10 December 2026",
+      "seconds": 238,
+      "theorem": "nonhalt : ~ halts tm c0",
+      "axioms": []
+     }
+    }
+   ]
   },
   "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD": {
    "tracker": {

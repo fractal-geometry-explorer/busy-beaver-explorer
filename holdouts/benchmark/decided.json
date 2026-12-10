@@ -33,7 +33,7 @@
   },
   "N2": {
    "halts": 0,
-   "nonhalting": 59
+   "nonhalting": 61
   },
   "N3": {
    "halts": 0,
@@ -48,7 +48,7 @@
    "nonhalting": 4
   }
  },
- "total": 144,
+ "total": 146,
  "machines": [
   {
    "machine": "1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE",
@@ -356,6 +356,24 @@
    ],
    "folder": null,
    "summary": null
+  },
+  {
+   "machine": "1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC",
+   "id": 24566,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2+N3: busycoq PR 151 (Alex Havrilla): PR 146 engine, invariant InvM5 on five counters; base-3 towers with residues mod 2^a 3^b 5^c",
+   "behaviour": "Skelet 1-like Class 1",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": true,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 151 (compiled here)"
+   ],
+   "folder": "holdouts/1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC",
+   "summary": "A bouncer over segments of one six-cell periodic word in its different phases (110101, 011101, 101110, 111010, ...); each sweep shifts the segment boundaries, so counts flow from segment to segment while the right end grows. Decided outside: busycoq PR 151 (Rocq, compiled here) proves it never halts."
   },
   {
    "machine": "1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---",
@@ -2017,6 +2035,24 @@
    ],
    "folder": "holdouts/1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB",
    "summary": "A bouncer between a slowly moving inner wall and the right end, interrupted by zigzag phases through the left part; the left end grows in bursts of multiples of 30 cells. Decided outside: busycoq PR 116 proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 4.63e10 steps."
+  },
+  {
+   "machine": "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB",
+   "id": 12692,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2+N3: busycoq PR 150 (Alex Havrilla): PR 146 engine, invariant InvM5 on five counters; base-3 towers with residues mod 2^a 3^b 5^c",
+   "behaviour": "Skelet 1-like Class 1",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": true,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 150 (compiled here)"
+   ],
+   "folder": "holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB",
+   "summary": "A cascade of registers made of the word 011101: the first grows about four units for each unit the second loses, then the list shifts; no halt in 10^11 steps; the rules are not decoded. Deepest exact run so far: no halt in 4.05&middot;10^9,138 steps (region-memo accelerator, through two top-level resets). Decoded at right-end visits (4 December 2026): timers losing 2&middot;4^(k-1) words per visit"
   },
   {
    "machine": "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD",
