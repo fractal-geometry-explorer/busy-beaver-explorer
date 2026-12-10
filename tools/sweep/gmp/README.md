@@ -16,6 +16,7 @@ run and `engine.py` therefore execute the same text; what is left to trust is th
 | `gmpmap.c`, `gmpdecl.h` | the engine. `run` (resume, iterate, checkpoint), `orbit` (trace), `eval` (apply step/accel/margin to given states), `check` (longrun `--verify`), `info`. Numbers that fit a machine word stay machine words; larger ones are shared, reference-counted GMP integers, as in CPython. Builds with `cc -O2 -o gmpmap gmpmap.c -l:libgmp.so.10` (uses `gmp.h` if installed, else `gmpdecl.h`) |
 | `difftest.py` | gmpmap against the Python module, per map: the orbit with and without `accel` (each state, label and step count), `step`/`accel`/`margin` on 3,000 random and 500 orbit states (including states outside the domain, where both must raise `Stuck`), and the checkpoint handed over both ways (engine.py K steps then gmpmap K more must equal engine.py 2K, and the reverse) |
 | `bench.py` | engine.py for S seconds, then gmpmap to the same n; times and whether the end checkpoints agree |
+| `RUNS.md` | the long runs of 10 December 2026 (TECHNIQUES.md follow-up 5): which proved maps were run, how far, and why the others were not |
 | `gmpjob.py` | registers a run with the project's `longrun` tool (src = gmpmap.c, gmpdecl.h, SLUG.gmb; build, run, verify commands; optional seed checkpoint) |
 
 ## Same checkpoint as engine.py
