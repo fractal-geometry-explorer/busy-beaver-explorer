@@ -150,11 +150,11 @@ steps.
 
 ## For later
 
-* ~~Remove the hypothesis of `halts_iff`~~: reduced to `ZoneSafe` (`lean/ReductionU.lean`), a safety statement for
-  every tail with a computed certificate. A proof that every round *ends* for every tail (fuel `100 (|T| + 10)^2`
-  as in `roundMap`) is not needed for the reduction and is open: the excursions into the tail move right through
-  runs of `0111` and, after a block `11`, through runs of `01`, several times over, and simple measures (tail
-  length, the cells near the end of the tail) do not decrease; every tail of up to 16 cells ends.
+* ~~Remove the hypothesis of `halts_iff`~~: done, `halts_iff_uncond` (`lean/ReductionU.lean`, `lean/ZoneSafe.lean`).
+  A proof that every round *ends* for every tail is not needed for the reduction and is open: the excursions into
+  the tail move right through runs of `0111` and, after a block `11`, through runs of `01`, several times over, and
+  simple measures (tail length, the cells near the end of the tail) do not decrease; every tail of up to 16 cells
+  ends.
 * Characterise the halting tails (all found so far contain `2, 1, 1, ..., 1, 2`) and compute the excursion
   halting probability exactly (the pruned DP in `py/roundmap.py`-style code is a start).
 

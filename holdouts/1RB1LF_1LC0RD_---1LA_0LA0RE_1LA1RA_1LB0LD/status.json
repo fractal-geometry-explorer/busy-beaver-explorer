@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 10 December 2026.",
  "verdict": [
-  "<b>The question is open, and reduced to an orbit.</b> The run is a sequence of <em>rounds</em>; a round takes <code>D&gt; 0 0 111 0 1^n T</code> to <code>D&gt; 0 0 111 0 1^n' T'</code> with <i>n</i>' = 4⌊(<i>n</i>−1)/3⌋ + <i>d</i>, where (<i>d</i>, <i>T</i>') is computed from the tail <i>T</i> and (<i>n</i>−1) mod 3 alone. Lean proves this round map for every tail on which its simulator answers, and that, as long as it answers along the orbit, the machine halts from blank tape exactly when the orbit reaches a halting round. The map has been iterated for 2<sup>32</sup> &asymp; 4.3·10<sup>9</sup> rounds without a halt (and it always answered). A random-model estimate puts the chance of a halt near 10<sup>-15</sup> per round: halting is expected eventually but only after an astronomically long run."
+  "<b>The question is open, and reduced to an orbit without any hypothesis.</b> The run is a sequence of <em>rounds</em>; a round takes <code>D&gt; 0 0 111 0 1^n T</code> to <code>D&gt; 0 0 111 0 1^n' T'</code> with <i>n</i>' = 4⌊(<i>n</i>−1)/3⌋ + <i>d</i>, where (<i>d</i>, <i>T</i>') is computed from the tail <i>T</i> and (<i>n</i>−1) mod 3 alone. Lean proves, with no hypothesis, that the machine halts from blank tape exactly when the orbit of this round map from (11, empty tail) reaches a halting round. The map has been iterated for 2<sup>32</sup> &asymp; 4.3·10<sup>9</sup> rounds without a halt. A random-model estimate puts the chance of a halt near 10<sup>-15</sup> per round: halting is expected eventually but only after an astronomically long run."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -24,7 +24,7 @@
   "target": "word",
   "model": "The tail is a recurrent Markov chain; an excursion reaches a halting tail with chance 10^-18 to 10^-13.",
   "proof": "A finite word state must reach a halting word; the model expects a halt.",
-  "basis": "status claim 'Random model: halts eventually, but astronomically late' (map proved only while it answers)"
+  "basis": "status claim 'Random model: halts eventually, but astronomically late'"
  },
  "claims": [
   {
@@ -101,9 +101,9 @@
   },
   {
    "level": "kernel",
-   "title": "Reduction with only the simulator's safety assumed",
-   "text": "The hypothesis of the reduction is cut down to one statement about the simulator, <code>ZoneSafe</code>: started after the sweeps, for every tail and every c, it never meets the block in a way its six rules do not cover. Running out of fuel no longer matters: the fuel is a parameter and the theorem quantifies it (a round that never ends is a run that never halts), and n &lt; 7 cannot occur after a round (the left zone never gets shorter). Assuming <code>ZoneSafe</code>, the machine halts from blank tape if and only if, for some fuel, the orbit of the round map from (11, empty tail) reaches a halting round. <code>ZoneSafe</code> itself is checked for every tail by an exact pushdown reachability computation with an 8-cell window (its Lean certificate is in progress).",
-   "where": "<code>halts_iff_safe</code>, <code>roundMapF_ge</code>, <code>arun_complete</code>, <code>lean/ReductionU.lean</code>"
+   "title": "Reduction to the orbit, without hypotheses",
+   "text": "The hypothesis of the reduction is removed. <code>stuck</code> had three causes. n &lt; 7 cannot occur after a round (the left zone never gets shorter). Running out of fuel no longer matters: the fuel is a parameter and the theorem quantifies it (a round that never ends is a run that never halts). The last cause, a meeting with the block that the six rules do not cover, never happens: <code>zone_safe</code> proves this for every tail and every c, by an invariant from an exact pushdown reachability computation with a 7-cell window, checked by the kernel. So the machine halts from blank tape if and only if, for some fuel, the orbit of the round map from (11, empty tail) reaches a halting round.",
+   "where": "<code>halts_iff_uncond</code>, <code>zone_safe</code>, <code>lean/ZoneSafe.lean</code>; <code>halts_iff_safe</code>, <code>arun_complete</code>, <code>roundMapF_ge</code>, <code>lean/ReductionU.lean</code>"
   },
   {
    "level": "kernel",
@@ -156,7 +156,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. By the reduction it halts iff the orbit of the round map reaches a halting (tail, c) pair (given that the map keeps answering, as it has for 2<sup>32</sup> rounds): a question about the base-3 digits of a number multiplied by about 4/3 each round, like other Collatz-like cryptids.",
+   "text": "Not known. By the reduction, which has no hypothesis, it halts iff the orbit of the round map reaches a halting (tail, c) pair: a question about the base-3 digits of a number multiplied by about 4/3 each round, like other Collatz-like cryptids.",
    "where": ""
   }
  ],
@@ -228,7 +228,7 @@
      "<p>The end of a round looks different for every tail, and there are infinitely many tails. What they share: after the sweeps the tape is <code>0 11 0 11 0 111 (0111)<sup>t</sup> 0 1<sup>c</sup> T</code>, and the head only ever crosses the long run of counting blocks <em>whole</em>, in one of six ways (for example in state A, left to right, turning every <code>0111</code> into <code>1001</code>). So the round end can be computed by a small simulator that keeps one counting block on each side, steps cell by cell at the two ends, and jumps over the <i>t</i> − 2 blocks between by a shift rule. It never looks at <i>t</i>.</p>",
      "<table><tr><th>state</th><th>direction</th><th>block before</th><th>block after</th></tr><tr><td>A</td><td>→</td><td>0111</td><td>1001</td></tr><tr><td>D</td><td>→</td><td>1101</td><td>0110</td></tr><tr><td>A</td><td>←</td><td>1001</td><td>1101</td></tr><tr><td>F</td><td>←</td><td>0110</td><td>1111</td></tr><tr><td>C</td><td>←</td><td>1001</td><td>1111</td></tr><tr><td>D</td><td>←</td><td>0110</td><td>0111</td></tr></table>",
      "<p>Lean proves that whatever this simulator answers is what the machine does, for every <i>t</i> (<code>lean/Zone.lean</code>, generic; <code>lean/Reduction.lean</code>, this machine). The result is a computable round map <code>roundMap (n, T)</code> = (4(<i>t</i> − 2) + <i>N</i>, <i>T</i>'), <code>halt</code>, or <code>stuck</code> (no answer), and the theorem <code>halts_iff</code>: if the map never answers <code>stuck</code> along the orbit of (11, empty tail), the machine halts from blank tape exactly when that orbit reaches a halting round. The kernel checks the first 500 rounds; the same simulator in Python has run 2·10<sup>6</sup> rounds (and its table, iterated 3-adically in C, 2<sup>32</sup> rounds) and agrees with plain simulation on about 7,900 (tail, c) cases.</p>",
-     "<p>What is still missing for a statement with no hypothesis is a proof that the simulator never gets stuck, i.e. a description of all reachable tails.</p>"
+     "<p>The hypothesis is gone: Lean also proves that the simulator never meets the block in a way its six rules do not cover, for every tail (<code>zone_safe</code>, <code>lean/ZoneSafe.lean</code>), and the fuel is quantified, so <code>halts_iff_uncond</code> holds with no assumption. What is left open is the orbit itself.</p>"
     ]
    },
    {
