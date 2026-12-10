@@ -1,0 +1,19 @@
+100000 M4 l=1 r=613 pref=37 lcells=3 pcells=306584 rcells=603804
+200000 M4 l=1 r=81 pref=395 lcells=3 pcells=10306470 rcells=2774
+300000 M4 l=1 r=143 pref=578 lcells=3 pcells=70304884 rcells=11423
+400000 M2 l=26 r=2 pref=812 lcells=192 pcells=402968494 rcells=7
+500000 M6 l=85 r=4 pref=977 lcells=3047 pcells=1159785494 rcells=16
+600000 M4 l=4 r=322 pref=1096 lcells=13 pcells=3142653570 rcells=78546
+700000 M4 l=4 r=258 pref=1305 lcells=17 pcells=10092947338 rcells=49986
+800000 M4 l=1 r=84 pref=1560 lcells=3 pcells=26105286758 rcells=2255
+900000 M2 l=23 r=7 pref=1768 lcells=169 pcells=59800731168 rcells=46
+1000000 M4 l=21 r=4 pref=1964 lcells=155 pcells=143475574318 rcells=12
+1100000 M4 l=1 r=6537 pref=0 lcells=3 pcells=0 rcells=325236457582
+1200000 M4 l=1 r=203 pref=2285 lcells=3 pcells=683721990112 rcells=22767
+1300000 M4 l=1 r=7576 pref=0 lcells=4 pcells=0 rcells=1278382619835
+1400000 M4 l=1 r=282 pref=2632 lcells=3 pcells=2391495429654 rcells=54697
+1500000 M4 l=1 r=8709 pref=0 lcells=2 pcells=0 rcells=4373180463054
+1600000 M4 l=1 r=23 pref=3076 lcells=3 pcells=7919129121980 rcells=142
+1700000 M4 l=1 r=49 pref=3257 lcells=3 pcells=13554278219392 rcells=462
+1736693 BHalt
+halt after 1736693 stepB
