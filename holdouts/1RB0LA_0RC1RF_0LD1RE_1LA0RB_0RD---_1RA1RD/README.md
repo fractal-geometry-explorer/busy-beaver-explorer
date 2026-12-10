@@ -68,3 +68,7 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---`](../1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/README.md): rename A→B, B→C, C→E, D→A, E→F, F→D and exchange left and right; it is this table started in state D, in a mirror
 
 <!-- end of related machines -->
+
+## chain2x run (10 December 2026)
+
+The split-tape engine `tools/py/chain2/chain2x.cpp`, run exactly on the machine as written from blank tape, reaches 1.93·10^160 steps without a halt (110-minute run; the longest earlier run reached 2·10^10 steps (plain C simulation)). Its event tapes equal plain C simulation up to about 10^10 steps. See `tools/py/chain2/screen_f08_so/README.md`.

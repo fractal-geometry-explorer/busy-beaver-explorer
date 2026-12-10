@@ -60,6 +60,12 @@
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA--- 2b 2208000000</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 3.31&middot;10<sup>165</sup> steps (chain2x, F08/shift-overflow screen)",
+   "text": "Exact split-tape simulation with <code>chain2x.cpp</code> on the mirror image of the machine (left and right swapped) (one side memoised by region, the other a chain of transducers, every assumed response checked, failures replayed by plain simulation), from blank tape, in a 110-minute run. Its tapes equal plain C simulation (<code>tools/c/tapeat.c</code>) at 10 events up to about 10<sup>10</sup> steps. The longest earlier run reached 1.07&middot;10<sup>10</sup> steps (list rebuilds checked against a direct run).",
+   "where": "<code>tools/py/chain2/screen_f08_so/README.md</code>"
+  },
+  {
    "level": "kernel",
    "title": "Three rounds of the run, for any tape further left",
    "text": "Three consecutive rounds of the run from blank tape (between moments the head is in C on the first 0 right of everything written), each proved for every tape left of the cells it visits, with its exact step count.",

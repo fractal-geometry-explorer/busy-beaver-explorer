@@ -153,6 +153,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA--- 2b 2208000000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 3.31&middot;10<sup>165</sup> steps (chain2x, F08/shift-overflow screen)</h3>
+        <p>Exact split-tape simulation with <code>chain2x.cpp</code> on the mirror image of the machine (left and right swapped) (one side memoised by region, the other a chain of transducers, every assumed response checked, failures replayed by plain simulation), from blank tape, in a 110-minute run. Its tapes equal plain C simulation (<code>tools/c/tapeat.c</code>) at 10 events up to about 10<sup>10</sup> steps. The longest earlier run reached 1.07&middot;10<sup>10</sup> steps (list rebuilds checked against a direct run).</p>
+        <p class="where"><code>tools/py/chain2/screen_f08_so/README.md</code></p>
+      </div>
+      <div class="card">
         <h3>Doubling rounds</h3>
         <p>No halt in 10<sup>9</sup> steps. Between consecutive moments the head is in C at the right end on a pure block tape the last block grows by 5; from step 3·10<sup>5</sup> on each round takes twice the time of the one before plus a small constant c (c = 5 or 9 during a walk, between −55 and 33 when the list is rebuilt).</p>
         <p class="where"><code>tools/c/tmrun.c</code> (<code>at C R</code>)</p>

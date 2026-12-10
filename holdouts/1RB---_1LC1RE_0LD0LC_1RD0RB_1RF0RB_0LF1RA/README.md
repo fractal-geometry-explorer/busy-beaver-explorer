@@ -74,3 +74,7 @@ describe that phase as rules (as for the counts), or fit the small-case table ab
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/lean/check.sh
 ```
+
+## chain2x run (10 December 2026)
+
+The split-tape engine `tools/py/chain2/chain2x.cpp`, run exactly on the machine as written from blank tape, reaches 1.05·10^219 steps without a halt (110-minute run; the longest earlier run reached 1.65·10^12 steps (direct run to the third overflow)). Its event tapes equal plain C simulation up to about 10^10 steps. See `tools/py/chain2/screen_f08_so/README.md`.

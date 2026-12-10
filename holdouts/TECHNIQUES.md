@@ -38,7 +38,7 @@ Techniques inside the engines that transfer:
   pivot, and a galloping search for the failing symbol. The C++ port `chain2x.cpp` is about 10 times faster with far
   less memory. *Generalises to* any machine with a lazy counter on one side and messy but repetitive traffic on the
   other: the F08 "counter beside a chaotic edge" family, and the shift-overflow counters where one side has a
-  transducer chain. Already used for `1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB` (10^61).
+  transducer chain. Already used for `1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB` (10^61). The screen of 10 December found that it does not fit F08 but does fit the shift-overflow counters (eight new records, 10^97 to 10^258).
 - **O(1)-per-frame list maps** (F10, from `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA` and
   `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA`; [`F10-doubling/`](F10-doubling/README.md), `cpp/f10hunt.cpp`). The proved
   list map is run as a stack of frames, each updated in constant time, instead of rewriting the list: 10^8 records in
@@ -283,6 +283,9 @@ Record these before retrying them. Each line gives the evidence.
    frame-stack layout for list maps.
 6. **Try chain2x on the F08 family** (counter beside a chaotic edge or wall, 30 machines) and on the shift-overflow
    pairs. The split engine needs only a lazy counter on one side.
+   *Done 10 December 2026* ([`../tools/py/chain2/screen_f08_so/`](../tools/py/chain2/screen_f08_so/README.md)): no
+   F08 machine fits (none passes 10^10 steps in 90 s, either orientation); 37 of the 94 shift-overflow counters pass
+   10^13 in 90 s, and eight get new exact records, up to 4.48·10^258 steps. No halt.
 7. **A rule for halt claims**: a `halts` verdict or a "very likely halts" odds row needs an exact replay of the
    accelerated stand-in step or a proof. Add a check to `test_holdouts.py` that a halts-evidence claim links to its
    confirmation.

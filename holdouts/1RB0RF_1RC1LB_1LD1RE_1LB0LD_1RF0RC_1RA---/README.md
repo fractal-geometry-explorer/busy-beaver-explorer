@@ -92,3 +92,7 @@ python3 holdouts/1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/py/model.py run 3792 
 ```
 
 Pages: [`explainer.html`](../../pages/holdouts/1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/explainer.html), [`proof-status.html`](../../pages/holdouts/1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/proof-status.html).
+
+## chain2x run (10 December 2026)
+
+The split-tape engine `tools/py/chain2/chain2x.cpp`, run exactly on its mirror image (`--mirror`) from blank tape, reaches 3.31·10^165 steps without a halt (110-minute run; the longest earlier run reached 1.07·10^10 steps (list rebuilds checked against a direct run)). Its event tapes equal plain C simulation up to about 10^10 steps. See `tools/py/chain2/screen_f08_so/README.md`.

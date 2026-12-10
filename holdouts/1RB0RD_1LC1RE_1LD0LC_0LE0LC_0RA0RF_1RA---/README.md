@@ -97,3 +97,7 @@ Decode the overflow from the layouts before and after each hub move, as for the 
 python3 tools/py/bbtools/cjump.py 1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA--- 1e3000 1800      # accelerated, 30 minutes
 python3 holdouts/1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---/py/rules.py                        # writes lean/Counter.lean
 ```
+
+## chain2x run (10 December 2026)
+
+The split-tape engine `tools/py/chain2/chain2x.cpp`, run exactly on the machine as written from blank tape, reaches 5.80·10^106 steps without a halt (110-minute run; the longest earlier run reached 1.01·10^12 steps (`cjump.py`)). Its event tapes equal plain C simulation up to about 10^10 steps. See `tools/py/chain2/screen_f08_so/README.md`.
