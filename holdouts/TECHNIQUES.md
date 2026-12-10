@@ -48,8 +48,8 @@ Techniques inside the engines that transfer:
   [`c/hunt_fast.c`](1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/README.md)). When the branch of a round map is close to
   a coin flip, the CPU mispredicts it about half the time. Computing both branches and choosing with `cmov` gave 5
   times the speed (6.4·10^8 rounds/s). Rare rounds near the halting region leave the fast loop and are checked one at a
-  time. *Generalises to* any hunt over a chaotic piecewise-affine map: the six-cell counter's S events, the R03 cursor
-  hunts, the unary-block maps, the four block-halving maps.
+  time. *Generalises to* scalar maps with two or three cheap branches. *Does not pay* on block-list maps (10 December:
+  a branch-free step for the unary-block maps gave identical results but ran 2.5 times slower, see the list below).
 - **Divide and conquer on residues** (vampire family, `../bb6-vampire-family/c/orbit.c`; base 3 in
   `1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD/c/r3orbit.c`). If k rounds depend only on n mod b^k, compose the effect of
   k rounds once and apply it to huge n. *Does not apply* when a branch depends on high bits (the sign of a difference)
@@ -192,6 +192,8 @@ Record these before retrying them. Each line gives the evidence.
   reachability is the better tool for sub-run questions.
 - **Residues on Collatz-type maps**: halting classes occur at every modulus tried (BMO problem 8 to 3^j, the
   `1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB` recursion G, F05). See `TM/Tame.lean`.
+- **Branch-free steps for block-list maps** (unary-block map GA, 10 December): identical results, 2.5 times slower. With
+  four or more case bodies and list stores on the critical path, computing every case costs more than the mispredicts.
 - **Lookup tables for round maps whose branch reads both high and low bits** (BMO problem 8): only one round at a time
   works, so tune that loop instead (branch-free, part 1).
 - **Generic detectors swept over all open holdouts**: morphic tapes (0 of 47 candidates), closedjump (0), globcycle
@@ -251,8 +253,12 @@ Record these before retrying them. Each line gives the evidence.
    lines); it regenerates `ModelRules.lean` and the model half of `ModelRun.lean` byte for byte. Only the outcome
    predicates and the cases of `ev_total` stay by hand; the skeleton lists the outcomes seen on random tails.
 4. **Port the branch-free loop to the other round-map hunters** (six-cell counter S events, the four block-halving maps,
-   R03 cursor hunts, unary-block maps). Benchmark against the current loop first. The gain depends on how unpredictable
-   the branch is.
+   R03 cursor hunts, unary-block maps). *Done 10 December, negative:* no hunter changed. The S-event hunter (string
+   memo) and the R03 cursor hunts (Python token tapes) have no scalar round map. The block-halving and unary-block maps
+   (`blk.c`, `hvrun.c`) are block-list maps with 4 to 8 live cases per step, mispredicted about one step in five; a
+   branch-free step for GA (m0, m1) matched the original exactly to 10^9 applications but was 2.4 to 2.6 times slower,
+   because computing every case body (with 128-bit step counts) costs more than the mispredicts it saves. What could
+   still help: macro-steps over repeating case patterns, or the top blocks kept in registers.
 5. **Put every new halts-iff map on the GMP engine first** and write special C only after profiling. Use F10's
    frame-stack layout for list maps.
 6. **Try chain2x on the F08 family** (counter beside a chaotic edge or wall, 30 machines) and on the shift-overflow
