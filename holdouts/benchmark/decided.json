@@ -700,7 +700,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 132 (compiled here)"
+    "busycoq PR 132 (merged)"
    ],
    "folder": "holdouts/1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB",
    "summary": "A clock at the left end: the block 1^(4+3k) grows by 3 per tick and tick k applies one word map P 2^k times to the word on its right whenever the 2^k trips into the word all return (proved in Lean for every k); followed exactly through 65 phases to 6.04·10^187 steps without a halt. Accelerated run: no halt in 5.59e9 steps. Decided outside: busycoq PR 132 (Rocq, compiled here) proves it never halts"
@@ -1848,7 +1848,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 133 (compiled here)"
+    "busycoq PR 133 (merged)"
    ],
    "folder": "holdouts/1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF",
    "summary": "Family 3a: the shadow of T = 1RB1LE_1RC1LD_...: same run as long as no 0 sits within two cells left of A reading 1 (Lean), checked to 10^11; open. Decided outside: busycoq PR 133 (Rocq, compiled here) proves it never halts."
@@ -1958,7 +1958,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 135 (compiled here)"
+    "busycoq PR 135 (merged)"
    ],
    "folder": "holdouts/1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF",
    "summary": "Family 3a: T = 1RB1LE_1RC1LD_... with states renamed, started in state B (Lean); same counter hierarchy; open. Decided outside: busycoq PR 135 (Rocq, compiled here) proves it never halts."
@@ -2160,7 +2160,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 134 (compiled here)"
+    "busycoq PR 134 (merged)"
    ],
    "folder": "holdouts/1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF",
    "summary": "Family 3a: T, its shadow M1 and M3 (T started in B) are one machine (Lean); two counters race on the two sides of an engine: a left binary counter restarted one digit longer when full, and a right counter (base 4 and bits) that is never reset and whose overflow eats into unary runs in the middle; next overflow predicted and confirmed at 1.83e11; exact accelerated run to 1.69e34 logs 20 boundaries "
