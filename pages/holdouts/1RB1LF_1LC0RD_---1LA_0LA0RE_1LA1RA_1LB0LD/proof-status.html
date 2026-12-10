@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 10 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -154,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Reduction to the orbit</h3>
         <p>Let <code>orbit</code> be the orbit of the round map from (11, empty tail), the second round start of the run. If the map never answers <code>stuck</code> along the orbit, the machine halts from blank tape if and only if the orbit reaches a halting round. Without any hypothesis: a halting round in the orbit gives a halt, and an orbit that goes on for ever gives a run that never halts.</p>
         <p class="where"><code>halts_iff</code>, <code>halts_of_orbit</code>, <code>not_halts_of_orbit</code>, <code>lean/Reduction.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Reduction with only the simulator's safety assumed</h3>
+        <p>The hypothesis of the reduction is cut down to one statement about the simulator, <code>ZoneSafe</code>: started after the sweeps, for every tail and every c, it never meets the block in a way its six rules do not cover. Running out of fuel no longer matters: the fuel is a parameter and the theorem quantifies it (a round that never ends is a run that never halts), and n &lt; 7 cannot occur after a round (the left zone never gets shorter). Assuming <code>ZoneSafe</code>, the machine halts from blank tape if and only if, for some fuel, the orbit of the round map from (11, empty tail) reaches a halting round. <code>ZoneSafe</code> itself is checked for every tail by an exact pushdown reachability computation with an 8-cell window (its Lean certificate is in progress).</p>
+        <p class="where"><code>halts_iff_safe</code>, <code>roundMapF_ge</code>, <code>arun_complete</code>, <code>lean/ReductionU.lean</code></p>
       </div>
       <div class="card">
         <h3>The first 500 rounds of the orbit</h3>

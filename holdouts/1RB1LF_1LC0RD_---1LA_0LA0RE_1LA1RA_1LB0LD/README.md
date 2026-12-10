@@ -112,6 +112,19 @@ Open; reduced to the orbit of the round map. Lean, all by the kernel:
 * `lean/Reduction.lean`: the six shift rules, `roundMap`, `round_next`, `round_halt`, `orbit`, `halts_iff`,
   `halts_of_orbit`, `not_halts_of_orbit`; `first_rounds`: the map answers for the first 500 rounds of the orbit
   (kernel evaluation); `orbit_10`: after ten rounds, 579 ones and the empty tail.
+* `lean/ReductionU.lean` (10 December 2026): the reduction with only a safety statement about the simulator assumed.
+  `stuck` had three causes, handled separately: `n < 7` never happens after a round (the left zone never gets
+  shorter, `leftLen_astep`, so a round leaves at least 8 ones, `roundMapF_ge`); running out of fuel is removed by
+  making the fuel a parameter (`roundMapF f`, `orbitF f`) and quantifying it (a round that never ends is a run
+  that never halts; `arun_complete`: if the machine finishes a round, some fuel finishes the simulation, by
+  induction on the halting time); what is left is `ZoneSafe`: from `ini c T`, for every tail `T` and `c = 1, 2, 3`,
+  `astep` never meets the block in a way no rule covers. `halts_iff_safe`: assuming `ZoneSafe`,
+  `HaltsFromBlank ↔ ∃ f i, orbitF f i = .halt`. `roundMap_eq`: the old map is `roundMapF` with the old fuel.
+  `ZoneSafe` holds for every tail by an exact pushdown reachability check with an 8-cell window (Python, thread
+  "Package the exit-state pushdown tool"; the Lean certificate is being generated), and by an independent
+  event-level abstraction (an 8-cell window on the excursions into the right zone): the right zone reads
+  `0111 0 ...` at the start of every cycle, the excursions after `A` crossings leave only in A or C reading 1,
+  those after `D` crossings only in D or F reading 0.
 
 Computed: `py/zonemap.py` is the Lean round map in Python: `check 3000` compares it with a plain simulation of the
 round (`py/roundmap.py`, two values of `t` per case) on 7,947 cases (tail, c), no mismatch, 4 halting cases, never
@@ -121,10 +134,11 @@ steps.
 
 ## For later
 
-* Remove the hypothesis of `halts_iff`: prove that the simulator never answers `stuck`. That needs a description of
-  the reachable tails (they are words `0 1^a1 0 1^a2 ...`; the tail map acts on the first few blocks like a small
-  machine of its own: e.g. `[2, 1, x] -> [2, 1, x - 5]`, `[2, x] -> [2, x - 2]`, pushes `[2, x] -> [2, 3, x - 3]`),
-  or a proof that the head can only meet the block in the six ways listed.
+* ~~Remove the hypothesis of `halts_iff`~~: reduced to `ZoneSafe` (`lean/ReductionU.lean`), a safety statement for
+  every tail with a computed certificate. A proof that every round *ends* for every tail (fuel `100 (|T| + 10)^2`
+  as in `roundMap`) is not needed for the reduction and is open: the excursions into the tail move right through
+  runs of `0111` and, after a block `11`, through runs of `01`, several times over, and simple measures (tail
+  length, the cells near the end of the tail) do not decrease; every tail of up to 16 cells ends.
 * Characterise the halting tails (all found so far contain `2, 1, 1, ..., 1, 2`) and compute the excursion
   halting probability exactly (the pruned DP in `py/roundmap.py`-style code is a start).
 
