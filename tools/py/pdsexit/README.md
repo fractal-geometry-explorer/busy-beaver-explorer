@@ -67,5 +67,36 @@ the far side certainly empty).
 | `1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD` (`roundMap`, from `ini c T`, every T, every block length) | 8 | **no uncovered meeting reachable**: 124 abstract zone entries; all 68,015 concrete zone entries of every T up to 11 cells are among them. At K = 6 one spurious meeting remains. |
 | `1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC` (`stepMap`) | 8 | not closed: without `decodeJ`/`decodeS` as stops the run continues into the transfer loop, which the zone simulator never runs |
 
-This is a Python fixpoint, not a Lean proof. It tells the "Remove stuck hypotheses" work that, for 176107, `stuck`
-can only come from the fuel or `n < 7`.
+For 176107 there is now a Lean proof: `zonecert.py` turns the zone runs at K = 7 into one invariant on simulator
+configurations, and the kernel checks it.
+
+## Lean certificates for zone simulators (`zonecert.py`)
+
+    python3 tools/py/pdsexit/zonecert.py 176107 --K 7 --lean holdouts/<machine>/lean
+
+The invariant `Inv` (`ZoneSafeCore.lean`, next to the machine's `Zone.lean`) cuts a configuration to a *key*:
+
+* the zone,
+* the state,
+* the block word,
+* the K far cells of the head's zone as a base-3 window (2 = beyond the end of the list), plus the state of a far
+  DFA reading the rest of that side from its end,
+* the same for the other zone.
+
+`Inv` also asks that the stack (the cells from the head to the block) is accepted by one automaton on labels. A
+label is the cell, whether it is next to the block, and the state of a stop DFA below it. A finite map from keys
+to automaton states completes the certificate.
+
+* `check` is evaluated by the kernel, in chunks.
+* `step_ok` (`ZoneSafeStep.lean`, generic) proves that from `Inv`, unless `stopC` holds, `astep` is not `stuck` and
+  every next configuration is in `Inv`.
+* The machine's own file proves the rest: `stopC` implies `decode`, and the starts are in `Inv`.
+
+`Check` is the same check in Python, written from the Lean definitions. For 176107 at K = 7:
+
+* 546 automaton states, 4,404 keys;
+* `ZoneCert.lean` is 18 chunks;
+* the whole `lean/check.sh` takes about 1.5 minutes.
+
+The result is `zone_safe : ZoneSafe` and `halts_iff_uncond` in `lean/ZoneSafe.lean`. The axioms are `propext`,
+`Classical.choice` and `Quot.sound`.

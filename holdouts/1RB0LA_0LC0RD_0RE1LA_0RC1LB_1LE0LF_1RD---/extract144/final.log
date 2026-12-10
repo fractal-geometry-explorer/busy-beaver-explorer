@@ -1,0 +1,12 @@
+stepB calls: 1736693
+mode MHalt6 d=0 l items=9 r items=5 pref entries=3335
+ones on tape at the halting configuration: 8029394495682
+encoded cells (left part + right part, incl. some trailing 0s): 16058788984684
+left: l=52 pref=16058788984608   right: r=21
+  PE 0: u=2 v=1 ds=0 mr=1
+  PE 1: u=6 v=10 ds=0 mr=3
+  PE 2: u=8 v=7 ds=1 mr=4
+  PE 3: u=14 v=2 ds=0 mr=6
+  PE 4: u=19 v=2 ds=0 mr=6
+  PE 3333: u=18973566484 v=14 ds=4 mr=9486783242
+  PE 3334: u=18973566504 v=8 ds=3 mr=9486783252

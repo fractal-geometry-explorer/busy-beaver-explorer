@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-10",
+ "prs": [],
+ "kind": "evidence",
+ "title": "PR 144's halt has 8,029,394,495,682 ones; a generic lazy-list engine reaches 100x further than rleaccel_rec on it",
+ "text": "We extracted busycoq PR 144's proved stepper for 1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD--- to OCaml and ran it to the halt (1,736,693 calls, 23 s): at the halting configuration F reads a 1 at the right end of a tape of about 1.6*10^13 cells holding 8,029,394,495,682 ones in 3,335 block pairs, so the halt is near 10^26 steps if the left side keeps growing like the square root of time (estimate). A new engine, tools/py/bbtools/sweeplist.py, puts PR 144's shared-drift trick into a machine-independent run-length simulator (list nodes crossed in one proved step); it agrees with plain simulation cell for cell and reaches 1.3*10^10 steps on this machine in 40 s, about 100 times further than rleaccel_rec, but a screen of the 37 stalled G10 holdouts found no halt and no run past its old limit. The missing pieces are PR 144's per-entry pending drift, its base-3 separator carries and its fused rounds.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---"
+ ]
+}

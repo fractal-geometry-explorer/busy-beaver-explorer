@@ -208,6 +208,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/c/zvis.cpp</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 6.51&middot;10<sup>18</sup> steps (accelerated run, blockjump)</h3>
+        <p>The block-cycle accelerator <code>tools/py/blockjump/run.py</code> (a hub window and two sides cut into blocks; each block's run under the periodic stream of visits it receives is computed once, every assumed return state is checked one level further out, and a jump stops before the first visit not checked; on the sweep of 6 December 2026 every tape it recorded up to 2&middot;10<sup>10</sup> steps, 9,209 tapes of 465 machines, equals plain C simulation cell for cell) makes 55 jumps from blank tape without a halt, in 904 seconds. That is more than 6.51&middot;10<sup>18</sup> machine steps. It proves nothing about the run after that, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/blockjump/run.py 1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC--- 6515286029132152991 log.txt --wall 904</code></p>
+      </div>
+      <div class="card">
         <h3>Every defect followed for 500,000 rounds</h3>
         <p>The twin's token engine followed 500,000 rounds of the shared system (more than 2<sup>944,371</sup> steps of the twin): every defect died inside the tape about halfway in, and no two defects ever met. The defect gets into the digit end in 30.8% of the rounds and eats at most 60 words there. Because Lean proves that this machine's rounds are the same token rounds, these are also 500,000 rounds of this machine (its step counts differ).</p>
         <p class="where"><code>../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/c/toksim.cpp</code></p>

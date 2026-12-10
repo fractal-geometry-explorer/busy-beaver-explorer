@@ -5,6 +5,7 @@ over-approximation, and the Zone driver on 1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1L
 
 usage: python3 tools/tests/test_pdsexit.py
 """
+import itertools
 import os
 import random
 import sys
@@ -18,6 +19,7 @@ import regex  # noqa: E402
 import lean  # noqa: E402
 import pdsexit  # noqa: E402
 import zone  # noqa: E402
+import zonecert  # noqa: E402
 
 M103424 = '1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---'
 
@@ -93,6 +95,16 @@ class TestZone(unittest.TestCase):
         self.assertEqual(dict(res['stuck']), {})
         res6 = zone.analyse(zone.CONFIGS['176107'], 6)
         self.assertNotEqual(dict(res6['stuck']), {})
+
+    def test_176107_cert(self):
+        cfg = zone.CONFIGS['176107']
+        cert = zonecert.build(cfg, 7)
+        ch = zonecert.Check(cfg, 7, cert)
+        n, bad = ch.all()
+        self.assertEqual(bad, [])
+        self.assertEqual(n, 4404)
+        tails = [''.join(t) for n_ in range(4) for t in itertools.product('01', repeat=n_)]
+        self.assertEqual([x for c in (1, 2, 3) for x in ch.starts(c, tails)], [])
 
 
 if __name__ == '__main__':

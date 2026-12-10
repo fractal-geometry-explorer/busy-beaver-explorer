@@ -185,6 +185,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tmrun M 30000000000 records 100000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 6.23&middot;10<sup>29</sup> steps (accelerated run, blockjump)</h3>
+        <p>The block-cycle accelerator <code>tools/py/blockjump/run.py</code> (a hub window and two sides cut into blocks; each block's run under the periodic stream of visits it receives is computed once, every assumed return state is checked one level further out, and a jump stops before the first visit not checked; on the sweep of 6 December 2026 every tape it recorded up to 2&middot;10<sup>10</sup> steps, 9,209 tapes of 465 machines, equals plain C simulation cell for cell) makes 82 jumps from blank tape without a halt, in 901 seconds. That is more than 6.23&middot;10<sup>29</sup> machine steps. It proves nothing about the run after that, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/blockjump/run.py 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA 623921787063716895134826062456 log.txt --wall 901</code></p>
+      </div>
+      <div class="card">
         <h3>No small finite-automata certificate</h3>
         <p>A finite-automata-reduction search (a DFA of n states on one side of the head, the least co-closed NFA on (state × DFA state) + bottom for the other) finds no certificate with n &le; 6, with the DFA on the left or on the right.</p>
         <p class="where"><code>../1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE/c/far.c</code>: <code>./far M 6</code>, <code>./far M 6 m</code></p>

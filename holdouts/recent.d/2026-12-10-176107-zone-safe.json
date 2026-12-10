@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-10",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD: the round-map reduction without hypotheses",
+ "text": "The zone simulator of 1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD never meets the block in a way its six shift rules do not cover, for every tail and every block length: zone_safe : ZoneSafe in lean/ZoneSafe.lean, so halts_iff_uncond : HaltsFromBlank ↔ ∃ f i, orbitF f i = .halt holds with no assumption left. The proof is an invariant on simulator configurations: 7-cell windows and far DFAs on both sides of the block, and a 546-state automaton on the stack between the head and the block. tools/py/pdsexit/zonecert.py generates it, the kernel checks it in 18 chunks, and the generic lemma TM.Zone.Safe.step_ok shows that it is closed.",
+ "rests": "Lean kernel (propext, Classical.choice, Quot.sound)",
+ "machines": [
+  "1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD"
+ ]
+}

@@ -17,6 +17,19 @@ bbchallenge id 110152. The tape is a list of pairs of (10)-blocks (big, small); 
 [busycoq pull request 144](https://github.com/ccz181078/busycoq/pull/144) (Alex Havrilla, open) proves `halt : halts tm c0` (8,287 lines).
 Compiled here on 9 December 2026 (Coq 8.20.1, BB6 e4a955c, 254 s, closed under the global context). The proof keeps the tape as run-length blocks with a base-3/2 digit algebra for the carries between them, proves each accelerated step (single and multiple carries, sweeps, drains, fused right-moving super-steps) sound against the machine, and then evaluates 1,736,693 accelerated steps from blank tape with `vm_compute` to reach the halting configuration. This repository's own runs had gone 8.83·10^12 steps without a halt, so the halt comes later than that; the proof does not state the step count.
 
+## The halt, read off PR 144's stepper (10 December 2026)
+
+`extract144/build.sh` extracts PR 144's stepper `stepB` (its lines 15-2043) to OCaml and runs it to the halt in 23 s
+(trusted extraction of a stepper whose soundness the PR proves). At the halting configuration state F reads a 1 at
+the right end of the tape; the tape holds **8,029,394,495,682 ones** in about 1.6·10^13 cells, 3,335 block pairs,
+the largest about 1.9·10^10 blocks of `01`. The step count is not computed; with the left side growing like √t
+(1.03·√t cells at 3·10^9 steps) it would be near 10^26 (estimate). Details and a generic engine built from PR 144's
+first trick: [`../recent-proofs/followup/sweeplist-pr144.md`](../recent-proofs/followup/sweeplist-pr144.md).
+
+```sh
+holdouts/1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---/extract144/build.sh   # needs Coq 8.20.1 + zarith (notes/coq-install.md)
+```
+
 ## What it does
 
 The left side grows like √t (a bouncer), the right side like t^0.24. Whenever the visited part grows on the left,
