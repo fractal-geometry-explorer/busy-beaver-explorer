@@ -84,6 +84,13 @@ beside a write-only bulk, the structure of DeepMind's proof of 1RB0LD_1LC0RE_---
 test (10^9 steps; a trip leaves a 24-cell window at the end and goes more than 1,000 cells further): **fails**.
 Computed, not proved: of 3,169 deep trips from the left end, 3,115 have an end word with more than one return state (A, D, E); 64 more cells of context still leave 2,034. The head brings back a bit that is the content of the bulk. Trips take 7.5 steps per cell of depth: these are sweeps. Details and the other 11 candidates: [`recent-proofs/followup/write-only-test.md`](../recent-proofs/followup/write-only-test.md).
 
+## Shifted-cycle test (10 December 2026)
+
+Tested for a shifted cycle, the closing argument of busycoq PRs 143 and 145 (a checked period of the accelerated
+simulator that comes back with no count smaller): **none**. Neither the Python search nor the compiled Lean search
+(`tools/lean/TM/RSimCycle.lean`, which would have produced a proof) finds such a period. Every repeating period here
+has a count that shrinks. Details: [`tools/shiftcycle/README.md`](../../tools/shiftcycle/README.md).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

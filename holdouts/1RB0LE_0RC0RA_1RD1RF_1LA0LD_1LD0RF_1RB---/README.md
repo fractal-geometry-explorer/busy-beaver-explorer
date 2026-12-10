@@ -415,6 +415,13 @@ python3 holdouts/1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---/py/invariant.py block
 python3 holdouts/1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---/py/early.py   # writes lean/Early.lean (the 6 early left-end ticks)
 ```
 
+## Shifted-cycle test (10 December 2026)
+
+Tested for a shifted cycle, the closing argument of busycoq PRs 143 and 145 (a checked period of the accelerated
+simulator that comes back with no count smaller): **none**. Neither the Python search nor the compiled Lean search
+(`tools/lean/TM/RSimCycle.lean`, which would have produced a proof) finds such a period. Every repeating period here
+has a count that shrinks. Details: [`tools/shiftcycle/README.md`](../../tools/shiftcycle/README.md).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

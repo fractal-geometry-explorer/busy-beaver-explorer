@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-10",
+ "prs": [],
+ "kind": "tool",
+ "title": "Shifted-cycle proofs on the checked simulator; no hit among the open holdouts",
+ "text": "The closing argument of busycoq PRs 143 and 145 (a checked accelerated period that returns with no count smaller) is now a Lean theorem on the checked rsim simulator: tools/lean/TM/RSimCycle.lean (forever_of_cycle, cycle_ok; test: a bouncer proved never to halt). A search over all 478 open holdouts (30 s of rsim each) and deeper runs on the three G08 candidates (queue of counters, periodic regions, odometer on separators) found no such period: every repeating period in them has a shrinking count.",
+ "rests": "Lean kernel and native_decide (RSimCycle.lean); tools/shiftcycle/sweep.py (trusted search)",
+ "machines": [
+  "1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---",
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF",
+  "1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---"
+ ]
+}

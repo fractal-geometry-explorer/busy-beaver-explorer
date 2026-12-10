@@ -201,6 +201,13 @@ Record these before retrying them. Each line gives the evidence.
   differs (139 copies), and PR 115 to 119 cores are 4 transitions from the nearest holdout.
 - **Signatures without a mechanism**: the wall-carry mod-3 "invariant" was one zigzag counted once per lap.
 
+- **Shifted cycles on rsim (10 December 2026).** The closing argument of busycoq PRs 143 and 145 (a checked
+  accelerated period that returns with no count smaller) is now in the checked simulator:
+  `tools/lean/TM/RSimCycle.lean` (`forever_of_cycle`, `cycle_ok`), search and results in `tools/shiftcycle/`. Run
+  over all 478 open holdouts (30 s each) and deeper on the three G08 candidates: no hit. Every repeating period in
+  these machines has a shrinking count, so they are counters, not shifted cycles. Keep the tool for new machines and
+  for families where a decider reports a long-running bouncer.
+
 ## 6. Process lessons
 
 - **An accelerated "halt" is a prediction until an exact run reaches it.** This week the halt evidence for
