@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 10 December 2026.",
  "verdict": [
   "<b>The question is open, and the route to a proof has changed.</b> The machine is a binary counter that gains 39 or 42 every 8 sweeps. Lean proves that a halt can only come out of a <em>B-overflow</em> transient (once every second doubling), and that the machine never halts if every such transient ends in a normal sweep again. On 7 December the transients were tabulated with the counter cut out of the tape: the digits a transient leaves are a closed form, 8&middot;&lfloor;(2<sup>w+1</sup> &minus; 7)/81&rfloor;, and the clean-up that follows fails for the first time at width 36 (around 10<sup>22</sup> steps). There a travelling digit pattern crosses the whole block and turns its far end into a small base-3 counter, and the machine never makes a normal sweep again. So the one-lemma route is closed. A model of the whole tape follows the run through this new regime to width 2,359 (beyond 10<sup>700</sup> steps) without a halt. Lean now proves that no halt happens before the flip of width 63,629,140,425 (more than 2<sup>6&middot;10<sup>10</sup></sup> steps); past that width the number the machine writes meets the far end, and what happens there is not known."
  ],
@@ -229,6 +229,13 @@
    "added": true,
    "text": "<code>lean/UpCounter.lean</code>: at the far-end shape <code>1011</code>, block, <code>1011</code>, U, an overflow of the block sends twice into U (U gains 12) and leaves the block's top digit at 1, so trips keep U &equiv; 0 (mod 3) for every U, and so do the 121 arrivals of the travelling pattern at that shape. A trip that comes back in state B instead of C is absorbed by the row word in front of it, which drops from digit 1 to digit 0; the shapes with no block that this produces lead to an absorbing gadget. New: an arrival within about 3<sup>j</sup> trips of an arrival that left a <code>0000</code> top word halts the machine (19 cases). Real arrivals are an epoch apart, so this does not show a halt, but a no-halt proof must use that gap.",
    "where": "README.md, collision/README.md (\"The up-counter for every U, trips back in B, and a trap\")"
+  },
+  {
+   "level": "kernel",
+   "title": "Arrivals at the far end are a row apart",
+   "added": true,
+   "text": "<code>lean/Gap.lean</code>: after the collision only the lowest nonzero digit of the tail number moves, at most one digit per trip (a bound v &lt; 2&middot;3<sup>L</sup> that rises one level per clean-up step or burst). So two arrivals of the travelling pattern at a row of m words are at least m &minus; 2 &minus; L0 &minus; b trips apart (L0: log<sub>3</sub> of a burst's carries, b: bursts in between). With m in the billions of words (of the order of an epoch's trips), that is far more than the 27 trips in which a second arrival would halt the machine at the up-counter shape; this still rests on the link between the number and the real tape at an arrival, which exact runs confirm.",
+   "where": "README.md, collision/README.md (\"Arrivals are a row apart\")"
   },
   {
    "level": "open",
