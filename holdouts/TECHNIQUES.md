@@ -175,7 +175,7 @@ The proofs that closed this month all started from a rule statement short enough
 | method | closed something | where it helps |
 |---|---|---|
 | abstract interpretation on a hand-made model (`absint2.py`) | the local-run exit states and growth bound of `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` | once a model with a few call kinds exists |
-| pushdown post* with one side exact | the same exit states, independently | safety questions about sub-runs |
+| pushdown post* with one side exact (`tools/py/pdsexit/`) | the same exit states, independently; no uncovered meeting in the zone simulator of `1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD` | safety questions about sub-runs |
 | linear mod-m invariants (`invariants.py`) | early holdouts | a first screen; cheap |
 | mod-2^M residue counters (busycoq PR 136) | upstream only | a map that adds amounts fixed by low bits and never divides; no decoded open holdout qualifies yet (`/mnt/project-files/notes/upstream-lessons/pr136-generalization.md`) |
 | fuzz screens and lemma odds (`fuzzscreen`, `tools/lemmaodds/`) | nothing, by design | sorts lemmas into structural, hazard, vanishing hazard and mixed before anyone spends days proving them ([`LEMMA_ODDS.md`](LEMMA_ODDS.md)) |
@@ -259,6 +259,13 @@ Record these before retrying them. Each line gives the evidence.
 2. **Package the exit-state pushdown tool** as `tools/py/pdsexit/`: machine, start-window family and K in;
    reachable exit states and a Lean certificate (chunked `decide +kernel`) out. Then run it over every Zone-style
    sub-simulator in follow-up 1 before any modelling.
+   *Done (10 Dec):* [`tools/py/pdsexit/`](../tools/py/pdsexit/README.md) with the generic Lean library
+   `tools/lean/TM/PdsExit.lean` (it regenerates the eng3 certificate of `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---`
+   unchanged). Its Zone driver finds **no uncovered meeting** in the zone simulator of
+   `1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD` at K = 8, for every tail and block length (Python fixpoint, checked
+   against every concrete zone entry of tails up to 11 cells; a Lean certificate of it is in progress). The zone
+   simulator of `1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC` is not closed yet: it needs `decodeJ` and `decodeS` as
+   stop predicates.
 3. **Generalise `modelrules.py` into an event-model generator**: from a table of local rules plus glue and nested
    calls, write the Lean `ev` function, `ev_sound` and a fuel skeleton. The block model took one thread about five
    hours; most of that was writing out the rules, which a generator can do. *Done 10 December:* `tools/py/evmodel.py`. The

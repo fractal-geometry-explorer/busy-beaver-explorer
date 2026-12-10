@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-10",
+ "prs": [],
+ "kind": "tool",
+ "title": "The exit-state pushdown tool, packaged with a generic Lean certificate; no uncovered meeting in the zone simulator of 1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD",
+ "text": "tools/py/pdsexit/ answers which states a machine can be in when it steps onto a wall, for a whole family of starts at once: the cells between the wall and the head are kept exactly as a pushdown stack, the other side is cut to K cells, and post* computes the reachable set exactly. It writes a Lean certificate checked by the kernel against the new generic theorem TM.PdsExit.lrun_ok (tools/lean/TM/PdsExit.lean) and regenerates the eng3 certificate of 1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE--- unchanged. Its Zone driver runs the zone simulator of 1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD for every tail and block length at once: at K = 8 the head never meets the block in a way the six shift rules do not cover, so that simulator's stuck answer can only come from the fuel or n < 7.",
+ "rests": "Lean kernel for the generic theorem and the generated certificates; trusted computation (a Python fixpoint, checked against all 68,015 concrete zone entries of tails up to 11 cells) for the zone result, whose Lean certificate is in progress",
+ "machines": [
+  "1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---",
+  "1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD"
+ ]
+}
