@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-10",
+ "prs": [],
+ "kind": "halts",
+ "title": "busycoq merges pull requests 132 to 135 as one shared proof",
+ "text": "busycoq's maintainer merged Alex Havrilla's four never-halt proofs (pull requests 132 to 135, the Word199 era engine) into the BB6 branch on 10 December 2026 as one shared development, <code>verify/SOC199.v</code> (commit eb0feec, 20,580 lines in place of four files of about 28,000 lines each). Rebuilt here with Coq 8.20.1 (571 s): all four theorems are closed under the global context. Machines: 1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB, 1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF, 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF, 1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF.",
+ "rests": "coq",
+ "machines": [
+  "1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB",
+  "1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF",
+  "1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF",
+  "1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF"
+ ]
+}

@@ -6208,7 +6208,28 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "eb0feec",
+    "date": "2026-12-10",
+    "claim": "nonhalting",
+    "pr": 132,
+    "files": [
+     "verify/SOC199.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer merged PRs #132-#135 as one shared development (20,580 lines in place of four ~28,000-line files), generating the finite checks instead of copying tables.",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "eb0feec",
+     "date": "2026-12-10",
+     "seconds": 571,
+     "theorem": "SOC199.TM132.nonhalt",
+     "axioms": []
+    }
+   }
   },
   "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---": {
    "tracker": {
@@ -14355,7 +14376,28 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "eb0feec",
+    "date": "2026-12-10",
+    "claim": "nonhalting",
+    "pr": 133,
+    "files": [
+     "verify/SOC199.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer merged PRs #132-#135 as one shared development (20,580 lines in place of four ~28,000-line files), generating the finite checks instead of copying tables.",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "eb0feec",
+     "date": "2026-12-10",
+     "seconds": 571,
+     "theorem": "SOC199.TM133.nonhalt",
+     "axioms": []
+    }
+   }
   },
   "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC": {
    "tracker": {
@@ -15075,7 +15117,28 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "eb0feec",
+    "date": "2026-12-10",
+    "claim": "nonhalting",
+    "pr": 135,
+    "files": [
+     "verify/SOC199.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer merged PRs #132-#135 as one shared development (20,580 lines in place of four ~28,000-line files), generating the finite checks instead of copying tables.",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "eb0feec",
+     "date": "2026-12-10",
+     "seconds": 571,
+     "theorem": "SOC199.TM135.nonhalt",
+     "axioms": []
+    }
+   }
   },
   "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA": {
    "tracker": {
@@ -16595,7 +16658,28 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "eb0feec",
+    "date": "2026-12-10",
+    "claim": "nonhalting",
+    "pr": 134,
+    "files": [
+     "verify/SOC199.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer merged PRs #132-#135 as one shared development (20,580 lines in place of four ~28,000-line files), generating the finite checks instead of copying tables.",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "eb0feec",
+     "date": "2026-12-10",
+     "seconds": 571,
+     "theorem": "SOC199.TM134.nonhalt",
+     "axioms": []
+    }
+   }
   },
   "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE": {
    "tracker": {
