@@ -1,7 +1,7 @@
 {
  "_source": "holdouts/regroup.py, 9 December 2026. Families of the undecided holdouts (standing open, cryptid or pr on the index) that one proof technique could settle together; ranked R01 first. 'set' is the table set (single-linkage at table distance <= 1 up to renaming and mirror; T1 is the largest, and table_sets names each by its smallest member); 'old' is the 13 November family; 'pending' are the machines whose only proof is an uncompiled outside pull request.",
  "asof": "9 December 2026",
- "undecided": 484,
+ "undecided": 481,
  "families": [
   {
    "id": "R01",
@@ -1360,22 +1360,6 @@
      "threads": []
     },
     {
-     "m": "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC",
-     "id": 157488,
-     "st": "open",
-     "tc": "Skelet 1-like Class 1",
-     "old": "F01",
-     "set": "T123",
-     "set_size": 2,
-     "folder": "holdouts/1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "proof",
-     "tier": "",
-     "threads": []
-    },
-    {
      "m": "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF",
      "id": 174393,
      "st": "open",
@@ -1458,24 +1442,6 @@
      "route": "model",
      "tier": "",
      "threads": []
-    },
-    {
-     "m": "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD",
-     "id": 44531,
-     "st": "open",
-     "tc": "Skelet 1-like Class 1",
-     "old": "F01",
-     "set": "T15",
-     "set_size": 4,
-     "folder": "holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD",
-     "pr": [],
-     "map": false,
-     "dm": "acceleration",
-     "route": "model",
-     "tier": "",
-     "threads": [
-      "Prove base-4 timer counters' timers grow"
-     ]
     },
     {
      "m": "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---",
@@ -5001,24 +4967,6 @@
      "threads": []
     },
     {
-     "m": "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB",
-     "id": 110862,
-     "st": "open",
-     "tc": "Skelet 1-like Class 1",
-     "old": "F01",
-     "set": "T123",
-     "set_size": 2,
-     "folder": "holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "model",
-     "tier": "",
-     "threads": [
-      "Prove base-4 timer counters' timers grow"
-     ]
-    },
-    {
      "m": "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE",
      "id": 88925,
      "st": "open",
@@ -8389,6 +8337,12 @@
    "folder": "holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD"
   },
   {
+   "m": "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC",
+   "family": "R04",
+   "st": "outside",
+   "folder": "holdouts/1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC"
+  },
+  {
    "m": "1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF",
    "family": "F02",
    "st": "outside",
@@ -8399,6 +8353,12 @@
    "family": "F11",
    "st": "outside",
    "folder": "holdouts/1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---"
+  },
+  {
+   "m": "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD",
+   "family": "R04",
+   "st": "outside",
+   "folder": "holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD"
   },
   {
    "m": "1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF",
@@ -8417,6 +8377,12 @@
    "family": "F01",
    "st": "outside",
    "folder": "holdouts/1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA"
+  },
+  {
+   "m": "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB",
+   "family": "F01",
+   "st": "outside",
+   "folder": "holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB"
   }
  ],
  "machine": {
@@ -8776,7 +8742,6 @@
   "1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB": "R08",
   "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC": "R15",
   "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB": "R04",
-  "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC": "R04",
   "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE": "R15",
   "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---": "R14",
   "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF": "R04",
@@ -8865,7 +8830,6 @@
   "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE": "R15",
   "1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---": "F01",
   "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE": "R15",
-  "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD": "R04",
   "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---": "R04",
   "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC": "R15",
   "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA": "R15",
@@ -8892,7 +8856,6 @@
   "1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD": "F10",
   "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD": "R15",
   "1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE": "R15",
-  "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB": "F01",
   "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---": "R09",
   "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---": "R09",
   "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---": "R09",
