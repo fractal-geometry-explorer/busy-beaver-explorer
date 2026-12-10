@@ -197,6 +197,70 @@ about 24 fewer per power of 10) ran out between 10^1817 and 10^1818 steps, and t
 (`py/lr_oacc.py c4 1900`, log `data/c4_oacc_decades_1e1900.txt` of that folder). The next top-digit collapse is
 near 10^780000 (a fit, not a proof).
 
+## Why the proof of busycoq #146 does not carry over (10 December 2026)
+
+[busycoq pull request 146](https://github.com/ccz181078/busycoq/pull/146) proves that
+`1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD` never halts. That machine runs the same kind of countdown on a list of
+blocks (base 4 there, base 3 here), so its proof was the first thing to try here. The proof rests on two
+properties of that run. This run has neither, so the proof cannot be ported; it would need a new kind of invariant.
+
+**1. #146 keeps a fixed number of blocks; here the list grows without bound.** The invariant `InvM5 x t0 t1 t2 t3 t4`
+describes the tape at the start of every era: a timer x and exactly five big blocks. One era (`invM5_step_phase1`)
+takes r0 = (t0 - 3) div 15 rounds. Each round takes 15, 60, 240, 960 and 3,840 copies from t0, ..., t4 and multiplies
+the timer by 3 (x becomes 3^r0 (x + D) - D). t0 is then down to r = 3..17, and one of fifteen checked symbolic runs,
+one for each r, ends the era: t0 is gone, t1..t4 move up, and the timer (times 1, 3 or 9) becomes the new t4. The
+list never gets longer. Here every overflow of the counter adds a digit and multiplies the step count by about 9:
+669 digits at 10^640 steps, 1,990 at 10^1900, which is 1.048 digits per power of 10, or log_9 10. No finite list of
+counters describes this run, so a finite case split like #146's fifteen runs has nothing to split on.
+
+**2. #146's blocks are tower-separated; here neighbouring digits differ by a factor of about 3.** `InvM5` requires
+3^101 t0 <= t1, 3^102 t1 <= t2, ... and t4 <= 3^(t0/20). So an era empties t0 while the others lose a negligible
+share, and the era's outcome depends only on t0 mod 15 and on coarse bounds. Here digit i from the far end loses
+3^i times as many blocks per power of 10 as the top digit, but the runs are not ordered the same way, so the digits
+run out in no fixed order. `py/drain_forecast.py` fits the losses between the checkpoints at 10^1874.9 and
+10^1900.0 of the long run (both from the job `oacc-to-1e1900`; none of these digits ran out between them, and their losses are in the ratio 3^i to within 0.1%):
+
+| digit from the far end | run at 10^1900 | loss per power of 10 | runs out near |
+|---|---|---|---|
+| 0 (top) | 18,659,914 | 26.9 | 10^696,600 |
+| 1 | 16,525,864 | 80.7 | 10^206,800 |
+| 2 | 21,467,650 | 242 | 10^90,600 |
+| 3 | 56,540,030 | 726 | 10^79,800 |
+| 7 | 310,185,675 | 58,812 | 10^7,200 |
+
+The losses come in steps, so the rate depends on the window. The 79-decade window 10^1820 to 10^1899 gives 24.2
+for the top digit, which puts it near 10^774,500, and the 6-decade window from 10^1893.7 gives 32.4 (10^577,500).
+Two things follow. The forecast above, the next top-digit collapse near 10^780,000, still stands, but digits 1 to 3
+and 7 below it run out much earlier: digit 7 near 10^6,300 to 10^7,800, digit 3 near 10^66,000 to 10^80,000. Those
+are collapses in the middle of the list, like the ones already passed: from one power of 10 to the next, the digit count fell
+144 times between 10^11 and 10^1900. They are not top-digit collapses.
+
+**What a proof would need instead.** Halting is decided at the far end, by exact small runs: of the 1,561 far-end
+shapes in `../1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/topcases.txt`, 126 halt, for example the top wall
+`b1_2` over `[0]b2_3` and a first digit `[1]Z` (halts after 242 sweeps), while `[2]Z` in the same place runs on. So
+an invariant that forgets the exact runs near the far end cannot exclude halting, and the runs that arrive at the far
+end are set by the whole history of the list. A proof needs an invariant over digit lists of every length that
+controls when neighbouring digits run out together. This is the same open step as for the base-5 odometers of
+family F05 ("two neighbouring blocks never run empty together", in
+[`1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---`](../1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---/README.md)). #146's
+symbolic values (base-3 towers with bounds and residues modulo 2^a 3^b 5^c) could be the arithmetic layer of such a
+proof. They cannot supply its invariant.
+
+The same holds for the other open odometers of this kind. In each, the list gains one digit per overflow, so its
+length grows like log base b^2 of the step count:
+
+| machine | base | list length | log_(b^2) of the step count |
+|---|---|---|---|
+| this machine and the three others of its table | 3 | 668 to 669 digits at 10^640 | 670.7 |
+| `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---` (F05, base-5 wheels) | 5 | 13 gadgets at 3.5x10^17 | 12.6 |
+| `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA` | 4 | 8 blocks at 1.86x10^10 | 8.5 |
+| #146's machine, for comparison | 4 | about 11 blocks at 2.2x10^73459 | 61,000 |
+
+```sh
+J=/mnt/project-files/jobs/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE----oacc-to-1e1900/gen
+python3 holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/py/drain_forecast.py $J/00000107-3f1ddbbf/state.txt $J/00000109-3f1ddbbf/state.txt
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/explainer.html`](../../pages/holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/explainer.html)

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-10",
+ "prs": [],
+ "kind": "progress",
+ "title": "Why busycoq #146's proof does not carry over to the base-3 countdown",
+ "text": "1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---: busycoq #146 closes its countdown with an invariant on exactly five tower-separated blocks (3^101 t0 <= t1, ...) and fifteen symbolic era runs. Here the list gains one digit per counter overflow (669 digits at 10^640 steps, 1,990 at 10^1900) and neighbouring digits are only about 3 times apart, so they run out in no fixed order; 126 of 1,561 far-end shapes with small runs halt, so a proof needs an invariant on digit lists of every length. Drain fits at 10^1900: the 8th digit from the far end runs out near 10^7,000 steps and the 4th near 10^80,000, long before the top digit (10^600,000 to 10^780,000). The F05 base-5 odometers and the base-4 list machine 1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA grow their lists the same way.",
+ "rests": "py/drain_forecast.py on two checkpoints of the 10^1900 run (trusted fit), busycoq PR 146 source",
+ "machines": [
+  "1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---"
+ ]
+}
