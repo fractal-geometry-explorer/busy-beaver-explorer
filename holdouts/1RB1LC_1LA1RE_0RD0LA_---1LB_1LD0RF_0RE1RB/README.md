@@ -116,20 +116,69 @@ The run is continued with the sibling's exact engine `tools/py/chain2/chain2x.cp
 right side as transducers; every assumption checked), which needs no tick model: run from blank tape it gives the same
 tape as `py/accel.py` at every common event (545 events to 10^40, and all 988 overflow events it logged between
 2.2·10^71 and the rebuild at 1.275·10^127), and it reaches 10^40 in 19 s and 1.275·10^127 in about 30 minutes. Entering
-epoch 34 it ran out of memory on a 15 GB machine; it continues as the longrun job
-`1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB-chain2x` with lower memory caps.
+epoch 34 it ran out of memory on a 15 GB machine, and with lower memory caps it made no progress there (job
+`1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB-chain2x`, stopped). See *Nested bases* below.
+
+**Nested bases (10 December 2026).** The stall at 1.275·10^127 is not two bases taking turns but bases that nest.
+From the event at 1.275·10^127 (z = 44): 2^13 ticks at base 163, then 2^10 ticks at base 349, then 163 again (a
+*cycle*, about 1.25·10^6 steps; cells counted from the event's left end). About 2^33 cycles later a second pair takes
+over, 2^15 ticks at 817 and 2^8 at 1011 (2.9·10^6 steps a cycle), for about 2^22 of its cycles (1.2·10^13 steps), and
+then (163, 349) comes back: a level-3 cycle of about 1.08·10^16 steps. Seen from one return of a pair to the next, the
+cells inside come back unchanged and again only two binary counters move, so the same model as `py/accel.py` applies
+one level up, and again one level above that.
+
+`py/nest.py` (with `c/nest_fast.c`) is `py/accel.py` generalized to *anchors*: a base is a leaf anchor, and a pair
+(X, Y) of anchors occurs when X occurs after Y has occurred since its own last occurrence. Every anchor has two
+counters (digit pairs left of it, single digits right of it), a cost C + G(k) + F(j) per tick, tables learned from
+directly run ticks and checked on every later one, and batches of ticks applied arithmetically. A tick of a pair is
+run by running X's regime (batched) until Y occurs and then Y's until X occurs, recursively, so each level batches the
+one below. The levels are found as the run goes: a long leaf tick with another frequent base gives a pair, and a tick
+that cannot be finished (an unknown phase) is driven by a nested search until the anchor comes back. While a tick is
+measured, batches inside it keep off that anchor's own digits, so every step its tables count is taken in C. Before
+any batch the cells around the anchor's digits must be as at its last measured tick, and a batch writes only the
+digits its carries change.
+
+Checks. From the 1.275·10^127 event its tape equals plain C simulation (`tapeat`) after exactly 7,777,777,777,
+10^10, 123,456,789,012 and 3·10^11 steps; with anchors limited to level 2 (`NEST_MAXLEVEL=2`) it gives the same tape
+as with level 3 after 5·10^16, 3.3·10^17 and 10^18 steps; and started from the event at 1.497·10^67 it reproduces all
+1,154 events of `runs/tail_ext_1e127.txt`'s run to 1.275·10^127 exactly (step, z and W), through the two-pivot epoch
+32 and the rebuilds. (A first version failed that last check at one event late in epoch 33: a batch rewrote digit
+cells beyond its carries that no longer held digits. Batches now write only the digits that change.)
+
+**The run continued (10 December 2026).** From the 1.275·10^127 event (longrun job
+`1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB-nest3`, about an hour on one core; summary in `runs/nest_from_1e127.txt`):
+epoch 34 ends with a rebuild at **3.562·10^146** steps (z = 470, W grows from 2460 to 2933 digits), epoch 35 with a
+rebuild at **9.074·10^182** steps (z = 490, W 3425 digits). Over the 918 events k is 3, and 7 once (after R's overflow
+in epoch 35); the right end is reached 4 times, in E, B, B at the first rebuild and in B at the second, never in F. So
+there is **no halt in 9.07·10^182 steps**, and the right-end residue stays off 2 mod 3 through two more epochs. Both
+rebuilds wrote the tail `...0110111` (k = 3). A run made before the last fix to the batches agrees with this one at all
+377 events it shares (to 2.1·10^131).
+
+Epoch 36 stops it. It opens with the pair (75, 261), and then the run spends long stretches at a base near 879 whose
+ticks sometimes run more than 2·10^8 steps around cells 1405 to 1669, with a second base 180 cells to the *left*
+(699). The anchor search never finds a stable nesting there, and a few heuristic repairs tried on 10 December made it
+worse (kept in the project files as `alt-counter-1RB1LC/nest_wip_epoch36.py`, with the epoch-36 start event). That is
+the next thing to decode.
+
+The model is machine-specific in its counters: binary digits, pairs on the left and single cells on the right, and
+this machine's tick start (A reads 0 and turns right onto a 1). The anchors, their nesting, the measured ticks and the
+fences do not depend on the machine. To use it on another holdout whose run is counters around bases, change `M`, the
+tick-start test in `c/nest_fast.c` and the digit encoding in `measured_tick`/`batch`.
 
 ## Status
 
 Open. Proved in Lean (kernel): the halting configurations, no halt in 10,000 steps, and the right sweep through the
 last block (halt at the end of the tape exactly for length 1 mod 3 when entered in E); with `native_decide`: no halt
 in 10^7 steps, and, from a certificate accepted by a checker whose soundness is kernel-checked, **no halt in
-1.2·10^70 steps** (`lean/Long.lean`). Computed (trusted C and Python): no halt in 10^11 steps; the overflow events and
+1.2·10^70 steps** (`lean/Long.lean`). Computed (trusted C and Python): no halt in 10^11 steps, and with `py/nest.py` none in 9.07·10^182 steps; the overflow events and
 their carry law as above; the accelerated simulator agrees exactly with the direct run to 2·10^10 steps. Not proved:
 any of the counter laws for all parameters and all words (the certificate checks each tick shape only for the layouts
 the run actually meets), and the question.
 
 ## How far it was run
+
+Accelerated, nested anchors (`py/nest.py`, exact; checked as above): from the 1.275·10^127 event to
+**9.074·10^182 steps** (the rebuild that opens epoch 36), no halt.
 
 Proved in Lean (`lean/Long.lean`, `native_decide`): 12,198,487,909,209,082,368,679,859,826,732,096,416,911,140,917,107,868,
 420,374,132,270,946,987 ≈ 1.2·10^70 steps without a halt. Accelerated (`py/accel.py run 1e70`): to 1.2·10^70 steps
@@ -235,6 +284,7 @@ To accept `B d` the checker trusts nothing from the simulator:
 | `py/tmsim.py` | a plain simulator started from a given tape, run to the next event |
 | `c/evsim.c`, `py/endres.py` | exact event-to-event runs from `z W` (either machine) and the right-end residue: k mod 3 over a run, and the k' = 1..9 variation test |
 | `c/evsim.c`, `py/endres.py` | exact event-to-event runs from `z W` (either machine), and the right-end residue: k mod 3 over a run, and the k' = 1..9 variation test |
+| `py/nest.py`, `c/nest_fast.c`, `py/nestjob.py` | the nested-anchor accelerated simulator (any depth of bases), and its longrun driver from one event |
 | `py/tailext.py`, `c/accel_fast.c`, `runs/tail_ext_1e127.txt` | the accelerated run continued from one event (C stepping for long direct stretches), and its k and right-end log from 1.5·10^67 to 1.275·10^127 steps |
 
 ## Check

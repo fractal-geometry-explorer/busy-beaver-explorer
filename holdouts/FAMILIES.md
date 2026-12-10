@@ -1,6 +1,6 @@
 # Families of the undecided holdouts (9 December 2026)
 
-Of the 608 holdouts, **484** are undecided here: open, cryptid, or covered only by an outside proof that has not been compiled here (0 machines). The first version of this ranking (21 November 2026) had 520; the 36 decided since are listed [at the end](#decided-since-21-november-2026). This note regroups the undecided machines into families where one proof technique could settle several at once, and ranks the families. The machine-readable version is [`families.json`](families.json), written with this note by [`regroup.py`](regroup.py); the [holdout map](../pages/holdouts/index.html) can filter by family.
+Of the 608 holdouts, **481** are undecided here: open, cryptid, or covered only by an outside proof that has not been compiled here (0 machines). The first version of this ranking (21 November 2026) had 520; the 39 decided since are listed [at the end](#decided-since-21-november-2026). This note regroups the undecided machines into families where one proof technique could settle several at once, and ranks the families. The machine-readable version is [`families.json`](families.json), written with this note by [`regroup.py`](regroup.py); the [holdout map](../pages/holdouts/index.html) can filter by family.
 
 Each family now also shows three things read from today's files:
 
@@ -22,7 +22,7 @@ Each family now also shows three things read from today's files:
 | 1 | **[R01](#r01-base-5-marker-counter-on-one-five-state-core-f05-45-machines)** Base-5 marker counter on one five-state core (F05) | 45 | proof 45 | pair 20 · orbit 9 | none | one drift invariant on the shared core (same-run step done: 40 machines, 24 questions) | low |
 | 2 | **[R02](#r02-clock-and-word-a-block-grows-in-doubling-time-while-a-word-map-runs-2k-times-13-machines)** Clock and word: a block grows in doubling time while a word map runs 2^k times | 13 | proof 8 · decode 5 | orbit 1 | 2 on 9 | automaton invariant for the word map P alone, plus the clock lemma in Lean | medium |
 | 3 | **[R03](#r03-blocks-of-10s-split-by-01100-one-table-core-with-cursors-that-triple-blocks-15-machines)** Blocks of 10s split by 01100: one table core with cursors that triple blocks | 15 | proof 7 · decode 8 | lemma 1 | 1 on 6 | shared Lean library for the core, then exact block-list runs to hunt halts | medium |
-| 4 | **[R04](#r04-base-4-counters-with-countdown-timers-skelet-1-like-15-machines)** Base-4 counters with countdown timers (Skelet 1-like) | 15 | model 5 · proof 9 · decode 1 | lemma 2 · orbit 2 | 2 on 4 | halt hunting with exact odometer jumps (PR 83 / 89 method) | medium-high for halts |
+| 4 | **[R04](#r04-base-4-counters-with-countdown-timers-skelet-1-like-13-machines)** Base-4 counters with countdown timers (Skelet 1-like) | 13 | model 4 · proof 8 · decode 1 | lemma 2 · orbit 2 | 2 on 3 | halt hunting with exact odometer jumps (PR 83 / 89 method) | medium-high for halts |
 | 5 | **[R05](#r05-cellular-automaton-sweeps-running-parity-and-sierpinski-triangles-10-machines)** Cellular-automaton sweeps: running parity and Sierpinski triangles | 10 | neither 3 · model 5 · proof 1 · decode 1 | lemma 4 · orbit 1 | 1 on 2 | prove each sweep is one CA step; closed form by Lucas' theorem for the parity pair | medium for the parity pair, low for the others |
 | 6 | **[R06](#r06-neighbours-of-deepminds-pr-93-tables-the-t3-and-t4-engine-11-machines)** Neighbours of DeepMind's PR 93 tables (the T3 and T4 engine) | 11 | model 1 · proof 2 · decode 8 | - | 2 on 11 | retarget the PR 93 engine and run to the halt (halting only) | medium |
 | 7 | **[R07](#r07-updown-counters-and-two-binary-counters-with-rebuilds-9-machines)** Up/down counters and two binary counters with rebuilds | 9 | model 1 · proof 7 · decode 1 | orbit 4 | 1 on 1 | prove the closed rebuild maps; extend the PR 57/58 wall invariant | medium |
@@ -34,7 +34,7 @@ Each family now also shows three things read from today's files:
 | 13 | **[R13](#r13-shifted-run-quartet-f09-4-machines)** Shifted-run quartet (F09) | 4 | proof 2 · decode 1 | - | none | transfer theory for the shifted run | medium-low |
 | 14 | **[R14](#r14-block-lists-rewritten-like-a-cellular-automaton-blocks-of-4k3-ones-6-machines)** Block lists rewritten like a cellular automaton (blocks of 4k+3 ones) | 6 | proof 6 | nearly 6 | 1 on 6 | none yet | low |
 | parked | **[R15](#r15-collatz-like-maps-and-cryptids-parked-91-machines)** Collatz-like maps and cryptids (parked) | 91 | hunt 8 · neither 20 · model 5 · proof 47 · decode 11 | lemma 2 · orbit 52 · nearly 1 | 5 on 8 | halt hunts on proved maps only | very low |
-| - | **[F01](#f01-periodic-blocks-driven-by-a-bounded-engine-rest-37-machines)** Periodic blocks driven by a bounded engine (rest) | 37 | model 4 · proof 18 · decode 15 | orbit 7 · nearly 1 | 2 on 2 | no shared technique found | |
+| - | **[F01](#f01-periodic-blocks-driven-by-a-bounded-engine-rest-36-machines)** Periodic blocks driven by a bounded engine (rest) | 36 | model 3 · proof 18 · decode 15 | orbit 7 · nearly 1 | 1 on 1 | no shared technique found | |
 | - | **[F02](#f02-clock-and-word-and-two-counter-shift-overflow-counters-rest-19-machines)** Clock-and-word and two-counter shift-overflow counters (rest) | 19 | model 1 · proof 8 · decode 10 | lemma 2 · orbit 1 | 3 on 10 | no shared technique found | |
 | - | **[F03](#f03-binary-counters-with-markers-epochs-and-resets-rest-9-machines)** Binary counters with markers, epochs and resets (rest) | 9 | proof 2 · decode 7 | - | 1 on 2 | no shared technique found | |
 | - | **[F06](#f06-other-block-list-countdown-counters-skelet-1-like-rest-20-machines)** Other block-list countdown counters (Skelet 1-like) (rest) | 20 | model 4 · proof 6 · decode 10 | lemma 1 | 2 on 2 | no shared technique found | |
@@ -46,7 +46,7 @@ Each family now also shows three things read from today's files:
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 9 · neither 44 · model 44 · proof 220 · decode 162 · none 5; on the board 164 (lemma 28 · pair 20 · orbit 105 · nearly 11); 101 machines have a thread.
+In all: routes hunt 9 · neither 44 · model 42 · proof 219 · decode 162 · none 5; on the board 164 (lemma 28 · pair 20 · orbit 105 · nearly 11); 99 machines have a thread.
 
 ## Recommended next attacks
 
@@ -221,7 +221,7 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 | [`1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---`](1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/README.md) | open | Chaotic Bell Class 3 | T43 (3) | F07 | proof | - |  |
 | [`1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---`](1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---/README.md) | open | Chaotic Bell Class 3 | T43 (3) | F07 | proof | - |  |
 
-### R04. Base-4 counters with countdown timers (Skelet 1-like) (15 machines)
+### R04. Base-4 counters with countdown timers (Skelet 1-like) (13 machines)
 
 **Mechanism.** A base-4 counter whose digits sit between blocks, and blocks that lose 4^i (or 9, 24, 96, ...) units per visit like timers; when a timer runs out digits fuse or a level is rebuilt.
 
@@ -231,18 +231,16 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 
 **Odds.** medium-high for halts: short-timer tapes halt, so a run that reaches one is a proof.
 
-**Now (9 December 2026).** Routes: model 5 · proof 9 · decode 1. Board: lemma 2 · orbit 2. Threads: Prove base-4 timer counters' timers grow; Prove the rebuild end-of-word statements.
+**Now (9 December 2026).** Routes: model 4 · proof 8 · decode 1. Board: lemma 2 · orbit 2. Threads: Prove the rebuild end-of-word statements; Prove base-4 timer counters' timers grow.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
 | [`1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB`](1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/README.md) | open | Skelet 1-like Class 1 | T15 (4) | F06 | proof | - |  |
-| [`1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD`](1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/README.md) | open | Skelet 1-like Class 1 | T15 (4) | F01 | model | - | DeepMind: acceleration; thread: Prove base-4 timer counters' timers grow |
 | [`1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF`](1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF/README.md) | open | Skelet 1-like Class 1 | T40 (3) | F06 | proof | - |  |
 | [`1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF`](1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF/README.md) | open | Skelet 1-like Class 1 | T40 (3) | F06 | proof | - |  |
 | [`1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA`](1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/README.md) | open | Skelet 1-like Class 1 | T111 (2) | F06 | decode | - |  |
 | [`1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---`](1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/README.md) | open | Skelet 1-like Class 1 | T111 (2) | F06 | proof | orbit |  |
 | [`1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA`](1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/README.md) | open | Shift-overflow structural counter | T120 (2) | F06 | model | - |  |
-| [`1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC`](1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC/README.md) | open | Skelet 1-like Class 1 | T123 (2) | F01 | proof | - |  |
 | [`1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE`](1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/README.md) | open | Skelet 1-like Class 1 | T124 (2) | F06 | proof | lemma | thread: Prove the rebuild end-of-word statements |
 | [`1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD`](1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD/README.md) | open | Skelet 1-like Class 1 | T124 (2) | F06 | proof | lemma | thread: Prove the rebuild end-of-word statements |
 | [`1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF`](1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF/README.md) | open | Shift-overflow structural counter | - | F06 | proof | - |  |
@@ -589,9 +587,9 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 
 No technique shared by several of these is in sight; they are listed so that every undecided machine has a place.
 
-### F01 Periodic blocks driven by a bounded engine (rest) (37 machines)
+### F01 Periodic blocks driven by a bounded engine (rest) (36 machines)
 
-**Now (9 December 2026).** Routes: model 4 · proof 18 · decode 15. Board: orbit 7 · nearly 1. Threads: Prove base-4 timer counters' timers grow; Prove the 10m/3 map's nested-remnant case.
+**Now (9 December 2026).** Routes: model 3 · proof 18 · decode 15. Board: orbit 7 · nearly 1. Threads: Prove the 10m/3 map's nested-remnant case.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -626,7 +624,6 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD`](1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/README.md) | open | Chaotic Ack-like Bell | T113 (2) | F01 | proof | - |  |
 | [`1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA`](1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/README.md) | open | Bell-like | T122 (2) | F01 | decode | - |  |
 | [`1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB`](1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB/README.md) | open | Bell-like | T122 (2) | F01 | decode | - |  |
-| [`1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB`](1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/README.md) | open | Skelet 1-like Class 1 | T123 (2) | F01 | model | - | thread: Prove base-4 timer counters' timers grow |
 | [`1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD`](1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/README.md) | open | Spaghetti | - | F01 | decode | - |  |
 | [`1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB`](1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB/README.md) | open | Quadratic Mess | - | F01 | model | orbit |  |
 | [`1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA`](1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/README.md) | open | Bell-like | - | F01 | decode | - |  |
@@ -889,6 +886,7 @@ Machines undecided in the 21 November 2026 ranking that are decided now, by the 
 | [`1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---`](1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---/README.md) | F01 | decided by a compiled outside proof |
 | [`1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE`](1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE/README.md) | F01 | decided by a compiled outside proof |
 | [`1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA`](1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA/README.md) | F01 | decided by a compiled outside proof |
+| [`1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB`](1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/README.md) | F01 | decided by a compiled outside proof |
 | [`1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF`](1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF/README.md) | F02 | decided by a compiled outside proof |
 | [`1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF`](1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF/README.md) | F02 | decided by a compiled outside proof |
 | [`1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF`](1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF/README.md) | F02 | decided by a compiled outside proof |
@@ -913,6 +911,8 @@ Machines undecided in the 21 November 2026 ranking that are decided now, by the 
 | [`1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB`](1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB/README.md) | R02 | decided by a compiled outside proof |
 | [`1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB`](1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB/README.md) | R02 | decided by a compiled outside proof |
 | [`1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD`](1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/README.md) | R04 | decided by a compiled outside proof |
+| [`1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC`](1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC/README.md) | R04 | decided by a compiled outside proof |
+| [`1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD`](1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/README.md) | R04 | decided by a compiled outside proof |
 | [`1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---`](1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/README.md) | R15 | decided by a trusted computation |
 | [`1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---`](1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/README.md) | R15 | decided by a compiled outside proof |
 | [`1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---`](1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/README.md) | R15 | decided here (Lean) |

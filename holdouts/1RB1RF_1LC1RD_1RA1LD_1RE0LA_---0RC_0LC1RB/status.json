@@ -8,25 +8,13 @@
  "home": "../index.html",
  "source": "holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 9 December 2026 an outside Rocq proof settled it: it never halts. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 10 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> This machine writes the same tape as its twin 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (observed; proved in Lean up to the first break): a base-4 counter whose digits sit between blocks of pairs, every block a countdown timer. Tapes of exactly this counter shape with short blocks halt (Lean), so no invariant that forgets the block lengths can settle it; whether the run from blank tape halts depends on how its timers run out. The region-memo accelerator reaches 3.82&times;10<sup>27451</sup> steps without a halt. Lean also proves that a halt needs a sweep outside the twin's 11-rule chunk model (<code>halts_imp_stuck</code>), which this machine follows at every sweep start observed."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> <a href=\"https://github.com/ccz181078/busycoq/pull/149\">Busycoq pull request 149</a> (Alex Havrilla, 9 December 2026; open, not merged) contains <code>verify/M_1RB1RF_1LC1RD_1RA1LD_1RE0LA_HHH0RC_0LC1RB.v</code>, whose theorem <code>nonhalt : ~ halts tm c0</code> we compiled on 10 December 2026 with Coq 8.20.1 on busycoq's BB6 branch (e4a955c): 180 s, <code>Print Assumptions</code> says closed under the global context, and <code>tm</code> is this machine. It uses the engine of pull request 146 (base-4 countdown odometer, symbolic block lengths as base-3 towers with residues modulo powers of 2, 3 and 5): a checked entry run of 263,397 accelerated steps reaches a five-counter configuration satisfying an invariant <code>InvM5</code>, and fifteen checked symbolic runs show that every such configuration makes progress to another one, so the machine never halts. Pull request 148 proves its twin 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD the same way. It is their proof, not one written in this repository; everything else on this page is what this repository found on its own.",
+  "<b>From this repository's own work alone, the question is open.</b> This machine writes the same tape as its twin 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (observed; proved in Lean up to the first break): a base-4 counter whose digits sit between blocks of pairs, every block a countdown timer. Tapes of exactly this counter shape with short blocks halt (Lean), so no invariant that forgets the block lengths can settle it; whether the run from blank tape halts depends on how its timers run out. The region-memo accelerator reaches 3.82&times;10<sup>27451</sup> steps without a halt. Lean also proves that a halt needs a sweep outside the twin's 11-rule chunk model (<code>halts_imp_stuck</code>), which this machine follows at every sweep start observed."
  ],
- "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "not computed (small: a bad window gets rarer as timers grow)",
-  "p_hunt": "unknown",
-  "outlook": "unlikely",
-  "route": "model",
-  "target": "exact",
-  "model": "Writes the same tape as its twin 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (base-4 counter with countdown timers); a halt needs the timers to run out in a bad combination, as short-block counter tapes do (Lean), and the per-run-out chance of that on the real run has not been measured.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
-  "basis": "Reused from the twin 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (this batch); status claims 'Counter tapes with short blocks halt' (Lean) and 'Short-block counter tapes halt often' (22 of 300).",
-  "confidence": "low"
- },
  "claims": [
   {
    "level": "kernel",
@@ -126,8 +114,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. The tape is the twin's base-4 counter with countdown timers (see the twin's page); whether the timers ever run out in a combination that halts is the open question, and it cannot be answered from the shape of the tape alone. <b>Next step (5 December 2026).</b> An invariant has to keep the block lengths, since Lean shows that short-block counter tapes halt. Follow the countdown timers of the base-4 counter and decide whether they can run out in a combination that halts; a re-sync proof with 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD would share the result.",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it never halts (see the verdict). From this repository's own work: the tape is the twin's base-4 counter with countdown timers (see the twin's page); whether the timers ever run out in a combination that halts is the open question, and it cannot be answered from the shape of the tape alone. <b>Next step (5 December 2026).</b> An invariant has to keep the block lengths, since Lean shows that short-block counter tapes halt. Follow the countdown timers of the base-4 counter and decide whether they can run out in a combination that halts; a re-sync proof with 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD would share the result.",
    "where": ""
   },
   {
@@ -158,7 +146,7 @@
   "./simc 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB 3e10 | cmp - run.txt    # same sweep starts as the twin"
  ],
  "explainer": {
-  "lede": "Nobody knows. The tape is a counter: two repeating patterns, and between their blocks a few digits that count in base 4 while every block slowly counts down. It writes the same tape as its twin 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD, and the same pattern with short blocks does halt, so the answer depends on how the countdowns run out.",
+  "lede": "It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. The tape is a counter: two repeating patterns, and between their blocks a few digits that count in base 4 while every block slowly counts down. It writes the same tape as its twin 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD, and the same pattern with short blocks does halt, so the answer depends on how the countdowns run out.",
   "facts": [
    {
     "level": "trusted",
@@ -246,6 +234,7 @@
    }
   ]
  },
- "summary": "Twin of 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (same tape step for step): a base-4 counter between blocks of pairs, every block a countdown timer. Halts only if D reads 0 0. Counter tapes with short blocks halt (Lean), so no closed defect set exists. Deepest run so far: no halt in 3.82&middot;10<sup>27,451</sup> steps (region-memo accelerator).",
- "decision": "open"
+ "summary": "Twin of 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (same tape step for step): a base-4 counter between blocks of pairs, every block a countdown timer. Halts only if D reads 0 0. Counter tapes with short blocks halt (Lean), so no closed defect set exists. Deepest run so far: no halt in 3.82&middot;10<sup>27,451</sup> steps (region-memo accelerator). Decided outside: busycoq PR 149 (Rocq, compiled here) proves it never halts.",
+ "decision": "nonhalting",
+ "decision_level": "outside"
 }

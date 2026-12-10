@@ -8,25 +8,13 @@
  "home": "../index.html",
  "source": "holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 9 December 2026 an outside Rocq proof settled it: it never halts. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 10 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine runs a base-4 counter at the left end of the tape: digits a, b, ab, bb (0 to 3) separated by long blocks of pairs <code>ba</code>, incremented once per excursion of the head, and every block shrinks by two pairs per cycle of the digit after it (a countdown timer). The digit rules are proved in Lean for all block lengths. Lean also shows that tapes of the same shape with short blocks halt, so nonhalting cannot follow from the shape alone: it depends on the block lengths the run from blank tape produces. No halt in 10<sup>11</sup> steps. Lean also proves that a halt needs a sweep outside an 11-rule model of the run on chunk lists (<code>halts_imp_stuck</code>); the accelerated model stays inside it up to 10<sup>2000</sup> steps, and the top timer is refilled longer at each top reset."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> <a href=\"https://github.com/ccz181078/busycoq/pull/148\">Busycoq pull request 148</a> (Alex Havrilla, 9 December 2026; open, not merged) contains <code>verify/M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD.v</code>, whose theorem <code>nonhalt : ~ halts tm c0</code> we compiled on 10 December 2026 with Coq 8.20.1 on busycoq's BB6 branch (e4a955c): 183 s, <code>Print Assumptions</code> says closed under the global context, and <code>tm</code> is this machine. It uses the engine of pull request 146 (base-4 countdown odometer, symbolic block lengths as base-3 towers with residues modulo powers of 2, 3 and 5): a checked entry run of 263,397 accelerated steps reaches a five-counter configuration satisfying an invariant <code>InvM5</code>, and fifteen checked symbolic runs show that every such configuration makes progress to another one, so the machine never halts. Pull request 149 proves its twin the same way. It is their proof, not one written in this repository; everything else on this page is what this repository found on its own.",
+  "<b>From this repository's own work alone, the question is open.</b> The machine runs a base-4 counter at the left end of the tape: digits a, b, ab, bb (0 to 3) separated by long blocks of pairs <code>ba</code>, incremented once per excursion of the head, and every block shrinks by two pairs per cycle of the digit after it (a countdown timer). The digit rules are proved in Lean for all block lengths. Lean also shows that tapes of the same shape with short blocks halt, so nonhalting cannot follow from the shape alone: it depends on the block lengths the run from blank tape produces. No halt in 10<sup>11</sup> steps. Lean also proves that a halt needs a sweep outside an 11-rule model of the run on chunk lists (<code>halts_imp_stuck</code>); the accelerated model stays inside it up to 10<sup>2000</sup> steps, and the top timer is refilled longer at each top reset."
  ],
- "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "not computed (small: a bad window gets rarer as timers grow)",
-  "p_hunt": "unknown",
-  "outlook": "unlikely",
-  "route": "model",
-  "target": "exact",
-  "model": "A base-4 counter whose blocks are countdown timers; a halt needs timers to run out in a bad combination (Lean shows short-timer tapes of the same shape halt). Random timer tapes halt less and less often as timers grow, so the real run, far past that stage, probably survives, but the per-run-out chance of a bad window has not been measured.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
-  "basis": "Status claims 'Every block is a countdown timer', 'The same tape shape halts with short blocks' (Lean), 'The exact run passes three top-level resets'; the falling halt rate is from the sister 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- (22 of 300 random tapes halt within 10^150 steps, 20 of them before 10^25).",
-  "confidence": "low"
- },
  "claims": [
   {
    "level": "kernel",
@@ -138,8 +126,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. The halt would need the timers to run out in a bad combination (as in the short tapes above); whether the run from blank tape ever produces one is open. The boundary rules (a block running out, the carry off the top, a new digit at the left) are not yet written down.",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it never halts (see the verdict). From this repository's own work: the halt would need the timers to run out in a bad combination (as in the short tapes above); whether the run from blank tape ever produces one is open. The boundary rules (a block running out, the carry off the top, a new digit at the left) are not yet written down.",
    "where": ""
   },
   {
@@ -172,7 +160,7 @@
   "python3 holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/py/xaccel.py check run.txt && python3 holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/py/timers.py 2000"
  ],
  "explainer": {
-  "lede": "Nobody knows yet. Started on a blank tape, this machine counts in base 4 at the left end of its tape; the digits sit between long blocks that each count down like a timer. The digit rules are proved in Lean, and so is the fact that the same kind of tape halts when its timers are short: whether the real run ever gets into such a state is the open question.",
+  "lede": "It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. Started on a blank tape, this machine counts in base 4 at the left end of its tape; the digits sit between long blocks that each count down like a timer. The digit rules are proved in Lean, and so is the fact that the same kind of tape halts when its timers are short: whether the real run ever gets into such a state is the open question.",
   "facts": [
    {
     "level": "trusted",
@@ -279,6 +267,7 @@
    }
   ]
  },
- "summary": "A base-4 counter (digits a, b, ab, bb) between blocks of pairs ba, each block a countdown timer; digit rules proved in Lean, short-timer tapes of the same shape halt (Lean), no halt in 10^11 steps. Deepest run so far: no halt in 3.33&middot;10<sup>27,640</sup> steps (region-memo accelerator).",
- "decision": "open"
+ "summary": "A base-4 counter (digits a, b, ab, bb) between blocks of pairs ba, each block a countdown timer; digit rules proved in Lean, short-timer tapes of the same shape halt (Lean), no halt in 10^11 steps. Deepest run so far: no halt in 3.33&middot;10<sup>27,640</sup> steps (region-memo accelerator). Decided outside: busycoq PR 148 (Rocq, compiled here) proves it never halts.",
+ "decision": "nonhalting",
+ "decision_level": "outside"
 }

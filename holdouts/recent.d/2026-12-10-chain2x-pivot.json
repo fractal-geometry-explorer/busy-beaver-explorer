@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-10",
+ "prs": [],
+ "kind": "computation",
+ "title": "Deep run: 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC past the 3.26*10^163 wall to 1.1*10^204 steps, an eleventh restructure at 2.467*10^201",
+ "text": "The exact chain2x run of 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC had stalled at 3.26*10^163 steps. The cause was the pivot, not memory: after the restructure the head spends about 95% of its time near cell -5940, but the engine picked its pivot from 20,000-step samples and kept the old zone at -5346. chain2x now chooses the pivot from 2*10^6-step samples, caps the work per event (a wrong pivot goes back to the chooser) and cleans up unreachable nodes (byte-identical events, cuts and state against the previous engine from a cold start to 10^40 and from 5.4*10^152). The run went on without a halt to 1.1*10^204 steps, through a new restructure at 2.467*10^201 steps (tape about 7900 cells, pivot -7853).",
+ "rests": "trusted computation (exact accelerated simulation, every assumed response checked; tapes compared with plain C simulation)",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}

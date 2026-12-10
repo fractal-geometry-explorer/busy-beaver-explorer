@@ -124,8 +124,11 @@
   "1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF": ["N2", "high", "era lists of three words V, K, Q; step function preserves the invariant good199B (PR 135)"],
   "1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB": ["H1", "high", "left counter plus 2-bit block list, exact bounce rules (counter mod 32), checked run of 400 checkpoints to the halt (PR 136)"],
   "1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF": ["N2", "high", "era lists of three words V, K, Q; step function preserves the invariant good199B (PR 134)"],
-  "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---": ["H1", "low", "busycoq PR 144 (Alex Havrilla), Rocq halt proof; class inferred from the machine's summary"],
-  "1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC": ["N2", "low", "busycoq PR 143 (Alex Havrilla), Rocq proof; binary-counter bouncer, class inferred from the machine's summary"],
-  "1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---": ["N2", "low", "busycoq PR 145 (Alex Havrilla), Rocq proof; two periodic regions, class inferred from the machine's summary"],
-  "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD": ["N2", "low", "busycoq PR 146 (Alex Havrilla), Rocq proof; base-4 countdown on block lists, class inferred from the machine's summary"]
+  "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---": ["H1", "high", "busycoq PR 144 (Alex Havrilla): run-length blocks with base-3/2 carry algebra, checked vm_compute run of 1,736,693 accelerated steps to the halt"],
+  "1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC": ["N1", "high", "busycoq PR 143 (Alex Havrilla): compressed macro simulation (mixed-radix carry adder, ripple transducer) closed by a checked shifted cycle; same engine as PR 145"],
+  "1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---": ["N1", "high", "busycoq PR 145 (Alex Havrilla): same engine as PR 143, macro configuration returns shifted with counts still large (checked cycle theorem)"],
+  "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD": ["N2", "high", "N2+N3: busycoq PR 146 (Alex Havrilla): invariant InvM5 on five counters of the base-4 countdown, values as base-3 towers with residues mod 2^a 3^b 5^c; 15 checked symbolic cases"],
+  "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC": ["N2", "high", "N2+N3: busycoq PR 147 (Alex Havrilla): PR 146 engine on the twin table, invariant InvM5 on five countdown counters; base-3 towers with residues mod 2^a 3^b 5^c"],
+  "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD": ["N2", "high", "N2+N3: busycoq PR 148 (Alex Havrilla): PR 146 engine, invariant InvM5 on five countdown counters; base-3 towers with residues mod 2^a 3^b 5^c"],
+  "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB": ["N2", "high", "N2+N3: busycoq PR 149 (Alex Havrilla): PR 146 engine (twin of PR 148), invariant InvM5; base-3 towers with residues mod 2^a 3^b 5^c"]
 }

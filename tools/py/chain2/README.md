@@ -47,3 +47,18 @@ and cuts files are byte-identical to the Python engine's at 10^12, 10^16, 10^20,
 23 s against 5 min; to 1.3·10^26: 8 s against 82 s), and so are the final tape, head and state. Every event tape
 equals `tools/c/tapeat.c` (mirror of 1RB1LD...: 15 to 4·10^8 with cl=cr=4, 19 to 4·10^9 with cr=12;
 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC: 81 to 3·10^9).
+
+## Node cleanup and pivot choice (9 and 10 December 2026)
+
+* Node table: one chunked array of (block, level, previous node) with an index and a free list (about 24 bytes per
+  node instead of about 58). `--gcmem B` (default 0.8 x hardmem): above B bytes the engine keeps the left-memo entries
+  used since the last cleanup (highest levels first) and the newest ones, up to `--gckeep` (default 0.35) of the memo,
+  and frees every node not reachable from them, from the running frames or from the top node. Node ids never reach
+  the output: from a cold start to 10^40 on 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC (with up to 58,000 forced
+  cleanups, `--gcevery N`) and from the 5.4·10^152 checkpoint the events, cuts and final state are byte-identical to
+  the engine without cleanup.
+* `--pivwin N`: plain steps counted when a pivot is chosen (default 20000, the old value). `--evcap N`: give up an
+  event after N new left oracles, so a wrong pivot ends in the fallback path and a new choice. `--fixb B` forces a
+  pivot (experiments). At 3.26·10^163 on 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC the 20000-step samples picked the
+  old zone (-5346) although the head spends about 95% of its time near -5940; with `--pivwin 2000000 --evcap 1e9`
+  the run continued and passed the next restructure (2.467·10^201) unattended.
