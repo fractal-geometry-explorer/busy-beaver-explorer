@@ -1,0 +1,9 @@
+Closed under the global context
+nonhalt
+     : ~ halts tm c0
+compiled in 143 s
+Closed under the global context
+nonhalt
+     : ~ halts tm c0
+compiled in 57 s
+rc=0

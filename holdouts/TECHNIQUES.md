@@ -1,4 +1,4 @@
-# Techniques that carry over between holdouts (9 December 2026)
+# Techniques that carry over between holdouts (10 December 2026)
 
 A catalogue of what the per-machine and per-family work has taught that is not tied to one machine: faster engines,
 ways of stating a machine's rules, Lean proof patterns, invariant searches, and the dead ends. Each entry says where it
@@ -136,6 +136,24 @@ The proofs that closed this month all started from a rule statement short enough
   | by unbounded amounts, with no local re-sync | one joint map on block lists | F10 doubled blocks (`F10.halts_iff`), R04 pair |
   | by the start state of one table | the same rules from both starts | the carry-wave trio, the G05/G07 same-orbit proof |
 
+- **Re-run an upstream proof on a related table** (new on 10 December,
+  [`recent-proofs/upstream-prs-143-146-dec10.md`](recent-proofs/upstream-prs-143-146-dec10.md)). DeepMind's busycoq
+  proofs are accelerated simulators whose contact with the machine is a few step lemmas and one stepping tactic
+  (`tm_step_one`, `exec_prog`); in PR 146 that is 580 of 11,900 lines. Swap in a related table and recompile: whatever
+  still checks is a proof for that table, and whatever fails names the rule that differs. This reproduced, in an afternoon,
+  DeepMind's own follow-ups #147 to #149 (opened a few hours earlier): the lockstep twin of PR 146 (a 133-line patch: the right-facing configuration had to be
+  split into the twin's two states) and both tables started in state B (42 steps join PR 146's raw configurations,
+  then 105 lines reuse its invariant through `perm_nonhalt`). For a new start state, search for the first
+  configuration the engine can encode, then evaluate the engine's own entry checker from it with `vm_compute`.
+  *Find candidates with* `tools/deepmind/neighbours/screen.py` (same table, other start, mirror, one transition) and
+  the twin pairs of `EQUIVALENCES.md`. A one-transition change that a base rule uses breaks the port at that rule.
+- **Close an accelerated simulator three ways** (PRs 143 to 146). (1) A *shifted cycle*: one checked run returns to
+  the same small state with a wall counter shifted, made general by a lemma that the step treats every counter above
+  a threshold alike and never looks inside a deep sub-structure except through a fixed summary (#143/#145). (2) *Run
+  to the halt* with `halts (step s) -> halts s` (#144, 1.7·10^6 accelerated steps, far beyond our 8.8·10^12 raw
+  steps). (3) A *symbolic engine with an invariant*: values exact or symbolic (base-3 towers with bounds and residues
+  modulo 2^a·3^b·5^c), an entry run to the invariant, and one checked symbolic run per value of a small parameter
+  (#146).
 - **Checked accelerated simulators.** `TM/RLE.lean`, `TM/RSim.lean` and `TM/MacroRun.lean` let one evaluation stand in
   for 10^197282 steps (the 63 halt certificates). Use them for deep "no halt before N" statements as well.
 - **Kernel only when it is cheap, `native_decide` when it is not, and say which.** Split big `decide +kernel` goals into
@@ -232,3 +250,11 @@ Record these before retrying them. Each line gives the evidence.
 7. **A rule for halt claims**: a `halts` verdict or a "very likely halts" odds row needs an exact replay of the
    accelerated stand-in step or a proof. Add a check to `test_holdouts.py` that a halts-evidence claim links to its
    confirmation.
+8. **Screen every decided upstream proof for relatives** (10 December). For each busycoq or cryptids proof whose
+   machine-facing layer is small, list holdouts that share its table up to renaming and start state, or that are lockstep
+   twins, and recompile with the swapped table (section 3). PR 146 gave three (also DeepMind's #147 to #149); PRs 143 to 145 have no open relative.
+9. **A shifted-cycle detector with an opaque deep part** (from #143/#145): extend `blockjump`'s cycle search so that a
+   sub-structure is compared only through a summary, and large counters only above a threshold. First targets: the
+   G08 bouncers whose zone repeats exactly (see the table in the PR 143-146 note).
+10. **Symbolic tower values with {2,3,5}-adic residues** (from #146) for the base-k odometers of G06: the nested
+    base-5 family and `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` (the same block-list countdown as #146, base 3).

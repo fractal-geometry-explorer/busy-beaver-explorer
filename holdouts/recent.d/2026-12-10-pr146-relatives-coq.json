@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-10",
+ "prs": [],
+ "kind": "proof",
+ "title": "Busycoq PRs 147-149 cross-checked: PR 146's proof re-run on three relatives",
+ "text": "Independently of DeepMind's busycoq pull requests 147 to 149 (which decide these machines), this repository re-ran PR 146's proof on the same three tables, the same way. 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC (the lockstep twin): a 133-line patch (its table, step lemmas, and the right-facing configuration split into states E and C). 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD and 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB (the two tables started in state B): after 42 steps the tape is one of PR 146's raw configurations and its engine reaches InvM5 after 263,397 steps; 105 lines each that import the proof instead of copying it. All closed under the global context (Coq 8.20.1, busycoq BB6 e4a955c).",
+ "rests": "Coq on busycoq's definitions (coq/ in each folder; coqchk OK for the twin)",
+ "machines": [
+  "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC",
+  "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD",
+  "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB"
+ ]
+}

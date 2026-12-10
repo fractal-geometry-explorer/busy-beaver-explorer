@@ -19,6 +19,13 @@ What is proved or computed there about the tape holds here. The tools are in tha
 [busycoq pull request 147](https://github.com/ccz181078/busycoq/pull/147) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0` (11,896 lines).
 Compiled here on 10 December 2026 (Coq 8.20.1, BB6 e4a955c, 165 s, closed under the global context). It is the proof of pull request 146 (for this machine's twin 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD) adapted to this table: the tape is a list of tokens with an odometer (the base-4 countdown), the odometer cycle, a 6-cycle drain and a third-stage rule are proved against the machine, and block lengths are tracked symbolically as base-3 power towers with residues modulo powers of 2, 3 and 5. A checked entry run of 207,463 accelerated steps reaches a configuration with five counters satisfying an invariant `InvM5`, and fifteen checked symbolic runs show that every such configuration makes progress to another one, so the machine never halts.
 
+## Independent cross-check in Coq (10 December 2026)
+
+Before we knew of pull request 147, this repository made the same proof independently: busycoq pull request 146's proof for the twin with `coq/twin146.patch` applied (133 lines, made by `coq/port.py`): the twin's table, step lemmas and stepping tactic, and the right-facing configuration split into states E and C. 145 s; coqchk OK (21 min). It is closed under the
+global context on busycoq BB6 e4a955c (Coq 8.20.1). Files and `build.sh` are in `coq/`. Pull request 147 is
+the deciding proof, and ours is a cross-check of it. How and why it works:
+[`../recent-proofs/upstream-prs-143-146-dec10.md`](../recent-proofs/upstream-prs-143-146-dec10.md).
+
 ## What it does
 
 **A base-4 countdown on a list of blocks, and an exact map for the whole run.** At the start of every tick the tape

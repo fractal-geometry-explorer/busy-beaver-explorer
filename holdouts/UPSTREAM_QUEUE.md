@@ -6,6 +6,18 @@ Highest pull request: #131. Sources: every `holdouts/*/status.json` with a decis
 `equivalences.json`, `git ls-remote` of busycoq and of our fork, and one GitHub search for pull requests updated
 since 24 November.
 
+## Update, 10 December 2026: three relatives of #146, already upstream as #147 to #149
+
+We decided `1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC`, `1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD` and
+`1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB` here by running #146's proof again on their tables. Alex Havrilla had
+already opened busycoq pull requests #147, #148 and #149 for the same three machines a few hours earlier
+(9 December 2026, 22:10 to 22:31 UTC). Each is a full copy of #146 with the same changes: the twin's step lemmas, the
+right-facing configuration in state E, and for the B starts the entry state `REra true [VZ0] false` and 263,397 entry
+steps. **Nothing is to be submitted from here.** Our files (`coq/` in each folder) are an independent cross-check.
+They are shorter because two of them import #146 instead of copying it. If the maintainer asks for shorter
+versions, that is the form to offer.
+Details: [`recent-proofs/upstream-prs-143-146-dec10.md`](recent-proofs/upstream-prs-143-146-dec10.md).
+
 ## Update, 9 December 2026: seven equivalences merged in simplified form
 
 The maintainer incorporated #128, #129, #131, #139, #140, #141 and #142 into BB6 as commit

@@ -22,6 +22,13 @@ produces. No halt in 10^11 steps.
 [busycoq pull request 148](https://github.com/ccz181078/busycoq/pull/148) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0` (11,909 lines).
 Compiled here on 10 December 2026 (Coq 8.20.1, BB6 e4a955c, 183 s, closed under the global context). It uses the engine of pull request 146 (base-4 countdown odometer, symbolic block lengths as base-3 towers with residues modulo powers of 2, 3 and 5): a checked entry run of 263,397 accelerated steps reaches a five-counter configuration satisfying an invariant `InvM5`, and fifteen checked symbolic runs show that every such configuration makes progress to another one, so the machine never halts. Pull request 149 proves its twin the same way.
 
+## Independent cross-check in Coq (10 December 2026)
+
+Before we knew of pull request 148, this repository made the same proof independently: a 105-line file on top of pull request 146: 42 steps reach #146's raw configuration `REra true [VZ0] false`, #146's engine reaches `InvM5` after 263,397 steps, and `perm_nonhalt` renames the states. 56 s after #146. It is closed under the
+global context on busycoq BB6 e4a955c (Coq 8.20.1). Files and `build.sh` are in `coq/`. Pull request 148 is
+the deciding proof, and ours is a cross-check of it. How and why it works:
+[`../recent-proofs/upstream-prs-143-146-dec10.md`](../recent-proofs/upstream-prs-143-146-dec10.md).
+
 ## What it does
 
 Words: `a = 10`, `b = 1110`, and the pairs `ba = 111010`, `ab = 101110` (note `b (ab)^n = (ba)^n b`).

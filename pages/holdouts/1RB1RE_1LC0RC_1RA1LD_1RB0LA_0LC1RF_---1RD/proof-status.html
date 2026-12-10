@@ -96,6 +96,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
       <div class="card proof">
+        <h3>Also proved in Coq</h3>
+        <p>A second proof assistant checks the same result: <code>nonhalt : ~ halts tm c0</code>, stated on busycoq's own definitions of a Turing machine and of halting, in <code>holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/coq</code>. Coq 8.20.1 compiles it and <code>Print Assumptions</code> reports no axioms; the build log is next to the files. An independent cross-check of busycoq pull request 148 (Alex Havrilla), which decides the machine: a 105-line file on top of pull request 146: 42 steps reach #146's raw configuration REra true [VZ0] false, #146's engine reaches InvM5 after 263,397 steps, and perm_nonhalt renames the states. 56 s after #146.</p>
+      </div>
+      <div class="card proof">
         <h3>An outside Rocq proof, compiled here: it never halts</h3>
         <p><a href="https://github.com/ccz181078/busycoq/pull/148">busycoq pull request 148</a> (Alex Havrilla, 2026-12-09) contains a Rocq proof that this machine never halts (<code>verify/M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD.v</code>). The pull request is open: not merged and not reviewed by the maintainer. We compiled the file on busycoq's BB6 branch (commit <code>e4a955c</code>) with Coq 8.20.1 on 10 December 2026, in 183 s: the theorem <code>nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, <code>Print Assumptions</code> reports no axioms, and the file's transition table is this machine. It is their proof, not one written in this repository. The verdict on this page rests on this proof.</p>
       </div>
