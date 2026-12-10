@@ -81,19 +81,24 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---</p>
     <h1>What is known about 1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---</h1>
     <p class="machine">1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---</p>
-    <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-    <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="stand merged"><b>Decided by an outside Rocq proof: it halts</b><span>A Rocq proof in busycoq pull request 144 (open, not yet reviewed by the maintainer) was compiled here, on busycoq's own definitions, with no axioms beyond Coq's own. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
+    <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 9 December 2026 an outside Rocq proof settled it: it halts. This page lists what has been established about it, sorted by what each result rests on.</p>
+    <p class="asof">Status as of 9 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> At the left end the tape is a list of blocks <code>(10)^x</code> separated by single 0s, alternating big and small; in long stretches every pair (x, y) becomes (x − δ, y + δ) with the same δ between two left visits. The collisions when a block runs out are not understood. Halting needs F on a 1, entered only from E on a 1: never one step away in the first 3·10<sup>6</sup> steps.</p>
+      <p><b>Decided by an outside Rocq proof: it halts.</b> <a href="https://github.com/ccz181078/busycoq/pull/144">Busycoq pull request 144</a> (Alex Havrilla, 9 December 2026; open, not merged) contains <code>verify/M_1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RDHHH.v</code>, whose theorem <code>halt : halts tm c0</code> we compiled on 9 December 2026 with Coq 8.20.1 on busycoq's BB6 branch (e4a955c): 254 s, <code>Print Assumptions</code> says closed under the global context, and <code>tm</code> is this machine. The proof keeps the tape as run-length blocks with a base-3/2 digit algebra for the carries between them, proves each accelerated step (single and multiple carries, sweeps, drains, fused right-moving super-steps) sound against the machine, and then evaluates 1,736,693 accelerated steps from blank tape with <code>vm_compute</code> to reach the halting configuration. This repository's own runs had gone 8.83&middot;10<sup>12</sup> steps without a halt, so the halt comes later than that; the proof does not state the step count. It is their proof, not one written in this repository; everything else on this page is what this repository found on its own.</p>
+      <p><b>From this repository's own work alone, the question is open.</b> At the left end the tape is a list of blocks <code>(10)^x</code> separated by single 0s, alternating big and small; in long stretches every pair (x, y) becomes (x − δ, y + δ) with the same δ between two left visits. The collisions when a block runs out are not understood. Halting needs F on a 1, entered only from E on a 1: never one step away in the first 3·10<sup>6</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card proof">
+        <h3>An outside Rocq proof, compiled here: it halts</h3>
+        <p><a href="https://github.com/ccz181078/busycoq/pull/144">busycoq pull request 144</a> (Alex Havrilla, 2026-12-09) contains a Rocq proof that this machine halts (<code>verify/M_1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RDHHH.v</code>). The pull request is open: not merged and not reviewed by the maintainer. We compiled the file on busycoq's BB6 branch (commit <code>e4a955c</code>) with Coq 8.20.1 on 9 December 2026, in 254 s: the theorem <code>halt : halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, <code>Print Assumptions</code> reports no axioms, and the file's transition table is this machine. It is their proof, not one written in this repository. The verdict on this page rests on this proof.</p>
+      </div>
       <div class="card proof">
         <h3>A segmented reduction in DeepMind's Lean, compiled here (halting stays open)</h3>
         <p><a href="https://github.com/google-deepmind/cryptids/blob/daab96c/BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RDHHH.lean">M_1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RDHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/70">google-deepmind/cryptids pull request 70</a> (Tom Zahavy, commit <code>daab96c</code>, 5 December 2026; merged into their main branch on 6 December 2026, merge commit <code>e8b8dd3</code>) proves <code>IsSegmentedCryptid target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is split into at most three regions of fixed kinds (a list of words, a unary counter, a short fixed word); at least one half follows a strict pattern, the other may hold an arbitrary binary word, and every configuration in the family reaches another one or halts. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 6 December 2026 at their commit <code>6718bbb</code>: the theorem <code>BusyBeaver.M_1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RDHHH.is_segmented_cryptid</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. DeepMind revised the file before merging it. We rebuilt the merged version at their main commit <code>43a2f74</code> with Lean v4.35.0-rc4 on 7 December 2026: it still rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table still matches this machine. </p>
@@ -183,8 +188,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
-        <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The drift is measured, not proved, and the collisions (a small block reaching 0, a new pair at the left end) are not written as rules. This looks like a particle system whose collisions decide everything; it may be chaotic.</p>
+        <h3>Does it halt from blank tape? (this repository’s own ledger)</h3>
+        <p>Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it halts (see the verdict). From this repository's own work: the drift is measured, not proved, and the collisions (a small block reaching 0, a new pair at the left end) are not written as rules. This looks like a particle system whose collisions decide everything; it may be chaotic.</p>
       </div>
     </div>
   </section>

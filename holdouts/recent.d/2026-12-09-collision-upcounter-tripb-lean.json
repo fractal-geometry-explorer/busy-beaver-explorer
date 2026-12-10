@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: the up-counter for every U, trips back in B, and a timing trap",
+ "text": "Lean now proves the far-end up-counter shape of 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC for every U: an overflow sends twice into U (+12) and keeps U = 0 mod 3, and so do all 121 arrivals at the shape. A trip that comes back in B is absorbed by the row word in front (a borrow), and the shapes this produces end in an absorbing gadget. New: an arrival within about 3^j trips of one that left a 0000 top word halts (19 cases), so a no-halt proof must use the gap between arrivals. Halting is still open.",
+ "rests": "Lean kernel (propext, Quot.sound)",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

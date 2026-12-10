@@ -16,7 +16,7 @@
    "nonhalting": 1
   },
   "H1": {
-   "halts": 46,
+   "halts": 47,
    "nonhalting": 0
   },
   "H2": {
@@ -33,7 +33,7 @@
   },
   "N2": {
    "halts": 0,
-   "nonhalting": 55
+   "nonhalting": 58
   },
   "N3": {
    "halts": 0,
@@ -48,7 +48,7 @@
    "nonhalting": 4
   }
  },
- "total": 137,
+ "total": 141,
  "machines": [
   {
    "machine": "1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE",
@@ -124,6 +124,24 @@
    "summary": "Phases of transfer between long runs of period-6 and period-9 words; the frozen runs it leaves behind shrink by ratios close to 3/2, the mark of a Collatz-like map (not extracted). Decided outside: busycoq PR 81 (merged 26 Nov 2026) proves in Rocq that it halts (compiled here). Accelerated run: no halt in 3.75e12 steps."
   },
   {
+   "machine": "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---",
+   "id": 110152,
+   "verdict": "halts",
+   "method": "H1",
+   "method_conf": "low",
+   "method_note": "busycoq PR 144 (Alex Havrilla), Rocq halt proof; class inferred from the machine's summary",
+   "behaviour": "Monotone list",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 144 (compiled here)"
+   ],
+   "folder": "holdouts/1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---",
+   "summary": "The tape is a list of pairs of (10)-blocks (big, small); between left-end visits every pair moves the same amount from its big block to its small one, so one kind of separator drifts while the other stays, and their collisions reshape the list. Accelerated run: no halt in 8.83e12 steps. Decided outside: busycoq PR 144 (Rocq, compiled here) proves it halts."
+  },
+  {
    "machine": "1RB0LA_0RC0LE_0RD1RC_1LD1RE_1LA1RF_---0RB",
    "id": 35717,
    "verdict": "nonhalting",
@@ -194,6 +212,24 @@
    ],
    "folder": "holdouts/1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF",
    "summary": "Each time the head is back at the left end the tape starts with (110)^p, and p has gone up by exactly 1 since the last time; a round costs about 10·p² steps, so p and the width grow like t^(1/3). Decided outside: busycoq PR 110 (merged 26 Nov 2026) proves in Rocq that it never halts (compiled here)."
+  },
+  {
+   "machine": "1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC",
+   "id": 76289,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "low",
+   "method_note": "busycoq PR 143 (Alex Havrilla), Rocq proof; binary-counter bouncer, class inferred from the machine's summary",
+   "behaviour": "Unknown",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 143 (compiled here)"
+   ],
+   "folder": "holdouts/1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC",
+   "summary": "Two-sided bouncer whose tape is a binary counter: digits 0001111/0111111 separated by runs of 0001; one sweep adds the spacer number to the digit number, the other moves the spacers, an order-6 rotation; it halts only if C, moving right, reads 1 0 1. Accelerated run: no halt in 5.49e11 steps. Decided outside: busycoq PR 143 (Rocq, compiled here) proves it never halts."
   },
   {
    "machine": "1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD1RF_1LA---",
@@ -320,6 +356,24 @@
    ],
    "folder": null,
    "summary": null
+  },
+  {
+   "machine": "1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---",
+   "id": 33448,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "low",
+   "method_note": "busycoq PR 145 (Alex Havrilla), Rocq proof; two periodic regions, class inferred from the machine's summary",
+   "behaviour": "Unknown",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 145 (compiled here)"
+   ],
+   "folder": "holdouts/1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---",
+   "summary": "Two periodic regions, a 26-cell word repeated on the left and a finer pattern on the right, meet at an irregular boundary where the head works in short zig-zags; both grow like the square root of time. Open. Accelerated run: no halt in 6.20e11 steps. Decided outside: busycoq PR 145 (Rocq, compiled here) proves it never halts."
   },
   {
    "machine": "1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF",
@@ -1139,7 +1193,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 130"
+    "busycoq PR 130 (merged)"
    ],
    "folder": "holdouts/1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---",
    "summary": "A row of counter levels W^x 11100 V^y; each sweep turns three 100s into four 110s, so a phase maps the front y to about 4y/3, and a phase with y = 1 mod 3 starts a second regime that maps it by about 8/3; the levels behind form a carry counter and the right end of the tape takes one of 32 end words. Lean proves every kind of phase for all values and a closed family of phase starts: it never halts "
@@ -1610,7 +1664,9 @@
    "on_515": true,
    "stack_reduced": false,
    "equivalence_used": false,
-   "proof": [],
+   "proof": [
+    "busycoq PR 138 (merged)"
+   ],
    "folder": "holdouts/1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---",
    "summary": "Never halts (Lean): the same table as 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- started in another state; its run joins that machine's proved closed family at step 77,699,191."
   },
@@ -1961,6 +2017,24 @@
    ],
    "folder": "holdouts/1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB",
    "summary": "A bouncer between a slowly moving inner wall and the right end, interrupted by zigzag phases through the left part; the left end grows in bursts of multiples of 30 cells. Decided outside: busycoq PR 116 proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 4.63e10 steps."
+  },
+  {
+   "machine": "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD",
+   "id": 19219,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "low",
+   "method_note": "busycoq PR 146 (Alex Havrilla), Rocq proof; base-4 countdown on block lists, class inferred from the machine's summary",
+   "behaviour": "Skelet 1-like Class 1",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": true,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 146 (compiled here)"
+   ],
+   "folder": "holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD",
+   "summary": "A base-4 countdown on a list of blocks of 101110, now an exact map on (n, word) that reproduces every tick boundary of the first 6e9 steps and runs on to 1.0·10^19 steps; proved in Lean to write the same tape as 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC until that twin halts, and unable to halt before it. Deepest run so far: no halt in 2.24&middot;10^73,459 steps. Decided outside: busycoq PR 146 ("
   },
   {
    "machine": "1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB",

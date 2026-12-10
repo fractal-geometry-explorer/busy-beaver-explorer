@@ -103,3 +103,35 @@ c ≤ 4 zero words (`garr0` … `garr120`, that tape only gets w ≤ 5 E-sends),
   x4 gadget (with k = 0, 1 or 2) in most runs and as an up-counter in a few.
 * So the shape automaton needs B-returning trips at the far end as a fifth kind of event; in these runs the level
   above absorbs them.
+
+### The up-counter for every U, trips back in B, and a trap (9 December 2026, evening)
+
+`../lean/UpCounter.lean` (generated part from `../py/up_counter.py`), kernel only, about 1 minute.
+
+* **The up-counter rule, corrected.** An E-send into `1011 X` enters X in C and comes back out of the `1011` in
+  **C**, not B. A C-send at U's lowest digit 0 adds 2 to the number above it (two A-sends, `csend0`), so it adds 6
+  to U. The C coming back onto the far block's top digit sends E in a second time, and that digit then becomes 1
+  instead of 0. So one overflow of the block is **two** sends into U (U gains 12, not 6) and the block restarts at
+  3^(k-1), not 0 (`incC`, `incC_val`). `up_trip`, `up_trip_num`: a trip at `1011 ds 1011 0110 blk v` for every v,
+  back in C, U ≡ 0 (mod 3) kept. Checked against exact runs for all 9,720 cases of `upcounter.py`.
+* **Runs of 2s** need no lemma of their own once U is a number: `asend` carries through any digits.
+* **Arrivals at the up-counter for every U** (`uarr<i>`, all 121 blocks with k ≤ 4): every exit to the right of
+  `1011 1000 1011 ds 1011` is a C-send or an E-send into U, all C-sends first. `up_sends`, `ezw`: U's lowest digit
+  stays 0 for every v. This replaces the lazy-digit check of `upsym.py` by a lemma.
+* **Trips that come back in B.** `TripB.row`: the row word in front of the far end, crossed in F, absorbs the B:
+  `1001` becomes `1000` and the trip comes back in C (a borrow from the row). The shapes with no block close up
+  (`sa`, `sb`, `sc`, `sd` in the Lean file): the k = 1 up-counter with block digit 2 becomes `1000 1101 1011` (three
+  phases); an arrival there gives `1011 1101 1011`, whose trip comes back in B; after the borrow the far end is
+  `1000 0110 1101 1011` (two phases), and the next arrival makes `1011 0110 1101 1011`, the gadget with no block,
+  which trips and arrivals keep. All trips and arrivals of these 7 phases are lemmas.
+* **A trap: arrivals too close together halt.** 19 of the 121 up-counter arrivals leave `1011 t^j 0000 1011`. Trips
+  take that top word `0000 → 0110 → 0001` within about 3^j trips (two overflows of the lower j digits); after that
+  it is an ordinary up-counter block. An arrival during that window halts for 19 of the 80 blocks with j ≤ 3, for
+  any U (`tarr<i>`). `farend/quick_arrivals.py` (arrivals every 0..40 trips, from 200 random up-counter starts):
+  147 runs fine, 48 reach a B-trip (no row in that model to absorb it), 5 halt, all 5 in this window. In the real
+  run consecutive arrivals are an epoch apart, so this does not show a halt; it shows that a no-halt proof must use
+  a lower bound on the gap between arrivals (more than 27 trips is enough for k ≤ 4).
+
+What this leaves for the far end: the shape automaton now has its B-returns and the k = 0 shapes in Lean; still open
+are the shapes that keep a `0000` digit with U behind, blocks longer than 4 digits (the lemmas are per block), the
+gap bound between arrivals, and the up-counter that grows forever (U fills the zero words behind it).

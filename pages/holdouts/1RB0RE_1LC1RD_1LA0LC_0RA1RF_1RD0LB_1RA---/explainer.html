@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA--- / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 9 December 2026.</span>
   <h1>This machine never halts</h1>
   <p class="machine-id">1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---</p>
   <p class="stand here"><b>Decided: it never halts</b><span>Proved in this repository, checked by Lean. The ledger below says what each part rests on.</span></p>
@@ -207,6 +207,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev h">Heuristic</span><b>fixed/sqrt</b><span class="small">The growth shape of the two sides of the tape (see below).</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
+    <div class="report"><strong>Merged upstream: it never halts</strong>The Coq proof from this repository was submitted as <a href="https://github.com/ccz181078/busycoq/pull/138">busycoq pull request 138</a>. busycoq's maintainer merged it into the BB6 branch on 2026-12-09 (merge commit <code>e4a955c</code>) after rewriting the proof; it now lives in <code>verify/PR130_138_NestedBouncer.v</code> on the BB6 branch (head <code>e4a955c</code>). We rebuilt the BB6 branch at <code>e4a955c</code> with Coq 8.20.1 on 2026-12-09 and the rewritten proof compiles: <code>Print Assumptions</code> reports no axioms. </div>
     <div class="proof wide"><strong>A one-sided word-stack reduction in DeepMind's Lean, compiled here (halting stays open)</strong><a href="https://github.com/google-deepmind/cryptids/blob/32b72d0/BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RAHHH.lean">M_1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RAHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/68">google-deepmind/cryptids pull request 68</a> (Tom Zahavy, commit <code>32b72d0</code>, 5 December 2026; merged into their main branch on 5 December 2026, merge commit <code>ab67d84</code>) proves <code>HasOneSidedWordStackReduction target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is a stack of runs of short words, the valid states are fixed by finite local checks and at most one small automaton (48 states or fewer) on one side, that side's stack keeps growing, and a state with no next macro step halts within 64 steps. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 5 December 2026 at their commit <code>32b72d0</code>: the theorem <code>BusyBeaver.M_1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RAHHH.has_one_sided_word_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. The file merged into their main branch is identical to the one built here, and it builds again at their main commit <code>ab67d84</code> (Lean v4.35.0-rc4, 5 December 2026). <details class="detail"><summary>Their description of the reduction</summary>
 <p><b>Busy Beaver Machine <code>1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---</code> — <code>HasOneSidedWordStackReduction</code></b></p>
 <p class="src">Quoted from the module docstring of <code>Accelerations/OneSidedWordStackReduction/M_1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RAHHH.lean</code> (commit <code>32b72d0</code>, 2026-12-05, 39 lines); math is shown as plain text. This is their description, not something checked here.</p>
@@ -352,7 +353,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 8 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 9 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>

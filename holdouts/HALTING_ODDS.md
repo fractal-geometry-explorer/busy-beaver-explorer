@@ -7,8 +7,8 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | route | machines |
 |---|---:|
 | certify the halt found (`verify`) | 1 |
-| a halt hunt pays (`hunt`) | 3 |
-| probably halts, out of reach (`neither`) | 24 |
+| a halt hunt pays (`hunt`) | 1 |
+| probably halts, out of reach (`neither`) | 26 |
 | a proof is the only route (`proof`) | 126 |
 | work out the model (`model`) | 44 |
 | decode first (`decode`) | 176 |
@@ -37,8 +37,8 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 |---|---|---|---|---|---|
 | decode the fresh deep counter | [`1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---`](1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/README.md) | unknown (the accelerated run that reached a halt rests on an assumption the real run breaks at event 62,084) | unknown | exact | low |
 | a halt hunt pays | [`1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC`](1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC/README.md) | about 1 if each S event is an independent trial with a fixed chance; that chance is not measured | unknown per event (1 halt in 10 synthetic tests, with an even counter, which the run never has); a halt also needs a run of exactly two 1s, and away from the left end all runs seen are odd | coin | low |
-| a halt hunt pays | [`1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA`](1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/README.md) | about 1 in the model, through a sum that diverges like log log (1.0/(n + 3) expected hits per doubling at 2^n records; no stop in 2^34 records) | about 0.20 for the run going on to 10^13 records; about 0.13 for 100 times more after that | power | medium |
-| a halt hunt pays | [`1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA`](1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/README.md) | about 1 in the model, through a sum that diverges like log log (1.0/(n + 3) expected hits per doubling at 2^n records; no stop in 2^34 records) | about 0.20 for the run going on to 10^13 records; about 0.13 for 100 times more after that | power | medium |
+| probably halts, out of reach | [`1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA`](1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/README.md) | about 1 in the model, through a sum that diverges like log log (1.0/(n + 3) expected hits per doubling at 2^n records; no stop in 1.5*10^12 records) | about 0.06 for the next 7 times the compute; about 0.023 per further doubling | power | medium |
+| probably halts, out of reach | [`1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA`](1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/README.md) | about 1 in the model, through a sum that diverges like log log (1.0/(n + 3) expected hits per doubling at 2^n records; no stop in 1.5*10^12 records) | about 0.06 for the next 7 times the compute; about 0.023 per further doubling | power | medium |
 | probably halts, out of reach | [`1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---`](1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/README.md) | about 1 if the steered-run hazard (0.3 to 1% per reset) applies to the true orbit | about 10^-2 or less: a few more phases, each at well under 1% | coin | low |
 | probably halts, out of reach | [`1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---`](1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---/README.md) | about 1 if the steered-run hazard (0.3 to 1% per reset) applies to the true orbit | about 10^-2 or less: a few more phases, each at well under 1% | coin | low |
 | probably halts, out of reach | [`1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC`](1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC/README.md) | about 1 (each epoch-ending end event halts with a chance of roughly 1/4 to 1/2) | none: the next end event is about 2^(2.5*10^9) sweeps away | coin | low |

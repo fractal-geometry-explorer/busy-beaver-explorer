@@ -14,6 +14,12 @@ So this machine can halt only after 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC ha
 | E | 0LA | 1RF |
 | F | --- | 1RD |
 
+
+## Decided upstream (9 December 2026): never halts
+
+[busycoq pull request 146](https://github.com/ccz181078/busycoq/pull/146) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0` (11,900 lines).
+Compiled here on 9 December 2026 (Coq 8.20.1, BB6 e4a955c, 138 s, closed under the global context; coqchk OK, 1096 s). The proof writes the tape as a list of tokens with an odometer (the base-4 countdown), proves the odometer cycle, a 6-cycle drain and a third-stage rule against the machine, and tracks the block lengths symbolically as base-3 power towers with their residues modulo powers of 2, 3 and 5. A checked entry run of 207,463 accelerated steps reaches a configuration with five counters that satisfies an invariant `InvM5`; fifteen checked symbolic runs (one for each value 3 to 17 of a small parameter) show that every such configuration makes progress to another one, so the machine never halts.
+
 ## What it does
 
 **A base-4 countdown on a list of blocks, and an exact map for the whole run.** At the start of every tick, the

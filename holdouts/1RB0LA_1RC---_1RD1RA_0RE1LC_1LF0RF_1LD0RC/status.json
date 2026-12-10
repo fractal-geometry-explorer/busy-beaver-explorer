@@ -8,25 +8,13 @@
  "home": "../index.html",
  "source": "holdouts/1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head zig-zags across the whole tape; read in words of 4 and 7 cells, the tape has a regular left part and a regular right part that both grow, and an irregular zone between them. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 9 December 2026 an outside Rocq proof settled it: it never halts. The head zig-zags across the whole tape; read in words of 4 and 7 cells, the tape has a regular left part and a regular right part that both grow, and an irregular zone between them. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 November 2026.",
+ "asof": "Status as of 9 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves the exact way a halt would happen (C reading 1 with an isolated 0 after it) and the main shift rules; the C simulator finds no halt in the first 10<sup>11</sup> steps. The middle zone is the low end of a binary counter that the two sweeps update by an exact rotation of order 6; perturbing its digits at random never leads to a halt, so a digit-free invariant is the next thing to find."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> <a href=\"https://github.com/ccz181078/busycoq/pull/143\">Busycoq pull request 143</a> (Alex Havrilla, 9 December 2026; open, not merged) contains <code>verify/M_1RB0LA_1RCHHH_1RD1RA_0RE1LC_1LF0RF_1LD0RC.v</code>, whose theorem <code>nonhalt : ~ halts tm c0</code> we compiled on 9 December 2026 with Coq 8.20.1 on busycoq's BB6 branch (e4a955c): 104 s, <code>Print Assumptions</code> says closed under the global context, and <code>coqchk</code> accepts it (139 s), and <code>tm</code> is this machine. The proof keeps the tape in a compressed form (stacks of binary-coded block counts), runs a checked macro simulator on it (a mixed-radix carry adder for the counter and a one-pass ripple transducer for the sweeps), and closes the run with a checked cycle theorem: a safety checker shows that a macro configuration reached from blank tape comes back shifted, with all the counts it needs still large enough, so the run repeats forever. The same engine is used for pull request 145. It is their proof, not one written in this repository; everything else on this page is what this repository found on its own.",
+  "<b>From this repository's own work alone, the question is open.</b> Lean proves the exact way a halt would happen (C reading 1 with an isolated 0 after it) and the main shift rules; the C simulator finds no halt in the first 10<sup>11</sup> steps. The middle zone is the low end of a binary counter that the two sweeps update by an exact rotation of order 6; perturbing its digits at random never leads to a halt, so a digit-free invariant is the next thing to find."
  ],
- "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "small (structural, not quantified)",
-  "p_hunt": "negligible",
-  "outlook": "unlikely",
-  "route": "proof",
-  "target": "regular",
-  "model": "The middle zone is a binary counter updated by an order-6 rotation; random digits and random words over the tokens never lead to a halt (C>1 0 1), so the run is safe for a reason that ignores the digits.",
-  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "Status claims 'Not halting does not depend on the digits' (18 runs with random digit flips) and 'Any word over the tokens is safe' (54 runs with random 200-word tails), and 'C never meets an isolated 0' in 10^8 steps.",
-  "confidence": "medium"
- },
  "claims": [
   {
    "level": "kernel",
@@ -132,8 +120,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. The halt needs C to read a 1 just before an isolated 0. Isolated 0s exist (inside the words <code>0111111</code>), but C only ever reads 1s in front of two 0s. A proof would have to show why the sweeps never bring C there; window CTL up to 7 cells and n-gram CPS (widths up to 9, see the README for the larger runs) fail.",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it never halts (see the verdict). From this repository's own work: the halt needs C to read a 1 just before an isolated 0. Isolated 0s exist (inside the words <code>0111111</code>), but C only ever reads 1s in front of two 0s. A proof would have to show why the sweeps never bring C there; window CTL up to 7 cells and n-gram CPS (widths up to 9, see the README for the larger runs) fail.",
    "where": ""
   },
   {
@@ -149,7 +137,7 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this machine has run 10<sup>11</sup> steps without stopping. Its head zig-zags across the tape, and the tape turns out to be a binary counter: digits separated by spacers, where one sweep adds the spacers to the number and the next one moves the spacers. This page runs the real machine in your browser, explains the counter, and shows the one pattern that would make it stop.",
+  "lede": "It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. Started on a blank tape, this machine has run 10<sup>11</sup> steps without stopping. Its head zig-zags across the tape, and the tape turns out to be a binary counter: digits separated by spacers, where one sweep adds the spacers to the number and the next one moves the spacers. This page runs the real machine in your browser, explains the counter, and shows the one pattern that would make it stop.",
   "facts": [
    {
     "level": "trusted",
@@ -249,7 +237,8 @@
    }
   ]
  },
- "summary": "Two-sided bouncer whose tape is a binary counter: digits 0001111/0111111 separated by runs of 0001; one sweep adds the spacer number to the digit number, the other moves the spacers, an order-6 rotation; it halts only if C, moving right, reads 1 0 1. Accelerated run: no halt in 5.49e11 steps.",
+ "summary": "Two-sided bouncer whose tape is a binary counter: digits 0001111/0111111 separated by runs of 0001; one sweep adds the spacer number to the digit number, the other moves the spacers, an order-6 rotation; it halts only if C, moving right, reads 1 0 1. Accelerated run: no halt in 5.49e11 steps. Decided outside: busycoq PR 143 (Rocq, compiled here) proves it never halts.",
  "family": "binary counter with movable spacers (words 0001 / 0001111 / 0111111)",
- "decision": "open"
+ "decision": "nonhalting",
+ "decision_level": "outside"
 }
