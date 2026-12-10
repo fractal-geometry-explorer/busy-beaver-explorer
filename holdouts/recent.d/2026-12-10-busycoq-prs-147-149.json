@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-10",
+ "prs": [],
+ "kind": "halts",
+ "title": "Three more holdouts decided upstream: busycoq pull requests 147 to 149 (all never halt)",
+ "text": "Alex Havrilla's busycoq pull requests 147 to 149 (opened 9 December 2026, open, not merged) compile here with Coq 8.20.1 on the BB6 branch (e4a955c), closed under the global context. They reuse the engine of pull request 146 (an invariant on the base-4 countdown, with block lengths as base-3 towers and residues modulo powers of 2, 3 and 5) and prove that 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC (<a href=\"https://github.com/ccz181078/busycoq/pull/147\">147</a>, the twin of 146's machine), 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (<a href=\"https://github.com/ccz181078/busycoq/pull/148\">148</a>) and its twin 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB (<a href=\"https://github.com/ccz181078/busycoq/pull/149\">149</a>) never halt.",
+ "rests": "coq",
+ "machines": [
+  "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC",
+  "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD",
+  "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB"
+ ]
+}

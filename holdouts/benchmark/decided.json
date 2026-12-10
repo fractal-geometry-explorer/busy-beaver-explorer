@@ -33,7 +33,7 @@
   },
   "N2": {
    "halts": 0,
-   "nonhalting": 56
+   "nonhalting": 59
   },
   "N3": {
    "halts": 0,
@@ -48,7 +48,7 @@
    "nonhalting": 4
   }
  },
- "total": 141,
+ "total": 144,
  "machines": [
   {
    "machine": "1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE",
@@ -2037,6 +2037,24 @@
    "summary": "A base-4 countdown on a list of blocks of 101110, now an exact map on (n, word) that reproduces every tick boundary of the first 6e9 steps and runs on to 1.0·10^19 steps; proved in Lean to write the same tape as 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC until that twin halts, and unable to halt before it. Deepest run so far: no halt in 2.24&middot;10^73,459 steps. Decided outside: busycoq PR 146 ("
   },
   {
+   "machine": "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC",
+   "id": 157488,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2+N3: busycoq PR 147 (Alex Havrilla): PR 146 engine on the twin table, invariant InvM5 on five countdown counters; base-3 towers with residues mod 2^a 3^b 5^c",
+   "behaviour": "Skelet 1-like Class 1",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": true,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 147 (compiled here)"
+   ],
+   "folder": "holdouts/1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC",
+   "summary": "A base-4 countdown on a list of blocks of 101110, proved in Lean to write the same tape as 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD until it halts; the twin's exact map reproduces every tick boundary of the first 6e9 steps. Deepest run so far: no halt in 2.24&middot;10^73,459 steps. Decided outside: busycoq PR 147 (Rocq, compiled here) proves it never halts."
+  },
+  {
    "machine": "1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB",
    "id": 23376,
    "verdict": "halts",
@@ -2534,6 +2552,24 @@
    "summary": "Exactly the mirror image of 1RB0RF_1RC0LD_1RD0RA_1LB1LE_0LB0RE_0RD--- with states A and D exchanged (that machine's table started in state D): long blocks of 3-cell words and a final block of a 9-cell word changed by the same five kinds of phase (periods proved in Lean, drain for the twin only); an exact accelerated simulation reaches 1.06e300 steps without a halt. Decided outside: busycoq PR 80 p"
   },
   {
+   "machine": "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD",
+   "id": 44531,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2+N3: busycoq PR 148 (Alex Havrilla): PR 146 engine, invariant InvM5 on five countdown counters; base-3 towers with residues mod 2^a 3^b 5^c",
+   "behaviour": "Skelet 1-like Class 1",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 148 (compiled here)"
+   ],
+   "folder": "holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD",
+   "summary": "A base-4 counter (digits a, b, ab, bb) between blocks of pairs ba, each block a countdown timer; digit rules proved in Lean, short-timer tapes of the same shape halt (Lean), no halt in 10^11 steps. Deepest run so far: no halt in 3.33&middot;10^27,640 steps (region-memo accelerator). Decided outside: busycoq PR 148 (Rocq, compiled here) proves it never halts."
+  },
+  {
    "machine": "1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF",
    "id": 116538,
    "verdict": "halts",
@@ -2625,6 +2661,24 @@
    ],
    "folder": "holdouts/1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA",
    "summary": "Sweeps back and forth over a period-10 background (1011011011 and its rightward form 0111101101); a clean zone of it at the left end grows, the rest is a soup of 011, 100, 1 1 0 0 pieces; a halt needs B to read the third of three 0s. Decided outside: busycoq PR 118 proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 3.53e10 steps."
+  },
+  {
+   "machine": "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB",
+   "id": 110862,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2+N3: busycoq PR 149 (Alex Havrilla): PR 146 engine (twin of PR 148), invariant InvM5; base-3 towers with residues mod 2^a 3^b 5^c",
+   "behaviour": "Skelet 1-like Class 1",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": true,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 149 (compiled here)"
+   ],
+   "folder": "holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB",
+   "summary": "Twin of 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (same tape step for step): a base-4 counter between blocks of pairs, every block a countdown timer. Halts only if D reads 0 0. Counter tapes with short blocks halt (Lean), so no closed defect set exists. Deepest run so far: no halt in 3.82&middot;10^27,451 steps (region-memo accelerator). Decided outside: busycoq PR 149 (Rocq, compiled here) proves"
   }
  ]
 }
