@@ -1,0 +1,18 @@
+{
+ "date": "2026-12-10",
+ "prs": [],
+ "kind": "computation",
+ "title": "chain2x screen of F08 and the shift-overflow counters: F08 does not fit; eight shift-overflow counters get new exact records, up to 4.48*10^258 steps",
+ "text": "The split-tape engine chain2x ran on all 118 open machines of F08 and of the community class 'Shift-overflow bouncer counter', both orientations, 90 seconds each. No run halted. No F08 machine passed 10^10 steps, so the engine needs a lazy counter that F08 does not have. 37 of the 94 shift-overflow counters passed 10^13 steps; for eight of them this beats every earlier run, and one 110-minute run each reached 4.48*10^258 (1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---), 1.05*10^219, 1.67*10^188, 3.31*10^165, 1.93*10^160, 6.23*10^149, 5.80*10^106 and 7.12*10^97 steps. Every deep run's early event tapes (10 per run, to about 10^10 steps) equal plain C simulation.",
+ "rests": "trusted computation (exact accelerated simulation, every assumed response checked; tapes compared with plain C simulation)",
+ "machines": [
+  "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---",
+  "1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA",
+  "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC",
+  "1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---",
+  "1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD",
+  "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---",
+  "1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---",
+  "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---"
+ ]
+}

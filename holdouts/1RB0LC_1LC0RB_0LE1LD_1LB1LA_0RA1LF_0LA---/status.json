@@ -102,6 +102,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 6.23&middot;10<sup>149</sup> steps (chain2x, F08/shift-overflow screen)",
+   "text": "Exact split-tape simulation with <code>chain2x.cpp</code> on the mirror image of the machine (left and right swapped) (one side memoised by region, the other a chain of transducers, every assumed response checked, failures replayed by plain simulation), from blank tape, in a 110-minute run. Its tapes equal plain C simulation (<code>tools/c/tapeat.c</code>) at 10 events up to about 10<sup>10</sup> steps. The longest earlier run reached 2.515&middot;10<sup>57</sup> steps (its own accelerated run).",
+   "where": "<code>tools/py/chain2/screen_f08_so/README.md</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The clock test (before the proof)",
    "text": "In the phase from step 51,738,209 the word at the visit with block 1^(4+3k+3) is the word at the one before after exactly 2<sup>k</sup> applications of P (the tick from block 1^4, run by the machine), for k = 0, …, 9.",
    "where": "<code>py/clocktest.py</code>, against <code>tools/c/tmrun.c</code>"

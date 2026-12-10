@@ -87,3 +87,7 @@ start, 8 right), 51 ones.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/lean/check.sh
 ```
+
+## chain2x run (10 December 2026)
+
+The split-tape engine `tools/py/chain2/chain2x.cpp`, run exactly on its mirror image (`--mirror`) from blank tape, reaches 4.48·10^258 steps without a halt (110-minute run; the longest earlier run reached 2·10^10 steps (plain C simulation)). Its event tapes equal plain C simulation up to about 10^10 steps. See `tools/py/chain2/screen_f08_so/README.md`.

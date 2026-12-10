@@ -160,6 +160,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB--- 2b 2021200000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 4.48&middot;10<sup>258</sup> steps (chain2x, F08/shift-overflow screen)</h3>
+        <p>Exact split-tape simulation with <code>chain2x.cpp</code> on the mirror image of the machine (left and right swapped) (one side memoised by region, the other a chain of transducers, every assumed response checked, failures replayed by plain simulation), from blank tape, in a 110-minute run. Its tapes equal plain C simulation (<code>tools/c/tapeat.c</code>) at 10 events up to about 10<sup>10</sup> steps. The longest earlier run reached 2&middot;10<sup>10</sup> steps (plain C simulation).</p>
+        <p class="where"><code>tools/py/chain2/screen_f08_so/README.md</code></p>
+      </div>
+      <div class="card">
         <h3>The overflow law</h3>
         <p>At the times A is at the left end with the tape <code>A&gt;0 1^n 0 w</code>, n goes up by 6 per time within an epoch and the gaps follow D(next) = 4D + 36, except where w changes shape (corrections 72, &minus;108, 48 and &minus;12 in the epoch from step 488,707): 3,670,004, 14,680,052, 58,720,256, ..., 3,758,096,372 steps.</p>
         <p class="where"><code>py/overflows.py</code> (<code>tools/c/tmrun.c</code>)</p>

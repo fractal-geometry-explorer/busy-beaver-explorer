@@ -62,3 +62,8 @@ equals `tools/c/tapeat.c` (mirror of 1RB1LD...: 15 to 4·10^8 with cl=cr=4, 19 t
   pivot (experiments). At 3.26·10^163 on 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC the 20000-step samples picked the
   old zone (-5346) although the head spends about 95% of its time near -5940; with `--pivwin 2000000 --evcap 1e9`
   the run continued and passed the next restructure (2.467·10^201) unattended.
+
+## Screen of the F08 family and the shift-overflow counters (10 December 2026)
+
+All 118 open F08 and shift-overflow machines, both orientations, 90 s each: [`screen_f08_so/`](screen_f08_so/README.md).
+F08 does not fit; eight shift-overflow counters get new exact records (10^97 to 10^258 steps). No halt.

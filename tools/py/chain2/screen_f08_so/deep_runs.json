@@ -1,0 +1,68 @@
+{
+ "runs": [
+  {
+   "machine": "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---",
+   "mirror": true,
+   "mant": "4.48",
+   "exp": 258,
+   "minutes": 110,
+   "before": "2&middot;10<sup>10</sup> steps (plain C simulation)"
+  },
+  {
+   "machine": "1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA",
+   "mirror": false,
+   "mant": "1.05",
+   "exp": 219,
+   "minutes": 110,
+   "before": "1.65&middot;10<sup>12</sup> steps (direct run to the third overflow)"
+  },
+  {
+   "machine": "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC",
+   "mirror": true,
+   "mant": "1.67",
+   "exp": 188,
+   "minutes": 110,
+   "before": "1.98&middot;10<sup>17</sup> steps (<code>cjump_wide.py</code>)"
+  },
+  {
+   "machine": "1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---",
+   "mirror": true,
+   "mant": "3.31",
+   "exp": 165,
+   "minutes": 110,
+   "before": "1.07&middot;10<sup>10</sup> steps (list rebuilds checked against a direct run)"
+  },
+  {
+   "machine": "1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD",
+   "mirror": false,
+   "mant": "1.93",
+   "exp": 160,
+   "minutes": 110,
+   "before": "2&middot;10<sup>10</sup> steps (plain C simulation)"
+  },
+  {
+   "machine": "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---",
+   "mirror": false,
+   "mant": "5.80",
+   "exp": 106,
+   "minutes": 110,
+   "before": "1.01&middot;10<sup>12</sup> steps (<code>cjump.py</code>)"
+  },
+  {
+   "machine": "1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---",
+   "mirror": true,
+   "mant": "7.12",
+   "exp": 97,
+   "minutes": 110,
+   "before": "5.34&middot;10<sup>27</sup> steps (<code>cjump.py</code>)"
+  },
+  {
+   "machine": "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---",
+   "mirror": true,
+   "mant": "6.23",
+   "exp": 149,
+   "minutes": 110,
+   "before": "2.515&middot;10<sup>57</sup> steps (its own accelerated run)"
+  }
+ ]
+}

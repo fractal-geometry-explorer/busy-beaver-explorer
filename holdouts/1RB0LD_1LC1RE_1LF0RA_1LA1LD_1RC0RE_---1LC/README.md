@@ -95,3 +95,7 @@ gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcoun
 python3 tools/py/bbtools/cjump.py 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 1e3000 1800      # accelerated, 30 minutes
 python3 holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/py/rules.py                        # writes lean/Counter.lean
 ```
+
+## chain2x run (10 December 2026)
+
+The split-tape engine `tools/py/chain2/chain2x.cpp`, run exactly on its mirror image (`--mirror`) from blank tape, reaches 1.67·10^188 steps without a halt (110-minute run; the longest earlier run reached 1.98·10^17 steps (`cjump_wide.py`)). Its event tapes equal plain C simulation up to about 10^10 steps. See `tools/py/chain2/screen_f08_so/README.md`.
