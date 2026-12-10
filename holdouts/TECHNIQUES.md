@@ -117,6 +117,12 @@ The proofs that closed this month all started from a rule statement short enough
      measure as explicit fuel (`4·size + c`). `ev_total` is then plain induction on fuel.
   4. Re-check the new map against the old one on random inputs (3,000 here) and compile from scratch with
      `LEAN_CACHE=off`.
+- **A partial map made total, with re-entry** (`tools/lean/TM/Hybrid.lean`, 10 December). When `stuck` means a case
+  no rule covers and excluding it is Collatz-hard, give the map a fallback instead: at a stuck node run the machine
+  one step at a time on the written-out configuration, and after each step read it back as a node
+  (`Hybrid.verified` turns any decoder into a sound reader by comparing written-out configurations). A folder
+  supplies `cfg`, `F` with its soundness, `toF` and a decoder; `halts_iff` and `hrun_orbit` come for free. Used by
+  the three Hybrid.lean files of follow-up 1.
 - **Safety side conditions by exact pushdown reachability** (the automatic exit-state tool, `NOTES-eng3.md` and
   `scratch/eng3/ctl/` in the same project folder). To show "a local run never exits in states other than C, for every
   tail": keep the tape left of the head **exactly as a stack**, cut the right side to its nearest K cells, and compute
@@ -237,10 +243,17 @@ Record these before retrying them. Each line gives the evidence.
      already names this as the next step)
    - `1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC` (`Reduction.lean`, the same zone simulator; `stuck` is working room
      or an uncovered meeting)
-   - `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` (`halts_iff_model`, the gap counter getting stuck)
-   - `1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB` (`Chain.lean`, a case no rule covers)
-   - `1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD` (`ExitMap.lean`, `orbit2 ≠ stuck`)
-   - `1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA` (`Map.lean`, `orbit ≠ small`: a small-case hypothesis, the same shape)
+   - Done 10 December, as far as it can go: `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` (`halts_iff_model`),
+     `1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB` (`Chain.lean`) and `1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD`
+     (`ExitMap.lean`). None of the three is a fuel limit: `stuck` is a case no rule covers, and excluding it is as
+     hard as the halting question (in `1RB1RE_0RC---…` fresh runs inside gaps get stuck about six times as often as
+     they halt; in `1RB---_1LC0LD…` the stuck case is k catching up with n, which a halt needs too). Each now has an
+     unconditional `halts_iff_hybrid` with **re-entry** (`tools/lean/TM/Hybrid.lean`): at a stuck node the run takes
+     single machine steps and reads the configuration back as a node after each step, so it returns to the map at the
+     next node the machine reaches. `1RB---_1LC0LD…` also has a kernel-only version. Making these maps total with
+     more rules remains open (for `1RB1RE_0RC---…`, 17 kinds of stuck node occur in fresh runs inside gaps).
+   - `1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA` was already unconditional (`Map.lean`, `orbit_dom` shows the
+     orbit never meets `.small`).
 
    Each one removed turns a conditional reduction into an unconditional halts-iff.
 2. **Package the exit-state pushdown tool** as `tools/py/pdsexit/`: machine, start-window family and K in;

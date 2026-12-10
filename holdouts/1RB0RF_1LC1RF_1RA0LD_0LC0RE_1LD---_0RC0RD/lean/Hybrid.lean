@@ -1,4 +1,5 @@
 import Model
+import TM.Hybrid
 
 /-! # A model of 1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD that is defined everywhere
 
@@ -12,8 +13,14 @@ single steps of the machine itself, on a configuration written out as two finite
 * `hrun_of_runM`: as long as the gap counter is not stuck, the hybrid run *is* the run of the gap counter; so the
   fallback matters only if an uncovered pattern is ever reached (none in the run computed so far).
 
-The fallback adds no understanding: after an uncovered pattern the hybrid model simply is the machine.  What the
-theorem buys is a statement with nothing assumed. -/
+* Re-entry (10 December): after each machine step the fallback reads the configuration back as a gap list if it is
+  one (`decode`, checked by `TM.Hybrid.verified`), and from there the hybrid model is the gap counter again.
+  `reenter_examples`: uncovered stop patterns are followed back to a gap list where `bounceM` is defined (kernel
+  evaluation).
+
+The fallback explains nothing about the uncovered patterns themselves, but it hands the run back to the gap counter
+at the next sample point the machine reaches, so the hybrid model is the gap counter with a cell-level patch for each
+uncovered case. -/
 
 namespace H58767
 
@@ -48,6 +55,28 @@ theorem toF_cfg (G : List Nat) : (toF G).toCfg = cfg G := by
     rw [gbits_tape]; rfl
   rw [this]; rfl
 
+/-- Gaps `0^g 1` read off a list of cells (which must end in a 1, or be empty). -/
+def gapsD : Nat → List Bool → Option (List Nat)
+  | _, [] => some []
+  | 0, _ => none
+  | f + 1, r =>
+    let g := (r.takeWhile (· == false)).length
+    match r.drop g with
+    | true :: r' => (gapsD f r').map (g :: ·)
+    | _ => none
+
+/-- A gap list read off a written-out configuration (a candidate, checked by `TM.Hybrid.verified`). -/
+def decode (c : FCfg St) : Option (List Nat) :=
+  match c.st, Hybrid.trim c.l, Hybrid.trim c.r with
+  | .C, [true, true, true], false :: false :: true :: r => gapsD (r.length + 1) r
+  | _, _, _ => none
+
+/-- The reader used by the fallback. -/
+def parse : FCfg St → Option (List Nat) := Hybrid.verified toF decode
+
+theorem parse_sound {c : FCfg St} {G : List Nat} (h : parse c = some G) : cfg G = c.toCfg :=
+  Hybrid.verified_sound (cfg := cfg) toF_cfg h
+
 /-- A state of the hybrid model: a gap list, or a written-out configuration of the machine. -/
 inductive HS where
   | gap (G : List Nat)
@@ -63,11 +92,14 @@ inductive HRes where
   | next (s : HS)
   | halt
 
-/-- One step of the machine on a written-out configuration. -/
+/-- One step of the machine on a written-out configuration, then back to a gap list if it reads as one. -/
 def rawStep (c : FCfg St) : HRes :=
   match fstep c with
   | none => .halt
-  | some c' => .next (.raw c')
+  | some c' =>
+    match parse c' with
+    | some G => .next (.gap G)
+    | none => .next (.raw c')
 
 /-- From a gap list: a bounce of the gap counter if it is defined, one machine step otherwise. -/
 def gapStep (G : List Nat) : HRes :=
@@ -87,14 +119,19 @@ theorem rawStep_next {c : FCfg St} {s : HS} (h : rawStep c = .next s) :
   cases e : fstep c with
   | none => rw [e] at h; cases h
   | some c' =>
-    rw [e] at h; cases h
+    rw [e] at h
+    dsimp only at h
+    have h1 : steps 1 c.toCfg = some c'.toCfg := by
+      have := FCfg.steps_eq trans 1 c
+      change steps 1 c.toCfg = (TM.fsteps trans 1 c).map FCfg.toCfg at this
+      rw [this]
+      show (TM.fsteps trans 1 c).map FCfg.toCfg = some c'.toCfg
+      have e' : TM.fstep trans c = some c' := e
+      simp [TM.fsteps, e']
     refine ⟨1, by omega, ?_⟩
-    have := FCfg.steps_eq trans 1 c
-    change steps 1 c.toCfg = (TM.fsteps trans 1 c).map FCfg.toCfg at this
-    rw [this]
-    show (TM.fsteps trans 1 c).map FCfg.toCfg = some c'.toCfg
-    have e' : TM.fstep trans c = some c' := e
-    simp [TM.fsteps, e']
+    cases ep : parse c' with
+    | some G => rw [ep] at h; cases h; show _ = some (cfg G); rw [parse_sound ep]; exact h1
+    | none => rw [ep] at h; cases h; exact h1
 
 theorem rawStep_halt {c : FCfg St} (h : rawStep c = .halt) : Halts trans c.toCfg := by
   unfold rawStep at h
@@ -103,7 +140,10 @@ theorem rawStep_halt {c : FCfg St} (h : rawStep c = .halt) : Halts trans c.toCfg
     refine ⟨0, c.toCfg, rfl, ?_⟩
     have e' : TM.fstep trans c = none := e
     rw [FCfg.step_eq, e']; rfl
-  | some c' => rw [e] at h; cases h
+  | some c' =>
+    rw [e] at h
+    dsimp only at h
+    cases ep : parse c' <;> rw [ep] at h <;> cases h
 
 /-- A `next` of the hybrid model is a run of the machine of at least one step. -/
 theorem hstep_next {s s' : HS} (h : hstep s = .next s') : ∃ t, 0 < t ∧ steps t s.cfg = some s'.cfg := by
@@ -244,5 +284,32 @@ theorem model_runs_kernel : (runM 200 (.next [1, 1, 1, 1, 0])).isNext = true := 
 
 /-- The same for 30,000 bounces (compiled evaluation). -/
 theorem model_runs_native : (runM 30000 (.next [1, 1, 1, 1, 0])).isNext = true := by native_decide
+
+/-! ## Re-entry, evaluated -/
+
+/-- The state is a gap list where `bounceM` is defined. -/
+def onM : HS → Bool
+  | .gap G => match bounceM G with | .stuck => false | _ => true
+  | .raw _ => false
+
+/-- Within `fuel` hybrid moves after the first, the run halts or is at a gap list where `bounceM` is defined. -/
+def backOnM : Nat → HS → Bool
+  | 0, _ => false
+  | f + 1, s =>
+    match hstep s with
+    | .next s' => onM s' || backOnM f s'
+    | .halt => true
+
+/-- Small gap lists `P ++ [a, b, c, 3, 3]` (a ≤ 8, b ≤ 6, c ≤ 4, P empty, `3 3` or `5 3`). -/
+def smallLists : List (List Nat) :=
+  [[], [3, 3], [5, 3]].flatMap fun P => (List.range 9).flatMap fun a => (List.range 7).flatMap fun b =>
+    (List.range 5).map fun c => P ++ [a, b, c, 3, 3]
+
+/-- **Every uncovered pattern among the small gap lists goes back to the gap counter.**  Of the 945 lists in
+`smallLists`, 411 are `stuck`; from each of them the hybrid run halts (6 lists) or is back at a gap list where
+`bounceM` is defined within 230 moves (kernel evaluation). -/
+theorem reenter_examples :
+    (smallLists.filter fun G => bounceM G == .stuck).all (fun G => backOnM 230 (.gap G)) = true := by
+  decide +kernel
 
 end H58767

@@ -9,7 +9,9 @@ machine halts in that pass exactly when k is odd and n = 12k + 9, and otherwise 
 explicit new tail. **The exits are closed for k < 20** (`lean/ExitMap.lean`, native): every one of the 2,502 other
 region starts with k < 20 halts (7 do) or is back at a tail of the map within 12 passes, so the machine halts exactly
 when the orbit of the extended map does, as long as that orbit never meets a region start with k ≥ 20
-(`halts_iff_blank`). Open; probviously non-halting, because k would have to catch up with n.
+(`halts_iff_blank`). **With no hypothesis** (`lean/Hybrid.lean`, kernel): the machine halts iff a hybrid run halts
+that follows the map and, at a region start the map does not cover, runs the machine step by step until the next
+E-event it can read (`halts_iff_hybrid_kernel`). Open; probviously non-halting, because k would have to catch up with n.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -109,6 +111,7 @@ about 10⁻⁵ at the end of direct simulation and negligible after that. The ti
 | native | the first 10⁵ passes stay in the proved region: no halt in the first 10¹⁶⁰⁰⁰ steps (`orbit_100k`, `no_halt_100k`) | `lean/Orbit.lean` |
 | kernel | **the region**: for every k and n with n < 12k + 12 (and Z_0 with any n), `Ev n (.Z k)` halts in its pass iff k is odd and n = 12k + 9 (`zregion_halt`), and otherwise reaches an E-event `EvT n' T = E> 0^6 (10)^n' T` (`zregion_ev`); the 190 lemmas `zw_<case>` give n', T and the step count of each family (axioms propext, Classical.choice, Quot.sound) | `lean/ZMap.lean`, `lean/ZRegion0.lean` … `ZRegion5.lean` |
 | native | **the exits for k < 20**: a fate for each of the 2,502 region starts with k < 20 besides n = 2 and the halting line, each checked by the list simulator (`exitTab_ok`); every start halts, returns to the map, or reaches a region start with k ≥ 20 (`exit_reenters`); halting from blank tape is exactly halting of the extended orbit while it avoids region starts with k ≥ 20 (`halts_iff_blank`). Axioms: propext, Classical.choice, Quot.sound, and the native_decide of `exitTab_ok` | `lean/Exits.lean`, `lean/ExitTab.lean` (`py/gen_exits.py 20`), `lean/ExitMap.lean` |
+| kernel | **a halts-iff with no hypothesis** (10 December): the hybrid run of `tools/lean/TM/Hybrid.lean` applies the extended map at E-events and, where it is stuck, runs the machine one step at a time and reads the configuration back as an E-event `Ev n T` when it is one. `halts_iff_hybrid_kernel`: the machine halts from blank tape iff the hybrid run of the table-free map (`step1`) from `Ev 0 .one` reaches `halt` (axioms propext, Classical.choice, Quot.sound only); `halts_iff_hybrid`: the same with the exit table (adds the native_decide of `exitTab_ok`); `hrun_of_orbit2`: while the orbit of `step2` is not stuck, the hybrid run is that orbit; `reenter_Z20`: from Z_20 at n = 8 (where `step2` is stuck) the run reads Z_16 at n = 17 after 8,510 steps and is back on `step2`. Excluding the stuck case itself is as hard as the halting question (a halt also needs k to catch up with n), so this is the strongest form the statement can take without a theory of the exits | `lean/Hybrid.lean` |
 | native | the same table for k < 30 (5,547 starts), checked by hand in 45 minutes | `py/gen_exits.py 30`, then `lean/check.sh` |
 | trusted | the exits do not form a small family: 57 shapes of tail words for 14 ≤ k < 30; an end word after a tail is rewritten in every pass | `py/exit_survey.py follow 14 30`, `py/exit_survey.py suffix` |
 | trusted | the region families against direct simulation: all 8,040 region starts with k < 36, and 300 random starts with k < 300, no mismatch | `py/zmap.py check 36`, `py/zmap.py sample 300` |

@@ -87,6 +87,16 @@ is defined and a single machine step (on the configuration written out as two li
 hypothesis**; `hrun_of_orbit`: while the orbit of `F` is not stuck the hybrid orbit is the orbit of `F` (so for the
 first 3·10<sup>7</sup> nodes, by `orbit_native`). The fallback explains nothing about the uncovered nodes.
 
+**Re-entry (10 December).** The fallback of `lean/Hybrid.lean` now reads the configuration back as a node after
+every machine step (`decode`, checked against the written-out configuration by `tools/lean/TM/Hybrid.lean`), so after
+an uncovered node the hybrid run is back on `F` at the next drain, parity tail or left end. Excluding the uncovered
+nodes is not possible with a simple invariant: fresh runs inside gaps of 1 to 3,000 zeros (with a few blocks after
+the gap) get stuck 1,035 times in 45,000 starts and halt 179 times, at sizes as irregular as the halting ones. Those
+stuck nodes fall into 17 kinds by the case of `F` that misses (a left end next to `0^g 1` with g = 0, 3, 4, odd
+sweeps at `0 1` followed by gaps 0, 2, 4, parity tails at gaps 0 to 4, drains at two blocks with no gap), and every
+one went back to a node within 10^6 steps (`py/drain.py`'s `nxt`). `reenter_examples` (kernel) follows eleven of
+them, one per kind of first gap, back to a node where `F` is defined (58 to 2,125 steps).
+
 Not proved: that the orbit never gets stuck. On 3,000 random small nodes the machine agrees with `F` wherever `F` has
 a rule (2,124 nodes), and from the 876 nodes without a rule it always reaches another node of the three shapes (or
 halts, 5 times): the map could be completed by more rules, but the uncovered nodes fall into several hundred classes. The stuck cases are small environments (a block right after a block

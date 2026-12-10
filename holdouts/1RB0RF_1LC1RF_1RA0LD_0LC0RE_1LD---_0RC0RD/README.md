@@ -71,7 +71,12 @@ copies per cycle counted from the end.
   **`halts_iff_hybrid`: the machine halts from blank tape iff the hybrid run from `[1, 1, 1, 1, 0]` reaches `halt`,
   with no hypothesis.** `hrun_of_runM`: while the gap counter is not stuck the hybrid run is the gap counter's run.
   `model_runs_kernel` / `model_runs_native`: 200 / 30,000 bounces of the gap counter without halt or stuck. The
-  fallback explains nothing about the uncovered patterns; it only removes the hypothesis from the statement.
+  fallback explains nothing about the uncovered patterns; it only removes the hypothesis from the statement. **Re-entry (10 December):** the fallback now reads the configuration back as a gap list
+  after every machine step (`decode`, checked against the written-out configuration by
+  `tools/lean/TM/Hybrid.lean`), so after an uncovered pattern the hybrid run is back on the gap counter at the next
+  sample point. `reenter_examples` (kernel): of the 945 small lists `P ++ [a, b, c, 3, 3]` (a ≤ 8, b ≤ 6, c ≤ 4,
+  P empty, `3 3` or `5 3`), 411 are stuck; from each the hybrid run halts (6) or is back on the gap counter within
+  230 moves.
 - `lean/Rules.lean` (`py/rules.py`): the plain sweep rules; `lean/Blank.lean`: halting configurations, no halt in
   10^4 (kernel) / 10^7 (native) steps.
 

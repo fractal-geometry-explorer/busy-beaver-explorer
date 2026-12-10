@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-10",
+ "prs": [],
+ "kind": "proof",
+ "title": "Three halts-iff maps made unconditional, with re-entry",
+ "text": "1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD now has a halts-iff with no hypothesis (kernel only): the map's stuck cases (region starts with k >= 20) are run step by step until the next E-event, where the map takes over again. The hybrid models of 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB and 1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD now return to their maps the same way instead of staying on single steps; 11 stuck kinds and 411 small stuck gap lists are followed back in the kernel. Excluding the stuck cases themselves is as hard as halting for all three. New shared Lean module tools/lean/TM/Hybrid.lean.",
+ "rests": "Lean kernel (propext, Classical.choice, Quot.sound); halts_iff_hybrid of 1RB---_1LC0LD also has a variant using the native-checked exit table",
+ "machines": [
+  "1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD",
+  "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB",
+  "1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD"
+ ]
+}

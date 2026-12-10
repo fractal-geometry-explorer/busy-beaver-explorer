@@ -85,6 +85,9 @@ for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit R
   build "$HERE" "TM/$f.lean"
 done
 build "$HERE" TM.lean
+# TM.Hybrid is imported directly (not through TM.lean), so adding it changes no other module's key.
+echo "== tools/lean/TM/Hybrid.lean"
+build "$HERE" TM/Hybrid.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle; do
