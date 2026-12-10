@@ -29,6 +29,20 @@ from cells left of L_N's first pair (+ LMARGIN), F_N those from R_N's first cell
   steps (an unknown phase) is driven by a nested `drive` until the anchor comes back, which gives the pair
   (anchor, what the nested drive found).
 
+From epoch 36 (9.07·10^182 steps) four more rules are needed:
+
+* a long tick of a leaf *inside a pair* that is spent at another frequent base p gives the pair (pair, p) (an
+  excursion of a pair); so levels 3, 4, 5, ... form as the run goes;
+* step attribution: there the counter of a level is the upper digits of the counter one level down, so the fence
+  would stop the level below from batching at all while a tick of the level above is measured. Instead every anchor
+  also learns, from its own measured ticks, how many of its steps fall left of / right of the bounds of each enclosing
+  measurement (tables GT, FT, by carry length); a batch inside such a measurement may then carry into that region and
+  adds those steps to it. The fence is kept for carries whose steps there are not known yet (NEST_ATTRIB=0: fence only);
+* a leaf that gets stuck or lost before its first batch is skipped until the next rebuild (the most frequent tick start
+  can be a low digit of the real base);
+* a nested drive gives up after GIVEUP anchors that made no progress and the caller starts afresh: in epoch 36 the
+  bases move by a few cells from one level-5 cycle to the next, and every leaf near a dead anchor touches it.
+
 Everything is exact (the tables are checked on every measured tick); `tape` mode stops at an exact step count so that
 the result can be compared with a direct run.
 
@@ -50,9 +64,18 @@ LMARGIN = 2              # see the docstring (with 0 the level-2 C alternates by
 FMARGIN = 8              # fence margin
 MAXDEPTH = 40
 MAXLEVEL = int(os.environ.get('NEST_MAXLEVEL', '99'))   # for cross-checks: no anchors above this level
+GIVEUP = 4               # a nested drive returns after this many anchors that made no progress
+ATTRIB = os.environ.get('NEST_ATTRIB', '1') == '1'   # 0: the plain fence, as up to 9.07e182 (see batch)
+SPLIT_PAIRS = os.environ.get('NEST_SPLIT', '1') == '1'   # 0: pairs made from an excursion of a pair are measured by totals (experimental, see learn_totals)
 
 
 class Halt(Exception): pass
+
+
+def sci(t, p=6):
+    """t in scientific notation, also past the float range (the run passes 1.8·10^308 steps)."""
+    if t < 10 ** 15: return '%.*g' % (p, t)
+    d = str(t); return '%s.%se+%d' % (d[0], d[1:p], len(d) - 1)
 
 
 def tz1(x):
@@ -115,7 +138,10 @@ class Nest:
         s.halted = None
         s.from_exc = set()
         s.noexc = set()        # leaves whose long ticks are not turned into pairs (see drive)
+        s.from_pexc = set()    # pairs made from an excursion of a pair: measured by totals (see learn_totals)
+        s.noleaf = set()       # leaves that got stuck without a batch: find_leaf skips them (see drive)
         s.nbatch = Counter()   # batches per anchor
+        s.hook = None          # called between ticks of a phase (the tape is a whole configuration then)
 
     # ---- tape -----------------------------------------------------------------------------------------------------
     def get(s, p):
@@ -142,6 +168,17 @@ class Nest:
         for i, v in enumerate(cells): s.put(i, v)
         s.h = 0; s.q = 2; s.t = t; s.lo = 0; s.hi = len(cells)
 
+    def load_cfg(s, t, h, q, cells, lo):
+        """Start from any configuration: cells[i] at lo + i, the head at lo + h in state q (a letter)."""
+        s.ensure(lo, lo + len(cells))
+        for i, c in enumerate(cells): s.put(lo + i, int(c))
+        s.h = lo + h; s.q = 'ABCDEF'.index(q); s.t = t; s.lo = lo; s.hi = lo + len(cells)
+
+    def cfg(s):
+        lo, hi = s.ones_range()
+        lo = min(lo, s.h); hi = max(hi, s.h)
+        return (s.t, s.h - lo, 'ABCDEF'[s.q], ''.join(map(str, s.arr[lo - s.off: hi + 1 - s.off].tolist())), lo)
+
     def record_event(s):
         if s.get(s.h) != 0: s.events.append((s.t, None, None)); return
         p = s.h + 1; z = 0
@@ -149,21 +186,22 @@ class Nest:
         hi = s.ones_range()[1]
         W = digits([s.get(j) for j in range(p, hi + 1)])
         prev = next((e for e in reversed(s.events) if e[1] is not None), None)
-        if prev is not None and z < prev[1]: s.noexc.clear()
+        if prev is not None and z < prev[1]: s.noexc.clear(); s.noleaf.clear()
         s.events.append((s.t, z, W))
         if s.evf: s.evf.write('%d %d %s\n' % (s.t, z, W)); s.evf.flush()
-        if s.verbose: s.log('E %.6g z=%d len=%d' % (s.t, z, len(W)))
+        if s.verbose: s.log('E %s z=%d len=%d' % (sci(s.t), z, len(W)))
 
     # ---- anchors --------------------------------------------------------------------------------------------------
     def add(s, n):
         if n in s.seen: return n
         if n[0] == 'P': s.add(n[1]); s.add(n[2])
         s.nodes.append(n); s.seen[n] = 0
-        if s.verbose: s.log('anchor %s (level %d) at %.6g' % (name(n), level(n), s.t))
+        if s.verbose: s.log('anchor %s (level %d) at %s' % (name(n), level(n), sci(s.t)))
         return n
 
     def tab(s, n):
-        if n not in s.tabs: s.tabs[n] = {'Ls': [], 'Rs': [], 'G': {}, 'F': {}, 'C': None, 'Ckey': None, 'snap': None, 'est': None}
+        if n not in s.tabs: s.tabs[n] = {'Ls': [], 'Rs': [], 'G': {}, 'F': {}, 'C': None, 'Ckey': None, 'snap': None, 'est': None,
+                                 'GT': {}, 'FT': {}}
         return s.tabs[n]
 
     # ---- C stepping -----------------------------------------------------------------------------------------------
@@ -205,7 +243,7 @@ class Nest:
             if reason == 2: s.record_event()
             if reason == 3:
                 s.edges.append((s.t, 'ABCDEF'[s.q], ''.join(str(s.get(p)) for p in range(s.h - 24, s.h))))
-                if s.verbose: s.log('END %.6g %s ...%s' % s.edges[-1])
+                if s.verbose: s.log('END %s %s ...%s' % ((sci(s.edges[-1][0]),) + s.edges[-1][1:]))
             if reason == 4:
                 recs = [s.rec[i % 4096] + off for i in range(max(nrec0, s.nrec - 4096), s.nrec)]
                 return ('cap', Counter(recs).most_common(1)[0][0] if recs else None)
@@ -243,6 +281,7 @@ class Nest:
         stuck = 0
         while True:
             if s.t >= tmax: return ('tmax',)
+            if s.hook: s.hook(s)
             if s.batch(A, T, tmax): stuck = 0
             if s.t >= tmax: return ('tmax',)
             r = s.measured_tick(A, T, stops, tmax)
@@ -250,7 +289,7 @@ class Nest:
             if r[0] == 'excursion': return r
             stuck += 1
             if stuck > MAX_STUCK:
-                if s.verbose: s.log('phase %s stuck at %.6g' % (name(A), s.t))
+                if s.verbose: s.log('phase %s stuck at %s' % (name(A), sci(s.t)))
                 return ('stuck',)
 
     def fence(s):
@@ -266,13 +305,27 @@ class Nest:
         nl, nr = len(Ls), len(Rs)
         if not nl or not nr: return False
         if not s.frame_ok(A, T): return False
-        flo, fhi = s.fence()
-        nle = 0
-        while nle < nl and Ls[nle] >= flo: nle += 1
-        nre = 0
-        while nre < nr and Rs[nre] <= fhi: nre += 1
-        kcap = nl if nle == nl else max(nle - 1, 0)
-        jcap = nr if nre == nr else max(nre - 1, 0)
+        # each enclosing measurement mo counts the steps left of mo[0] and right of mo[1]: a carry is allowed when
+        # it stays off mo's region (the fence: it adds no such steps) or when the steps it adds there are known
+        # from this anchor's measured ticks (GT, FT), which are then added to mo
+        pl, pr = s.bounds(A, T)
+        kcap, jcap = nl, nr
+        att = []
+        for mo in s.meas:
+            nle = 0
+            while nle < nl and Ls[nle] >= mo[0] + FMARGIN: nle += 1
+            nre = 0
+            while nre < nr and Rs[nre] <= mo[1] - FMARGIN: nre += 1
+            fk = nl if nle == nl else max(nle - 1, 0)
+            fj = nr if nre == nr else max(nre - 1, 0)
+            gt = T['GT'].get(mo[0], {}) if mo[0] <= pl and ATTRIB else {}
+            ft = T['FT'].get(mo[1], {}) if mo[1] >= pr and ATTRIB else {}
+            ka = 0
+            while ka < nl and (ka < fk or ka in gt): ka += 1
+            ja = 0
+            while ja < nr and (ja < fj or ja in ft): ja += 1
+            kcap = min(kcap, ka); jcap = min(jcap, ja)
+            att.append((mo, gt, ft))
         if any(s.get(p) != s.get(p + 1) for p in Ls[:kcap + 1]):   # a pair that is no digit: measure first
             s.stats['pair_reset'] += 1; return False
         L = sum(s.get(p) << i for i, p in enumerate(Ls)); R = sum(s.get(p) << i for i, p in enumerate(Rs))
@@ -301,6 +354,15 @@ class Nest:
             d = lo_
             if d == 0: return False
             cost = cost_of(d)
+        for mo, gt, ft in att:
+            for k in range(nl):
+                if gt.get(k):
+                    nk = count_ge(L, L + d, k) - count_ge(L, L + d, k + 1)
+                    if nk: mo[2] += gt[k] * nk
+            for j in range(nr):
+                if ft.get(j):
+                    nj = count_ge(R, R + d, j) - count_ge(R, R + d, j + 1)
+                    if nj: mo[3] += ft[j] * nj
         L2, R2 = L + d, R + d
         # write only the digits that change: a carry never reaches past the known carry lengths, so digits
         # further out (possibly stale) are left exactly as they are
@@ -334,7 +396,7 @@ class Nest:
         if f is None or f[0] != T['Ls'][-1] or f[1] != T['Rs'][-1] + 1: return False   # measure first
         if np.array_equal(f[2], s.frame(T)[2]): return True
         s.stats['frame_reset'] += 1
-        T['C'] = None; T['G'].clear(); T['F'].clear(); T['frame'] = None
+        T['C'] = None; T['G'].clear(); T['F'].clear(); T['GT'].clear(); T['FT'].clear(); T['frame'] = None
         return False
 
     def bounds(s, A, T):
@@ -359,13 +421,15 @@ class Nest:
         stopleaves = set()
         for S in stops: stopleaves |= {x for x in subtree(S) if x[0] == 'L'}
         sl0 = {x: s.cnt[x] for x in stopleaves}
+        outer = [(mo, mo[2], mo[3]) for mo in s.meas]
         m = [pl, pr, 0, 0]
-        s.meas.append(m)
+        split = A not in s.from_pexc or SPLIT_PAIRS
+        if split: s.meas.append(m)
         nrec0 = s.nrec
         try:
             r = s.advance(A, stops, tmax)
         finally:
-            s.meas.pop()
+            if split: s.meas.pop()
         s.stats['measured'] += 1
         if r[0] != 'at': return r
         if r[1] & stops: return ('stop', r[1])
@@ -374,7 +438,7 @@ class Nest:
         T['snap'] = {n: s.seen[n] for n in subtree(A)}
         touched = s.lo < lo0 or len(s.events) > ne0 or len(s.edges) > nd0 or any(s.cnt[x] != sl0[x] for x in stopleaves)
         # excursion of a leaf: a long tick with another frequent base
-        if A[0] == 'L' and cost > EXCURSION and s.nrec > nrec0 and A not in s.noexc:
+        if A[0] == 'L' and cost > EXCURSION and s.nrec > nrec0 and A not in s.noexc and s.nbatch[A]:
             recs = [s.rec[i % 4096] + s.off for i in range(max(nrec0, s.nrec - 4096), s.nrec)]
             p, c = Counter(recs).most_common(1)[0]
             if c >= 64 and leaf(p) not in stopleaves: return ('excursion', p)
@@ -406,6 +470,8 @@ class Nest:
             lowest = min(bad) if bad else base
             Rs[:] = [p for p in Rs if p < lowest]
             for x in [x for x in F if x >= len(Rs)]: del F[x]
+            for tb in T['FT'].values():
+                for x in [x for x in tb if x >= len(Rs)]: del tb[x]
             j = None
         # left side (pairs)
         okl = True; expl = set()
@@ -428,6 +494,8 @@ class Nest:
             highest = max(bad) if bad else base
             Ls[:] = [p for p in Ls if p > highest + 1]
             for x in [x for x in G if x >= len(Ls)]: del G[x]
+            for tb in T['GT'].values():
+                for x in [x for x in tb if x >= len(Ls)]: del tb[x]
             k = None
         # costs
         if touched:
@@ -436,22 +504,59 @@ class Nest:
             return ('ok',)
         if k is None or j is None or not Ls or not Rs or (pl, pr) != s.bounds(A, T):
             return ('ok',)
+        if not split:
+            return s.learn_totals(A, T, k, j, cost)
         if T['Ckey'] != (Ls[0], Rs[0]): T['C'] = None; T['Ckey'] = (Ls[0], Rs[0])
         s.set_frame(A, T)
         mid = cost - m[2] - m[3]
         if T['C'] is None: T['C'] = mid
         elif T['C'] != mid:
-            s.stats['mismatch'] += 1; s.log('C mismatch %s %.6g %d %d' % (name(A), s.t, T['C'], mid))
-            T['C'] = None; G.clear(); F.clear(); return ('ok',)
+            s.stats['mismatch'] += 1; s.log('C mismatch %s %s %d %d' % (name(A), sci(s.t), T['C'], mid))
+            T['C'] = None; G.clear(); F.clear(); T['GT'].clear(); T['FT'].clear(); return ('ok',)
         else: s.stats['checks'] += 1
         for tb, x, v, nm in ((G, k, m[2], 'G'), (F, j, m[3], 'F')):
             if x in tb:
                 s.stats['checks'] += 1
                 if tb[x] != v:
-                    s.stats['mismatch'] += 1; s.log('%s mismatch %s %.6g k=%d %d %d' % (nm, name(A), s.t, x, tb[x], v))
+                    s.stats['mismatch'] += 1; s.log('%s mismatch %s %s k=%d %d %d' % (nm, name(A), sci(s.t), x, tb[x], v))
                     del tb[x]
             else:
                 tb[x] = v
+        # the steps of this tick left of / right of each enclosing measurement's bounds (see batch)
+        for mo, l0, r0 in outer:
+            for tabs, x, v, ok, nm in ((T['GT'], k, mo[2] - l0, mo[0] <= pl, 'GT'), (T['FT'], j, mo[3] - r0, mo[1] >= pr, 'FT')):
+                if not ok: continue
+                tb = tabs.setdefault(mo[0] if nm == 'GT' else mo[1], {})
+                if x in tb:
+                    s.stats['checks'] += 1
+                    if tb[x] != v:
+                        s.stats['mismatch'] += 1; s.log('%s mismatch %s %s x=%d %d %d' % (nm, name(A), sci(s.t), x, tb[x], v))
+                        del tb[x]
+                else:
+                    tb[x] = v
+        return ('ok',)
+
+    def learn_totals(s, A, T, k, j, cost):
+        """A pair's tick without the position split: no fence, so ticks of the anchors inside it batch while it is
+        measured, and only the total cost is known. The tables are learned from totals: cost = C + G[k] + F[j] fixes
+        G[k] when F[j] is known and F[j] when G[k] is known (C, G and F are defined up to a shift between them, fixed
+        by setting G = F = 0 for the first tick); a tick whose k and j are both new is only used to start the tables."""
+        G, F = T['G'], T['F']
+        Ls, Rs = T['Ls'], T['Rs']
+        if T['Ckey'] != (Ls[0], Rs[0]):
+            T['C'] = None; T['Ckey'] = (Ls[0], Rs[0]); G.clear(); F.clear()
+        s.set_frame(A, T)
+        if T['C'] is None or (not G and not F):
+            T['C'] = cost; G.clear(); F.clear(); G[k] = 0; F[j] = 0
+            return ('ok',)
+        C = T['C']
+        if k in G and j in F:
+            s.stats['checks'] += 1
+            if C + G[k] + F[j] != cost:
+                s.stats['mismatch'] += 1; s.log('total mismatch %s %s k=%d j=%d %d %d' % (name(A), sci(s.t), k, j, C + G[k] + F[j], cost))
+                T['C'] = None; G.clear(); F.clear()
+        elif k in G: F[j] = cost - C - G[k]
+        elif j in F: G[k] = cost - C - F[j]
         return ('ok',)
 
     def base_of(s, A):
@@ -471,15 +576,20 @@ class Nest:
         cnt.update(s.rec[i % 4096] + s.off for i in range(max(nrec0, s.nrec - 4096), s.nrec))
         for S in stops:
             for x in leaves(S): cnt.pop(x[1], None)
+        for x in s.noleaf: cnt.pop(x[1], None)
         cnt = +cnt
         if not cnt: return ('none',)
         return ('leaf', cnt.most_common(1)[0][0])
 
     def drive(s, stops, tmax, depth=0):
         """Run, finding anchors, until a node of stops occurs: returns ('stop', occ, node) with node the anchor this
-        drive had reached, or ('tmax',)."""
+        drive had reached, ('tmax',), or (a nested drive only) ('giveup',) after GIVEUP anchors that made no progress:
+        the anchor it was started for is gone (from epoch 36 a base can move, e.g. by two cells, and every leaf near it
+        then touches the old one, a stop), and the caller starts afresh."""
         node = None
+        fails = 0
         while True:
+            if depth and fails >= GIVEUP: return ('giveup',)
             if s.t >= tmax: return ('tmax',)
             if node is None:
                 r = s.find_leaf(stops, tmax)
@@ -493,16 +603,33 @@ class Nest:
                 # a pair made from a long leaf tick that never batched: go back to the leaf (as py/accel.py
                 # does, with long direct ticks) and stop making pairs from it until the next rebuild
                 if s.verbose: s.log('pair %s made no progress: back to %s' % (name(node), name(node[1])))
-                s.noexc.add(node[1]); node = node[1]; continue
+                s.noexc.add(node[1]); node = node[1]; fails += 1; continue
             if r[0] == 'tmax': return r
             if r[0] == 'excursion' and node[0] == 'L' and r[1] is not None and MAXLEVEL >= 2 and r[1] != node[1]:
                 node = s.add(pair(node, s.add(leaf(r[1])))); s.seen[node] = 0; s.from_exc.add(node)
                 continue
+            if r[0] in ('stuck', 'lost') and node[0] == 'L' and not s.nbatch[node]:
+                if s.verbose: s.log('leaf %s %s without a batch: skipped until the next rebuild' % (name(node), r[0]))
+                s.noleaf.add(node); node = None; fails += 1; continue
+            if r[0] == 'stuck' and node[0] == 'L' and s.nbatch[node] == nb0:
+                # a leaf whose ticks never batch (from epoch 36 the most frequent tick start can be a low L digit
+                # of the real base, whose carries move the tick start): try the next most frequent one
+                s.noleaf.add(node)
+            if r[0] == 'excursion' and node[0] == 'P' and r[1] is not None and node not in s.noexc \
+                    and leaf(r[1]) not in leaves(node) and 1 + level(node) <= MAXLEVEL:
+                # a long tick of a leaf inside this pair, spent at another base: the pair and that base take turns
+                if s.verbose: s.log('excursion of %s to %s at %s' % (name(node), r[1], sci(s.t)))
+                node = s.add(pair(node, s.add(leaf(r[1])))); s.seen[node] = 0; s.from_exc.add(node); s.from_pexc.add(node)
+                continue
             if r[0] == 'stuck' or depth >= MAXDEPTH or r[1] is None:
                 node = None; continue
-            if s.verbose: s.log('phase %s lost at %.6g (tick start %s): nested drive' % (name(node), s.t, r[1]))
+            if s.verbose: s.log('phase %s lost at %s (tick start %s): nested drive' % (name(node), sci(s.t), r[1]))
+            nl0 = set(s.noleaf)
             sub = s.drive(stops | {node}, tmax, depth + 1)
             if sub[0] == 'tmax': return sub
+            if sub[0] == 'giveup':
+                if s.verbose: s.log('nested drive for %s gave up at %s: starting afresh' % (name(node), sci(s.t)))
+                s.noleaf = nl0; node = None; fails += 1; continue
             if sub[1] & stops: return ('stop', sub[1], node)
             if sub[2] is None or node not in sub[1]:
                 node = None; continue
@@ -526,8 +653,8 @@ def main():
         if sys.argv[1] == 'run' and len(sys.argv) > 4: a.evf = open(sys.argv[4], 'w')
         tw = time.time()
         res = a.run(t0 + int(float(sys.argv[3])))
-        print(res[0], 'steps +%d (%.4g in all), events %d, end visits %d (%s), anchors %d (deepest level %d), %s, %.1fs'
-              % (a.t - t0, a.t, len(a.events), len(a.edges), dict(Counter(e[1] for e in a.edges)), len(a.nodes),
+        print(res[0], 'steps +%d (%s in all), events %d, end visits %d (%s), anchors %d (deepest level %d), %s, %.1fs'
+              % (a.t - t0, sci(a.t, 4), len(a.events), len(a.edges), dict(Counter(e[1] for e in a.edges)), len(a.nodes),
                  max((level(n) for n in a.nodes), default=0), dict(a.stats), time.time() - tw))
         if sys.argv[1] == 'tape':
             lo, hi = a.ones_range()

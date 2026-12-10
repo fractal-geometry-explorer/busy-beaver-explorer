@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-11",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LC_1LA1RE: through epoch 36, no halt in 4.14·10^347 steps",
+ "text": "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB: from epoch 36 the counters nest five levels deep with shared digits and drifting bases. The nested-anchor simulator now lets inner batches report the steps they take in an enclosing measured region, nests on long ticks inside pairs and rebuilds dead anchors; it reproduces all 918 earlier events and runs through four more rebuilds to 4.14·10^347 steps: k never 2 mod 3, the right end reached 14 times and never in F, no halt.",
+ "rests": "py/nest.py and c/nest_fast.c (trusted runs, the 918 events of the earlier run reproduced exactly)",
+ "machines": [
+  "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB"
+ ]
+}
