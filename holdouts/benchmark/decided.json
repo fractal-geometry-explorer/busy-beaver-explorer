@@ -29,11 +29,11 @@
   },
   "N1": {
    "halts": 0,
-   "nonhalting": 15
+   "nonhalting": 17
   },
   "N2": {
    "halts": 0,
-   "nonhalting": 58
+   "nonhalting": 56
   },
   "N3": {
    "halts": 0,
@@ -128,8 +128,8 @@
    "id": 110152,
    "verdict": "halts",
    "method": "H1",
-   "method_conf": "low",
-   "method_note": "busycoq PR 144 (Alex Havrilla), Rocq halt proof; class inferred from the machine's summary",
+   "method_conf": "high",
+   "method_note": "busycoq PR 144 (Alex Havrilla): run-length blocks with base-3/2 carry algebra, checked vm_compute run of 1,736,693 accelerated steps to the halt",
    "behaviour": "Monotone list",
    "on_608": true,
    "on_515": true,
@@ -217,9 +217,9 @@
    "machine": "1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC",
    "id": 76289,
    "verdict": "nonhalting",
-   "method": "N2",
-   "method_conf": "low",
-   "method_note": "busycoq PR 143 (Alex Havrilla), Rocq proof; binary-counter bouncer, class inferred from the machine's summary",
+   "method": "N1",
+   "method_conf": "high",
+   "method_note": "busycoq PR 143 (Alex Havrilla): compressed macro simulation (mixed-radix carry adder, ripple transducer) closed by a checked shifted cycle; same engine as PR 145",
    "behaviour": "Unknown",
    "on_608": true,
    "on_515": true,
@@ -361,9 +361,9 @@
    "machine": "1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---",
    "id": 33448,
    "verdict": "nonhalting",
-   "method": "N2",
-   "method_conf": "low",
-   "method_note": "busycoq PR 145 (Alex Havrilla), Rocq proof; two periodic regions, class inferred from the machine's summary",
+   "method": "N1",
+   "method_conf": "high",
+   "method_note": "busycoq PR 145 (Alex Havrilla): same engine as PR 143, macro configuration returns shifted with counts still large (checked cycle theorem)",
    "behaviour": "Unknown",
    "on_608": true,
    "on_515": true,
@@ -2023,8 +2023,8 @@
    "id": 19219,
    "verdict": "nonhalting",
    "method": "N2",
-   "method_conf": "low",
-   "method_note": "busycoq PR 146 (Alex Havrilla), Rocq proof; base-4 countdown on block lists, class inferred from the machine's summary",
+   "method_conf": "high",
+   "method_note": "N2+N3: busycoq PR 146 (Alex Havrilla): invariant InvM5 on five counters of the base-4 countdown, values as base-3 towers with residues mod 2^a 3^b 5^c; 15 checked symbolic cases",
    "behaviour": "Skelet 1-like Class 1",
    "on_608": true,
    "on_515": true,
