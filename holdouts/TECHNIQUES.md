@@ -287,8 +287,9 @@ Record these before retrying them. Each line gives the evidence.
    F08 machine fits (none passes 10^10 steps in 90 s, either orientation); 37 of the 94 shift-overflow counters pass
    10^13 in 90 s, and eight get new exact records, up to 4.48·10^258 steps. No halt.
 7. **A rule for halt claims**: a `halts` verdict or a "very likely halts" odds row needs an exact replay of the
-   accelerated stand-in step or a proof. Add a check to `test_holdouts.py` that a halts-evidence claim links to its
-   confirmation.
+   accelerated stand-in step or a proof. Done (merge train #889): `test_halt_claims_confirmed` in `test_holdouts.py`
+   checks that every halts verdict, halt-evidence odds row and recent title links to an entry in
+   `halt_confirmations.json` or says unconfirmed or withdrawn.
 8. **Screen every decided upstream proof for relatives** (10 December). For each busycoq or cryptids proof whose
    machine-facing layer is small, list holdouts that share its table up to renaming and start state, or that are lockstep
    twins, and recompile with the swapped table (section 3). PR 146 gave three (also DeepMind's #147 to #149); PRs 143 to 145 have no open relative.
