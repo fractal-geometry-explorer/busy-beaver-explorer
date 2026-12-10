@@ -138,6 +138,12 @@
   },
   {
    "level": "trusted",
+   "title": "1,173 transients without a halt",
+   "text": "The same accelerated simulator, run longer (10 December 2026): 1,173 anomalies and collisions from blank tape, up to about 2<sup>4547</sup> steps and a tape 9,116 cells wide, with no halt (stopped by its 28-minute time limit after transient 1,173).",
+   "where": "<code>python3 py/hyb.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- 3000</code> in 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---; logs in the project files, <code>accel51/g12hyb/</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Shapes of the irregular phases",
    "text": "In 300 transients of the accelerated run: all 192 collisions start with the counter's low part one unit, then only gaps of length 2, then a misaligned gap of length 0 (119) or 1 (73); all 108 anomalies start from the word <code>[x]</code> or <code>[x, 1]</code>, never with a misaligned gap pending.",
    "where": "<code>python3 py/phases.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- 300</code> in 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---"
