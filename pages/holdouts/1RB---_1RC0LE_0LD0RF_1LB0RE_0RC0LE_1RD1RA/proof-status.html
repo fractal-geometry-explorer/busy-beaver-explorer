@@ -172,6 +172,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/c/tmrun.c</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.24&middot;10<sup>264</sup> steps (accelerated run, blockjump)</h3>
+        <p>The block-cycle accelerator <code>tools/py/blockjump/run.py</code> (a hub window and two sides cut into blocks; each block's run under the periodic stream of visits it receives is computed once, every assumed return state is checked one level further out, and a jump stops before the first visit not checked; on the sweep of 6 December 2026 every tape it recorded up to 2&middot;10<sup>10</sup> steps, 9,209 tapes of 465 machines, equals plain C simulation cell for cell) makes 514 jumps from blank tape without a halt, in 6,019 seconds. That is more than 1.24&middot;10<sup>264</sup> machine steps. It proves nothing about the run after that, so it does not decide the machine.</p>
+        <p class="where"><code>python3 tools/py/blockjump/run.py 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 124435078285992649453873692453<wbr>859503614428902609375366510931<wbr>518409901406355643901923958068<wbr>624094849334008328764868038827<wbr>372001258540512727636576752065<wbr>788263502848082155837870890034<wbr>173078399156006010693600669060<wbr>496877988328205334785737615560<wbr>5850527609031251245042396 log.txt --wall 6019</code></p>
+      </div>
+      <div class="card">
         <h3>Near misses</h3>
         <p>C had <code>1 1 0</code> ahead of it only 9 times in the first 10<sup>10</sup> steps, the last at step 153,303,845, and never <code>1 1 1</code>. Each near miss came right after a visit to the left end: C sweeps right over the long run and meets <code>1 1 0</code>, the first word of the middle.</p>
         <p class="where"><code>c/ctxcount.c</code> and <code>c/forbid.c</code> of <code>holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA</code></p>
