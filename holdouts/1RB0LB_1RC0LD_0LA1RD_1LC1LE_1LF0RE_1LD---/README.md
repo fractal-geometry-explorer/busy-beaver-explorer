@@ -16,7 +16,7 @@ Group G08 (two-sided square-root growth). Whether it halts from blank tape is **
 
 ## Decided upstream (9 December 2026): never halts
 
-[busycoq pull request 145](https://github.com/ccz181078/busycoq/pull/145) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0` (21,958 lines).
+[busycoq pull request 145](https://github.com/ccz181078/busycoq/pull/145) (Alex Havrilla; merged revised on 11 December 2026 into BB6 e67c61a as `verify/PR143_145BEC.v`, theorem `TM145.nonhalt`, rebuilt here: Coq 8.20.1, 1340 s, closed under the global context) proves `nonhalt : ~ halts tm c0` (21,958 lines).
 Compiled here on 9 December 2026 (Coq 8.20.1, BB6 e4a955c, 124 s, closed under the global context; coqchk OK, 235 s). The proof uses the same engine as pull request 143: a compressed tape of binary-coded block counts, a checked macro simulator (mixed-radix carry adder and one-pass ripple transducer), and a checked cycle theorem showing that a macro configuration reached from blank tape returns shifted with its counts still large enough, so the run repeats forever.
 
 ## What it does

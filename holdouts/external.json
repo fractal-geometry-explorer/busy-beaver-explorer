@@ -2197,7 +2197,29 @@
       "coqchk": true
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "e67c61a",
+    "date": "2026-12-11",
+    "claim": "nonhalting",
+    "pr": 143,
+    "files": [
+     "verify/PR143_145BEC.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer merged #143 and #145 as one shared development (2,040 lines in place of two ~20,000-line files): a carry rule for arbitrary-width tripled binary digits, then checked entry into each recurrence from blank tape.",
+    "head": "b64705a",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "b64705a",
+     "date": "2026-12-11",
+     "seconds": 1340,
+     "theorem": "PR143_145BEC.TM143.nonhalt",
+     "axioms": []
+    }
+   }
   },
   "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD": {
    "tracker": {
@@ -2751,7 +2773,29 @@
       "coqchk": true
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "e67c61a",
+    "date": "2026-12-11",
+    "claim": "nonhalting",
+    "pr": 145,
+    "files": [
+     "verify/PR143_145BEC.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer merged #143 and #145 as one shared development (2,040 lines in place of two ~20,000-line files): a carry rule for arbitrary-width tripled binary digits, then checked entry into each recurrence from blank tape.",
+    "head": "b64705a",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "b64705a",
+     "date": "2026-12-11",
+     "seconds": 1340,
+     "theorem": "PR143_145BEC.TM145.nonhalt",
+     "axioms": []
+    }
+   }
   },
   "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF": {
    "tracker": {
@@ -15526,7 +15570,29 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "b64705a",
+    "date": "2026-12-11",
+    "claim": "halts",
+    "pr": 136,
+    "files": [
+     "verify/PR136Radix.v"
+    ],
+    "revised": true,
+    "native": true,
+    "note": "The maintainer adapted the block and carry lemmas and replaced the supplied jump certificates by checked memoized low-bit walks (1,323 lines).",
+    "head": "b64705a",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "b64705a",
+     "date": "2026-12-11",
+     "seconds": 322,
+     "theorem": "PR136Radix.TM136.halt",
+     "axioms": []
+    }
+   }
   },
   "1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LA---_0RA0RF": {
    "tracker": {

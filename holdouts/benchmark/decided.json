@@ -226,7 +226,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 143 (compiled here)"
+    "busycoq PR 143 (merged)"
    ],
    "folder": "holdouts/1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC",
    "summary": "Two-sided bouncer whose tape is a binary counter: digits 0001111/0111111 separated by runs of 0001; one sweep adds the spacer number to the digit number, the other moves the spacers, an order-6 rotation; it halts only if C, moving right, reads 1 0 1. Accelerated run: no halt in 5.49e11 steps. Decided outside: busycoq PR 143 (Rocq, compiled here) proves it never halts."
@@ -388,7 +388,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 145 (compiled here)"
+    "busycoq PR 145 (merged)"
    ],
    "folder": "holdouts/1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---",
    "summary": "Two periodic regions, a 26-cell word repeated on the left and a finer pattern on the right, meet at an irregular boundary where the head works in short zig-zags; both grow like the square root of time. Open. Accelerated run: no halt in 6.20e11 steps. Decided outside: busycoq PR 145 (Rocq, compiled here) proves it never halts."
@@ -1994,7 +1994,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 136 (compiled here)"
+    "busycoq PR 136 (merged)"
    ],
    "folder": "holdouts/1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB",
    "summary": "A counter (1^2 0)^m at the left end whose overflows come at doubling times; the overflow at length m rewrites the word W only in a window starting exactly at digit m - 1, as if W held a number to which the counter adds what it counted; when the window reaches the end W is rebuilt. Halts only at the right edge (Lean); open, no halt in 10^11 steps. No halt in 1.8*10^61 steps (exact accelerated run)."

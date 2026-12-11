@@ -14,7 +14,7 @@ bbchallenge id 76289, group G08 (two-sided square-root growth). Whether it halts
 
 ## Decided upstream (9 December 2026): never halts
 
-[busycoq pull request 143](https://github.com/ccz181078/busycoq/pull/143) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0` (18,581 lines).
+[busycoq pull request 143](https://github.com/ccz181078/busycoq/pull/143) (Alex Havrilla; merged revised on 11 December 2026 into BB6 e67c61a as `verify/PR143_145BEC.v`, theorem `TM143.nonhalt`, rebuilt here: Coq 8.20.1, 1340 s, closed under the global context) proves `nonhalt : ~ halts tm c0` (18,581 lines).
 Compiled here on 9 December 2026 (Coq 8.20.1, BB6 e4a955c, 104 s, closed under the global context; coqchk OK, 139 s). The proof keeps the tape in a compressed form (stacks of binary-coded block counts), runs a checked macro simulator on it (a mixed-radix carry adder for the counter and a one-pass ripple transducer for the sweeps), and closes the run with a checked cycle theorem: a safety checker shows that a macro configuration reached from blank tape comes back shifted, with all the counts it needs still large enough, so the run repeats forever. The same engine is used for pull request 145.
 
 ## What it does

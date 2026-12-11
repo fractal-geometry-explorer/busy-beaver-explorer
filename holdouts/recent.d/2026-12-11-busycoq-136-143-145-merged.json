@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-11",
+ "prs": [],
+ "kind": "halts",
+ "title": "busycoq merges pull requests 136, 143 and 145",
+ "text": "busycoq's maintainer merged revised versions of three of Alex Havrilla's proofs into the BB6 branch on 11 December 2026: <code>verify/PR136Radix.v</code> (commit b64705a; 1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB halts, with checked memoized low-bit walks in place of the supplied jump certificates) and <code>verify/PR143_145BEC.v</code> (commit e67c61a; one shared carry proof for 1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC and 1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---, which never halt). Both rebuilt here with Coq 8.20.1 (322 s and 1340 s), closed under the global context.",
+ "rests": "coq",
+ "machines": [
+  "1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB",
+  "1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC",
+  "1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---"
+ ]
+}
