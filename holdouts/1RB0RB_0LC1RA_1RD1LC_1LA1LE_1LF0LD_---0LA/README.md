@@ -108,6 +108,8 @@ python3 holdouts/1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_---0LA/py/epochs.py epoch4 1
 
 ## Outside halting proof: busycoq PR 64 (21 November 2026)
 
+Merged upstream on 11 December 2026: busycoq's maintainer merged a revised version into the BB6 branch (commit fe00850, `verify/PR64Counter.v`, 480 lines, theorem `TM1.halt`), composed from checked finite runs and symbolic crossings with uniform 12-letter relays. Rebuilt here with Coq 8.20.1 (26 s), closed under the global context.
+
 busycoq PR 64 (`/mnt/project-files/busycoq-prs/64/verify/Halt_1RB0RB_0LC1RA.v`, 15,177 lines of Coq, not compiled
 here) states `Theorem halt : halts tm c0`: the machine **halts** from blank tape. What it claims, as read from the
 file (not redone here):

@@ -14,7 +14,7 @@ bbchallenge id 110152. The tape is a list of pairs of (10)-blocks (big, small); 
 
 ## Decided upstream (9 December 2026): halts
 
-[busycoq pull request 144](https://github.com/ccz181078/busycoq/pull/144) (Alex Havrilla, open) proves `halt : halts tm c0` (8,287 lines).
+[busycoq pull request 144](https://github.com/ccz181078/busycoq/pull/144) (Alex Havrilla; merged revised on 11 December 2026 into BB6 b1156ea as `verify/PR144Loop4Mono.v`, theorem `TM144.halt`; not rebuilt here: its final native_check_eq step needs the native compiler) proves `halt : halts tm c0` (8,287 lines).
 Compiled here on 9 December 2026 (Coq 8.20.1, BB6 e4a955c, 254 s, closed under the global context). The proof keeps the tape as run-length blocks with a base-3/2 digit algebra for the carries between them, proves each accelerated step (single and multiple carries, sweeps, drains, fused right-moving super-steps) sound against the machine, and then evaluates 1,736,693 accelerated steps from blank tape with `vm_compute` to reach the halting configuration. This repository's own runs had gone 8.83·10^12 steps without a halt, so the halt comes later than that; the proof does not state the step count.
 
 ## The halt, read off PR 144's stepper (10 December 2026)
