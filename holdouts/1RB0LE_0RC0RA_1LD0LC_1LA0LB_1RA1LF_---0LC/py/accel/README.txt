@@ -22,3 +22,4 @@ Trusted (C++/Python) tools used for the levels above the first left-end event. N
   P7.txt                  P after S7 (566 cells), after 13,354,778,653 jumps on P6
   P8.txt                  P after S8 (601 cells), after 40,057,703,509 jumps on P7
   P9.txt                  P after S9 (616 cells), after 73,225,819,064 jumps on P8
+  P10.txt                 P after S10 (630 cells), after 14,859,736,878 jumps on P9
