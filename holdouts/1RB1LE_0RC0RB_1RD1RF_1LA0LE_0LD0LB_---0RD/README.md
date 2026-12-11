@@ -45,6 +45,28 @@ that leave that stretch.
 10^8 steps, always onto a 1 (then `0RD`). Halting needs C to read 1 with a 0 to its right; that is a local pattern that
 the run avoids millions of times, but no CTL window up to 8 cells proves it.
 
+## External: DeepMind mixed-radix bi-stack model (Dec 2026)
+
+google-deepmind/cryptids `artifacts/bb6_mixed_radix_bistack` (merged as Cryptids #96, Lean 4 with Mathlib, not
+rebuilt here) proves the machine equivalent to a two-stack bit system: a direction (state B = right, state D = left)
+and two binary stacks read outward from the head, rewritten by 13 prefix rules; it halts exactly when, moving right,
+the right stack starts with `010`. Grouped into words, the stacks are a coupled base-2 / base-3 machine:
+
+- right stack: base-3 digits `0111` = 0, `0000` = 1, `0110` = 2 (the odometer above, same encoding) interleaved with
+  doubling gates `011011` (the 6-cell binary stretch above);
+- left stack: binary digits `010110` = 0, `000110` = 1 and divide-by-3 gates `0110`;
+- a leftward sweep evaluates M -> 2^m M + v and M -> floor(M / 3^k) and carries M to the right; a rightward carry
+  doubles across gates and adds into base-3 blocks; a carry into blank tape writes the shifted balanced-ternary
+  expansion of the carry (`drain_mersenne_into_blank` for 2^n - 1). `halting_dbl_cone` proves one family of
+  configurations halts. The note claims no decision and no equivalence to Erdos problem 406.
+
+Check here (`/tmp`-only Python, 3*10^8 raw steps): the 13 rules reproduce the tape and state of the machine at every
+rule boundary for the first 3*10^5 steps. Over 3*10^8 steps, 99.9997% of rule applications are the 8 rules used by
+the seven word-level gates; the other rules fire rarely (`<10` 105 times, `<0111` with 0 on the right 117 times,
+`<0111` with 1 on the right and `<111` never), at the empty left end and in an unaligned region near the left end
+of the left stack (the part not decoded above). A proof of non-halting would need an invariant on these words plus
+that region showing the right stack never starts with `010` in rightward mode.
+
 ## How far it was run
 
 - Direct C simulation (`c/longrun.c`): 30,000,000,000 steps, no halt; at the end cells -186 to 512 (699 cells), 302 ones.
