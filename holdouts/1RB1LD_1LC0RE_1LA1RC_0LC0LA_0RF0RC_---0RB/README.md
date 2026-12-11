@@ -14,7 +14,7 @@ bbchallenge id 97431. One of the six-state holdouts whose halting from blank tap
 
 ## Decided upstream (3 December 2026): halts
 
-[busycoq pull request 136](https://github.com/ccz181078/busycoq/pull/136) (Alex Havrilla, open) proves `halt : halts tm c0`.
+[busycoq pull request 136](https://github.com/ccz181078/busycoq/pull/136) (Alex Havrilla; merged revised on 11 December 2026 into BB6 b64705a as `verify/PR136Radix.v`, theorem `TM136.halt`, rebuilt here: Coq 8.20.1, 322 s, closed under the global context) proves `halt : halts tm c0`.
 Compiled here on 8 December 2026 (Coq 8.20.1, BB6 69c20cb, 131 s, closed under the global context). The proof keeps the tape as a left counter and a list of 2-bit blocks and proves exact arithmetic rules for the counter's bounces (case analysis on the counter modulo 32); a checked run of 400 checkpoints in this accelerated form then reaches the halting configuration.
 
 ## What it does
