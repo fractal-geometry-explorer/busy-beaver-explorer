@@ -136,7 +136,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 144 (compiled here)"
+    "busycoq PR 144 (merged)"
    ],
    "folder": "holdouts/1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---",
    "summary": "The tape is a list of pairs of (10)-blocks (big, small); between left-end visits every pair moves the same amount from its big block to its small one, so one kind of separator drifts while the other stays, and their collisions reshape the list. Accelerated run: no halt in 8.83e12 steps. Decided outside: busycoq PR 144 (Rocq, compiled here) proves it halts."
@@ -1283,7 +1283,7 @@
    "stack_reduced": true,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 64 (compiled here)",
+    "busycoq PR 64 (merged)",
     "busycoq PR 64 (open)",
     "PR 64 (Koshta)"
    ],
