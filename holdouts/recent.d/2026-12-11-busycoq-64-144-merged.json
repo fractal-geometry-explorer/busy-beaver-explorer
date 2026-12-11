@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-11",
+ "prs": [],
+ "kind": "halts",
+ "title": "busycoq merges halting proofs from pull requests 64 and 144",
+ "text": "busycoq's maintainer merged revised versions of two halting proofs into the BB6 branch on 11 December 2026: <code>verify/PR64Counter.v</code> (commit fe00850; Dennis Koshta's proof that 1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_---0LA halts, rewritten with uniform 12-letter relays) and <code>verify/PR144Loop4Mono.v</code> (commit b1156ea; Alex Havrilla's proof that 1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD--- halts, rewritten around earliest deadlines of the left digit pairs). The first was rebuilt here with Coq 8.20.1 (26 s, closed under the global context); the second ends with a native_compute check that this machine cannot run in reasonable time, so it was not rebuilt here.",
+ "rests": "coq",
+ "machines": [
+  "1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_---0LA",
+  "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---"
+ ]
+}

@@ -1602,7 +1602,22 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "b1156ea",
+    "date": "2026-12-11",
+    "claim": "halts",
+    "pr": 144,
+    "files": [
+     "verify/PR144Loop4Mono.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer adapted Alex Havrilla's proof: left digit pairs tracked by insertion time and earliest deadline, terminal computation checked with the local carry rules (2,377 lines in place of 8,287).",
+    "head": "b1156ea",
+    "not_rechecked": "its last step is native_check_eq on 1,200,000,000 fuel; without the native compiler the VM fallback ran over 45 minutes here without finishing"
+   }
   },
   "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA": {
    "tracker": {
@@ -9838,6 +9853,28 @@
    "pending_pr": {
     "pr": 64,
     "claim": "halts"
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "fe00850",
+    "date": "2026-12-11",
+    "claim": "halts",
+    "pr": 64,
+    "files": [
+     "verify/PR64Counter.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer adapted Dennis Koshta's proof: checked finite runs and symbolic crossings composed with uniform 12-letter relays, without the original per-level tables (480 lines).",
+    "head": "b1156ea",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "b1156ea",
+     "date": "2026-12-11",
+     "seconds": 26,
+     "theorem": "PR64Counter.TM1.halt",
+     "axioms": []
+    }
    }
   },
   "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB": {
