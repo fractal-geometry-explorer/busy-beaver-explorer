@@ -136,5 +136,6 @@
   "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE": ["N2", "high", "N2: busycoq PR 152 (FireflySentinel): nested visit relation with seven local rules, word map over {D,o,i} with an integer carry, linear invariant (safeb: the counter stays at least 7)"],
   "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE": ["N2", "high", "N2: busycoq PR 153 (FireflySentinel): nested visit relation with seven local rules, word map over {D,o,i} with an integer carry, linear invariant (safeb: the counter stays at least 7)"],
   "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA": ["N2", "high", "N2: busycoq PR 154 (FireflySentinel): nested visit relation with seven local rules, word map over {D,o,i} with an integer carry, linear invariant (safeb: the counter stays at least 7)"],
-  "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE": ["N2", "high", "N2: busycoq PR 155 (FireflySentinel): nested visit relation with seven local rules, word map over {D,o,i} with an integer carry, linear invariant (safeb: the counter stays at least 7)"]
+  "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE": ["N2", "high", "N2: busycoq PR 155 (FireflySentinel): nested visit relation with seven local rules, word map over {D,o,i} with an integer carry, linear invariant (safeb: the counter stays at least 7)"],
+  "1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA": ["N2", "high", "N2: busycoq PR 156 (Dennis Koshta): return calculus for a gap queue (inductive ret relation with a flag bit), descent on paired unit runs shows no reachable word returns with the flag"]
 }

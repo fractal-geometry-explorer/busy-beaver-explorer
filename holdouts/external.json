@@ -470,6 +470,11 @@
    "title": "Prove 1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE does not halt",
    "author": "FireflySentinel",
    "date": "2026-12-12"
+  },
+  "156": {
+   "title": "Prove 1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA does not halt",
+   "author": "Dennis Koshta",
+   "date": "2026-12-12"
   }
  },
  "machines": {
@@ -11728,7 +11733,23 @@
       ]
      }
     }
-   }
+   },
+   "prs": [
+    {
+     "n": 156,
+     "claim": "nonhalting",
+     "file": "verify/M_1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_HHH1RA.v",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "b1156ea",
+      "date": "12 December 2026",
+      "seconds": 10,
+      "theorem": "nonhalt : ~ halts tm c0",
+      "axioms": [],
+      "coqchk": true
+     }
+    }
+   ]
   },
   "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---": {
    "tracker": {

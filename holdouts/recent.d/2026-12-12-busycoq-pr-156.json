@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-12",
+ "prs": [],
+ "kind": "halts",
+ "title": "Another holdout decided upstream: busycoq pull request 156 (never halts)",
+ "text": "Dennis Koshta's busycoq pull request <a href=\"https://github.com/ccz181078/busycoq/pull/156\">156</a> (opened 12 December 2026, open, not merged) compiles here with Coq 8.20.1 on the BB6 branch (b1156ea) in 10 s, closed under the global context, and coqchk accepts it. It proves by a return calculus for a gap queue and a descent on paired unit runs that 1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA never halts.",
+ "rests": "coq",
+ "machines": [
+  "1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA"
+ ]
+}

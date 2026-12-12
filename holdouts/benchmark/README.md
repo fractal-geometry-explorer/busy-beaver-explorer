@@ -1,6 +1,6 @@
 # Positive-control benchmark: the decided holdouts
 
-`decided.json` lists 150 BB(6) holdouts whose halting is settled, each with its verdict and the kind of argument
+`decided.json` lists 151 BB(6) holdouts whose halting is settled, each with its verdict and the kind of argument
 that settled it. `run.py` runs any decider on them and scores it class by class.
 
 **Rule for new sweeps.** Before a new technique is swept over the open machines, run it here first. It should
@@ -29,7 +29,7 @@ The letters follow `STACK_REDUCTION_TO_DECISION.md`, section 3.
 | H2 | level tower carried by residues (symbolic run lengths, residues mod 2^k or 3^k) | 3 | |
 | H3 | longitudinal segment rules (Skelet-1 style moving wall) | 2 | |
 | N1 | a cycle at some level: translated cycler, exact bouncer, reduced orbit repeating with shifted or scaled counts | | 17 |
-| N2 | closed invariant on a block, stack or counter abstraction (pair-stacks, Bell eats counter, shift-overflow counters, closed sets of symbolic tapes) | | 65 |
+| N2 | closed invariant on a block, stack or counter abstraction (pair-stacks, Bell eats counter, shift-overflow counters, closed sets of symbolic tapes) | | 66 |
 | N3 | residue shield: a congruence rules out the halting branch | | 1 |
 | N4 | regular or pushdown language on (re-tokenised) tapes: FAR, CTL, n-gram CPS, DFA transducers, pushdown automata, contracts | | 6 |
 | N5 | special structure: fractal in bouncer, bouncer with fixed crystals | | 4 |
