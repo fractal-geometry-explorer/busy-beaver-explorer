@@ -14,7 +14,7 @@ bbchallenge id 12692. One of the six-state holdouts whose halting from blank tap
 
 ## Decided upstream (10 December 2026): never halts
 
-[busycoq pull request 150](https://github.com/ccz181078/busycoq/pull/150) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0` (13,691 lines).
+[busycoq pull request 150](https://github.com/ccz181078/busycoq/pull/150) (Alex Havrilla; upstream on 12 December 2026 as BB6 2c891f3 `verify/Sk1Class1_M5_Binary.v`, theorem `TM99.nonhalt`; not rebuilt here: native_check_eq) proves `nonhalt : ~ halts tm c0` (13,691 lines).
 Compiled here on 10 December 2026 (Coq 8.20.1, BB6 e4a955c, 238 s, closed under the global context). It uses the engine of pull request 146 (tape as tokens with an odometer, the odometer cycle, a 6-cycle drain and a third-stage rule proved against the machine, block lengths tracked symbolically as base-3 power towers with residues modulo powers of 2, 3 and 5): a checked entry run of 523,399 accelerated steps reaches a five-counter configuration satisfying an invariant `InvM5`, and checked symbolic runs show that every such configuration makes progress to another one, so the machine never halts.
 
 ## What it does

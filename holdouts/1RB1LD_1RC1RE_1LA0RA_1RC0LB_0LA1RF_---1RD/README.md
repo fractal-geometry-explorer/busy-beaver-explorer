@@ -17,7 +17,7 @@ So this machine can halt only after 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC ha
 
 ## Decided upstream (9 December 2026): never halts
 
-[busycoq pull request 146](https://github.com/ccz181078/busycoq/pull/146) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0` (11,900 lines).
+[busycoq pull request 146](https://github.com/ccz181078/busycoq/pull/146) (Alex Havrilla; upstream on 12 December 2026 as BB6 2c891f3 `verify/Sk1Class1_M5_Binary.v`, theorem `TM97.nonhalt`; not rebuilt here: native_check_eq) proves `nonhalt : ~ halts tm c0` (11,900 lines).
 Compiled here on 9 December 2026 (Coq 8.20.1, BB6 e4a955c, 138 s, closed under the global context; coqchk OK, 1096 s). The proof writes the tape as a list of tokens with an odometer (the base-4 countdown), proves the odometer cycle, a 6-cycle drain and a third-stage rule against the machine, and tracks the block lengths symbolically as base-3 power towers with their residues modulo powers of 2, 3 and 5. A checked entry run of 207,463 accelerated steps reaches a configuration with five counters that satisfies an invariant `InvM5`; fifteen checked symbolic runs (one for each value 3 to 17 of a small parameter) show that every such configuration makes progress to another one, so the machine never halts.
 
 **The same proof decides three relatives** (DeepMind's busycoq pull requests 147 to 149; re-run independently here in Coq, 10 December 2026): the twin

@@ -16,7 +16,7 @@ Nobody knows whether this six-state, two-symbol Turing machine halts when starte
 
 ## Decided upstream (12 December 2026): never halts
 
-[busycoq pull request 153](https://github.com/ccz181078/busycoq/pull/153) (FireflySentinel, open) proves `nonhalt : ~ halts tm c0`.
+[busycoq pull request 153](https://github.com/ccz181078/busycoq/pull/153) (FireflySentinel; upstream on 12 December 2026 as BB6 00d1ef0 `verify/Long56.v`, theorem `TM2.nonhalt`; rebuilt here: Coq 8.20.1, 36 s, closed under the global context) proves `nonhalt : ~ halts tm c0`.
 Compiled here on 12 December 2026 (Coq 8.20.1, BB6 b1156ea, 16 s, closed under the global context, coqchk OK). The proof studies 'visits': the head enters a half-tape at its first cell and leaves one cell beyond it, having replaced the half-tape by another. Seven local rules reduce visits to longer half-tapes to visits to shorter ones. Written with the 4-cell letters D = 1100, o = 0110 and i = 0010, a visit acts as a binary increment on words over o and i, and a visit to D x is D followed by two visits to x. Each epoch of the run then becomes an explicit map on words, driven by an integer counter; the proof checks by computation that the first words keep the counter in a safe range, and proves an invariant on words (a fixed prefix and suffix with a linear balance condition) that the map preserves and that implies safety for all later epochs. All four machines FireflySentinel submitted on 11 December (pull requests 152 to 155) use this same method.
 
 ## What it does
