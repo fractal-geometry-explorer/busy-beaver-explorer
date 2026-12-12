@@ -19,7 +19,7 @@ produces. No halt in 10^11 steps.
 
 ## Decided upstream (10 December 2026): never halts
 
-[busycoq pull request 148](https://github.com/ccz181078/busycoq/pull/148) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0` (11,909 lines).
+[busycoq pull request 148](https://github.com/ccz181078/busycoq/pull/148) (Alex Havrilla; upstream on 12 December 2026 as BB6 2c891f3 `verify/Sk1Class1_M5_Binary.v`, theorem `TM96.nonhalt`; not rebuilt here: native_check_eq) proves `nonhalt : ~ halts tm c0` (11,909 lines).
 Compiled here on 10 December 2026 (Coq 8.20.1, BB6 e4a955c, 183 s, closed under the global context). It uses the engine of pull request 146 (base-4 countdown odometer, symbolic block lengths as base-3 towers with residues modulo powers of 2, 3 and 5): a checked entry run of 263,397 accelerated steps reaches a five-counter configuration satisfying an invariant `InvM5`, and fifteen checked symbolic runs show that every such configuration makes progress to another one, so the machine never halts. Pull request 149 proves its twin the same way.
 
 ## Independent cross-check in Coq (10 December 2026)

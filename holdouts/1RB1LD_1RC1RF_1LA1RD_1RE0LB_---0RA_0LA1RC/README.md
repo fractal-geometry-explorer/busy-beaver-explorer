@@ -16,7 +16,7 @@ What is proved or computed there about the tape holds here. The tools are in tha
 
 ## Decided upstream (10 December 2026): never halts
 
-[busycoq pull request 147](https://github.com/ccz181078/busycoq/pull/147) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0` (11,896 lines).
+[busycoq pull request 147](https://github.com/ccz181078/busycoq/pull/147) (Alex Havrilla; upstream on 12 December 2026 as BB6 2c891f3 `verify/Sk1Class1_M5_Binary.v`, theorem `TM100.nonhalt`; not rebuilt here: native_check_eq) proves `nonhalt : ~ halts tm c0` (11,896 lines).
 Compiled here on 10 December 2026 (Coq 8.20.1, BB6 e4a955c, 165 s, closed under the global context). It is the proof of pull request 146 (for this machine's twin 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD) adapted to this table: the tape is a list of tokens with an odometer (the base-4 countdown), the odometer cycle, a 6-cycle drain and a third-stage rule are proved against the machine, and block lengths are tracked symbolically as base-3 power towers with residues modulo powers of 2, 3 and 5. A checked entry run of 207,463 accelerated steps reaches a configuration with five counters satisfying an invariant `InvM5`, and fifteen checked symbolic runs show that every such configuration makes progress to another one, so the machine never halts.
 
 ## Independent cross-check in Coq (10 December 2026)

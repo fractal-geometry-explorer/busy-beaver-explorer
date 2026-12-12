@@ -557,7 +557,29 @@
       "coqchk": true
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "00d1ef0",
+    "date": "2026-12-12",
+    "claim": "nonhalting",
+    "pr": 155,
+    "files": [
+     "verify/Long56.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer consolidated the four proofs into one shared development (1,223 lines): the seven local visits checked on each table, the fixed prefix factored out so both pairs use the same integer balance argument, front and initial word computed from the blank entry.",
+    "head": "00d1ef0",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "00d1ef0",
+     "date": "2026-12-12",
+     "seconds": 36,
+     "theorem": "Long56.TM4.nonhalt",
+     "axioms": []
+    }
+   }
   },
   "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA": {
    "tracker": {
@@ -601,7 +623,29 @@
       "coqchk": true
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "00d1ef0",
+    "date": "2026-12-12",
+    "claim": "nonhalting",
+    "pr": 154,
+    "files": [
+     "verify/Long56.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer consolidated the four proofs into one shared development (1,223 lines): the seven local visits checked on each table, the fixed prefix factored out so both pairs use the same integer balance argument, front and initial word computed from the blank entry.",
+    "head": "00d1ef0",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "00d1ef0",
+     "date": "2026-12-12",
+     "seconds": 36,
+     "theorem": "Long56.TM3.nonhalt",
+     "axioms": []
+    }
+   }
   },
   "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE": {
    "tracker": {
@@ -2718,7 +2762,22 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "2c891f3",
+    "date": "2026-12-12",
+    "claim": "nonhalting",
+    "pr": 151,
+    "files": [
+     "verify/Sk1Class1_M5_Binary.v"
+    ],
+    "revised": true,
+    "native": true,
+    "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
+    "head": "00d1ef0",
+    "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   }
   },
   "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---": {
    "tracker": {
@@ -16144,7 +16203,22 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "2c891f3",
+    "date": "2026-12-12",
+    "claim": "nonhalting",
+    "pr": 150,
+    "files": [
+     "verify/Sk1Class1_M5_Binary.v"
+    ],
+    "revised": true,
+    "native": true,
+    "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
+    "head": "00d1ef0",
+    "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   }
   },
   "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD": {
    "tracker": {
@@ -16188,7 +16262,22 @@
       "coqchk": true
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "2c891f3",
+    "date": "2026-12-12",
+    "claim": "nonhalting",
+    "pr": 146,
+    "files": [
+     "verify/Sk1Class1_M5_Binary.v"
+    ],
+    "revised": true,
+    "native": true,
+    "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
+    "head": "00d1ef0",
+    "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   }
   },
   "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC": {
    "tracker": {
@@ -16231,7 +16320,22 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "2c891f3",
+    "date": "2026-12-12",
+    "claim": "nonhalting",
+    "pr": 147,
+    "files": [
+     "verify/Sk1Class1_M5_Binary.v"
+    ],
+    "revised": true,
+    "native": true,
+    "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
+    "head": "00d1ef0",
+    "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   }
   },
   "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE": {
    "tracker": {
@@ -20038,7 +20142,22 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "2c891f3",
+    "date": "2026-12-12",
+    "claim": "nonhalting",
+    "pr": 148,
+    "files": [
+     "verify/Sk1Class1_M5_Binary.v"
+    ],
+    "revised": true,
+    "native": true,
+    "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
+    "head": "00d1ef0",
+    "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   }
   },
   "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---": {
    "tracker": {
@@ -20988,7 +21107,22 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "2c891f3",
+    "date": "2026-12-12",
+    "claim": "nonhalting",
+    "pr": 149,
+    "files": [
+     "verify/Sk1Class1_M5_Binary.v"
+    ],
+    "revised": true,
+    "native": true,
+    "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
+    "head": "00d1ef0",
+    "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   }
   },
   "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---": {
    "tracker": {
@@ -21251,7 +21385,29 @@
       "coqchk": true
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "00d1ef0",
+    "date": "2026-12-12",
+    "claim": "nonhalting",
+    "pr": 152,
+    "files": [
+     "verify/Long56.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer consolidated the four proofs into one shared development (1,223 lines): the seven local visits checked on each table, the fixed prefix factored out so both pairs use the same integer balance argument, front and initial word computed from the blank entry.",
+    "head": "00d1ef0",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "00d1ef0",
+     "date": "2026-12-12",
+     "seconds": 36,
+     "theorem": "Long56.TM1.nonhalt",
+     "axioms": []
+    }
+   }
   },
   "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE": {
    "tracker": {
@@ -21295,7 +21451,29 @@
       "coqchk": true
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "00d1ef0",
+    "date": "2026-12-12",
+    "claim": "nonhalting",
+    "pr": 153,
+    "files": [
+     "verify/Long56.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer consolidated the four proofs into one shared development (1,223 lines): the seven local visits checked on each table, the fixed prefix factored out so both pairs use the same integer balance argument, front and initial word computed from the blank entry.",
+    "head": "00d1ef0",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "00d1ef0",
+     "date": "2026-12-12",
+     "seconds": 36,
+     "theorem": "Long56.TM2.nonhalt",
+     "axioms": []
+    }
+   }
   },
   "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE": {
    "tracker": {

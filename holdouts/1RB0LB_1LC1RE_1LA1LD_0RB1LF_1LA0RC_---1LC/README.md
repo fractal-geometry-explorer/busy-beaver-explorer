@@ -19,7 +19,7 @@ decision. Lean (`lean/Blank.lean`): no halt in 10^7 steps; C (`tools/c/triage.c`
 
 ## Decided upstream (10 December 2026): never halts
 
-[busycoq pull request 151](https://github.com/ccz181078/busycoq/pull/151) (Alex Havrilla, open) proves `nonhalt : ~ halts tm c0` (13,779 lines).
+[busycoq pull request 151](https://github.com/ccz181078/busycoq/pull/151) (Alex Havrilla; upstream on 12 December 2026 as BB6 2c891f3 `verify/Sk1Class1_M5_Binary.v`, theorem `TM98.nonhalt`; not rebuilt here: native_check_eq) proves `nonhalt : ~ halts tm c0` (13,779 lines).
 Compiled here on 10 December 2026 (Coq 8.20.1, BB6 e4a955c, 252 s, closed under the global context). It uses the engine of pull request 146 (tape as tokens with an odometer, the odometer cycle, a 6-cycle drain and a third-stage rule proved against the machine, block lengths tracked symbolically as base-3 power towers with residues modulo powers of 2, 3 and 5): a checked entry run of 631,912 accelerated steps reaches a five-counter configuration satisfying an invariant `InvM5`, and checked symbolic runs show that every such configuration makes progress to another one, so the machine never halts.
 
 ## What it does
