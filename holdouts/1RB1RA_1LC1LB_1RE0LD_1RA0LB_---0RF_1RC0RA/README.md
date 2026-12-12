@@ -164,3 +164,14 @@ Near misses: 62,873,091,060 right-end passes logged. For those with numbers of 1
 expects 0.84 halts in all, and the near misses still match it (d=2: 3 seen, 0.84 expected; d=3: 3 and 1.7; d=4: 3 and 3.3; d=5: 6 and 6.7; d=6: 12 and 13.4; d=7: 25 and 26.8). Closest call among numbers of 16
 bits or more: new: application 4,395,849,846,891, last block 1,649,267,441,663 = 2^40 + 2^39 − 1 = binary 10 followed by 39 ones (deficit 2, the closest a non-halting block can come). Expected halts per doubling of the tape: about 0.025; odds for the rest of the hunt:
 about 10% for the remaining factor of 15 to 2·10^14 applications. Numbers: `tools/deep-hunts/unary-blocks/summary-1e13.json`, `python3 tools/deep-hunts/unary-blocks/analyse.py` on it.
+
+## 100-times hunt, second stage: 6.21·10^13 applications of G (12 December 2026)
+
+Same program and longrun job as the first stage. **No halt in the first 62,136,400,000,000 applications of G,
+which is 56,539,566,657,608,850,449,314,446,701,672,488,208 (5.65·10^37) steps of the machine**; the tape then holds 26,390,932,270,473 ones.
+Over 282,181,059,602 right-end passes a random-number model expects 0.88 halts among numbers of 16 bits or more.
+Near misses (seen and expected): d=2: 3 and 0.88; d=3: 3 and 1.8; d=4: 4 and 3.5; d=5: 7 and 7.1; d=6: 12 and 14.2;
+d=7: 27 and 28.3. The three deficit-2 blocks (the closest a non-halting block can come) all date from the first stage;
+none came in the last 4.9·10^13 applications, so the early excess is not growing. Closest call: still application
+4,395,849,846,891, last block 2^40 + 2^39 − 1. Odds for the rest of the hunt: about 4% for the remaining factor of 3.2
+to 2·10^14 applications. Numbers: `tools/deep-hunts/unary-blocks/summary-5e13.json`.

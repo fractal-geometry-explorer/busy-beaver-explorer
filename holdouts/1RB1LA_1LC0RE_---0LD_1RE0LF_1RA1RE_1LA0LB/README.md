@@ -154,3 +154,12 @@ Near misses: 19,185,604,781 lone-block events logged. For those with numbers of 
 expects 0.28 halts in all, and the near misses still match it (d=1: 1 seen, 0.85 expected; d=2: 2 and 1.1; d=3: 2 and 2.3; d=4: 3 and 4.5; d=5: 7 and 9.1; d=6: 20 and 18.1; d=7: 28 and 36.2). Closest call among numbers of 16
 bits or more: still application 8,332,038,639, lone block 1,879,048,189 (x + 3 = 7·2^28). Expected halts per doubling of the tape: about 0.009; odds for the rest of the hunt:
 about 3% for the remaining factor of 10 to 10^14 applications. Numbers: `tools/deep-hunts/unary-blocks/summary-1e13.json`, `python3 tools/deep-hunts/unary-blocks/analyse.py` on it.
+
+## 100-times hunt, second stage: 5.02·10^13 applications of GA (12 December 2026)
+
+Same program and longrun job as the first stage. **No halt in the first 50,184,160,000,000 applications of GA,
+which is 128,716,526,915,076,307,279,751,917,100,784,067,912 (1.29·10^38) steps of the machine**; the tape then holds 49,806,999,836,479 ones.
+Over 90,209,822,479 lone-block events a random-number model expects 0.30 halts among numbers of 16 bits or more,
+and the near misses still match it (d=1: 1 seen, 0.90 expected; d=2: 2 and 1.2; d=3: 2 and 2.4; d=4: 3 and 4.8; d=5: 7 and 9.6; d=6: 21 and 19.2; d=7: 29 and 38.3). Closest call: still application 8,332,038,639, lone block 1,879,048,189 (x + 3 = 7·2^28).
+Odds for the rest of the hunt: about 1% for the remaining factor of 2 to 10^14 applications. Numbers:
+`tools/deep-hunts/unary-blocks/summary-5e13.json`.

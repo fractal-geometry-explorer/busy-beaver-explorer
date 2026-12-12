@@ -153,3 +153,10 @@ Update (9 December 2026, 19:45 UTC): **11,326,700,000,000 map steps (1.13·10^13
 from a power of two (0.59 expected among starts of 16 bits or more). Near misses: deficit 2 to 5 seen 1, 1, 2, 8 times
 against 1.2, 2.4, 4.7, 9.5 expected; deficit 6 and 7 seen 28 and 43 times against 19.0 and 38.0 (a mild excess at 6,
 about two standard deviations). The job continues toward 10^14.
+
+Update (12 December 2026, 06:18 UTC): **61,074,300,000,000 map steps (6.11·10^13), no stop**; the blocks hold
+37,254,058,832,854 cells. 272,394,132,745 wall chains, starts up to 3.73·10^13, at most 40 halvings in a chain, none
+from a power of two (0.63 expected among starts of 16 bits or more). Near misses by deficit, seen against expected:
+1: 1/0.63 (u = 3·2^40 at map step 12,047,395,136,012), 2: 1/1.3, 3: 1/2.5, 4: 2/5.0, 5: 8/10.1, 6: 28/20.1, 7: 46/40.2.
+Since 1.13·10^13 steps the only near miss of deficit 6 or less is the deficit-1 start u = 3·2^40, so the earlier
+excess at 6 has shrunk to about 1.8 standard deviations. The job continues toward 10^14; about 0.013 expected for the remaining factor of 1.6.

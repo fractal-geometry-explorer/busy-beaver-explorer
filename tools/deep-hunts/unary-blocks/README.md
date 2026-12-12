@@ -54,3 +54,9 @@ machine's target (10^14, 10^14, 2·10^14) and leaving the other two at their 7 D
 holds the three runs at the first stage (m0 1.02·10^13, m1 1.01·10^13, m2 1.31·10^13 applications): no halt, and the
 near misses still match the random model (`analyse.py summary-1e13.json`). m2's closest call is new: last block
 2^40 + 2^39 − 1 at application 4,395,849,846,891, a deficit of 2, the smallest possible without a halt.
+
+## Second stage (12 December 2026)
+
+`summary-5e13.json` holds the three runs at the 06:18 UTC checkpoint of 12 December: m0 5.01·10^13, m1 5.02·10^13,
+m2 6.21·10^13 applications. No halt; the random model expects 0.30, 0.30 and 0.88 halts among numbers of 16 bits or
+more, and the near misses still match it (`analyse.py summary-5e13.json`). No new closest call in any of the three.

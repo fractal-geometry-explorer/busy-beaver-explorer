@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-12",
+ "prs": [],
+ "kind": "progress",
+ "title": "The four block-halving maps pass 5·10^13 applications without a halt",
+ "text": "Second stage of the 100-times hunt on the four maps proved equivalent to halting in Lean: 1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB and 1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB to 5.0·10^13 applications (about 1.3·10^38 machine steps), 1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA to 6.2·10^13 (5.7·10^37 steps), and the halving map of 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC to 6.1·10^13 steps. No halt and no new closest call; near misses still match random-number models. The runs continue toward 100 times.",
+ "rests": "Lean halts_iff maps (kernel); tools/deep-hunts/unary-blocks/blk.c and tools/deep-hunts/halving-map/hvrun.c (trusted)",
+ "machines": [
+  "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB",
+  "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB",
+  "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA",
+  "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC"
+ ]
+}
