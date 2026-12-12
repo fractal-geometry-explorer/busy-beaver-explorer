@@ -84,7 +84,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>Its tape is a word of four kinds of words, <code>10</code>, <code>110</code>, <code>1000</code> and <code>11000</code>. Counting how often the head crosses each word shows a counter: each <code>110</code> is a digit of base 3 (three times as many crossings as the word on its left), each <code>10</code> or <code>1000</code> one of base 2 (half as many), and at the places where blocks of one kind meet the other the counts change by 5/2, 3/10 or 3/5. The left end grows by three cells each time the base-3 block at the left end overflows, which is why it grows at irregular times.</p>
-    <p class="asof">Status as of 16 November 2026.</p>
+    <p class="asof">Status as of 12 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -149,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>All 61 moments in the first 10<sup>11</sup> steps when the head, in state C, reaches a new cell at the left end have the shape <code>C&gt;0 0^2 1 0 (1^2 0)^m V</code>, with V made of <code>1 0</code>, <code>1^2 0</code> and <code>0^3 1</code>; each is followed within 12 steps by two more new cells. m is not monotone: it fell 14 times, the last time at step 35,830,421,385 (from 18 to 16).</p>
         <p class="where"><code>tmrun ... records</code></p>
       </div>
+      <div class="card">
+        <h3>DeepMind's stack reduction, transcribed and run</h3>
+        <p>The 42 rules of DeepMind's <code>HasStackReduction</code> proof, transcribed into <code>pages/holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/stack-reduction.js</code>, reproduce the machine's tape exactly after each of the first 500,000 rules (2,916,510 steps), and every left walk of the token loop lowers the Lean termination measure. Run alone to 10<sup>11</sup> steps (1.7&middot;10<sup>10</sup> rules) no halting rule fires, mode DL is never entered, the outer modes are entered 3,831 times, left blocks stay at most 3 and tokens at most 2; the closest approach to a halt, the token pair <code>D0, D1</code>, occurs 27 times.</p>
+        <p class="where"><code>py/check_stack_reduction.js</code>, <code>py/stack_reduction_1e11.json</code>; <a href="stack-reduction.html">the explorer</a></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -186,7 +191,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/lean/check.sh
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- 100000000000 records 100000
-python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/visits.py 230340600 249136500</code></pre>
+python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/visits.py 230340600 249136500
+node holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/check_stack_reduction.js check 500000</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

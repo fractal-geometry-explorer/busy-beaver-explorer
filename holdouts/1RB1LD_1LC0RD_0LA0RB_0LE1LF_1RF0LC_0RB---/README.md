@@ -80,6 +80,26 @@ at the junctions is not known. `bbtools.listframe` was tried as a first decider 
 head-turn frames keeps growing (115, 124, 137 cases after 10^5, 10^6, 4·10^6 steps), so the run is not a finite
 frame map at that resolution.
 
+## DeepMind's stack reduction
+
+DeepMind's `M_1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RBHHH.lean` (google-deepmind/cryptids PR 57) proves
+`HasStackReduction`: from step 51 the tape is a left stack of blocks `1^(a+1) 0` and a right stack of blocks
+`1^(d+1) 0^(g+1)` (g = 0, 1, 2), sometimes with a list of tokens (`Z` = `0`, `D a` = `1^(a+1) 0`) between them, and
+the run is a system of 42 rules in 7 modes (FB, CL, DB, DL, BR and the token modes BR·tok, DB·tok). The blocks used are
+the words `10`, `110`, `1000`, `11000` above; the token loop is the base-2/base-3 carry. It does not decide halting.
+
+- `pages/holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/stack-reduction.js` transcribes the rules (each with its Lean lemma and machine-step count).
+  `py/check_stack_reduction.js check` compares the tape after each of the first 500,000 rules (2,916,510 steps) with
+  a bare simulator, and checks that every left walk of the token loop lowers the Lean measure (zTotal, countW1,
+  chargesU). Computed.
+- `py/check_stack_reduction.js long 1e11` (output `py/stack_reduction_1e11.json`, about 15 minutes): no halting rule
+  fires; mode DL is never entered; the outer modes are entered 3,831 times among 1.7·10^10 rule uses; left blocks stay
+  ≤ 3 and tokens ≤ 2; the closest approach to a halt (tokens `D0, D1`, one 1 short) happens 27 times. Computed.
+- Halting happens only through four rules (DL with top ≥ 1; DB·tok with `D0, D(a+2)` or `D(a+4)`; BR·tok at the right
+  end with `D(a+2)`), reached through seven doors. A non-halting proof needs an invariant of the reached stacks that
+  avoids them, as for the pair-stack relatives decided in busycoq PRs 103 and 115–119.
+- Interactive explorer: `pages/holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/stack-reduction.html`.
+
 ## Open questions
 
 * Read the words as digits with the bases above and find the value they encode at each extension; check whether
@@ -93,6 +113,7 @@ frame map at that resolution.
 |---|---|
 | `lean/Machine.lean`, `lean/Blank.lean` | the machine, the halting configurations and bounded runs (generated) |
 | `py/visits.py`, `py/visits_2.3e8.txt` | crossings of every word between two steps, and their ratios |
+| `py/check_stack_reduction.js`, `py/stack_reduction_1e11.json` | checks of the transcribed stack reduction, and its counts to 10^11 steps |
 
 ## Check
 
@@ -100,9 +121,11 @@ frame map at that resolution.
 . /etc/profile.d/lean.sh && holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/lean/check.sh
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- 100000000000 records 100000
 python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/visits.py 230340600 249136500
+node holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/check_stack_reduction.js check 500000
 ```
 
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/explainer.html`](../../pages/holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/explainer.html)
 - [`pages/holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/proof-status.html`](../../pages/holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/proof-status.html)
+- [`pages/holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/stack-reduction.html`](../../pages/holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/stack-reduction.html): DeepMind's stack reduction, run in the browser

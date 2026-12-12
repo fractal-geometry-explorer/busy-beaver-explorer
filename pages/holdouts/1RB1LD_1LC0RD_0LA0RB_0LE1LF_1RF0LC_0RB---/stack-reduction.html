@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The stack reduction of 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---</title>
+<meta name="description" content="DeepMind's Lean stack reduction of the 6-state machine 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---, run in the browser: two stacks on one tape, 42 rules in 7 modes, checked against the real machine, the measure that ends the token loop, and the seven doors to a halt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --sunk:#eceef2; --line:#d9dce3; --line-strong:#b9bec9;
+  --fg:#14171d; --fg2:#4a505c; --muted:#7a808c; --accent:#2350a8; --accent-soft:#e3eaf8;
+  --ink:#1b2230; --cell0:#ffffff; --head:#d2551f;
+  --kernel:#1c7a4d; --kernel-bg:#e2f3ea; --native:#2350a8; --native-bg:#e3eaf8;
+  --computed:#9a6400; --computed-bg:#fbf0d9; --heur:#7a4fb5; --heur-bg:#efe8f8; --open:#b3363a; --open-bg:#f8e3e3;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#11141a; --surface:#181c24; --sunk:#0d1015; --line:#2a303b; --line-strong:#3c4452;
+  --fg:#e9ecf2; --fg2:#b4bac6; --muted:#858c99; --accent:#8fb0f0; --accent-soft:#1d2a44;
+  --ink:#dfe5f0; --cell0:#11141a; --head:#f08a55;
+  --kernel:#5cc893; --kernel-bg:#14301f; --native:#8fb0f0; --native-bg:#1d2a44;
+  --computed:#e7b453; --computed-bg:#33280f; --heur:#b99cf0; --heur-bg:#2a2040; --open:#f08488; --open-bg:#3a1c1e;
+  color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#11141a; --surface:#181c24; --sunk:#0d1015; --line:#2a303b; --line-strong:#3c4452;
+  --fg:#e9ecf2; --fg2:#b4bac6; --muted:#858c99; --accent:#8fb0f0; --accent-soft:#1d2a44;
+  --ink:#dfe5f0; --cell0:#11141a; --head:#f08a55;
+  --kernel:#5cc893; --kernel-bg:#14301f; --native:#8fb0f0; --native-bg:#1d2a44;
+  --computed:#e7b453; --computed-bg:#33280f; --heur:#b99cf0; --heur-bg:#2a2040; --open:#f08488; --open-bg:#3a1c1e;
+  color-scheme:dark; }
+*{box-sizing:border-box}
+
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.62 var(--body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 64px}
+.wrap{max-width:1080px;margin:0 auto}
+.col{max-width:68ch}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.45rem,3vw,1.95rem);font-weight:700;margin-bottom:.6rem}
+h3{font-size:1.12rem;font-weight:700;margin:1.4rem 0 .4rem}
+p{margin:.65rem 0}
+a{color:var(--accent);overflow-wrap:anywhere}
+code,.mono{font-family:var(--mono);font-size:.86em}
+code{background:var(--sunk);padding:.08em .32em;border-radius:4px;overflow-wrap:anywhere}
+section{padding-block:44px 8px;border-top:1px solid var(--line)}
+.eyebrow{font:600 .74rem/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.7rem;display:block}
+.lede{font-size:1.14rem;color:var(--fg2)}
+.small{font-size:.88rem;color:var(--fg2)}
+.ev{display:inline-flex;align-items:center;gap:.35em;font:600 .72rem/1 var(--body);letter-spacing:.04em;text-transform:uppercase;
+  padding:.32em .55em;border-radius:999px;white-space:nowrap;vertical-align:.12em}
+.ev.k{color:var(--kernel);background:var(--kernel-bg)} .ev.k::before{content:"\25C6"}
+.ev.c{color:var(--computed);background:var(--computed-bg)} .ev.c::before{content:"\25B2"}
+.ev.h{color:var(--heur);background:var(--heur-bg)} .ev.h::before{content:"\2248"}
+.ev.o{color:var(--open);background:var(--open-bg)} .ev.o::before{content:"?"}
+.ev.d{color:var(--native);background:var(--native-bg)} .ev.d::before{content:"\25C8"}
+header.hero{padding-block:48px 28px}
+.crumb{font-size:.88rem;color:var(--muted);overflow-wrap:anywhere;margin:0 0 18px}
+.machine-id{font-family:var(--mono);font-size:clamp(.78rem,2.2vw,1rem);color:var(--fg2);word-break:break-all;margin:.8rem 0 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:26px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.fact b{font:700 1.4rem/1.15 var(--display)}
+nav.toc{margin-top:26px;display:flex;flex-wrap:wrap;gap:6px}
+nav.toc a{font-size:.84rem;text-decoration:none;color:var(--fg2);border:1px solid var(--line);border-radius:999px;padding:.25em .7em;background:var(--surface)}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+table{border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.38rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--fg2);font-size:.82rem}
+.tablewrap{overflow-x:auto;margin:12px 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input[type=text]{font:500 .9rem var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:.45em .8em}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text]{font-family:var(--mono);width:11em;max-width:100%}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:16px}
+footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:.9rem;color:var(--fg2)}
+
+/* stack colours */
+:root{--lft:#2c6bc9;--lft-bg:#e3edfb;--tok:#8a4fc0;--tok-bg:#f0e6fa;--rgt:#1c8a5a;--rgt-bg:#e0f3ea;--zt:#7a808c}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--lft:#8fb5f2;--lft-bg:#1b2a45;--tok:#c39cf0;--tok-bg:#2b2040;--rgt:#66d19d;--rgt-bg:#123022;--zt:#9aa1ad} }
+.sw{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-.1em;margin-right:.3em;border:1.5px solid}
+.sw.l{background:var(--lft-bg);border-color:var(--lft)} .sw.u{background:var(--tok-bg);border-color:var(--tok)} .sw.r{background:var(--rgt-bg);border-color:var(--rgt)}
+
+/* the tape of chips */
+.strip{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;padding:12px 8px 8px;background:var(--sunk);border-radius:10px;min-height:60px}
+.chip{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;gap:2px}
+.chip .bits{display:flex;border:1.5px solid;border-radius:5px;overflow:hidden}
+.chip .bits i{display:block;width:11px;height:20px;border-right:1px solid rgba(127,127,127,.25)}
+.chip .bits i:last-child{border-right:0}
+.chip .bits i.one{background:var(--ink)}
+.chip .lab{font:600 .7rem/1 var(--mono);color:var(--fg2);white-space:nowrap}
+.chip.l .bits{border-color:var(--lft);background:var(--lft-bg)} .chip.l .lab{color:var(--lft)}
+.chip.u .bits{border-color:var(--tok);background:var(--tok-bg)} .chip.u .lab{color:var(--tok)}
+.chip.r .bits{border-color:var(--rgt);background:var(--rgt-bg)} .chip.r .lab{color:var(--rgt)}
+.chip.z .bits{border-style:dashed}
+.chip.hd .bits{border-color:var(--head);border-width:2.5px;background:var(--surface)}
+.chip.hd .lab{color:var(--head);font-size:.78rem}
+.chip.pad .bits{border-color:var(--line-strong);border-style:dotted;background:var(--surface)}
+.chip.new .bits{box-shadow:0 0 0 2px var(--head)}
+.chip .bits i.trunc{width:auto;padding:0 4px;font:600 .66rem/20px var(--mono);color:var(--fg2);background:transparent}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.status div{background:var(--sunk);border-radius:8px;padding:8px 10px}
+.status span{display:block;font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.status b{font:600 1rem var(--mono);overflow-wrap:anywhere}
+.rulebox{border-left:4px solid var(--accent);padding:8px 12px;background:var(--accent-soft);border-radius:0 8px 8px 0;margin:10px 0;font-size:.93rem}
+.rulebox.halt{border-left-color:var(--open);background:var(--open-bg)}
+.rulebox .lean{font-family:var(--mono);font-size:.8rem;color:var(--fg2)}
+.check{font-weight:600}
+.check.ok{color:var(--kernel)} .check.bad{color:var(--open)} .check.off{color:var(--muted)}
+.lists{font-family:var(--mono);font-size:.8rem;display:grid;gap:4px;margin-top:10px}
+.lists div{overflow-wrap:anywhere;max-height:4.8em;overflow:auto}
+.lists b{display:inline-block;min-width:2.2em}
+.lists .l{color:var(--lft)} .lists .u{color:var(--tok)} .lists .r{color:var(--rgt)}
+
+/* mode graph */
+.mg{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.mg svg{max-width:760px;margin:0 auto}
+.mg svg{width:100%;height:auto;display:block}
+.mg svg .node rect{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5}
+.mg svg .node text{font:700 15px var(--mono);fill:var(--fg);text-anchor:middle;dominant-baseline:central}
+.mg svg .node .sub{font:500 9.5px var(--body);fill:var(--muted)}
+.mg svg .node.tok rect{fill:var(--tok-bg);stroke:var(--tok)}
+.mg svg .node.halt rect{fill:var(--open-bg);stroke:var(--open)} .mg svg .node.halt text{fill:var(--open)}
+.mg svg .node.on rect{fill:var(--head);stroke:var(--head)} .mg svg .node.on text{fill:var(--surface)}
+.mg svg .node.never rect{stroke-dasharray:4 3}
+.mg svg .edge path{fill:none;stroke:var(--line-strong);stroke-width:1.5}
+.mg svg .edge text{font:600 9.5px var(--mono);fill:var(--fg2);text-anchor:middle}
+.mg svg .edge.never path{stroke-dasharray:3 4;opacity:.55} .mg svg .edge.never text{opacity:.55}
+.mg svg .edge.halt path{stroke:var(--open)} .mg svg .edge.halt text{fill:var(--open)}
+.mg svg .edge.last path{stroke:var(--head);stroke-width:3.2;opacity:1} .mg svg .edge.last text{fill:var(--head);opacity:1}
+.mg svg .box{fill:none;stroke:var(--tok);stroke-dasharray:6 4;stroke-width:1.3}
+.mg svg .boxlab{font:600 10px var(--body);fill:var(--tok);letter-spacing:.08em}
+table.rules td{font-size:.84rem}
+table.rules td:first-child{white-space:nowrap} table.rules td.lm{font-family:var(--mono);font-size:.74rem;color:var(--fg2)}
+table.rules td.n{text-align:right;font-family:var(--mono)}
+table.rules tr.halt td{color:var(--open)}
+table.rules tr.last td{background:var(--accent-soft)}
+table.rules tr.grp td{background:var(--sunk);font-weight:700;font-family:var(--display);font-size:.9rem}
+table.rules tr.zero td{opacity:.55}
+.meas{font-family:var(--mono);font-size:.84rem;display:grid;gap:6px}
+.meas .row{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;align-items:baseline}
+.meas .row span:last-child{overflow-wrap:anywhere}
+.meas .dec{color:var(--kernel);font-weight:700}
+.chg{display:flex;flex-wrap:wrap;gap:2px;max-height:6.5em;overflow:auto}
+.chg i{font-style:normal;padding:0 3px;border-radius:3px;background:var(--sunk);font-size:.76rem}
+.chg i.diff{background:var(--head);color:var(--surface)}
+.doors td:nth-child(2),.doors td:nth-child(3){font-family:var(--mono);font-size:.8rem}
+.wordtab td:first-child{font-family:var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.86rem;color:var(--fg2);margin-top:8px}
+.bar{height:10px;border-radius:3px;background:var(--accent);display:inline-block;vertical-align:middle;min-width:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / <a href="explainer.html">1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---</a> / the stack reduction</p>
+  <span class="eyebrow">A 6-state Busy Beaver holdout · 12 December 2026</span>
+  <h1>DeepMind's stack reduction, running in your browser</h1>
+  <p class="machine-id">1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---</p>
+  <div class="col"><p class="lede">DeepMind proved in Lean that this machine's tape can always be read as two stacks of small numbers, and that the machine's whole run is a game of 42 rewriting rules on those stacks. This page runs those rules, draws the stacks, and checks every rule against the real machine as it goes. The reduction does not decide whether the machine halts. It shows exactly where a halt would have to come from.</p></div>
+  <div class="facts">
+    <div class="fact"><span class="ev d">Lean, DeepMind</span><b>42 rules</b><span class="small">7 modes, each rule a fixed number of machine steps (1 to 32). Proved in their file, compiled here on 3 December.</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>Exact match</b><span class="small">Our transcription of the rules reproduces the real tape after every rule (checked to 2.9 million steps, and live on this page).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>99.99998%</b><span class="small">of the 1.7&middot;10<sup>10</sup> rule uses in 10<sup>11</sup> steps are inside the inner "token loop"; the outer modes are entered only 3,831 times.</span></div>
+    <div class="fact"><span class="ev o">Open</span><b>Halting</b><span class="small">Four of the 42 rules halt. None fired in 10<sup>11</sup> steps, but nothing yet proves they never will.</span></div>
+  </div>
+  <nav class="toc" aria-label="Sections"><a href="#stacks">Two stacks on one tape</a><a href="#run">Run the rules</a><a href="#modes">Seven modes, 42 rules</a><a href="#loop">The token loop always ends</a><a href="#halt">Where a halt would come from</a><a href="#meaning">What it means</a><a href="#source">Sources and checks</a></nav>
+</header>
+
+<section id="stacks">
+  <span class="eyebrow">The encoding</span>
+  <h2>Two stacks on one tape</h2>
+  <div class="col">
+  <p>Look at the tape from the head outwards. On the left, DeepMind cut the tape into blocks <code>1<sup>a+1</sup> 0</code>: a run of ones closed by a single zero. Each block is one number <i>a</i>, and the blocks form a stack <b>L</b> whose top is the block next to the head. On the right the blocks are <code>1<sup>d+1</sup> 0<sup>g+1</sup></code>, a run of ones followed by one, two or three zeros; each is a pair (<i>d</i>, <i>g</i>), and they form the stack <b>R</b>. Blank tape is simply the bottom of a stack.</p>
+  <p>In the run from blank tape only a handful of block shapes ever occur, and they are the words our own analysis had found by counting head crossings (<a href="explainer.html#radix">the explainer</a>): <code>10</code>, <code>110</code>, <code>1000</code>, <code>11000</code>.</p>
+  </div>
+  <div class="tablewrap"><table class="wordtab">
+    <tr><th>word</th><th>stack</th><th>entry</th><th>role in the earlier reading</th></tr>
+    <tr><td>10</td><td><span class="sw l"></span>L or <span class="sw r"></span>R</td><td>a = 0, or (0, 0)</td><td>a binary word</td></tr>
+    <tr><td>110</td><td><span class="sw l"></span>L or <span class="sw r"></span>R</td><td>a = 1, or (1, 0)</td><td>the base-3 digit word</td></tr>
+    <tr><td>100</td><td><span class="sw r"></span>R</td><td>(0, 1)</td><td>appears only for a moment, inside a rule</td></tr>
+    <tr><td>1000</td><td><span class="sw r"></span>R</td><td>(0, 2)</td><td>a binary word</td></tr>
+    <tr><td>11000</td><td><span class="sw r"></span>R</td><td>(1, 2)</td><td>a binary word</td></tr>
+  </table></div>
+  <div class="col">
+  <p>Between the two stacks there is sometimes a third list, <b>U</b>, of <i>tokens</i>: a token <code>Z</code> is a lone <code>0</code> cell and a token <code>D a</code> is a block <code>1<sup>a+1</sup> 0</code>. The tokens sit on top of L. They are the work area of the inner loop described below; when U holds no Z, its tokens are ordinary L blocks again and the loop has finished.</p>
+  <p class="legend"><span><span class="sw l"></span>left stack L</span><span><span class="sw u"></span>tokens U (dashed: Z)</span><span><span class="sw r"></span>right stack R</span><span><b style="color:var(--head)">orange</b>: the head, with its state and the bit under it</span></p>
+  </div>
+</section>
+
+<section id="run">
+  <span class="eyebrow">Interactive</span>
+  <h2>Run the rules</h2>
+  <div class="col"><p>The run starts where DeepMind's proof picks it up: 51 steps after a blank tape, in mode <code>DB</code> with L empty and R = <code>10 110 10 10 10</code>. Each press of <b>Rule</b> applies one of the 42 rules. Alongside, the real machine is run for the same number of steps, and the page compares its tape with the tape the stacks stand for.</p></div>
+  <div class="panel">
+    <div class="controls">
+      <button id="bStep" class="primary">Rule</button>
+      <button id="bBack">Back</button>
+      <button id="bPlay">Play</button>
+      <select id="sSpeed" aria-label="Speed">
+        <option value="1">1 rule per frame</option>
+        <option value="20" selected>20 rules per frame</option>
+        <option value="1000">1,000 rules per frame</option>
+        <option value="100000">100,000 rules per frame</option>
+      </select>
+      <button id="bOuter">To the next outer mode</button>
+      <button id="bReset">Reset</button>
+    </div>
+    <div class="controls" style="margin-top:8px">
+      <label for="iGo" class="small">Go to step</label><input id="iGo" type="text" value="1000000" inputmode="numeric">
+      <button id="bGo">Go</button>
+      <span class="small" id="goMsg"></span>
+    </div>
+    <div class="status">
+      <div><span>machine step</span><b id="oT">51</b></div>
+      <div><span>rule uses</span><b id="oN">0</b></div>
+      <div><span>mode</span><b id="oM">DB</b></div>
+      <div><span>stack sizes L / U / R</span><b id="oSz"></b></div>
+      <div><span>check against the machine</span><b id="oChk" class="check ok">same tape</b></div>
+    </div>
+    <div class="rulebox" id="oRule">No rule applied yet.</div>
+    <div class="strip" id="strip" aria-label="The tape as stack blocks"></div>
+    <div class="lists" id="lists"></div>
+    <p class="small">Chips are blocks, read outward from the head. In modes CL, DL and BR the head sits on the first cell of the neighbouring block, and the thin orange marker shows its state and the bit it reads; the label under a chip is its stack entry. The left side shows tokens U first (nearest the head), then L. A chip with an orange ring changed in the last rule. Back keeps the last 400 positions.</p>
+  </div>
+</section>
+
+<section id="modes">
+  <span class="eyebrow">The rule system</span>
+  <h2>Seven modes, 42 rules</h2>
+  <div class="col">
+  <p>A <i>mode</i> says where the head is and in which state: <code>DB</code> is state D on a blank between the stacks, <code>DL</code> is D reading the top of L, <code>CL</code> is C reading the top of L, <code>BR</code> is B reading the top of R with one 0 between it and L, <code>FB</code> is F on a blank. The two token modes <code>BR·tok</code> and <code>DB·tok</code> are B and D with the token list U between the stacks. Each rule looks at the mode and the top one to three entries, rewrites them, and moves to a new mode; the Lean file proves each rule by running the machine a fixed number of steps on the blocks.</p>
+  <p>The graph counts how often each move happens in the run on this page; dashed arrows are moves the rules allow but the run has not made. The table lists every rule with its Lean lemma.</p>
+  </div>
+  <div class="mg">
+    <div class="panel"><svg id="graph" viewBox="0 0 600 430" role="img" aria-label="Mode graph of the stack reduction"></svg></div>
+    <div class="panel tablewrap" style="max-height:560px;overflow:auto"><table class="rules" id="rules"></table></div>
+  </div>
+</section>
+
+<section id="loop">
+  <span class="eyebrow">The heart of the proof</span>
+  <h2>The token loop always ends</h2>
+  <div class="col">
+  <p>Almost all the work happens in the two token modes. In <code>BR·tok</code> the head walks right through R. Each <code>1</code> it eats from a long block becomes a token <code>Z</code>, and each <code>10</code> it passes becomes a token <code>D0</code>; the tokens pile up on its left. When it meets a block with two or three zeros, or the end of the tape, it turns into <code>DB·tok</code> and walks back left, turning pairs of tokens into new R blocks (<code>D0 D0</code> becomes <code>1000</code>, <code>D0 Z</code> becomes <code>10</code> and lengthens the next block). A <code>Z</code> next to a <code>D a</code> merges into <code>D(a+1)</code> and sends the head right again.</p>
+  <p>This is the base-2 / base-3 conversion of our counter reading: a carry travels into the right stack, and the right stack is rewritten as it goes. Proving that each such conversion finishes is the hardest part of the Lean file. It uses a measure: <b>zTotal</b> (Z tokens plus the "spare" ones and the <code>100</code> blocks in R), then <b>countW1</b> (the number of <code>100</code> blocks in R), then a list of <b>charges</b>, one per Z token or spare one, ordered by "decrease an entry, keep everything before it". Every left walk of <code>DB·tok</code> ends with a smaller measure than it started with, and this order has no infinite descending chains, so the loop cannot run forever. It ends in an outer mode, or in a halt.</p>
+  </div>
+  <div class="panel">
+    <div class="meas" id="meas"></div>
+    <p class="small">The panel shows the measure when the current (or last) left walk began, and when it handed control back to <code>BR·tok</code>; the first entry that differs is marked. The counter checks the Lean claim on every left walk of the run on this page.</p>
+  </div>
+</section>
+
+<section id="halt">
+  <span class="eyebrow">The question that is left</span>
+  <h2>Where a halt would have to come from</h2>
+  <div class="col">
+  <p>The machine halts only in state F reading a 1. In the stack system that happens through four rules: one in mode DL (the top of L has a 1 to spare) and three in the token loop. Mode DL can be entered from DB and BR, so there are seven doors in all. Each needs a block or token with more ones than usual, met by state D or B at the wrong moment. A near miss is a visit to the same door with one 1 fewer:</p>
+  </div>
+  <div class="tablewrap"><table class="doors">
+    <tr><th>mode</th><th>halts when</th><th>closest safe case</th><th>near misses on this page</th><th>near misses to 10<sup>11</sup> steps</th></tr>
+    <tr><td>DL</td><td>top of L ≥ 1</td><td>top of L = 0</td><td id="d0"></td><td id="x0"></td></tr>
+    <tr><td>DB</td><td>L = 0, a+2, …</td><td>L = 0, 1, …</td><td id="d1"></td><td id="x1"></td></tr>
+    <tr><td>DB</td><td>top of L ≥ 4</td><td>top of L = 3</td><td id="d2"></td><td id="x2"></td></tr>
+    <tr><td>BR, R empty</td><td>top of L ≥ 2 (via DL)</td><td>top of L = 1</td><td id="d3"></td><td id="x3"></td></tr>
+    <tr><td>DB·tok</td><td>U = D0, D(a+2), …</td><td>U = D0, D1, …</td><td id="d4"></td><td id="x4"></td></tr>
+    <tr><td>DB·tok</td><td>U = D(a+4), …</td><td>U = D3, …</td><td id="d5"></td><td id="x5"></td></tr>
+    <tr><td>BR·tok, R empty</td><td>U = D(a+2), …</td><td>U = D1, …</td><td id="d6"></td><td id="x6"></td></tr>
+  </table></div>
+  <div class="col">
+  <p>So the open question is a statement about the stack system alone: <b>does a block or token bigger than the safe case ever reach one of these doors?</b> In the run on this page, the largest entry in L is <span id="mxL">3</span> and the largest token is <span id="mxU">2</span> (to 10<sup>11</sup> steps: 3 and 2). Mode DL is never entered, and the near misses are rare: the commonest, <code>D0, D1</code> in the token loop, happened 27 times in 10<sup>11</sup> steps. The rules themselves are blind to this: they allow a halt from configurations of the right shape (the Lean file gives examples), so a proof of non-halting would need an invariant of the configurations actually reached, the "closed predicate" approach that decided its pair-stack relatives (busycoq PRs 103 and 115&ndash;119).</p>
+  </div>
+</section>
+
+<section id="meaning">
+  <span class="eyebrow">Summary</span>
+  <h2>What the reduction tells us, and what it doesn't</h2>
+  <div class="col">
+  <p><b>It tells us</b> that the run, from step 51 on, never leaves a family of tapes made of the blocks above, and it names the 42 moves between them. That turns a question about a Turing machine into one about two stacks of small numbers. It also confirms our reading of the tape as a counter whose words are <code>10</code>, <code>110</code>, <code>1000</code> and <code>11000</code>: the token loop is the carry that converts between the base-2 and base-3 parts.</p>
+  <p><b>It does not tell us</b> whether the machine halts. The stack system can reach a halting rule from some configurations, and nothing yet rules out that the run reaches one. DeepMind's file says so too: it proves <code>HasStackReduction</code>, not non-halting.</p>
+  <p><b>What would settle it.</b> A set of stack configurations that contains the start, is closed under the 42 rules, and avoids the seven doors. The run on this page suggests the shape (L entries at most 3, tokens at most 2, the near-miss <code>D0, D1</code> rare); whether a regular description closes is the open step. Our <a href="explainer.html">explainer</a> lists the rest of what is known about the machine.</p>
+  </div>
+</section>
+
+<section id="source">
+  <span class="eyebrow">Check it</span>
+  <h2>Sources and checks</h2>
+  <div class="col">
+  <ul>
+    <li>The rules are transcribed from DeepMind's <a href="https://github.com/google-deepmind/cryptids/blob/477ddee/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RBHHH.lean"><code>M_1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RBHHH.lean</code></a> (google-deepmind/cryptids pull request 57, Tom Zahavy; 1,669 lines). The stack modes are its <code>cfg_FB_n_n</code> … <code>cfg_BR_0_n</code>, the token modes its <code>cfg_BR0_tok</code> and <code>cfg_DB_tok</code>, and each rule cites the lemma that proves it.</li>
+    <li>The rule engine is <a href="stack-reduction.js"><code>stack-reduction.js</code></a>, next to this page. <code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/check_stack_reduction.js</code> runs it under Node against a bare simulator of the machine and compares the tapes after every rule (to 2.9 million steps), checks that every left walk of the token loop lowers the measure, and runs the rules alone to 10<sup>11</sup> steps for the counts on this page. <span class="ev c">Computed</span></li>
+    <li>The check against the machine on this page runs the bare machine alongside the rules and compares the full tape at the end of every animation frame.</li>
+  </ul>
+  </div>
+</section>
+
+<footer class="foot">
+  <p>Written by hand; the rule engine is <code>stack-reduction.js</code>. Back to <a href="explainer.html">the machine's explainer</a> · <a href="proof-status.html">proof status</a>.</p>
+  <p>Source: <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer">github.com/fractal-geometry-explorer/busy-beaver-explorer</a></p>
+</footer>
+</div>
+<script src="stack-reduction.js"></script>
+<script>
+"use strict";
+(function () {
+  const SR = window.SR, Z = SR.Z, RULES = SR.RULES;
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => n.toLocaleString("en-US");
+  // Counts from the 10^11-step run of check_stack_reduction.js (filled in below; see the Sources section).
+  const LONG = {"T": 100000000000, "t": 100000000002, "rules": 17105265853, "outerModeVisits": 3831, "maxL": 3, "maxU": 2, "near": {"DB_0s_1": 0, "DB_3_3": 0, "BR_es_1": 0, "DL": 0, "Dt_01": 27, "Dt_3": 0, "Bt_e1": 0}};
+  const TARGET = { FB: "BR", CL_e: "CL", CL_0: "BRt", CL_s: "BR", DB_e: "FB", DB_0b: "CL", DB_00: "DB", DB_0s: "DL",
+    DB_1: "CL", DB_2: "DB", DB_3: "DL", DL_e: "FB", DL_0: "FB", DL_H: "HALT", BR_ee: "CL", BR_e0: "DB", BR_es: "DL",
+    BR_10: "FB", BR_100: "DB", BR_1000: "DB", BR_1s: "BRt", Bt_eat: "BRt", Bt_10: "BRt", Bt_100: "DBt", Bt_1000: "DBt",
+    Bt_eZ: "DBt", Bt_e0: "DBt", Bt_e1: "DBt", Bt_H: "HALT", Dt_Zx: "FB", Dt_ZZ: "BRt", Dt_ZD: "BRt", Dt_0Z: "DBt",
+    Dt_00: "DBt", Dt_01x: "FB", Dt_01Z: "BRt", Dt_01D: "BRt", Dt_0H: "HALT", Dt_1: "BRt", Dt_2: "DBt", Dt_3: "BRt", Dt_H: "HALT" };
+  const WHAT = {
+    FB: "move right onto R", CL_e: "start a new L block 10, lengthen the top of R", CL_0: "pop the 10, start the token loop with U = Z",
+    CL_s: "take one 1 off the top of L", DB_e: "push 10 onto L", DB_0b: "R gets 100", DB_00: "pop two 10s; R gets 1000",
+    DB_0s: "pop 10 and one 1 of the next; R gets 1000", DB_1: "pop 110, lengthen the next L block; R gets 110",
+    DB_2: "pop 1110; R gets 10 10", DB_3: "take three 1s off the top of L; R gets 10 10", DL_e: "push 10 onto L", DL_0: "pop 10, lengthen the top of R",
+    DL_H: "halts in 1 step", BR_ee: "L gets 10, R gets 110", BR_e0: "pop 10; R gets 10 10", BR_es: "take one 1; R gets 10 10",
+    BR_10: "move the 10 from R to L", BR_100: "pop 100, lengthen the next R block, put 10 in front", BR_1000: "pop 1000; R gets 10 10",
+    BR_1s: "eat one 1, start the token loop with U = Z", Bt_eat: "eat one 1; U gets Z", Bt_10: "move the 10 into U as D0",
+    Bt_100: "pop 100, lengthen the next R block, put 10 in front; turn left", Bt_1000: "pop 1000; R gets 10 10; turn left",
+    Bt_eZ: "R gets 10 10; turn left", Bt_e0: "pop D0; R gets 10 10; turn left", Bt_e1: "pop D1; R gets 10 110 10; turn left",
+    Bt_H: "halts", Dt_Zx: "lengthen the top of L; leave the loop", Dt_ZZ: "Z Z becomes D0; turn right",
+    Dt_ZD: "Z, D a becomes D(a+1); turn right", Dt_0Z: "R gets 10, the next R block grows", Dt_00: "D0 D0 becomes 1000 on R",
+    Dt_01x: "R gets 10 10; leave the loop", Dt_01Z: "R gets 10 10; Z becomes D0; turn right",
+    Dt_01D: "R gets 10 10; D a becomes D(a+1); turn right", Dt_0H: "halts", Dt_1: "D1 becomes D0, Z; turn right",
+    Dt_2: "R gets 10 10", Dt_3: "D3 becomes D0, D0, Z; turn right", Dt_H: "halts" };
+  const MODE_NAME = { FB: "FB", CL: "CL", DB: "DB", DL: "DL", BR: "BR", BRt: "BR·tok", DBt: "DB·tok", HALT: "HALT" };
+  const RAWCAP = 1 << 15;
+
+  // ---------- state ----------
+  let c, raw, nRules, counts, edgeCounts, hist, lastId, lastPrev, prevSnap, chk, playing = false;
+  let mStart = null, mEnd = null, mDec = 0, mBad = 0, maxL = 0, maxU = 0;
+  let near = {};
+  function reset() {
+    c = SR.start(); raw = new FastRaw(); for (let i = 0; i < 51; i++) raw.step();
+    nRules = 0; counts = {}; edgeCounts = {}; hist = []; lastId = null; lastPrev = null; prevSnap = null;
+    chk = "ok"; mStart = null; mEnd = null; mDec = 0; mBad = 0; maxL = 0; maxU = 0; near = { d0: 0, d1: 0, d2: 0, d3: 0, d4: 0, d5: 0, d6: 0 };
+    check(); render();
+  }
+  // bare machine on a typed array, for speed
+  function FastRaw() { this.tp = new Uint8Array(RAWCAP); this.h = RAWCAP >> 1; this.q = 0; this.t = 0; this.lo = this.h; this.hi = this.h; }
+  //            A0       A1      B0      B1      C0      C1      D0      D1      E0      E1      F0
+  const TW = [1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0], TD = [1, -1, -1, 1, -1, 1, -1, -1, 1, -1, 1], TQ = [1, 3, 2, 3, 0, 1, 4, 5, 5, 2, 1];
+  FastRaw.prototype.step = function () {
+    const k = this.q * 2 + this.tp[this.h];
+    if (k === 11) return false;
+    this.tp[this.h] = TW[k]; this.h += TD[k]; this.q = TQ[k]; this.t++;
+    if (this.h < this.lo) this.lo = this.h; else if (this.h > this.hi) this.hi = this.h;
+    return true;
+  };
+  FastRaw.prototype.view = function () {
+    const l = [], r = [];
+    for (let i = this.h - 1; i >= this.lo; i--) l.push(this.tp[i]);
+    for (let i = this.h + 1; i <= this.hi; i++) r.push(this.tp[i]);
+    const trim = (x) => { let n = x.length; while (n && !x[n - 1]) n--; return x.slice(0, n); };
+    return { q: "ABCDEF"[this.q], h: this.tp[this.h], l: trim(l), r: trim(r) };
+  };
+  function check() {
+    if (chk === "bad") return;
+    if (raw.h <= 2 || raw.h >= RAWCAP - 3) { chk = "off"; return; }
+    chk = c.m === "HALT" ? "ok" : (SR.sameRaw(raw.view(), SR.rawOf(c)) ? "ok" : "bad");
+  }
+  function nearKey(m) {
+    const L = c.L, U = c.U, R = c.R, tl = L[L.length - 1], tu = U[U.length - 1];
+    if (m === "DL") return "d0";
+    if (m === "DB" && L.length >= 2 && tl === 0 && L[L.length - 2] === 1) return "d1";
+    if (m === "DB" && tl === 3) return "d2";
+    if (m === "BR" && !R.length && tl === 1) return "d3";
+    if (m === "DBt" && tu === 0 && U[U.length - 2] === 1) return "d4";
+    if (m === "DBt" && tu === 3) return "d5";
+    if (m === "BRt" && !R.length && tu === 1) return "d6";
+    return null;
+  }
+  function one(keepHist) {
+    if (c.m === "HALT") return false;
+    if (keepHist) { hist.push({ c: SR.clone(c), raw: rawSnap() }); if (hist.length > 400) hist.shift(); }
+    const prev = c.m, nk = nearKey(prev);
+    if (nk) near[nk]++;
+    const id = SR.step(c);
+    const n = RULES[id][2];
+    c.t += n; nRules++; counts[id] = (counts[id] || 0) + 1;
+    const ek = prev + ">" + c.m; edgeCounts[ek] = (edgeCounts[ek] || 0) + 1;
+    for (let k = 0; k < n; k++) raw.step();
+    lastId = id; lastPrev = prev;
+    if (prev === "BRt" && c.m === "DBt") { mStart = SR.measure(c); mEnd = null; }
+    else if (prev === "DBt" && c.m === "BRt" && mStart) { mEnd = SR.measure(c); if (SR.measureLt(mEnd, mStart)) mDec++; else mBad++; }
+    if (c.L.length && c.L[c.L.length - 1] > maxL) maxL = c.L[c.L.length - 1];
+    if (c.U.length && c.U[c.U.length - 1] > maxU) maxU = c.U[c.U.length - 1];
+    if ((prev === "BRt" || prev === "DBt") && (c.m === "BR" || c.m === "DB")) for (const x of c.L) if (x > maxL) maxL = x;
+    if (keepHist) { const h = hist[hist.length - 1]; h.id = id; h.ek = ek; }
+    return true;
+  }
+  function rawSnap() { return { tp: raw.tp.slice(raw.lo, raw.hi + 1), lo: raw.lo, hi: raw.hi, h: raw.h, q: raw.q, t: raw.t }; }
+  function rawRestore(s) { raw.tp.fill(0); raw.tp.set(s.tp, s.lo); raw.lo = s.lo; raw.hi = s.hi; raw.h = s.h; raw.q = s.q; raw.t = s.t; }
+
+  // ---------- drawing the strip ----------
+  function bitsHTML(bits, maxShow) {
+    if (bits.length <= maxShow) return bits.map((b) => '<i class="' + (b ? "one" : "") + '"></i>').join("");
+    // compress a long run of ones
+    let ones = 0; while (ones < bits.length && bits[ones] === 1) ones++;
+    return '<i class="one"></i><i class="trunc">1^' + ones + '</i>' + bits.slice(ones).map((b) => '<i class="' + (b ? "one" : "") + '"></i>').join("");
+  }
+  function chip(cls, bits, lab, isNew) {
+    return '<div class="chip ' + cls + (isNew ? " new" : "") + '"><div class="bits">' + bitsHTML(bits, 9) + '</div><span class="lab">' + lab + "</span></div>";
+  }
+  const lBits = (a) => { const b = []; for (let i = 0; i <= a; i++) b.push(1); b.push(0); return b; };
+  const rBits = (d, g) => { const b = []; for (let i = 0; i <= d; i++) b.push(1); for (let i = 0; i <= g; i++) b.push(0); return b; };
+  const rLab = (d, g) => (d === 0 && g === 0 ? "(0,0)" : "(" + d + "," + g + ")");
+  function renderStrip() {
+    const old = prevSnap; prevSnap = SR.clone(c);
+    const L = c.L, U = c.U, R = c.R, parts = [];
+    // left side, far to near: L bottom..top then U bottom..top
+    const lmax = 60, umax = 160, rmax = 90;
+    const Ls = Math.max(0, L.length - lmax);
+    if (Ls > 0) parts.push('<span class="small">… ' + Ls + " more</span>");
+    const changedL = (i) => !old || i >= old.L.length || old.L[i] !== L[i];
+    for (let i = Ls; i < L.length; i++) parts.push(chip("l", lBits(L[i]), "" + L[i], changedL(i)));
+    const Us = Math.max(0, U.length - umax);
+    if (Us > 0) parts.push('<span class="small">… ' + Us + " more</span>");
+    for (let i = Us; i < U.length; i++) {
+      const t = U[i], nw = !old || old.U[i] !== t;
+      parts.push(t === Z ? chip("u z", [0], "Z", nw) : chip("u", lBits(t), "D" + t, nw));
+    }
+    // head
+    const rv = SR.rawOf(c.m === "HALT" ? { m: "DB", L: c.L, R: c.R, U: c.U } : c);
+    let headTxt = c.m === "HALT" ? "halt" : rv.q + "&gt;" + rv.h;
+    let bitsH;
+    if (c.m === "BR" || c.m === "BRt") bitsH = [0];   // the 0 between L and R, head is on R's first cell (drawn in R)
+    else bitsH = [];
+    if (bitsH.length) parts.push(chip("pad", bitsH, "0", false));
+    if (c.m === "DB" || c.m === "DBt" || c.m === "FB") parts.push(chip("hd", [0], headTxt, false));
+    else parts.push('<div class="chip hd"><div class="bits"><i style="width:4px"></i></div><span class="lab">' + headTxt + "</span></div>");
+    for (let i = R.length - 1, k = 0; i >= 0 && k < rmax; i--, k++) {
+      const [d, g] = R[i];
+      const nw = !old || i >= old.R.length || old.R[i][0] !== d || old.R[i][1] !== g;
+      parts.push(chip("r", rBits(d, g), rLab(d, g), nw));
+    }
+    if (R.length > rmax) parts.push('<span class="small">… ' + (R.length - rmax) + " more</span>");
+    const strip = $("strip");
+    strip.innerHTML = parts.join("");
+    // keep the head in view
+    const hd = strip.querySelector(".chip.hd");
+    if (hd) strip.scrollLeft = hd.offsetLeft - strip.clientWidth / 2;
+    const listL = L.slice().reverse().join(" "), listU = U.slice().reverse().map((t) => (t === Z ? "Z" : "D" + t)).join(" ");
+    const listR = R.slice().reverse().map(([d, g]) => rLab(d, g)).join(" ");
+    const cut = (s) => (s.length > 900 ? s.slice(0, 900) + " …" : s);
+    $("lists").innerHTML = '<div class="u"><b>U</b> ' + (cut(listU) || "(empty)") + '</div><div class="l"><b>L</b> ' + (cut(listL) || "(empty)") +
+      '</div><div class="r"><b>R</b> ' + (cut(listR) || "(empty)") + "</div><div class=\"small\">Each list is written top first (nearest the head first).</div>";
+  }
+
+  // ---------- mode graph ----------
+  const POS = { FB: [80, 70], BR: [250, 70], CL: [80, 230], DB: [250, 230], DL: [165, 370], BRt: [470, 110], DBt: [470, 280], HALT: [470, 395] };
+  const EDGES = [
+    ["FB", "BR"], ["BR", "FB"], ["BR", "DB"], ["BR", "DL"], ["BR", "CL"], ["BR", "BRt"],
+    ["CL", "CL"], ["CL", "BR"], ["CL", "BRt"], ["DB", "FB"], ["DB", "CL"], ["DB", "DB"], ["DB", "DL"],
+    ["DL", "FB"], ["DL", "HALT"], ["BRt", "BRt"], ["BRt", "DBt"], ["BRt", "HALT"], ["DBt", "DBt"], ["DBt", "BRt"],
+    ["DBt", "FB"], ["DBt", "BR"], ["DBt", "DB"], ["DBt", "HALT"]];
+  function edgePath(a, b) {
+    const [x1, y1] = POS[a], [x2, y2] = POS[b];
+    if (a === b) { // self loop above or to the side
+      const side = a === "BRt" || a === "DBt" ? 1 : (a === "CL" ? -1 : 0);
+      if (side) return { d: `M${x1 + side * 40},${y1 - 10} C${x1 + side * 80},${y1 - 34} ${x1 + side * 80},${y1 + 34} ${x1 + side * 42},${y1 + 10}`, lx: x1 + side * 90, ly: y1 + 4 };
+      return { d: `M${x1 - 12},${y1 + 20} C${x1 - 40},${y1 + 70} ${x1 + 40},${y1 + 70} ${x1 + 12},${y1 + 20}`, lx: x1, ly: y1 + 72 };
+    }
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len;
+    const bend = 22, mx = (x1 + x2) / 2 + nx * bend, my = (y1 + y2) / 2 + ny * bend;
+    // shorten the ends to the box edge
+    const cut = (x, y, tx, ty) => { const ex = tx - x, ey = ty - y, l = Math.hypot(ex, ey); const s = Math.min(36 / Math.abs(ex / l || 1e-9), 22 / Math.abs(ey / l || 1e-9)); return [x + ex / l * s, y + ey / l * s]; };
+    const [sx, sy] = cut(x1, y1, mx, my), [tx, ty] = cut(x2, y2, mx, my);
+    return { d: `M${sx},${sy} Q${mx},${my} ${tx},${ty}`, lx: (sx + 2 * mx + tx) / 4, ly: (sy + 2 * my + ty) / 4 + 3 };
+  }
+  function buildGraph() {
+    const g = $("graph");
+    let s = '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>';
+    s += '<rect class="box" x="400" y="40" width="190" height="300" rx="14"/><text class="boxlab" x="405" y="58">TOKEN LOOP</text>';
+    EDGES.forEach(([a, b], i) => {
+      const p = edgePath(a, b);
+      s += `<g class="edge${b === "HALT" ? " halt" : ""}" id="e${i}"><path d="${p.d}" marker-end="url(#ar)"/><text x="${p.lx}" y="${p.ly}"></text></g>`;
+    });
+    for (const [m, [x, y]] of Object.entries(POS)) {
+      const cls = m === "BRt" || m === "DBt" ? " tok" : m === "HALT" ? " halt" : "";
+      const sub = { FB: "F on 0", BR: "B on R", CL: "C on L", DB: "D on 0", DL: "D on L", BRt: "B, tokens", DBt: "D, tokens", HALT: "F reads 1" }[m];
+      s += `<g class="node${cls}" id="n${m}"><rect x="${x - 40}" y="${y - 22}" width="80" height="44" rx="9"/><text x="${x}" y="${y - 4}">${MODE_NAME[m]}</text><text class="sub" x="${x}" y="${y + 12}">${sub}</text></g>`;
+    }
+    g.innerHTML = s;
+  }
+  function renderGraph() {
+    EDGES.forEach(([a, b], i) => {
+      const el = $("e" + i), n = edgeCounts[a + ">" + b] || 0;
+      el.querySelector("text").textContent = n ? shortN(n) : "";
+      el.classList.toggle("never", !n);
+      el.classList.toggle("last", lastPrev === a && c.m === b);
+    });
+    for (const m of Object.keys(POS)) {
+      const el = $("n" + m);
+      el.classList.toggle("on", c.m === m);
+      el.classList.toggle("never", m === "HALT" ? c.m !== "HALT" : (m !== c.m && !Object.keys(edgeCounts).some((k) => k.endsWith(">" + m)) && m !== "DB"));
+    }
+  }
+  const shortN = (n) => (n < 1e4 ? "" + n : n < 1e6 ? (n / 1e3).toFixed(n < 1e5 ? 1 : 0) + "k" : (n / 1e6).toFixed(n < 1e7 ? 2 : 1) + "M");
+
+  // ---------- rule table ----------
+  const GROUPS = [["FB", "FB: state F on a blank"], ["CL", "CL: state C reading the top of L"], ["DB", "DB: state D on a blank"],
+    ["DL", "DL: state D reading the top of L"], ["BR", "BR: state B reading the top of R"], ["BRt", "BR·tok: walking right through R"], ["DBt", "DB·tok: walking left through U"]];
+  function buildRules() {
+    let s = "<tr><th>case</th><th>effect</th><th>machine steps</th><th>uses</th><th>Lean lemma</th></tr>";
+    for (const [g, title] of GROUPS) {
+      s += '<tr class="grp"><td colspan="5">' + title + "</td></tr>";
+      for (const [id, r] of Object.entries(RULES)) {
+        if (r[0] !== g) continue;
+        s += `<tr id="r_${id}" class="${r[3] ? "halt" : ""}"><td>${r[1]}</td><td>${WHAT[id]}${TARGET[id] !== "HALT" ? " → " + MODE_NAME[TARGET[id]] : ""}</td><td class="n">${r[2]}</td><td class="n" id="rc_${id}">0</td><td class="lm">${r[4]}</td></tr>`;
+      }
+    }
+    $("rules").innerHTML = s;
+  }
+  function renderRules() {
+    for (const id of Object.keys(RULES)) {
+      const n = counts[id] || 0, el = $("rc_" + id);
+      const t = fmt(n); if (el.textContent !== t) el.textContent = t;
+      const row = $("r_" + id);
+      row.classList.toggle("zero", !n);
+      row.classList.toggle("last", id === lastId);
+    }
+  }
+
+  // ---------- measure panel ----------
+  function chargesHTML(a, b) {
+    let first = -1;
+    if (b) { for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { first = i; break; } }
+    const show = a.slice(0, 80).map((x, i) => '<i class="' + (i === first ? "diff" : "") + '">' + x + "</i>").join("");
+    return '<span class="chg">' + (show || "<i>(empty)</i>") + (a.length > 80 ? "<i>… " + (a.length - 80) + " more</i>" : "") + "</span>";
+  }
+  function renderMeasure() {
+    let s = "";
+    if (!mStart) s += '<div class="row"><span>left walk</span><span>none yet in this run</span></div>';
+    else {
+      s += `<div class="row"><span>walk began</span><span>zTotal ${mStart.z}, countW1 ${mStart.w}, ${mStart.ch.length} charges</span></div>`;
+      s += `<div class="row"><span>charges then</span>${chargesHTML(mStart.ch, mEnd && mEnd.ch)}</div>`;
+      if (mEnd) {
+        const why = mEnd.z < mStart.z ? "zTotal fell" : mEnd.w < mStart.w ? "countW1 fell" : "same zTotal and countW1; the charges decreased";
+        s += `<div class="row"><span>handed back</span><span>zTotal ${mEnd.z}, countW1 ${mEnd.w}, ${mEnd.ch.length} charges <span class="dec">↓ ${why}</span></span></div>`;
+        s += `<div class="row"><span>charges now</span>${chargesHTML(mEnd.ch, mStart.ch)}</div>`;
+      } else s += '<div class="row"><span>handed back</span><span>walk in progress (or it left the loop)</span></div>';
+    }
+    s += `<div class="row"><span>checked</span><span>${fmt(mDec)} left walks, each with a smaller measure${mBad ? ", <b style=\"color:var(--open)\">" + mBad + " not</b>" : ""}</span></div>`;
+    $("meas").innerHTML = s;
+  }
+
+  // ---------- doors ----------
+  function renderDoors() {
+    for (let i = 0; i < 7; i++) $("d" + i).textContent = fmt(near["d" + i]);
+    $("mxL").textContent = maxL; $("mxU").textContent = maxU;
+  }
+
+  // ---------- main render ----------
+  function render() {
+    $("oT").textContent = fmt(c.t); $("oN").textContent = fmt(nRules); $("oM").textContent = MODE_NAME[c.m];
+    $("oSz").textContent = c.L.length + " / " + c.U.length + " / " + c.R.length;
+    const ck = $("oChk");
+    ck.className = "check " + chk;
+    ck.textContent = chk === "ok" ? "same tape ✓" : chk === "bad" ? "MISMATCH" : "off (tape too wide)";
+    const rb = $("oRule");
+    if (lastId) {
+      const r = RULES[lastId];
+      rb.className = "rulebox" + (r[3] ? " halt" : "");
+      rb.innerHTML = `<b>${MODE_NAME[lastPrev]}, ${r[1]}</b>: ${WHAT[lastId]}. ${r[2]} machine step${r[2] > 1 ? "s" : ""}. Now in <b>${MODE_NAME[c.m]}</b>.<br><span class="lean">Lean: ${r[4]}</span>`;
+    } else { rb.className = "rulebox"; rb.innerHTML = "No rule applied yet. The start is the configuration of <code>init_reaches_stack_system</code>: 51 machine steps from blank tape."; }
+    renderStrip(); renderGraph(); renderRules(); renderMeasure(); renderDoors();
+    $("bBack").disabled = !hist.length;
+  }
+
+  // ---------- controls ----------
+  function stepN(k) { for (let i = 0; i < k; i++) if (!one(k <= 20)) break; check(); render(); }
+  $("bStep").onclick = () => { stop(); stepN(1); };
+  $("bBack").onclick = () => { stop(); const h = hist.pop(); if (!h) return; c = h.c; rawRestore(h.raw); nRules--; if (h.id) counts[h.id]--; if (h.ek) edgeCounts[h.ek]--; lastId = null; chk = "ok"; check(); render(); };
+  $("bReset").onclick = () => { stop(); reset(); };
+  $("bOuter").onclick = () => {
+    stop(); let k = 0;
+    do { if (!one(true)) break; k++; } while ((c.m === "BRt" || c.m === "DBt") && k < 5e6);
+    check(); render();
+  };
+  function frame() { if (!playing) return; stepN(+$("sSpeed").value); if (c.m === "HALT" || chk === "bad") stop(); else requestAnimationFrame(frame); }
+  function stop() { playing = false; $("bPlay").textContent = "Play"; }
+  $("bPlay").onclick = () => { if (playing) stop(); else { playing = true; $("bPlay").textContent = "Pause"; requestAnimationFrame(frame); } };
+  $("bGo").onclick = () => {
+    stop();
+    const target = Number(($("iGo").value || "").replace(/[,_\s]/g, ""));
+    if (!isFinite(target) || target < 0) { $("goMsg").textContent = "Type a step count."; return; }
+    if (target > 5e9) { $("goMsg").textContent = "Up to 5,000,000,000 here (about a minute per 10^9 steps)."; return; }
+    if (target < c.t) reset();
+    $("goMsg").textContent = "running…";
+    const chunk = () => {
+      const t0 = performance.now();
+      while (c.t < target && c.m !== "HALT" && performance.now() - t0 < 40) for (let i = 0; i < 20000 && c.t < target; i++) if (!one(false)) break;
+      check();
+      if (c.t < target && c.m !== "HALT" && chk !== "bad") { $("goMsg").textContent = "running… step " + fmt(c.t); render(); setTimeout(chunk, 0); }
+      else { hist = []; $("goMsg").textContent = "stopped at the first rule boundary at or after step " + fmt(target) + "."; render(); }
+    };
+    chunk();
+  };
+
+  // ---------- long-run numbers ----------
+  function fillLong() {
+    const keys = ["x0", "x1", "x2", "x3", "x4", "x5", "x6"], src = ["DL", "DB_0s_1", "DB_3_3", "BR_es_1", "Dt_01", "Dt_3", "Bt_e1"];
+    keys.forEach((k, i) => { const v = LONG.near[src[i]]; $(k).textContent = v === undefined ? "–" : fmt(v); });
+  }
+  buildGraph(); buildRules(); reset(); fillLong();
+})();
+</script>
+</body>
+</html>
