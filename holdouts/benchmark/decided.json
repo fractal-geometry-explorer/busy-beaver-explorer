@@ -63,7 +63,7 @@
    "stack_reduced": true,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 155 (compiled here)"
+    "busycoq PR 155 (merged)"
    ],
    "folder": "holdouts/1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
    "summary": "Moves numbers between binary counters (digits 1000/1100 counting down, 1100/1110 counting up) one unit per engine visit, in nested loops one level deeper each epoch (family X, reference). Accelerated run: no halt in 4.59e37 steps. Decided outside: busycoq PR 155 (Rocq, compiled here) proves it never halts."
@@ -81,7 +81,7 @@
    "stack_reduced": true,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 154 (compiled here)"
+    "busycoq PR 154 (merged)"
    ],
    "folder": "holdouts/1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
    "summary": "Moves numbers between binary counters (digits 1000/1100 counting down, 1100/1110 counting up) one unit per engine visit, in nested loops one level deeper each epoch (family X, twin). Accelerated run: no halt in 4.35e37 steps. Decided outside: busycoq PR 154 (Rocq, compiled here) proves it never halts."
@@ -406,7 +406,7 @@
    "stack_reduced": true,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 151 (compiled here)"
+    "busycoq PR 151 (merged)"
    ],
    "folder": "holdouts/1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC",
    "summary": "A bouncer over segments of one six-cell periodic word in its different phases (110101, 011101, 101110, 111010, ...); each sweep shifts the segment boundaries, so counts flow from segment to segment while the right end grows. Decided outside: busycoq PR 151 (Rocq, compiled here) proves it never halts."
@@ -2103,7 +2103,7 @@
    "stack_reduced": true,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 150 (compiled here)"
+    "busycoq PR 150 (merged)"
    ],
    "folder": "holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB",
    "summary": "A cascade of registers made of the word 011101: the first grows about four units for each unit the second loses, then the list shifts; no halt in 10^11 steps; the rules are not decoded. Deepest exact run so far: no halt in 4.05&middot;10^9,138 steps (region-memo accelerator, through two top-level resets). Decoded at right-end visits (4 December 2026): timers losing 2&middot;4^(k-1) words per visit"
@@ -2121,7 +2121,7 @@
    "stack_reduced": true,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 146 (compiled here)"
+    "busycoq PR 146 (merged)"
    ],
    "folder": "holdouts/1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD",
    "summary": "A base-4 countdown on a list of blocks of 101110, now an exact map on (n, word) that reproduces every tick boundary of the first 6e9 steps and runs on to 1.0·10^19 steps; proved in Lean to write the same tape as 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC until that twin halts, and unable to halt before it. Deepest run so far: no halt in 2.24&middot;10^73,459 steps. Decided outside: busycoq PR 146 ("
@@ -2139,7 +2139,7 @@
    "stack_reduced": true,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 147 (compiled here)"
+    "busycoq PR 147 (merged)"
    ],
    "folder": "holdouts/1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC",
    "summary": "A base-4 countdown on a list of blocks of 101110, proved in Lean to write the same tape as 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD until it halts; the twin's exact map reproduces every tick boundary of the first 6e9 steps. Deepest run so far: no halt in 2.24&middot;10^73,459 steps. Decided outside: busycoq PR 147 (Rocq, compiled here) proves it never halts."
@@ -2654,7 +2654,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 148 (compiled here)"
+    "busycoq PR 148 (merged)"
    ],
    "folder": "holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD",
    "summary": "A base-4 counter (digits a, b, ab, bb) between blocks of pairs ba, each block a countdown timer; digit rules proved in Lean, short-timer tapes of the same shape halt (Lean), no halt in 10^11 steps. Deepest run so far: no halt in 3.33&middot;10^27,640 steps (region-memo accelerator). Decided outside: busycoq PR 148 (Rocq, compiled here) proves it never halts."
@@ -2765,7 +2765,7 @@
    "stack_reduced": true,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 149 (compiled here)"
+    "busycoq PR 149 (merged)"
    ],
    "folder": "holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB",
    "summary": "Twin of 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (same tape step for step): a base-4 counter between blocks of pairs, every block a countdown timer. Halts only if D reads 0 0. Counter tapes with short blocks halt (Lean), so no closed defect set exists. Deepest run so far: no halt in 3.82&middot;10^27,451 steps (region-memo accelerator). Decided outside: busycoq PR 149 (Rocq, compiled here) proves"
@@ -2783,7 +2783,7 @@
    "stack_reduced": true,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 152 (compiled here)"
+    "busycoq PR 152 (merged)"
    ],
    "folder": "holdouts/1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE",
    "summary": "Family 3 (3a): 3a is 3b with two extra steps at each F0 (as long as F reads a 0 only after a 1, true in every run); right end grows ×4 per cell within bursts, left visits in bursts at irregular times. Not understood; open. Accelerated run: no halt in 3.09e10 steps. Decided outside: busycoq PR 152 (Rocq, compiled here) proves it never halts."
@@ -2801,7 +2801,7 @@
    "stack_reduced": true,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 153 (compiled here)"
+    "busycoq PR 153 (merged)"
    ],
    "folder": "holdouts/1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE",
    "summary": "Family 3 (3b): 3a is 3b with two extra steps at each F0 (as long as F reads a 0 only after a 1, true in every run); right end grows ×4 per cell within bursts, left visits in bursts at irregular times. Not understood; open. Accelerated run: no halt in 2.83e10 steps. Decided outside: busycoq PR 153 (Rocq, compiled here) proves it never halts."
