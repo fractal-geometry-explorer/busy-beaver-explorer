@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-12",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "A shift-overflow counter never halts: busycoq's maintainer proves 1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---",
+ "text": "busycoq's maintainer added <a href=\"https://github.com/ccz181078/busycoq/blob/b9846f0/verify/Long49.v\"><code>Long49.v</code></a> to the BB6 branch on 12 December 2026: a proof by a weighted suffix invariant that 1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA--- never halts. It compiles here in 13 s with Coq 8.20.1, closed under the global context, and coqchk accepts it. This repository had followed the machine's two binary counters at a hub to 5.34·10<sup>27</sup> steps without decoding the overflows.",
+ "rests": "coq",
+ "machines": [
+  "1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---"
+ ]
+}

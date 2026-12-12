@@ -33,7 +33,7 @@
   },
   "N2": {
    "halts": 0,
-   "nonhalting": 66
+   "nonhalting": 67
   },
   "N3": {
    "halts": 0,
@@ -48,7 +48,7 @@
    "nonhalting": 4
   }
  },
- "total": 151,
+ "total": 152,
  "machines": [
   {
    "machine": "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
@@ -1433,6 +1433,24 @@
    ],
    "folder": null,
    "summary": null
+  },
+  {
+   "machine": "1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---",
+   "id": 4176,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2: busycoq BB6 b9846f0 Long49.v (maintainer): weighted suffix invariant over a word decomposition (ordinary calls and insertions priced, shifted binary ends bounded)",
+   "behaviour": "Shift-overflow counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": true,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR None (merged)"
+   ],
+   "folder": "holdouts/1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---",
+   "summary": "Two binary counters at a hub (left counts down, right counts up; counting rules proved in Lean); accelerated run to 5.34·10^27 steps, no halt; overflows not decoded. Accelerated run: no halt in 1.63e10 steps. Decided outside: busycoq's maintainer proved in Rocq (BB6 b9846f0, Long49.v, weighted suffix invariant, compiled here) that it never halts."
   },
   {
    "machine": "1RB0RC_1RC---_1LD1RE_1LE0LD_1RA0LF_0RC0RB",
