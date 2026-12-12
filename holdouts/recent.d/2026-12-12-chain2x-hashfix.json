@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-12",
+ "prs": [],
+ "kind": "computation",
+ "title": "Correction: the 2.18*10^525 stall of 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC was an engine hash collision; no halt to 3.28*10^525",
+ "text": "The two-counter phase reported for 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC at 2.18*10^525 was not real. chain2x hashed ropes modulo 2^61-1 and 2^89-1, whose p-1 are smooth, so at counter-built lengths near 4.6*10^397 every pure power of the same length got the same hash, and the engine invented deep excursions. Plain simulation from the engine's exact tapes shows the right side still passive (every excursion enters in B and returns in A). With a safe-prime hash, the run goes on through a right-end visit and restructure at 3.27966*10^525 steps with no halt.",
+ "rests": "trusted computation (exact accelerated simulation, every assumed response checked; fixed engine checked against a cold reference run to 10^40 and direct simulation below 3*10^9)",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}

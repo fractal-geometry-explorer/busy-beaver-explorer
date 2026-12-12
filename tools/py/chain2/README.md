@@ -79,6 +79,21 @@ F08 does not fit; eight shift-overflow counters get new exact records (10^97 to 
   per event, a repeated fix counts as a cycle. Every answer is still a guess checked at every use. From 1.48·10^405
   the 8775 shared event times are byte-identical with and without it; all 53 events of a cold run below 3·10^9 match
   plain simulation. Build with `-DNW=40` (numbers up to about 10^770).
-* At 2.1848·10^525 on 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC the right side stops being passive (its answers depend
-  on its contents) and the engine stalls; see that machine's README. `spiral.cpp` is a two-sided nested-region
-  simulator tried there: exact, no speed-up.
+* At 2.1848·10^525 on 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC the engine stalled. This was first read as the right
+  side ceasing to be passive, but it was a hash collision (see the next section). `spiral.cpp` is a two-sided
+  nested-region simulator tried there: exact, no speed-up.
+
+## Hash fix (12 December 2026)
+
+Ropes are interned by (length, h1, h2): polynomial hashes modulo P1 and 2^89-1. P1 used to be 2^61-1. For both
+moduli p-1 is smooth, and lengths built from counters are highly composite. When both p-1 divide a length n
+(first at n ~ 4.6·10^397 on 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC), B^n = 1 for every base, so every pure
+power x^n of that length hashes the same. Then `DD`^N and `EB`^N were merged, and the engine produced phantom deep
+excursions. P1 is now the safe prime 2305843009213691579 = 2q+1 and B1 = 1000003^2, which has prime order
+q ~ 1.15·10^18. `mul1` is a plain u128 remainder. After the fix, a cold run to 10^40 finds all 694 reference
+events, and all 50 events below 3·10^9 match direct simulation.
+
+Debug options added while finding this: `--dumpdir DIR` writes the exact tape at each searched failure, and
+`--searchundo` undoes response-table entries learned during a failed search trial. The environment variables
+`CHAIN_TRACE`, `CHAIN_TRACE2`, `CHAIN_TRACE3` and `CHAIN_TRACE4` print per-block rope lengths, gallop/bisect
+failure reasons, block inputs and power-branch details.

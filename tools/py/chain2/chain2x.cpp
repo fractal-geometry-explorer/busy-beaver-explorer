@@ -48,7 +48,8 @@ typedef unsigned __int128 u128;
 #define NW 6
 #endif
 
-static long probe_depth_max = 400;   // --probedepth
+static long probe_depth_max = 400;
+static std::string dump_dir_arg; static bool search_undo_arg = false;   // --probedepth
 static void fatal(const char* m) { fprintf(stderr, "FATAL: %s\n", m); fflush(stderr); _exit(3); }
 
 // ---------------------------------------------------------------- fixed-width big unsigned
@@ -236,16 +237,13 @@ struct Trouble { std::string why; };
 struct StopEx { std::vector<u64> levels; int q; U steps; };
 
 // ---------------------------------------------------------------- modular arithmetic for the rope hashes
-static const u64 P1 = (1ULL << 61) - 1;
+// P1 is a safe prime (P1 = 2q+1, q prime) and B1 a square, so B1 has prime order q: B1^L = 1 only if q | L.
+// (With the Mersenne prime 2^61-1, whose P1-1 is smooth, every rope of a highly composite length L that is a
+// pure power hashed to 0, and x^n, y^m of equal length collided: found at 2.18e525 on 1RB1LC_1LA1RD_..., 12 Dec 2026.)
+static const u64 P1 = 2305843009213691579ULL;
 static const u128 P2 = (((u128)1) << 89) - 1;
-static const u64 B1 = 1000003, B2 = 998244353;
-static inline u64 mul1(u64 a, u64 b) {
-    u128 x = (u128)a * b;
-    u64 r = (u64)(x & P1) + (u64)(x >> 61);
-    r = (r & P1) + (r >> 61);
-    if (r >= P1) r -= P1;
-    return r;
-}
+static const u64 B1 = 1000006000009ULL /* 1000003^2 */, B2 = 998244353;
+static inline u64 mul1(u64 a, u64 b) { return (u64)(((u128)a * b) % P1); }
 static inline u64 add1(u64 a, u64 b) { u64 r = a + b; if (r >= P1) r -= P1; return r; }
 static inline u128 mul2(u128 a, u128 b) {
     u64 a0 = (u64)a, a1 = (u64)(a >> 64), b0 = (u64)b, b1 = (u64)(b >> 64);
@@ -480,7 +478,9 @@ struct Side {
     std::vector<FlatMap<SKey, SVal, HSK>> memo;
     bool guess = false;
     long mm_k = -1; int mm_q0 = -1, mm_q = -1;
-    bool hg_changed = false;   // a halt after guessed returns made us recompute some rho entries
+    bool hg_changed = false;
+    bool log_learn = false; std::vector<std::pair<size_t,int>> learned;   // --searchundo: rho entries learned by probes during one run
+    void undo_learned() { for (auto& x : learned) rho[x.first][x.second] = -1; if (!learned.empty()) clear_memo(); learned.clear(); }   // a halt after guessed returns made us recompute some rho entries
     int plain_rho(size_t k1, int q, long lim);   // last response mismatch seen (block k, entry q0, observed exit q)
     Side(Engine* e_, int od_, int w_, const std::vector<u8>& bl) : e(e_), od(od_), w(w_), blocks(bl) {
         rho.assign(bl.size(), rho_empty()); memo.resize(bl.size());
@@ -633,6 +633,7 @@ struct Engine {
     std::map<long, std::shared_ptr<Tables>> cache;
     u32 J = 0, top = 0;
     long early_streak = 0, hint_used = 0;
+    std::string dump_dir; long ndump = 0; bool search_undo = false;
     long rho_fix = 0, rho_fixes = 0, rho_guesses = 0, fix_streak = 0, rho_window = -1, rho_refreshed = 0, rho_cycles = 0,
          dummy_fix_ = 0; std::unordered_set<u64> fixes_seen; long dummy2_ = 0, mm_repeat = 0, mm_last_k = -1; int mm_last_q0 = -1, mm_last_q = -1;
     bool guess_r = false;
@@ -884,9 +885,11 @@ struct Engine {
         u32 rp = ev.rope;
         std::vector<u8> rbl; U rst; bool ok = true;
         Rs().mm_k = -1; Rs().hg_changed = false;
-        try { rst = Rs().run(rp, rbl); }
+        Rs().log_learn = search_undo; Rs().learned.clear();
+        try { rst = Rs().run(rp, rbl); Rs().learned.clear(); }
         catch (Trouble& e) {
             ok = false; fails[e.why.substr(0, 70)]++;
+            if (search_undo) Rs().undo_learned();
             bool fix_ok = fix_streak < 512;   // bounded: guesses can cycle, then use the exact search below
             if (Rs().hg_changed && fix_ok) { Rs().clear_memo(); Rs().hg_changed = false; rho_fixes++; fix_streak++; return -1; }
             Rs().hg_changed = false;
@@ -938,15 +941,17 @@ struct Engine {
         auto cb = [&]() { if (on_search) { SearchHint s = key; s.lo = lo; s.hi = hi; s.g = g; s.phase = phase; on_search(s); } };
         std::vector<u8> tmp;
         while (phase == 0 && g < hi) {
-            try { Rs().run(R().prefix(rp, g), tmp); lo = g; g.shl1(); }
-            catch (Trouble&) { hi = g - U(1); phase = 1; }
+            Rs().learned.clear();
+            try { Rs().run(R().prefix(rp, g), tmp); lo = g; g.shl1(); Rs().learned.clear(); }
+            catch (Trouble& te) { if (getenv("CHAIN_TRACE2")) fprintf(stderr, "gallop fail: %s\n", te.why.c_str()); hi = g - U(1); phase = 1; if (search_undo) Rs().undo_learned(); }
             cb();
         }
         phase = 1;
         while (lo < hi) {
             U mid = lo + hi + U(1); mid.shr1();
-            try { Rs().run(R().prefix(rp, mid), tmp); lo = mid; }
-            catch (Trouble&) { hi = mid - U(1); }
+            Rs().learned.clear();
+            try { Rs().run(R().prefix(rp, mid), tmp); lo = mid; Rs().learned.clear(); }
+            catch (Trouble& te) { if (getenv("CHAIN_TRACE2")) fprintf(stderr, "bisect fail: %s\n", te.why.c_str()); hi = mid - U(1); if (search_undo) Rs().undo_learned(); }
             cb();
         }
         U p = lo;
@@ -957,6 +962,14 @@ struct Engine {
         tape = materialise(levels, rbl);
         h = b + cr + 1; q = qq; t += lst; t += rst;
         excursions++;
+        if (!dump_dir.empty()) {   // --dumpdir: exact configuration at each searched failure (for plain-simulation studies)
+            std::string fn = dump_dir + "/dump_" + std::to_string(ndump++ % 50) + ".txt";
+            FILE* f = fopen(fn.c_str(), "w");
+            if (f) { fprintf(f, "chain2x-state 1\nt %s\nh %ld\nq %d\n", t.str().c_str(), h, q);
+                long n = 0; for (size_t i = 0; i < tape.c.size(); i++) if (tape.c[i]) n++;
+                fprintf(f, "tape %ld", n); for (size_t i = 0; i < tape.c.size(); i++) if (tape.c[i]) fprintf(f, " %ld", (long)i - tape.off);
+                fprintf(f, "\nb %ld\n", b); fclose(f); }
+        }
         std::vector<std::pair<long, int>> st0{{-1, qq}};
         if (!dlearn(10000000, true, &st0, nullptr)) return 0;
         if (p < U(64)) early_streak++; else early_streak = 0;
@@ -1099,7 +1112,7 @@ int Side::probe(size_t k, int q, int depth, const std::vector<u8>* bl) {
         if (n > 1000000) throw Trouble{"probe runaway"};
         if (i == w) {
             int r = rho[k][q];
-            if (r < 0) { r = probe(k + 1, q, depth + 1, bl); rho[k][q] = (int8_t)r; }
+            if (r < 0) { r = probe(k + 1, q, depth + 1, bl); rho[k][q] = (int8_t)r; if (log_learn) learned.push_back({k, q}); }
             q = r; i = w - 1;
         } else if (i < 0) return q;
     }
@@ -1155,7 +1168,7 @@ void Side::excursion(size_t k, u8 c, int q, u8& cout, u32& rout, U& steps) {
                     if (r < 0) r = (k > 0 && rho[k - 1][q] >= 0) ? rho[k - 1][q] : q;
                     e->rho_guesses++;
                 }
-                rho[k][q] = (int8_t)r;
+                rho[k][q] = (int8_t)r; if (log_learn) learned.push_back({k, (int)q});
             }
             q = r; i = w - 1;
         } else if (i < 0) {
@@ -1163,6 +1176,7 @@ void Side::excursion(size_t k, u8 c, int q, u8& cout, u32& rout, U& steps) {
             if (ir[q0] != q) {
                 char buf[120];
                 snprintf(buf, sizeof buf, "response R block %zu: %c->%c, assumed %d", k, 'A' + q0, 'A' + q, (int)ir[q0]);
+                if (getenv("CHAIN_TRACE2") && ir[q0] < 0) { fprintf(stderr, "dbg k=%zu rho.size=%zu row:", k, rho.size()); for (int z = 0; z < 6; z++) fprintf(stderr, " %d", (int)ir[z]); fprintf(stderr, " core:"); for (int z = 0; z < 6; z++) fprintf(stderr, " %d", (int)e->tb->core_rho[z]); fprintf(stderr, "\n"); }
                 mm_k = (long)k; mm_q0 = q0; mm_q = q;
                 throw Trouble{buf};
             }
@@ -1211,6 +1225,10 @@ void Side::process(size_t k, u8 c, u32 r, u8& cout, u32& rout, U& steps) {
                 u32 all = R2.cats(outs);
                 u32 pw = R2.pow(cyc, full);
                 u32 out = R2.cats({all, pw, tail});
+                if (getenv("CHAIN_TRACE4") && k == 3) {
+                    auto ex = [&](u32 r0) { std::string o; int lim = 24; std::function<void(u32)> f = [&](u32 x) { if (lim <= 0) return; const RNode& nd = R2.nd[x]; if (nd.kind == K_SYM) { o += (char)('A' + (int)nd.a); lim--; } else if (nd.kind == K_CAT) { f(nd.a); f(nd.b); } else if (nd.kind == K_POW) { U nn = R2.n(x); u64 m = nn.small() ? nn.lo() : 1000; for (u64 z = 0; z < m && lim > 0; z++) f(nd.a); } }; f(r0); return o + " len=" + R2.len(r0).str().substr(0, 14); };
+                    fprintf(stderr, "POW k=3 c=%d x=%s n=%s i=%llu mu=%llu lam=%llu part=%llu full=%s\n  all=%s\n  cyc=%s\n  pw=%s (cyc id %u pw id %u kind %d)\n  tail=%s\n  out=%s\n", (int)c, ex(x).c_str(), n.str().substr(0,14).c_str(), (unsigned long long)i, (unsigned long long)mu, (unsigned long long)lam, (unsigned long long)part, full.str().substr(0,14).c_str(), ex(all).c_str(), ex(cyc).c_str(), ex(pw).c_str(), cyc, pw, (int)R2.nd[pw].kind, ex(tail).c_str(), ex(out).c_str());
+                }
                 U sum; for (auto& z : ts) sum += z;
                 v.c = cs[mu + part]; v.out = out; v.steps = sum + tc * full + ttl;
                 done = true; break;
@@ -1230,6 +1248,15 @@ U Side::run(u32 r, std::vector<u8>& out) {
     while (r) {
         ensure(k);
         if (k >= out.size()) out.push_back(0);
+        static int trace = getenv("CHAIN_TRACE") ? 1 : 0;
+        static int trace3 = getenv("CHAIN_TRACE3") ? 1 : 0;
+        if (trace3 && k < 8) {
+            int lim = 60;
+            std::function<void(u32)> ex = [&](u32 x) { if (lim <= 0) return; const RNode& nd = e->R().nd[x]; if (nd.kind == K_SYM) { fprintf(stderr, "%c", 'A' + (int)nd.a); lim--; } else if (nd.kind == K_CAT) { ex(nd.a); ex(nd.b); } else if (nd.kind == K_POW) { U n = e->R().n(x); u64 m = n.small() ? n.lo() : 1000; for (u64 z = 0; z < m && lim > 0; z++) ex(nd.a); } };
+            fprintf(stderr, "[len %s] ", e->R().len(r).str().substr(0, 12).c_str());
+            fprintf(stderr, "blk %zu c=%d in=", k, (int)out[k]); ex(r); fprintf(stderr, " rho[k]:"); for (int z = 0; z < 6; z++) fprintf(stderr, " %d", (int)rho[k][z]); fprintf(stderr, "\n");
+        }
+        if (trace && (k % 250 == 0 || k > 5700)) { if (k % 250 == 0 || k < 5800 || k > 7100) fprintf(stderr, "trace block %zu len %s\n", k, e->R().len(r).str().c_str()); }
         u8 c; u32 o; U st; process(k, out[k], r, c, o, st);
         out[k] = c; total += st; r = o; k++;
         if (k > 2000000) throw Trouble{"chain too long"};
@@ -1420,7 +1447,7 @@ static int main2() {
     e->hard_mem = (long)(A.hardmem > 0 ? A.hardmem : 1.3 * memcap);
     e->gc_mem = (long)(A.gcmem > 0 ? A.gcmem : 0.8 * (double)e->hard_mem);
     e->gc_keep = A.gckeep; e->gc_every = A.gcevery;
-    e->piv_win = A.pivwin; e->ev_cap = (long)A.evcap; e->rho_fix = A.rhofix; probe_depth_max = A.probedepth;
+    e->piv_win = A.pivwin; e->ev_cap = (long)A.evcap; e->rho_fix = A.rhofix; e->dump_dir = dump_dir_arg; e->search_undo = search_undo_arg; probe_depth_max = A.probedepth;
     e->rs_mem = (long)(A.rsmem > 0 ? A.rsmem : 0.85 * (double)e->hard_mem);
     if (!A.fixb.empty()) { e->has_fixb = true; e->fixb = atol(A.fixb.c_str()); }
     e->log_gc = [&](const char* s) { fputs(s, stdout); fflush(stdout); };
@@ -1500,6 +1527,8 @@ int main(int argc, char** argv) {
         else if (a == "--rsmem") A.rsmem = atof(nx().c_str());
         else if (a == "--evcap") A.evcap = atof(nx().c_str());
         else if (a == "--rhofix") A.rhofix = atol(nx().c_str());
+        else if (a == "--dumpdir") dump_dir_arg = nx();
+        else if (a == "--searchundo") search_undo_arg = true;
         else if (a == "--probedepth") A.probedepth = atol(nx().c_str());
         else if (a == "--pivwin") A.pivwin = atol(nx().c_str());
         else if (a == "--gcevery") A.gcevery = atol(nx().c_str());

@@ -68,9 +68,9 @@ memoised by region (hashlife style), the right side a chain of finite transducer
 left side sends, every assumed response checked and every failure replayed exactly by plain simulation. Its tapes
 equal plain C simulation (`tools/c/tapeat.c`) at all 40 events to 3·10^9 steps and at step 75,515,201,517, just after
 the 11th restructure. With words interned by content and a cache per pivot (7 December, later the same day) it ran without a halt to
-**2.7·10^39 steps** (about 40 minutes), and after a faster search for the failing symbol (7 December, evening) to **2.7·10^88 steps**, by the night of 7 December to **2.8·10^114 steps** (tape 4382 cells at 1.96·10^114), by the morning of 8 December to **1.2·10^131 steps** (tape 5682 cells), and to **5.4·10^152 steps**, where one event needed more than the machine's memory in Python. From that checkpoint the C++ port `tools/py/chain2/chain2x.cpp` (same algorithm, checked to give the same events as the Python engine from a cold start to 1.47·10^25 steps, and the same events with and without guessed right-side answers from 5.4·10^152) continued to **3.2·10^163 steps** by 9 December, where the run stalled: after the restructure at 3.258·10^163 the engine kept choosing its pivot from 20,000-step samples and picked the old zone at -5346, while a direct simulation of 4·10^9 steps from that state shows the head spending about 95% of its time near -5940; with the new active zone buried about 300 blocks deep in the left side nothing could be reused. With the pivot chosen from 2·10^6-step samples (and node cleanup, a cap on the work per event that sends a wrong pivot back to the chooser) the run continued on 9 and 10 December to **1.1·10^204 steps**, through a further restructure at **2.467·10^201** steps, and on 11 December (right-chain cap raised, stale right-side answers relearned by plain simulation of the right blocks, `--rhofix`) through restructures at **1.874·10^295** and **4.196·10^377** to **2.1848·10^525 steps** (9,339 events, tape cells -19269..58), where it is parked: see *The phase at 2.18·10^525* below.
+**2.7·10^39 steps** (about 40 minutes), and after a faster search for the failing symbol (7 December, evening) to **2.7·10^88 steps**, by the night of 7 December to **2.8·10^114 steps** (tape 4382 cells at 1.96·10^114), by the morning of 8 December to **1.2·10^131 steps** (tape 5682 cells), and to **5.4·10^152 steps**, where one event needed more than the machine's memory in Python. From that checkpoint the C++ port `tools/py/chain2/chain2x.cpp` (same algorithm, checked to give the same events as the Python engine from a cold start to 1.47·10^25 steps, and the same events with and without guessed right-side answers from 5.4·10^152) continued to **3.2·10^163 steps** by 9 December, where the run stalled: after the restructure at 3.258·10^163 the engine kept choosing its pivot from 20,000-step samples and picked the old zone at -5346, while a direct simulation of 4·10^9 steps from that state shows the head spending about 95% of its time near -5940; with the new active zone buried about 300 blocks deep in the left side nothing could be reused. With the pivot chosen from 2·10^6-step samples (and node cleanup, a cap on the work per event that sends a wrong pivot back to the chooser) the run continued on 9 and 10 December to **1.1·10^204 steps**, through a further restructure at **2.467·10^201** steps, and on 11 December (right-chain cap raised, stale right-side answers relearned by plain simulation of the right blocks, `--rhofix`) through restructures at **1.874·10^295** and **4.196·10^377** to **2.1848·10^525 steps** (9,339 events, tape cells -19269..58). There the engine stalled because of a hash collision (see *The stall at 2.18·10^525 was an engine bug* below). With that fixed, it went on to a right-end visit and restructure at **3.27966·10^525** steps.
 The restructures (the right side rebuilt, z back to 1, the pivot moved left) it found after 10^11: at about
-**2,119,016,897,522**, **2,948,226,508,301,309**, **5.354·10^23**, **7.508·10^31** and **5.912·10^38**, **3.983·10^47**, **6.717·10^67**, **2.796·10^88**, **5.539·10^122**, **3.258·10^163** **2.467·10^201**, **1.874·10^295** and **4.196·10^377** steps (the epochs from 5.9·10^38, from
+**2,119,016,897,522**, **2,948,226,508,301,309**, **5.354·10^23**, **7.508·10^31** and **5.912·10^38**, **3.983·10^47**, **6.717·10^67**, **2.796·10^88**, **5.539·10^122**, **3.258·10^163** **2.467·10^201**, **1.874·10^295**, **4.196·10^377** and **3.280·10^525** steps (the epochs from 5.9·10^38, from
 3.98·10^47 and from 3.258·10^163 alternate between two pivots). The tape at the restructures from step 40,000 on is 112, 144, 180, 222, 288, 364, 464,
 590, 804, 1094, 1428, 1868, 2498, 3332, 4470, 6018 and about 7900 cells long, growing by a factor of about 1.3 per epoch, while the epochs themselves grow
 irregularly (log10 of the restructure steps: 4.6, 5.2, 5.6, 6.3, 8.6, 10.9, 12.3, 15.5, 23.7, 31.9, 38.8, 47.6, 67.8, 88.4, 122.7, 163.5, 201.4). The pivot moves left by 1.2 to 1.5 times as much each epoch
@@ -87,7 +87,7 @@ halts exactly when F reaches the blank region at the right (`halt_at_edge`, `hal
 
 **Proved in Lean with `native_decide`**: no halt in 10^7 steps (`blank_runs_native`).
 
-**Computed** (Python, `tools/py/chain2`, exact, checked against C as above; C++ port from 5.4·10^152): no halt in 2.1848·10^525 steps; restructures at about 2.119·10^12, 2.948·10^15, 5.354·10^23, 7.508·10^31, 5.912·10^38, 3.983·10^47, 6.717·10^67, 2.796·10^88, 5.539·10^122, 3.258·10^163, 2.467·10^201, 1.874·10^295 and 4.196·10^377 steps.
+**Computed** (Python, `tools/py/chain2`, exact, checked against C as above; C++ port from 5.4·10^152): no halt in 3.27966·10^525 steps; restructures at about 2.119·10^12, 2.948·10^15, 5.354·10^23, 7.508·10^31, 5.912·10^38, 3.983·10^47, 6.717·10^67, 2.796·10^88, 5.539·10^122, 3.258·10^163, 2.467·10^201, 1.874·10^295, 4.196·10^377 and 3.280·10^525 steps.
 
 **Computed** (trusted C): no halt in 10^11 steps (`tools/c/tmrun.c`; 423 cells, 339 ones). All 179 overflow moments
 of the run (C at the left end on `0 1 0`) have the shape `(1 0)^z W` with W of odd blocks.
@@ -108,27 +108,36 @@ Open. Lean proves (kernel) the halting configurations, no halt in 10,000 steps a
 right edge; `native_decide` gives no halt in 10^7 steps. The macro structure is observed, not proved: no counter law
 is a theorem yet.
 
-## The phase at 2.18·10^525 (12 December 2026)
+## The stall at 2.18·10^525 was an engine bug (12 December 2026)
 
-After the event at 2.1848·10^525 steps the carry ran through every right block down to the pivot (-14259) and the
-right side stopped being passive: the state an excursion into it returns in now depends on its contents, which is
-the assumption chain2x is built on, so the engine stalls (about 10^96 steps per 6 minutes). Plain simulation of
-10^10 steps from that state shows the shape of the new phase. The head stays within -14341..-13966; counting how
-often each cell is changed, the counts grow by about the golden ratio every 2 cells towards the pivot on the left
-(1, 1, 2, 2, 3, 3, 4, 4, 6, 6, 10, 10, 17, 17, 27, 27, 45, 45, 71, ...; even runs of 1s separated by 00) and halve
-every ~6 cells going right (odd runs separated by single 0s). So there are two counters, a Fibonacci-rate one on the
-left and a binary-rate one on the right, both driven from the pivot. The left end of the tape is about 5,010 cells
-from the pivot, so the next frontier event needs roughly phi^2505 ~ 10^523 more steps.
+An earlier version of this section said that after 2.1848·10^525 steps the right side stopped being passive and
+two counters ran at once. **That was wrong.** Plain simulation from the engine's own exact tapes (3·10^9 and
+2·10^10 steps from several of them) shows every excursion into the right side still entering in state B and
+returning in A, as before. The cell-change counts quoted there (a Fibonacci-rate pattern left of the pivot,
+halving every ~6 cells to the right) are just the usual left Fibonacci counter and right binary counter.
 
-A two-sided nested-region simulator (`tools/py/chain2/spiral.cpp`: region R_n is R_(n-1) plus one cell on a fixed
-pattern of sides, run-until-exit memoised) is exact (same tape and step count as plain simulation up to 1.37·10^9
-steps) but gives no speed-up: 200 to 650 steps per memo entry for every side pattern tried (LR, LRR, LLR, LRRR,
-LRRRR). The low parts of the two counters do not recur together, so memoisation cannot compress this phase; going on
-needs a rule for this phase derived by hand. No halt.
+The engine stalled because of a hash collision. chain2x interns ropes by two polynomial hashes, modulo 2^61-1 and
+2^89-1. For both primes p-1 has only small factors, and here the rope lengths come from counters and have many
+small factors. At a length of about 4.6·10^397 both p-1 divide the length, so B^n = 1 and every pure power x^n
+of that length got the same hash, whatever the base. In particular `DD`^N and `EB`^N were taken as the same rope.
+The engine then believed in a deep excursion every 4.23·10^399 steps that plain simulation never shows. The fix
+is a safe prime P1 = 2305843009213691579 = 2q+1 (q prime) with base 1000003^2, which has prime order q, so
+B^n = 1 only when q (about 1.15·10^18) divides n.
+
+The fixed engine reproduces a cold run to 10^40 (all 694 events found again) and all 50 events below 3·10^9 agree
+with direct simulation. From the 2.1848·10^525 checkpoint, with fresh tables, it runs to the next visit to the
+right end of the tape at **3.27966·10^525** steps. The tape grows from cell 58 to 59 and a restructure follows,
+with the left end growing in a sweep (events 9,339 to 9,681). There is no halt. The run is going on from there.
+The events below 2.1848·10^525 were computed with the old hash. They agree with plain simulation wherever that
+was checked, and the stall at 2.18·10^525 is the first sign of a collision, but they have not been recomputed
+with the fixed hash.
+
+`tools/py/chain2/spiral.cpp`, a two-sided nested-region simulator written for the phantom phase, is exact but
+gives no speed-up. It is kept for reference.
 
 ## How far it was run
 
-Exact accelerated run (`tools/py/chain2/chain2.py`, from 5.4·10^152 its C++ port `chain2x.cpp`): 2.1848·10^525 steps, no halt.
+Exact accelerated run (`tools/py/chain2/chain2.py`, from 5.4·10^152 its C++ port `chain2x.cpp`): 3.27966·10^525 steps, no halt.
 
 Direct C simulation to 10^11 steps (the 11th restructure at 75,515,153,373). No accelerated run: the per-overflow
 change of W is known only by simulation, which costs as many steps as the overflow itself.
