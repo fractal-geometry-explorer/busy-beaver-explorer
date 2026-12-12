@@ -243,6 +243,17 @@
   },
   "sections": [
    {
+    "id": "proof",
+    "eyebrow": "How the proof works",
+    "heading": "A counter whose digits call the counter",
+    "html": [
+     "<p>This is <code>verify/Long56.v</code> on busycoq's BB6 branch: the maintainer's merge of FireflySentinel's pull requests 152 to 155, which prove four machines never halt with one shared argument (1,223 lines instead of 4,143). We compiled it here with Coq 8.20.1 (36 s, no axioms). DeepMind's cryptids pull request 105 (open) carries the same proofs into Lean. Below is how it works.</p>",
+     "<p><b>Visits.</b> A <em>visit</em> starts with the head on the first cell of a half-tape and ends with the head one cell outside it, with the half-tape rewritten. Seven local rules, each checked by a short run, say how a visit acts on a half-tape that starts with a given word. With the 4-cell letters <code>D = 1100</code>, <code>o = 0110</code> and <code>i = 0010</code>, a visit adds 1 to the binary number written with <code>o</code> and <code>i</code>, and a <code>D</code> makes the visit run twice on everything behind it. So the tape is a counter whose digits can call the rest of the counter again.</p>",
+     "<p><b>One number carried through the word.</b> Doing many visits at once is computed by reading the word from the left with one whole number: the number of visits still owed at that point. A <code>D</code> turns a into 2a &minus; 2, an <code>o</code> into 2a, an <code>i</code> into (a &minus; 1)/2 rounded down. The only danger is that this number falls below 7 somewhere, where a visit would meet a pattern outside the rules. The proof shows that every later word has a fixed beginning, a fixed end and a part in between whose weighted sum (read by a small integer automaton) keeps the number at least 7 everywhere, and that the next word has the same form. The first few words are checked by computation.</p>",
+     "<p>All four machines use the same seven rules, with the visits running in opposite directions in the two pairs; they differ in how a round starts. For this machine and its twin the argument starts from a fixed 90-cell front and 256,002 owed visits per epoch.</p>"
+    ]
+   },
+   {
     "id": "words",
     "eyebrow": "The machine",
     "heading": "A tape of words",

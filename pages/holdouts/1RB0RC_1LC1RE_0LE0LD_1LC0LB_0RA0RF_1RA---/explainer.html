@@ -219,7 +219,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#counters">Two counters at a hub</a><a href="#growth">A word that grows slowly to the right</a><a href="#halting">What halting would take</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#proof">A price on the tape that never goes above 32</a><a href="#counters">Two counters at a hub</a><a href="#growth">A word that grows slowly to the right</a><a href="#halting">What halting would take</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -297,6 +297,14 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="cap" id="recCap"></div>
     <div class="log" id="recs"></div>
   </div>
+</section>
+<section id="proof">
+  <span class="eyebrow">How the proof works</span>
+  <h2>A price on the tape that never goes above 32</h2>
+<p>This is <code>verify/Long49.v</code>, which busycoq's maintainer added to the BB6 branch on 12 December 2026 (commit b9846f0): a Rocq proof that the machine never halts from a blank tape. We compiled it here with Coq 8.20.1 (13 s, no axioms). Below is how it works.</p>
+<p><b>Rounds and calls.</b> The head keeps coming back to the left end of the written tape in state C. Call that a round. In one round the machine writes <code>10</code> at the left end and then makes a <em>call</em> on the rest of the tape: the head walks into it, changes some cells, and comes back. The proof reads the tape as a word of five pieces: <code>t = 1010</code>, two digits <code>d0 = 01010</code> and <code>d1 = 11010</code>, and two relays <code>a0 = 01001010</code> and <code>a1 = 11001010</code>, followed by an end that holds a small binary number. A call that reaches a <code>t</code> goes through it twice into the rest of the tape. A digit works like a binary digit: two calls in, one call passed on. Each of these laws is proved for any number of calls at once, from one short checked run.</p>
+<p><b>The price.</b> Every possible tape gets a price, a fraction computed by reading the word from the left: a <code>t</code> halves the price of what follows, a digit roughly doubles it and adds 4 or 11, a relay adds between 10.5 and about 19. The ends have fixed prices. The invariant is that, after the first two <code>t</code>'s, the price is at most 32. The proof checks, piece by piece, that one round turns a tape of price at most 32 into another tape of price at most 32, and that the call always comes back. Since the tape after the first rounds has a small price, every round returns and the machine never halts.</p>
+<p>The point of the price is that it never asks when a carry will reach the end. Each piece only has to pay for itself, so the closing argument has one case per kind of piece.</p>
 </section>
 <section id="counters">
   <span class="eyebrow">Decoded</span>
