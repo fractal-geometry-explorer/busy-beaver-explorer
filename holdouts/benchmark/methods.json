@@ -132,5 +132,9 @@
   "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD": ["N2", "high", "N2+N3: busycoq PR 148 (Alex Havrilla): PR 146 engine, invariant InvM5 on five countdown counters; base-3 towers with residues mod 2^a 3^b 5^c"],
   "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB": ["N2", "high", "N2+N3: busycoq PR 149 (Alex Havrilla): PR 146 engine (twin of PR 148), invariant InvM5; base-3 towers with residues mod 2^a 3^b 5^c"],
   "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB": ["N2", "high", "N2+N3: busycoq PR 150 (Alex Havrilla): PR 146 engine, invariant InvM5 on five counters; base-3 towers with residues mod 2^a 3^b 5^c"],
-  "1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC": ["N2", "high", "N2+N3: busycoq PR 151 (Alex Havrilla): PR 146 engine, invariant InvM5 on five counters; base-3 towers with residues mod 2^a 3^b 5^c"]
+  "1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC": ["N2", "high", "N2+N3: busycoq PR 151 (Alex Havrilla): PR 146 engine, invariant InvM5 on five counters; base-3 towers with residues mod 2^a 3^b 5^c"],
+  "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE": ["N2", "high", "N2: busycoq PR 152 (FireflySentinel): nested visit relation with seven local rules, word map over {D,o,i} with an integer carry, linear invariant (safeb: the counter stays at least 7)"],
+  "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE": ["N2", "high", "N2: busycoq PR 153 (FireflySentinel): nested visit relation with seven local rules, word map over {D,o,i} with an integer carry, linear invariant (safeb: the counter stays at least 7)"],
+  "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA": ["N2", "high", "N2: busycoq PR 154 (FireflySentinel): nested visit relation with seven local rules, word map over {D,o,i} with an integer carry, linear invariant (safeb: the counter stays at least 7)"],
+  "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE": ["N2", "high", "N2: busycoq PR 155 (FireflySentinel): nested visit relation with seven local rules, word map over {D,o,i} with an integer carry, linear invariant (safeb: the counter stays at least 7)"]
 }

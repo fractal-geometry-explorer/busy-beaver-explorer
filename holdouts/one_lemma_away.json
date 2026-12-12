@@ -150,22 +150,6 @@
    "odds": "S"
   },
   {
-   "tier": "lemma",
-   "title": "The five halt windows are never met",
-   "lead": [
-    18
-   ],
-   "machines": [
-    "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
-    "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA"
-   ],
-   "condition": "The counter lemma: the counter behind the frozen front (a binary counter with doublers, which follows its own epoch map) keeps a shape that never offers one of the five windows, after some number of epochs. The candidates are InvStar and the two-epoch InvC(2000) of lean/Counter.lean.",
-   "proved": "Seven visit rules and the round law (Lean); the epoch lemma, the run to epoch 12 and non-halting from one counter lemma (not_halts_of_counter_lemma and, for a property that returns after some epochs, not_halts_of_inv'; lean/Epoch.lean, lean/EpochRun.lean, lean/Counter.lean, kernel); the widget walk (walk_sound, lean/Walk.lean).",
-   "evidence": "No window up to round 148, about 10^1099 steps. Two-epoch returns hold in 1,612 tested cases; every one of the 2^17 all-digit tops crosses in at most 196,618 visits against 253,952 available; tops that contain D (65.9 million) are too many to enumerate.",
-   "odds": "S",
-   "note": "What is left is a written proof of the two-epoch counter lemma and of a bound on how long the wave takes to cross the top 17 tokens when they contain D (window NOTES items 61 to 64 in the project folder), then Lean."
-  },
-  {
    "tier": "orbit",
    "title": "No block of zeros gets a halting size",
    "lead": [
@@ -925,10 +909,6 @@
   "The F11 inserted-word pair (1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE): left on 9 December because no condition is left. Lean proves the two halt together (halts_iff_partner, lean/Shield.lean: the part of the tape holding the extra word is a finite shield), so they are one open question."
  ],
  "shortlist": [
-  [
-   "The five halt windows are never met",
-   "the epoch lemma and non-halting from a counter lemma are in Lean; what is left is a written two-epoch counter lemma and a crossing bound for tops with D (class S, no window in about 10^1099 steps), for two machines."
-  ],
   [
    "Every overflow cycle lands on another block list",
    "Lean reduces both twins to a map on lists of numbers; class S: no perturbed list of the lemma's model ever fails."
