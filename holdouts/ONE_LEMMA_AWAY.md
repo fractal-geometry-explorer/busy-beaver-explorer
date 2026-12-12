@@ -6,12 +6,12 @@ Every open holdout whose halting question is reduced to **one stated condition**
 
 | tier | what it means | entries | machines |
 |---|---|---|---|
-| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 11 | 28 |
+| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 10 | 26 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 1 | 20 |
 | [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 51 | 138 |
 | [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 4 | 11 |
 
-In all, 177 of the 477 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
+In all, 175 of the 473 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
 **Lemma odds.** The class column says how close each condition comes to failing when the lemma's own model is perturbed ([LEMMA_ODDS.md](LEMMA_ODDS.md)); a dot means not measured.
 
@@ -28,11 +28,10 @@ In all, 177 of the 477 open holdouts appear on the board. The cheapest wins are 
 
 The entries that look cheapest now, and why.
 
-1. [The five halt windows are never met](#the-five-halt-windows-are-never-met): the epoch lemma and non-halting from a counter lemma are in Lean; what is left is a written two-epoch counter lemma and a crossing bound for tops with D (class S, no window in about 10^1099 steps), for two machines.
-2. [Every overflow cycle lands on another block list](#every-overflow-cycle-lands-on-another-block-list): Lean reduces both twins to a map on lists of numbers; class S: no perturbed list of the lemma's model ever fails.
-3. [A long P2 never carries through every counter level](#a-long-p2-never-carries-through-every-counter-level): Lean reduces every halt to a +3 that carries off the far end of the chain; class S: the run's left words are the counter's own, and the chain is at least 1,472,895 calls from overflowing at all 256 long P2s.
-4. [DeepMind's rules, run from the other start](#deepminds-rules-run-from-the-other-start): the rules are already proved facts about the table; only a run certificate from state C is missing, the kind of check a closed-set search produces.
-5. [Every change of stage returns to the stage layout](#every-change-of-stage-returns-to-the-stage-layout): the stage law is in Lean for this table; 365 stages (about 10^280 events) ran with no change of stage outside the layout, and most returns already fit a two-part rule.
+1. [Every overflow cycle lands on another block list](#every-overflow-cycle-lands-on-another-block-list): Lean reduces both twins to a map on lists of numbers; class S: no perturbed list of the lemma's model ever fails.
+2. [A long P2 never carries through every counter level](#a-long-p2-never-carries-through-every-counter-level): Lean reduces every halt to a +3 that carries off the far end of the chain; class S: the run's left words are the counter's own, and the chain is at least 1,472,895 calls from overflowing at all 256 long P2s.
+3. [DeepMind's rules, run from the other start](#deepminds-rules-run-from-the-other-start): the rules are already proved facts about the table; only a run certificate from state C is missing, the kind of check a closed-set search produces.
+4. [Every change of stage returns to the stage layout](#every-change-of-stage-returns-to-the-stage-layout): the stage law is in Lean for this table; 365 stages (about 10^280 events) ran with no change of stage outside the layout, and most returns already fit a two-part rule.
 
 ## Structural lemmas
 
@@ -43,7 +42,6 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 | [A long P2 never carries through every counter level](#a-long-p2-never-carries-through-every-counter-level) | 1 | S |
 | [The Pascal list machine never fails](#the-pascal-list-machine-never-fails) | 4 | H |
 | [DeepMind's rules, run from the other start](#deepminds-rules-run-from-the-other-start) | 1 | C |
-| [The five halt windows are never met](#the-five-halt-windows-are-never-met) | 2 | S |
 | [Every carry comes back with a good signature](#every-carry-comes-back-with-a-good-signature) | 2 | H |
 | [Every overflow cycle lands on another block list](#every-overflow-cycle-lands-on-another-block-list) | 2 | S |
 | [The parity law of the 0-runs](#the-parity-law-of-the-0-runs) | 1 | H |
@@ -100,25 +98,6 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 **Lemma odds.** class C (no odds: a certificate question, nothing to perturb).
 
 **Evidence.** No halt in 10^11 steps. The rules are facts about the table, so only a run certificate from C is missing.
-
-### The five halt windows are never met
-
-**Condition.** The counter lemma: the counter behind the frozen front (a binary counter with doublers, which follows its own epoch map) keeps a shape that never offers one of the five windows, after some number of epochs. The candidates are InvStar and the two-epoch InvC(2000) of lean/Counter.lean.
-
-**Machines (2).**
-
-- [1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE](1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/)
-- [1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA](1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA/)
-
-**Proved.** Seven visit rules and the round law (Lean); the epoch lemma, the run to epoch 12 and non-halting from one counter lemma (not_halts_of_counter_lemma and, for a property that returns after some epochs, not_halts_of_inv'; lean/Epoch.lean, lean/EpochRun.lean, lean/Counter.lean, kernel); the widget walk (walk_sound, lean/Walk.lean).
-
-**Lemma odds.** class S (structural: perturbed runs of the lemma's own model never fail).
-
-**Evidence.** No window up to round 148, about 10^1099 steps. Two-epoch returns hold in 1,612 tested cases; every one of the 2^17 all-digit tops crosses in at most 196,618 visits against 253,952 available; tops that contain D (65.9 million) are too many to enumerate.
-
-**Note.** What is left is a written proof of the two-epoch counter lemma and of a bound on how long the wave takes to cross the top 17 tokens when they contain D (window NOTES items 61 to 64 in the project folder), then Lean.
-
-**Work list.** leads-50-20261206 item 18.
 
 ### Every carry comes back with a good signature
 
@@ -1106,8 +1085,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | machine | entries | lemma odds |
 |---|---|---|
 | [1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA](1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA/) | The F05 plan (base-5 marker counter) (orbit) | F |
-| [1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE](1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/) | The five halt windows are never met (lemma) | S |
-| [1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA](1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA/) | The five halt windows are never met (lemma) | S |
 | [1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE](1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
 | [1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE](1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
 | [1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD](1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/) | Z_k with k odd and n = 12k + 9 (orbit) | · |

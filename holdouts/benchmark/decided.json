@@ -33,7 +33,7 @@
   },
   "N2": {
    "halts": 0,
-   "nonhalting": 61
+   "nonhalting": 65
   },
   "N3": {
    "halts": 0,
@@ -48,8 +48,44 @@
    "nonhalting": 4
   }
  },
- "total": 146,
+ "total": 150,
  "machines": [
+  {
+   "machine": "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
+   "id": 130321,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2: busycoq PR 155 (FireflySentinel): nested visit relation with seven local rules, word map over {D,o,i} with an integer carry, linear invariant (safeb: the counter stays at least 7)",
+   "behaviour": "Shift-overflow counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": true,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 155 (compiled here)"
+   ],
+   "folder": "holdouts/1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
+   "summary": "Moves numbers between binary counters (digits 1000/1100 counting down, 1100/1110 counting up) one unit per engine visit, in nested loops one level deeper each epoch (family X, reference). Accelerated run: no halt in 4.59e37 steps. Decided outside: busycoq PR 155 (Rocq, compiled here) proves it never halts."
+  },
+  {
+   "machine": "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
+   "id": 128426,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2: busycoq PR 154 (FireflySentinel): nested visit relation with seven local rules, word map over {D,o,i} with an integer carry, linear invariant (safeb: the counter stays at least 7)",
+   "behaviour": "Shift-overflow counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": true,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 154 (compiled here)"
+   ],
+   "folder": "holdouts/1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
+   "summary": "Moves numbers between binary counters (digits 1000/1100 counting down, 1100/1110 counting up) one unit per engine visit, in nested loops one level deeper each epoch (family X, twin). Accelerated run: no halt in 4.35e37 steps. Decided outside: busycoq PR 154 (Rocq, compiled here) proves it never halts."
+  },
   {
    "machine": "1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE",
    "id": 111805,
@@ -2715,6 +2751,42 @@
    ],
    "folder": "holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB",
    "summary": "Twin of 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD (same tape step for step): a base-4 counter between blocks of pairs, every block a countdown timer. Halts only if D reads 0 0. Counter tapes with short blocks halt (Lean), so no closed defect set exists. Deepest run so far: no halt in 3.82&middot;10^27,451 steps (region-memo accelerator). Decided outside: busycoq PR 149 (Rocq, compiled here) proves"
+  },
+  {
+   "machine": "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE",
+   "id": 162010,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2: busycoq PR 152 (FireflySentinel): nested visit relation with seven local rules, word map over {D,o,i} with an integer carry, linear invariant (safeb: the counter stays at least 7)",
+   "behaviour": "Shift-overflow counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": true,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 152 (compiled here)"
+   ],
+   "folder": "holdouts/1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE",
+   "summary": "Family 3 (3a): 3a is 3b with two extra steps at each F0 (as long as F reads a 0 only after a 1, true in every run); right end grows ×4 per cell within bursts, left visits in bursts at irregular times. Not understood; open. Accelerated run: no halt in 3.09e10 steps. Decided outside: busycoq PR 152 (Rocq, compiled here) proves it never halts."
+  },
+  {
+   "machine": "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE",
+   "id": 33818,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2: busycoq PR 153 (FireflySentinel): nested visit relation with seven local rules, word map over {D,o,i} with an integer carry, linear invariant (safeb: the counter stays at least 7)",
+   "behaviour": "Shift-overflow counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": true,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 153 (compiled here)"
+   ],
+   "folder": "holdouts/1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE",
+   "summary": "Family 3 (3b): 3a is 3b with two extra steps at each F0 (as long as F reads a 0 only after a 1, true in every run); right end grows ×4 per cell within bursts, left visits in bursts at irregular times. Not understood; open. Accelerated run: no halt in 2.83e10 steps. Decided outside: busycoq PR 153 (Rocq, compiled here) proves it never halts."
   }
  ]
 }
