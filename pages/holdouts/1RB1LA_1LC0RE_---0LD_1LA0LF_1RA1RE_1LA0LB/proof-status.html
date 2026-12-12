@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 12 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open, Collatz-like, reduced in Lean to an explicit map.</b> It is a Lean theorem (kernel-checked) that the machine halts from blank tape if and only if the orbit of one configuration under an explicit map G on two lists of block lengths halts. The tape is a list of blocks of 1s with the head between two of them; a long block next to an empty one is dismantled two 1s at a time, half going to each neighbour, down to 2 or 3 ones by its parity. The machine halts exactly when the blocks left of the head are used up, which needs every one of them to be <code>111</code> at the same moment; for a lone block that means 3&middot;(2<sup>m</sup> &minus; 1) ones. The orbit has been followed for 10<sup>12</sup> applications of GA (1.15&middot;10<sup>33</sup> steps of the machine) without a halt.</p>
+      <p><b>Open, Collatz-like, reduced in Lean to an explicit map.</b> It is a Lean theorem (kernel-checked) that the machine halts from blank tape if and only if the orbit of one configuration under an explicit map G on two lists of block lengths halts. The tape is a list of blocks of 1s with the head between two of them; a long block next to an empty one is dismantled two 1s at a time, half going to each neighbour, down to 2 or 3 ones by its parity. The machine halts exactly when the blocks left of the head are used up, which needs every one of them to be <code>111</code> at the same moment; for a lone block that means 3&middot;(2<sup>m</sup> &minus; 1) ones. The orbit has been followed for 5&middot;10<sup>13</sup> applications of GA (1.3&middot;10<sup>38</sup> steps of the machine) without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -192,9 +192,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/deep-hunts/unary-blocks/blk.c</code>, <code>tools/deep-hunts/unary-blocks/summary.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 1.12&middot;10<sup>36</sup> steps (1.02&middot;10<sup>13</sup> applications of GA)</h3>
-        <p>The deep-run program, resumed from its 10<sup>12</sup> checkpoint, runs 10,167,820,000,000 applications of GA without a halt: 1,<wbr>124,<wbr>389,<wbr>743,<wbr>285,<wbr>571,<wbr>180,<wbr>621,<wbr>651,<wbr>813,<wbr>689,<wbr>034,<wbr>107 machine steps; the tape then holds 10,086,457,675,127 ones. Over 19,234,045,609 lone-block events, a random-number model expects 0.28 halts among numbers of 16 bits or more, and the near misses occur as often as that model says. Closest call: still application 22,477,566, lone block 10,485,757 (x + 3 = 5·2^21).</p>
-        <p class="where"><code>tools/deep-hunts/unary-blocks/blk.c</code>, <code>summary-1e13.json</code> there; longrun job <code>1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB-blockhalving-100x</code></p>
+        <h3>No halt in the first 1.28&middot;10<sup>38</sup> steps (5.01&middot;10<sup>13</sup> applications of GA)</h3>
+        <p>The deep-run program, resumed from its 10<sup>12</sup> checkpoint, runs 50,067,960,000,000 applications of GA without a halt: 127,<wbr>833,<wbr>166,<wbr>274,<wbr>407,<wbr>928,<wbr>736,<wbr>584,<wbr>868,<wbr>436,<wbr>860,<wbr>160,<wbr>929 machine steps; the tape then holds 49,691,570,089,473 ones. Over 90,007,369,974 lone-block events, a random-number model expects 0.30 halts among numbers of 16 bits or more, and the near misses occur as often as that model says. Closest call: still application 22,477,566, lone block 10,485,757 (x + 3 = 5·2^21).</p>
+        <p class="where"><code>tools/deep-hunts/unary-blocks/blk.c</code>, <code>summary-5e13.json</code> there; longrun job <code>1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB-blockhalving-100x</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

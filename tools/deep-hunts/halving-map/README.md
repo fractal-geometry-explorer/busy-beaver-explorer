@@ -45,3 +45,11 @@ python3 holdouts/1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC/py/halving.py run 2e7
 1.13·10^13 map steps (`summary.json` now holds this checkpoint): no stop, no hand-over; 53,417,203,078 wall chains,
 largest start 6.92·10^12, at most 34 halvings, none from a power of two (0.59 expected among starts of 16 bits or more).
 Near misses by deficit, seen against expected: 2: 1/1.2, 3: 1/2.4, 4: 2/4.7, 5: 8/9.5, 6: 28/19.0, 7: 43/38.0.
+
+## Update, 12 December 2026 06:18 UTC
+
+6.11·10^13 map steps (`summary.json` now holds this checkpoint): no stop, no hand-over; 272,394,132,745 wall chains,
+largest start 3.73·10^13, at most 40 halvings, none from a power of two (0.63 expected among starts of 16 bits or
+more; `expected_by_chance` 1.699). Near misses by deficit (bit length of the odd part of u, minus 1),
+seen against expected: 1: 1/0.63, 2: 1/1.3, 3: 1/2.5, 4: 2/5.0, 5: 8/10.1, 6: 28/20.1, 7: 46/40.2. The closest call
+is u = 3·2^40 at map step 12,047,395,136,012.
