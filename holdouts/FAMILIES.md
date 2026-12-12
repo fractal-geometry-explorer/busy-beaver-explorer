@@ -1,6 +1,6 @@
 # Families of the undecided holdouts (9 December 2026)
 
-Of the 608 holdouts, **475** are undecided here: open, cryptid, or covered only by an outside proof that has not been compiled here (0 machines). The first version of this ranking (21 November 2026) had 520; the 45 decided since are listed [at the end](#decided-since-21-november-2026). This note regroups the undecided machines into families where one proof technique could settle several at once, and ranks the families. The machine-readable version is [`families.json`](families.json), written with this note by [`regroup.py`](regroup.py); the [holdout map](../pages/holdouts/index.html) can filter by family.
+Of the 608 holdouts, **474** are undecided here: open, cryptid, or covered only by an outside proof that has not been compiled here (0 machines). The first version of this ranking (21 November 2026) had 520; the 46 decided since are listed [at the end](#decided-since-21-november-2026). This note regroups the undecided machines into families where one proof technique could settle several at once, and ranks the families. The machine-readable version is [`families.json`](families.json), written with this note by [`regroup.py`](regroup.py); the [holdout map](../pages/holdouts/index.html) can filter by family.
 
 Each family now also shows three things read from today's files:
 
@@ -35,7 +35,7 @@ Each family now also shows three things read from today's files:
 | 14 | **[R14](#r14-block-lists-rewritten-like-a-cellular-automaton-blocks-of-4k3-ones-6-machines)** Block lists rewritten like a cellular automaton (blocks of 4k+3 ones) | 6 | proof 6 | nearly 6 | 1 on 6 | none yet | low |
 | parked | **[R15](#r15-collatz-like-maps-and-cryptids-parked-92-machines)** Collatz-like maps and cryptids (parked) | 92 | hunt 8 · neither 20 · model 5 · proof 47 · decode 12 | lemma 2 · orbit 52 · nearly 1 | 5 on 8 | halt hunts on proved maps only | very low |
 | - | **[F01](#f01-periodic-blocks-driven-by-a-bounded-engine-rest-36-machines)** Periodic blocks driven by a bounded engine (rest) | 36 | model 3 · proof 18 · decode 15 | orbit 7 · nearly 1 | 1 on 1 | no shared technique found | |
-| - | **[F02](#f02-clock-and-word-and-two-counter-shift-overflow-counters-rest-15-machines)** Clock-and-word and two-counter shift-overflow counters (rest) | 15 | model 1 · proof 6 · decode 8 | orbit 1 | 3 on 8 | no shared technique found | |
+| - | **[F02](#f02-clock-and-word-and-two-counter-shift-overflow-counters-rest-14-machines)** Clock-and-word and two-counter shift-overflow counters (rest) | 14 | model 1 · proof 6 · decode 7 | orbit 1 | 3 on 7 | no shared technique found | |
 | - | **[F03](#f03-binary-counters-with-markers-epochs-and-resets-rest-8-machines)** Binary counters with markers, epochs and resets (rest) | 8 | proof 2 · decode 6 | - | 1 on 2 | no shared technique found | |
 | - | **[F06](#f06-other-block-list-countdown-counters-skelet-1-like-rest-19-machines)** Other block-list countdown counters (Skelet 1-like) (rest) | 19 | model 4 · proof 5 · decode 10 | lemma 1 | 2 on 2 | no shared technique found | |
 | - | **[F07](#f07-chaotic-bells-over-block-lists-rest-22-machines)** Chaotic bells over block lists (rest) | 22 | model 1 · proof 5 · decode 16 | - | 1 on 1 | no shared technique found | |
@@ -46,7 +46,7 @@ Each family now also shows three things read from today's files:
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 9 · neither 44 · model 42 · proof 215 · decode 160 · none 5; on the board 162 (lemma 26 · pair 20 · orbit 105 · nearly 11); 97 machines have a thread.
+In all: routes hunt 9 · neither 44 · model 42 · proof 215 · decode 159 · none 5; on the board 162 (lemma 26 · pair 20 · orbit 105 · nearly 11); 96 machines have a thread.
 
 ## Recommended next attacks
 
@@ -56,7 +56,7 @@ Read from the columns above (9 December 2026); these point at gaps, they are not
 - **Cheap machines with no thread:** 34 machines are on the `lemma` or `pair` tier of the board or on route `verify` or `hunt` and have no thread (F11 2, R01 20, R05 3, R12 3, R15 6); they are listed in the next section.
 - **Halt hunts:** 9 machines are on route `verify` or `hunt`; 5 of them have a thread.
 - **Structural lemmas:** 26 machines are on the `lemma` tier; 16 of them have a thread.
-- **Decode first:** 160 machines have no random model yet (route `decode`), 45 of them with a thread; the residual F families hold most of them.
+- **Decode first:** 159 machines have no random model yet (route `decode`), 44 of them with a thread; the residual F families hold most of them.
 
 ## Cheap machines with no thread
 
@@ -628,9 +628,9 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB`](1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB/README.md) | open | Quadratic Mess | - | F01 | model | orbit |  |
 | [`1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC`](1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/README.md) | open | Bouncer + Chaotic Edge | - | F01 | proof | nearly |  |
 
-### F02 Clock-and-word and two-counter shift-overflow counters (rest) (15 machines)
+### F02 Clock-and-word and two-counter shift-overflow counters (rest) (14 machines)
 
-**Now (9 December 2026).** Routes: model 1 · proof 6 · decode 8. Board: orbit 1. Threads: Decode deep tapes of G11 and G12 machines; Continue the 1RB0RC_1LC1RE halt hunt; Write the far-end map for 1RB0LD_1LC1RE.
+**Now (9 December 2026).** Routes: model 1 · proof 6 · decode 7. Board: orbit 1. Threads: Decode deep tapes of G11 and G12 machines; Continue the 1RB0RC_1LC1RE halt hunt; Write the far-end map for 1RB0LD_1LC1RE.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -647,7 +647,6 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF`](1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/README.md) | open | Shift-overflow counter | - | F02 | proof | orbit |  |
 | [`1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---`](1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---/README.md) | open | Shift-overflow counter | - | F02 | proof | - |  |
 | [`1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---`](1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---/README.md) | open | Shift-overflow counter | - | F02 | decode | - | thread: Continue the 1RB0RC_1LC1RE halt hunt, Decode deep tapes of G11 and G12 machines |
-| [`1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA`](1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA/README.md) | open | Shift-overflow counter | - | F02 | decode | - | thread: Decode deep tapes of G11 and G12 machines |
 | [`1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---`](1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---/README.md) | open | Shift-overflow counter | - | F02 | decode | - | thread: Decode deep tapes of G11 and G12 machines |
 
 ### F03 Binary counters with markers, epochs and resets (rest) (8 machines)
@@ -881,6 +880,7 @@ Machines undecided in the 21 November 2026 ranking that are decided now, by the 
 | [`1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB`](1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/README.md) | F01 | decided by a compiled outside proof |
 | [`1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE`](1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/README.md) | F02 | decided by a compiled outside proof |
 | [`1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA`](1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA/README.md) | F02 | decided by a compiled outside proof |
+| [`1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA`](1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA/README.md) | F02 | decided by a compiled outside proof |
 | [`1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF`](1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF/README.md) | F02 | decided by a compiled outside proof |
 | [`1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF`](1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF/README.md) | F02 | decided by a compiled outside proof |
 | [`1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF`](1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF/README.md) | F02 | decided by a compiled outside proof |
