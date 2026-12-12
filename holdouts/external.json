@@ -11250,6 +11250,27 @@
      "date": "4 December 2026",
      "identical": true
     }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "b9846f0",
+    "head": "b9846f0",
+    "date": "2026-12-12",
+    "claim": "nonhalting",
+    "files": [
+     "verify/Long49.v"
+    ],
+    "native": false,
+    "note": "Added by busycoq's maintainer in commit b9846f0 (\"BB6: prove Long49 nonhalting by a weighted suffix invariant\"). The proof tracks ordinary calls and insertions across a decomposition of the tape into words, and bounds the price of the whole suffix (including shifted binary ends) with a weighted invariant, so that each round returns and preserves the invariant (2,872 lines; uses busycoq's Longitudinal and DivModCases libraries).",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "b9846f0",
+     "date": "2026-12-12",
+     "seconds": 13,
+     "coqchk": true,
+     "theorem": "Long49.nonhalt : ~ halts tm c0",
+     "axioms": []
+    }
    }
   },
   "1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD": {

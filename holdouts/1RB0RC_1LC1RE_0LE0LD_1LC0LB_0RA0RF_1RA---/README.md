@@ -11,6 +11,12 @@ bbchallenge id 4176. One of the six-state holdouts whose halting from blank tape
 | E | 0RA | 0RF |
 | F | 1RA | --- |
 
+
+## Decided upstream (12 December 2026): never halts
+
+busycoq's maintainer proved it directly in the BB6 branch: [`verify/Long49.v`](https://github.com/ccz181078/busycoq/blob/b9846f0/verify/Long49.v) (commit b9846f0), theorem `Long49.nonhalt`.
+Compiled here on 12 December 2026 (Coq 8.20.1, 13 s, closed under the global context; coqchk OK, 3 s). The proof tracks ordinary calls and insertions across a decomposition of the tape into words, and bounds the price of the whole suffix (including shifted binary ends) with a weighted invariant, so that each round returns and preserves the invariant (2,872 lines; uses busycoq's Longitudinal and DivModCases libraries).
+
 ## What it does
 
 The tape grows mostly to the right, logarithmically: each new cell costs a roughly constant factor more time.
