@@ -13,6 +13,12 @@ Nobody knows whether this six-state, two-symbol Turing machine halts when starte
 
 **Verdict.** **The question is open, and the machine is not yet understood.** It halts only when E reads a 1, which never happened in 2·10^10 steps. Its twin (3a `..._0LD0RE`, 3b `..._1RB0RE`) does the same thing whenever F reads a 0 with a 1 on its left (Lean), and that is the only way F has read a 0 in every run, so the two machines very probably halt or run forever together.
 
+
+## Decided upstream (12 December 2026): never halts
+
+[busycoq pull request 152](https://github.com/ccz181078/busycoq/pull/152) (FireflySentinel, open) proves `nonhalt : ~ halts tm c0`.
+Compiled here on 12 December 2026 (Coq 8.20.1, BB6 b1156ea, 19 s, closed under the global context, coqchk OK). The proof studies 'visits': the head enters a half-tape at its first cell and leaves one cell beyond it, having replaced the half-tape by another. Seven local rules reduce visits to longer half-tapes to visits to shorter ones. Written with the 4-cell letters D = 1100, o = 0110 and i = 0010, a visit acts as a binary increment on words over o and i, and a visit to D x is D followed by two visits to x. Each epoch of the run then becomes an explicit map on words, driven by an integer counter; the proof checks by computation that the first words keep the counter in a safe range, and proves an invariant on words (a fixed prefix and suffix with a linear balance condition) that the map preserves and that implies safety for all later epochs. All four machines FireflySentinel submitted on 11 December (pull requests 152 to 155) use this same method.
+
 ## What it does
 
 Twin of 3b `1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE`; they differ only in F0 (3a: 0LD, 3b: 1RB). From `L 1 F>0 R` both
