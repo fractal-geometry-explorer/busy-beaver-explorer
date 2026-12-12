@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-12",
+ "prs": [],
+ "kind": "computation",
+ "title": "Deep run: 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC to 2.18*10^525 steps, then a two-counter phase the engine cannot compress",
+ "text": "The exact chain2x run of 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC went on from 1.1*10^204 to 2.1848*10^525 steps without a halt, through restructures at 1.874*10^295 and 4.196*10^377 (tape now cells -19269..58), after a raised right-chain cap and relearning of stale right-side answers by plain simulation. After 2.1848*10^525 the right side is no longer passive: plain simulation shows a Fibonacci-rate counter left of the pivot and a binary-rate counter right of it, both driven from the pivot, with the next frontier event roughly 10^523 steps away. A two-sided nested-region simulator is exact but gives no speed-up there, so the run is parked.",
+ "rests": "trusted computation (exact accelerated simulation, every assumed response checked; tapes compared with plain C simulation)",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}
