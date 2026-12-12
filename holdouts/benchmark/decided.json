@@ -33,7 +33,7 @@
   },
   "N2": {
    "halts": 0,
-   "nonhalting": 65
+   "nonhalting": 66
   },
   "N3": {
    "halts": 0,
@@ -48,7 +48,7 @@
    "nonhalting": 4
   }
  },
- "total": 150,
+ "total": 151,
  "machines": [
   {
    "machine": "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
@@ -1524,6 +1524,24 @@
    ],
    "folder": null,
    "summary": null
+  },
+  {
+   "machine": "1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA",
+   "id": 25604,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2: busycoq PR 156 (Dennis Koshta): return calculus for a gap queue (inductive ret relation with a flag bit), descent on paired unit runs shows no reachable word returns with the flag",
+   "behaviour": "Shift-overflow counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 156 (compiled here)"
+   ],
+   "folder": "holdouts/1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA",
+   "summary": "Two binary counters at a hub (left counts down, right counts up; counting rules proved in Lean); accelerated run to 1.16·10^10 steps, no halt; overflows not decoded. Accelerated run: no halt in 1.98e10 steps. Decided outside: busycoq PR 156 (Rocq, compiled here) proves it never halts."
   },
   {
    "machine": "1RB0RD_1RC0LF_0LA0RB_1RE---_1LB1RA_0LE0LF",

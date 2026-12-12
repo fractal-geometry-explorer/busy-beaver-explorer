@@ -11,6 +11,12 @@ bbchallenge id 25604. One of the six-state holdouts whose halting from blank tap
 | E | 1RF | 0RC |
 | F | --- | 1RA |
 
+
+## Decided upstream (12 December 2026): never halts
+
+[busycoq pull request 156](https://github.com/ccz181078/busycoq/pull/156) (Dennis Koshta, open) proves `nonhalt : ~ halts tm c0` (1,171 lines).
+Compiled here on 12 December 2026 (Coq 8.20.1, BB6 b1156ea, 10 s, closed under the global context; coqchk OK, 2 s). It is a return calculus for a queue of gaps between unit runs: an inductive relation `ret` describes how a call on a word of run lengths returns, with a flag bit; a halting run would yield a reachable word whose return carries the flag (`blank_loss`), and a descent on paired unit runs shows that no reachable word does.
+
 ## What it does
 
 At every visit of the left end in state C (on a 0, then `1^4`) the tape starts with a row of n blocks `1^4 0`. Along a
