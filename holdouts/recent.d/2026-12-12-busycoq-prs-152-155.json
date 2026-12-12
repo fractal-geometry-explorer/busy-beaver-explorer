@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-12",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "Four more holdouts never halt: busycoq pull requests 152 to 155",
+ "text": "FireflySentinel's busycoq pull requests <a href=\"https://github.com/ccz181078/busycoq/pull/152\">152</a> to <a href=\"https://github.com/ccz181078/busycoq/pull/155\">155</a> (open) compile here with Coq 8.20.1 on the BB6 branch (b1156ea), closed under the global context, and pass coqchk. They prove that 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE, 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE, 1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA and 1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE never halt, all with one method: visits to a half-tape act as a binary increment on words of the 4-cell letters 1100, 0110 and 0010, a visit to 1100 x is two nested visits to x, and an invariant on the resulting word map keeps a counter in a safe range forever.",
+ "rests": "coq",
+ "machines": [
+  "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE",
+  "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE",
+  "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
+  "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE"
+ ]
+}

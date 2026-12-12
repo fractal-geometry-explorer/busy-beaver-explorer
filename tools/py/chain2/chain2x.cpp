@@ -25,6 +25,7 @@
 #include <memory>
 #include <map>
 #include <unordered_map>
+#include <unordered_set>
 #include <algorithm>
 #include <stdexcept>
 #include <functional>
@@ -47,6 +48,7 @@ typedef unsigned __int128 u128;
 #define NW 6
 #endif
 
+static long probe_depth_max = 400;   // --probedepth
 static void fatal(const char* m) { fprintf(stderr, "FATAL: %s\n", m); fflush(stderr); _exit(3); }
 
 // ---------------------------------------------------------------- fixed-width big unsigned
@@ -307,8 +309,31 @@ static u128 geo2(u128 r, const U& n) {
 
 // ---------------------------------------------------------------- ropes (hash-consed words, interned by content)
 enum { K_EMPTY = 0, K_SYM = 1, K_CAT = 2, K_POW = 3 };
-struct RNode { u128 h2, p2; u64 h1, p1; U len; u32 a, b, rt; u8 kind; };
-struct PowX { U n, rc; };
+// big numbers of the ropes (lengths, power counts) live in a limb pool: only the limbs in use are stored
+struct LimbPool {
+    static const size_t PS = (size_t)1 << 20;
+    std::vector<std::vector<u64>> pool;
+    u64 put(const U& x) {
+        int nl = (x.bits() + 63) / 64;
+        if (pool.empty() || pool.back().size() + nl > PS) { pool.emplace_back(); pool.back().reserve(PS); }
+        size_t ci = pool.size() - 1, ix = pool.back().size();
+        for (int i = 0; i < nl; i++) pool.back().push_back(x.w[i]);
+        return ((u64)ci << 28) | ((u64)ix << 8) | (u64)nl;
+    }
+    U get(u64 off) const {
+        U o; int nl = (int)(off & 0xff); size_t ci = off >> 28, ix = (off >> 8) & (PS - 1);
+        for (int i = 0; i < nl; i++) o.w[i] = pool[ci][ix + i];
+        return o;
+    }
+    bool eq(u64 off, const U& x) const {
+        int nl = (int)(off & 0xff); size_t ci = off >> 28, ix = (off >> 8) & (PS - 1);
+        for (int i = 0; i < NW; i++) { u64 v = i < nl ? pool[ci][ix + i] : 0; if (v != x.w[i]) return false; }
+        return true;
+    }
+    size_t bytes() const { size_t b = 0; for (auto& p : pool) b += p.capacity() * 8; return b; }
+};
+struct RNode { u128 h2, p2; u64 h1, p1; u64 len; u32 a, b, rt; u8 kind; };
+struct PowX { u64 n, rc; };
 struct RKey { u64 h1; u128 h2; U len; bool operator==(const RKey& o) const { return h1 == o.h1 && h2 == o.h2 && len == o.len; } };
 struct PKey { u32 x; U n; bool operator==(const PKey& o) const { return x == o.x && n == o.n; } };
 struct HPK { u64 operator()(const PKey& k) const { return mix64(k.x ^ k.n.hash()); } };
@@ -316,11 +341,12 @@ struct HPK { u64 operator()(const PKey& k) const { return mix64(k.x ^ k.n.hash()
 struct Ropes {
     std::vector<RNode> nd;
     std::vector<PowX> px;
+    LimbPool lp;
     std::vector<u32> slot; u64 mask = 0;
     FlatMap<PKey, u32, HPK> pc;
-    Ropes() { RNode e{}; e.kind = K_EMPTY; e.p1 = 1; e.p2 = 1; e.rt = 0; nd.push_back(e); px.push_back(PowX{U(0), U(0)}); grow(); }
+    Ropes() { RNode e{}; e.kind = K_EMPTY; e.p1 = 1; e.p2 = 1; e.rt = 0; e.len = lp.put(U(0)); nd.push_back(e); px.push_back(PowX{lp.put(U(0)), lp.put(U(0))}); grow(); }
     size_t size() const { return nd.size(); }
-    size_t bytes() const { return nd.capacity() * sizeof(RNode) + px.capacity() * sizeof(PowX) + slot.capacity() * 4 + pc.bytes(); }
+    size_t bytes() const { return nd.capacity() * sizeof(RNode) + px.capacity() * sizeof(PowX) + slot.capacity() * 4 + pc.bytes() + lp.bytes(); }
     static u64 hk(u64 h1, u128 h2) { return mix64(h1 ^ (u64)h2 ^ ((u64)(h2 >> 64) << 17)); }
     void grow() {
         size_t cap = slot.empty() ? 1024 : slot.size() * 2;
@@ -331,15 +357,15 @@ struct Ropes {
             slot[p] = (u32)i;
         }
     }
-    const U& len(u32 r) const { return nd[r].len; }
-    U rc(u32 r) const { return nd[r].kind == K_POW && nd[r].b ? px[nd[r].b].rc : U(1); }
-    const U& n(u32 r) const { return px[nd[r].b].n; }
+    U len(u32 r) const { return lp.get(nd[r].len); }
+    U rc(u32 r) const { return nd[r].kind == K_POW && nd[r].b ? lp.get(px[nd[r].b].rc) : U(1); }
+    U n(u32 r) const { return lp.get(px[nd[r].b].n); }
     // returns existing id for this content or creates it
     u32 mk(u8 kind, u32 a, u32 b, const U* npow, const U& ln, u64 h1, u128 h2, u64 p1, u128 p2) {
         u64 p = hk(h1, h2) & mask;
         while (u32 s = slot[p]) {
             const RNode& x = nd[s];
-            if (x.h1 == h1 && x.h2 == h2 && x.len == ln) return s;
+            if (x.h1 == h1 && x.h2 == h2 && lp.eq(x.len, ln)) return s;
             p = (p + 1) & mask;
         }
         if ((nd.size() + 1) * 10 >= slot.size() * 7) {
@@ -348,11 +374,11 @@ struct Ropes {
         }
         if (nd.size() >= 0xfffffff0u) fatal("too many ropes");
         u32 i = (u32)nd.size();
-        RNode x; x.h1 = h1; x.h2 = h2; x.p1 = p1; x.p2 = p2; x.len = ln; x.a = a; x.b = b; x.kind = kind;
+        RNode x; x.h1 = h1; x.h2 = h2; x.p1 = p1; x.p2 = p2; x.len = lp.put(ln); x.a = a; x.b = b; x.kind = kind;
         if (kind == K_POW) {
             x.rt = nd[a].rt;
             x.b = (u32)px.size();
-            px.push_back(PowX{*npow, rc(a) * *npow});
+            U rcn = rc(a) * *npow; px.push_back(PowX{lp.put(*npow), lp.put(rcn)});
         } else x.rt = i;
         nd.push_back(x);
         slot[p] = i;
@@ -366,7 +392,7 @@ struct Ropes {
         const RNode &X = nd[x], &Y = nd[y];
         u64 h1 = add1(mul1(X.h1, Y.p1), Y.h1);
         u128 h2 = add2(mul2(X.h2, Y.p2), Y.h2);
-        U ln = X.len + Y.len;
+        U ln = len(x) + len(y);
         u64 p1 = mul1(X.p1, Y.p1); u128 p2 = mul2(X.p2, Y.p2);
         return mk(K_CAT, x, y, nullptr, ln, h1, h2, p1, p2);
     }
@@ -387,7 +413,7 @@ struct Ropes {
         RNode X = nd[x];
         u64 h1 = mul1(X.h1, geo1(X.p1, n));
         u128 h2 = mul2(X.h2, geo2(X.p2, n));
-        U ln = X.len * n;
+        U ln = len(x) * n;
         return mk(K_POW, x, 0, &n, ln, h1, h2, pow1(X.p1, n), pow2(X.p2, n));
     }
     u32 seq(const std::vector<int>& s) { u32 r = 0; for (int q : s) r = cat(r, sym(q)); return r; }
@@ -404,17 +430,17 @@ struct Ropes {
     }
     u32 prefix(u32 r, const U& p) {
         if (p.zero()) return 0;
-        if (p >= nd[r].len) return r;
+        if (p >= len(r)) return r;
         u8 k = nd[r].kind;
         if (k == K_CAT) {
             u32 a = nd[r].a, b = nd[r].b;
-            const U& la = nd[a].len;
+            U la = len(a);
             if (p <= la) return prefix(a, p);
             return cat(a, prefix(b, p - la));
         }
         if (k == K_POW) {
             u32 x = nd[r].a;
-            U full, rem; divmod(p, nd[x].len, full, rem);
+            U full, rem; divmod(p, len(x), full, rem);
             u32 pw = pow(x, full);
             return cat(pw, prefix(x, rem));
         }
@@ -453,6 +479,9 @@ struct Side {
     std::vector<Rho> rho;
     std::vector<FlatMap<SKey, SVal, HSK>> memo;
     bool guess = false;
+    long mm_k = -1; int mm_q0 = -1, mm_q = -1;
+    bool hg_changed = false;   // a halt after guessed returns made us recompute some rho entries
+    int plain_rho(size_t k1, int q, long lim);   // last response mismatch seen (block k, entry q0, observed exit q)
     Side(Engine* e_, int od_, int w_, const std::vector<u8>& bl) : e(e_), od(od_), w(w_), blocks(bl) {
         rho.assign(bl.size(), rho_empty()); memo.resize(bl.size());
     }
@@ -604,6 +633,8 @@ struct Engine {
     std::map<long, std::shared_ptr<Tables>> cache;
     u32 J = 0, top = 0;
     long early_streak = 0, hint_used = 0;
+    long rho_fix = 0, rho_fixes = 0, rho_guesses = 0, fix_streak = 0, rho_window = -1, rho_refreshed = 0, rho_cycles = 0,
+         dummy_fix_ = 0; std::unordered_set<u64> fixes_seen; long dummy2_ = 0, mm_repeat = 0, mm_last_k = -1; int mm_last_q0 = -1, mm_last_q = -1;
     bool guess_r = false;
     SearchHint search_hint;
     std::function<void(const SearchHint&)> on_search;
@@ -852,9 +883,42 @@ struct Engine {
         MVal ev = event_run(nullptr);
         u32 rp = ev.rope;
         std::vector<u8> rbl; U rst; bool ok = true;
+        Rs().mm_k = -1; Rs().hg_changed = false;
         try { rst = Rs().run(rp, rbl); }
-        catch (Trouble& e) { ok = false; fails[e.why.substr(0, 70)]++; }
+        catch (Trouble& e) {
+            ok = false; fails[e.why.substr(0, 70)]++;
+            bool fix_ok = fix_streak < 512;   // bounded: guesses can cycle, then use the exact search below
+            if (Rs().hg_changed && fix_ok) { Rs().clear_memo(); Rs().hg_changed = false; rho_fixes++; fix_streak++; return -1; }
+            Rs().hg_changed = false;
+            // --rhofix N: the same response mismatch N times in a row -> adopt the observed response
+            long mk = Rs().mm_k;
+            if (mk >= 0 && mk == mm_last_k && Rs().mm_q0 == mm_last_q0 && Rs().mm_q == mm_last_q) mm_repeat++;
+            else { mm_repeat = 1; mm_last_k = mk; mm_last_q0 = Rs().mm_q0; mm_last_q = Rs().mm_q; }
+            if (rho_fix > 0 && fix_ok && mk >= 0 && mm_repeat >= rho_fix &&
+                !fixes_seen.insert(((u64)mk << 8) | ((u64)Rs().mm_q0 << 4) | (u64)Rs().mm_q).second) {
+                fix_streak = 1L << 40; fix_ok = false; rho_cycles++;   // the same fix again: the guesses cycle
+            }
+            if (rho_fix > 0 && fix_ok && mk >= 0 && mm_repeat >= rho_fix) {
+                Rho& d = Rs().inner_rho((size_t)mk);
+                d[Rs().mm_q0] = (int8_t)Rs().mm_q;
+                // stale entries tend to come in runs of neighbouring blocks: refresh the known entries of the
+                // next blocks inwards by direct simulation of the current blocks (still only guesses)
+                long nref = 0;
+                for (long j = mk - 2; j >= 0 && j >= mk - 2 - rho_window; j--)
+                    for (int qq = 0; qq < 6; qq++) {
+                        int cur = Rs().rho[(size_t)j][qq]; if (cur < 0) continue;
+                        int r2 = Rs().plain_rho((size_t)j + 1, qq, 200000);
+                        if (r2 >= 0 && r2 != cur) { Rs().rho[(size_t)j][qq] = (int8_t)r2; nref++; }
+                    }
+                rho_refreshed += nref;
+                if (mk == 0) rv_cache = -1;
+                Rs().clear_memo(); rho_fixes++; fix_streak++; mm_repeat = 0; mm_last_k = -1;
+                if (rho_fixes <= 20) log("rhofix at t=" + t.str() + " block " + std::to_string(mk) + " " + (char)('A' + Rs().mm_q0) + "->" + (char)('A' + Rs().mm_q) + " refreshed " + std::to_string(nref));
+                return -1;
+            }
+        }
         if (ok) {
+            fix_streak = 0; fixes_seen.clear();
             J += 1;
             top = nodej(J, ev.nid, 0);
             Rs().blocks = rbl;
@@ -903,6 +967,7 @@ struct Engine {
         if (nb != b) { build(nb); rebuilds++; dlearn(20000, false, nullptr, nullptr); }
         if (!back_to_core()) return 0;
         rebuild_keep();
+        fix_streak = 0; fixes_seen.clear();
         return -1;
     }
     struct Counter {
@@ -960,6 +1025,7 @@ struct Engine {
         return true;
     }
     long pick_pivot(long n) { Counter cnt; dstep(n, [&](long x) { cnt.add(x); }); return choose(cnt); }
+    long rs_mem = 0, rs_calls = 0, rs_drops = 0;   // --rsmem: clear the right memos when RSS is above this
     long ev_cap = 0, ev_oracles0 = 0;   // --evcap: give up an event after this many new left oracles
     long piv_win = 20000;   // --pivwin: steps of plain simulation counted when choosing a pivot
     bool has_fixb = false; long fixb = 0;   // --fixb: always use this pivot (experiments)
@@ -1020,7 +1086,7 @@ struct Engine {
 Rho& Side::inner_rho(size_t k) { return k == 0 ? e->tb->core_rho : rho[k - 1]; }
 
 int Side::probe(size_t k, int q, int depth, const std::vector<u8>* bl) {
-    if (depth > 400) throw Trouble{"probe depth"};
+    if (depth > probe_depth_max) throw Trouble{"probe depth"};
     ensure(k);
     if (!bl) bl = &blocks;
     u8 cells = k < bl->size() ? (*bl)[k] : 0; int i = 0; long n = 0;
@@ -1039,12 +1105,38 @@ int Side::probe(size_t k, int q, int depth, const std::vector<u8>* bl) {
     }
 }
 
+int Side::plain_rho(size_t k1, int q, long lim) {
+    // exact plain simulation of the current (pre-run) blocks from block k1, cell 0, state q, until the head
+    // leaves to the inner side (return the state), halts (-1) or runs out of steps (-2)
+    std::vector<u8> bl(blocks.begin() + std::min(k1, blocks.size()), blocks.end());
+    const auto& T = e->T; long j = 0; int i = 0;
+    for (long n = 0; n < lim; n++) {
+        if ((size_t)j >= bl.size()) bl.resize(j + 1, 0);
+        int cv = (bl[j] >> i) & 1; const Tr& tr = T[q][cv];
+        if (!tr.ok) return -1;
+        if (tr.wr) bl[j] |= 1 << i; else bl[j] &= ~(1 << i);
+        q = tr.nq; i += tr.mv == od ? 1 : -1;
+        if (i == w) { j++; i = 0; } else if (i < 0) { j--; i = w - 1; if (j < 0) return q; }
+    }
+    return -2;
+}
+
 void Side::excursion(size_t k, u8 c, int q, u8& cout, u32& rout, U& steps) {
     u8 cells = c; int i = 0; long n = 0; std::vector<int> out; int q0 = q;
     const auto& T = e->T;
     while (true) {
         int cv = (cells >> i) & 1; const Tr& tr = T[q][cv];
-        if (!tr.ok) throw Trouble{"halt"};
+        if (!tr.ok) {
+            if (e->rho_fix > 0 && !out.empty()) {
+                // the halt follows returns taken from rho[k]: recompute those entries by direct simulation
+                for (int qt : out) {
+                    int r2 = plain_rho(k + 1, qt, 20000000);
+                    if (r2 >= 0 && r2 != rho[k][qt]) { rho[k][qt] = (int8_t)r2; hg_changed = true; }
+                }
+                if (hg_changed) throw Trouble{"halt after guessed return"};
+            }
+            throw Trouble{"halt"};
+        }
         if (tr.wr) cells |= 1 << i; else cells &= ~(1 << i);
         q = tr.nq; i += tr.mv == od ? 1 : -1; n++;
         if (n > 1000000) throw Trouble{"runaway"};
@@ -1055,7 +1147,14 @@ void Side::excursion(size_t k, u8 c, int q, u8& cout, u32& rout, U& steps) {
                 // noprobe is always set on the right side in chain2
                 if (!guess) throw Trouble{"rho unknown R block " + std::to_string(k)};
                 try { r = probe(k + 1, q, 0, nullptr); }
-                catch (Trouble&) { throw Trouble{"rho unknown R block " + std::to_string(k)}; }
+                catch (Trouble&) {
+                    // --rhofix: guess instead of failing; the response check one level out validates it and
+                    // the rhofix path replaces a wrong guess with the observed exit
+                    if (e->rho_fix <= 0) throw Trouble{"rho unknown R block " + std::to_string(k)};
+                    r = plain_rho(k + 1, q, 20000000);
+                    if (r < 0) r = (k > 0 && rho[k - 1][q] >= 0) ? rho[k - 1][q] : q;
+                    e->rho_guesses++;
+                }
                 rho[k][q] = (int8_t)r;
             }
             q = r; i = w - 1;
@@ -1064,6 +1163,7 @@ void Side::excursion(size_t k, u8 c, int q, u8& cout, u32& rout, U& steps) {
             if (ir[q0] != q) {
                 char buf[120];
                 snprintf(buf, sizeof buf, "response R block %zu: %c->%c, assumed %d", k, 'A' + q0, 'A' + q, (int)ir[q0]);
+                mm_k = (long)k; mm_q0 = q0; mm_q = q;
                 throw Trouble{buf};
             }
             cout = cells; rout = e->R().seq(out); steps = U((u64)n); return;
@@ -1074,6 +1174,11 @@ void Side::excursion(size_t k, u8 c, int q, u8& cout, u32& rout, U& steps) {
 void Side::process(size_t k, u8 c, u32 r, u8& cout, u32& rout, U& steps) {
     Ropes& R = e->R();
     if (r == 0) { cout = c; rout = 0; steps = U(); return; }
+    if (e->rs_mem > 0 && ++e->rs_calls % 100000 == 0 && rss_bytes() > e->rs_mem) {
+        // right memos are only a cache (looked up and inserted, never held across a recursive call): drop them all
+        for (auto& m : memo) m.clear();
+        malloc_trim(0); e->rs_drops++;
+    }
     SKey key{r, c};
     SVal* p = memo[k].find(key);
     if (p) { cout = p->c; rout = p->out; steps = p->steps; return; }
@@ -1127,7 +1232,7 @@ U Side::run(u32 r, std::vector<u8>& out) {
         if (k >= out.size()) out.push_back(0);
         u8 c; u32 o; U st; process(k, out[k], r, c, o, st);
         out[k] = c; total += st; r = o; k++;
-        if (k > 5000) throw Trouble{"chain too long"};
+        if (k > 2000000) throw Trouble{"chain too long"};
     }
     return total;
 }
@@ -1166,7 +1271,7 @@ static std::string u128s(u128 x) { U u; u.w[0] = (u64)x; u.w[1] = (u64)(x >> 64)
 static u128 parse128(const std::string& s) { U u = U::parse(s); return ((u128)u.w[1] << 64) | u.w[0]; }
 
 struct Args {
-    std::string machine; bool mir = false; int cl = 4, cr = 4, w = 2; std::string tmax; double ropecap = 0, memcap = 0, hardmem = 0, gcmem = 0, gckeep = 0.35; long gcevery = 0; std::string fixb; long pivwin = 20000; double evcap = 0;
+    std::string machine; bool mir = false; int cl = 4, cr = 4, w = 2; std::string tmax; double ropecap = 0, memcap = 0, hardmem = 0, gcmem = 0, gckeep = 0.35; long gcevery = 0; std::string fixb; long pivwin = 20000; double evcap = 0, rsmem = 0; long rhofix = 0, probedepth = 400;
     bool guess = false, cold = false, check = false; std::string events_out; double report = 60;
 };
 
@@ -1179,7 +1284,17 @@ static long mem_floor = 0;
 static FILE* evf = nullptr;
 static double t_start = 0, last_report = 0;
 
-static std::string fmt_g(const U& t) { char b[64]; snprintf(b, sizeof b, "%.6g", t.dbl()); return b; }
+static std::string fmt_g(const U& t) {
+    std::string d = t.str();
+    if (d.size() <= 15) { char b[64]; snprintf(b, sizeof b, "%.6g", t.dbl()); return b; }
+    // mantissa from the decimal digits (doubles overflow above 1.8e308); same format as %.6g for large values
+    double m = atof((d.substr(0, 1) + "." + d.substr(1, 12)).c_str());
+    long ex = (long)d.size() - 1;
+    char b[64]; snprintf(b, sizeof b, "%.6g", m);
+    std::string ms = b;
+    if (ms == "10") { ms = "1"; ex++; }
+    snprintf(b, sizeof b, "%se+%02ld", ms.c_str(), ex); return b;
+}
 
 static void save() {
     Engine& e = *E;
@@ -1214,8 +1329,8 @@ static void save() {
 
 static void report(const char* tag) {
     Engine& e = *E;
-    fprintf(stdout, "[%s %.0fs] t=%s events=%zu J=%u hint=%ld oracles=%ld exc=%ld rhochg=%ld flushes=%ld drops=%ld gcs=%ld(%.0fs) ropes=%zu nodes=%zu memo=%zu rss=%.2fGB",
-            tag, now() - t_start, fmt_g(e.t).c_str(), e.events.size(), e.J, e.hint_used, e.oracles, e.excursions, e.rho_changes, e.flushes, e.memo_drops, e.gcs, e.gc_s,
+    fprintf(stdout, "[%s %.0fs] t=%s events=%zu J=%u hint=%ld oracles=%ld exc=%ld rhochg=%ld flushes=%ld drops=%ld/%ld gcs=%ld(%.0fs) ropes=%zu nodes=%zu memo=%zu rss=%.2fGB",
+            tag, now() - t_start, fmt_g(e.t).c_str(), e.events.size(), e.J, e.hint_used, e.oracles, e.excursions, e.rho_changes, e.flushes, e.memo_drops, e.rs_drops, e.gcs, e.gc_s,
             e.tb ? e.R().size() : 0, e.tb ? e.tb->ninfo.size() : 0, e.tb ? e.tb->memo.size() : 0, rss_bytes() / 1e9);
     if (e.tb) {
         size_t rs = 0, rsn = 0; for (auto& m : e.Rs().memo) { rs += m.bytes(); rsn += m.size(); }
@@ -1223,6 +1338,7 @@ static void report(const char* tag) {
         fprintf(stdout, " MB[ropes=%.0f memo=%.0f nodes=%.0f rsmemo=%.0f(%zu) cache=%.0f(%zu) inv=%.0f]", e.R().bytes() / 1e6, e.tb->memo.bytes() / 1e6,
                 e.tb->ninfo.bytes() / 1e6, rs / 1e6, rsn, cb / 1e6, e.cache.size(), (INV1.bytes() + INV2.bytes()) / 1e6);
     }
+    fprintf(stdout, " rhofix=%ld/%ld/%ld", e.rho_fixes, e.rho_guesses, e.rho_cycles);
     int k = 0;
     std::vector<std::pair<long, std::string>> f;
     for (auto& x : e.fails) f.push_back({-x.second, x.first});
@@ -1304,7 +1420,8 @@ static int main2() {
     e->hard_mem = (long)(A.hardmem > 0 ? A.hardmem : 1.3 * memcap);
     e->gc_mem = (long)(A.gcmem > 0 ? A.gcmem : 0.8 * (double)e->hard_mem);
     e->gc_keep = A.gckeep; e->gc_every = A.gcevery;
-    e->piv_win = A.pivwin; e->ev_cap = (long)A.evcap;
+    e->piv_win = A.pivwin; e->ev_cap = (long)A.evcap; e->rho_fix = A.rhofix; probe_depth_max = A.probedepth;
+    e->rs_mem = (long)(A.rsmem > 0 ? A.rsmem : 0.85 * (double)e->hard_mem);
     if (!A.fixb.empty()) { e->has_fixb = true; e->fixb = atol(A.fixb.c_str()); }
     e->log_gc = [&](const char* s) { fputs(s, stdout); fflush(stdout); };
     bool warm = false;
@@ -1380,7 +1497,10 @@ int main(int argc, char** argv) {
         else if (a == "--guess") A.guess = true;
         else if (a == "--gcmem") A.gcmem = atof(nx().c_str());
         else if (a == "--fixb") A.fixb = nx();
+        else if (a == "--rsmem") A.rsmem = atof(nx().c_str());
         else if (a == "--evcap") A.evcap = atof(nx().c_str());
+        else if (a == "--rhofix") A.rhofix = atol(nx().c_str());
+        else if (a == "--probedepth") A.probedepth = atol(nx().c_str());
         else if (a == "--pivwin") A.pivwin = atol(nx().c_str());
         else if (a == "--gcevery") A.gcevery = atol(nx().c_str());
         else if (a == "--gckeep") A.gckeep = atof(nx().c_str());

@@ -1,7 +1,7 @@
 {
  "_source": "holdouts/regroup.py, 9 December 2026. Families of the undecided holdouts (standing open, cryptid or pr on the index) that one proof technique could settle together; ranked R01 first. 'set' is the table set (single-linkage at table distance <= 1 up to renaming and mirror; T1 is the largest, and table_sets names each by its smallest member); 'old' is the 13 November family; 'pending' are the machines whose only proof is an uncompiled outside pull request.",
  "asof": "9 December 2026",
- "undecided": 479,
+ "undecided": 475,
  "families": [
   {
    "id": "R01",
@@ -4989,38 +4989,6 @@
    "name": "Clock-and-word and two-counter shift-overflow counters (rest)",
    "machines": [
     {
-     "m": "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
-     "id": 130321,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T9",
-     "set_size": 4,
-     "folder": "holdouts/1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "proof",
-     "tier": "lemma",
-     "threads": []
-    },
-    {
-     "m": "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
-     "id": 128426,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T9",
-     "set_size": 4,
-     "folder": "holdouts/1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "proof",
-     "tier": "lemma",
-     "threads": []
-    },
-    {
      "m": "1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA",
      "id": 132322,
      "st": "open",
@@ -5277,42 +5245,6 @@
      "route": "proof",
      "tier": "",
      "threads": []
-    },
-    {
-     "m": "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE",
-     "id": 162010,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T9",
-     "set_size": 4,
-     "folder": "holdouts/1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
-    },
-    {
-     "m": "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE",
-     "id": 33818,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T9",
-     "set_size": 4,
-     "folder": "holdouts/1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
     }
    ]
   },
@@ -8119,6 +8051,18 @@
  "threads_asof": "9 December 2026, 03:17 UTC",
  "left_since_first": [
   {
+   "m": "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
+   "family": "F02",
+   "st": "outside",
+   "folder": "holdouts/1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE"
+  },
+  {
+   "m": "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
+   "family": "F02",
+   "st": "outside",
+   "folder": "holdouts/1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA"
+  },
+  {
    "m": "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---",
    "family": "F07",
    "st": "outside",
@@ -8363,12 +8307,22 @@
    "family": "F01",
    "st": "outside",
    "folder": "holdouts/1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB"
+  },
+  {
+   "m": "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE",
+   "family": "F02",
+   "st": "outside",
+   "folder": "holdouts/1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE"
+  },
+  {
+   "m": "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE",
+   "family": "F02",
+   "st": "outside",
+   "folder": "holdouts/1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE"
   }
  ],
  "machine": {
   "1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA": "R01",
-  "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE": "F02",
-  "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA": "F02",
   "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE": "R14",
   "1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB": "R11",
   "1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD": "F08",
@@ -8842,8 +8796,6 @@
   "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---": "F07",
   "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC": "F10",
   "1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---": "R03",
-  "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE": "F02",
-  "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE": "F02",
   "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE": "F01"
  },
  "table_sets": {

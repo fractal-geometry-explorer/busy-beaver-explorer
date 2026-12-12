@@ -19,6 +19,10 @@ with our folders, and a screen of the open holdouts for transfer (script in [`to
 
 **Update, 8 December 2026:** busycoq PRs 132 to 137 (Alex Havrilla): an era transducer with a capacity invariant for four renamed copies of one system, a halt proved with the counter tracked only modulo 2^M, and a halt proved inside another start's machine. See [`upstream-prs-132-137-dec08.md`](upstream-prs-132-137-dec08.md). Using the last idea, `1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---` is now decided: its run joins the closed family of its proved same-table sibling at step 77,699,191 (tools in [`tools/sibling-fam/`](tools/sibling-fam/)).
 
+**Update, 12 December 2026:** busycoq #150 to #155 and the maintainer's five rewrites (#64, #132 to #136, #143 to #145). FireflySentinel's #152 to #155 decide four machines with nested half-tape visits, one integer carried through the word, and a linear invariant. No other holdout has the same visit rules. The rewrites are 3x to 30x shorter because each abstracts by what the next step cannot inspect. See [`upstream-prs-150-155-dec12.md`](upstream-prs-150-155-dec12.md) (screen in [`tools/visit-rules/`](tools/visit-rules/)).
+
+**Generalization, 12 December 2026:** a detector for visit letter systems and a lazy visit simulator built from the #152 to #155 idea, validated against raw runs on 12 machines. It is about 10^6 times faster on the #152 to #155 machines, but only 1x to 17x on the 8 new candidates, whose work happens in variable-width words. See [`visit-carry-generalization-dec12.md`](visit-carry-generalization-dec12.md).
+
 **Survey, 26 November 2026:** [`technique-survey-nov26.md`](technique-survey-nov26.md) classifies every technique
 that has decided a holdout, lists what failed and on which machines, and ranks eight new techniques to try.
 

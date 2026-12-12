@@ -67,3 +67,18 @@ equals `tools/c/tapeat.c` (mirror of 1RB1LD...: 15 to 4·10^8 with cl=cr=4, 19 t
 
 All 118 open F08 and shift-overflow machines, both orientations, 90 s each: [`screen_f08_so/`](screen_f08_so/README.md).
 F08 does not fit; eight shift-overflow counters get new exact records (10^97 to 10^258 steps). No halt.
+
+## Deep right sides, stale answers and the phase at 2.18·10^525 (11 and 12 December 2026)
+
+* The right-chain guard (`chain too long`) is now 2·10^6 blocks (was 5000; it fired near 10^347 with an 11,000-cell
+  tape). `--probedepth N` (default 400) bounds the probe recursion.
+* `--rhofix N`: after N identical response mismatches in a row, take the observed exit as the block's answer and
+  clear the right memos; with N > 0 an unknown answer is first guessed by plain simulation of the current right
+  blocks (`plain_rho`), and a halt that follows guessed returns re-checks those answers by plain simulation (at
+  5.52·10^427 such a "halt" was an artefact: the same right tape returns in A after 7 steps). At most 512 retries
+  per event, a repeated fix counts as a cycle. Every answer is still a guess checked at every use. From 1.48·10^405
+  the 8775 shared event times are byte-identical with and without it; all 53 events of a cold run below 3·10^9 match
+  plain simulation. Build with `-DNW=40` (numbers up to about 10^770).
+* At 2.1848·10^525 on 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC the right side stops being passive (its answers depend
+  on its contents) and the engine stalls; see that machine's README. `spiral.cpp` is a two-sided nested-region
+  simulator tried there: exact, no speed-up.
