@@ -452,9 +452,11 @@ def elsewhere(M, decision="open"):
     q = e.get("merged_equivalence")
     if q:
         out.append({"kind": "report", "title": "Merged upstream: halts exactly when another holdout does",
-                    "text": f"<a href=\"{ext['busycoq']}/pull/{q['pr']}\">busycoq pull request {q['pr']}</a>, merged "
-                            f"into the BB6 branch on {q['date']} (commit <code>{q['commit']}</code>, file "
-                            f"<code>{html.escape(', '.join(q['files']))}</code>), proves that this machine halts from "
+                    "text": (f"<a href=\"{ext['busycoq']}/pull/{q['pr']}\">busycoq pull request {q['pr']}</a>, merged "
+                             f"into the BB6 branch on {q['date']}" if q.get("pr") else
+                             f"busycoq's maintainer added a proof to the BB6 branch on {q['date']}")
+                            + f" (commit <code>{q['commit']}</code>, file "
+                            f"<code>{html.escape(', '.join(q['files']))}</code>), which proves that this machine halts from "
                             f"blank tape exactly when <a href=\"../{q['partner']}/explainer.html\">{q['partner']}</a> "
                             "does. It decides neither machine, so halting stays open."})
     if e.get("merged") and not e["merged"].get("pr") and e["merged"].get("rechecked"):

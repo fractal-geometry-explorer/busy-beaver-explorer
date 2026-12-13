@@ -11,6 +11,12 @@ bbchallenge id 124880. One of the six-state holdouts whose halting from blank ta
 | E | 0RA | 0RF |
 | F | 1RA | --- |
 
+
+## Decided upstream (13 December 2026): never halts
+
+busycoq's maintainer proved it directly in the BB6 branch: [`verify/SOC_Long49b.v`](https://github.com/ccz181078/busycoq/blob/38e75fb/verify/SOC_Long49b.v) (commit 38e75fb), theorem `SOC20.nonhalt`.
+Compiled here on 13 December 2026 (Coq 8.20.1, 167 s, closed under the global context). It is the second machine of the Long49 family (SOC20): a full round inserts 10 before a single service, the tape is summarized as normal digits followed by a port, and a weighted digit invariant with eleven suffix cases reduces closure to a contract at the port, checked directly for small widths and by propagated affine bounds for larger widths up to the pure binary loops (6,593 lines; uses busycoq's Longitudinal and DivModCases libraries).
+
 ## What it does
 
 The tape grows mostly to the right, logarithmically: each new cell costs a roughly constant factor more time.

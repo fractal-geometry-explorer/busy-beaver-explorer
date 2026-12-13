@@ -11,6 +11,11 @@ bbchallenge id 83189. One of the six-state holdouts whose halting from blank tap
 | E | 0RF | 0LC |
 | F | 1RC | --- |
 
+
+## Halts exactly when `1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF` does (busycoq, 13 December 2026)
+
+busycoq's maintainer proved in [`verify/Eqv_Long45.v`](https://github.com/ccz181078/busycoq/blob/1db1e73/verify/Eqv_Long45.v) (BB6 commit 1db1e73) that 1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC--- halts from blank tape exactly when the mirror image of 1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF does, so these two holdouts halt together. Both run one common stack machine whose frames are complementary (0 followed by n+1 ones, resp. 1 followed by n+1 zeros), with the right side shared. It decides neither machine. Compiled here (Coq 8.20.1, 7 s, closed under the global context; coqchk OK).
+
 ## Status
 
 Open. Lean (kernel, 22 November 2026, `lean/Link.lean`): every token rule of the twin is a run of this machine's table and its rounds are the twin's rounds, so it never halts if from round 9 on every round's defect needs at most one visit (`nonhalt_of_need`, the twin's hypothesis in its `Fuel.lean`, word for word); with the twin's `Total.lean`, a tape with at most one defect cannot halt. (The first version of this, `nonhalt_of_clean`, assumed every defect dies from round 0, which is false: round 2's defect survives. Corrected the same evening.) Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `1 C> 1 1` and 8 shift rules (`lean/Rules.lean`, kernel); the converse, that every halt passes through `1 C> 1 1` (`lean/HaltPred.lean`, kernel). C: no halt in 20,000,000,000 steps.

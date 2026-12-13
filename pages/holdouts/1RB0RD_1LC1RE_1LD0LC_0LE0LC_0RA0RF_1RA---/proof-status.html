@@ -81,19 +81,24 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---</p>
     <h1>What is known about 1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---</h1>
     <p class="machine">1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---</p>
-    <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-    <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. It writes a word of blocks 1100 and 10 that grows to the right logarithmically slowly, like a counter. This page lists what has been established.</p>
-    <p class="asof">Status as of 24 November 2026.</p>
+    <p class="stand merged"><b>Decided by an outside Rocq proof: it never halts</b><span>busycoq's maintainer proved it in Rocq directly in the BB6 branch (commit 38e75fb, 2026-12-13), and the proof was compiled here on busycoq's own definitions, with no axioms beyond Coq's own. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
+    <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 13 December 2026 busycoq's maintainer settled it with a Rocq proof added straight to the BB6 branch: it never halts. It writes a word of blocks 1100 and 10 that grows to the right logarithmically slowly, like a counter. This page lists what has been established.</p>
+    <p class="asof">Status as of 13 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The run is two binary counters at a hub, counting down on the left and up on the right; the counting rules are proved in Lean, and an accelerated run reaches 1.01·10<sup>12</sup> steps without a halt. The overflows, where the counters are laid out again, are not decoded.</p>
+      <p><b>Decided by an outside Rocq proof: it never halts.</b> busycoq's maintainer added <code>verify/SOC_Long49b.v</code> to the BB6 branch (<a href="https://github.com/ccz181078/busycoq/commit/38e75fb">commit 38e75fb</a>, 13 December 2026, "BB6: prove nonhalting of the second Long49 machine (SOC20)"). We compiled its theorem <code>SOC20.nonhalt : ~ halts tm c0</code> on 13 December 2026 with Coq 8.20.1 at that commit (167 s): <code>Print Assumptions</code> says closed under the global context, and <code>tm</code> is this machine. It is the second machine of the Long49 family (SOC20): a full round inserts 10 before a single service, the tape is summarized as normal digits followed by a port, and a weighted digit invariant with eleven suffix cases reduces closure to a contract at the port, checked directly for small widths and by propagated affine bounds for larger widths up to the pure binary loops (6,593 lines; uses busycoq's Longitudinal and DivModCases libraries). It is their proof, not one written in this repository; everything else on this page is what this repository found on its own.</p>
+      <p><b>Without that proof, the question is open.</b> The run is two binary counters at a hub, counting down on the left and up on the right; the counting rules are proved in Lean, and an accelerated run reaches 1.01·10<sup>12</sup> steps without a halt. The overflows, where the counters are laid out again, are not decoded.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card proof">
+        <h3>Proved upstream in busycoq, compiled here: it never halts</h3>
+        <p>busycoq's maintainer proved in Rocq that this machine never halts, in <code>verify/SOC_Long49b.v</code> on the BB6 branch (<a href="https://github.com/ccz181078/busycoq/commit/38e75fb">commit <code>38e75fb</code></a>, 2026-12-13). We compiled it at that commit with Coq 8.20.1 on 2026-12-13: the theorem <code>SOC20.nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions, and <code>Print Assumptions</code> reports no axioms. Added by busycoq&#x27;s maintainer in commit 38e75fb (&quot;BB6: prove nonhalting of the second Long49 machine (SOC20)&quot;). It is the second machine of the Long49 family (SOC20): a full round inserts 10 before a single service, the tape is summarized as normal digits followed by a port, and a weighted digit invariant with eleven suffix cases reduces closure to a contract at the port, checked directly for small widths and by propagated affine bounds for larger widths up to the pure binary loops (6,593 lines; uses busycoq&#x27;s Longitudinal and DivModCases libraries).</p>
+      </div>
       <div class="card proof">
         <h3>A stack reduction in DeepMind's Lean, compiled here (halting stays open)</h3>
         <p><a href="https://github.com/google-deepmind/cryptids/blob/477ddee/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RAHHH.lean">M_1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RAHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/57">google-deepmind/cryptids pull request 57</a> (Tom Zahavy, 2 December 2026; merged into their main branch on 4 December 2026, merge commit <code>6956fc5</code>) proves <code>HasStackReduction target</code>: from blank tape the run enters a family of configurations described by stacks of digit tuples, with bounded-prefix views at both ends, that is closed under the machine's steps up to halting. This turns the question into one about a stack system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 3 December 2026 at the head of the stacked pull requests 55 to 58 (commit <code>84769e6</code>): the theorem <code>BusyBeaver.M_1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RAHHH.has_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. The file merged into their main branch is identical to the one built here.</p>
@@ -193,8 +198,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
-        <h3>Does it halt from blank tape?</h3>
-        <p>Open; halting needs <code>E&gt;1 1</code>, not seen.</p>
+        <h3>Does it halt from blank tape? (this repository’s own ledger)</h3>
+        <p>Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it never halts (see the verdict). From this repository's own work: open; halting needs <code>E&gt;1 1</code>, not seen.</p>
       </div>
     </div>
   </section>
