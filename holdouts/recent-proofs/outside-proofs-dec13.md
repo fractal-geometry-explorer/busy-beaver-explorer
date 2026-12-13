@@ -87,3 +87,6 @@ case). Only the two machines of the pair pass (107 s on 4 cores).
    `gear` lens: a word family with a one-step phase cycle is a gear, and `gear_pair` gives the tower for free.
 2. For our remaining Lean-only twin links (`notes/equivalences-not-in-busycoq.md` in the project files), try writing
    the shared stack machine first, as in Eqv_Long45, before porting the Lean proof.
+3. Done 13 December: [`gear-screen-dec13.md`](gear-screen-dec13.md) screens the 608 for gears and doublers (Long49
+   architecture) and for complement-invariant tape matches (Eqv_Long45 frames). No new pair and no third Long49
+   machine; best new lead `1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE`.
