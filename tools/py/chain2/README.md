@@ -97,3 +97,21 @@ Debug options added while finding this: `--dumpdir DIR` writes the exact tape at
 `--searchundo` undoes response-table entries learned during a failed search trial. The environment variables
 `CHAIN_TRACE`, `CHAIN_TRACE2`, `CHAIN_TRACE3` and `CHAIN_TRACE4` print per-block rope lengths, gallop/bisect
 failure reasons, block inputs and power-branch details.
+
+## Faster rope hashing (13 December 2026)
+
+After the hash fix, the restructure at 3.28·10^525 on 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC ran at about 20
+events an hour, and about three quarters of the time went into exponentiating hashes for new power nodes x^n
+(n around 2^1300). The new safe prime had also made `mul1` a slow u128 remainder. These changes compute the same
+values, faster:
+
+* P1 = 2^61 - 2373, so `mul1` reduces by folding the high bits times 2373. Checked against `% P1` on 5·10^7 random
+  pairs.
+* `cat(r^a, r^b)` takes the hashes of r^(a+b) from the concatenation formula instead of exponentiating again.
+* `_pow` computes X.p^n as (B^n)^L when the root length L fits in 64 bits. B^n is memoised over the binary
+  prefixes of n, because along a block chain the counts are floor halvings of one another. Other powers are cached.
+  Spot checks against direct exponentiation found no mismatch.
+
+From the same checkpoint, the faster engine did 35 events in 8 minutes against 9, with byte-identical event lists.
+In the live run, the restructure went from about 20 to 100-200 events an hour and finished. What remains slow in
+such a restructure is the failure search: about 300 trials per event over ropes of about 2^1660 cells.

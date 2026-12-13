@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-13",
+ "prs": [],
+ "kind": "computation",
+ "title": "Deep run: 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC past its restructure at 3.28*10^525, no halt to 4.66*10^602 steps",
+ "text": "The exact chain2x run of 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC had slowed to about 20 events an hour inside the restructure that follows the right-end visit at 3.27966*10^525 steps. Most of the time went into hashing large power words. Faster hashing (a 2^61-2373 prime with fold reduction, hashes of merged powers from the concatenation formula, memoised powers) gave identical events 4 to 10 times faster. The restructure finished after about 2,500 events, and the run went on to 4.66*10^602 steps without a halt.",
+ "rests": "trusted computation (exact accelerated simulation, every assumed response checked; faster engine checked to give byte-identical events)",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}

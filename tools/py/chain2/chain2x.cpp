@@ -243,7 +243,15 @@ struct StopEx { std::vector<u64> levels; int q; U steps; };
 static const u64 P1 = 2305843009213691579ULL;
 static const u128 P2 = (((u128)1) << 89) - 1;
 static const u64 B1 = 1000006000009ULL /* 1000003^2 */, B2 = 998244353;
-static inline u64 mul1(u64 a, u64 b) { return (u64)(((u128)a * b) % P1); }
+// P1 = 2^61 - 2373: reduce by folding the bits above 2^61 (x = hi*2^61 + lo == hi*2373 + lo)
+static const u64 C1 = (1ULL << 61) - P1, M61 = (1ULL << 61) - 1;
+static inline u64 mul1(u64 a, u64 b) {
+    u128 x = (u128)a * b;   // a, b < 2^61, so x >> 61 < 2^61
+    u128 y = (u128)(u64)(x >> 61) * C1 + (u64)(x & M61);
+    u64 r = (u64)(y >> 61) * C1 + (u64)(y & M61);
+    if (r >= P1) r -= P1;
+    return r;
+}
 static inline u64 add1(u64 a, u64 b) { u64 r = a + b; if (r >= P1) r -= P1; return r; }
 static inline u128 mul2(u128 a, u128 b) {
     u64 a0 = (u64)a, a1 = (u64)(a >> 64), b0 = (u64)b, b1 = (u64)(b >> 64);
@@ -286,6 +294,57 @@ struct H64 { u64 operator()(u64 x) const { return mix64(x); } };
 struct H128 { u64 operator()(u128 x) const { return mix64((u64)x ^ mix64((u64)(x >> 64))); } };
 static FlatMap<u64, u64, H64> INV1;
 static FlatMap<u128, u128, H128> INV2;
+// cached r^n for the rope hashes (many ropes share a length, so the same powers recur)
+struct PwKey1 { u64 r; U n; bool operator==(const PwKey1& o) const { return r == o.r && n == o.n; } };
+struct PwKey2 { u128 r; U n; bool operator==(const PwKey2& o) const { return r == o.r && n == o.n; } };
+struct PwH1 { size_t operator()(const PwKey1& k) const { return mix64(k.r ^ k.n.hash()); } };
+struct PwH2 { size_t operator()(const PwKey2& k) const { return mix64((u64)k.r ^ mix64((u64)(k.r >> 64)) ^ k.n.hash()); } };
+static std::unordered_map<PwKey1, u64, PwH1> PW1;
+static std::unordered_map<PwKey2, u128, PwH2> PW2;
+static u64 pow1c(u64 r, const U& n) {
+    PwKey1 k{r, n}; auto it = PW1.find(k); if (it != PW1.end()) return it->second;
+    if (PW1.size() > (1u << 18)) PW1.clear();
+    u64 v = pow1(r, n); PW1.emplace(k, v); return v;
+}
+static u128 pow2c(u128 r, const U& n) {
+    PwKey2 k{r, n}; auto it = PW2.find(k); if (it != PW2.end()) return it->second;
+    if (PW2.size() > (1u << 18)) PW2.clear();
+    u128 v = pow2(r, n); PW2.emplace(k, v); return v;
+}
+static u64 pow1s(u64 r, u64 e) { u64 res = 1; while (e) { if (e & 1) res = mul1(res, r); r = mul1(r, r); e >>= 1; } return res; }
+static u128 pow2s(u128 r, u64 e) { u128 res = 1; while (e) { if (e & 1) res = mul2(res, r); r = mul2(r, r); e >>= 1; } return res; }
+struct UH { size_t operator()(const U& k) const { return k.hash(); } };
+// (B1^n, B2^n), memoised for every binary prefix n >> j: the counts n met down a block chain are mostly
+// floor halvings of one another or differ in a few low bits, so a new n usually costs a few multiplications
+struct BnV { u64 a; u128 b; };
+static std::unordered_map<U, BnV, UH> BN;
+static const BnV& bn(const U& n) {
+    auto it = BN.find(n); if (it != BN.end()) return it->second;
+    if (BN.size() > (1u << 19)) BN.clear();
+    static std::vector<U> pre; pre.clear(); U m = n; BnV v{1, 1};
+    while (true) {
+        if (m.zero()) break;
+        auto jt = BN.find(m); if (jt != BN.end()) { v = jt->second; break; }
+        if (pre.size() >= 48) {   // no short way from a known prefix: plain exponentiation, keep only n
+            BnV d{pow1(B1, n), pow2((u128)B2, n)};
+            return BN.emplace(n, d).first->second;
+        }
+        pre.push_back(m); m.shr1();
+    }
+    for (size_t i = pre.size(); i-- > 0;) {
+        v.a = mul1(v.a, v.a); v.b = mul2(v.b, v.b);
+        if (pre[i].w[0] & 1) { v.a = mul1(v.a, B1); v.b = mul2(v.b, (u128)B2); }
+        BN[pre[i]] = v;
+    }
+    return BN.find(n)->second;
+}
+static u64 bn1(const U& n) { return bn(n).a; }
+static u128 bn2(const U& n) { return bn(n).b; }
+static u64 inv1(u64 r) { u64* p = INV1.find(r); if (p) return *p; if (INV1.size() > (1u << 20)) INV1.clear(); U e(P1 - 2); u64 v = pow1(r - 1, e); INV1.insert(r, v); return v; }
+static u128 inv2(u128 r) { u128* p = INV2.find(r); if (p) return *p; if (INV2.size() > (1u << 20)) INV2.clear(); U e; e.w[0] = (u64)(P2 - 2); e.w[1] = (u64)((P2 - 2) >> 64); u128 v = pow2(r - 1, e); INV2.insert(r, v); return v; }
+// geometric sums 1 + r + ... + r^(n-1) given rn = r^n
+static u64 geo1r(u64 r, const U& n, u64 rn) { if (r == 1) return mod1(n); return mul1((rn + P1 - 1) % P1, inv1(r)); }
+static u128 geo2r(u128 r, const U& n, u128 rn) { if (r == 1) return mod2(n); return mul2((rn + P2 - 1) % P2, inv2(r)); }
 static u64 geo1(u64 r, const U& n) {
     if (r == 1) return mod1(n);
     u64* p = INV1.find(r); u64 inv;
@@ -293,7 +352,7 @@ static u64 geo1(u64 r, const U& n) {
         if (INV1.size() > (1u << 20)) INV1.clear();
         U e(P1 - 2); inv = pow1(r - 1, e); INV1.insert(r, inv);
     } else inv = *p;
-    return mul1((pow1(r, n) + P1 - 1) % P1, inv);
+    return mul1((pow1c(r, n) + P1 - 1) % P1, inv);
 }
 static u128 geo2(u128 r, const U& n) {
     if (r == 1) return mod2(n);
@@ -302,7 +361,7 @@ static u128 geo2(u128 r, const U& n) {
         if (INV2.size() > (1u << 20)) INV2.clear();
         U e; e.w[0] = (u64)(P2 - 2); e.w[1] = (u64)((P2 - 2) >> 64); inv = pow2(r - 1, e); INV2.insert(r, inv);
     } else inv = *p;
-    return mul2((pow2(r, n) + P2 - 1) % P2, inv);
+    return mul2((pow2c(r, n) + P2 - 1) % P2, inv);
 }
 
 // ---------------------------------------------------------------- ropes (hash-consed words, interned by content)
@@ -386,7 +445,23 @@ struct Ropes {
     u32 cat(u32 x, u32 y) {
         if (x == 0) return y;
         if (y == 0) return x;
-        if (nd[x].rt == nd[y].rt) return pow(nd[x].rt, rc(x) + rc(y));
+        if (nd[x].rt == nd[y].rt) {
+            // x = r^a, y = r^b: the hashes of r^(a+b) follow from the concatenation formula (same content, so the
+            // same values _pow would compute), without exponentiating
+            u32 rt = nd[x].rt; U n = rc(x) + rc(y);
+            PKey k{rt, n};
+            u32* v = pc.find(k);
+            if (v) return *v;
+            if (pc.size() > 200000) pc.clear();
+            const RNode &X = nd[x], &Y = nd[y];
+            u64 h1 = add1(mul1(X.h1, Y.p1), Y.h1);
+            u128 h2 = add2(mul2(X.h2, Y.p2), Y.h2);
+            u64 p1 = mul1(X.p1, Y.p1); u128 p2 = mul2(X.p2, Y.p2);
+            U ln = len(x) + len(y);
+            u32 r = mk(K_POW, rt, 0, &n, ln, h1, h2, p1, p2);
+            pc.insert(k, r);
+            return r;
+        }
         const RNode &X = nd[x], &Y = nd[y];
         u64 h1 = add1(mul1(X.h1, Y.p1), Y.h1);
         u128 h2 = add2(mul2(X.h2, Y.p2), Y.h2);
@@ -409,10 +484,16 @@ struct Ropes {
     }
     u32 _pow(u32 x, const U& n) {
         RNode X = nd[x];
-        u64 h1 = mul1(X.h1, geo1(X.p1, n));
-        u128 h2 = mul2(X.h2, geo2(X.p2, n));
-        U ln = len(x) * n;
-        return mk(K_POW, x, 0, &n, ln, h1, h2, pow1(X.p1, n), pow2(X.p2, n));
+        U L = len(x);
+        // X.p = B^L, so X.p^n = (B^n)^L: with B^n cached per n (n recurs down the block chain) and L small,
+        // this costs log2(L) multiplications instead of log2(n)
+        u64 rn1; u128 rn2;
+        if (L.small()) { u64 l = L.lo(); rn1 = pow1s(bn1(n), l); rn2 = pow2s(bn2(n), l); }
+        else { rn1 = pow1c(X.p1, n); rn2 = pow2c(X.p2, n); }
+        u64 h1 = mul1(X.h1, geo1r(X.p1, n, rn1));
+        u128 h2 = mul2(X.h2, geo2r(X.p2, n, rn2));
+        U ln = L * n;
+        return mk(K_POW, x, 0, &n, ln, h1, h2, rn1, rn2);
     }
     u32 seq(const std::vector<int>& s) { u32 r = 0; for (int q : s) r = cat(r, sym(q)); return r; }
     u32 cats(std::vector<u32> parts) {
@@ -1225,7 +1306,8 @@ void Side::process(size_t k, u8 c, u32 r, u8& cout, u32& rout, U& steps) {
                 u32 all = R2.cats(outs);
                 u32 pw = R2.pow(cyc, full);
                 u32 out = R2.cats({all, pw, tail});
-                if (getenv("CHAIN_TRACE4") && k == 3) {
+                static const bool trace4 = getenv("CHAIN_TRACE4") != nullptr;
+                if (trace4 && k == 3) {
                     auto ex = [&](u32 r0) { std::string o; int lim = 24; std::function<void(u32)> f = [&](u32 x) { if (lim <= 0) return; const RNode& nd = R2.nd[x]; if (nd.kind == K_SYM) { o += (char)('A' + (int)nd.a); lim--; } else if (nd.kind == K_CAT) { f(nd.a); f(nd.b); } else if (nd.kind == K_POW) { U nn = R2.n(x); u64 m = nn.small() ? nn.lo() : 1000; for (u64 z = 0; z < m && lim > 0; z++) f(nd.a); } }; f(r0); return o + " len=" + R2.len(r0).str().substr(0, 14); };
                     fprintf(stderr, "POW k=3 c=%d x=%s n=%s i=%llu mu=%llu lam=%llu part=%llu full=%s\n  all=%s\n  cyc=%s\n  pw=%s (cyc id %u pw id %u kind %d)\n  tail=%s\n  out=%s\n", (int)c, ex(x).c_str(), n.str().substr(0,14).c_str(), (unsigned long long)i, (unsigned long long)mu, (unsigned long long)lam, (unsigned long long)part, full.str().substr(0,14).c_str(), ex(all).c_str(), ex(cyc).c_str(), ex(pw).c_str(), cyc, pw, (int)R2.nd[pw].kind, ex(tail).c_str(), ex(out).c_str());
                 }
