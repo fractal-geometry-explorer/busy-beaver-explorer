@@ -47,6 +47,25 @@ snapshot seen). The left end is made of the words `1110`, `11100`, `1100` with a
 
 - **Does it halt from blank tape?.** Not known. The macro configuration family has not been found.
 
+## The right side is a counter behind doublers (13 December 2026)
+
+The gear screen of [`holdouts/recent-proofs/gear-screen-dec13.md`](../recent-proofs/gear-screen-dec13.md) answers part
+of "which words are digits". Take as a *call* the head entering a right half-tape in state A and the return, one
+cell further left, in state C (busycoq's `sideRL` with hubs `(A, [])` and `(C, [])`). Under one call:
+
+- `000 -> 010` and `010 -> 000` passing one call on: a binary digit (`000` = 0, `010` = 1, the carry passes);
+- `1110 -> 1110` passing two calls on: a doubler, like Long49's `t`;
+- `01110 -> 01110` passing one call: transparent;
+- `00 -> 01` at the blank end, passing nothing.
+
+At 98.8% of the 7.4 million calls in the first 10^8 steps the whole right half-tape from the head parses into these
+words (heuristic: `gear.c` in `holdouts/recent-proofs/tools/gear-screen/`). A typical right side reads
+`01110 1110 010 000 010 | 01`: transparent words, a doubler, then a binary counter with its low digit first. The
+four letter laws are proved for every number of calls in busycoq style
+([`BinDblGears.v`](../recent-proofs/tools/gear-screen/BinDblGears.v), gears from busycoq's `SOC_Long49b.v`; 0.8 s,
+not yet in Lean). This is the shape of busycoq's Long49 proof (doublers in front of binary digits, priced by a weight
+per letter). Still unknown: the round, that is what sends calls into this zone from the left end.
+
 ## For later
 
 Not known: which words are digits, the carry rule, and whether a carry can ever produce `1 1 1 F>0`. A first

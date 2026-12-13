@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-13",
+ "prs": [],
+ "kind": "screen",
+ "title": "A gear screen finds the Long49 shape (doublers in front of digits) in 20 open holdouts; no new Long45-type pair",
+ "text": "Following busycoq's SOC_Long49b and Eqv_Long45, two screens over the 608 list (<code>holdouts/recent-proofs/gear-screen-dec13.md</code>). A complement-invariant tape screen finds no pair beyond the known ones, so no other open pair shares a Long45-type stack model detectably, and Long49's letters occur in no third machine. A gear screen finds 20 open machines whose right half-tape parses at more than half of their hub calls into doublers and digit gears. Best new lead: 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE, a binary counter (000/010) behind doublers (1110) at 98.8% of calls; its letter laws, and those of the radix-3 table of 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, are proved in busycoq style (two small Coq files).",
+ "rests": "computation (screen); Coq 8.20.1 on busycoq 1db1e73 for the letter laws",
+ "machines": [
+  "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE",
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC",
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD",
+  "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE"
+ ]
+}
