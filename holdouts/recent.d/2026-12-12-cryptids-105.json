@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-12",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "DeepMind's cryptids proves the four Long56 machines never halt in Lean",
+ "text": "Alex Gu's cryptids pull request 105 (merged 12 December 2026, main d2b8e4c) turns the stack reductions of 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE, 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE, 1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA, 1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE into full Lean proofs that they never halt. All four were already decided here by busycoq's Long56.v; this is a second formal proof in another prover. Not compiled here.",
+ "rests": "lean",
+ "machines": [
+  "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE",
+  "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE",
+  "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
+  "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE"
+ ]
+}

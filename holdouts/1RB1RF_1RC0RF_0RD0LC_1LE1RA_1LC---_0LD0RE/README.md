@@ -19,6 +19,9 @@ Nobody knows whether this six-state, two-symbol Turing machine halts when starte
 [busycoq pull request 152](https://github.com/ccz181078/busycoq/pull/152) (FireflySentinel; upstream on 12 December 2026 as BB6 00d1ef0 `verify/Long56.v`, theorem `TM1.nonhalt`; rebuilt here: Coq 8.20.1, 36 s, closed under the global context) proves `nonhalt : ~ halts tm c0`.
 Compiled here on 12 December 2026 (Coq 8.20.1, BB6 b1156ea, 19 s, closed under the global context, coqchk OK). The proof studies 'visits': the head enters a half-tape at its first cell and leaves one cell beyond it, having replaced the half-tape by another. Seven local rules reduce visits to longer half-tapes to visits to shorter ones. Written with the 4-cell letters D = 1100, o = 0110 and i = 0010, a visit acts as a binary increment on words over o and i, and a visit to D x is D followed by two visits to x. Each epoch of the run then becomes an explicit map on words, driven by an integer counter; the proof checks by computation that the first words keep the counter in a safe range, and proves an invariant on words (a fixed prefix and suffix with a linear balance condition) that the map preserves and that implies safety for all later epochs. All four machines FireflySentinel submitted on 11 December (pull requests 152 to 155) use this same method.
 
+
+DeepMind's cryptids also proves it in Lean (pull request 105, merged 12 December 2026 as main d2b8e4c: `BusyBeaver/BB6/NonHalt/M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_0LD0RE.lean`, theorem `is_not_halt`), a second, independent formal proof. Not compiled here (no Lean toolchain in this container).
+
 ## What it does
 
 Twin of 3b `1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE`; they differ only in F0 (3a: 0LD, 3b: 1RB). From `L 1 F>0 R` both

@@ -579,6 +579,21 @@
      "theorem": "Long56.TM4.nonhalt",
      "axioms": []
     }
+   },
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RBHHH_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE.lean",
+    "here": "none",
+    "pr": 105,
+    "commit": "d85817e",
+    "date": "12 December 2026",
+    "main": {
+     "commit": "d2b8e4c",
+     "merge": "d2b8e4c",
+     "date": "12 December 2026",
+     "identical": true
+    },
+    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof (is_not_halt), with the same visit rules and word invariant as busycoq Long56.v; no sorry or native_decide in the file. Not compiled here (no Lean/Mathlib in this container)."
    }
   },
   "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA": {
@@ -645,6 +660,21 @@
      "theorem": "Long56.TM3.nonhalt",
      "axioms": []
     }
+   },
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RBHHH_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA.lean",
+    "here": "none",
+    "pr": 105,
+    "commit": "d85817e",
+    "date": "12 December 2026",
+    "main": {
+     "commit": "d2b8e4c",
+     "merge": "d2b8e4c",
+     "date": "12 December 2026",
+     "identical": true
+    },
+    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof (is_not_halt), with the same visit rules and word invariant as busycoq Long56.v; no sorry or native_decide in the file. Not compiled here (no Lean/Mathlib in this container)."
    }
   },
   "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE": {
@@ -21428,6 +21458,21 @@
      "theorem": "Long56.TM1.nonhalt",
      "axioms": []
     }
+   },
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_0LD0RE.lean",
+    "here": "none",
+    "pr": 105,
+    "commit": "d85817e",
+    "date": "12 December 2026",
+    "main": {
+     "commit": "d2b8e4c",
+     "merge": "d2b8e4c",
+     "date": "12 December 2026",
+     "identical": true
+    },
+    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof (is_not_halt), with the same visit rules and word invariant as busycoq Long56.v; no sorry or native_decide in the file. Not compiled here (no Lean/Mathlib in this container)."
    }
   },
   "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE": {
@@ -21494,6 +21539,21 @@
      "theorem": "Long56.TM2.nonhalt",
      "axioms": []
     }
+   },
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_1RB0RE.lean",
+    "here": "none",
+    "pr": 105,
+    "commit": "d85817e",
+    "date": "12 December 2026",
+    "main": {
+     "commit": "d2b8e4c",
+     "merge": "d2b8e4c",
+     "date": "12 December 2026",
+     "identical": true
+    },
+    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof (is_not_halt), with the same visit rules and word invariant as busycoq Long56.v; no sorry or native_decide in the file. Not compiled here (no Lean/Mathlib in this container)."
    }
   },
   "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE": {
