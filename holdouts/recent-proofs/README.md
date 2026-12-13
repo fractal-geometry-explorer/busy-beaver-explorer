@@ -25,6 +25,8 @@ with our folders, and a screen of the open holdouts for transfer (script in [`to
 
 **Update, 12 December 2026 (second batch):** busycoq `Long49.v` (a rational price on the whole right half-tape that one round never raises above 32), #156 (halting would give a finite derivation of a flagged return; infinite descent shows there is none), and the maintainer's consolidations `Long56.v` and `Sk1Class1_M5_Binary.v`, plus DeepMind's Lean port #105. Of all open machines only the Long49 sibling `1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---` is close: all but 5 of Long49's 222 lemmas compile unchanged on it. See [`outside-proofs-dec12b.md`](outside-proofs-dec12b.md) (tools in [`tools/long49-port/`](tools/long49-port/)).
 
+**Update, 13 December 2026:** busycoq `SOC_Long49b.v` decides the Long49 sibling we named as the best port target (6,593 lines; its new tool is the `gear`, a digit of any radix proved from one step per phase and composed into mixed-radix towers), and `Eqv_Long45.v` ties two holdouts in 69 lines through one 12-rule stack machine with complementary frames. No other open machine runs that stack machine. See [`outside-proofs-dec13.md`](outside-proofs-dec13.md).
+
 **Survey, 26 November 2026:** [`technique-survey-nov26.md`](technique-survey-nov26.md) classifies every technique
 that has decided a holdout, lists what failed and on which machines, and ranks eight new techniques to try.
 

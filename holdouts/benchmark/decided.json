@@ -33,7 +33,7 @@
   },
   "N2": {
    "halts": 0,
-   "nonhalting": 67
+   "nonhalting": 68
   },
   "N3": {
    "halts": 0,
@@ -48,7 +48,7 @@
    "nonhalting": 4
   }
  },
- "total": 152,
+ "total": 153,
  "machines": [
   {
    "machine": "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
@@ -1560,6 +1560,24 @@
    ],
    "folder": "holdouts/1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA",
    "summary": "Two binary counters at a hub (left counts down, right counts up; counting rules proved in Lean); accelerated run to 1.16·10^10 steps, no halt; overflows not decoded. Accelerated run: no halt in 1.98e10 steps. Decided outside: busycoq PR 156 (Rocq, compiled here) proves it never halts."
+  },
+  {
+   "machine": "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---",
+   "id": 124880,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2: busycoq BB6 38e75fb SOC_Long49b.v (maintainer): weighted digit invariant with eleven suffix cases, contract at the port; small widths checked, affine bounds for larger widths",
+   "behaviour": "Shift-overflow counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": true,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR None (merged)"
+   ],
+   "folder": "holdouts/1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---",
+   "summary": "Two binary counters at a hub (left counts down, right counts up; counting rules proved in Lean); accelerated run to 1.01·10^12 steps, no halt; overflows not decoded. Accelerated run: no halt in 1.07e10 steps. Decided outside: busycoq's maintainer proved in Rocq (BB6 38e75fb, SOC_Long49b.v, weighted digit invariant, compiled here) that it never halts."
   },
   {
    "machine": "1RB0RD_1RC0LF_0LA0RB_1RE---_1LB1RA_0LE0LF",

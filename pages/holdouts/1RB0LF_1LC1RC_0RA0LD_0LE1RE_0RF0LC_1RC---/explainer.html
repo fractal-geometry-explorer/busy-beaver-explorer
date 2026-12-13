@@ -206,6 +206,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev k">Kernel</span><b>25 runs</b><span class="small">Every token rule of the twin is a run of this machine's table (Lean: <code>sound</code>, <code>nonhalt_of_need</code>).</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
+    <div class="report"><strong>Merged upstream: halts exactly when another holdout does</strong>busycoq's maintainer added a proof to the BB6 branch on 2026-12-13 (commit <code>1db1e73</code>, file <code>Eqv_Long45.v</code>), which proves that this machine halts from blank tape exactly when <a href="../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/explainer.html">1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF</a> does. It decides neither machine, so halting stays open.</div>
     <div class="proof wide"><strong>An odometer reduction in DeepMind's Lean, compiled here (halting stays open)</strong><a href="https://github.com/google-deepmind/cryptids/blob/272ee41/BusyBeaver/BB6/Accelerations/OdometerReduction/M_1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RCHHH.lean">M_1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RCHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/85">google-deepmind/cryptids pull request 85</a> (Tom Zahavy, commit <code>272ee41</code>, 7 December 2026; merged into their main branch on 7 December 2026, merge commit <code>272ee41</code>) proves <code>HasOdometerReduction target</code>: from blank tape the run enters a closed system in which one half of the tape holds a mixed-radix odometer, a stack of short digit words whose value doubles, doubles and adds one, or is divided by a base of at least 2 as words are pushed, and counts down by one on each return, closed under the machine's steps up to halting. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 8 December 2026 at their commit <code>272ee41</code>: the theorem <code>BusyBeaver.M_1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RCHHH.is_odometer_cryptid</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. The file merged into their main branch is identical to the one built here. <details class="detail"><summary>Their description of the reduction</summary>
 <p><b>Busy Beaver Machine <code>1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---</code> — <code>IsOdometerCryptid</code></b></p>
 <p class="src">Quoted from the module docstring of <code>Accelerations/OdometerReduction/M_1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RCHHH.lean</code> (commit <code>272ee41</code>, 2026-12-07, 38 lines); math is shown as plain text. This is their description, not something checked here.</p>
@@ -219,7 +220,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#doublers">A counter with doublers and a travelling defect</a><a href="#link">The twin&#x27;s rules, run by this machine</a><a href="#shape">The shape of the run</a><a href="#ends">What the tape looks like</a><a href="#halt">The one way to stop</a><a href="#open">What a proof would need</a><a href="#laws">Two cells out of three</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#proof">Two machines, one stack machine</a><a href="#doublers">A counter with doublers and a travelling defect</a><a href="#link">The twin&#x27;s rules, run by this machine</a><a href="#shape">The shape of the run</a><a href="#ends">What the tape looks like</a><a href="#halt">The one way to stop</a><a href="#open">What a proof would need</a><a href="#laws">Two cells out of three</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -297,6 +298,13 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="cap" id="recCap"></div>
     <div class="log" id="recs"></div>
   </div>
+</section>
+<section id="proof">
+  <span class="eyebrow">How the proof works</span>
+  <h2>Two machines, one stack machine</h2>
+<p>This is <code>verify/Eqv_Long45.v</code>, which busycoq's maintainer added to the BB6 branch on 13 December 2026 (commit 1db1e73). It proves that this machine halts exactly when <code>1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF</code> does, in 69 lines. We compiled it here with Coq 8.20.1 (7 s, no axioms). It does not say whether they halt.</p>
+<p><b>One small machine inside both.</b> The proof writes down a tiny machine that works on a stack of numbers and a tape to its right. It has four kinds of moments (call, scan, test, return) and twelve rules, for example: scanning past a 1 adds one to the number being read; returning from an entry of size n+2 starts a new call. One rule, a test that reads a 1, is the halt. Both Turing machines run this small machine step for step. The only difference is how they write the stack on their tape: one writes each entry n as a 0 followed by n+1 ones, the other (seen in a mirror) as a 1 followed by n+1 zeros. The part of the tape to the right is identical.</p>
+<p>Each rule is checked once for both machines by direct execution, and a standard busycoq lemma turns "each step of the small machine is a run of the Turing machine" into "the Turing machine halts exactly when the small machine does". So both machines ask the same question. This repository had earlier proved only one direction of the link, under a condition.</p>
 </section>
 <section id="doublers">
   <span class="eyebrow">Decoded, 14 November 2026</span>

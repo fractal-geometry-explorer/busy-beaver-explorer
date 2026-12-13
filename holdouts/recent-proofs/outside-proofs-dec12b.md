@@ -162,7 +162,7 @@ much shorter `Sk1Class1_M5_Binary.v` form.
 
 ## Follow-ups worth a thread
 
-1. Port Long49 to `1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---`, starting from the 5 failing lemmas listed above.
+1. Port Long49 to `1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---`, starting from the 5 failing lemmas listed above. *Done upstream on 13 December: busycoq's `SOC_Long49b.v`, 6,593 lines, far more than our estimate; see [`outside-proofs-dec13.md`](outside-proofs-dec13.md).*
 2. Retry our stalled visit/return proofs (the 7 visit-carry machines with letter schemes {11, 1010, 1011} / {00, 01})
    with #156's reversal: derive a finite certificate from a halt, then rule it out by descent, instead of proving
    that calls return.

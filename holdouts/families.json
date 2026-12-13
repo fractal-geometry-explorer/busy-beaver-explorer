@@ -1,7 +1,7 @@
 {
  "_source": "holdouts/regroup.py, 9 December 2026. Families of the undecided holdouts (standing open, cryptid or pr on the index) that one proof technique could settle together; ranked R01 first. 'set' is the table set (single-linkage at table distance <= 1 up to renaming and mirror; T1 is the largest, and table_sets names each by its smallest member); 'old' is the 13 November family; 'pending' are the machines whose only proof is an uncompiled outside pull request.",
  "asof": "9 December 2026",
- "undecided": 473,
+ "undecided": 472,
  "families": [
   {
    "id": "R01",
@@ -5158,24 +5158,6 @@
      "threads": []
     },
     {
-     "m": "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---",
-     "id": 124880,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T230",
-     "set_size": 1,
-     "folder": "holdouts/1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
-    },
-    {
      "m": "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB",
      "id": 39952,
      "st": "open",
@@ -8170,6 +8152,12 @@
    "folder": "holdouts/1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA"
   },
   {
+   "m": "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---",
+   "family": "F02",
+   "st": "outside",
+   "folder": "holdouts/1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---"
+  },
+  {
    "m": "1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---",
    "family": "F08",
    "st": "computed",
@@ -8543,7 +8531,6 @@
   "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---": "R03",
   "1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC": "R15",
   "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD": "F09",
-  "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---": "F02",
   "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---": "R14",
   "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF": "F08",
   "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB": "F01",
