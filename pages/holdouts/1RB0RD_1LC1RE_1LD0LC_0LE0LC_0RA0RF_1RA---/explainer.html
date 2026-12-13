@@ -219,7 +219,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#counters">Two counters at a hub</a><a href="#growth">A word that grows slowly to the right</a><a href="#halting">What halting would take</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#proof">Digits of any size, and a price that never runs out</a><a href="#counters">Two counters at a hub</a><a href="#growth">A word that grows slowly to the right</a><a href="#halting">What halting would take</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -297,6 +297,14 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="cap" id="recCap"></div>
     <div class="log" id="recs"></div>
   </div>
+</section>
+<section id="proof">
+  <span class="eyebrow">How the proof works</span>
+  <h2>Digits of any size, and a price that never runs out</h2>
+<p>This is <code>verify/SOC_Long49b.v</code>, which busycoq's maintainer added to the BB6 branch on 13 December 2026 (commit 38e75fb): a Rocq proof that the machine never halts from a blank tape. We compiled it here with Coq 8.20.1 (167 s, no axioms). It extends the proof of its sibling <code>1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---</code> (<code>Long49.v</code>). Below is how it works.</p>
+<p><b>The same rounds.</b> As in the sibling, the head keeps returning to the left end; each round writes <code>10</code> there and makes one <em>call</em> into the rest of the tape, which comes back with the tape changed. The tape is read as a word of pieces: <code>1010</code>, which passes each call on twice, two-phase digits <code>01010</code>/<code>11010</code>, relays, and a binary number at the far end. Most of the sibling's rules hold for this machine word for word.</p>
+<p><b>What is new: gears.</b> This machine has one extra local behaviour, and it builds a new kind of piece: a four-phase box such as <code>0100010</code>, followed by a chain of two-phase digits <code>0010</code>/<code>0110</code> that are entered in a different state. The proof calls a family of words a <em>gear</em> if each incoming call moves it to its next phase and every full turn sends a fixed number of calls onward, like a digit of any base. One checked step per phase proves a gear, and two gears joined together form a gear whose base is the product. So the box with m digits behind it is a single digit of base 4&middot;2<sup>m</sup>, with no further work.</p>
+<p><b>The price.</b> As in the sibling, every tape gets a price read piece by piece, and a round must never make it too large. Here the tape is split into normal pieces and one <em>port</em>, where the latest insertion is still being absorbed, and the whole argument comes down to a contract at the port. Small cases are checked by computation. For larger ones the checker keeps every quantity as a linear expression in the two free sizes and checks the coefficients, so one check covers every size.</p>
 </section>
 <section id="counters">
   <span class="eyebrow">Decoded</span>

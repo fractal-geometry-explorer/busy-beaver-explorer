@@ -219,7 +219,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#conveyor">The far end is a conveyor</a><a href="#doublers">A counter with doublers and a travelling defect</a><a href="#layers">Four layers, and the only one the defect eats</a><a href="#fuel">How much push a defect needs</a><a href="#events">A binary counter at the left end</a><a href="#visits">Visits to the left end</a><a href="#sweeps">Sweeps</a><a href="#halt">Where it could halt</a><a href="#open">Next steps</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#proof">Two machines, one stack machine</a><a href="#conveyor">The far end is a conveyor</a><a href="#doublers">A counter with doublers and a travelling defect</a><a href="#layers">Four layers, and the only one the defect eats</a><a href="#fuel">How much push a defect needs</a><a href="#events">A binary counter at the left end</a><a href="#visits">Visits to the left end</a><a href="#sweeps">Sweeps</a><a href="#halt">Where it could halt</a><a href="#open">Next steps</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -297,6 +297,13 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="cap" id="recCap"></div>
     <div class="log" id="recs"></div>
   </div>
+</section>
+<section id="proof">
+  <span class="eyebrow">How the proof works</span>
+  <h2>Two machines, one stack machine</h2>
+<p>This is <code>verify/Eqv_Long45.v</code>, which busycoq's maintainer added to the BB6 branch on 13 December 2026 (commit 1db1e73). It proves that this machine halts exactly when <code>1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---</code> does, in 69 lines. We compiled it here with Coq 8.20.1 (7 s, no axioms). It does not say whether they halt.</p>
+<p><b>One small machine inside both.</b> The proof writes down a tiny machine that works on a stack of numbers and a tape to its right. It has four kinds of moments (call, scan, test, return) and twelve rules, for example: scanning past a 1 adds one to the number being read; returning from an entry of size n+2 starts a new call. One rule, a test that reads a 1, is the halt. Both Turing machines run this small machine step for step. The only difference is how they write the stack on their tape: one writes each entry n as a 0 followed by n+1 ones, the other (seen in a mirror) as a 1 followed by n+1 zeros. The part of the tape to the right is identical.</p>
+<p>Each rule is checked once for both machines by direct execution, and a standard busycoq lemma turns "each step of the small machine is a run of the Turing machine" into "the Turing machine halts exactly when the small machine does". So both machines ask the same question. This repository had earlier proved only one direction of the link, under a condition.</p>
 </section>
 <section id="conveyor">
   <span class="eyebrow">New, 24 November 2026</span>
