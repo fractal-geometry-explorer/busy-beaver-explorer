@@ -63,7 +63,26 @@ WALL = 'ZOT'
 F = (1, 2, 0)                                    # blocks taken from the topmost T of a chain, by the stop digit
 
 
+SPLICE = int(os.environ.get('LSPLICE', 40))   # T chains of at least this many digits are spliced (0: never)
+
+
 def sweep(st):
+    # A sweep whose carry runs through a long chain of T digits (the carry out of U, about once per top-level
+    # period now that jumps are no longer capped) takes minutes symbolically; boacc.splice does it from a few
+    # short cuts of the chain and checks that the cuts agree (14 December 2026).
+    if SPLICE:
+        import boacc
+        r = None
+        if boacc._chain_len(st[1]) >= SPLICE:
+            C.register(st)
+            r = boacc.splice(st)
+        else:
+            a, b = boacc._longest_t_run(st[1])
+            if b - a >= SPLICE + 4:
+                C.register(st)
+                r = boacc.splice(st, run=(a, b))
+        if r is not None:
+            return r
     try:
         r = C.SPEC.sweep(st, carry=C.CARRY)
     except KeyError:
@@ -385,8 +404,8 @@ def max_jump(st, P):
     lo, hi = 0, 1
     while jump_eval(st, P, hi) is not None:
         lo, hi = hi, hi * 2
-        if hi > 1 << 400:
-            break
+        if hi > 3 ** (P.N - P.h + 1) // P.E + 2:
+            break        # past any carry out of U (until 14 Dec 2026 this cap was 2^400, which cut every jump short)
     while hi - lo > 1:
         m = (lo + hi) // 2
         if jump_eval(st, P, m) is not None:
@@ -591,12 +610,39 @@ def cache_save():
     f = os.environ.get('LCACHE_FILE')
     ids = [id(P) for P in CACHE]
     if f and ids != _SAVED_IDS:
-        pickle.dump((os.environ.get('PYTHONHASHSEED'), CACHE), open(f + '.tmp', 'wb'))
+        pickle.dump((os.environ.get('PYTHONHASHSEED'), [_pack(P) for P in CACHE]), open(f + '.tmp', 'wb'))
         os.replace(f + '.tmp', f)
         _SAVED_IDS = ids
 
 
 _SAVED_IDS = None
+
+
+def _pack(P):
+    """A copy of P with its list of step bases cb stored as differences in an int64 array when they fit (14 December
+    2026: the cache file was 296 MB, mostly these Python ints), and without the index (rebuilt on load)."""
+    cb = P.cb
+    if isinstance(cb, list):
+        dl = [cb[0]] + [b - a for a, b in zip(cb, cb[1:])]
+        if all(-(1 << 63) <= x < (1 << 63) for x in dl):
+            Q = Period()
+            Q.__dict__.update(P.__dict__)
+            Q.cb = ('delta', array('q', dl))
+            Q.__dict__.pop('index', None)
+            return Q
+    return P
+
+
+def _unpack(P):
+    if isinstance(P.cb, tuple) and P.cb[0] == 'delta':
+        out, t = [], 0
+        for x in P.cb[1]:
+            t += x
+            out.append(t)
+        P.cb = out
+    if not hasattr(P, 'index'):
+        P.index = {x: i for i, x in enumerate(P.hs)}
+    return P
 
 
 def cache_load():
@@ -607,7 +653,7 @@ def cache_load():
             print('cache file %s ignored: PYTHONHASHSEED differs' % f, flush=True)
             return
         global _SAVED_IDS
-        CACHE[:] = cached
+        CACHE[:] = [_unpack(P) for P in cached]
         _SAVED_IDS = [id(P) for P in CACHE]
         print('loaded %d cached periods from %s' % (len(CACHE), f), flush=True)
 

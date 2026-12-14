@@ -29,6 +29,8 @@ with our folders, and a screen of the open holdouts for transfer (script in [`to
 
 **Explainer, 14 December 2026:** [`pages/holdouts/long49-gears.html`](../../pages/holdouts/long49-gears.html) shows both proofs step by step on the machines (letters as gears, the Long49b gear tower, Long49's price checked on every round to step 1.2·10^9) and lists the gear screen's 20 open machines. Built by [`tools/long49-explainer/`](tools/long49-explainer/README.md).
 
+**Update, 14 December 2026:** DeepMind's cryptids PR 108 adds Lean reductions (not verdicts) for seven open machines. The schemas alone say little (random configurations pass them by halting), but the three same-table machines get an exact 18-rule rewriting system whose inner phase is proved to terminate by a Z3-found weighted-automaton potential, so their question becomes the sequence of wall events. See [`deepmind-pr108-dec14.md`](deepmind-pr108-dec14.md).
+
 **Survey, 26 November 2026:** [`technique-survey-nov26.md`](technique-survey-nov26.md) classifies every technique
 that has decided a holdout, lists what failed and on which machines, and ranks eight new techniques to try.
 

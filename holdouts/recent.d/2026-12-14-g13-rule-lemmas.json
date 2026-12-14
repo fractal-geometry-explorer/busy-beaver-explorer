@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "lemma",
+ "title": "G13 neighbour: the whole machine is a right pass plus a nine-rule carry automaton (Coq), and it halts iff a carry meets 11",
+ "text": "For 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB, busycoq/G13Rules.v proves on BB6 busycoq that the run alternates between an A phase (a right pass turning 01 into 10 and 11 into 00) and a carry automaton with nine rules on the raw cells, one of which (reading 11) halts. On the digit counter it proves the sweep for any right side and the round ends on a 0 low digit (pop_g), a 2 low digit of width at least 2 (low2b) and a 1 low digit with plain sea (transfer). These cover 801 of the 1,391 round ends of the first 2e9 steps. The rest are the same carry rules read one cell off the digit grid, which is what rewrites the digit widths.",
+ "rests": "Coq (busycoq BB6, Coq 8.20.1) for the rules; C simulation for the round-end census",
+ "machines": [
+  "1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB"
+ ]
+}

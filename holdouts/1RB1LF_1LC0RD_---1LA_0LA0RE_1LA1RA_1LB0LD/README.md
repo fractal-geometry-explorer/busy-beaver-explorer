@@ -154,7 +154,9 @@ steps.
   A proof that every round *ends* for every tail is not needed for the reduction and is open: the excursions into
   the tail move right through runs of `0111` and, after a block `11`, through runs of `01`, several times over, and
   simple measures (tail length, the cells near the end of the tail) do not decrease; every tail of up to 16 cells
-  ends.
+  ends. A search for DeepMind's kind of potential (k-gram weights with their far-end induction,
+  `tools/weighted-ranking/`, 14 December) finds none for the stronger "every excursion right of a wall ends,
+  for every tape": a cycle of local steps with zero total change blocks it, for k up to 5.
 * Characterise the halting tails (all found so far contain `2, 1, 1, ..., 1, 2`) and compute the excursion
   halting probability exactly (the pruned DP in `py/roundmap.py`-style code is a start).
 
