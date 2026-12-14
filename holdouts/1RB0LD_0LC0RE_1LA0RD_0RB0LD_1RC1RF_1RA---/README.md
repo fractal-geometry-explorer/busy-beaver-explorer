@@ -648,9 +648,28 @@ answer outside the caller's protocol. A later call into it is left open (`NEXT`)
   tape has no overflow). After the cascade the tape is back in the family in 36, and in the family with one extra
   `10` next to the engine in 421 (the 2 cells the engine has not taken back yet); 8 are still mid-cascade there.
 
-So the break cascade of every chain the run can have is a 6-state machine over the chain's rows. A Lean proof of
-the reset for every chain shape is a proof of these 12 edges, each a finite simulation of one row in front of one
-behaviour.
+So the break cascade of every chain the run can have is a 6-state machine over the chain's rows.
+
+**Toward Lean, and where it stops (14 December, later).** `lean/Auto.lean` (kernel) makes such behaviours Lean
+statements: a behaviour is a finite graph of calls and allowed answers, `Sat G i L` says the tape `L` answers like
+`G` from state `i` (a closed invariant, so for ever), `lrun` runs the machine inside a finite word in front of a tape
+that behaves like a graph, and `check_sat` says that if a certificate passes `check` (a `Bool`, for the kernel to
+evaluate), a listed word in front of a tape behaving like `Gb` behaves like `Gt`. `py/transient/cascade_lean.py`
+computes the certificates: for the family, all 40 edges pass in Python, with 289 entries in all. This is not yet
+a useful theorem, for two reasons found on the way:
+
+- the collapsed states ("answers like protocol Q0d from now on") are true only while the chain has room, and a
+  behaviour has no room. Made honest in Lean, they promise nothing (`NEXT`), and that spreads: once a `110` block
+  sits in front of the break, its last two calls land in such states and the overflowing call itself promises
+  nothing. Longer exact windows do not help (3 calls: 22 behaviours; 6: 214; 8: 492, still with `NEXT` on the
+  break call).
+- the tape-level form, "after the overflowing call the tape is again a fitting table chain", is false for some
+  digit values. In 14 of 600 random family chains the overflow is absorbed on the way back (the engine sees a
+  normal answer) and the tape left behind is not a table chain. It never happens in the run.
+
+So a Lean proof of the reset for every chain shape needs room in the statement (a chain that answers protocol p for
+at least N more calls, as `tchain_n` gives), and it has to be restricted to the digit values chains have when they
+overflow in the run, which is the open part (the m-analysis of 13 December).
 
 ## Status
 
@@ -703,7 +722,8 @@ statement about the junk, and halting asks whether a sweep ever finds `1 1 1`.
 - `py/toprun.py preov.txt` the top run at each overflow, `py/toprun_after.py preov.txt` the top run after it;
   `PREOV=preov.txt python3 py/transient/lp2_after.py` the steps from each cascade's return to its long P2.
 - `python3 py/transient/cascade_auto.py family|all` the cascade as finite transducers over table chains;
-  `PREOV=preov.txt python3 py/transient/cascade_auto.py check 0 472` checks the run against them.
+  `PREOV=preov.txt python3 py/transient/cascade_auto.py check 0 472` checks the run against them;
+  `python3 py/transient/cascade_lean.py` the certificates for `lean/Auto.lean`'s checker.
 - `c/w111kinds.c STEPS`: every `1 1 1` window by kind; `c/p2.c STEPS`: every P2 window and how the head comes back;
   `py/blockjump/lrjob111.py`: the accelerator as a `longrun` job with the P2 logger.
 - `py/blockjump/run.py TMAX LOG [START]`: the block-cycle accelerator (a `J` line per jump, a `T` line with the
