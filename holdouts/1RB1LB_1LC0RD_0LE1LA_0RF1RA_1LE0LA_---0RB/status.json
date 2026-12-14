@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 8 December 2026.",
+ "asof": "Status as of 14 December 2026.",
  "verdict": [
   "<b>The question is open.</b> On single cells one round trip is a cellular automaton: c'[p] = 1 xor c[p] xor c[p+3] from the left end to the first <code>00</code>, proved in Lean for every tape with no lone 1 before that point (<code>lean/Trip.lean</code>), walls included; with lone 1s it is the same automaton on the tape with their holes filled, and the machine halts exactly when such a hole chain meets a 0 (<code>lean/Token.lean</code>). So the tape is three interleaved copies of rule 102 and the only thing that can go wrong is a lone 1 before the turn (token mode). Because each cell is rewritten from cells to its right, the last 100 cells are a closed system: a 12-entry cycle (<code>py/rend_cycle.py</code>) that the real run follows from round trip 2,112 on, so the right end is settled unless a lone 1 forms in the bulk; the left end closes the same way for any content of the first segment (<code>py/lend_closure.py</code>). Followed exactly, the last 12,000 cells hold no lone 1 forever (<code>c/rend_orbit.c</code>), and every short segment lies there. What remains is segment contents: no segment may become all 110 words where a lone 1 can use it. A fast simulator built on this reaches 5.2&middot;10<sup>13</sup> steps with no halt and no lone 1 after 8.5&middot;10<sup>6</sup> steps. Earlier results: The sweep rule is proved: writing x = 111 and y = 110, one round trip of the head replaces each word by the XOR of it and its right neighbour (rule 102), in Lean for every length, with its Lucas closed form. A halt needs a <code>10</code> defect with <code>y</code> in front of it and only <code>y</code>s up to the next wall. Lean now proves what a deep sweep does at a defect: with <code>x</code> in front it is rule 102 on the whole line, with <code>y</code> in front the defect jumps to the end of the gap's first <code>x</code> block, and after a jump over m slots the next jump comes exactly m sweeps later. So a defect's whole life is one map on its gap, and the danger pattern is a jump with nothing to land on. Lean also proves which gaps can get there: under shielded sweeps exactly the rows of Pascal's triangle mod 2, and at the next jump exactly one rest <code>C</code> for each jump length <code>L</code> (word <code>k</code> is y iff <code>k</code> and <code>L</code> share no binary 1). The map does not rule that out by itself; a proof also needs to show that no new bulk <code>10</code> defect is born, which in the run has not happened since 8.5 million steps. No closed tape language has been found."
  ],
@@ -192,6 +192,12 @@
    "where": "<code>py/jump_gaps.py</code>, with <code>c/turns.c</code> and <code>py/defect_life.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "A planted 10 defect halts about one time in eight",
+   "text": "<code>c/plant10.c</code> inserts a <code>10</code> defect at one word boundary of the real bulk tape (trips 5,000 to 100,000) and runs on, trips with a lone 1 on the machine's own table. Of 135 plantings, 18 halt (13%), at 1,278 to 90,187 cells from the right end, with no trend in time or depth; median lifetimes 675 to 13,420 trips. One halt was rerun with every automaton trip checked against the machine. So the words a real segment feeds into a defect's gap do not keep it from the danger pattern: a proof cannot rule the danger pattern out inside a lifetime and has to exclude births (the Pascal-depth question).",
+   "where": "<code>c/plant10.c</code>, <code>c/plant10_run.sh</code>, <code>c/plant10_results.txt</code>, 14 December 2026"
+  },
+  {
    "level": "heuristic",
    "title": "A 10 defect is a pinned y in a rule-102 line",
    "text": "In the run to 9&middot;10<sup>6</sup> steps, every sweep with an <code>x</code> before a bulk <code>10</code> defect (50 of them) moves the words on both sides by <code>w'[i] = w[i&minus;1] xor w[i]</code> in the defect's frame, with the defect acting as a fixed <code>y</code> for the gap. So the word before the defect is a Lucas sum of the words left of it (checked for 36 sweeps). The other 9 sweeps are exactly those with <code>y</code> before the defect: the defect jumps (see the jump rule above). A halt needs such a sweep to meet an all-<code>y</code> gap; the two never coincided.",
@@ -277,7 +283,8 @@
   "python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/rend_cycle.py   # with TL=100 ./trips 3000000 0 | grep ^TL > tl.txt: add tl.txt",
   "python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/lend_closure.py 30",
   "gcc -O2 -o rend_orbit holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/c/rend_orbit.c && TL=12000 ./trips 600000 0 10000000 | grep ^TL | tail -1 | cut -d' ' -f4 > tail.txt && ./rend_orbit 3000 tail.txt",
-  "TA=1000000 TB=1020000 ./trips 1020000 0 10000000 | grep '^T ' > turns.txt && python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/wall_resets.py turns.txt"
+  "TA=1000000 TB=1020000 ./trips 1020000 0 10000000 | grep '^T ' > turns.txt && python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/wall_resets.py turns.txt",
+  "gcc -O2 -o plant10 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/c/plant10.c && QUIET=1 INJK=5000 INJF=0.20 ./plant10 8000 1 | grep -E 'HALT|MISMATCH'"
  ],
  "explainer": {
   "lede": "Nobody knows. The left half of the tape is a long string of two 3-cell words, x = 111 and y = 110, and each round trip of the head replaces every word by the XOR of it and its right neighbour: a linear cellular automaton running on the tape. What could make it halt is a defect coming in from the right end.",

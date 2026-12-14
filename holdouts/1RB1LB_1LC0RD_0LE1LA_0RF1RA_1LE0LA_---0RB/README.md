@@ -490,6 +490,34 @@ iff cell `top - 3j` is 0). `inG m T` says `T mod v^m` is a power of `1 + v`, and
 Not proved here: the step from cells to "a lone 1 needs an all-`110` segment at a turn" (the PRE-trip reading of the
 section above; `iso_birth` gives the local half), and anything about how often the depth comes close to the length.
 
+## A planted 10 defect halts about one time in eight (14 December 2026, `c/plant10.c`)
+
+Brainstorm item 14 of 14 December asked whether the danger pattern can be ruled out inside a `10` defect's lifetime by
+bounding the words that enter the gap at the wall between jumps (a finite-automaton question, given `Hop.lean` and
+`Gaps.lean`). It cannot. `c/plant10.c` runs the real tape to trip `k`, inserts the two cells `1 0` at one word boundary in
+the bulk (a `10` defect between two words) and goes on, every trip with a lone 1 on the machine's own table, until the
+defect dies or the machine halts. 135 plantings (19 positions each at trips 5,000, 10,000 and 20,000; 39 each at 50,000 and
+100,000; `c/plant10_results.txt`, made by `c/plant10_run.sh`):
+
+| planted at trip | plantings | halts | median lifetime (trips) | longest |
+|---|---|---|---|---|
+| 5,000 | 19 | 3 | 675 | 2,319 |
+| 10,000 | 19 | 3 | 1,383 | 4,507 |
+| 20,000 | 19 | 3 | 2,891 | 8,875 |
+| 50,000 | 39 | 5 | 6,677 | 23,750 |
+| 100,000 | 39 | 4 | 13,420 | 47,599 |
+
+18 of 135 halt (13%), at depths from 1,278 to 90,187 cells from the right end, with no trend in time or depth. One halt
+(trip 5,000, position 0.20) was rerun in validation mode: every automaton trip agrees with the machine and the machine halts
+at trip 6,101, step 20,526,645. The only halting transition is F reading 0, so each of these halts is the danger pattern.
+
+So the words a real bulk segment feeds into a defect's gap are not safe: no argument about a lifetime, finite-state or not,
+can exclude the danger pattern without looking at where the defect came from. The planted defects are not born the way the
+run's five were (an all-`y` segment ending at a turn behind a `111` wall leaves the gap `x^k`), but the gap grows from the
+wall within a few jumps, and the close calls of `py/jump_gaps.py` were already decided by words that entered there. Ruling
+out the danger pattern therefore comes down to ruling out births, the Pascal-depth question of the sections above
+(class V, odds about 10^-240), and the item adds no route around it.
+
 ## Lean
 
 `lean/Rules.lean` (from `py/rules.py`): ten shift rules over 3-cell words (and runs of 0s), found by a symbolic

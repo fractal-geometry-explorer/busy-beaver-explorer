@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "computation",
+ "title": "The rule-102 walled machine's danger pattern cannot be ruled out inside a defect's lifetime",
+ "text": "For 1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB, a 10 defect planted at a word boundary of the real bulk tape (trips 5,000 to 100,000) halts in 18 of 135 runs (13%), at every depth and time, with lone-1 trips run on the machine's own table (<code>c/plant10.c</code>). So bounding the words that enter a defect's gap at the wall cannot exclude the danger pattern; a proof has to exclude births, the Pascal-depth question (odds about 10^-240).",
+ "rests": "computation (machine table for every trip with a lone 1; one halt validated trip by trip)",
+ "machines": [
+  "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB"
+ ]
+}
