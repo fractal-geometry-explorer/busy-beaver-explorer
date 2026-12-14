@@ -38,6 +38,9 @@ No map halts in 10^9 macro steps (all 44 reached it). Three behaviours:
   A local invariant (a parity or a bound on the list heads) blocks the halting pattern in everything run so far; a halt,
   if any, needs a rare event that breaks it (for the marker counters, two merges close together, as their pages say).
   These are concrete lemma candidates, and a halt hunt measured by near misses does not pay.
+  For the marker counters the blocking is not a residue invariant: on the `1LB---` map, real configurations with two
+  counters moved by multiples of m (m = 2, 3, 4, 5, 6, 8, 9 and 12, all residues kept) reach the halting arm; it is the F05
+  drift window (`residue/README.md`, 14 December 2026).
 - **receding (12)**: approaches die out; most never come closer than distance 3, and that only a few times before
   macro step 2^21 to 2^27.
 - **sparse (1)**: `1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA` comes within distance 1 only 36 times, spread over the run.

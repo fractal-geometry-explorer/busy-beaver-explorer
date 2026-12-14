@@ -1,0 +1,16 @@
+# perturb2.py on c2m.txt (dump13.py 2000000): two 3-runs of L changed by m*d1, m*d2, exact map run 3e8 macro steps
+# (2e9 for the pair 7,10).  Every run stays >= 4, every residue mod m is kept.  Lines: m, runs, grid, halting (d1,d2).
+m 2  runs 148,37  |d|<=30  2867 runs  6 halt: (-23,-8) (-14,-6) (-12,-6) (-6,-5) (-4,-4) (-2,-4)
+m 3  runs 148,37  |d|<=24  1764 runs  4 halt: (-23,-7) (-16,-5) (-13,-5) ...
+m 4  runs 148,37  |d|<=19  1092 runs  4 halt: (-7,-3) (-6,-3) (-2,-2) ...
+m 5  runs 148,37  |d|<=16   759 runs  1 halt: (-8,-3)
+m 6  runs 148,37  |d|<=14   580 runs  1 halt: (-4,-2)
+m 8  runs 148,37  |d|<=11   368 runs  1 halt: (-1,-1)
+m 9  runs 148,37  |d|<=10   294 runs  0 halt
+m 9  runs 367,148 |d|<=14   841 runs  7 halt: (-13,-12) (-13,-11) (-8,-10) (-3,-9) ...
+m 12 runs 148,37  |d|<=9    228 runs  1 halt: (-2,-1)
+# single-run changes (perturb of one 3-run or the R a-run by 2d, |d|<=40, 1e9 steps): 418 runs, 0 halt
+# closed-set searches (all reach the halting arm in the abstraction):
+#   cps.py  n-gram windows nL 3..6, nR 1..3 (seeded or not)
+#   rcps.py run-length windows, counts exact < C else mod m (C 3, m 2)
+#   pds.py  exact L by post* saturation, R as top nR runs mod m: (nR,C,m) = (1,3,2) (2,3,2) (3,3,2) (4,3,2) (3,4,2) (3,3,4) (5,3,2) (4,5,6)

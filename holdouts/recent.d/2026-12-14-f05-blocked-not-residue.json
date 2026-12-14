@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "screen",
+ "title": "The F05 \"locally blocked\" near miss is not a residue invariant: perturbed real configurations of the step map halt for every modulus tried",
+ "text": "Brainstorm item 10 asked for a residue invariant behind the near misses of the F05 marker-counter step maps (the halting arm 1 :: 0 approached as 2 :: 0 tens of thousands of times). On DeepMind's map for 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB--- (twin of 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---), n-gram, run-length-mod-m and exact-left-stack (post*) closed-set searches all reach the halting arm. A real configuration with two counters moved by multiples of m reaches it exactly for m = 2, 3, 4, 5, 6, 8, 9 and 12, all residues kept. The halting pairs are those with x - 5y within a few units of 0, the family's drift window. No invariant of residues mod these m exists; the eight item-10 machines stay on the F05 drift question (<code>tools/deepmind/stepmap-nearmiss/residue/README.md</code>).",
+ "rests": "computation (exact step-map runs, abstract searches); no proof",
+ "machines": [
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---",
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---",
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---"
+ ]
+}
