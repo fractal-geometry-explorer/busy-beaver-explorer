@@ -34,6 +34,10 @@ to read a 1 (D is entered from C0 at a run boundary). CTL (K = 2..5) and NGramCP
 
 See [decode/NOTES.md](decode/NOTES.md): the runs are doubled by fronts (m to 2m+1), one front per level, slower fronts on longer runs (observed, not proved).
 
+## Proved trips over run lists (14 December 2026)
+
+`lean/Trips.lean` (kernel): 12 consecutive trips of the head over a tape of run lists of ANY length around one front, including the front taking copies and a full trip to the right end. See [decode/NOTES.md](decode/NOTES.md) for the statement and the lemma still needed to close the cycle.
+
 ## For later
 
 1. Prove the turn-around moves at run boundaries (`1`, `1^3 0`, the reservoir) as symtm rules.

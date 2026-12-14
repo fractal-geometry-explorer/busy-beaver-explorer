@@ -62,3 +62,21 @@ After the meeting one front is left. It goes on doubling the 7s into 15s. Behind
 off-sequence runs (87, 27, 29, 30, 18, 14), which later fronts double like any other run. No meeting in this run
 brought D onto a 1. The meeting is the step a proof still has to cover: it would need the finitely many ways two
 front phases can overlap.
+
+## Proved: 12 trips over run lists of any length (Lean, kernel; 14 December 2026)
+
+`lean/Trips.lean` (written by `py/trips.py` with `bbtools/seqtm.py`, induction over the lists in `lean/Seq.lean`).
+From the left end in state F with the tape
+
+    0^inf F> 0 1 [ s^(a+4) 1 ]^ts  s^(c+1) 1 0 s^(b+5) 1 [ s^(d+1) 1 ]^us 1 1 0 0^inf        (s = 111010)
+
+`trip0` ... `trip11` are 12 consecutive trips (left end to left end). Each holds for every list `ts` of runs left of
+the front (at least 4 copies each), every list `us` right of it (at least 1 each), and every b, c. They contain the
+front step: trip 0 takes one copy from the consumed run (b+5 to b+4), trip 5 crosses the whole tape to the right end
+and back, trip 10 takes the third copy. Each trip crosses a whole list with one induction (`seqR`, `seqL'`, ...).
+
+What blocks the next step, closing the cycle into a statement for every number of trips: from trip to trip the
+blocks of a list drift by one cell against the run boundaries. After a few trips a block reads s^a 1 s^4 instead of
+s^(a+4) 1, so the minimum counts run out (trip 12 with these minimums, trip 25 with a+8). The fix is a Lean lemma
+that re-cuts a list: sq (A ∘ B) (t :: ts) X = A t (sq (B ∘ A) ts (B X)). Together with `rep_rotate` and `rep_add`,
+it would bring the end of a cycle back to the start shape with c + 2 and b − 1.
