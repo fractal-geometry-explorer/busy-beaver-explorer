@@ -33,6 +33,10 @@ the block to its left gains 14.
 The ratio is not constant and the tail changes from event to event, so the event map has more structure than a
 single number. Neither the map nor the halting condition is known yet.
 
+
+## Decode (14 December 2026)
+
+See [decode/NOTES.md](decode/NOTES.md) (observed, not proved).
 ## What is proved
 
 | level | result | where |

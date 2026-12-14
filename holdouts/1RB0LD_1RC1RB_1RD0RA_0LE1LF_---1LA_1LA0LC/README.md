@@ -22,6 +22,10 @@ merge and split irregularly from trip to trip.
 The machine halts only when E reads a 0; E is entered from D reading a 0, so `0 D> 0` halts, and `0 0 A> 1`,
 `0 C> 1 1` lead there.
 
+
+## Decode (14 December 2026)
+
+See [decode/NOTES.md](decode/NOTES.md) (observed, not proved).
 ## What is proved, and where
 
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10⁴ steps (kernel) and 10⁷ (`native_decide`).
