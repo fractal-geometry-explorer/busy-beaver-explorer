@@ -2,8 +2,8 @@
  "date": "2026-12-14",
  "prs": [],
  "kind": "screen",
- "title": "Two-word sweeper (F0 = 0LB): every halting change of era in the over-approximation is followed by a second change within 3^d events; the real run's eras are far longer",
- "text": "Second follow-up to the chain-grammar closure test (<code>holdouts/recent-proofs/carry-invariants-dec14.md</code>). Of 6,000 random era-end chains with N starting 0^a 1 2^b 1, 199 halt. None of the obvious local features decides which ones, but every halt comes after a d > 0 change followed by a second change of era within 3^d events (d = a + b + 2). In the real run, from era 9 on, every era after a d > 0 change is at least 9*10^4 times 3^d events long. Candidate invariant: the era after a d > 0 change lasts more than 3^d events. It is necessary for every observed halt but not shown to be sufficient, and not proved.",
+ "title": "Two-word sweeper (F0 = 0LB): every halt inside a change of era needs the head to run past the chain's end twice; every real change runs past it once",
+ "text": "Second follow-up to the chain-grammar closure test (<code>holdouts/recent-proofs/carry-invariants-dec14.md</code>). Corrects an earlier version of this entry, which wrongly read passes inside one change of era as a second change within 3^d events. Of 6,000 random era-end chains with N starting 0^a 1 2^b 1, 199 halt, 191 of them inside the change of era itself. Every halt inside a change comes after the head has run past the chain's end a second time (187 with two passes, 4 with three); none of the 4,025 one-pass changes halts. After the second pass, the state, N's cells and 8 cells right of the event cell decide the outcome on every sample; writing 111 into N's closing digit always halts. All 115 real changes of era from era 5 to 119 pass the end once. Candidate invariant: every change of era passes the chain's end exactly once. Not proved.",
  "rests": "computation (random over-approximation, cell-by-cell runs); no proof",
  "machines": [
   "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"

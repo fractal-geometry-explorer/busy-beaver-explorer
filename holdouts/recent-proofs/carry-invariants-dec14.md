@@ -126,38 +126,49 @@ Files (`tools/carry-invariants/era/`): `erasweep.py` (random era-end chains, cha
 changed), `trace.py`, `arrive.py`, `feat.py`, `npat.py`, and the data `sweep32k.jsonl.gz`, `targeted6k.jsonl.gz`.
 Run from that folder; they import `wordchain.py` and `erachange.py` from the 0LB machine's `py/`.
 
-## Second follow-up: what a halting change of era needs (14 December 2026)
+## Second follow-up: what a halting change of era needs (14 December 2026, corrected)
 
-The question left open above was what in the chain decides whether a change of era with the dangerous N block
-halts. Tools: `ret2.py`, `nearkey.py`, `keysearch.py` and `turns.py` in [`tools/carry-invariants/era/`](tools/carry-invariants/era/),
-data `returns6k.json.gz`. Everything is for `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---`, on the 6,000 targeted samples
-(199 halts). It is computed, not proved.
+*An earlier version of this section said that every halt needs "a second change of era within 3^d events" and
+proposed an era-length invariant. That was wrong. The "returns" it counted were passes of the head inside a single
+change of era, not events: 191 of the 199 halts come before any full event. The section below replaces it, and the
+recent.d entry `2026-12-14-sweeper-double-change.json` is corrected to match.*
 
-1. **No short description of the left end decides it.** The outcome is not a function of any three of: a, b, the
-   widths and values of Z, W1, U1, W2, U2, their phases, or the wave's states (`keysearch.py`). It is not a
-   function of (a, b) and the first 32 cells right of the event cell when the wave first returns (`nearkey.py`: 36
-   conflicting samples at 32 cells, 0 only at 48). It is a function of (a, b, the whole chain), which says nothing new.
-2. **Every halt comes in a second change of era soon after the first.** `ret2.py` records each return of the head
-   to the event cell, and whether the head had gone past the chain's end since the last one (a carry leaving the
-   chain, that is, a change of era). In all 199 halts the first change is of the kind d > 0 (the wave comes back in
-   A), and **a second change follows within fewer than 3^d events** (d = a + b + 2, the number of N digits the first
-   change eats). It comes back in C in 174 cases, E in 10, B in 2 and A in 2; 11 more were checked separately, with
-   gaps of up to 58 events. That is a necessary condition, not a sufficient one: 1,331 samples have a second change
-   that soon and do not halt.
-3. **The real run never comes close.** In the real run's first 115 changes of era (`wordchain.py jump`), no second
-   change follows within the first 7 returns to the event cell. Over 300 eras, after every change of kind d > 0 the
-   next era lasts at least 3^d events, except once early on: era 6 lasts 35 events after a change with d = 4 (3^4 = 81).
-   From era 9 on the smallest ratio of era length to 3^d is about 9·10^4. Eras grow by about 3.5 times each.
+The question left open above was what in the chain decides whether a change of era with the dangerous N block halts.
+Tools are in [`tools/carry-invariants/era/`](tools/carry-invariants/era/): `outs.py`, `snapC.py`, `key2.py`, `passes.py`,
+`evs.py`, `keysearch.py`, `nearkey.py`. Everything is for `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---`, on the 6,000
+targeted samples (199 halts), and is computed, not proved.
 
-**What this gives a proof.** A candidate invariant with an integer in it: *after every change of era with d > 0, the
-next era is longer than 3^d events.* Together with the grammar, it would exclude every halt seen in the
-over-approximation. It is not proved to be enough, since condition 2 is only necessary. It is not proved to hold,
-either. The era length is about 2^(digits of the chain) / 3^(number of words), and 3^d can be as large as N, so size
-alone does not give it. It needs the fact that d is large only when N's lowest digits read 0^a 1 2^b with a + b
-large. That is rare, but it is a property of N's digits, and N gains about one digit per era (350 digits after 300 eras).
+1. **Halts happen inside one change of era.** Run each sample with `wordchain.py`'s full-event detector (`evs.py`):
+   191 of the 199 halts come before any full event, and the other 8 after one full event outside the grammar. The
+   smallest pair is `N=16(3) Z1(1) W0(1) U0(1)`, which halts after 197 steps, and `N=16(3) Z1(1) W1(1) U0(1)`, which does not;
+   they differ in one bit of W1.
+2. **A halt needs the head to run past the chain's end twice in the same change** (`outs.py`). The change starts
+   with a carry that leaves the chain's last word, and the head goes past the old right end. When it then comes back
+   in state A (the d > 0 kind), it works on N's lowest digits near the event cell, and in some chains it is sent
+   right again past the end before the next full event. Counts over all 6,000 samples:
 
-**The solver step.** Not run. A constrained-Horn-clause model would need the change of era as arithmetic, the
-second sweep in particular, and that is not decoded. What is there now is the pair (era length, d) as the
-integer the invariant must carry. The next concrete step would be to decode the second change in the halting
-samples (state C return, `turns.py` on `N=16(3) Z1(1) W0(1) U0(1)` against the non-halting `N=16(3) Z1(1) W1(1) U0(1)`, a
-pair that differs in one bit of W1) and to write it as a rule on N and the new Z.
+   | passes past the end before the next full event | outcome |
+   |---|---|
+   | 1 | 4,025 reach a full event, 0 halt in the change (7 halt later, after a full event outside the grammar) |
+   | 2 | 1,399 reach a full event, **187 halt** (1 halts later) |
+   | 3 | 342 reach a full event, **4 halt**, 35 hit the step limit |
+
+   So every halt inside a change of era comes after a second pass past the chain's end.
+3. **After the second pass, the outcome is fixed by a few cells** (`snapC.py`, `key2.py`). Take the moment the
+   head comes back to the event cell after its second pass. The state then, the cells of N, and the first 8 cells right
+   of the event cell determine whether the machine halts, in all 6,000 samples (0 conflicts). With no cells to the right it is
+   1 conflict. The common halting context: N's closing digit `110`, right after the twos of the block, has become
+   `111`. That holds in 195 of the 199 halts. It also holds in 191 samples that do not halt, and there the state and the
+   cells next to the event cell decide.
+4. **The real run's changes of era pass the end once.** All 115 changes of era from era 5 to era 119 of the real run
+   (`wordchain.py jump`) run past the chain's end exactly once before the next full event (`outs.py`).
+
+**What this gives a proof.** The danger is a second pass in the same change of era, and that is a question about
+room: whether the new chain, just after the wave rewrites it, can absorb the first increments without its last word
+overflowing again. The README's observation that the last word comes out of a change with one more digit and value
+2^(width-1) plus a few is that room. The candidate invariant is *every change of era passes the chain's end exactly
+once*, which needs the last word's new value as a rule (the "new words" rewrite of the README covers 98.5%, but not
+the last word). Proving the 1-pass property would rule out every halt seen in the over-approximation that happens
+inside a change. The 8 halts that come after a full event outside the grammar would need the stray-event case too.
+
+**The solver step.** Still not run. The model it would need is the last word's new value after the wave, as a rule.
