@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "lean",
+ "title": "The up/down counter's rebuild is its closed map, in Lean, whenever the step walk ends",
+ "text": "For 1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB the 100 proved walk steps are strung into one rebuild function, and <code>rebuild_closed</code> proves that whenever it ends, the machine goes from (h, N, n) to (b, n + c, (N &gt;&gt; j) + 2<sup>n+c</sup> &minus; &delta;) with (j, b, &delta;) from the closed map's walk over the digit pairs of N, c = (5j + 1)/2. An induction over the steps with five correspondences between the machine's state and the map's, 128 generated lemmas. Not yet proved: that the step walk always ends while the map's walk stops below the top digit.",
+ "rests": "Lean 4 kernel (standard axioms)",
+ "machines": [
+  "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB"
+ ]
+}
