@@ -758,7 +758,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": [
       "Prove the last clock-and-word maps"
      ]
@@ -776,7 +776,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": [
       "Prove the last clock-and-word maps"
      ]
@@ -794,7 +794,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": [
       "Prove the last clock-and-word maps"
      ]
@@ -812,7 +812,7 @@
      "map": false,
      "dm": "cryptid",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": [
       "Prove the last clock-and-word maps"
      ]
@@ -1440,7 +1440,7 @@
      "map": false,
      "dm": "",
      "route": "model",
-     "tier": "",
+     "tier": "orbit",
      "threads": [
       "Prove base-4 timer counters' timers grow"
      ]
@@ -1504,7 +1504,7 @@
      "map": false,
      "dm": "",
      "route": "model",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Fit and prove the Sierpinski sweep pair"
      ]
@@ -2926,7 +2926,7 @@
      "map": false,
      "dm": "reduction",
      "route": "neither",
-     "tier": "",
+     "tier": "orbit",
      "threads": [
       "Prove every phase-orbit local run ends"
      ]
@@ -3104,7 +3104,7 @@
      "map": false,
      "dm": "reduction",
      "route": "neither",
-     "tier": "",
+     "tier": "orbit",
      "threads": [
       "Prove every phase-orbit local run ends"
      ]
@@ -3930,7 +3930,7 @@
      "map": true,
      "dm": "",
      "route": "neither",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -4186,7 +4186,7 @@
      "map": false,
      "dm": "reduction",
      "route": "neither",
-     "tier": "",
+     "tier": "orbit",
      "threads": [
       "Prove every phase-orbit local run ends"
      ]
@@ -4433,7 +4433,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -4513,7 +4513,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -4657,7 +4657,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": [
       "Prove the 10m/3 map's nested-remnant case"
      ]
@@ -4915,7 +4915,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -5154,7 +5154,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -5952,7 +5952,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -6038,7 +6038,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Decode the defect-gas bouncers"
      ]
@@ -6188,7 +6188,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Decode the defect-gas bouncers"
      ]
@@ -6254,7 +6254,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Decode the defect-gas bouncers"
      ]
@@ -6432,7 +6432,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Decode the defect-gas bouncers"
      ]
@@ -6466,7 +6466,7 @@
      "map": false,
      "dm": "",
      "route": "neither",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -6664,7 +6664,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "nearly",
      "threads": [
       "Decode deep tapes of G11 and G12 machines"
      ]
@@ -6720,7 +6720,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "nearly",
      "threads": [
       "Decode the hole-wandering block triple"
      ]
@@ -6738,7 +6738,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "nearly",
      "threads": [
       "Decode the hole-wandering block triple"
      ]
@@ -6756,7 +6756,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "nearly",
      "threads": [
       "Decode the hole-wandering block triple"
      ]
@@ -7564,7 +7564,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "pair",
      "threads": [
       "Tie the 1010-sea mirror pair"
      ]
@@ -7598,7 +7598,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "pair",
      "threads": [
       "Tie the 1010-sea mirror pair"
      ]
