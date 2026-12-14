@@ -166,6 +166,32 @@ closed under the map and containing the start contains a halting piece. And the 
 modulo such an m separates it from the A line. The same holds for the mirror machine (closed sets for m ≤ 24, the
 orbit on its line for every m < 67). Programs only, not Lean.
 
+## Halting as an orbit of an explicit map (14 December 2026)
+
+`halts_iff_orbit` (`lean/Orbit.lean`; `native_decide` for the certificate checks, kernel for the rest):
+
+    HaltsFromBlank ↔ ∃ k x, orbit cls (0, [35]) k = some x ∧ x.1 = 147
+
+`nextN cls` (`lean/OrbitCore.lean`) is a function on nodes (class number, counts): it walks the class's split tree
+down to the leaf that holds the counts (the same choice as in the proof of `kids_cover`) and returns the class and
+counts that leaf gives for the next node. It is plain arithmetic on natural numbers, with no tapes and no executor.
+The kernel proves that on a checked certificate it never fails, that each application is a run of the machine of at
+least one step to a valid node, and so (with determinism) that the machine halts if and only if the orbit of the
+arrival node `(0, [35])` meets class 147, the halting shape H(P). This is the "exact model" of `HALTING_ODDS.md` as a
+Lean object: the open question is now literally whether an explicit computable map on numbers ever lands in one class.
+
+Also proved by evaluating that map: `no_halt_1e6`, the first 10^6 nodes of the orbit are defined and none is in
+class 147, and `reach_node_1e6`, the run from blank tape reaches the 10^6-th node. There the node is in class 124
+with counts of 243 and 2,031 digits, matching the 2,031 digits that `py/closure/nodemap.py` reports at its 10^6-th
+node (a node is a left-end event; the certificate's cycle rules apply repeated rounds at once).
+
+No invariant that decides the question was found; as `py/closure/PQMAP.md` shows, congruences cannot keep the orbit
+off the lines. What this adds is a formal statement of the reduced problem that any later invariant proof (or halt)
+can be checked against directly, and a Lean-checked lower bound on how far the run goes.
+
+The generic part (`OrbitCore.lean`) works for any replay certificate in the format of `Pieces.lean`; the mirror
+machine 1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA uses the same file with its namespace changed.
+
 ## Open, and next steps
 
 - The machine is a two-register process on (P, Q) with one halting shape. Halting from blank tape is the question

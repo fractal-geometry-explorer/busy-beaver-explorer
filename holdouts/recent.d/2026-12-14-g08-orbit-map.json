@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "reduction",
+ "title": "The G08 exact pair as explicit node maps in Lean: halting iff an orbit of numbers meets one class",
+ "text": "For both machines of the G08 pair (one table, two starts), the replay certificate is turned into a computable function on (class, counts), proved sound by the kernel (<code>OrbitCore.lean</code>, generic for any replay certificate of this format). <code>halts_iff_orbit</code>: 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD halts iff the orbit of (0, [35]) meets class 147, and 1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA halts iff the orbit of (0, [21]) of its mirror certificate meets class 6285. Evaluating the maps proves no halt in the first 10^6 and 10^7 nodes. No deciding invariant: the question stays an exact-line orbit question.",
+ "rests": "Lean 4.34: kernel for the map and the reduction; native_decide for the certificate checks and the scans",
+ "machines": [
+  "1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD",
+  "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA"
+ ]
+}

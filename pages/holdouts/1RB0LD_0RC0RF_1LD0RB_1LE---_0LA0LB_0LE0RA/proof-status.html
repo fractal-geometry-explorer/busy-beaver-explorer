@@ -153,6 +153,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>halts_iff</code>: the machine halts from blank tape if and only if its run reaches the tape <code>101100001011011101 (0001)^P 1011000</code> (the rest blank) with the head in state F on the blank cell right of it, for some odd P &ge; 21: the shape H, seen without the mirror. A replay certificate (7,030 classes, 8,015 leaves, shift rules only, written by <code>py/replay/explore.py</code>) is checked in Lean with the verified symbolic executor of 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD, run on the mirror machine; the soundness theorems are checked by the kernel, the evaluation of the checks is <code>native_decide</code>.</p>
         <p class="where"><code>halts_iff</code>, <code>halts_iff_Hn</code>, <code>lean/Final.lean</code>; <code>halts_iff_pre</code>, <code>lean/Replay.lean</code>; certificate <code>py/replay/cert.json.gz</code></p>
       </div>
+      <div class="card">
+        <h3>Halting as an orbit of an explicit map on numbers</h3>
+        <p><code>halts_iff_orbit</code>: the machine halts from blank tape if and only if the orbit of the node (0, [21]) under <code>nextN cls</code> (the node map of the 7,030-class mirror certificate) meets class 6285, the one halting shape. <code>nextN</code> walks the certificate's split tree down to the leaf that holds the counts and returns the next node, plain arithmetic with no tapes. Its soundness, the reduction and the mirror are checked by the kernel; the certificate checks are <code>native_decide</code>.</p>
+        <p class="where"><code>H163738.halts_iff_orbit</code>, <code>lean/Orbit.lean</code> (generic part <code>lean/OrbitCore.lean</code>)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>7</sup> nodes of the orbit</h3>
+        <p>The first 10<sup>7</sup> nodes of that orbit are defined and none is in class 6285, so the mirror run reaches its 10<sup>7</sup>-th node without halting. This certificate has no cycle rules, so its nodes are small steps (counts of 5 to 6 digits there).</p>
+        <p class="where"><code>no_halt_1e7</code>, <code>reach_node_1e7</code>, <code>lean/Orbit.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">

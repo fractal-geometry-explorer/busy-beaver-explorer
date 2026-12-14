@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA: the between-overflow invariant holds pass after pass, every overflow from it has slot 2.5 or 2.6",
+ "text": "The far-end lemma (<code>far_step</code>, <code>step_inv</code>, 9 December) needed a nonempty deep part. Lean now covers the empty case by a <code>decide</code> check over the 21 × 14 window and far-part pairs, so the invariant \"near window of R, any groups of D, far part of RF\" is kept by every pass (<code>inv_step</code>), every overflow from it has slot 2.5 or 2.6 (<code>inv_overflow</code>), and <code>inv_iter</code> iterates this up to the first overflow. What remains for the conjecture is that each excursion leads back to the invariant.",
+ "rests": "Lean kernel (axioms propext, Classical.choice, Quot.sound)",
+ "machines": [
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA"
+ ]
+}

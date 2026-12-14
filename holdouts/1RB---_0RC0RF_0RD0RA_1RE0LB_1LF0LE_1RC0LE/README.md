@@ -108,6 +108,11 @@ of: B with 0 under the head, 1 right, 1 two right; F with 0 under the head, 1 ri
 python3 holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py
 ```
 
+## A defect gas on `10` (14 December 2026)
+
+The G10 defect-gas toolkit (`tools/defectgas/`) runs on this machine unchanged. Its 10^9-step collision census and
+the walls that can halt are in `../F11_SEAS.md`, group A.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

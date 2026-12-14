@@ -72,6 +72,27 @@ As for 37843 (`py/core.py halts E0` in the 37843 folder, `scan.py halts` on each
 to 10 cells between run and separator contexts), every round that halts starts from a tape holding `1111`. The run is the longrun job `1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC----cursor-hunt`
 (paused; `longrun.py retry` and `run` continue it from its checkpoint).
 
+## A stalled 1110 can halt: no local "no stall" lemma (14 December 2026)
+
+Leads item 20 of 14 December asked for a proof that the odd arrival can never meet a stalled `"1110"`, to close the
+known route to a halt in all six cursor-core machines at once. **That statement is false as a local fact**: the
+coincidence is a legal tape of the core, and it halts. Proved in Lean for all six machines (states as in the core; `lean/StallHalt.lean` uses this machine's own letters, the core's A is C):
+
+    2 | a "0" 1 | 1 "110" (| 1)^(k+1)   halts, for every j, k     (stall_halts; a = 2j+1 for E0 = 1RB, 1LC; a = 2j for 1RD)
+
+With a first run of exactly 2 pairs when the odd arrival starts, the birth of the next cursor falls in the round that
+makes `| 1 "1110"`, so the 1110 stays (`stall_birth`: `4 "1" 2j+6 | 1 "1110" ...` for 1RB, `3 "1" 2j+6` for 1RD,
+`6 "1" 2j+6` for 1LC). The new cursor walks the first run (`first_two`, `walk`), crosses the separator, meets the 1110
+as `| 4 "0" 1 "1110" |` and the machine halts (`stall_end`). `python3 py/stallhalt.py scan` runs every first run
+0..7 and gap 0..9 with three tails: the odd arrival halts exactly when the first run is 2, the gap has the right
+parity and a separator follows the 110; at first run 3 or more the 1110 walks on (`move_1110`), at 0 or 1 the
+arrival is cut short. The script is `py/stallhalt.py` in the [`1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---`](../1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/README.md) folder.
+
+So the item cannot close by a local argument: any proof must show, for the run from blank tape, that a `"110"`
+never stands directly before a separator (never seen, to 10^13 steps and more, in all six hunts), or that no odd
+arrival starts with a budget of exactly 2. Both are statements about the sizes of budgets and runs, which earlier
+sections already showed no residue abstraction can capture. Status unchanged: **open**.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---/explainer.html`](../../pages/holdouts/1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---/explainer.html)

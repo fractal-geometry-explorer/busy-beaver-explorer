@@ -126,6 +126,17 @@ of: D with 0 under the head, 1 right, 0 two right.
 - [`pages/holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/explainer.html`](../../pages/holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/explainer.html)
 - [`pages/holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/proof-status.html`](../../pages/holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/proof-status.html)
 
+## The left-end base calls (14 December 2026)
+
+Observed, not proved (`../F11_SEAS.md`, group E; `py/basecalls.py`, `py/basesim.py`). In the first 10^7 steps the
+recursion of the sweep map reaches the left end 7,596 times. Every time, the leftmost block is `1^(3e)` with e odd
+(1 to 11) and at most one list element m lies between it and the failing call. A base call (e, m, j) with m = 0
+is the bulk rule with the leftmost block as x (e → e+2). (1, none, j) returns e = 1 and the list `[0]^(j+2)`. All
+the others end 3 + δ cells to the right instead of 3, with δ in {1, 2} depending only on (e, m), never on the tail j
+(table in `../F11_SEAS.md`). In the run: 4,784 aligned base calls, 2,548 with δ = 1, 264 with δ = 2. A misaligned
+call leaves blocks and tails of the wrong residue mod 3, which the bulk map does not cover. Extending `W` to them is
+what remains.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

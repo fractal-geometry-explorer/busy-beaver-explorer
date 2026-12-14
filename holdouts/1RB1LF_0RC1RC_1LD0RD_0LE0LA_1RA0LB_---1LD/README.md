@@ -156,6 +156,14 @@ So this machine never halts if that list statement holds. It is not proved, but 
 to 5.4·10^68 steps and all of them had only runs 2 and 4. See the other machine's README, section "The round law
 in Lean".
 
+## The same timer residues decide both starts (14 December 2026)
+
+From cycle 4 of this start (cycle 2 of the twin's start A) on, the overflow vectors of the list map are the same as
+the twin's, except that the last timer here is 62 words larger (`./vcycle 2` against `./vcycle 6`, 40 cycles, in the
+twin's folder). The open statement for both, "no overflow with a run of 8 or more", turns out to be a question about
+the residues of the real orbit's timers, not a property of block lists: see the twin's README, section "The open
+statement is a residue coincidence, not a structural lemma (14 December 2026)".
+
 ## Pages
 
 - [`pages/holdouts/1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD/explainer.html`](../../pages/holdouts/1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD/explainer.html)

@@ -66,6 +66,87 @@ four letter laws are proved for every number of calls in busycoq style
 not yet in Lean). This is the shape of busycoq's Long49 proof (doublers in front of binary digits, priced by a weight
 per letter). Still unknown: the round, that is what sends calls into this zone from the left end.
 
+## The round as a letter system (14 December 2026)
+
+This continues the section above. Write the letters as `D = 1110` (doubler), `o = 01110` (transparent), and
+`0 = 000`, `1 = 010` (binary digit). Let `V(X)` be one call into X: the head enters X's first cell in A and comes
+back one cell to its left in C. Let `P(X)` be one call into `110 X`, a port, like Long49's "insert `10`, then call".
+
+**The round.** At each return to the left end the tape is `0inf C> 0 1110 Z`. One round, from one such return to
+the next, is exactly `Z -> P(Z)`: one call on `110 Z` (the left end grows 3 cells). From blank tape the first such
+tape comes at step 53, with `Z = 1110 000 01`.
+
+**The laws.** The four gear laws `V(D X) = D V(V(X))`, `V(o X) = o V(X)`, `V(0 X) = 1 X` and `V(1 X) = 0 V(X)`, plus
+24 more found by symbolic runs (each a bounded run of the machine with the rest X opaque), are all a run of 2,500
+rounds ever uses ([`py/roundmodel/laws.txt`](py/roundmodel/laws.txt)). For example:
+
+```
+P(D X) = D V(P(V(X)))      P(o X) = o V(P(X))      P(0 X) = [0] o X
+P(1 1 X) = o D V(V(X))     P(1 0 1 X) = o 0 [0110] X     V([0110] X) = D V(V(X))
+```
+
+The fragments are `[0]`, `[01]`, `[0110]` (a doubler with its first 1 erased) and the end words `01`, `001`, `011`,
+`0111`.
+
+**Checked.** `py/roundmodel/model.py` applies the laws to letter words, with V^k on a doubler or a digit done at
+once. It reproduces all 247 left-end tapes of the real run to 2·10^10 steps exactly (`kw.c` writes them). Run on,
+it reaches round 2,500 with no halt and no law outside the 28 (word length 4,593 letters). By the trend of the
+real run, that is far past 10^40 steps (a rough extrapolation).
+
+**Where a halt can come from.** Only a port can halt: `V` halts on no word of up to two letters or fragments followed by an end word or an
+opaque rest, and every halting case found is `P` reading `0110` (the fragment `[0110]`, or
+`[011]` / `[001]` at the end after one more call). So the machine halts exactly if, in some round, a port reaches a
+damaged doubler before a call repairs it (`V([0110] X) = D V(V(X))`). Inside the tape `[0110]` is born behind a
+digit 0, which stops ports (`P(0 X) = [0] o X`). At the right end the transient end words `001` and `011` exist
+only briefly: in 1,500 rounds the ports reached the end 5 times and the calls reached the end word 2,722 times
+(`py/roundmodel/endlog.py`).
+
+**Not a proof yet.** A regular invariant over windows of up to 6 tokens (`py/roundmodel/sat.py`, a k-gram
+saturation of the laws) still allows a port to reach `1 001|end` or `011|end`: in that over-approximation the end
+transient and a port can meet. Whether they ever do in the real run depends on the counts, as for the other counter
+holdouts. The next step is a Long49-style invariant that tracks the right end's phase, or a busycoq proof of the
+laws (each is a bounded run, so `small` checks it) to make the round model a theorem.
+
+```sh
+cd py/roundmodel
+gcc -O2 -o kw kw.c && ./kw 20000000000 | grep -v '^odd' | tail -n +2 > kw.txt    # left-end tapes, 80 s
+python3 model.py             # replays every round with the laws: ok 247 of 247
+python3 far.py 2500          # model run, about 12 min
+python3 collect.py && python3 sat.py 6 600      # k-gram saturation (finds the end meeting)
+python3 gen.py 200 BinDblRound.v   # rewrites ../../busycoq/BinDblRound.v (28 laws)
+python3 bwalk.py 1700        # right-end counter length per round (writes bwalk.txt), about 25 min
+```
+
+## The laws in Coq, and the right end (14 December 2026, later)
+
+**The laws are Coq theorems.** [`busycoq/BinDblRound.v`](busycoq/BinDblRound.v) (written by
+`py/roundmodel/gen.py`) states the two call kinds as busycoq hubs: `cV` enters X in A, `cP` enters X in C with
+`110` on its left (the port), and both return in C one cell left of X. Each of the 28 laws (all a model run to
+round 1,000 uses, the four gear laws included) is one `segRLs` fact, "this call on this word prefix leaves this
+prefix and passes these calls on to the rest, in order", or, at the right end, one `sideRLs` fact over the blank
+tape. busycoq's bounded checkers prove each one (`small`, `edge`). The lemma `round` says `K Z ->+ K Z'` whenever a
+port call takes `Z` to `Z'`, where `K Z = 0inf C> 0 1110 Z`. Everything compiles in under a second against busycoq
+BB6 1db1e73 and is closed under the global context (`sh busycoq/check.sh /path/to/busycoq`). What is still missing
+is the invariant: a set of words, closed under the round, on which the port never meets `0110`.
+
+**The right end is a counter that the port nibbles.** The word ends in a block B of pure digits (`000`/`010`)
+followed by `01`. B is a binary counter, least significant digit on the left: calls arriving from the left add to
+it (`V(0 X) = 1 X`, `V(1 X) = 0 V(X)`, `V(01|end) = 0 01`). The port, which passes doublers and transparent letters,
+reaches B's low end in most rounds and eats a few digits there (`P(0 X) = [0] o X`, `P(1 1 X) = o D V(V(X))`, ...).
+After round 102 no port reached the end word and every call that did found `01` (`py/roundmodel/endseq.py`). In a
+model run of 1,705 rounds (`py/roundmodel/bwalk.py`), the port never got more than 7 digits into B after round 150,
+B lost at most 10 digits in one round, and the smallest |B| in each window of 150 rounds was 5, 22, 35, 56, 75, 79,
+84, 103, 112, 123, 149 (|B| = 160 at round 1,705). The last time B was short (2 digits) was round 103.
+
+**Why a local invariant cannot finish it.** B's length is about the base-2 logarithm of the number of calls that
+reach it each round, and that number is set by the whole middle: every doubler on the way doubles the calls and
+every digit halves them (`V^k` on a digit leaves `k/2` rounded). A halt needs |B| to fall to about 2, so a proof
+must bound "doublers minus digits" along the middle from below in every round. Windows of letters (the k-gram
+saturation above) and the right end's own state cannot see that count. The margin looks like a random walk with
+upward drift, as for the probabilistic cryptids. A proof would need either a structural reason that the middle
+keeps enough doublers ahead of its digits, or a bound on how far a port can get into a digit block together with a
+lower bound on the calls that reach it.
+
 ## For later
 
 Not known: which words are digits, the carry rule, and whether a carry can ever produce `1 1 1 F>0`. A first

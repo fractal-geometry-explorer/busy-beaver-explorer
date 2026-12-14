@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "screen",
+ "title": "Lemma odds for the 46 unmeasured board entries: the stage layout is structural, the round cascade is a hazard",
+ "text": "Every entry of the one-lemma board without an odds class now has one but the grouped small reductions (<code>holdouts/LEMMA_ODDS.md</code>, last section). Every change of stage returns to the stage layout: S (2,430 perturbed changes of stage, none halts). No cursor stalls as a 1110 before a separator: V (1.8 million relaxed rounds with random budget cuts, no stalled 1110 before a separator). No round's cascade halts at the word's right end: H, because random clean words halt at the right end in 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- and 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA--- about six times as often as they meet a harmless 1011, while 1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB--- never halts from them (S). F05 twin windows: H at tape level. Two global events: S. The orbit tier, classified from its halting sets: 32 V, 6 H.",
+ "rests": "computation (perturbation runs, not proofs); the orbit-tier classes are heuristic",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---",
+  "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---",
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---",
+  "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC"
+ ]
+}

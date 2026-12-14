@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "structure",
+ "title": "The 1RB0RD_1LC0RA trio reads E0 only on fresh cells at the right end; the R03 stall-halt tape, mirrored, is a halting tape of the same table",
+ "text": "Brainstorm item 16. In 2·10<sup>9</sup> steps the three machines that differ only in E0 read it 22, 17 and 15 times, always on a fresh cell at the right end with the same cells to its left, so they share one rule set inside the visited tape. Exact from the table: every run of moves to the right reads (01 | 10101)* and then one ending; 1011 is the halt and 100 the read of E0. 6,000 random left-end arrivals 11010 w (10)<sup>k</sup> 1 run 3·10<sup>6</sup> steps each without a halt. The proved R03 stall-halt tape (same table, another start), mirrored, halts all three; it passes a left-end tape with a stray 1 inside the word, and such stray 1s halt within a few dozen steps, so an invariant must exclude them. NGramCPS, RepWL, a token n-gram closure and dfa_ctl with learned side automata all fail. Open.",
+ "rests": "computation (runs to 2·10^9 steps, random starts); the stall tapes rest on the R03 thread's Lean proof by mirror symmetry and on direct runs here",
+ "machines": [
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---",
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---",
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---"
+ ]
+}

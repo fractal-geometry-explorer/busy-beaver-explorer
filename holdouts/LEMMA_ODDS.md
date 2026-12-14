@@ -2,7 +2,8 @@
 
 *7 December 2026 (leads-50-20261207 item 38). Covers the 19 entries of the structural-lemma tier of
 [ONE_LEMMA_AWAY.md](ONE_LEMMA_AWAY.md) at main 892e828, plus three entries that left the tier on 6-7 December.
-Tools and raw output: [`tools/lemmaodds/`](../tools/lemmaodds/).*
+Tools and raw output: [`tools/lemmaodds/`](../tools/lemmaodds/). The 46 board entries that had no class on
+14 December are measured or classified in [the last section](#the-unmeasured-entries-14-december-2026).*
 
 The question for each lemma: is it true for a structural reason (it holds on perturbed runs too, so a proof can
 use a property shared by many tapes), or does the real run survive by luck of its own orbit (perturbed runs fail at
@@ -13,9 +14,9 @@ machine is the model case: its perturbed list orbits fail at 0.5 to 1% per cross
 
 | class | what the perturbations show | lemmas |
 |---|---|---|
-| **S** structural | perturbed runs of the lemma's own model never fail | rule-102 end layer (6 machines), five halt windows (2, with one junction), overflow-cycle block lists, cursors with an even gap, carry after a long P2, collision cascade (growing margin) |
+| **S** structural | perturbed runs of the lemma's own model never fail | rule-102 end layer (6 machines), five halt windows (2, with one junction), cursors with an even gap, carry after a long P2, collision cascade (growing margin) |
 | **H** hazard | perturbed runs fail at a measurable rate per event; the real run survives by its orbit | Pascal list machine (4), carry signatures (2), charged pair, parity law of the 0-runs (large changes only) |
-| **V** vanishing hazard | failure needs a coincidence whose chance falls fast with size; a probabilistic non-halter | lone 1 in the rule-102 bulk, phase orbit, zone front (catch-up must match a growing margin), Pascal bulk 303 copy bits (2), collision cascades (6: one round counter value per size loses) |
+| **V** vanishing hazard | failure needs a coincidence whose chance falls fast with size; a probabilistic non-halter | lone 1 in the rule-102 bulk, phase orbit, overflow-cycle block lists (2, was S until 14 December), zone front (catch-up must match a growing margin), Pascal bulk 303 copy bits (2), collision cascades (6: one round counter value per size loses) |
 | **M** mixed | huge margin in the run, but the model is not closed on generic inputs | round map potential below 2 |
 | **F** false or moved | the statement fails, or a thread moved it out of the tier | B-overflow transients (false at w = 36), defect in one visit (moved to orbit tier), block rules (moved), inside 000 (moved), F05 plan (moved) |
 | — | no odds: a certificate question | DeepMind's rules from the other start |
@@ -109,7 +110,12 @@ statement's "back to the same steady form".
 **Every overflow cycle lands on another block list** (1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE). Perturbed: every
 list of 1 to 4 blocks with small words (117,116 lists), 12,372 targeted run-outs and random lists, and 65,000 random
 counter tapes: no halt. Coarser languages leak (30 of 20,000 random no-00 words halt; learned n-gram languages leak
-0.5 to 2% of rounds). **S** on the list form: a universal statement about lists, as the board suspects.
+0.5 to 2% of rounds). Was **S** on the list form. **V** since 14 December (README section of that date, `py/residues.py`): the open
+statement is now "no overflow with a run of 8 or more", and each timer's residue mod its decrement D(j) = 2·4^j is
+fixed between refills and decides whether its run-out leaves a −1 timer. Lists of runs 2 and 4 with two, four or six
+adjacent timers at residue D − 1 give a run 8, 12 or 16 in one cycle, and the machine halts from the run 16;
+2,000 perturbed real vectors give 43 overflows with a run 6 in at most 28,000 cycles and no run of 8. So the lemma holds for the
+real orbit by its residues, a coincidence of two (for the statement) or six (for a halt) neighbouring timers.
 
 **The parity law of the 0-runs** (1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE). New run (`pump.c` restricted to this
 machine's own grammar, results/parity_pump.jsonl): one block of 1s, one gap of 0s or one alternation changed by a
@@ -132,7 +138,7 @@ their charges.
 
 **No round's cascade halts at the word's right end** (three machines). The junk shapes are now classified in Lean
 (lead16 patch: harmless iff the doubler's count is 2^j); the margin per j over 400,000 rounds is in
-`py/junkmargin.py` of 1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---. No perturbation run here.
+`py/junkmargin.py` of 1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---. Measured on 14 December (below): **H**.
 
 **The phase orbit stays covered** (1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---). Perturbed: with residues free, a
 halting tail is reachable in 108 phases; with residues random, 3·10^6 phases never halt. A halt needs 108 prescribed
@@ -156,6 +162,127 @@ look like coin flips, so a run of 303 has chance near 2^-303 per sweep. **V**.
 per run and one coincidence from a frozen `1 0` 2 to 6 times; 6 of 19,544 random particle words halt: **H**); the
 block rules (near misses not a finite list); the F05 plan (the invariant is the whole question).
 
+## The unmeasured entries (14 December 2026)
+
+*brainstorm-50-dec14 item 50. Board at main 5ba7fa4: 47 entries had a dot in the odds column; 46 now have a class. Raw summaries:
+[`tools/lemmaodds/results/unmeasured_dec14.txt`](../tools/lemmaodds/results/unmeasured_dec14.txt).*
+
+| entry | tier | class | how |
+|---|---|---|---|
+| No cursor stalls as a 1110 before a separator | lemma | V | relaxed runs, 1.8·10^6 rounds |
+| No round's cascade halts at the word's right end | lemma | H (S for one machine) | clean random words and word flips |
+| Every change of stage returns to the stage layout | lemma | S | 2,430 swept changes of stage |
+| F05 twin windows: ten pairs | pair | H | tape flips (tape-level) |
+| RoundGood: six start-twin pairs | orbit | V | the walk of the first block |
+| Two global events | nearly | S | flips inside the pair alphabet |
+| Translated counters: the higher level | nearly | H | flips in the wall list (tape-level) |
+| Closure with the leaf-versus-block bit | nearly | C | a certificate question |
+| 39 other orbit entries | orbit | 32 V, 6 H, 1 · | from the halting set (heuristic, no run) |
+
+**No cursor stalls as a 1110 before a separator** (1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---). The lemma's own
+model is the relaxed run of the machine's `py/relax.py`: the budget (the first run) may be cut at any round start.
+`cursor_relax.py`, 300 seeds × 2,000 rounds at three cut rates (p, q) = (0.005, 0.3), (0.05, 1), (0.2, 1):
+1.8·10^6 rounds and 9.1·10^5 cuts, **no halt and no `"1110"` directly before a separator**; a `"110"` before a
+separator once (one seed, lightest rate); 2,605 round starts with 1111 at the lightest rate (odd arrivals, which walk
+on). Earlier: the exhaustive cut search to 92 rounds reaches `"1110" |` only through a double separator `| |` at
+small sizes and never halts; 174 snapshot perturbations and the budget cuts of `py/evencut.py` never halt. What a halt
+still needs is a budget that ends in exactly the round when `| 1 "1110" |` stands, a chance of about one over the
+budget (55,873 at the one odd arrival of the real run, and budgets grow). **V**.
+
+**No round's cascade halts at the word's right end** (three machines; the PR 59 table
+1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC--- as reference). `visseed.c` is the visit simulator with a start word.
+- *Flips of the real word* (round 5,000, 31,047 cells, the same word for all four tables). One random flip, 4,000
+  rounds after (60 runs of 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---): 15 halt in the first round after the flip,
+  7 leave the simulator's count model, 38 run on with no 1011 and no halt. Two flips in the last 300 cells, 1,000
+  rounds (600 runs): 186 halt in the first round, 0 later; 6 visits to 1011, all in the first round. A flip either
+  breaks the word at once or is overwritten within a round, and the rare right-end events of the real run (about 5 per
+  10^6 rounds) are too rare for these runs to see. So flips do not measure the lemma.
+- *Clean random words* (`cascade_seeds.py`): `10` and 30 random tokens `000`, `100`, `1010`, the tokens every round
+  leaves left of its stop (`lean/Shift.lean`), so the cascade invariant holds from the start. 300 words, 2,000 rounds:
+
+  | table | halts | visits to 1011 | rounds of the halts |
+  |---|---|---|---|
+  | 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- | 130 | 21 | 2 to 24 |
+  | 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA--- | 127 | 22 | 2 to 24 |
+  | 1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB--- | 0 | 46 | |
+  | 1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC--- (PR 59, halts on 1011) | 172 | | 2 to 25 |
+
+  (Rounds for the 0LB tables are top visits / 2.) Every halt and every 1011 comes in the first 25 rounds, while the
+  counts are small everywhere; from round 26 to 2,000 nothing happens in any run. In that regime a dirty stop is met
+  one cell to the left (a halt) about six times as often as two cells to the left (a harmless 1011): 130 to 21.
+- *The real run* has met 1011 at F − 2 twenty times in 4·10^6 rounds and never halted. Against the 6 : 1 of clean
+  words, twenty harmless meetings in a row have chance about 7^-20 ≈ 10^-17, so the real right end is not like a
+  random clean word: a proof needs what the run's history leaves at the right end, not an invariant of clean words.
+  **H** for 1RB1LD_..._0LD--- and 1RB0LB_..._0LA--- (the board class). **S** for 1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---,
+  whose clean-word runs never halt (its 1011 writes `0001`, and the junk 11 is harmless there): its lemma is the
+  cheap one of the three.
+
+**Every change of stage returns to the stage layout** (nine machines). The perturbation is already in
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---'s `py/stage_change.py` (README of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---):
+`sweep` reruns 87 distinct changes of stage with all 27 choices of the three nearest left digits (2,349 changes) and
+`settle` follows each for 200 events. Rerun here (`settle 10`, 81 more changes): no run halts, F is entered 80 times
+and never on a 1, and every event off the stage law is the next change of stage or a carry into a junction. Every
+perturbed change returns to the layout. **S**, with two notes: the sweep perturbs only the left digits and the
+real-run phases, not narrow items or empty words, which are the open cases of the README; and it was run on the 1LE
+table, so the other eight rest on sharing its stage law.
+
+**F05 twin windows: ten pairs.** The condition is itself a window on the tape, so the test flips one random cell of
+the visited span (`twin_window.c`). On the four 1RB0LC_0RC0RB_* pairs: the real run to 10^9 steps has 2 to 7
+D-reads of a 1, all in the window `1 0 0 0 D>1 1`. After one flip and 10^8 steps (40 runs per machine), 8 to 11
+runs read a 1 in D outside both windows, and only 1 to 3 of the 9 to 13 D-reads of a 1 after a flip are in a window;
+the two machines of each pair give the same numbers. Almost every D-read after a flip fails. **H** (a tape-level test;
+the condition being a tape window, it is the lemma's own model). Not run on the other six pairs (1RB0LC_0RC?RF_* and
+1RB0RC_1LC0RD_*): their D reads a 1 outside both windows within the first steps, so the window must be meant in
+the family's normalized state names there; their class is assumed the same.
+
+**RoundGood: six start-twin pairs.** No new run: the entry's evidence already gives the model. The first block moves
+by +2, −2, −4 at block-2 run-outs and is reset to a huge value by a rule in block 2 mod 18; RoundGood fails when the
+walk hits bottom before a reset. From a first block of 304 or more the chance under uniform residues is 10^-20 or
+less, and every reset raises the block again: **V**. The 0RA--- pair (first block 6) is a coin flip now (parting
+odds about 0.5); it is the one to watch.
+
+**Two global events** (1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC). The machine is a rewriting system on pairs, with
+only the bits `0 = 01` and `1 = 11` left of the head. `flip_halt.c` from the tape at 10^8 steps (12,839 cells), one
+flip, 3·10^8 steps, 100 runs each: a flip anywhere halts in 13 runs (10^4 to 10^6 steps later); a flip of the cell
+before a 1 (it turns 01 into 11 or back and keeps the pair alphabet, tried at both parities) halts in 1 and 0 runs.
+Perturbations inside the model almost never fail. **S** (only 3·10^8 steps after each flip).
+
+**Translated counters: the higher level** (three G13 machines). One flip in the last 150 cells (the list of blocks
+right of the wall) of the tape at 10^8 steps, 3·10^8 steps after, 100 runs each:
+1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 9 halts, 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA 32 (8 of them 10^8 or
+more steps after the flip), 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC 0. **H** for the first two (a tape-level test:
+a flip can leave the block grammar `1^(3k) 0`, so read it as an upper bound on the hazard).
+
+**Closure with the leaf-versus-block bit** (1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB). The missing piece is one more
+bit in a closure abstraction whose only spurious halt is known: a certificate question. **C**.
+
+**The orbit tier, from the halting set** (heuristic, no new runs). An orbit entry's condition is an orbit question by
+definition, so its class here only says what kind of coincidence a halt needs under uniform residues:
+- **V**, a halt needs an exact equality or a power of two whose chance falls with the size of the numbers, or a
+  positively drifting counter to come back to 0 (32 entries): Antihydra; N a power of two at a super step; the Euclid
+  coincidence; the carry 2^t − 1 / 2^t − 2; the orbit of 4 on 5·2^k − k − 6; a power of two at the left end; G(4)
+  before G(6) (both are power-of-two hits; only their order is a coin flip); m = 3b + 1; the zigzag's halting row;
+  n + 2 and p + 3 powers of two; F10's critical frames; unary blocks used up together; D_k a power of two; the two
+  counters' corner (margin at least 0.47·L bits); the fold map (71,642,514 events and 3,168,847 folds with no
+  unmodelled anchor, so its per-event chance is below about 10^-7, not a fixed residue); m_j = 0; the bracket-free odd
+  pool; 2u = v; the orbit of 1 on a threshold; exactly one pair; Q = 3M − 1 and its twin; the overflow on
+  (d, M, 2^(d+1) + 1); the near-power-of-2 chain; Z_k with n = 12k + 9; the counter a (drift +3 a step); the wall
+  counter y (only grew); E(x, 0) or E(x, 1) (a halt needs z = zHalt(x, k) exactly); every run even; the push run at
+  a + 3 = 2^m; a first block of 1; A(a, a).
+- **H**, a fixed chance at each of a few events, so the next event may well halt (6 entries): a phase ends in the
+  halting residue (1/4 per phase); epoch maps (1/5 and 1/3 per epoch for the first two); three- and four-counter
+  budgets (a parity at each budget run-out); event maps with a counter run-out (a residue or one of four end events
+  at each run-out); the base 31/10 walk (one event, its place set by digits that look random); base-5 wall counters
+  (measured: random ordinary wall tapes halt, through two mergers close together).
+- **·**: small reductions to a two- or three-number orbit stays unclassed, since it groups fourteen separate
+  questions: 7 are V (power-of-two carry, a power of two, Z(a, 2), u = v or v + 1, (p, p + 1), H's powers of two,
+  the four exact differences), 4 are H (K even, the Doucette residue, n ≡ 1 mod 3, k even), and 3 were not read.
+
+**What this changes for the work list.** The cheapest lemma-tier targets by this measure are the stage layout (S,
+nine machines) and, inside the cascade entry, 1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB--- (S); the pair machine of
+"Two global events" (S) is the cheap one among the named pieces. The cascade entry's other two machines and the
+F05 twin windows are H: no invariant of generic words or tapes can prove them.
+
 ## Reproduce
 
 ```sh
@@ -165,4 +292,9 @@ PSET=1 ./pump 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE 2e8 100 2e7 12 4,-4,12,-
 gcc -O2 -o zone_pert tools/lemmaodds/zone_pert.c && ./zone_pert 200 2000 300 -0.45 3    # zone, random prefix
 python3 tools/lemmaodds/charge_ratios.py 500 2000 10000 30000 50000 60000               # charged pair (minutes)
 gcc -O2 -o seam holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/c/seam.c && python3 tools/lemmaodds/bover_drive.py 9,11,13 w+3,4*w,200 100 1
+gcc -O2 -o visseed tools/lemmaodds/visseed.c
+python3 tools/lemmaodds/cascade_seeds.py ./visseed 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- 2000 300 30 2   # cascade, clean words
+python3 tools/lemmaodds/cursor_relax.py 1 300 2000 0.005 0.3                                              # cursor stalls
+gcc -O2 -o twin_window tools/lemmaodds/twin_window.c && ./twin_window 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE--- 1000000000 100000000 40 3
+gcc -O2 -o flip_halt tools/lemmaodds/flip_halt.c && PAR=1 ./flip_halt 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC 100000000 300000000 100 7 0
 ```

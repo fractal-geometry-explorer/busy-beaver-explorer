@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "screen",
+ "title": "Two-word sweeper (F0 = 0LB): the chain grammar is not closed under a change of era; 49 of 32,000 random era-end chains halt, all with N's low base-3 digits 0^a 1 2^b 1",
+ "text": "Follow-up to the integer-carry search (<code>holdouts/recent-proofs/carry-invariants-dec14.md</code>). Random grammar chains, jumped to the end of their era by the chain law and run through the change of era cell by cell: 49 of 32,000 halt (one checked by a plain simulator: 445 steps), every one with N starting 0^a 1 2^b 1 from its lowest digit, the block a d > 0 change eats. The halt rate falls with the width of Z and the length of the chain. The real run meets that N block at 23 of 295 era ends without halting, and 654 copies of real era ends with the block forced into N all return to the grammar. So a proof needs an invariant that ties N's low digits to the left end of the chain.",
+ "rests": "computation (random closure tests, cell-by-cell runs); no proof",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
+ ]
+}

@@ -83,13 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 4 December 2026.</p>
+    <p class="asof">Status as of 14 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The tape is a list of numbers in unary (blocks of 4k+3 ones) that each round trip rewrites; the sweep rules over the blocks are proved in Lean, and the rewriting of the list is decoded (below). No halt in 10<sup>10</sup> steps.</p>
-      <p><b>The scrambling is decoded.</b> In 4-cell letters s = <code>0111</code> and c = <code>1111</code> of the dense form, one round trip replaces the letter word by its running XOR: backwards in time the list evolves by the XOR cellular automaton (rule 102). This is proved in Lean for <a href="../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/explainer.html#ca">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</a>, which has the same tapes, and checked on this machine's run for every letter away from the far end of the tape over 2&middot;10<sup>8</sup> steps. Only a thin layer at that end is not decoded, and a halt can only come from the ends.</p>
+      <p><b>The scrambling is decoded.</b> In 4-cell letters s = <code>0111</code> and c = <code>1111</code> of the dense form, one round trip replaces the letter word by its running XOR: backwards in time the list evolves by the XOR cellular automaton (rule 102). This is proved in Lean for <a href="../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/explainer.html#ca">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</a>, which has the same tapes, and checked on this machine's run for every letter away from the far end of the tape over 2&middot;10<sup>8</sup> steps. Only a thin layer at that end is not decoded, and a halt can only come from the ends. Halting is now reduced in Lean to one statement about the right end alone (<code>EndSafe</code>, <code>lean/EndReduce.lean</code>): if every right end the end layer can reach with a free bit from the bulk makes a clean visit, the machine never halts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The round trip is a running XOR (Lean)</h3>
         <p>For any list of blocks 1<sup>4k+3</sup> 0 away from the ends, read as 4-cell letters s = <code>0111</code>, c = <code>1111</code>: the leftward sweep in D turns each block s c<sup>k</sup> into the group <code>1 (0101)^k 000</code>; the rightward sweep alternates B and C from group to group and writes the running XOR of the letter word it read (s = 1). So, backwards in time, one round trip is the XOR cellular automaton (rule 102), the rule the CA fit found. The ends of the tape are not covered.</p>
         <p class="where"><code>left_sweep</code>, <code>right_sweep</code>, <code>outL_eq_pxor</code>, <code>lean/Bulk.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Halting reduced to one statement about the right end</h3>
+        <p>If every right end reachable from the run's with a free bit from the bulk at every round trip makes a clean visit (<code>EndSafe</code>), the machine never halts. A checkpoint is the left end, a bulk of 4-cell letters that keeps its length for ever, the head in D on a 0, then the right end; the run is at one at step 185. The leftward sweep, the turn at the left end and the rightward sweep (state B or C by the running XOR) are proved letter by letter for every bulk of two or more letters, and the visit to the right end is a bounded window run that never looks at the bulk; its exit (in E, the pending letter's image in front) is one step into the next leftward sweep. So the whole question is the open statement <code>EndSafe</code> about the right end alone, which is the end-layer model with the bit free. The checkpoints agree with the run for its first 300 round trips.</p>
+        <p class="where"><code>endSafe_never_halts</code>, <code>lean/EndReduce.lean</code> (written by <code>py/endreduce.py</code> of 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---)</p>
       </div>
       <div class="card">
         <h3>The end-layer rules</h3>

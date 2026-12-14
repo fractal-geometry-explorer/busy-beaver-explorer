@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "lemma",
+ "title": "Two more wall-birth kinds of 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- in Lean: a pair at -2 at the right edge, and a young zone with three blocks",
+ "text": "Brainstorm item 6. <code>bad_edge</code> (<code>lean/BadEdge.lean</code>) and <code>young3</code> (<code>lean/Young.lean</code>), each one generated symbolic run with no hypothesis, kernel. They are the births of 6 walls at -2 and of 9 of the 24 walls born in a young zone in the census to 2&middot;10<sup>10</sup> steps; all 15 match in the new wall's first anchor, and the step counts checked match too. Still not covered: 15 young-zone births with 5 to 13 right-end blocks, 2 births at -2 of other shapes, and the induction over nested zones.",
+ "rests": "Lean kernel; trusted computation for the census match",
+ "machines": [
+  "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---"
+ ]
+}

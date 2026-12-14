@@ -137,6 +137,91 @@ python3 holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/py/trio_check.py 1RB0
 python3 holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/py/trio_far.py 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB--- 7200 out.jsonl snap.pkl            # the far run (resumable)
 ```
 
+## One table, three right ends (14 December 2026)
+
+Brainstorm item 16 of 14 December: decode the shape the three machines `1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---`,
+`1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---` and `1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---` share, and check where E0
+is read. Status unchanged: **open**. What was found:
+
+- **E0 is read only on fresh cells at the right end** (observed). In 2·10^9 steps from blank tape there are 22, 17 and 15
+  reads of E0 (in the order above), every one on a cell never visited before, at the right end of the tape, with the same
+  cells to its left: `...101010101001 E>0` and blank to the right (`c/e0reads.c`). So, as far as the runs show, the
+  three machines follow one rule set inside the visited tape and differ only in how the tape grows on the right.
+- **Halting and E0 are one kind of question** (exact, from the table). The head moves right only in A, B, D, E and F.
+  A run of moves to the right starts in A, or in B on a 1 (which moves on into A), or, for 1LD only, in D right after
+  an E0. From A it reads the tape as a word of `(01 | 10101)*` (A0 B1 and A1 D0 E1 F0 B1 lead back to A), followed by
+  one ending: `00` (B0, the head turns), `11` (D1, turns), `10100` (B0 after F, turns), `100` (E0, the one transition
+  in which the three machines differ) or `1011` (F1, the halt). A proof of non-halting is a proof that no right run
+  meets the ending `1011`; the E0 statement above is that the ending `100` is met only at the right end.
+- **Outer-phase tapes look safe for every word** (observed). The left-end arrival `11010 w (10)^k 1` (state C on the
+  leftmost cell, the shape of `Rules.lean`) with w a random word over `c = 1101010` and `a = 10` (blocks of 1 to 3 c's
+  and some a's; two settings: up to 6 blocks with 0 to 3 a's, and up to 3 blocks with 0 to 30 a's): 6,000 tapes, 2,000
+  for each machine, no halt within 3·10^6 steps each (`c/wfuzz.c`, last argument 0). These runs include inner phases:
+  in three samples checked, stretches of up to 7·10^5 steps without a return to the left end.
+- **The R03 stall halt is a halt of this table** (exact). The six R03 cursor-core holdouts (thread of item 20) are this
+  table started in other states; their proved halting tape, mirrored and with their A, B, C renamed to our B, C, A, is
+  `(1001100)^(k+1) 0111001100100 (10)^a 01100 1010` with the head on the last cell in state B. It halts here for odd a
+  (machines 1LC and 1RA) and for even a (1LD), for every k tried, after 743 to 1,583 steps (`py/stall_check.py`). On its
+  way to the halt it reaches the left end as `1 c^2 1 a c a^3 c a^12 1`: a stray `1` inside the word. Stray 1s are
+  enough: with a `1` after the c's of a block (`c/wfuzz.c`, last argument 1), 49 of 300 tapes halt, most within 40
+  steps, because a right run in step with the tokens (B on the first cell of each c and each a) that meets `1 a c`
+  reads `B>1, A>1 0 1 1`. So any invariant must keep stray 1s out of the word; the run from blank tape has them only in
+  the tail `c a^2 1 a^2 1`, `c a^2 1 a 1`, `c a^2 1 1` at the end of an outer phase.
+- **Closed-set searches tried, all fail.** NGramCPS (`tools/c/ngramcps.c`) at widths up to 24 on each side, with
+  `-U` up to 8 and `-H` up to 3; RepWL (`tools/c/repwl.cpp`) with blocks of 2 to 14 cells and thresholds 2 and 3; an
+  n-gram closure over run-length tokens (c, its image `0011001`, `10`, `01`, single cells; counts capped at 2 to 4) with
+  up to 4 tokens per side; and `tools/c/dfa_ctl.cpp` with side automata learned from the run (4-grams of collapsed
+  tokens times 12-grams of cells), refined on its counterexamples for 560 rounds, which ends with a halting abstract
+  path at the left end. The scripts are in the project files (`notes/g06-trio-item16/`).
+
+Next: write the side languages by hand instead of learning them. The left side is `11010 (c|a)*` plus a short list of
+walls; in 6,000 sampled tapes of the three runs, 41 kinds of stray cells occur, each in a fixed context (list in the
+notes). Item 20's halt shows that the list must exclude a stray 1 before an a.
+
+```sh
+gcc -O2 -o e0reads holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/c/e0reads.c && ./e0reads 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB--- 2000000000 | tail -8    # 2 minutes
+gcc -O2 -o wfuzz holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/c/wfuzz.c && ./wfuzz 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB--- 3000000 1000 3 30 3 0
+./wfuzz 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB--- 100000 300 4 3 5 1        # with stray 1s: halts
+python3 holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/py/stall_check.py
+```
+
+## The trio is the R03 cursor core started in C (14 December 2026)
+
+Renaming our states A, B, C to C, A, B and exchanging left and right turns the three tables into
+`1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---` (37843, the R03 cursor core), `..._1RD1LF_0LA---` and `..._1LC1LF_0LA---`
+(for E0 = 1LC, 1LD, 1RA here). The renaming was already listed under related machines. What is new is that the R03 decode
+applies to these runs: the ten rules of
+[`1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/lean/Rules.lean`](../1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/README.md)
+are statements about every tape of 37843's table, so they hold for this machine (E0 = 1LC) too, in our coordinates.
+In particular it halts exactly when R03 state A (our B) reads a 1 with `1101` next to it on the side of the tape's
+growing end (R03's left). The other two machines correspond to the two R03 relatives, which the item-20 threads
+decoded as the same system with one rule changed. Our runs start the core from state C, so they are the cursor system
+from another first tape. `py/as_r03.py lockstep` checks
+the renaming step by step for 3·10^5 steps. `py/as_r03.py events V N` prints the R03 event tapes. Here they are for 1LC:
+
+    1  ->  | 1  ->  "11" 3 "10" 1  ->  5 "10" 1  ->  ...  ->  5 | 3 | 1 "110" 1 | 1 | 1 | 1  ->  ...
+
+These are runs `(01)^n`, separators `00110` and cursors, as in 37843. Our right end is R03's left end, where its
+rounds start, and our E0 reads (on fresh cells) are the rounds in which that left end moves out by a cell. The three
+E0 variants differ only there.
+
+**`1111` at a round start** (R03's necessary condition for a halt) in the first 3·10^9 steps (`c/ev1111.c`):
+
+| machine here | R03 table, from C | events | events with `1111` |
+|---|---|---|---|
+| E0 = 1LC | `..._1RB1LF_0LA---` | 111,132 | 0 |
+| E0 = 1LD | `..._1RD1LF_0LA---` | 103,063 | 2 (steps 58,789 and 58,791) |
+| E0 = 1RA | `..._1LC1LF_0LA---` | 101,785 | 4 (steps 9,919 to 574,369) |
+
+At step 9,919 the 1RA run shows R03's route to a halt early: `71 | 1 "1110" 3 | 11 | 1 "1" | 1 | 1`. A cursor has
+reached a stalled `| 1 "110"` and made `1110`. A run follows, not a separator, so it moves on, as in 37843 at step
+2·10^10.
+
+So one proof for this table would cover nine holdouts: three E0 variants times three starts. They are the three
+machines here, the three R03 cursor-core machines `1RB0LC_..._0LA---` (start A), and the three
+`1RB0RC_1LC0LD_1RA0LB_1LE0RA_..._0LC---` (the third start). Each R03 statement proved for all tapes carries over. The
+halting route found today (item 20, the stall halt) shows that such a proof must use the first tape.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/explainer.html`](../../pages/holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/explainer.html)

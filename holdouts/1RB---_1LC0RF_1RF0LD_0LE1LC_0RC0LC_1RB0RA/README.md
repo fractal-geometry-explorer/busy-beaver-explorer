@@ -86,3 +86,8 @@ times, with `0 1 1 0` 2,750,029 times, with `0 1^m 0` for m ≥ 3 never (other r
 question is whether a right block of three 1s ever reaches the head in mode D. There is no era map with large
 counts here: the stack is a long list of small entries, so a sweep costs time linear in the tape, and the runs
 above are plain (memoised) simulation.
+
+## A defect gas on `10` (14 December 2026)
+
+The G10 defect-gas toolkit (`tools/defectgas/`) runs on this machine unchanged. Its 10^9-step collision census and
+the walls that can halt are in `../F11_SEAS.md`, group A.

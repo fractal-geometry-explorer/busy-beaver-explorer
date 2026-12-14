@@ -457,6 +457,43 @@ python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_birth.py holdo
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/wall_birth.py trace 10 10 40 40 2 40 40 40 300 200000
 ```
 
+## Two more birth kinds in Lean (14 December 2026)
+
+Brainstorm item 6 of 14 December asks for proof that every event kind in this run is one already in Lean. That proof
+is the induction over nested zones and is still open. Two of the birth kinds that the wall census meets and no lemma
+covered are now proved, each as one generated symbolic run with no hypothesis (kernel, axioms `propext` and
+`Quot.sound`), and each matches its census cases in the new wall's first anchor and in the step count.
+
+**A wall born from a pair at -2 at the tape's right edge** (`bad_edge` in `lean/BadEdge.lean`, `py/gen_badedge.py`).
+When a zone's last pair is at -2, `(10)^(x+1) 1001 (01)^(y+5) 001001 (01)^(q+5) 001010` in R2 form, and only the
+tape's last two blocks `(10)^(e+6) (01)^(f+6)` follow, the zone's pass R2 reaches the bad pair, turns at the right
+edge, and within the same lap a new wall is born: from the start of pass R2 at the bad pair the machine reaches the
+new wall's first anchor `(y+6, q+6, e+7)` in `10e + 8f + 10q + 2x + 6y + 271` steps, without reading anything left of
+the bad pair. Right of the new anchor is `(10)^(f+6) 1` and blank tape (the edge shape of `wr2_gen`). `bad_edge`
+composes this with the zone's pass R2 over any pairs. Census: the 6 births of this shape before step 2·10^10
+(95,188,662, 463,425,256 and 1,689,790,793, which replay one another; 1,268,579,769; 1,930,124,415; 14,870,083,562)
+all have the predicted first anchor; for 1,930,124,415 (no pairs before the bad pair) the step count, 17,193, is
+the census's too. The birth notes' doubt about which anchor is the birth is settled: the census's first anchor is
+the one `bad_edge` reaches. Still open at -2: 731,507,141 (tail `1010 (01)^6`) and 1,984,778,567 (the bad pair is
+followed by a pair).
+
+**A wall born at the first block of a young zone** (`young3` in `lean/Young.lean`, `py/gen_young.py`). A young zone
+has no pairs yet: right of its anchor `HZ W (n+1) (m+3) (B+3)` lie blocks of the right-end region that do not parse
+as pairs. With three of them, `(01)^(a+3) 0 (01)^(b+5) 0 (01)^(c+5) 0` and blank tape, the machine runs the zone's
+laps and its turns at the wall and the right end and reaches the first anchor of a new wall `(B+4, a+4, b+3)` in
+`8B + 18a + 14b + 16c + 4m + 355` steps, with `(10)^(c+8) 1` and blank tape right of it. Census: 9 of the 24 births at
+the first block of a young zone have three blocks there (20,439,559, 388,676,153 and 1,615,041,690; 24,553,495,
+392,790,089 and 1,619,155,626; 722,478,378; 731,953,064; 1,997,539,864), and all 9 match in the first anchor and the
+step count. The other 15 have 5 to 13 blocks; there the zone runs more laps over the right-end blocks before the
+birth, and a symbolic run with five blocks needs a case split on the first block, so they need a lemma by induction
+over the blocks (not written).
+
+```sh
+python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_badedge.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/BadEdge.lean
+python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_young.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/Young.lean
+. /etc/profile.d/lean.sh && holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/check.sh
+```
+
 ## For later
 
 Record the turning points of the passes and the defect positions; the t^0.6 growth suggests passes of geometrically distributed length.

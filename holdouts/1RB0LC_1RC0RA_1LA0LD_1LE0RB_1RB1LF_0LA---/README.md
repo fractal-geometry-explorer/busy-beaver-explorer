@@ -356,6 +356,27 @@ in `py/sim4.py`, and `py/skip.py`: a round whose cursor sits behind a chain `| x
 skips the chain, which `round_sep` leaves unchanged, adding 20 + 4·xi steps per element; the constants are measured
 on test tapes at start and every 500th skipped round is also run in full and compared).
 
+## A stalled 1110 can halt: no local "no stall" lemma (14 December 2026)
+
+Leads item 20 of 14 December asked for a proof that the odd arrival can never meet a stalled `"1110"`, to close the
+known route to a halt in all six cursor-core machines at once. **That statement is false as a local fact**: the
+coincidence is a legal tape of the core, and it halts. Proved in Lean for all six machines:
+
+    2 | a "0" 1 | 1 "110" (| 1)^(k+1)   halts, for every j, k     (stall_halts; a = 2j+1 for E0 = 1RB, 1LC; a = 2j for 1RD)
+
+With a first run of exactly 2 pairs when the odd arrival starts, the birth of the next cursor falls in the round that
+makes `| 1 "1110"`, so the 1110 stays (`stall_birth`: `4 "1" 2j+6 | 1 "1110" ...` for 1RB, `3 "1" 2j+6` for 1RD,
+`6 "1" 2j+6` for 1LC). The new cursor walks the first run (`first_two`, `walk`), crosses the separator, meets the 1110
+as `| 4 "0" 1 "1110" |` and the machine halts (`stall_end`). `python3 py/stallhalt.py scan` runs every first run
+0..7 and gap 0..9 with three tails: the odd arrival halts exactly when the first run is 2, the gap has the right
+parity and a separator follows the 110; at first run 3 or more the 1110 walks on (`move_1110`), at 0 or 1 the
+arrival is cut short.
+
+So the item cannot close by a local argument: any proof must show, for the run from blank tape, that a `"110"`
+never stands directly before a separator (never seen, to 10^13 steps and more, in all six hunts), or that no odd
+arrival starts with a budget of exactly 2. Both are statements about the sizes of budgets and runs, which earlier
+sections already showed no residue abstraction can capture. Status unchanged: **open**.
+
 ## First look
 
 Growth class **fixed/sqrt** (left: sqrt, exponent 0.483; right: fixed,

@@ -121,6 +121,31 @@ python3 holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/py/trio_check.py 1RB0
 python3 holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/py/trio_far.py 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB--- 7200 out.jsonl snap.pkl            # the far run (resumable)
 ```
 
+## One table, three right ends (14 December 2026)
+
+Brainstorm item 16 of 14 December; the full section is in the README of
+[`1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---`](../1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/README.md#one-table-three-right-ends-14-december-2026), with the scripts. For this machine (E0 = `1RA`):
+
+- In 2·10^9 steps from blank tape E0 is read 15 times, every time on a fresh cell at the right end, with
+  `...101010101001 E>0` and blank to the right (`c/e0reads.c` there). Inside the visited tape the three machines of the
+  trio follow the same rules, as far as the runs show.
+- Exact, from the table: every run of moves to the right reads a word of `(01 | 10101)*` and then one ending; the ending
+  `1011` is the halt, `100` is the read of E0. Non-halting means that no right run meets `1011`.
+- 2,000 random left-end arrivals `11010 w (10)^k 1` (w over `c = 1101010`, `a = 10`) run 3·10^6 steps each without a
+  halt.
+- The proved halting tape of the R03 cursor core (the same table started in another state), mirrored, halts here too,
+  for odd a: `(1001100)^(k+1) 0111001100100 (10)^a 01100 1010`, state B on the last cell (`py/stall_check.py` there). It
+  passes a left-end tape with a stray `1` inside the word, and tapes with such stray 1s halt within a few dozen steps,
+  so an invariant must exclude them.
+- NGramCPS, RepWL, a run-length token n-gram closure and `dfa_ctl` with learned side automata all fail. Status: open.
+
+## The trio is the R03 cursor core started in C (14 December 2026)
+
+Mirrored and renamed (A, B, C to C, A, B), this table is one of the R03 cursor-core tables, started in state C. The R03
+ten rules hold here, and the run is the cursor system from another first tape. Details, the round-start `1111`
+counts and the check `py/as_r03.py` are in the README of
+[`1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---`](../1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/README.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---/explainer.html`](../../pages/holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---/explainer.html)

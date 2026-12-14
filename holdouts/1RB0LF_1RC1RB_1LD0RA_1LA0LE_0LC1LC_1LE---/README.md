@@ -80,6 +80,18 @@ of: D with 1 two left, 1 left, 0 under the head.
 . /etc/profile.d/lean.sh && holdouts/1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---/lean/check.sh
 ```
 
+## Domains and absorbers (14 December 2026)
+
+Observed, not proved (`../F11_SEAS.md`, group C; tools in `tools/seas/`). The head does not sweep the whole tape: in
+10^9 steps it comes back to the left end 10,308 times but reaches the right end only 370 times. At a left turn the
+tape is a list of domains of `11010011` (and its rotations) between short walls, plus *absorbers*, blocks `1^k` with
+k in the hundreds or thousands. In a steady phase the head bounces between the left end and an absorber, and every
+round is the same. The left domain gains one word, the domain left of the absorber loses one word, the absorber
+grows by 3 cells and the tape by 3 cells on the left (for example 1,622 rounds of exactly 105,487 steps from step
+2.117·10^8 to 3.83·10^8). A phase ends when the eaten domain runs out. Then the walls near the turning point are
+rewritten and the right end grows. So the domain lengths act as registers, and a halt can only come at a phase
+transition. Next: list the transition kinds.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

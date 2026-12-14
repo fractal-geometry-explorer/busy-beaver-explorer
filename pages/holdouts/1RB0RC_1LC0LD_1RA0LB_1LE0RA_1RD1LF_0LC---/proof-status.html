@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Seen in the core state A, the machine is the ten-rule cursor system of 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA--- with one rule changed (E0 = 1RD): the rules, passes, walking and crossing rounds, collisions, the odd arrival, the birth of a cursor and a halting collision, for every length.</p>
         <p class="where"><code>lean/Core.lean</code>, <code>lean/CoreSeps.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A stalled 1110 that halts</h3>
+        <p>The odd arrival 2 | a "0" 1 | 1 "110" (| 1)^(k+1) with a first run of exactly 2 pairs stalls the 1110 and halts, for every length (a of the right parity). So "the odd arrival cannot meet a stalled 1110" is not a local fact; a proof must exclude a 110 before a separator, or a budget of 2 at an odd arrival, in the run from blank tape.</p>
+        <p class="where"><code>lean/StallHalt.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
