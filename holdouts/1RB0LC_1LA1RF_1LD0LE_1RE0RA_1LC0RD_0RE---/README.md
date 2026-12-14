@@ -482,6 +482,62 @@ So a proof is a research project, not a next step. The useful next steps are pro
 which turns the transducer table into a theorem, and characterising the reservoir's level changes, so that the rule
 list is complete and `rule_sim.py` can run without the bounce-level fallback.
 
+## Collision kinds to 1.7·10^74 steps (14 December 2026)
+
+**Short answer.** Every collision in the accelerated run to 1.7·10^74 steps is now an instance of one of 34 Lean
+lemmas, each proved for all values of its counts and none of which can halt (`lean/Kinds.lean`, kernel). The last of
+the 34 is first needed at 1.5·10^20 steps; from there to 1.7·10^74 no new kind appears. This is the census of
+brainstorm item 6 of 14 December ("every collision kind is one already in Lean"). What it does not give is the
+exhaustiveness proof itself: a closed description of the stacks the run can reach, showing that no other kind ever
+comes. That is still open, and is now a precise statement (below).
+
+**How the census is taken.** `py/collision_census.py` runs `block_sim.py`'s accelerated exact run (the run of the
+`blocks` mode) with an instrumented bounce. Inside a bounce, every application of a mover lemma (`left_all`,
+`right_gen`, the one-pair tail `rm1`) cuts the machine run into *segments*; a segment is what is run cell by cell
+between two of them (runs of pairs crossed by the crossing rules count as one token). Read as token sequences, there
+are 29 kinds to 1.7·10^74 steps, the last first seen at 1.3·10^70. `py/gen_kinds.py` takes the stack items around
+the head at the start of each segment (cells exactly; runs of pairs and the gaps of the movers it opens with counts
+exact below 8 and as `8+` above), 2,084 distinct patterns in all, and turns the first occurrence of each into a
+symbolic configuration: each count `x + k` with the least `k` the run needs, everything the segment does not read a
+context, a block of movers left as a context unless the segment opens one of its movers. `bbtools.symtm` runs it to
+the next lemma point (the head about to cross a block by `left_all`, to sweep one by `right_gen`, or back at the right
+end) and writes the proof. The 2,084 patterns give 34 distinct lemmas; no needed offset or fixed count reaches 8, so
+every later occurrence of a pattern is an instance of its lemma.
+
+| first needed at step | lemmas |
+|---|---|
+| below 10^6 (the first rebuilds) | 16 |
+| 10^6 to 2·10^9 | 12 |
+| 1.8·10^12 to 7.3·10^13 | 4 |
+| 1.1·10^16 | 1 (`kind33`) |
+| 1.5·10^20 | 1 (`kind34`: `0^inf (01)^(a+2) E> 0 R`, a turn at the left end of the tape with no `1` before the first run) |
+
+The 20 lemmas of `lean/Collisions.lean` are cut at different places (a whole collision at the ends of the movers,
+including the crossings of the runs in it); `Kinds.lean` is the finer cut, which is why its kinds stop appearing.
+Two cautions. Segments inside the stretches that `block_sim.py` skips by extrapolation (`Periodic`) are not seen;
+those stretches repeat what was run, but that is the simulator's claim, not a proof. And the run's bookkeeping
+(which segment comes next) is `block_sim.py`'s, checked against direct simulation to 1.1·10^11 steps and against
+`mover_sim.py` to 10^17 as described above.
+
+**What exhaustiveness needs.** The bounce is made of lemmas (`left_all`, `right_gen`, the crossing rules, the tails
+of `BlockTail.lean`) and of segments. So the machine never halts if every segment it ever runs starts in one of the
+34 start patterns of `Kinds.lean`. Each pattern reads a bounded neighbourhood of the head: at most four runs of pairs
+and cells, one or two movers of the block on each side, with counts needed to be at least 1 or 2 and, in a few
+lemmas, exactly 1 (`(01)^1`, the reservoir's one-pair gaps next to a swept mover). The stack shapes the run reaches,
+with counts classed as `1p`, `2p` and `n` (3 or more), are 1,564 to 1.7·10^74, at most 31 items long, and look like
+a regular language: `B 1 M` followed by frozen frames `X n M` (`X` one of `0`, `1`, `0 0`, `0 1p 1`, `0 1p 1 0 0`,
+…) and a short active top (`/mnt/project-files/g10-collisions/stack_shapes_1e74.txt`). A proof would show that
+grammar is closed under a bounce, with the side conditions on small counts that the 34 patterns need. Abstracting the
+counts to a few classes alone is known not to close (`block_search.py` above: the capped counts lose the link between
+the fuel and the gap being copied), so the invariant has to carry relations between counts, such as the transducer
+rules of the rebuild.
+
+```sh
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/collision_census.py 74   # 29 token kinds to 1.7e74 (3 min)
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_kinds.py 74          # writes lean/Kinds.lean (5 min)
+holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                      # ALL CHECKED
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html`](../../pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html)

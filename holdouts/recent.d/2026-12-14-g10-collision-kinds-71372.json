@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "lemma",
+ "title": "Every collision of 1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE--- to 1.7*10^74 steps is one of 34 Lean lemmas; no new kind after 1.5*10^20",
+ "text": "Brainstorm item 6. The accelerated stack run of <code>block_sim.py</code> is cut at every application of a mover lemma; what is run cell by cell in between (2,084 patterns of the stack items around the head, to 1.7&times;10<sup>74</sup> steps) is generalised by <code>bbtools.symtm</code> into 34 lemmas for all values of their counts (<code>lean/Kinds.lean</code>, kernel), none of which can halt. Before, new collision shapes were still appearing after 10<sup>15</sup> steps; on this finer cut the last new lemma is needed at 1.5&times;10<sup>20</sup>. Exhaustiveness (no other kind ever comes) is still open; the README states it as closure of a grammar of stack shapes (1,564 seen) with side conditions on small counts.",
+ "rests": "Lean kernel for the 34 lemmas; trusted computation (block_sim.py with its extrapolated stretches) for the census",
+ "machines": [
+  "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---"
+ ]
+}

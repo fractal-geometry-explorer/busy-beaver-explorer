@@ -146,6 +146,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>lean/Collisions.lean</code>, <code>lean/ZList.lean</code>, <code>py/gen_collisions.py</code></p>
       </div>
       <div class="card">
+        <h3>Every collision to 1.7&times;10<sup>74</sup> steps is one of 34 lemmas</h3>
+        <p>In the accelerated run of <code>py/block_sim.py</code> to 1.7&times;10<sup>74</sup> steps, every stretch run cell by cell between two applications of the mover lemmas (2,084 patterns of the stack items around the head) is an instance of one of 34 lemmas, each proved for every value of its counts and every tape outside what it reads; none can halt. The last of the 34 is first needed at 1.5&times;10<sup>20</sup> steps, and no new one appears after that. The lemmas are checked by Lean's kernel; that the run meets only these rests on <code>block_sim.py</code>'s run (trusted computation, with its extrapolated stretches, which are not looked inside). What is not proved: that no other kind ever comes.</p>
+        <p class="where"><code>lean/Kinds.lean</code>, <code>py/gen_kinds.py</code>, <code>py/collision_census.py</code></p>
+      </div>
+      <div class="card">
         <h3>A right sweep that ends on one-pair gaps</h3>
         <p>When a swept block of movers ends with k+1 movers of one-pair gap, the head crosses them in 7(k+1) steps and comes out in state F, leaving k movers at rest with one-pair gaps: for any k, entered in D or in F, after any block crossed by <code>right_gen</code>.</p>
         <p class="where"><code>tail_D</code>, <code>tail_F</code>, <code>ones_D_movers</code>, <code>ones_F_movers</code>, <code>lean/BlockTail.lean</code></p>

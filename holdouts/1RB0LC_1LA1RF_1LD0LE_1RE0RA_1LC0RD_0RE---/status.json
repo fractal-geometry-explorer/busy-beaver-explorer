@@ -15,16 +15,16 @@
   "<b>The question is open.</b> The tape is a list of blocks <code>(10)^n</code> cut by single <code>1</code>s, after a reservoir of the word <code>1010101</code> at the left end. In a <em>drain</em> each round trip moves one pair of the last block into the reservoir; when it is down to one pair a <em>rebuild</em> starts, in which a reflector Q walks left and triples the part of the list it passes. Every separator and every reservoir word is a <em>mover</em>, and Lean proves that the head crosses any run of movers unchanged, so every bounce is a lemma except the few cells where the head turns. On these lemmas an exact simulator runs 1.5&times;10<sup>18</sup> steps without a halt. Every halt would be the head in D, moving right, on <code>1 0 1 1</code>, inside one of those collisions. Every kind of collision seen is now a Lean lemma for every value of its gaps, and none halts; nothing yet shows that no other kind ever happens."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "14 December 2026",
   "log10_p_ever": null,
   "p_ever": "small, not quantified: every collision kind met is a Lean lemma that cannot halt",
-  "p_hunt": "negligible: new collision shapes still appear (two after 10^15 steps), but none of the 46 families halts",
+  "p_hunt": "negligible: every collision to 1.7*10^74 steps is one of 34 Lean lemmas, none of which can halt, and no new kind appears after 1.5*10^20 steps",
   "outlook": "unlikely",
   "route": "proof",
   "target": "regular",
   "model": "Deterministic nested growth: drains and rebuilds by a tripling reflector, with gaps copied by 3g, 3g+4 or 3g+8. A halt needs D> 1 0 1 1, which needs a one-pair gap before a later swept mover at the right end; every earlier gap seen is at least three pairs and tripling only makes gaps larger. No arithmetic coin.",
   "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "Claims 'Where a halt could come from', 'Every collision seen, for all values of its gaps' (20 Lean lemmas, 46 families to 1.6*10^18 steps), 'A rebuild triples gaps, gap by gap' and 'The long rebuild ends at 4.84*10^18 steps' (37 to 48 one-block moments without a halt, extrapolated).",
+  "basis": "Claims 'Where a halt could come from', 'Every collision seen, for all values of its gaps' (20 Lean lemmas, 46 families to 1.6*10^18 steps), 'Every collision to 1.7*10^74 steps is one of 34 lemmas', 'A rebuild triples gaps, gap by gap' and 'The long rebuild ends at 4.84*10^18 steps' (37 to 48 one-block moments without a halt, extrapolated).",
   "confidence": "medium"
  },
  "claims": [
@@ -129,6 +129,12 @@
    "title": "Every collision seen, for all values of its gaps",
    "text": "Up to 1.6&times;10<sup>18</sup> steps the exact simulator runs 46 families of collisions cell by cell at the ends of the movers (plus 43 whole-tape runs made when no mover lies between the two places where the head turns). <code>py/gen_collisions.py</code> turns the first run of each family into a symbolic configuration, every run of pairs a variable and everything the run does not read a context, and proves it with <code>bbtools.symtm</code>: 20 distinct lemmas, each for every value of its gaps. Two of them first appear after 10<sup>15</sup> steps, so new shapes still turn up. At the right end a collision sweeps back over any list of swept movers <code>1 (10)^(g+2)</code> and a last one <code>1 (10)^1</code>: <code>zlist</code> and <code>zend</code> take any such list. None of these can halt. One family (once, crossing about 85 movers stored as cells) and the whole-tape runs are not generalised.",
    "where": "<code>lean/Collisions.lean</code>, <code>lean/ZList.lean</code>, <code>py/gen_collisions.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Every collision to 1.7&times;10<sup>74</sup> steps is one of 34 lemmas",
+   "text": "In the accelerated run of <code>py/block_sim.py</code> to 1.7&times;10<sup>74</sup> steps, every stretch run cell by cell between two applications of the mover lemmas (2,084 patterns of the stack items around the head) is an instance of one of 34 lemmas, each proved for every value of its counts and every tape outside what it reads; none can halt. The last of the 34 is first needed at 1.5&times;10<sup>20</sup> steps, and no new one appears after that. The lemmas are checked by Lean's kernel; that the run meets only these rests on <code>block_sim.py</code>'s run (trusted computation, with its extrapolated stretches, which are not looked inside). What is not proved: that no other kind ever comes.",
+   "where": "<code>lean/Kinds.lean</code>, <code>py/gen_kinds.py</code>, <code>py/collision_census.py</code>"
   },
   {
    "level": "kernel",

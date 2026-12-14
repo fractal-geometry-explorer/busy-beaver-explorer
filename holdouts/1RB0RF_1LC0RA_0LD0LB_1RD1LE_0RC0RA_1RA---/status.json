@@ -16,7 +16,7 @@
   "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 12 shift rules of the sweeps, and one whole cycle between two visits of the left end, for any bulk without a merger (the right end as hypotheses, discharged for one right-end shape); the rest of the description below is observation of the run, marked as such."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "14 December 2026",
   "log10_p_ever": null,
   "p_ever": "small, not quantified: every event kind met is a Lean lemma that cannot halt",
   "p_hunt": "negligible",
@@ -25,7 +25,7 @@
   "target": "regular",
   "model": "Deterministic nested zones: separators drift by -2, +2 per cycle, mergers make walls that act as moving left ends with their own zones, and walls are born and die by proved rules. A halt needs F reading 1 (a pass in A reaching 1 1 from the left), which none of the proved cycles, births or deaths allows; no arithmetic coin, the open cases are induction over nested zones.",
   "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "Claims 'One whole cycle, left end included', 'One whole cycle of a zone behind a wall', the birth and death lemmas, and 'Census of walls in the blank-tape run' (107 walls to 2*10^10 steps, 101 die in proved ways, 1 in a covered merge at the edge, 5 alive).",
+  "basis": "Claims 'One whole cycle, left end included', 'One whole cycle of a zone behind a wall', the birth and death lemmas (with bad_edge and young3 of 14 December), and 'Census of walls in the blank-tape run' (107 walls to 2*10^10 steps, 101 die in proved ways, 1 in a covered merge at the edge, 5 alive).",
   "confidence": "medium"
  },
  "claims": [
@@ -266,8 +266,14 @@
   {
    "level": "kernel",
    "title": "Walls born at a zone's first pair with first block 0",
-   "text": "When a zone's first pair has first block 0, the zone runs one whole cycle and then pass L2 turns at the first pair: from HZ W (n+1) (m+3) B the next start of pass R2 is the first anchor (B+2, q+3, p) of a new wall, p the next block. first_pair_edge: the first pair is the only one and the tape's last two blocks follow (no hypothesis); first_pair_in: more pairs follow (the zone's three right turns as hypotheses, as in wall_cycle). This is the birth of all 13 such walls in the census to 2·10^10 steps, with the predicted first anchors; the other 24 births at a first pair (at -1, in a zone with no pairs yet) are not yet covered.",
+   "text": "When a zone's first pair has first block 0, the zone runs one whole cycle and then pass L2 turns at the first pair: from HZ W (n+1) (m+3) B the next start of pass R2 is the first anchor (B+2, q+3, p) of a new wall, p the next block. first_pair_edge: the first pair is the only one and the tape's last two blocks follow (no hypothesis); first_pair_in: more pairs follow (the zone's three right turns as hypotheses, as in wall_cycle). This is the birth of all 13 such walls in the census to 2·10^10 steps, with the predicted first anchors; of the other 24 births at a first pair (at -1, in a zone with no pairs yet), the 9 with three right-end blocks are covered by young3 (next claim), the 15 with 5 to 13 blocks are not.",
    "where": "<code>first_pair_edge</code> in <code>lean/FirstPair.lean</code>, <code>first_pair_in</code> in <code>lean/FirstPairIn.lean</code>; axioms <code>propext</code>, <code>Quot.sound</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Walls born from a pair at -2 at the tape's right edge, and at the first block of a young zone",
+   "text": "bad_edge: when a zone's last pair is at -2 and only the tape's last two blocks follow, the zone's pass R2 turns at the right edge and, within the same lap, a new wall is born at the bad pair; its first anchor is (y+6, q+6, e+7), reached without reading anything left of the bad pair, with any pairs before it. young3: when a zone has no pairs yet and three blocks of the right-end region follow its anchor, the machine reaches the first anchor (B+4, a+4, b+3) of a new wall. Both are single generated runs with no hypothesis. In the census to 2&middot;10<sup>10</sup> steps they are the births of 6 walls at -2 (all of that shape) and of 9 of the 24 walls born in a young zone (all with three blocks), each with the predicted first anchor and step count.",
+   "where": "<code>bad_edge</code> in <code>lean/BadEdge.lean</code>, <code>young3</code> in <code>lean/Young.lean</code>; axioms <code>propext</code>, <code>Quot.sound</code>"
   },
   {
    "level": "trusted",
